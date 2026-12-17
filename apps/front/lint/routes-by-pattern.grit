@@ -10,5 +10,5 @@ language js
     JsArrowFunctionExpression(),
     JsFunctionExpression()
   },
-  register_diagnostic(span=$addresses, message="A journey routes by pattern (a glob, a RegExp, a URLPattern), never by function: Playwright then asks the journey about every request of the page (docs/architecture/tests.md).")
+  register_diagnostic(span=$addresses, message="A journey routes by pattern (a glob, a RegExp, a URLPattern), never by function: a function makes Playwright ask the journey about each request the page sends (docs/architecture/tests.md).")
 }

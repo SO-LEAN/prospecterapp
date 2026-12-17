@@ -44,7 +44,8 @@ describe('the rule of the journeys’ routes', () => {
     expect(refusal).toEqual({
       file: expect.stringMatching(/\/journey\.spec\.ts$/),
       line: 1,
-      message: expect.stringContaining('docs/architecture/tests.md'),
+      message:
+        'A journey routes by pattern (a glob, a RegExp, a URLPattern), never by function: a function makes Playwright ask the journey about each request the page sends (docs/architecture/tests.md).',
     })
   })
 
@@ -59,7 +60,7 @@ describe('the rule of the journeys’ routes', () => {
     expect(linesRefused(journey)).toEqual([1, 2, 3, 4])
   })
 
-  it('accepts a route by glob, by RegExp, by URLPattern or by a pattern named', () => {
+  it('accepts a route by glob, by RegExp, by URLPattern or by a named pattern', () => {
     const journey = [
       `await context.route('https://tiles.openfreemap.org/styles/**', (route) => route.abort())`,
       `await context.route(/^https:\\/\\/elsewhere\\//, (route) => route.abort())`,
