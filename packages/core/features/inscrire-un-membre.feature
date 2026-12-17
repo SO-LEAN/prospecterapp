@@ -26,6 +26,18 @@ Fonctionnalité: Inscrire un membre
       | nom    |                 |
       | e-mail | alan@exemple.fr |
 
+  Scénario: Le profil du membre inscrit reste sans e-mail quand un autre profil du compte a déjà celui avec lequel il se connecte
+    Soit "Grace" est membre de "SOLEAN IT" avec le profil :
+      | e-mail | alan@exemple.fr |
+    Et je suis connecté en tant que "Michel"
+    Quand j'inscris "Alan" à mon compte :
+      | rôles               | prospecteur     |
+      | e-mail de connexion | alan@exemple.fr |
+    Alors le profil de "Alan" est :
+      | prénom |  |
+      | nom    |  |
+      | e-mail |  |
+
   Scénario: Un administrateur donne le droit aux données personnelles
     Soit je suis connecté en tant que "Michel"
     Quand j'inscris "Ada" à mon compte :
