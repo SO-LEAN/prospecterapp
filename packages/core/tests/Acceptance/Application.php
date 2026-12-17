@@ -761,6 +761,7 @@ use Tests\Core\Double\InMemoryPublicBookingPageRetriever;
 use Tests\Core\Double\InMemorySignUpRepository;
 use Tests\Core\Double\InMemoryStorage;
 use Tests\Core\Double\InMemorySubsidiaryIdsRetriever;
+use Tests\Core\Double\InMemorySynchronizedSchoolHolidays;
 use Tests\Core\Double\InMemoryTaggedContactsRetriever;
 use Tests\Core\Double\InMemoryTaggedOrganizationsRetriever;
 use Tests\Core\Double\InMemoryTaggingRepository;
@@ -875,6 +876,7 @@ final class Application
     public readonly InMemoryStorage $storage;
     public readonly InMemoryPrivateStorage $privateStorage;
     public readonly KnownPlacesGeoLocation $geoLocation;
+    public readonly InMemorySynchronizedSchoolHolidays $synchronizedSchoolHolidays;
     public readonly KnownEstablishmentsDirectory $directory;
 
     public readonly AccountsProspectors $prospectors;
@@ -995,6 +997,7 @@ final class Application
         $this->accounts = new InMemoryAccountRepository($database);
         $this->members = new InMemoryMemberRepository($database);
         $this->myAccountRetriever = new InMemoryMyAccountRetriever($database);
+        $this->synchronizedSchoolHolidays = new InMemorySynchronizedSchoolHolidays();
         $this->myRemindersRetriever = new InMemoryMyRemindersRetriever($database);
         $this->mySignUpRetriever = new InMemoryMySignUpRetriever($database);
         $this->listedSignUpRetriever = new InMemoryListedSignUpRetriever($database);
@@ -1369,7 +1372,7 @@ final class Application
     {
         $kept = new KeptSalesCalendar();
 
-        return $this->ask(new ConsultMySalesCalendarHandler($this->myAccountRetriever), new ConsultMySalesCalendar($this->signedIn(), $year, $month), $kept) ? $kept->calendar : null;
+        return $this->ask(new ConsultMySalesCalendarHandler($this->myAccountRetriever, $this->synchronizedSchoolHolidays), new ConsultMySalesCalendar($this->signedIn(), $year, $month), $kept) ? $kept->calendar : null;
     }
 
     public function consultMySignUp(string $id): ?MySignUp

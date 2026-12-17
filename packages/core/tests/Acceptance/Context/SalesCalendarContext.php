@@ -11,6 +11,7 @@ use Behat\Step\When;
 use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\HolidayInCalendar;
 use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\LikelyBridge;
 use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\MySalesCalendar;
+use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\SchoolHolidaysInCalendar;
 use Prospecter\Core\Accounts\Domain\Model\Account;
 use Prospecter\Core\Accounts\Domain\Model\Member;
 use Prospecter\Core\Accounts\Domain\Model\Role;
@@ -55,6 +56,16 @@ final class SalesCalendarContext implements Context
         'armistice' => 'Armistice 1918',
         'christmas' => 'Noël',
         'saintStephensDay' => 'Saint-Étienne',
+    ];
+
+    /** The school holidays by the words that follow "vacances". */
+    public const array SCHOOL_BREAKS = [
+        'de la Toussaint' => 'allSaints',
+        'de Noël' => 'christmas',
+        'd\'hiver' => 'winter',
+        'de printemps' => 'spring',
+        'du pont de l\'Ascension' => 'ascensionBridge',
+        'd\'été' => 'summer',
     ];
 
     private const array NUMBERS = ['deux' => 2, 'onze' => 11, 'treize' => 13];
@@ -113,6 +124,14 @@ final class SalesCalendarContext implements Context
         $bridge = array_find($this->calendar()->likelyBridges, static fn (LikelyBridge $bridge): bool => $bridge->day === $date);
 
         Expect::same($holiday, null === $bridge ? 'pas un pont' : self::HOLIDAYS[$bridge->holiday]);
+    }
+
+    #[Then('/^du (?<first>\S+ \d{1,2} \S+) au (?<last>\S+ \d{1,2} \S+ (?<year>\d{4})) sont des vacances (?<holidays>.+), zone (?<zone>[ABC])$/')]
+    public function theseDaysAreSchoolHolidays(string $first, string $last, string $year, string $holidays, string $zone): void
+    {
+        $found = array_values(array_filter($this->calendar()->schoolHolidays, static fn (SchoolHolidaysInCalendar $each): bool => self::SCHOOL_BREAKS[$holidays] === $each->holidays && strtolower($zone) === $each->zone));
+
+        Expect::same([[self::frenchDay($first.' '.$year), self::frenchDay($last)]], array_map(static fn (SchoolHolidaysInCalendar $each): array => [$each->from, $each->until], $found));
     }
 
     private function relocate(Account $account, string $city, Member $by): void
