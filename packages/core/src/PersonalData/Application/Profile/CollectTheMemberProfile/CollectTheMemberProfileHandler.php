@@ -8,8 +8,8 @@ use Prospecter\Core\PersonalData\Domain\Model\ContactCard;
 use Prospecter\Core\PersonalData\Domain\Model\Person;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\Purpose;
-use Prospecter\Core\PersonalData\Domain\Port\LoginEmails;
 use Prospecter\Core\PersonalData\Domain\Repository\PersonRepository;
+use Prospecter\Core\PersonalData\Domain\Service\AvailableLoginEmail;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
@@ -19,8 +19,8 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Collects the profile of a member registered in an account, with the email they sign in with. The member fills in
- * the rest (ADR 0031, 0075). A profile already collected stays as it is (ADR 0239).
+ * Collects the profile of a member registered in an account, with the email they sign in with when no other member
+ * profile of the account holds it. The member fills in the rest (ADR 0031, 0075). A profile already collected stays as it is (ADR 0239).
  */
 final readonly class CollectTheMemberProfileHandler implements CommandHandler
 {
@@ -28,7 +28,7 @@ final readonly class CollectTheMemberProfileHandler implements CommandHandler
 
     public function __construct(
         private PersonRepository $persons,
-        private LoginEmails $loginEmails,
+        private AvailableLoginEmail $loginEmail,
         private Events $events,
     ) {
     }
@@ -41,8 +41,9 @@ final readonly class CollectTheMemberProfileHandler implements CommandHandler
             return;
         }
 
-        $card = new ContactCard(contactDetails: new ContactDetails($this->loginEmails->of(new MemberId($command->memberId))));
-        $profile = Person::collect(new Gesture(new AccountId($command->accountId), new MemberId($command->registeredBy), $command->executedAt), $id, Purpose::Membership, $card);
+        $accountId = new AccountId($command->accountId);
+        $card = new ContactCard(contactDetails: new ContactDetails($this->loginEmail->of(new MemberId($command->memberId), $accountId, $id)));
+        $profile = Person::collect(new Gesture($accountId, new MemberId($command->registeredBy), $command->executedAt), $id, Purpose::Membership, $card);
         $this->persons->save($profile);
         $this->publishWhatHappenedTo($profile);
     }

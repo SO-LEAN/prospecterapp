@@ -29,6 +29,18 @@ Fonctionnalité: Donner au profil d'un membre l'e-mail avec lequel il se connect
       | nom    |                       |
       | e-mail | alan.turing@solean.fr |
 
+  Scénario: Le profil reste sans e-mail quand un autre profil du compte a déjà celui avec lequel le membre se connecte
+    Soit "Grace" est membre de "SOLEAN IT" avec le profil :
+      | e-mail | alan@exemple.fr |
+    Et "Alan" est membre de "SOLEAN IT" avec le profil :
+      | prénom |  |
+    Et "Alan" se connecte avec "alan@exemple.fr"
+    Quand le profil de "Alan" reçoit son e-mail de connexion
+    Alors le profil de "Alan" est :
+      | prénom |  |
+      | nom    |  |
+      | e-mail |  |
+
   Scénario: Le profil d'un membre qui n'a pas encore d'identifiants reste sans e-mail
     Soit "Alan" est membre de "SOLEAN IT" avec le profil :
       | prénom |  |

@@ -93,6 +93,7 @@ services:
     Prospecter\Core\Prospecting\Domain\Service\ContactOrganizations: ~
     Prospecter\Core\Prospecting\Domain\Service\NotedOnce: ~
     Prospecter\Core\PersonalData\Domain\Service\EmailUniqueness: ~
+    Prospecter\Core\PersonalData\Domain\Service\AvailableLoginEmail: ~
     Prospecter\Core\PersonalData\Domain\Service\ReferenceUniqueness: ~
     Prospecter\Core\PersonalData\Domain\Service\DuplicateSuspicion: ~
     Prospecter\Core\Reporting\Application\FactRecorder: ~

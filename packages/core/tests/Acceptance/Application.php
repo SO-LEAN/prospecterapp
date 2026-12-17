@@ -324,6 +324,7 @@ use Prospecter\Core\PersonalData\Contract\Service\WhichContactsHaveTheseEmails\K
 use Prospecter\Core\PersonalData\Contract\Service\WhichContactsHaveTheseEmails\WhichContactsHaveTheseEmails;
 use Prospecter\Core\PersonalData\Contract\Service\WhichEmailsHaveTheseContacts\KeptEmailsOfContacts;
 use Prospecter\Core\PersonalData\Contract\Service\WhichEmailsHaveTheseContacts\WhichEmailsHaveTheseContacts;
+use Prospecter\Core\PersonalData\Domain\Service\AvailableLoginEmail;
 use Prospecter\Core\PersonalData\Domain\Service\DuplicateSuspicion as ContactDuplicateSuspicion;
 use Prospecter\Core\PersonalData\Domain\Service\EmailUniqueness as PersonalDataEmailUniqueness;
 use Prospecter\Core\PersonalData\Domain\Service\ReferenceUniqueness as PersonReferenceUniqueness;
@@ -2001,8 +2002,8 @@ final class Application
             new IdentifyBookerHandler($this->persons, new BookingBookers($this->consultAppointmentsService), $this->readers, $this->events),
             new ForgetContactLeftUnattachedHandler($this->persons, $this->readers, $this->events),
             new ForgetContactLeftWithoutOrganizationHandler($this->persons, $this->readers, $this->events),
-            new CollectTheMemberProfileHandler($this->persons, $this->loginEmails, $this->events),
-            new GiveTheProfileItsLoginEmailHandler($this->persons, $this->loginEmails, $this->events),
+            new CollectTheMemberProfileHandler($this->persons, new AvailableLoginEmail($this->loginEmails, $this->persons), $this->events),
+            new GiveTheProfileItsLoginEmailHandler($this->persons, new AvailableLoginEmail($this->loginEmails, $this->persons), $this->events),
             new ReadMailboxHistoryHandler($this->connections, $this->clients, $this->mailboxes, $this->connectingMembers, $this->events),
             new PushUpcomingExchangesHandler($this->heldExchanges, $this->calendarPusher),
             new ImportMailHandler($this->connections, $this->clients, $this->mailboxes, new PersonalDataContactCorrespondents($this->whichContactsHaveTheseEmailsService), new ProspectingOrganizationCorrespondents($this->whichOrganizationsHaveTheseEmailsService), $this->events),
