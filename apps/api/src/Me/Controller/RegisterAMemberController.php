@@ -68,7 +68,7 @@ final readonly class RegisterAMemberController
         try {
             $this->commandBus->dispatch($member);
         } catch (\Throwable $refusal) {
-            $this->credentials->withdrawTheInvitation($member->id);
+            $this->credentials->withdraw($member->id);
 
             throw $refusal;
         }

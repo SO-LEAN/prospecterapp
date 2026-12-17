@@ -53,9 +53,9 @@ final readonly class Credentials
     }
 
     /**
-     * Withdraws an invitation that was prepared but not sent: nobody signs in as that member.
+     * Withdraws the credentials of a member whom the core refused to register: nobody signs in as that member.
      */
-    public function withdrawTheInvitation(string $memberId): void
+    public function withdraw(string $memberId): void
     {
         $this->cognito->adminDeleteUser(['UserPoolId' => $this->pool->id(), 'Username' => $memberId]);
     }
