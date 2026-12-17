@@ -17,7 +17,7 @@ import { Badge } from '@/shared/ui/badge'
 import { LastExchange } from '@/shared/ui/event/exchange-on-its-day'
 import { OrganizationAvatar } from '@/shared/ui/organization-avatar'
 import { PreviewButton } from '@/shared/ui/preview-button'
-import { TemperatureBadge } from '@/shared/ui/temperature-badge'
+import { TemperatureDot } from '@/shared/ui/temperature-badge'
 import { UnlocatedBadge } from '@/shared/ui/unlocated-badge'
 import { localityOf } from '../locality'
 import type { OrganizationInList } from '../queries'
@@ -75,9 +75,6 @@ export function OrganizationsTable({ organizations, toFollowUp = NONE, preview, 
             </th>
             <th scope="col" className="px-4 py-2.5">
               {t('organizations.table.status')}
-            </th>
-            <th scope="col" className={cn('px-4 py-2.5', FOLDED_WHEN_NARROW)}>
-              {t('temperatures.title')}
             </th>
             <th scope="col" className="px-4 py-2.5">
               {t('organizations.table.lastExchange')}
@@ -159,14 +156,17 @@ function OrganizationRow({
             className="size-7 shrink-0 rounded-chip"
           />
           <span className="flex min-w-0 flex-col">
-            <Link
-              tabIndex={active ? 0 : -1}
-              to="/organizations/$organizationId"
-              params={{ organizationId: organization.id }}
-              className="min-w-0 truncate font-semibold leading-5 underline-offset-4 hover:underline"
-            >
-              {organization.name}
-            </Link>
+            <span className="flex min-w-0 items-center gap-1.5">
+              <Link
+                tabIndex={active ? 0 : -1}
+                to="/organizations/$organizationId"
+                params={{ organizationId: organization.id }}
+                className="min-w-0 truncate font-semibold leading-5 underline-offset-4 hover:underline"
+              >
+                {organization.name}
+              </Link>
+              {organization.followUp && <TemperatureDot temperature={organization.followUp.temperature} />}
+            </span>
             <span className="truncate text-muted-foreground text-xs leading-4 empty:hidden">
               {localityOf(organization)}
             </span>
@@ -175,9 +175,6 @@ function OrganizationRow({
       </td>
       <td className={cn('pl-10 md:px-4 md:py-1.5', LEFT_OUT_WHEN_EMPTY_ON_A_PHONE)}>
         <ProspectingStatus followUp={organization.followUp} flag={toFollowUp && <ToFollowUpFlag />} />
-      </td>
-      <td className={cn('pl-10 md:px-4 md:py-1.5', LEFT_OUT_WHEN_EMPTY_ON_A_PHONE, FOLDED_WHEN_NARROW)}>
-        {organization.followUp && <TemperatureBadge temperature={organization.followUp.temperature} />}
       </td>
       <td className={cn('pl-10 md:px-4 md:py-1', LEFT_OUT_WHEN_EMPTY_ON_A_PHONE)}>
         <LastExchange exchange={organization.followUp?.lastExchange} />

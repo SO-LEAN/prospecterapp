@@ -131,7 +131,6 @@ describe('OrganizationsTable', () => {
     expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
       'Organisation',
       'Statut',
-      'Température',
       'Dernier échange',
       'Prochaine étape',
       'Actions ouvertes',
@@ -180,10 +179,11 @@ describe('OrganizationsTable', () => {
       expect(cellOf('Safran SA', 'Statut')).toHaveTextContent(/^En conversation$/)
     })
 
-    it('shows how warm the relation is, by a dot and its label', async () => {
+    it('shows how warm the relation is by a dot beside the name, always visible, in no column of its own', async () => {
       await renderTheTable(aSummary({ followUp: { ...NO_FOLLOW_UP, temperature: 'cold' } }))
 
-      expect(cellOf('Safran SA', 'Température')).toHaveTextContent(/^Froid$/)
+      expect(within(cellOf('Safran SA', 'Organisation')).getByRole('img', { name: 'Froid' })).toBeVisible()
+      expect(screen.queryByRole('columnheader', { name: 'Température' })).not.toBeInTheDocument()
     })
 
     it('flags « À relancer » beside the status of an organization to follow up, and only there', async () => {
@@ -258,11 +258,11 @@ describe('OrganizationsTable', () => {
       expect(cellOf('Safran SA', 'Actions ouvertes')).toHaveTextContent(/^2$/)
     })
 
-    it('leaves out the temperature, the contacts and the tags on a computer when the list is narrow, as beside the preview', async () => {
+    it('leaves out the contacts and the tags on a computer when the list is narrow, as beside the preview', async () => {
       await renderTheTable(aSummary({ contacts: 3 }))
 
       expect(screen.getByRole('table').parentElement).toHaveClass('@container')
-      for (const header of ['Température', 'Contacts', 'Tags']) {
+      for (const header of ['Contacts', 'Tags']) {
         expect(screen.getByRole('columnheader', { name: header })).toHaveClass(FOLDED_WHEN_NARROW)
         expect(cellOf('Safran SA', header)).toHaveClass(FOLDED_WHEN_NARROW)
       }
