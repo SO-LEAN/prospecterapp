@@ -36,7 +36,7 @@ final class RegisterMemberCommandTest extends ApiTestCase
         parent::tearDown();
     }
 
-    public function testTheMemberSignsInToTheAccountOfTheAdministratorUnderAnEmptyProfileOfTheirOwn(): void
+    public function testTheMemberSignsInToTheAccountOfTheAdministratorUnderAProfileOfTheirOwnWithTheirLoginEmail(): void
     {
         $this->assertSame(Command::SUCCESS, $this->register(self::FOUNDER, self::MEMBER));
 
@@ -46,7 +46,7 @@ final class RegisterMemberCommandTest extends ApiTestCase
         $this->assertResponseIsSuccessful();
         $this->assertSame('Babbage & Co', Typed::document(Typed::document($account['organization'])['legalIdentity'])['corporateName']);
         $this->assertSame(['firstName' => null, 'lastName' => null], $account['name'], 'the member fills in their profile');
-        $this->assertNull(Typed::document($account['contactDetails'])['email']);
+        $this->assertSame(self::MEMBER, Typed::document($account['contactDetails'])['email']);
         $this->assertSame(self::MEMBER, $this->requestJson('GET', '/api/me/sign-in')['loginEmail']);
     }
 

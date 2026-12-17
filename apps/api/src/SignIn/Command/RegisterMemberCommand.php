@@ -18,8 +18,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
  * An administrator registers a colleague from the console, with their password. The team page invites one without a
- * password (ADR 0075). The command registers the member (the core), then what they sign in with. The member fills in
- * their profile once signed in.
+ * password (ADR 0075). The command registers what they sign in with, then the member (the core). Their profile starts
+ * with their login email, and they fill in the rest once signed in.
  */
 #[AsCommand(name: 'app:member:register', description: 'Register a member, who signs in with the given email, in an administrator\'s account')]
 final readonly class RegisterMemberCommand
@@ -78,8 +78,8 @@ final readonly class RegisterMemberCommand
         $administrator = $this->administratorSigningInWith($member->administratorEmail);
         $password = $this->newCredentials->passwordFor($member->email, $member->password, $io);
         $memberId = $this->identities->next();
-        $this->registerInTheAccountOf($administrator, $memberId, $member);
         $this->credentials->register($memberId, $member->email, $password);
+        $this->registerInTheAccountOf($administrator, $memberId, $member);
     }
 
     private function administratorSigningInWith(string $email): string
@@ -87,8 +87,18 @@ final readonly class RegisterMemberCommand
         return $this->credentials->memberSigningInWith($email) ?? throw CredentialsRefused::becauseNobodySignsInWith($email);
     }
 
+    /**
+     * The member's credentials exist before the core registers them, so that PersonalData starts their profile with
+     * their login email. A refused registration withdraws them.
+     */
     private function registerInTheAccountOf(string $administrator, string $memberId, MemberToRegister $member): void
     {
-        $this->commands->dispatch(new RegisterAMember(administratorId: $administrator, id: $memberId, profileId: $this->identities->next(), roles: $member->roles, executedAt: $this->clock->now()));
+        try {
+            $this->commands->dispatch(new RegisterAMember(administratorId: $administrator, id: $memberId, profileId: $this->identities->next(), roles: $member->roles, executedAt: $this->clock->now()));
+        } catch (\Throwable $refusal) {
+            $this->credentials->withdraw($memberId);
+
+            throw $refusal;
+        }
     }
 }
