@@ -14,6 +14,7 @@ use Prospecter\Core\Accounts\Application\Member\RegisterAMember\RegisterAMember;
 use Prospecter\Core\Accounts\Application\Member\Teammate;
 use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembers;
 use Prospecter\Core\Accounts\Domain\Model\Role;
+use Prospecter\Core\PersonalData\Application\Profile\GiveTheProfileItsLoginEmail\GiveTheProfileItsLoginEmail;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\PersonName;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
@@ -50,6 +51,23 @@ final class MemberContext implements Context
             $this->scenario->rememberMember($name, new MemberId($member));
             $this->scenario->rememberPerson($name, new PersonId($profile));
         }
+    }
+
+    #[Given(':name se connecte avec :loginEmail')]
+    public function aMemberSignsInWith(string $name, string $loginEmail): void
+    {
+        $this->application->loginEmails->signsInWith($this->scenario->memberNamed($name)->id(), new Email($loginEmail));
+    }
+
+    #[When('le profil de :name reçoit son e-mail de connexion')]
+    public function theProfileReceivesTheLoginEmail(string $name): void
+    {
+        $member = $this->scenario->memberNamed($name);
+        $this->application->dispatch(new GiveTheProfileItsLoginEmail(
+            memberId: $member->id()->value,
+            profileId: $this->scenario->profileOf($member)->value,
+            executedAt: $this->application->now(),
+        ));
     }
 
     #[When('je consulte mon équipe')]

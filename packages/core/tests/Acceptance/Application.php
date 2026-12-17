@@ -306,6 +306,7 @@ use Prospecter\Core\PersonalData\Application\Policy\IdentifyBookerPolicy;
 use Prospecter\Core\PersonalData\Application\Policy\LiftSuspicionInReturnPolicy as LiftContactSuspicionInReturnPolicy;
 use Prospecter\Core\PersonalData\Application\Policy\SuspectDuplicateInReturnPolicy as SuspectContactDuplicateInReturnPolicy;
 use Prospecter\Core\PersonalData\Application\Profile\CollectTheMemberProfile\CollectTheMemberProfileHandler;
+use Prospecter\Core\PersonalData\Application\Profile\GiveTheProfileItsLoginEmail\GiveTheProfileItsLoginEmailHandler;
 use Prospecter\Core\PersonalData\Application\Profile\PresentMembers\PresentMembersHandler;
 use Prospecter\Core\PersonalData\Contract\Service\ListContactFacts\KeptContactFacts;
 use Prospecter\Core\PersonalData\Contract\Service\ListContactFacts\ListContactFacts;
@@ -2001,6 +2002,7 @@ final class Application
             new ForgetContactLeftUnattachedHandler($this->persons, $this->readers, $this->events),
             new ForgetContactLeftWithoutOrganizationHandler($this->persons, $this->readers, $this->events),
             new CollectTheMemberProfileHandler($this->persons, $this->loginEmails, $this->events),
+            new GiveTheProfileItsLoginEmailHandler($this->persons, $this->loginEmails, $this->events),
             new ReadMailboxHistoryHandler($this->connections, $this->clients, $this->mailboxes, $this->connectingMembers, $this->events),
             new PushUpcomingExchangesHandler($this->heldExchanges, $this->calendarPusher),
             new ImportMailHandler($this->connections, $this->clients, $this->mailboxes, new PersonalDataContactCorrespondents($this->whichContactsHaveTheseEmailsService), new ProspectingOrganizationCorrespondents($this->whichOrganizationsHaveTheseEmailsService), $this->events),
