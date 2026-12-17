@@ -7,4 +7,5 @@ namespace Prospecter\Core\Accounts\Domain\Model;
 enum TeamIntent
 {
     case RegisterAMember;
+    case ChangeAMembersRoles;
 }

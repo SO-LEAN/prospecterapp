@@ -108,6 +108,22 @@ final class MemberContext implements Context
         Expect::same([], Expect::present($this->team, 'My team was expected')->teamIntents);
     }
 
+    #[Then('je peux sur chaque membre de mon équipe :')]
+    public function iMayOnEachTeammate(TableNode $table): void
+    {
+        $team = Expect::present($this->team, 'My team was expected');
+
+        foreach ($team->members as $teammate) {
+            Expect::same($table->getColumn(0), Vocabulary::describeIntents($teammate->intents));
+        }
+    }
+
+    #[Then('je ne peux rien sur les membres de mon équipe')]
+    public function iMayDoNothingOnMyTeammates(): void
+    {
+        Expect::same([], array_merge(...array_map(static fn (Teammate $teammate): array => $teammate->intents, Expect::present($this->team, 'My team was expected')->members)));
+    }
+
     #[Then(':name est membre de :account avec les rôles :roles')]
     public function aMemberWithTheRoles(string $name, string $account, string $roles): void
     {

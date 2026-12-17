@@ -23,8 +23,22 @@ final readonly class ConsultMyTeamHandler implements QueryHandler
     {
         $members = $this->myTeamRetriever->of(new MemberId($query->memberId));
         $me = array_find($members, static fn (Teammate $member): bool => $query->memberId === $member->memberId);
-        $intents = TeamPossibilities::given(...array_map(Role::from(...), $me->roles ?? []));
+        $myRoles = array_map(Role::from(...), $me->roles ?? []);
+        $onEachTeammate = self::namesOf(TeamPossibilities::onEachTeammateGiven(...$myRoles));
 
-        $output->present(new MyTeam($members, array_map(static fn (TeamIntent $intent): string => $intent->name, $intents)));
+        $output->present(new MyTeam(
+            array_map(static fn (Teammate $member): Teammate => new Teammate($member->memberId, $member->personId, $member->roles, $onEachTeammate), $members),
+            self::namesOf(TeamPossibilities::given(...$myRoles)),
+        ));
+    }
+
+    /**
+     * @param list<TeamIntent> $intents
+     *
+     * @return list<string>
+     */
+    private static function namesOf(array $intents): array
+    {
+        return array_map(static fn (TeamIntent $intent): string => $intent->name, $intents);
     }
 }
