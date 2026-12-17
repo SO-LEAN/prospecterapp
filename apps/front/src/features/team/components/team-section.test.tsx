@@ -47,6 +47,12 @@ const NEWCOMER: Team['members'][number] = {
   _links: {},
 }
 
+/** Louis as an administrator reads him: his roles may be changed. */
+const LOUIS_TO_CHANGE: Team['members'][number] = {
+  ...LOUIS,
+  _links: { changeRoles: { href: '/api/me/team/members/0190-louis/roles', method: 'PATCH' } },
+}
+
 /** My team as an administrator reads it: it offers to invite a member. */
 const myTeamToInviteInto = (...members: Team['members']): Team => ({
   members,
@@ -86,6 +92,28 @@ async function openTheInvitation(user: ReturnType<typeof userEvent.setup>) {
 
   return screen.getByRole('dialog', { name: 'Inviter un membre' })
 }
+
+/** Opens the change of a member's roles from their row. */
+async function openTheRolesOf(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await user.click(screen.getByRole('button', { name: `Modifier les rôles de ${name}` }))
+
+  return screen.getByRole('dialog', { name: `Rôles de ${name}` })
+}
+
+/** The refusal the API answers to a demotion of the account's last administrator. */
+const lastAdministratorRefusal = () =>
+  Response.json(
+    {
+      title: 'Validation Failed',
+      status: 422,
+      detail: 'The account needs an administrator',
+      reason: 'lastAdministrator',
+      violations: [
+        { propertyPath: 'roles', title: 'The account needs an administrator', reason: 'lastAdministrator' },
+      ],
+    },
+    { status: 422, headers: { 'Content-Type': 'application/problem+json' } },
+  )
 
 const theList = () => screen.getByRole('list', { name: 'Membres de l’équipe' })
 
@@ -268,5 +296,55 @@ describe('TeamSection', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(theApi).not.toHaveBeenCalled()
+  })
+
+  it('offers an administrator to change a member’s roles, from the member’s row', () => {
+    renderTheTeam(team(CAMILLE, LOUIS_TO_CHANGE))
+
+    expect(
+      within(theMemberAt(1)).getByRole('button', { name: 'Modifier les rôles de Louis Petit' }),
+    ).toBeInTheDocument()
+  })
+
+  it('offers no role change on a member whose links do not offer it', () => {
+    renderTheTeam(team(CAMILLE, LOUIS))
+
+    expect(screen.queryAllByRole('button', { name: /Modifier les rôles/ })).toHaveLength(0)
+  })
+
+  it('changes a member’s roles from those they have, then keeps the team the API answers', async () => {
+    const myTeamChanged = team(CAMILLE, { ...LOUIS_TO_CHANGE, roles: ['prospector', 'personalData'] })
+    theApi.mockResolvedValue(Response.json(myTeamChanged))
+    const user = renderTheTeam(team(CAMILLE, LOUIS_TO_CHANGE))
+
+    const roles = await openTheRolesOf(user, 'Louis Petit')
+    expect(within(roles).getByRole('checkbox', { name: 'Prospecteur' })).toBeChecked()
+    expect(within(roles).getByRole('checkbox', { name: 'Données personnelles' })).not.toBeChecked()
+    await user.click(within(roles).getByRole('checkbox', { name: 'Données personnelles' }))
+    await user.click(within(roles).getByRole('button', { name: 'Enregistrer' }))
+
+    expect(await sent()).toEqual({
+      path: '/api/me/team/members/0190-louis/roles',
+      method: 'PATCH',
+      body: { roles: ['prospector', 'personalData'] },
+    })
+    expect(myTeamKept()).toEqual(myTeamChanged)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('shows on the roles that the account keeps an administrator, and keeps the change open', async () => {
+    theApi.mockResolvedValue(lastAdministratorRefusal())
+    const user = renderTheTeam(team(CAMILLE, LOUIS_TO_CHANGE))
+
+    const dialog = await openTheRolesOf(user, 'Louis Petit')
+    await user.click(within(dialog).getByRole('button', { name: 'Enregistrer' }))
+
+    const roles = within(dialog).getByRole('group', { name: 'Rôles' })
+    expect(
+      await within(roles).findByText(
+        'Le compte garde au moins un administrateur : donnez d’abord ce rôle à un autre membre.',
+      ),
+    ).toBeInTheDocument()
+    expect(roles).toHaveAttribute('aria-invalid', 'true')
   })
 })

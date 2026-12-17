@@ -6,6 +6,7 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { ContactAvatar } from '@/shared/ui/contact-avatar'
 import type { Team, Teammate } from '../queries'
 import { InvitationDialog } from './invitation-dialog'
+import { RolesDialog } from './roles-dialog'
 
 type Props = { team: Team }
 
@@ -48,7 +49,9 @@ export function TeamSection({ team }: Props) {
 
 function TeammateRow({ member }: { member: Teammate }) {
   const { t } = useTranslation()
+  const [changingRoles, setChangingRoles] = useState(false)
   const name = nameOf(member) || t('settings.team.profileToComplete')
+  const { changeRoles } = member._links
 
   return (
     <li className="flex items-center gap-3 px-3 py-2">
@@ -64,6 +67,25 @@ function TeammateRow({ member }: { member: Teammate }) {
           </Badge>
         ))}
       </div>
+      {changeRoles && (
+        <>
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={t('settings.team.changeRolesOf', { name })}
+            onClick={() => setChangingRoles(true)}
+          >
+            {t('settings.team.changeRoles')}
+          </Button>
+          <RolesDialog
+            link={changeRoles}
+            name={name}
+            roles={member.roles}
+            open={changingRoles}
+            onClose={() => setChangingRoles(false)}
+          />
+        </>
+      )}
     </li>
   )
 }

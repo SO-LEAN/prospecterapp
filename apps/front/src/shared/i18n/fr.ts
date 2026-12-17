@@ -980,6 +980,9 @@ export const fr = {
       list: 'Membres de l’équipe',
       profileToComplete: 'Profil à compléter',
       invite: 'Inviter un membre',
+      changeRoles: 'Modifier les rôles',
+      changeRolesOf: 'Modifier les rôles de {{name}}',
+      rolesOf: 'Rôles de {{name}}',
       invitation: {
         description:
           'Le membre reçoit un code par e-mail. Il choisit son mot de passe avec ce code, depuis « Mot de passe oublié ? » sur l’écran de connexion.',
@@ -1920,7 +1923,8 @@ export const fr = {
     signUpWithoutCorporateName: 'Indiquez la raison sociale de votre organisation.',
     administratorsOnly: 'Seul un administrateur du compte peut le faire.',
     memberWithoutRole: 'Un membre a au moins un rôle : prospecteur, données personnelles ou administrateur.',
-    lastAdministrator: 'Le compte garde au moins un administrateur : donnez d’abord ce rôle à un autre membre.',
+    lastAdministrator:
+      'Le compte garde au moins un administrateur : donnez d’abord ce rôle à un autre membre.',
     organizationWithoutNameNorEmail: 'Renseignez au moins une raison sociale ou un e-mail.',
     contactToAttachOfAnother:
       'Seul le membre qui a rendez-vous avec ce contact s’en occupe jusqu’à son rattachement.',

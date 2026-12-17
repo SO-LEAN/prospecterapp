@@ -11,3 +11,13 @@ export function useRegisterMember() {
     onSuccess: (team) => queryClient.setQueryData(myTeamQuery().queryKey, team),
   })
 }
+
+/** Changes a member's roles. The API answers my team with them, which replaces the cached one. */
+export function useChangeRoles() {
+  const queryClient = useQueryClient()
+
+  return useCommand('changeRoles', {
+    meta: { silentValidation: true },
+    onSuccess: (team) => queryClient.setQueryData(myTeamQuery().queryKey, team),
+  })
+}

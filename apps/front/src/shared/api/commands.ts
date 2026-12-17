@@ -36,6 +36,7 @@ type Commands = Table<{
   changeMyPicture: ['post', '/api/me/picture']
   changeMyPlatforms: ['patch', '/api/me/platforms']
   changeMyReminders: ['patch', '/api/me/reminders']
+  changeRoles: ['patch', '/api/me/team/members/{member}/roles']
   chooseSlotDuration: ['patch', '/api/me/booking-page/slot-duration']
   closeBooking: ['delete', '/api/me/booking-page/opening']
   collect: ['post', '/api/contacts']
