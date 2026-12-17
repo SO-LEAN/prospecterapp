@@ -14,7 +14,7 @@ use OpenApi\Attributes as OA;
 final readonly class TeammateLinksResource
 {
     public function __construct(
-        #[OA\Property(description: 'Change the roles they work with. Offered only to an administrator, on every member', nullable: false)]
+        #[OA\Property(description: 'Change the roles they work with. Only an administrator gets it, on every member', nullable: false)]
         #[Offers('api_me_team_change_member_roles')]
         public ?LinkResource $changeRoles = null,
     ) {
