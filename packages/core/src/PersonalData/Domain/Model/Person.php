@@ -26,6 +26,7 @@ use Prospecter\Core\PersonalData\Domain\Rule\PersonPossibilities;
 use Prospecter\Core\PersonalData\Domain\Rule\PersonReading;
 use Prospecter\Core\SharedKernel\Domain\Completion\Completion;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
+use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
 use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
 use Prospecter\Core\SharedKernel\Domain\Exception\NotAllowed;
@@ -365,6 +366,20 @@ final class Person implements ReleasesEvents
         $this->noteReferences($references);
         $this->modifiedAt = $at;
         $this->recordThat(new PersonContactDetailsChanged($this->accountId, $by->id, $this->id, $at));
+    }
+
+    /**
+     * A member's profile without an email receives the email the member signs in with. A profile that has one keeps it.
+     */
+    public function receiveTheLoginEmail(Email $loginEmail, MemberId $member, \DateTimeImmutable $at): void
+    {
+        if (null !== $this->contactDetails->email) {
+            return;
+        }
+
+        $this->contactDetails = new ContactDetails($loginEmail, $this->contactDetails->phoneNumber, $this->contactDetails->language);
+        $this->modifiedAt = $at;
+        $this->recordThat(new PersonContactDetailsChanged($this->accountId, $member, $this->id, $at));
     }
 
     /**
