@@ -160,7 +160,7 @@ final class Member implements ReleasesEvents
     }
 
     /**
-     * A member of another account is unknown, as is the whole account (ADR 0088).
+     * A member of another account is unknown, like the whole account (ADR 0088).
      */
     private function ensureKnownTo(self $colleague): void
     {
