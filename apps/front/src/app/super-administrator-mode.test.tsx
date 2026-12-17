@@ -577,9 +577,13 @@ describe('the super administrator’s mode', () => {
       })
       await renderTheSpaAt('/super-admin/school-holidays')
 
-      await userEvent.click(
-        await screen.findByRole('button', { name: 'Synchroniser les vacances scolaires' }),
-      )
+      expect(await screen.findByRole('heading', { level: 1, name: 'Vacances scolaires' })).toBeInTheDocument()
+      expect(
+        screen.getByText(
+          'Le calendrier de vente de chaque compte montre les vacances scolaires publiées par l’Éducation nationale. Elles sont reprises tous les six mois ; synchronisez-les dès qu’une nouvelle année scolaire est publiée.',
+        ),
+      ).toBeInTheDocument()
+      await userEvent.click(screen.getByRole('button', { name: 'Synchroniser les vacances scolaires' }))
 
       expect(await screen.findByText('Les vacances scolaires sont synchronisées.')).toBeInTheDocument()
       expect(sent).toEqual([{ method: 'POST', path: '/api/school-holidays/synchronize' }])
