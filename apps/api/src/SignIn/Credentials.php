@@ -15,6 +15,8 @@ use Aws\CognitoIdentityProvider\Exception\CognitoIdentityProviderException;
  */
 final readonly class Credentials
 {
+    private const string USER_NOT_FOUND = 'UserNotFoundException';
+
     public function __construct(private CognitoIdentityProviderClient $cognito, private UserPool $pool)
     {
     }
@@ -47,6 +49,18 @@ final readonly class Credentials
         $attributes = $this->cognito->adminGetUser(['UserPoolId' => $this->pool->id(), 'Username' => $memberId])['UserAttributes'] ?? [];
 
         return Typed::string(array_column(Typed::array($attributes), 'Value', 'Name')['email']);
+    }
+
+    /**
+     * None while the member has no credentials yet.
+     */
+    public function loginEmailIfAnyOf(string $memberId): ?string
+    {
+        try {
+            return $this->loginEmailOf($memberId);
+        } catch (CognitoIdentityProviderException $failure) {
+            return self::USER_NOT_FOUND === $failure->getAwsErrorCode() ? null : throw $failure;
+        }
     }
 
     /**

@@ -21,6 +21,19 @@ Fonctionnalité: Rattacher une inscription à un compte existant
     Et l'inscription de "Solean" a publié « SignUpAttached », sans membre
     Et le super administrateur ne voit aucune inscription à valider
 
+  Scénario: La personne rattachée trouve son profil avec l'e-mail avec lequel elle se connecte
+    Soit l'inscription confirmée de :
+      | raison sociale      | Solean            |
+      | e-mail de connexion | camille@solean.fr |
+    Quand le super administrateur rattache l'inscription de "Solean" au compte de "SOLEAN IT" :
+      | rôles | prospecteur |
+    Et je me connecte en personne qui a inscrit "Solean"
+    Et je consulte mon compte
+    Alors je vois mon compte :
+      | prénom | |
+      | nom    | |
+      | e-mail | camille@solean.fr |
+
   Scénario: Rattacher une inscription à un compte inconnu est refusé
     Soit l'inscription confirmée de :
       | raison sociale | Solean |

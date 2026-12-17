@@ -728,6 +728,7 @@ use Tests\Core\Double\InMemoryFoundOrganizationRetriever;
 use Tests\Core\Double\InMemoryHeldExchangeRetriever;
 use Tests\Core\Double\InMemoryListedAccountRetriever;
 use Tests\Core\Double\InMemoryListedSignUpRetriever;
+use Tests\Core\Double\InMemoryLoginEmails;
 use Tests\Core\Double\InMemoryMailImportsRetriever;
 use Tests\Core\Double\InMemoryMemberPresentationRetriever;
 use Tests\Core\Double\InMemoryMemberRepository;
@@ -876,6 +877,7 @@ final class Application
     public readonly InMemoryAccountRepository $accounts;
     public readonly InMemoryMemberRepository $members;
     public readonly InMemoryPersonRepository $persons;
+    public readonly InMemoryLoginEmails $loginEmails;
     public readonly InMemoryStorage $storage;
     public readonly InMemoryPrivateStorage $privateStorage;
     public readonly KnownPlacesGeoLocation $geoLocation;
@@ -1012,6 +1014,7 @@ final class Application
         $this->myTeamRetriever = new InMemoryMyTeamRetriever($database);
         $this->memberRetriever = new InMemoryMemberRetriever($database);
         $this->persons = new InMemoryPersonRepository($database);
+        $this->loginEmails = new InMemoryLoginEmails();
         $this->personCardRetriever = new InMemoryPersonCardRetriever($database);
         $this->designatedOrganizationRetriever = new InMemoryDesignatedOrganizationRetriever($database);
         $this->designatedContactRetriever = new InMemoryDesignatedContactRetriever($database);
@@ -1997,7 +2000,7 @@ final class Application
             new IdentifyBookerHandler($this->persons, new BookingBookers($this->consultAppointmentsService), $this->readers, $this->events),
             new ForgetContactLeftUnattachedHandler($this->persons, $this->readers, $this->events),
             new ForgetContactLeftWithoutOrganizationHandler($this->persons, $this->readers, $this->events),
-            new CollectTheMemberProfileHandler($this->persons, $this->events),
+            new CollectTheMemberProfileHandler($this->persons, $this->loginEmails, $this->events),
             new ReadMailboxHistoryHandler($this->connections, $this->clients, $this->mailboxes, $this->connectingMembers, $this->events),
             new PushUpcomingExchangesHandler($this->heldExchanges, $this->calendarPusher),
             new ImportMailHandler($this->connections, $this->clients, $this->mailboxes, new PersonalDataContactCorrespondents($this->whichContactsHaveTheseEmailsService), new ProspectingOrganizationCorrespondents($this->whichOrganizationsHaveTheseEmailsService), $this->events),

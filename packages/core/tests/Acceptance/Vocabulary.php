@@ -168,6 +168,7 @@ final class Vocabulary
     private const array LABELS = [
         'raison sociale', 'forme juridique', 'type', 'SIRET', 'e-mail', 'téléphone', 'langue', 'liens', 'site web',
         'rue', 'code postal', 'ville', 'pays', 'observations', 'holding', 'prénom', 'nom', 'fonction', 'rôles', 'Civilité',
+        'e-mail de connexion',
     ];
 
     /**

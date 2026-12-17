@@ -16,6 +16,7 @@ use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembers;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\PersonName;
+use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\Core\Acceptance\Expect;
 use Tests\Core\Acceptance\Vocabulary;
@@ -42,6 +43,7 @@ final class MemberContext implements Context
         $values = Vocabulary::values(Vocabulary::rows($table));
         $member = $this->application->newIdentity();
         $profile = $this->application->newIdentity();
+        $this->theNewcomerSignsInWith($member, $values['e-mail de connexion']);
         $this->application->dispatch(new RegisterAMember($this->application->signedIn(), $member, $profile, Vocabulary::roles($values['rôles']), $this->application->now()));
 
         if (null === $this->application->refusal()) {
@@ -117,6 +119,16 @@ final class MemberContext implements Context
     public function theProfilesDiffer(string $name, string $other): void
     {
         Expect::that(!$this->scenario->profileOf($this->scenario->memberNamed($name))->equals($this->scenario->profileOf($this->scenario->memberNamed($other))), sprintf('%s and %s share a profile', $name, $other));
+    }
+
+    /**
+     * Authentication keeps the newcomer's login email before Accounts registers them, as the API does.
+     */
+    private function theNewcomerSignsInWith(string $member, ?string $loginEmail): void
+    {
+        if (null !== $loginEmail) {
+            $this->application->loginEmails->signsInWith(new MemberId($member), new Email($loginEmail));
+        }
     }
 
     /**
