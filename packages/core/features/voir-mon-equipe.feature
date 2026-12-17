@@ -26,10 +26,17 @@ Fonctionnalité: Voir mon équipe
     Alors je peux sur mon équipe :
       | inscrire un membre |
 
-  Scénario: Seul un administrateur inscrit un membre
+  Scénario: Seul un administrateur inscrit un membre et change les rôles d'un membre
     Soit je suis connecté en tant que "Alan"
     Quand je consulte mon équipe
     Alors je ne peux rien sur mon équipe
+    Et je ne peux rien sur les membres de mon équipe
+
+  Scénario: Un administrateur change les rôles de chaque membre, les siens compris
+    Soit je suis connecté en tant que "Michel"
+    Quand je consulte mon équipe
+    Alors je peux sur chaque membre de mon équipe :
+      | changer ses rôles |
 
   Scénario: Les membres d'un autre compte ne sont pas de mon équipe
     Soit l'organisation "ACME" qui utilise Prospecter

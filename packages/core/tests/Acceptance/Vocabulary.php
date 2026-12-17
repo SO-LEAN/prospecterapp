@@ -77,6 +77,7 @@ final class Vocabulary
         'EraseToDo' => 'supprimer l\'action',
         'Complete' => 'compléter',
         'RegisterAMember' => 'inscrire un membre',
+        'ChangeAMembersRoles' => 'changer ses rôles',
         'Accept' => 'accepter',
         'Attach' => 'rattacher à un compte',
         'Refuse' => 'refuser',
