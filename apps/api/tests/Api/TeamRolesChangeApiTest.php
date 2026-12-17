@@ -39,13 +39,18 @@ class TeamRolesChangeApiTest extends ApiTestCase
         $this->assertSame(['href' => sprintf('/api/me/team/members/%s/roles', $this->memberIdOf('administrator')), 'method' => 'PATCH'], self::valueAt($team, 'members', 4, '_links', 'changeRoles'));
     }
 
-    public function testTheTeamOfAMemberWhoIsNoAdministratorOffersNoRoleChange(): void
+    public function testTheTeamOfAProspectorWithPersonalDataOffersNoRoleChange(): void
     {
         $this->login();
 
-        $team = $this->requestJson('GET', '/api/me/team');
+        $this->assertSame([[], [], [], []], $this->eachMembersLinks());
+    }
 
-        $this->assertSame([[], [], [], []], array_map(static fn (array $member): mixed => $member['_links'], Typed::documents($team['members'])));
+    public function testTheTeamOfAProspectorWithoutPersonalDataOffersNoRoleChange(): void
+    {
+        $this->login('assistant-user');
+
+        $this->assertSame([[], [], [], []], $this->eachMembersLinks());
     }
 
     public function testARoleTheApiDoesNotNameIsRefusedOnItsField(): void
@@ -55,6 +60,16 @@ class TeamRolesChangeApiTest extends ApiTestCase
         $problem = $this->requestJson('PATCH', sprintf('/api/me/team/members/%s/roles', $this->memberIdOf('assistant-user')), ['roles' => ['prospector', 'boss']]);
 
         $this->assertResponseStatusCodeSame(422);
-        $this->assertSame('roles[1]', self::valueAt($problem, 'violations', 0, 'propertyPath'));
+        $this->assertSame(['propertyPath' => 'roles[1]', 'title' => 'The value you selected is not a valid choice.'], ['propertyPath' => self::valueAt($problem, 'violations', 0, 'propertyPath'), 'title' => self::valueAt($problem, 'violations', 0, 'title')]);
+    }
+
+    /**
+     * @return list<mixed>
+     */
+    private function eachMembersLinks(): array
+    {
+        $team = $this->requestJson('GET', '/api/me/team');
+
+        return array_map(static fn (array $member): mixed => $member['_links'], Typed::documents($team['members']));
     }
 }
