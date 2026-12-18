@@ -533,7 +533,6 @@ use Prospecter\Core\Prospecting\Application\Policy\KeepExchangeOfAttachedContact
 use Prospecter\Core\Prospecting\Application\Policy\KeepExchangeOfForgottenContactPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\KeepImportedAttachmentPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\KeepToDoOfAttachedContactPolicy;
-use Prospecter\Core\Prospecting\Application\Policy\TransferToDoOfTransferredContactPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\LiftSuspicionInReturnPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\NoteImportedEmailPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\PlanBookedAppointmentPolicy;
@@ -544,6 +543,7 @@ use Prospecter\Core\Prospecting\Application\Policy\SuspectDuplicateInReturnPolic
 use Prospecter\Core\Prospecting\Application\Policy\TrackContactFollowUpPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\TrackFollowUpPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\TrackOpportunityPolicy;
+use Prospecter\Core\Prospecting\Application\Policy\TransferToDoOfTransferredContactPolicy;
 use Prospecter\Core\Prospecting\Application\Timeline\CampaignsOfTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ConsultExchangesToMakeConform\ConsultExchangesToMakeConform;
 use Prospecter\Core\Prospecting\Application\Timeline\ConsultExchangesToMakeConform\ConsultExchangesToMakeConformHandler;
@@ -582,6 +582,7 @@ use Prospecter\Core\Prospecting\Application\ToDo\NoteToDo\NoteToDoHandler;
 use Prospecter\Core\Prospecting\Application\ToDo\ReviseToDo\ReviseToDoHandler;
 use Prospecter\Core\Prospecting\Application\ToDo\StopKeepingToDo\StopKeepingToDoHandler;
 use Prospecter\Core\Prospecting\Application\ToDo\TickOffToDo\TickOffToDoHandler;
+use Prospecter\Core\Prospecting\Application\ToDo\TransferToDo\TransferToDoHandler;
 use Prospecter\Core\Prospecting\Application\ToDo\UntickToDo\UntickToDoHandler;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 use Prospecter\Core\Prospecting\Application\ToDoList;
@@ -1992,6 +1993,7 @@ final class Application
             new PushBackErasureOfContactToAttachHandler($this->exchanges, $this->contactsToAttach, $this->events),
             new HandOverContactToAttachHandler($this->contactsToAttach, $this->prospectors, $this->events),
             new KeepToDoOfAttachedContactHandler($this->toDos, $this->events),
+            new TransferToDoHandler($this->toDos, $this->events),
             new KeepExchangeOfAttachedContactHandler($this->exchanges, $this->events),
             new AttachContactToAttachHandler($this->contactsToAttach, $this->events),
             new TransferContactHandler($this->contactsToAttach, $this->prospectors, $this->events),

@@ -1,5 +1,5 @@
 # language: fr
-@TransferContact
+@TransferContact @TransferToDo
 Fonctionnalité: Transférer un contact à un collègue
   En tant que prospecteur
   Je veux transférer un contact que je détiens à un collègue de mon compte
@@ -37,3 +37,17 @@ Fonctionnalité: Transférer un contact à un collègue
     Quand je transfère "Ada Lovelace" à "Grace Hopper"
     Alors le transfert est refusé, pour la raison "notAContactToAttach"
     Et le refus nomme le contact "Ada Lovelace"
+
+  Scénario: Ses actions à faire ouvertes passent au collègue, celles déjà faites restent à moi
+    Soit j'ai noté à faire pour "Ada Lovelace" "Envoyer la proposition" pour le 25/11/2026
+    Et j'ai noté à faire pour "Ada Lovelace" "Préparer le rendez-vous" pour le 19/11/2026
+    Et j'ai coché "Préparer le rendez-vous"
+    Quand je transfère "Ada Lovelace" à "Grace Hopper"
+    Alors les actions à faire de "Ada Lovelace" sont détenues par :
+      | texte                   | détenteur    |
+      | Envoyer la proposition  | Grace Hopper |
+      | Préparer le rendez-vous | moi          |
+
+  Scénario: La réaction au transfert ne fait rien pour une action à faire effacée depuis
+    Quand la réaction au transfert à "Grace Hopper" transfère une action à faire effacée depuis
+    Alors la réaction aboutit
