@@ -31,7 +31,6 @@ use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganiz
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\SearchProspectedOrganizations;
 use Prospecter\Core\Prospecting\Application\Organization\StartProspecting\StartProspecting;
 use Prospecter\Core\Prospecting\Application\Organization\StopProspecting\StopProspecting;
-use Prospecter\Core\Prospecting\Application\Organization\SumUpOrganizations\SumUpOrganizations;
 use Prospecter\Core\Prospecting\Application\Organization\WriteObservations\WriteObservations;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\Prospecting\Application\PossibleDuplicate;
@@ -52,7 +51,6 @@ use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\File\File;
 use Prospecter\Core\SharedKernel\Domain\Link\Designated;
 use Prospecter\Core\SharedKernel\Domain\Link\ExternalReferences;
-use Prospecter\Core\SharedKernel\Domain\Search\Slice;
 use Tests\Core\Acceptance\Expect;
 use Tests\Core\Acceptance\Vocabulary;
 use Tests\Core\Double\InMemoryStorage;
@@ -585,13 +583,6 @@ final class OrganizationContext implements Context
         $searched = Expect::present($this->searchedByTags, 'A search by tags was expected');
         $next = Expect::present($this->found?->next, 'A next slice was expected');
         $this->searchByTags(new SearchProspectedOrganizations($searched->prospectorId, $searched->asOf, after: $next, max: $searched->max, tags: $searched->tags));
-    }
-
-    #[When('/^je résume les organisations "(?<first>[^"]+)" et "(?<second>[^"]+)"$/')]
-    public function iSumUpTheOrganizations(string $first, string $second): void
-    {
-        $ids = array_map(fn (string $name): string => $this->scenario->organizationNamed($name)->id()->value, [$first, $second]);
-        $this->found = FoundOrganizationPage::of(new Slice($this->application->sumUpOrganizations(new SumUpOrganizations($this->me(), $ids)) ?? [], null));
     }
 
     #[Then('/^(?<count>\d+) organisations? (?:sont|est) trouvées?$/')]

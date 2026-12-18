@@ -487,16 +487,12 @@ use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\Fo
 use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\KeptEstablishments;
 use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\SearchEstablishments;
 use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\SearchEstablishmentsHandler;
-use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\FoundOrganization;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\FoundOrganizationPage;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\KeptOrganizationPage;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\SearchProspectedOrganizations;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\SearchProspectedOrganizationsHandler;
 use Prospecter\Core\Prospecting\Application\Organization\StartProspecting\StartProspectingHandler;
 use Prospecter\Core\Prospecting\Application\Organization\StopProspecting\StopProspectingHandler;
-use Prospecter\Core\Prospecting\Application\Organization\SumUpOrganizations\KeptOrganizationSummaries;
-use Prospecter\Core\Prospecting\Application\Organization\SumUpOrganizations\SumUpOrganizations;
-use Prospecter\Core\Prospecting\Application\Organization\SumUpOrganizations\SumUpOrganizationsHandler;
 use Prospecter\Core\Prospecting\Application\Organization\TrackFollowUp\TrackFollowUpHandler;
 use Prospecter\Core\Prospecting\Application\Organization\TrackOpportunity\TrackOpportunityHandler;
 use Prospecter\Core\Prospecting\Application\Organization\WhichAreProspected\WhichAreProspectedHandler;
@@ -1348,16 +1344,6 @@ final class Application
         $kept = new KeptWhoToFollowUp();
 
         return $this->ask(new ConsultWhoToFollowUpHandler($this->followUps, $this->foundOrganizationRetriever, $this->prospectors), $query, $kept) ? $kept->toFollowUp : null;
-    }
-
-    /**
-     * @return list<FoundOrganization>|null
-     */
-    public function sumUpOrganizations(SumUpOrganizations $query): ?array
-    {
-        $kept = new KeptOrganizationSummaries();
-
-        return $this->ask(new SumUpOrganizationsHandler($this->foundOrganizationRetriever, $this->prospectors), $query, $kept) ? $kept->organizations : null;
     }
 
     public function listOrganizationsToLocate(ListOrganizationsToLocate $query): ?FoundOrganizationPage

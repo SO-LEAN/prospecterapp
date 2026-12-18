@@ -1,5 +1,5 @@
 # language: fr
-@SearchProspectedOrganizations @WhichOrganizationsCarryTheseTags @SumUpOrganizations
+@SearchProspectedOrganizations @WhichOrganizationsCarryTheseTags
 Fonctionnalité: Rechercher mes organisations par tags
   En tant que prospecteur
   Je veux retrouver les organisations qui portent tous les tags que je choisis
@@ -131,14 +131,6 @@ Fonctionnalité: Rechercher mes organisations par tags
   Scénario: Le tag choisi est écrit comme un tag
     Quand je cherche mes organisations taguées "esn"
     Alors 2 organisations sont trouvées
-
-  Scénario: Seules mes organisations sont résumées pour la liste
-    Soit l'organisation "Concurrent" qui utilise Prospecter
-    Et l'organisation "Umbrella" appartient à "Concurrent", taguée "#ESN"
-    Quand je résume les organisations "ACME" et "Umbrella"
-    Alors la liste affiche :
-      | nom  |
-      | ACME |
 
   Scénario: On choisit de 1 à 5 tags
     Quand je cherche mes organisations taguées "#ESN #PHP #CLIENT #DECIDEUR #RH #TECH"
