@@ -80,8 +80,8 @@ const viewNamed = (value: string) => searchSchema.shape.view.parse(value)
 /**
  * The URL holds the search, the view, as a table or a map, and the chosen row, so they can be shared and the back
  * button works. The search is by text or by tags, never both at once. The tag search finds the organizations that
- * carry all the tags, and counts them. The table loads its next slice by itself once the member reaches its end (ADR
- * 0246). The map of a search reads its slices by itself, up to its limit.
+ * carry all the tags, and counts them. Both keep the order and the filters. The table loads its next slice by itself
+ * once the member reaches its end (ADR 0246). The map of a search reads its slices by itself, up to its limit.
  */
 export const Route = createFileRoute('/_app/organizations/')({
   validateSearch: zodValidator(searchSchema),
@@ -95,7 +95,7 @@ export const Route = createFileRoute('/_app/organizations/')({
   }),
   loader: ({ context, deps: { q, tags, ...view } }) =>
     tags
-      ? context.queryClient.ensureInfiniteQueryData(taggedOrganizationSlicesQuery(tags))
+      ? context.queryClient.ensureInfiniteQueryData(taggedOrganizationSlicesQuery(tags, view))
       : ensureSharedInfiniteQueryData(context.queryClient, organizationSlicesQuery(q, view)),
   pendingComponent: () => <PageSkeleton rows={6} />,
   errorComponent: ({ error, reset }) => <ErrorState error={error} reset={reset} />,
@@ -190,52 +190,60 @@ function Organizations() {
               searching="organizations"
               chosen={chosen}
               onChange={(tags) =>
-                navigate({ search: (previous) => ({ view: previous.view, q: '', tags: searchOfTags(tags) }) })
+                navigate({
+                  search: ({ view, order, withoutNextStep, status, temperature }) => ({
+                    view,
+                    order,
+                    withoutNextStep,
+                    status,
+                    temperature,
+                    q: '',
+                    tags: searchOfTags(tags),
+                  }),
+                })
               }
             />
-            {!search.tags && (
-              <div className="flex flex-wrap items-center gap-2">
-                <OrderChoice
-                  order={search.order ?? 'newest'}
-                  onChange={(order) =>
-                    navigate({
-                      search: (previous) => ({ ...previous, order: withoutTheDefault(order) }),
-                      replace: true,
-                    })
-                  }
-                />
-                <WithoutNextStepFilter
-                  on={search.withoutNextStep === true}
-                  onChange={(on) =>
-                    navigate({
-                      search: (previous) => ({ ...previous, withoutNextStep: on || undefined }),
-                      replace: true,
-                    })
-                  }
-                />
-                <StatusFilter
-                  chosen={chosenStatusesIn(search.status)}
-                  onChange={(statuses) =>
-                    navigate({
-                      search: (previous) => ({ ...previous, status: searchOfStatuses(statuses) }),
-                      replace: true,
-                    })
-                  }
-                />
-                <TemperatureFilter
-                  chosen={chosenTemperaturesIn(search.temperature)}
-                  onChange={(temperatures) =>
-                    navigate({
-                      search: (previous) => ({
-                        ...previous,
-                        temperature: searchOfTemperatures(temperatures),
-                      }),
-                      replace: true,
-                    })
-                  }
-                />
-              </div>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <OrderChoice
+                order={search.order ?? 'newest'}
+                onChange={(order) =>
+                  navigate({
+                    search: (previous) => ({ ...previous, order: withoutTheDefault(order) }),
+                    replace: true,
+                  })
+                }
+              />
+              <WithoutNextStepFilter
+                on={search.withoutNextStep === true}
+                onChange={(on) =>
+                  navigate({
+                    search: (previous) => ({ ...previous, withoutNextStep: on || undefined }),
+                    replace: true,
+                  })
+                }
+              />
+              <StatusFilter
+                chosen={chosenStatusesIn(search.status)}
+                onChange={(statuses) =>
+                  navigate({
+                    search: (previous) => ({ ...previous, status: searchOfStatuses(statuses) }),
+                    replace: true,
+                  })
+                }
+              />
+              <TemperatureFilter
+                chosen={chosenTemperaturesIn(search.temperature)}
+                onChange={(temperatures) =>
+                  navigate({
+                    search: (previous) => ({
+                      ...previous,
+                      temperature: searchOfTemperatures(temperatures),
+                    }),
+                    replace: true,
+                  })
+                }
+              />
+            </div>
             {list.found !== undefined && (
               <p className="text-muted-foreground text-sm">
                 {t('organizations.found', { count: list.found })}
@@ -394,7 +402,8 @@ function PreviewBeside({ organization, onGesture, onClose }: PreviewBesideProps)
 
 /**
  * The organizations found by text, or, once a tag is chosen, the organizations that carry every chosen tag, with their
- * count. The list shown links whether the member may start prospecting.
+ * count. Both come in the order and with the filters chosen. The list shown links whether the member may start
+ * prospecting.
  */
 function useOrganizationList(q: string, tags: string, view: OrganizationsView) {
   const byText = useInfiniteQuery({
@@ -403,7 +412,7 @@ function useOrganizationList(q: string, tags: string, view: OrganizationsView) {
     enabled: !tags,
   })
   const byTags = useInfiniteQuery({
-    ...taggedOrganizationSlicesQuery(tags),
+    ...taggedOrganizationSlicesQuery(tags, view),
     placeholderData: keepPreviousData,
     enabled: !!tags,
   })
