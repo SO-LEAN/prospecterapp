@@ -72,6 +72,9 @@ function theApiAnswersMySalesCalendar() {
   })
 }
 
+/** How many times the SPA asked the API for a year of my sales calendar. */
+const timesMySalesCalendarAsked = () => theApi.mock.calls.filter(([input]) => isMySalesCalendar(input)).length
+
 /** The years of my sales calendar the SPA asked the API for, in order. */
 const yearsOfTheSalesCalendarAsked = () =>
   [
@@ -211,13 +214,16 @@ describe('the calendar in the URL', () => {
   it('shows the calendar, its weekends alone, when the API fails to answer my sales calendar', async () => {
     const others = theApi.getMockImplementation() as typeof globalThis.fetch
     theApi.mockImplementation(async (input, init) =>
-      isMySalesCalendar(input) ? new Response(null, { status: 503 }) : others(input, init),
+      isMySalesCalendar(input)
+        ? Response.json({ title: 'Service Unavailable' }, { status: 503 })
+        : others(input, init),
     )
 
     await renderTheSpaAt('/calendar?view=month&date=2026-12-10', { mySalesCalendarRead: false })
 
     expect(screen.getByRole('listitem', { name: 'vendredi 25 décembre 2026' })).toBeInTheDocument()
     expect(screen.getByRole('listitem', { name: 'samedi 26 décembre 2026, week-end' })).toBeInTheDocument()
+    expect(timesMySalesCalendarAsked()).toBe(3)
   })
 
   it('shows the public holidays of my account’s region, Alsace-Moselle for Metz', async () => {
