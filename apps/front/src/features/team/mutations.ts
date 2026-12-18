@@ -21,3 +21,12 @@ export function useChangeRoles() {
     onSuccess: (team) => queryClient.setQueryData(myTeamQuery().queryKey, team),
   })
 }
+
+/** Removes a member from my account. The API answers my team without them, which replaces the cached one. */
+export function useRemoveMember() {
+  const queryClient = useQueryClient()
+
+  return useCommand('removeMember', {
+    onSuccess: (team) => queryClient.setQueryData(myTeamQuery().queryKey, team),
+  })
+}

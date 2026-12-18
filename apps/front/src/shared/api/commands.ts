@@ -77,6 +77,7 @@ type Commands = Table<{
   prepare: ['post', '/api/campaigns']
   refuseSignUp: ['post', '/api/sign-ups/{id}/refusal']
   registerMember: ['post', '/api/me/team/members']
+  removeMember: ['delete', '/api/me/team/members/{member}']
   reimportContactGmail: ['post', '/api/contacts/{id}/gmail-reimports']
   reimportOrganizationGmail: ['post', '/api/organizations/{id}/gmail-reimports']
   relocate: ['patch', '/api/organizations/{id}/address']

@@ -998,6 +998,22 @@ export const fr = {
       invite: 'Inviter un membre',
       changeRolesOf: 'Modifier les rôles de {{name}}',
       rolesOf: 'Rôles de {{name}}',
+      removeMember: 'Retirer {{name}}',
+      removal: {
+        title: 'Retirer {{name}} du compte ?',
+        description:
+          'Ce membre ne pourra plus se connecter. Ses contacts à rattacher vous reviennent, sa page de prise de rendez-vous est fermée et ses connexions à Google sont coupées. Ce qu’il a fait reste dans l’historique.',
+        reading: 'Lecture de ce qui est en cours…',
+        nothingInProgress: '{{name}} n’a plus rien en cours.',
+        inProgress: '{{name}} a encore {{work}} : gérez-les avant de le retirer.',
+        and: ' et ',
+        exchanges_one: '{{count}} échange planifié à venir',
+        exchanges_other: '{{count}} échanges planifiés à venir',
+        toDos_one: '{{count}} action à faire',
+        toDos_other: '{{count}} actions à faire',
+        keep: 'Annuler',
+        confirm: 'Retirer',
+      },
       invitation: {
         description:
           'Le membre reçoit un code par e-mail. Il choisit son mot de passe avec ce code, depuis « Mot de passe oublié ? » sur l’écran de connexion.',
