@@ -91,6 +91,30 @@ class TeamMemberRegistrationApiTest extends ApiTestCase
         $this->assertCount(5, Typed::array(self::valueAt($this->requestJson('GET', '/api/me/team'), 'members')));
     }
 
+    public function testARemovedMemberInvitedAgainWithTheirEmailComesBackWithTheRolesGiven(): void
+    {
+        $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
+        $leaving = $this->memberIdOf($this->aMemberOfTheFixtures('leaving', Role::User, Role::Prospector));
+        $this->requestJson('DELETE', sprintf('/api/me/team/members/%s', $leaving));
+
+        $team = $this->requestJson('POST', '/api/me/team/members', ['email' => $leaving.'@solean-it.io', 'roles' => ['prospector', 'personalData']]);
+
+        $this->assertResponseStatusCodeSame(201);
+        $this->assertSame(['prospector', 'personalData'], array_combine($this->idsIn($team), array_column(Typed::documents($team['members']), 'roles'))[$leaving] ?? null);
+        $this->assertSame($leaving, self::service(Credentials::class)->memberSigningInWith($leaving.'@solean-it.io'));
+        $this->assertSame([true, 'RESET_REQUIRED'], [$this->userOf($leaving)['Enabled'], $this->userOf($leaving)['UserStatus']]);
+    }
+
+    public function testARefusedInvitationLeavesTheUserOfTheMemberWhoSignsInWithTheEmail(): void
+    {
+        $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
+
+        $this->requestJson('POST', '/api/me/team/members', ['email' => 'assistant@solean-it.io', 'roles' => ['prospector']]);
+
+        $this->assertSame($this->memberIdOf('assistant-user'), self::service(Credentials::class)->memberSigningInWith('assistant@solean-it.io'));
+        $this->assertSame([true, 'CONFIRMED'], [$this->userOf($this->memberIdOf('assistant-user'))['Enabled'], $this->userOf($this->memberIdOf('assistant-user'))['UserStatus']]);
+    }
+
     public function testAMemberWhoIsNoAdministratorCannotInviteAndNobodyJoins(): void
     {
         $this->login();
@@ -181,6 +205,26 @@ class TeamMemberRegistrationApiTest extends ApiTestCase
     private function violationsOf(array $problem): array
     {
         return array_map(static fn (array $violation): array => ['propertyPath' => Typed::string($violation['propertyPath']), 'title' => Typed::string($violation['title'])], Typed::documents($problem['violations'] ?? []));
+    }
+
+    /**
+     * The members' ids, as each one's link to change their roles names them.
+     *
+     * @param array<string, mixed> $team
+     *
+     * @return list<string>
+     */
+    private function idsIn(array $team): array
+    {
+        return array_map(static fn (array $member): string => basename(dirname(Typed::string(self::valueAt($member, '_links', 'changeRoles', 'href')))), Typed::documents($team['members']));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function userOf(string $memberId): array
+    {
+        return Typed::document(self::service(CognitoIdentityProviderClient::class)->adminGetUser(['UserPoolId' => self::service(UserPool::class)->id(), 'Username' => $memberId])->toArray());
     }
 
     private function statusOfTheUserSigningInWith(string $loginEmail): string

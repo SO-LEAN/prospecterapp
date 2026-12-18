@@ -25,9 +25,9 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * An administrator invites a member into their account (ADR 0075). Cognito keeps the email they will sign in with,
- * then the core registers the member, then Cognito emails them a code to choose their password, as for a forgotten
- * one.
+ * An administrator invites a member into their account (ADR 0075). Cognito keeps the email a newcomer will sign in
+ * with, then the core registers the newcomer, or brings back the removed member who signs in with it. Cognito then
+ * lets the member sign in again and emails them a code to choose their password, as for a forgotten one.
  */
 #[OA\Tag('My account')]
 #[IsGranted('ROLE_USER')]
@@ -51,20 +51,28 @@ final readonly class RegisterAMemberController
     #[OA\Response(response: 422, description: 'A missing or invalid email, an email that a member already signs in with (`loginEmailTaken`), a role the API does not name, or no role (`memberWithoutRole`)', content: new ProblemContent())]
     public function __invoke(#[MapRequestPayload] MemberInvitationInput $input, #[CurrentUser] User $user): JsonResponse
     {
-        $memberId = $this->identities->next();
-        $this->credentials->prepareTheInvitation($memberId, $input->email);
-        $this->register(new RegisterAMember(administratorId: $user->memberId(), id: $memberId, profileId: $this->identities->next(), loginEmail: $input->email, roles: $input->coreRoles(), executedAt: $this->clock->now()));
-        $this->credentials->sendTheInvitation($memberId);
+        $member = new RegisterAMember(administratorId: $user->memberId(), id: $this->identities->next(), profileId: $this->identities->next(), loginEmail: $input->email, roles: $input->coreRoles(), executedAt: $this->clock->now());
+        $holder = $this->credentials->memberSigningInWith($input->email);
+
+        if (null === $holder) {
+            $this->registerANewcomer($member);
+        } else {
+            $this->commandBus->dispatch($member);
+        }
+
+        $this->invite($holder ?? $member->id);
 
         return $this->jsonResponses->of($this->myTeamComposition->read($user->memberId()), Response::HTTP_CREATED);
     }
 
     /**
-     * The member's credentials exist before the core registers them, so that PersonalData starts their profile with
+     * The newcomer's credentials exist before the core registers them, so that PersonalData starts their profile with
      * their login email. A refused registration withdraws them.
      */
-    private function register(RegisterAMember $member): void
+    private function registerANewcomer(RegisterAMember $member): void
     {
+        $this->credentials->prepareTheInvitation($member->id, $member->loginEmail);
+
         try {
             $this->commandBus->dispatch($member);
         } catch (\Throwable $refusal) {
@@ -72,5 +80,14 @@ final readonly class RegisterAMemberController
 
             throw $refusal;
         }
+    }
+
+    /**
+     * A member brought back signs in again. Each invited member chooses their password with the code emailed.
+     */
+    private function invite(string $memberId): void
+    {
+        $this->credentials->letSignInAgain($memberId);
+        $this->credentials->sendTheInvitation($memberId);
     }
 }
