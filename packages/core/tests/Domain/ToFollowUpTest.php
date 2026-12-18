@@ -46,19 +46,20 @@ final class ToFollowUpTest extends TestCase
         yield 'quiet, with an exchange to come' => [[[ExchangeStatus::Done, '2026-11-10 09:00', Channel::Email], [ExchangeStatus::Planned, '2026-11-30 09:00', Channel::Meeting]], [], null];
         yield 'quiet, with an open to-do' => [[[ExchangeStatus::Done, '2026-11-10 09:00', Channel::Email]], [new Due('2026-11-30')], null];
         yield 'never met' => [[], [], null];
-        yield 'a missed call' => [[[ExchangeStatus::Planned, '2026-11-26 09:00', Channel::Call]], [], FollowUpReason::MissedCall];
-        yield 'a missed call, with a next step' => [[[ExchangeStatus::Planned, '2026-11-26 09:00', Channel::Call]], [new Due('2026-11-30')], FollowUpReason::MissedCall];
-        yield 'a missed call, quiet too' => [[[ExchangeStatus::Done, '2026-11-01 09:00', Channel::Email], [ExchangeStatus::Planned, '2026-11-26 09:00', Channel::Call]], [], FollowUpReason::MissedCall];
+        yield 'a call marked missed' => [[[ExchangeStatus::Missed, '2026-11-26 09:00', Channel::Call]], [], FollowUpReason::MissedCall];
+        yield 'a call marked missed, with a next step' => [[[ExchangeStatus::Missed, '2026-11-26 09:00', Channel::Call]], [new Due('2026-11-30')], FollowUpReason::MissedCall];
+        yield 'a call marked missed, quiet too' => [[[ExchangeStatus::Done, '2026-11-01 09:00', Channel::Email], [ExchangeStatus::Missed, '2026-11-13 09:00', Channel::Call]], [], FollowUpReason::MissedCall];
+        yield 'a call planned whose moment has passed, never marked' => [[[ExchangeStatus::Planned, '2026-11-26 09:00', Channel::Call]], [], null];
     }
 
     public function testTheMissedCallsComeFirstTheOldestFirstThenTheQuietestTheNewestOrganizationFirstOnATie(): void
     {
         $followUps = [
             $this->followUpOf('0193a000-0000-7000-8000-000000000001', [[ExchangeStatus::Done, '2026-11-10 09:00', Channel::Email]]),
-            $this->followUpOf('0193a000-0000-7000-8000-000000000002', [[ExchangeStatus::Planned, '2026-11-26 09:00', Channel::Call]]),
+            $this->followUpOf('0193a000-0000-7000-8000-000000000002', [[ExchangeStatus::Missed, '2026-11-26 09:00', Channel::Call]]),
             $this->followUpOf('0193a000-0000-7000-8000-000000000003', [[ExchangeStatus::Done, '2026-11-01 09:00', Channel::Email]]),
             $this->followUpOf('0193a000-0000-7000-8000-000000000004', [[ExchangeStatus::Done, '2026-11-20 09:00', Channel::Email]]),
-            $this->followUpOf('0193a000-0000-7000-8000-000000000005', [[ExchangeStatus::Planned, '2026-11-25 09:00', Channel::Call]]),
+            $this->followUpOf('0193a000-0000-7000-8000-000000000005', [[ExchangeStatus::Missed, '2026-11-25 09:00', Channel::Call]]),
             $this->followUpOf('0193a000-0000-7000-8000-000000000006', [[ExchangeStatus::Done, '2026-11-10 18:00', Channel::Call]]),
         ];
 

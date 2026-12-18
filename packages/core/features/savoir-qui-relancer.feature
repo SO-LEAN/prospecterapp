@@ -3,7 +3,7 @@
 Fonctionnalité: Savoir qui relancer
   En tant que prospecteur
   Je veux voir les organisations que je laisse refroidir : sans prochaine étape et silencieuses depuis 14 jours,
-  et celles dont j'ai manqué un appel
+  et celles dont j'ai marqué un appel manqué
   Afin de les relancer avant qu'elles m'oublient
 
   Contexte:
@@ -25,12 +25,38 @@ Fonctionnalité: Savoir qui relancer
     Quand je consulte qui relancer
     Alors "Safran SA" n'est pas à relancer
 
-  Scénario: Un appel manqué
+  Scénario: Un appel que j'ai marqué manqué est un appel manqué
     Soit l'organisation "Kiabi SAS" fait partie de mes organisations
     Et le contact "Ada Lovelace" de "Kiabi SAS"
     Et nous sommes le 25/11/2026 à 10h00
     Et j'ai planifié un appel avec "Ada Lovelace" le 26/11/2026 à 14h00
     Et nous sommes le 27/11/2026 à 10h00
+    Et j'ai marqué cet appel manqué
+    Quand je consulte qui relancer
+    Alors "Kiabi SAS" est à relancer : appel manqué du 26/11/2026 à 14h00
+
+  Scénario: Un appel en cours n'est pas un appel manqué
+    Soit l'organisation "Kiabi SAS" fait partie de mes organisations
+    Et le contact "Ada Lovelace" de "Kiabi SAS"
+    Et nous sommes le 25/11/2026 à 10h00
+    Et j'ai planifié un appel avec "Ada Lovelace" le 26/11/2026 à 14h00 pour 30 minutes
+    Et nous sommes le 26/11/2026 à 14h10
+    Quand je consulte qui relancer
+    Alors "Kiabi SAS" n'est pas à relancer
+
+  Scénario: Un appel passé que je n'ai pas encore traité n'est pas un appel manqué
+    Soit l'organisation "Kiabi SAS" fait partie de mes organisations
+    Et le contact "Ada Lovelace" de "Kiabi SAS"
+    Et nous sommes le 25/11/2026 à 10h00
+    Et j'ai planifié un appel avec "Ada Lovelace" le 26/11/2026 à 14h00
+    Et nous sommes le 27/11/2026 à 10h00
+    Quand je consulte qui relancer
+    Alors "Kiabi SAS" n'est pas à relancer
+
+  Scénario: Un appel noté sans aboutir est un appel manqué
+    Soit l'organisation "Kiabi SAS" fait partie de mes organisations
+    Et le contact "Ada Lovelace" de "Kiabi SAS"
+    Et j'ai noté un appel envoyé à "Ada Lovelace" le 26/11/2026 à 14h00 qui n'a pas abouti
     Quand je consulte qui relancer
     Alors "Kiabi SAS" est à relancer : appel manqué du 26/11/2026 à 14h00
 
@@ -41,6 +67,7 @@ Fonctionnalité: Savoir qui relancer
     Et j'ai noté un appel envoyé à "Ada Lovelace" le 20/11/2026 à 9h00
     Et j'ai planifié un appel avec "Ada Lovelace" le 26/11/2026 à 14h00
     Et nous sommes le 27/11/2026 à 10h00
+    Et j'ai marqué cet appel manqué
     Quand le suivi des organisations est recalculé
     Et je consulte qui relancer
     Alors "Kiabi SAS" est à relancer : appel manqué du 26/11/2026 à 14h00
@@ -51,6 +78,7 @@ Fonctionnalité: Savoir qui relancer
     Et nous sommes le 25/11/2026 à 10h00
     Et j'ai planifié un appel avec "Ada Lovelace" le 26/11/2026 à 14h00
     Et nous sommes le 27/11/2026 à 10h00
+    Et j'ai marqué cet appel manqué
     Et j'ai noté un appel envoyé à "Ada Lovelace" le 27/11/2026 à 9h00
     Quand je consulte qui relancer
     Alors "Kiabi SAS" n'est pas à relancer

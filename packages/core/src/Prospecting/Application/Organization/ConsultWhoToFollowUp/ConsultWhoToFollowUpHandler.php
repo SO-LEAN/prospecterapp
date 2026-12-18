@@ -50,7 +50,7 @@ final readonly class ConsultWhoToFollowUpHandler implements QueryHandler
             quietDays: $followUp->quietDaysAsOf($query->at),
             lastExchangeAt: $followUp->lastExchange()?->at,
             lastExchangeChannel: $followUp->lastExchange()?->channel->value,
-            missedCallAt: $followUp->missedCallAsOf($query->at)?->at,
+            missedCallAt: $followUp->missedCall()?->at,
         );
     }
 }

@@ -59,14 +59,22 @@ class OrganizationsToFollowUpApiTest extends ApiTestCase
         $this->assertSame(['href' => self::TO_FOLLOW_UP, 'method' => 'GET'], self::valueAt($answer, '_links', 'self'));
     }
 
-    public function testACallPlannedAndNeverLoggedIsMissed(): void
+    public function testACallLoggedMissedIsAMissedCall(): void
+    {
+        $kiabi = $this->anOrganization('Kiabi');
+        $this->noteACall($kiabi, '2026-10-14T16:00:00+00:00', missed: true);
+
+        $item = $this->itemOf($this->requestJson('GET', self::TO_FOLLOW_UP), $kiabi);
+
+        $this->assertSame(['missedCall', '2026-10-14T16:00:00+00:00', ['at' => '2026-10-14T16:00:00+00:00', 'channel' => 'call']], [$item['reason'], $item['missedCallAt'], $item['lastExchange']]);
+    }
+
+    public function testACallPlannedAndNeverMarkedIsNoMissedCall(): void
     {
         $kiabi = $this->anOrganization('Kiabi');
         $this->plannedCall($kiabi, '2026-10-14T16:00:00+00:00');
 
-        $item = $this->itemOf($this->requestJson('GET', self::TO_FOLLOW_UP), $kiabi);
-
-        $this->assertSame(['missedCall', '2026-10-14T16:00:00+00:00', null], [$item['reason'], $item['missedCallAt'], $item['lastExchange']]);
+        $this->assertNotContains($kiabi, array_column(self::recordsAt($this->requestJson('GET', self::TO_FOLLOW_UP), 'items'), 'id'));
     }
 
     public function testTheMemberAsksForAnotherThresholdAndTheLinksKeepIt(): void
@@ -156,9 +164,9 @@ class OrganizationsToFollowUpApiTest extends ApiTestCase
         return self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => $name]]), 'id');
     }
 
-    private function noteACall(string $organization, string $occurredAt): void
+    private function noteACall(string $organization, string $occurredAt, bool $missed = false): void
     {
-        $this->requestJson('POST', '/api/organizations/'.$organization.'/exchanges', ['exchange' => ['channel' => 'call', 'direction' => 'outbound', 'occurredAt' => $occurredAt]]);
+        $this->requestJson('POST', '/api/organizations/'.$organization.'/exchanges', ['exchange' => ['channel' => 'call', 'direction' => 'outbound', 'occurredAt' => $occurredAt, 'missed' => $missed]]);
         $this->assertResponseStatusCodeSame(201);
     }
 

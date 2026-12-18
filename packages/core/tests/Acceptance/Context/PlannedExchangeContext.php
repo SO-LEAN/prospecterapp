@@ -25,7 +25,7 @@ use Tests\Core\Double\StateOf;
 
 /**
  * What a prospector does with a planned exchange: mark it done or missed, move it, or cancel it. In the scenarios,
- * "cette visio" is the last exchange planned.
+ * "cette visio" or "cet appel" is the last exchange planned.
  */
 final class PlannedExchangeContext implements Context
 {
@@ -52,7 +52,7 @@ final class PlannedExchangeContext implements Context
         $this->markDone(Vocabulary::frenchMoment(sprintf('%s à %s', $day, $time)), null);
     }
 
-    #[Given('/^(?<done>j\'ai marqué|je marque) cette visio manquée$/')]
+    #[Given('/^(?<done>j\'ai marqué|je marque) (?:cette visio manquée|cet appel manqué)$/')]
     public function iMarkItMissed(string $done): void
     {
         $this->application->dispatch(new MarkExchangeMissed($this->application->signedIn(), $this->scenario->theExchange(), $this->application->now()));

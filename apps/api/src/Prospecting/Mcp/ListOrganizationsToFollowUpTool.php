@@ -41,7 +41,7 @@ final readonly class ListOrganizationsToFollowUpTool
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'list-organizations-to-follow-up', description: 'List the organizations of the member\'s account to follow up: those with a call planned that has passed and was never logged, the oldest first, then those with no next step and no exchange held for the given days, the quietest first.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[McpTool(name: 'list-organizations-to-follow-up', description: 'List the organizations of the member\'s account to follow up: those with a call marked or logged missed since their last exchange done, the oldest first, then those with no next step and no exchange held for the given days, the quietest first.', annotations: new ToolAnnotations(readOnlyHint: true))]
     public function __invoke(?string $timeZone = null, int $quietForDays = ConsultWhoToFollowUp::QUIET_FOR_DAYS): array
     {
         $this->access->denyUnlessGranted('ROLE_PROSPECTOR');

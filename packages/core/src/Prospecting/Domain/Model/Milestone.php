@@ -34,6 +34,21 @@ final readonly class Milestone
     }
 
     /**
+     * The oldest of the calls marked missed since the last exchange done. None without one: an exchange done since
+     * makes up for them.
+     *
+     * @param list<TrackedExchange> $exchanges
+     */
+    public static function missedCallAmong(array $exchanges): ?self
+    {
+        $lastDone = self::latestOf(array_filter($exchanges, static fn (TrackedExchange $exchange): bool => ExchangeStatus::Done === $exchange->status));
+        $missedCalls = array_filter($exchanges, static fn (TrackedExchange $exchange): bool => ExchangeStatus::Missed === $exchange->status && Channel::Call === $exchange->channel && $exchange->at > $lastDone?->at);
+        usort($missedCalls, static fn (TrackedExchange $one, TrackedExchange $other): int => $one->at <=> $other->at);
+
+        return null === ($oldest = $missedCalls[0] ?? null) ? null : new self($oldest->at, $oldest->channel);
+    }
+
+    /**
      * @param array<TrackedExchange> $exchanges
      */
     private static function latestOf(array $exchanges): ?self

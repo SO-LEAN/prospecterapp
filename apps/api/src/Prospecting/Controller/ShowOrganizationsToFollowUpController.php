@@ -38,7 +38,7 @@ final readonly class ShowOrganizationsToFollowUpController
     }
 
     #[Route('/api/me/organizations-to-follow-up', name: 'api_me_organizations_to_follow_up', methods: ['GET'])]
-    #[OA\Get(summary: 'Get the organizations of the member\'s account to follow up. An organization is to follow up when a call planned with it has passed and nobody logged it. It is also to follow up when it has neither an exchange to come nor an open to-do, and its last exchange held is at least the given days old, on the member\'s clock. That clock is UTC unless the request gives their time zone')]
+    #[OA\Get(summary: 'Get the organizations of the member\'s account to follow up. An organization is to follow up when a call with it was marked or logged missed, and no exchange was done since. A call still planned is not missed, even once its moment has passed. It is also to follow up when it has neither an exchange to come nor an open to-do, and its last exchange held is at least the given days old, on the member\'s clock. That clock is UTC unless the request gives their time zone')]
     #[OA\Response(response: 200, description: 'The missed calls first, the oldest first, then the organizations quiet for the longest', content: new Model(type: WhoToFollowUpResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
     #[OA\Response(response: 403, description: 'Not a prospector', content: new ProblemContent())]
