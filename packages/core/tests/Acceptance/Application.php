@@ -352,7 +352,11 @@ use Prospecter\Core\Prospecting\Application\Agenda\ConsultWhatIsToProcess\Consul
 use Prospecter\Core\Prospecting\Application\Agenda\ConsultWhatIsToProcess\ConsultWhatIsToProcessHandler;
 use Prospecter\Core\Prospecting\Application\Agenda\ConsultWhatIsToProcess\KeptWhatIsToProcess;
 use Prospecter\Core\Prospecting\Application\Agenda\ConsultWhatIsToProcess\WhatIsToProcess;
+use Prospecter\Core\Prospecting\Application\Agenda\ConsultWorkInProgress\ConsultWorkInProgress;
+use Prospecter\Core\Prospecting\Application\Agenda\ConsultWorkInProgress\ConsultWorkInProgressHandler;
+use Prospecter\Core\Prospecting\Application\Agenda\ConsultWorkInProgress\KeptWorkInProgress;
 use Prospecter\Core\Prospecting\Application\Agenda\PublishedHeldExchanges;
+use Prospecter\Core\Prospecting\Application\Agenda\WorkInProgress;
 use Prospecter\Core\Prospecting\Application\Attachment\AttachFile\AttachFileHandler;
 use Prospecter\Core\Prospecting\Application\Attachment\DiscardAttachmentsOfErasedExchange\DiscardAttachmentsOfErasedExchangeHandler;
 use Prospecter\Core\Prospecting\Application\Attachment\DiscardRemovedAttachment\DiscardRemovedAttachmentHandler;
@@ -1790,6 +1794,16 @@ final class Application
         $kept = new KeptCalendar();
 
         return $this->ask(new ConsultCalendarHandler($this->calendarRetriever, $this->toDoListRetriever, $this->prospectors, $this->agendaInterlocutors), $query, $kept) ? $kept->calendar : null;
+    }
+
+    /**
+     * None when refused: `refusal()` tells why.
+     */
+    public function consultWorkInProgress(ConsultWorkInProgress $query): ?WorkInProgress
+    {
+        $kept = new KeptWorkInProgress();
+
+        return $this->ask(new ConsultWorkInProgressHandler($this->heldExchangeRetriever, $this->toDoListRetriever), $query, $kept) ? $kept->workInProgress : null;
     }
 
     public function consultMyDay(ConsultMyDay $query): ?MyDay
