@@ -405,6 +405,7 @@ use Prospecter\Core\Prospecting\Application\Contact\PublishUnattachedContactEras
 use Prospecter\Core\Prospecting\Application\Contact\PushBackErasureOfContactToAttach\PushBackErasureOfContactToAttachHandler;
 use Prospecter\Core\Prospecting\Application\Contact\RemoveContact\RemoveContactHandler;
 use Prospecter\Core\Prospecting\Application\Contact\TrackContactFollowUp\TrackContactFollowUpHandler;
+use Prospecter\Core\Prospecting\Application\Contact\TransferContact\TransferContactHandler;
 use Prospecter\Core\Prospecting\Application\Contact\WhichContactsOthersHold\WhichContactsOthersHoldHandler;
 use Prospecter\Core\Prospecting\Application\Contact\WhichOrganizationsNameTheseContacts\WhichOrganizationsNameTheseContactsHandler;
 use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
@@ -1992,6 +1993,7 @@ final class Application
             new KeepToDoOfAttachedContactHandler($this->toDos, $this->events),
             new KeepExchangeOfAttachedContactHandler($this->exchanges, $this->events),
             new AttachContactToAttachHandler($this->contactsToAttach, $this->events),
+            new TransferContactHandler($this->contactsToAttach, $this->prospectors, $this->events),
             new EraseExchangeOfContactLeftUnattachedHandler($this->exchanges, $this->events),
             new ForgetErasedCampaignHandler($this->exchanges, $this->events),
             new ForgetCampaignOfExchangeHandler($this->exchanges, $this->events),
