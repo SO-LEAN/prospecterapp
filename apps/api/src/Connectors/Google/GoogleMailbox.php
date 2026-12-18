@@ -194,13 +194,15 @@ final readonly class GoogleMailbox implements ProviderMailbox
 
     /**
      * Gmail searches for the address as the sender or as a recipient (`{from: to:}`, either of them), copies included.
-     * The import keeps only the sender and the recipients in « To ». The newest messages come first, on one page.
+     * Without a moment, it searches the whole mailbox. The import keeps only the sender and the recipients in « To ».
+     * The newest messages come first, on one page.
      *
      * @see https://support.google.com/mail/answer/7190
      */
     public function messagesExchangedWith(ClientCredentials $client, RefreshToken $refreshToken, Email $address, ?\DateTimeImmutable $after, int $atMost): array
     {
-        $query = ['q' => sprintf('{from:%1$s to:%1$s} after:%2$d %3$s', $address->value, $after?->getTimestamp() ?? 0, self::NOT_EXCHANGED), 'maxResults' => $atMost];
+        $since = null === $after ? '' : sprintf(' after:%d', $after->getTimestamp());
+        $query = ['q' => sprintf('{from:%1$s to:%1$s}%2$s %3$s', $address->value, $since, self::NOT_EXCHANGED), 'maxResults' => $atMost];
         $page = $this->answerOf($client, $this->read($client, $refreshToken, '/users/me/messages', $query));
 
         return self::idsOf($page['messages'] ?? []);

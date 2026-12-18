@@ -196,6 +196,18 @@ class GoogleMailboxTest extends TestCase
         ], $this->calls);
     }
 
+    public function testWithoutAMomentTheMessagesExchangedWithAnAddressAreSearchedInTheWholeMailbox(): void
+    {
+        $mailbox = $this->mailbox(new JsonMockResponse(['messages' => [['id' => 'm1']]]));
+
+        $messageIds = $mailbox->messagesExchangedWith(self::client(), new RefreshToken('a-token'), new Email('ada@acme.fr'), null, 200);
+
+        $this->assertSame(['m1'], $messageIds);
+        $this->assertSame([
+            ['GET', self::GMAIL_URL.'/users/me/messages?q=%7Bfrom:ada@acme.fr%20to:ada@acme.fr%7D%20-in:draft%20-in:spam%20-in:trash&maxResults=200', null],
+        ], $this->calls);
+    }
+
     #[DataProvider('accessRefused')]
     public function testASearchGmailNoLongerGrantsIsAnAccessRevoked(int $status): void
     {
