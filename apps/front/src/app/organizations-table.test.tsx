@@ -641,6 +641,29 @@ describe('the organizations’ table', () => {
       expect(screen.getByRole('button', { name: 'En conversation' })).toHaveAttribute('aria-pressed', 'true')
     })
 
+    it('sets each chosen status apart with a check, and no other', async () => {
+      theApiAnswers({
+        [`/api/organizations?${new URLSearchParams({ q: '', status: 'contacted,client' })}`]: aSlice([acme]),
+      })
+      await renderTheSpaAt('/organizations?status=contacted,client')
+      await screen.findByRole('link', { name: 'Organisation 1' })
+
+      const checked = within(screen.getByRole('group', { name: 'Statut' }))
+        .getAllByRole('button')
+        .filter((status) => status.querySelector('.lucide-check') !== null)
+      expect(checked.map((status) => status.textContent)).toEqual(['Contactée', 'Cliente'])
+    })
+
+    it('sets « Sans prochaine étape » apart with a check once it is on', async () => {
+      theApiAnswers({ '/api/organizations?q=&withoutNextStep=true': aSlice([safran]) })
+      await renderTheSpaAt('/organizations?withoutNextStep=true')
+      await screen.findByRole('link', { name: 'Safran SA' })
+
+      expect(
+        screen.getByRole('button', { name: 'Sans prochaine étape' }).querySelector('.lucide-check'),
+      ).not.toBeNull()
+    })
+
     it('lists them all again once no status is chosen, which the address no longer names', async () => {
       theApiAnswers({
         '/api/organizations?q=': aSlice([acme, safran]),
