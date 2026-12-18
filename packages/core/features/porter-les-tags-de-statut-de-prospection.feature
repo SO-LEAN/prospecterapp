@@ -1,5 +1,5 @@
 # language: fr
-@PutTags @SearchContactsByTags @SearchOrganizationsByTags @RecordProspectingStatus @ConsultSuggestedTags @RebuildTags
+@PutTags @SearchContactsByTags @SearchProspectedOrganizations @RecordProspectingStatus @ConsultSuggestedTags @RebuildTags
 Fonctionnalité: Mes organisations et mes contacts portent le tag de leur statut de prospection
   En tant que prospecteur
   Je veux retrouver mes organisations et mes contacts selon où j'en suis avec eux

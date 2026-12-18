@@ -8,6 +8,7 @@ use Prospecter\Core\Prospecting\Application\Port\FoundContactRetriever;
 use Prospecter\Core\Prospecting\Application\Port\FoundOrganizationRetriever;
 use Prospecter\Core\Prospecting\Application\Port\OrganizationOfContactRetriever;
 use Prospecter\Core\Prospecting\Application\Port\OrganizationSummaryRetriever;
+use Prospecter\Core\Prospecting\Application\Port\TaggedOrganizations;
 use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationOrder;
@@ -35,6 +36,7 @@ final readonly class SearchProspectedOrganizationsHandler implements QueryHandle
         private Prospectors $prospectors,
         private FoundContactRetriever $foundContactRetriever,
         private OrganizationOfContactRetriever $organizationOfContactRetriever,
+        private TaggedOrganizations $taggedOrganizations,
     ) {
     }
 
@@ -45,16 +47,20 @@ final readonly class SearchProspectedOrganizationsHandler implements QueryHandle
         $search = SearchKey::of($query->query);
         $order = OrganizationOrder::from($query->order);
         $contactsFound = null === $search ? [] : $this->contactsFoundByOrganization($prospectorId, $accountId, $query->query);
-        $found = null === $search ? null : $this->idsFoundBy($accountId, $search, array_keys($contactsFound));
+        $tagged = [] === $query->tags ? null : $this->taggedOrganizations->carrying($accountId, $query->tags);
+        $found = $tagged ?? (null === $search ? null : $this->idsFoundBy($accountId, $search, array_keys($contactsFound)));
 
         if (OrganizationOrder::Newest === $order && !$query->withoutNextStep && [] === $query->statuses && [] === $query->temperatures) {
-            $page = null === $found ? $this->foundOrganizationRetriever->sliceProspectedBy($accountId, null, $query->after, $query->max) : $this->sliceOf($accountId, self::newestFirst($found), $query->after, $query->max);
+            $kept = null === $found ? null : self::newestFirst($found);
+            $page = null === $kept ? $this->foundOrganizationRetriever->sliceProspectedBy($accountId, null, $query->after, $query->max) : $this->sliceOf($accountId, $kept, $query->after, $query->max);
             $followUps = $this->followUps->ofOrganizations($accountId, array_map(static fn (FoundOrganization $organization): OrganizationId => new OrganizationId($organization->id), $page->organizations));
         } else {
             $followUps = FollowUpOrder::of(self::withTheTemperatures(self::withTheStatuses($this->followUpsFoundBy($accountId, $found), $query->statuses), $query->temperatures, $query->asOf), $order, $query->withoutNextStep, $query->asOf);
-            $page = $this->sliceOf($accountId, array_map(static fn (FollowUp $followUp): OrganizationId => $followUp->organization(), $followUps), $query->after, $query->max);
+            $kept = array_map(static fn (FollowUp $followUp): OrganizationId => $followUp->organization(), $followUps);
+            $page = $this->sliceOf($accountId, $kept, $query->after, $query->max);
         }
 
+        $page = null === $tagged ? $page : $page->counted(count($kept ?? []));
         $output->present($page->with(self::withContactsFound($this->followedUp($page->organizations, $followUps, $query->asOf), $contactsFound)));
     }
 

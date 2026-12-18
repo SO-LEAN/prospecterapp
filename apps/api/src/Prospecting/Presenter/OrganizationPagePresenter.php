@@ -31,6 +31,9 @@ use Prospecter\Core\Prospecting\Application\PossibleDuplicate;
  */
 final class OrganizationPagePresenter implements SearchProspectedOrganizationsOutput
 {
+    private const string SEARCH = 'api_organizations_search';
+    private const string SEARCH_BY_TAGS = 'api_organizations_search_by_tags';
+
     public private(set) OrganizationPageResource $resource;
 
     /**
@@ -39,32 +42,47 @@ final class OrganizationPagePresenter implements SearchProspectedOrganizationsOu
     public private(set) array $contactsFound = [];
 
     /**
+     * How many organizations a search by tags keeps in all, null for a search that counts none.
+     */
+    public private(set) ?int $found = null;
+
+    /**
      * @param ?IntentLinks          $intentLinks what decides each organization's links, null for summaries that offer none
+     * @param string                $route       the list's route, which its links lead to
      * @param array<string, string> $listing     the search, the order and the filter, which the list's links keep
      */
-    private function __construct(private readonly ImageResourceFactory $imageResourceFactory, private readonly Links $links, private readonly ?IntentLinks $intentLinks, private readonly array $listing)
+    private function __construct(private readonly ImageResourceFactory $imageResourceFactory, private readonly Links $links, private readonly ?IntentLinks $intentLinks, private readonly string $route, private readonly array $listing)
     {
     }
 
     public static function offeringTheirCommands(ImageResourceFactory $imageResourceFactory, Links $links, IntentLinks $intentLinks, OrganizationListQuery $query): self
     {
-        return new self($imageResourceFactory, $links, $intentLinks, array_filter(['q' => $query->q, 'order' => 'newest' === $query->order ? '' : $query->order, 'withoutNextStep' => $query->withoutNextStep ? '1' : '', 'status' => $query->status, 'temperature' => $query->temperature]));
+        return new self($imageResourceFactory, $links, $intentLinks, self::SEARCH, array_filter(['q' => $query->q, 'order' => 'newest' === $query->order ? '' : $query->order, 'withoutNextStep' => $query->withoutNextStep ? '1' : '', 'status' => $query->status, 'temperature' => $query->temperature]));
+    }
+
+    /**
+     * @param string $tags the chosen tags, as the query names them
+     */
+    public static function ofTheTags(ImageResourceFactory $imageResourceFactory, Links $links, IntentLinks $intentLinks, string $tags): self
+    {
+        return new self($imageResourceFactory, $links, $intentLinks, self::SEARCH_BY_TAGS, ['tags' => $tags]);
     }
 
     public static function asMarkers(ImageResourceFactory $imageResourceFactory, Links $links): self
     {
-        return new self($imageResourceFactory, $links, null, []);
+        return new self($imageResourceFactory, $links, null, self::SEARCH, []);
     }
 
     public function present(FoundOrganizationPage $page): void
     {
+        $this->found = $page->found;
         $this->contactsFound = array_column(array_map(static fn (FoundOrganization $organization): array => [$organization->id, $organization->contactsFound], $page->organizations), 1, 0);
         $this->resource = new OrganizationPageResource(
             items: $this->summarized($page->organizations),
             links: new OrganizationPageLinksResource(
-                $this->links->to('api_organizations_search', $this->listing),
+                $this->links->to($this->route, $this->listing),
                 $this->links->to('api_organizations_start_prospecting'),
-                null === $page->next ? null : $this->links->to('api_organizations_search', [...$this->listing, 'after' => $page->next]),
+                null === $page->next ? null : $this->links->to($this->route, [...$this->listing, 'after' => $page->next]),
             ),
         );
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Organizations\Resource;
 
+use App\Prospecting\Resource\OrganizationPageLinksResource;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
@@ -23,7 +24,7 @@ final readonly class TaggedOrganizationListResource
         public int $found,
         #[SerializedName('_links')]
         #[Context([AbstractObjectNormalizer::SKIP_NULL_VALUES => true])]
-        public TaggedOrganizationListLinksResource $links,
+        public OrganizationPageLinksResource $links,
     ) {
     }
 }
