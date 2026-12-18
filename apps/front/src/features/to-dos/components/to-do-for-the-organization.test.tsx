@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { withMySalesCalendar } from '@/test/my-sales-calendar'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { THE_MOMENT_OF_THE_TESTS } from '@/test/the-moment-of-the-tests'
 import type { ToDoList } from '../queries'
@@ -60,7 +61,9 @@ const tomorrow = () => {
 
 async function openFor(onClose = () => {}) {
   await renderInARouter(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <QueryClientProvider
+      client={withMySalesCalendar(new QueryClient({ defaultOptions: { queries: { retry: false } } }))}
+    >
       <ToDoForTheOrganization
         organization={{ id: SAFRAN, name: 'Safran SA' }}
         recipients={RECIPIENTS}
