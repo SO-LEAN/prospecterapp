@@ -21,9 +21,11 @@ use Prospecter\Core\Prospecting\Application\ToDo\NoteToDo\NoteToDo;
 use Prospecter\Core\Prospecting\Application\ToDo\ReviseToDo\ReviseToDo;
 use Prospecter\Core\Prospecting\Application\ToDo\StopKeepingToDo\StopKeepingToDo;
 use Prospecter\Core\Prospecting\Application\ToDo\TickOffToDo\TickOffToDo;
+use Prospecter\Core\Prospecting\Application\ToDo\TransferToDo\TransferToDo;
 use Prospecter\Core\Prospecting\Application\ToDo\UntickToDo\UntickToDo;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 use Prospecter\Core\Prospecting\Domain\Event\ToDoLeftWithoutOrganization;
+use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\Core\Acceptance\Expect;
 use Tests\Core\Acceptance\Vocabulary;
 
@@ -155,6 +157,12 @@ final class ToDoContext implements Context
         $this->keepAttachedContactsToDo($organization, $this->application->newIdentity());
     }
 
+    #[When('la réaction au transfert à :colleague transfère une action à faire effacée depuis')]
+    public function theReactionToTheTransferTransfersAToDoErasedSince(string $colleague): void
+    {
+        $this->application->dispatch(new TransferToDo($this->scenario->meAsProspector()->accountId->value, $this->application->signedIn(), $this->scenario->memberIdOf($colleague)->value, $this->application->newIdentity(), $this->application->now()));
+    }
+
     private function keepAttachedContactsToDo(string $organization, string $toDo): void
     {
         $this->application->dispatch(new KeepToDoOfAttachedContact($this->scenario->meAsProspector()->accountId->value, $this->application->signedIn(), $this->scenario->idOf($organization), $toDo, $this->application->now()));
@@ -188,6 +196,12 @@ final class ToDoContext implements Context
         $columns = array_flip($table->getRow(0));
 
         Expect::same($table->getColumnsHash(), array_map(static fn (ToDoInList $toDo): array => array_replace($columns, array_intersect_key(self::describe($toDo), $columns)), $this->toDosOf($name)));
+    }
+
+    #[Then('les actions à faire de :name sont détenues par :')]
+    public function theToDosAreHeldBy(string $name, TableNode $table): void
+    {
+        Expect::same($table->getColumnsHash(), array_map(fn (ToDoInList $toDo): array => ['texte' => $toDo->text, 'détenteur' => $this->scenario->nameOfMember(new MemberId($toDo->heldBy))], $this->toDosOf($name)));
     }
 
     #[Then('mes actions à faire sont :')]
