@@ -94,7 +94,7 @@ final readonly class RegisterMemberCommand
     private function registerInTheAccountOf(string $administrator, string $memberId, MemberToRegister $member): void
     {
         try {
-            $this->commands->dispatch(new RegisterAMember(administratorId: $administrator, id: $memberId, profileId: $this->identities->next(), roles: $member->roles, executedAt: $this->clock->now()));
+            $this->commands->dispatch(new RegisterAMember(administratorId: $administrator, id: $memberId, profileId: $this->identities->next(), loginEmail: $member->email, roles: $member->roles, executedAt: $this->clock->now()));
         } catch (\Throwable $refusal) {
             $this->credentials->withdraw($memberId);
 

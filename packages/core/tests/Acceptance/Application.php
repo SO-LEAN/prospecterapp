@@ -737,6 +737,7 @@ use Tests\Core\Double\InMemoryFoundOrganizationRetriever;
 use Tests\Core\Double\InMemoryHeldExchangeRetriever;
 use Tests\Core\Double\InMemoryListedAccountRetriever;
 use Tests\Core\Double\InMemoryListedSignUpRetriever;
+use Tests\Core\Double\InMemoryLoginEmailHolders;
 use Tests\Core\Double\InMemoryLoginEmails;
 use Tests\Core\Double\InMemoryMailImportsRetriever;
 use Tests\Core\Double\InMemoryMemberPresentationRetriever;
@@ -2061,7 +2062,7 @@ final class Application
             new FreezeASignUpHandler($this->signUps, $this->events),
             new SignUpAgainHandler($this->signUps, $this->events),
             new OpenTheSignedUpAccountHandler($this->accounts, $this->mySignUpRetriever, $this->events),
-            new RegisterAMemberHandler($this->members, $this->events),
+            new RegisterAMemberHandler($this->members, new InMemoryLoginEmailHolders($this->loginEmails), $this->events),
             new ChangeAMembersRolesHandler($this->members, new AccountAdministrators($this->members), $this->events),
             new RemoveAMemberHandler($this->members, $this->events),
             new ChangeMyRemindersHandler($this->members, $this->events),

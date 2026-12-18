@@ -49,8 +49,9 @@ final class MemberContext implements Context
         $values = Vocabulary::values(Vocabulary::rows($table));
         $member = $this->application->newIdentity();
         $profile = $this->application->newIdentity();
-        $this->theNewcomerSignsInWith($member, $values['e-mail de connexion']);
-        $this->application->dispatch(new RegisterAMember($this->application->signedIn(), $member, $profile, Vocabulary::roles($values['rôles']), $this->application->now()));
+        $loginEmail = $values['e-mail de connexion'] ?? sprintf('%s@exemple.fr', strtolower($name));
+        $this->theNewcomerSignsInWith($member, $values['e-mail de connexion'] ?? null);
+        $this->application->dispatch(new RegisterAMember($this->application->signedIn(), $member, $profile, $loginEmail, Vocabulary::roles($values['rôles']), $this->application->now()));
 
         if (null === $this->application->refusal()) {
             $this->scenario->rememberMember($name, new MemberId($member));
@@ -58,10 +59,21 @@ final class MemberContext implements Context
         }
     }
 
-    #[When('je donne à :name les rôles :roles')]
-    public function iGiveTheRoles(string $name, string $roles): void
+    /**
+     * Invites whoever signs in with the email, as the team's screen does. Authentication keeps the email of a newcomer
+     * before Accounts registers them, as the API does.
+     */
+    #[When('j\'invite :loginEmail à mon compte :')]
+    public function iInvite(string $loginEmail, TableNode $table): void
     {
-        $this->application->dispatch(new ChangeAMembersRoles($this->application->signedIn(), $this->scenario->memberIdOf($name)->value, Vocabulary::roles('' === $roles ? null : $roles), $this->application->now()));
+        $values = Vocabulary::values(Vocabulary::rows($table));
+        $newcomer = $this->application->newIdentity();
+
+        if (null === $this->application->loginEmails->holderOf(new Email($loginEmail))) {
+            $this->theNewcomerSignsInWith($newcomer, $loginEmail);
+        }
+
+        $this->application->dispatch(new RegisterAMember($this->application->signedIn(), $newcomer, $this->application->newIdentity(), $loginEmail, Vocabulary::roles($values['rôles']), $this->application->now()));
     }
 
     #[Given('j\'ai retiré :name du compte')]
@@ -75,6 +87,22 @@ final class MemberContext implements Context
     public function noReactionToTheRemovalFails(): void
     {
         Expect::same([], array_map(static fn (\Throwable $failure): string => $failure->getMessage(), $this->application->events->failuresOf(MemberRemoved::class)));
+    }
+
+    /**
+     * A person whose sign-up opened no account yet, or was refused: authentication knows their email under the sign-up's
+     * id, which names no member.
+     */
+    #[Given('une personne qui n\'est membre d\'aucun compte se connecte avec :loginEmail')]
+    public function aPersonWhoIsNoMemberSignsInWith(string $loginEmail): void
+    {
+        $this->application->loginEmails->signsInWith(new MemberId($this->application->newIdentity()), new Email($loginEmail));
+    }
+
+    #[When('je donne à :name les rôles :roles')]
+    public function iGiveTheRoles(string $name, string $roles): void
+    {
+        $this->application->dispatch(new ChangeAMembersRoles($this->application->signedIn(), $this->scenario->memberIdOf($name)->value, Vocabulary::roles('' === $roles ? null : $roles), $this->application->now()));
     }
 
     #[Given(':name se connecte avec :loginEmail')]
@@ -154,6 +182,12 @@ final class MemberContext implements Context
     public function isInTheTeam(string $name, string $account): void
     {
         Expect::that(array_any($this->teamOf($account), fn (MemberId $member): bool => $member->equals($this->scenario->memberIdOf($name))), sprintf('%s was expected in the team of %s', $name, $account));
+    }
+
+    #[Then(':name n\'est pas dans l\'équipe de :account')]
+    public function isNotInTheTeam(string $name, string $account): void
+    {
+        Expect::that(!array_any($this->teamOf($account), fn (MemberId $member): bool => $member->equals($this->scenario->memberIdOf($name))), sprintf('%s was not expected in the team of %s', $name, $account));
     }
 
     #[Then('le refus dit que le membre :name est inconnu')]

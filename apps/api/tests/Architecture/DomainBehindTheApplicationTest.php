@@ -76,6 +76,7 @@ class DomainBehindTheApplicationTest extends TestCase
         'Accounts/SchoolCalendar/DataEducationSchoolCalendar.php',
         'Shared/GeoplateformeGeoLocation.php',
         'SignIn/CognitoLoginEmails.php',
+        'SignIn/CognitoLoginEmailHolders.php',
         'Prospecting/Storage/PrivateStorageClient.php',
         'Demo/DemoData.php',
         'Demo/DemoSchoolHolidays.php',
