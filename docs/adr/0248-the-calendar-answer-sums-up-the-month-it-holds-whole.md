@@ -61,6 +61,7 @@ The maintainer chose to amend this record rather than add one. This is the sales
 
 - The front keeps no table of public holidays or school holidays. Its screens read `GET /api/me/sales-calendar`, a year per answer: the year of the day they show, the year before and the year after (`useSalesCalendar`). `salesCalendarOf` joins the answers.
 - The month's summary counts its public holidays on that calendar: those that fall on a weekday (`publicHolidaysOnWorkdaysIn`). `GET /api/me/calendar` does not give them. The calendar page reads the sales calendar anyway for its background, so the number needs no new field and no change to the API.
+- This replaces the consequence that the number moves to the API once the core holds the sales calendar: the number stays in the front, counted on the core's calendar.
 
 ## Revisit when
 
