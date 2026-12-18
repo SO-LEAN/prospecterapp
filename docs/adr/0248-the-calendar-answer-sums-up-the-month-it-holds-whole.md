@@ -3,7 +3,7 @@
 - Date: 2026-12-01
 - Type: architecture
 - Status: Accepted
-- Implemented by: `packages/core/src/Prospecting/Domain/Model/CalendarPeriod.php` (`wholeMonth()`), `packages/core/src/Prospecting/Application/Agenda/ConsultCalendar/MonthInCalendar.php`, `features/consulter-mon-calendrier.feature`, `apps/api/src/Contacts/Resource/CalendarMonthResource.php` (`GET /api/me/calendar`), `apps/front/src/features/exchanges/calendar/components/month-summary.tsx`, `apps/front/src/shared/lib/sales-calendar.ts` (`publicHolidaysOnWorkdaysIn`); amended by `packages/core/src/Accounts/Domain/Rule/PublicHolidays.php`, `LikelyBridges.php`, `Accounts/Domain/Model/HolidayCalendar.php`, `Accounts/Application/SalesCalendar/ConsultMySalesCalendar`, `features/mon-calendrier-de-vente.feature`, `apps/api/src/Me/Controller/ConsultMySalesCalendarController.php` (`GET /api/me/sales-calendar`), `apps/api/src/Me/Mcp/ConsultMySalesCalendarTool.php`; amended by `packages/core/src/Accounts/Application/SalesCalendar/SynchronizeSchoolHolidays`, `RenewSchoolHolidays`, `Accounts/Domain/Rule/SchoolHolidaysRenewal.php`, `features/les-vacances-scolaires.feature`, `apps/api/src/Accounts/SchoolCalendar/DataEducationSchoolCalendar.php`, `SchoolHolidaysRenewer.php`, `apps/api/src/Accounts/Controller/SynchronizeSchoolHolidaysController.php` (`POST /api/school-holidays/synchronize`), `apps/front/src/routes/super-admin/school-holidays.tsx`
+- Implemented by: `packages/core/src/Prospecting/Domain/Model/CalendarPeriod.php` (`wholeMonth()`), `packages/core/src/Prospecting/Application/Agenda/ConsultCalendar/MonthInCalendar.php`, `features/consulter-mon-calendrier.feature`, `apps/api/src/Contacts/Resource/CalendarMonthResource.php` (`GET /api/me/calendar`), `apps/front/src/features/exchanges/calendar/components/month-summary.tsx`, `apps/front/src/shared/lib/sales-calendar.ts` (`publicHolidaysOnWorkdaysIn`); amended by `packages/core/src/Accounts/Domain/Rule/PublicHolidays.php`, `LikelyBridges.php`, `Accounts/Domain/Model/HolidayCalendar.php`, `Accounts/Application/SalesCalendar/ConsultMySalesCalendar`, `features/mon-calendrier-de-vente.feature`, `apps/api/src/Me/Controller/ConsultMySalesCalendarController.php` (`GET /api/me/sales-calendar`), `apps/api/src/Me/Mcp/ConsultMySalesCalendarTool.php`; amended by `packages/core/src/Accounts/Application/SalesCalendar/SynchronizeSchoolHolidays`, `RenewSchoolHolidays`, `Accounts/Domain/Rule/SchoolHolidaysRenewal.php`, `features/les-vacances-scolaires.feature`, `apps/api/src/Accounts/SchoolCalendar/DataEducationSchoolCalendar.php`, `SchoolHolidaysRenewer.php`, `apps/api/src/Accounts/Controller/SynchronizeSchoolHolidaysController.php` (`POST /api/school-holidays/synchronize`), `apps/front/src/routes/super-admin/school-holidays.tsx`; amended by `apps/front/src/shared/hooks/use-sales-calendar.ts`, `apps/front/src/shared/lib/sales-calendar.ts` (`salesCalendarOf`)
 
 ## Context
 
@@ -55,6 +55,13 @@ The maintainer chose to amend this record rather than add one. This is the sales
 - Only the super administrator synchronizes them at once, from their mode or with `app:school-holidays:synchronize`, since the holidays belong to the whole platform. The core knows no super administrator: the API refuses anyone else, and answers a 503 `schoolCalendarUnreachable` when the National Education does not answer.
 - `ConsultMySalesCalendar` gives every zone's holidays that overlap the period. Choosing an account's zones is a later ticket. The demonstration loads the holidays published on 1 December 2026, so the local stack and the tests need no network.
 
+## Amendment, 2026-12-18: the screens read the core's sales calendar
+
+The maintainer chose to amend this record rather than add one. This is the sales calendar's last step.
+
+- The front keeps no table of public holidays or school holidays. Its screens read `GET /api/me/sales-calendar`, a year per answer: the year of the day they show, the year before and the year after (`useSalesCalendar`). `salesCalendarOf` joins the answers.
+- The month's summary counts its public holidays on that calendar: those that fall on a weekday (`publicHolidaysOnWorkdaysIn`). `GET /api/me/calendar` does not give them. The calendar page reads the sales calendar anyway for its background, so the number needs no new field and no change to the API.
+
 ## Revisit when
 
-The screen reads the core's sales calendar: the calendar's answer then gives the month's public holidays too, and the front stops reading its own table for them.
+The core or an MCP client needs the month's number of public holidays: `ConsultCalendar` would then give it in its month.
