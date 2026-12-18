@@ -433,5 +433,12 @@
     "events": ["MemberRemoved.v1"],
     "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\HandOverContactsOfRemovedMemberPolicy",
     "inbox": true
+  },
+  "booking-close-the-removed-hosts-booking": {
+    "context": "booking",
+    "sources": ["prospecter.accounts"],
+    "events": ["MemberRemoved.v1"],
+    "policy": "Prospecter\\Core\\Booking\\Application\\Policy\\CloseTheRemovedHostsBookingPolicy",
+    "inbox": true
   }
 }

@@ -167,6 +167,8 @@ describe('the wall of a context', () => {
     ).toEqual([
       'Exchange facts changed → Forget appointment of erased exchange',
       'Forget appointment of erased exchange → Forget appointment of erased exchange',
+      'Member removed → Close the removed hosts booking',
+      'Close the removed hosts booking → Close the removed hosts booking',
       'Slot booked → Identify booker',
     ])
   })
