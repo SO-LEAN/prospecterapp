@@ -8,4 +8,5 @@ enum TeamIntent
 {
     case RegisterAMember;
     case ChangeAMembersRoles;
+    case RemoveAMember;
 }

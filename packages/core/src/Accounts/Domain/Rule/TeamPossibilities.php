@@ -8,8 +8,9 @@ use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Accounts\Domain\Model\TeamIntent;
 
 /**
- * What a member may do on their account's team. Only an administrator registers a member and changes a member's roles,
- * as `Member::registerBy()` and `Member::changeRolesBy()` decide. Any other member may only see the team.
+ * What a member may do on their account's team. Only an administrator registers a member, changes a member's roles and
+ * removes a member, as `Member::registerBy()`, `Member::changeRolesBy()` and `Member::removeBy()` decide. Any other
+ * member may only see the team.
  */
 final class TeamPossibilities
 {
@@ -23,13 +24,24 @@ final class TeamPossibilities
     }
 
     /**
-     * What the member may do on each member of their team, themselves included.
+     * What the member may do on themselves in their team: an administrator changes their own roles.
      *
      * @return list<TeamIntent>
      */
     #[\NoDiscard]
-    public static function onEachTeammateGiven(Role ...$roles): array
+    public static function onMyselfGiven(Role ...$roles): array
     {
         return AdministrationRight::isGrantedBy(...$roles) ? [TeamIntent::ChangeAMembersRoles] : [];
+    }
+
+    /**
+     * What the member may do on another member of their team: an administrator changes their roles and removes them.
+     *
+     * @return list<TeamIntent>
+     */
+    #[\NoDiscard]
+    public static function onAnotherTeammateGiven(Role ...$roles): array
+    {
+        return AdministrationRight::isGrantedBy(...$roles) ? [TeamIntent::ChangeAMembersRoles, TeamIntent::RemoveAMember] : [];
     }
 }

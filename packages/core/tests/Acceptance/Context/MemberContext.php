@@ -12,8 +12,10 @@ use Behat\Step\When;
 use Prospecter\Core\Accounts\Application\Member\ChangeAMembersRoles\ChangeAMembersRoles;
 use Prospecter\Core\Accounts\Application\Member\MyTeam;
 use Prospecter\Core\Accounts\Application\Member\RegisterAMember\RegisterAMember;
+use Prospecter\Core\Accounts\Application\Member\RemoveAMember\RemoveAMember;
 use Prospecter\Core\Accounts\Application\Member\Teammate;
 use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembers;
+use Prospecter\Core\Accounts\Domain\Model\Member;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\PersonalData\Application\Profile\GiveTheProfileItsLoginEmail\GiveTheProfileItsLoginEmail;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
@@ -59,6 +61,13 @@ final class MemberContext implements Context
     public function iGiveTheRoles(string $name, string $roles): void
     {
         $this->application->dispatch(new ChangeAMembersRoles($this->application->signedIn(), $this->scenario->memberIdOf($name)->value, Vocabulary::roles('' === $roles ? null : $roles), $this->application->now()));
+    }
+
+    #[Given('j\'ai retiré :name du compte')]
+    #[When('je retire :name du compte')]
+    public function iRemoveAMember(string $name): void
+    {
+        $this->application->dispatch(new RemoveAMember($this->application->signedIn(), $this->scenario->memberIdOf($name)->value, $this->application->now()));
     }
 
     #[Given(':name se connecte avec :loginEmail')]
@@ -108,14 +117,15 @@ final class MemberContext implements Context
         Expect::same([], Expect::present($this->team, 'My team was expected')->teamIntents);
     }
 
-    #[Then('je peux sur chaque membre de mon équipe :')]
-    public function iMayOnEachTeammate(TableNode $table): void
+    #[Then('je peux sur les membres de mon équipe :')]
+    public function iMayOnTheTeammates(TableNode $table): void
     {
         $team = Expect::present($this->team, 'My team was expected');
 
-        foreach ($team->members as $teammate) {
-            Expect::same($table->getColumn(0), Vocabulary::describeIntents($teammate->intents));
-        }
+        Expect::same($table->getColumnsHash(), array_map(fn (Teammate $teammate): array => [
+            'membre' => $this->scenario->nameOfMember(new MemberId($teammate->memberId)),
+            'gestes' => implode(', ', Vocabulary::describeIntents($teammate->intents)),
+        ], $team->members));
     }
 
     #[Then('je ne peux rien sur les membres de mon équipe')]
@@ -131,6 +141,12 @@ final class MemberContext implements Context
 
         Expect::same($account, $this->scenario->nameOf($member->accountId()));
         Expect::same($roles, implode(', ', array_map(static fn (Role $role): string => $role->value, StateOf::the($member)->listOf('roles', Role::class))));
+    }
+
+    #[Then(':name est dans l\'équipe de :account')]
+    public function isInTheTeam(string $name, string $account): void
+    {
+        Expect::that(array_any($this->teamOf($account), fn (MemberId $member): bool => $member->equals($this->scenario->memberIdOf($name))), sprintf('%s was expected in the team of %s', $name, $account));
     }
 
     #[Then('le refus dit que le membre :name est inconnu')]
@@ -177,6 +193,14 @@ final class MemberContext implements Context
         if (null !== $loginEmail) {
             $this->application->loginEmails->signsInWith(new MemberId($member), new Email($loginEmail));
         }
+    }
+
+    /**
+     * @return list<MemberId> the members the account lists, as its team shows them
+     */
+    private function teamOf(string $account): array
+    {
+        return array_map(static fn (Member $member): MemberId => $member->id(), $this->application->database->membersOf($this->scenario->accountIdOf($account)->value));
     }
 
     /**

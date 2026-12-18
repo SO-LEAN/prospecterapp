@@ -24,12 +24,21 @@ final readonly class ConsultMyTeamHandler implements QueryHandler
         $members = $this->myTeamRetriever->of(new MemberId($query->memberId));
         $me = array_find($members, static fn (Teammate $member): bool => $query->memberId === $member->memberId);
         $myRoles = array_map(Role::from(...), $me->roles ?? []);
-        $onEachTeammate = self::namesOf(TeamPossibilities::onEachTeammateGiven(...$myRoles));
 
         $output->present(new MyTeam(
-            array_map(static fn (Teammate $member): Teammate => new Teammate($member->memberId, $member->personId, $member->roles, $onEachTeammate), $members),
+            array_map(static fn (Teammate $member): Teammate => new Teammate($member->memberId, $member->personId, $member->roles, self::namesOf(self::onTeammate($query->memberId, $member, $myRoles))), $members),
             self::namesOf(TeamPossibilities::given(...$myRoles)),
         ));
+    }
+
+    /**
+     * @param list<Role> $myRoles
+     *
+     * @return list<TeamIntent>
+     */
+    private static function onTeammate(string $me, Teammate $member, array $myRoles): array
+    {
+        return $me === $member->memberId ? TeamPossibilities::onMyselfGiven(...$myRoles) : TeamPossibilities::onAnotherTeammateGiven(...$myRoles);
     }
 
     /**
