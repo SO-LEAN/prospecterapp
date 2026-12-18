@@ -462,7 +462,7 @@ describe('the ⌘K palette', () => {
     await userEvent.type(within(thePalette()).getByRole('combobox'), 'saf')
 
     await within(thePalette()).findByRole('group', { name: 'Contacts' })
-    expect(reads.filter((read) => /\?q=./.test(read)).sort()).toEqual([
+    expect(reads.filter((read) => /\?q=[^&]/.test(read)).sort()).toEqual([
       '/api/contacts?q=saf',
       '/api/organizations?q=saf',
     ])

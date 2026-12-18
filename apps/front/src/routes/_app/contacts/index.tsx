@@ -41,14 +41,14 @@ const searchSchema = z
   .object({
     q: z.string().catch('').default(''),
     tags: z.string().catch('').default(''),
-    withoutOthers: z.boolean().optional().catch(undefined),
+    withOthers: z.boolean().optional().catch(undefined),
   })
   .extend(chosenRowSearch.shape)
 
 /**
  * The persons my organization prospects, in a table that loads its next slice by itself once the member reaches its end
- * (ADR 0246). The URL holds the search, its option that hides the contacts a colleague holds (ADR 0146), and the chosen
- * row.
+ * (ADR 0246). « Mes contacts », ticked by default, leaves out the contacts to attach a colleague holds (ADR 0146).
+ * The URL holds the search, the option once unticked, and the chosen row.
  * The search is by text or by tags, never both at once. The text search finds emails only with the right to manage
  * personal data (ADR 0129). The tag search finds the contacts that carry all the tags, and counts them. « Nouveau
  * contact » opens a form that chooses the contact's organization. The page shows it when its links offer to collect
@@ -57,11 +57,11 @@ const searchSchema = z
  */
 export const Route = createFileRoute('/_app/contacts/')({
   validateSearch: zodValidator(searchSchema),
-  loaderDeps: ({ search: { q, tags, withoutOthers } }) => ({ q, tags, withoutOthers }),
+  loaderDeps: ({ search: { q, tags, withOthers } }) => ({ q, tags, withOthers }),
   loader: ({ context, deps }) =>
     deps.tags
       ? context.queryClient.ensureInfiniteQueryData(taggedContactSlicesQuery(deps.tags))
-      : ensureSharedInfiniteQueryData(context.queryClient, contactSlicesQuery(deps.q, deps.withoutOthers)),
+      : ensureSharedInfiniteQueryData(context.queryClient, contactSlicesQuery(deps.q, !deps.withOthers)),
   pendingComponent: () => <PageSkeleton rows={6} />,
   errorComponent: ({ error, reset }) => <ErrorState error={error} reset={reset} />,
   component: Contacts,
@@ -72,9 +72,9 @@ function Contacts() {
   const search = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
   const chosen = chosenTagsIn(search.tags)
-  const list = useContactList(search.q, search.tags, search.withoutOthers)
+  const list = useContactList(search.q, search.tags, !search.withOthers)
   const [query, setQuery] = useSearchAsYouType(search.q, (q) =>
-    navigate({ search: { q, withoutOthers: search.withoutOthers }, replace: true }),
+    navigate({ search: { q, withOthers: search.withOthers }, replace: true }),
   )
   const pane = useReadingPane(list.items, { ...useChosenRow(), complete: list.complete })
   const { previewed } = pane
@@ -123,16 +123,16 @@ function Contacts() {
         {list.searchesByText && (
           <div className="flex items-center gap-2">
             <Checkbox
-              id="without-others"
-              checked={search.withoutOthers === true}
+              id="mine"
+              checked={search.withOthers !== true}
               onCheckedChange={(checked) =>
                 navigate({
-                  search: (previous) => ({ q: previous.q, withoutOthers: checked === true || undefined }),
+                  search: (previous) => ({ q: previous.q, withOthers: checked !== true || undefined }),
                 })
               }
             />
-            <Label htmlFor="without-others" className="font-normal text-sm">
-              {t('contacts.withoutOthers')}
+            <Label htmlFor="mine" className="font-normal text-sm">
+              {t('contacts.mine')}
             </Label>
           </div>
         )}
@@ -222,7 +222,7 @@ function PreviewBeside({ contact, onGesture, onClose }: PreviewBesideProps) {
  * The contacts found by text, or, once a tag is chosen, the contacts that carry every chosen tag, with their count.
  * The text search is offered while no tag is chosen, as the full list's links say.
  */
-function useContactList(q: string, tags: string, withoutOthers?: boolean) {
+function useContactList(q: string, tags: string, withoutOthers: boolean) {
   const byText = useInfiniteQuery({
     ...contactSlicesQuery(q, withoutOthers),
     placeholderData: keepPreviousData,
