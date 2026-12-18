@@ -13086,11 +13086,16 @@
             },
             "TeammateResource": {
                 "required": [
+                    "id",
                     "name",
                     "roles",
                     "_links"
                 ],
                 "properties": {
+                    "id": {
+                        "description": "Their member id, which names them in my team's paths",
+                        "type": "string"
+                    },
                     "name": {
                         "$ref": "#/components/schemas/PersonNameResource"
                     },

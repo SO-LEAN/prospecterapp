@@ -64,6 +64,7 @@ final readonly class MyTeamComposition
     private function teammateOf(Teammate $member, ?PersonCard $profile, TeammateLinksResource $links): TeammateResource
     {
         return new TeammateResource(
+            $member->memberId,
             new PersonNameResource($profile?->firstName, $profile?->lastName),
             $profile?->email,
             $this->images->create($profile?->picture?->url),

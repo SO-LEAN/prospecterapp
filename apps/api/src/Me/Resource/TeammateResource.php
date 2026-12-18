@@ -20,6 +20,8 @@ final readonly class TeammateResource
      * @param list<string> $roles
      */
     public function __construct(
+        #[OA\Property(description: 'Their member id, which names them in my team\'s paths')]
+        public string $id,
         public PersonNameResource $name,
         #[OA\Property(description: 'Their profile\'s email. Every member of the account reads it unmasked (ADR 0129, amended).')]
         public ?string $email,
