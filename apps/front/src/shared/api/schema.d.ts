@@ -529,7 +529,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Search the organizations that my account prospects and that carry every chosen tag, and count them. A tag may be put by hand or set by where they are */
+        /** Search the organizations that my account prospects and that carry every chosen tag, say where my account stands with each one, and count them. A tag may be put by hand, or set by where they are or by their prospecting status */
         get: operations["get_api_organizations_search_by_tags"];
         put?: never;
         post?: never;
@@ -2621,15 +2621,38 @@ export interface components {
             /** @default null */
             siret: string | null;
         };
-        ChosenTagsQuery: {
+        TaggedOrganizationListQuery: {
             /**
              * @description The chosen tags, 1 to 5. Give their names without their mark, separated by commas
              * @default
-             * @example ESN,EMAIL
+             * @example ESN,67
              */
             tags: string;
             /** @default null */
             after: string | null;
+            /**
+             * @description newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after; warmest: the warmest first, those without a conversation after; coldest: those without a conversation first, then the coldest
+             * @default newest
+             * @enum {string}
+             */
+            order: "newest" | "lastExchangeAscending" | "lastExchangeDescending" | "warmest" | "coldest";
+            /**
+             * @description Only the organizations with neither an exchange to come nor an open to-do
+             * @default false
+             */
+            withoutNextStep: boolean;
+            /**
+             * @description Only the organizations with one of these prospecting statuses, separated by commas: neverContacted, contacted, inConversation, client
+             * @default
+             * @example neverContacted,contacted
+             */
+            status: string;
+            /**
+             * @description Only the organizations with one of these temperatures, separated by commas: hot, warm, mild, cool, cold, none
+             * @default
+             * @example cold,none
+             */
+            temperature: string;
         };
         OrganizationListQuery: {
             /** @default  */
@@ -2732,6 +2755,16 @@ export interface components {
              * @default null
              */
             personId: string | null;
+        };
+        ChosenTagsQuery: {
+            /**
+             * @description The chosen tags, 1 to 5. Give their names without their mark, separated by commas
+             * @default
+             * @example ESN,EMAIL
+             */
+            tags: string;
+            /** @default null */
+            after: string | null;
         };
         ContactListQuery: {
             /** @default  */
@@ -7310,10 +7343,24 @@ export interface operations {
             query?: {
                 /**
                  * @description The chosen tags, 1 to 5. Give their names without their mark, separated by commas
-                 * @example ESN,EMAIL
+                 * @example ESN,67
                  */
                 tags?: string;
                 after?: string | null;
+                /** @description newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after; warmest: the warmest first, those without a conversation after; coldest: those without a conversation first, then the coldest */
+                order?: "newest" | "lastExchangeAscending" | "lastExchangeDescending" | "warmest" | "coldest";
+                /** @description Only the organizations with neither an exchange to come nor an open to-do */
+                withoutNextStep?: boolean;
+                /**
+                 * @description Only the organizations with one of these prospecting statuses, separated by commas: neverContacted, contacted, inConversation, client
+                 * @example neverContacted,contacted
+                 */
+                status?: string;
+                /**
+                 * @description Only the organizations with one of these temperatures, separated by commas: hot, warm, mild, cool, cold, none
+                 * @example cold,none
+                 */
+                temperature?: string;
             };
             header?: never;
             path?: never;
@@ -7321,7 +7368,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description A slice of organizations, most recent first, the next one at the link next */
+            /** @description A slice of organizations in the order asked for, most recent first by default. The link next leads to the next slice */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -7346,7 +7393,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description No tag, more than five, one that makes no tag, or an unknown query parameter */
+            /** @description No tag, more than five, one that makes no tag, an unknown query parameter, or an invalid value */
             422: {
                 headers: {
                     [name: string]: unknown;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Prospecting\Presenter;
 
 use App\Prospecting\Input\OrganizationListQuery;
+use App\Prospecting\Input\TaggedOrganizationListQuery;
 use App\Prospecting\Resource\FollowUpExchangeResource;
 use App\Prospecting\Resource\FollowUpResource;
 use App\Prospecting\Resource\OrganizationPageLinksResource;
@@ -57,20 +58,27 @@ final class OrganizationPagePresenter implements SearchProspectedOrganizationsOu
 
     public static function offeringTheirCommands(ImageResourceFactory $imageResourceFactory, Links $links, IntentLinks $intentLinks, OrganizationListQuery $query): self
     {
-        return new self($imageResourceFactory, $links, $intentLinks, self::SEARCH, array_filter(['q' => $query->q, 'order' => 'newest' === $query->order ? '' : $query->order, 'withoutNextStep' => $query->withoutNextStep ? '1' : '', 'status' => $query->status, 'temperature' => $query->temperature]));
+        return new self($imageResourceFactory, $links, $intentLinks, self::SEARCH, array_filter(['q' => $query->q, ...self::viewOf($query)]));
     }
 
-    /**
-     * @param string $tags the chosen tags, as the query names them
-     */
-    public static function ofTheTags(ImageResourceFactory $imageResourceFactory, Links $links, IntentLinks $intentLinks, string $tags): self
+    public static function ofTheTags(ImageResourceFactory $imageResourceFactory, Links $links, IntentLinks $intentLinks, TaggedOrganizationListQuery $query): self
     {
-        return new self($imageResourceFactory, $links, $intentLinks, self::SEARCH_BY_TAGS, ['tags' => $tags]);
+        return new self($imageResourceFactory, $links, $intentLinks, self::SEARCH_BY_TAGS, ['tags' => $query->tags, ...self::viewOf($query)]);
     }
 
     public static function asMarkers(ImageResourceFactory $imageResourceFactory, Links $links): self
     {
         return new self($imageResourceFactory, $links, null, self::SEARCH, []);
+    }
+
+    /**
+     * The order, unless it is the default, and the filters chosen, as the list's links keep them.
+     *
+     * @return array<string, string>
+     */
+    private static function viewOf(OrganizationListQuery|TaggedOrganizationListQuery $query): array
+    {
+        return array_filter(['order' => 'newest' === $query->order ? '' : $query->order, 'withoutNextStep' => $query->withoutNextStep ? '1' : '', 'status' => $query->status, 'temperature' => $query->temperature]);
     }
 
     public function present(FoundOrganizationPage $page): void

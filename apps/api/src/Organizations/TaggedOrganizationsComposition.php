@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Organizations;
 
 use App\Organizations\Resource\TaggedOrganizationListResource;
+use App\Prospecting\Input\TaggedOrganizationListQuery;
 use App\Prospecting\Presenter\OrganizationPagePresenter;
 use App\Security\IntentLinks;
 use App\Shared\ImageResourceFactory;
@@ -16,7 +17,8 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Composes the organizations that carry every chosen tag (ADR 0217). Prospecting finds them, asking Campaigns which
- * carry the tags, then counts, slices and follows them up. Campaigns gives the tags each one carries.
+ * carry the tags. It then filters, orders, counts, slices and follows them up, as it does for a search by text.
+ * Campaigns gives each one's tags.
  */
 final readonly class TaggedOrganizationsComposition
 {
@@ -31,14 +33,19 @@ final readonly class TaggedOrganizationsComposition
     ) {
     }
 
-    /**
-     * @param list<string> $chosen the tags' names, without their mark
-     * @param string       $tags   the chosen tags, as the query names them
-     */
-    public function search(string $memberId, array $chosen, string $tags, ?string $after): TaggedOrganizationListResource
+    public function search(string $memberId, TaggedOrganizationListQuery $query): TaggedOrganizationListResource
     {
-        $presenter = OrganizationPagePresenter::ofTheTags($this->imageResourceFactory, $this->links, $this->intentLinks, $tags);
-        $this->searchProspectedOrganizations->__invoke(new SearchProspectedOrganizations(prospectorId: $memberId, asOf: $this->clock->now(), after: $after, tags: $chosen), $presenter);
+        $presenter = OrganizationPagePresenter::ofTheTags($this->imageResourceFactory, $this->links, $this->intentLinks, $query);
+        $this->searchProspectedOrganizations->__invoke(new SearchProspectedOrganizations(
+            prospectorId: $memberId,
+            asOf: $this->clock->now(),
+            after: $query->after,
+            order: $query->order,
+            withoutNextStep: $query->withoutNextStep,
+            statuses: $query->statuses(),
+            temperatures: $query->temperatures(),
+            tags: $query->chosen(),
+        ), $presenter);
 
         return new TaggedOrganizationListResource($this->organizationsInList->of($memberId, $presenter->resource->items), $presenter->found ?? 0, $presenter->resource->links);
     }

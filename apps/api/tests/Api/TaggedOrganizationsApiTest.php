@@ -69,6 +69,48 @@ class TaggedOrganizationsApiTest extends ApiTestCase
         $this->assertSame('neverContacted', self::valueAt($found, 'items', 0, 'followUp', 'prospectingStatus'));
     }
 
+    public function testTheChosenStatusesKeepOnlyTheirTaggedOrganizationsCountedAndTheLinksKeepThem(): void
+    {
+        $this->requestJson('POST', '/api/organizations/'.$this->acme.'/exchanges', ['exchange' => ['channel' => 'email', 'direction' => 'outbound', 'occurredAt' => '2026-10-01T09:00:00+00:00']]);
+
+        $found = $this->requestJson('GET', '/api/tagged-organizations?tags=CAMPAIGN_452&status=contacted,client');
+
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertSame([$this->acme], array_column(self::recordsAt($found, 'items'), 'id'));
+        $this->assertSame(1, $found['found']);
+        $this->assertSame(['href' => '/api/tagged-organizations?tags=CAMPAIGN_452&status=contacted,client', 'method' => 'GET'], self::valueAt($found, '_links', 'self'));
+    }
+
+    public function testTheTaggedOrganizationsComeInTheOrderAskedForAndTheLinksKeepIt(): void
+    {
+        $this->requestJson('POST', '/api/organizations/'.$this->acme.'/exchanges', ['exchange' => ['channel' => 'email', 'direction' => 'outbound', 'occurredAt' => '2026-10-01T09:00:00+00:00']]);
+
+        $found = $this->requestJson('GET', '/api/tagged-organizations?tags=CAMPAIGN_452&order=lastExchangeDescending');
+
+        $this->assertSame([$this->acme, $this->globex], array_column(self::recordsAt($found, 'items'), 'id'));
+        $this->assertSame('/api/tagged-organizations?tags=CAMPAIGN_452&order=lastExchangeDescending', self::stringAt($found, '_links', 'self', 'href'));
+    }
+
+    public function testWithoutNextStepKeepsOnlyTheTaggedOrganizationsWithNeitherAnExchangeToComeNorAnOpenToDo(): void
+    {
+        $this->requestJson('POST', '/api/organizations/'.$this->acme.'/to-dos', ['text' => 'Préparer la proposition', 'dueOn' => '2026-10-18']);
+
+        $found = $this->requestJson('GET', '/api/tagged-organizations?tags=CAMPAIGN_452&withoutNextStep=1');
+
+        $this->assertSame([$this->globex], array_column(self::recordsAt($found, 'items'), 'id'));
+        $this->assertSame(1, $found['found']);
+        $this->assertSame('/api/tagged-organizations?tags=CAMPAIGN_452&withoutNextStep=1', self::stringAt($found, '_links', 'self', 'href'));
+    }
+
+    public function testTheChosenTemperaturesKeepOnlyTheirTaggedOrganizations(): void
+    {
+        $found = $this->requestJson('GET', '/api/tagged-organizations?tags=CAMPAIGN_452&temperature=cold');
+
+        $this->assertSame([], self::recordsAt($found, 'items'));
+        $this->assertSame(0, $found['found']);
+        $this->assertSame('/api/tagged-organizations?tags=CAMPAIGN_452&temperature=cold', self::stringAt($found, '_links', 'self', 'href'));
+    }
+
     public function testATagOfWhereTheyAreCountsAsATagPutByHand(): void
     {
         $found = $this->requestJson('GET', '/api/tagged-organizations?tags=CAMPAIGN_452,67');
@@ -105,6 +147,16 @@ class TaggedOrganizationsApiTest extends ApiTestCase
         $this->requestJson('DELETE', '/api/organizations/'.$this->acme);
 
         $this->assertSame([$this->globex], array_column(self::recordsAt($this->requestJson('GET', '/api/tagged-organizations?tags=CAMPAIGN_452'), 'items'), 'id'));
+    }
+
+    public function testAnUnknownStatusOrTemperatureIsRefused(): void
+    {
+        $problem = $this->requestJson('GET', '/api/tagged-organizations?tags=CAMPAIGN_452&status=contacted,lost&temperature=frozen');
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(['status', 'temperature'], $this->violatedFields($problem));
+        $this->assertSame('Give prospecting statuses among neverContacted, contacted, inConversation and client, separated by commas.', self::stringAt($problem, 'violations', 0, 'title'));
+        $this->assertSame('Give temperatures among hot, warm, mild, cool, cold and none, separated by commas.', self::stringAt($problem, 'violations', 1, 'title'));
     }
 
     #[DataProvider('refusedSelections')]
