@@ -48,8 +48,25 @@ const located = (index: number, name: string): OrganizationInList => ({
   tags: { own: ['#ESN'], automatic: [] },
 })
 
-const safran = located(1, 'Safran SA')
-const acme = located(2, 'ACME')
+/** Where my account stands with an organization: its status, and an e-mail sent as its last exchange once contacted. */
+const followedUp = (
+  organization: OrganizationInList,
+  prospectingStatus: 'neverContacted' | 'contacted',
+): OrganizationInList => ({
+  ...organization,
+  followUp: {
+    lastExchange:
+      prospectingStatus === 'contacted' ? { at: '2026-12-08T09:00:00+00:00', channel: 'email' } : null,
+    nextExchange: null,
+    openToDos: 0,
+    nextToDoDueOn: null,
+    prospectingStatus,
+    temperature: 'none',
+  },
+})
+
+const safran = followedUp(located(1, 'Safran SA'), 'neverContacted')
+const acme = followedUp(located(2, 'ACME'), 'contacted')
 const globex = located(3, 'Globex')
 
 const suggested: SuggestedTags = {
@@ -98,16 +115,24 @@ const THE_SHELLS_READS: Record<string, unknown> = {
   '/api/tags': suggested,
 }
 
-/** The API serves the shell's reads, the full list, the tagged organizations and the suggested tags. */
+/**
+ * The API serves the shell's reads, the full list, the tagged organizations and the suggested tags. It keeps the tagged
+ * organizations of the statuses asked for, and records each search by tags it answers.
+ */
 function theApiAnswers() {
   const tagsAsked: string[] = []
   theApi.mockImplementation(async (input) => {
     const url = new URL(input instanceof Request ? input.url : String(input))
     if (url.pathname === '/api/tagged-organizations') {
       const tags = url.searchParams.get('tags') ?? ''
-      tagsAsked.push(tags)
+      tagsAsked.push(
+        url.searchParams.has('status') ? `${tags}&status=${url.searchParams.get('status')}` : tags,
+      )
       const next = NEXT_TAGGED[tags]
-      const found = (url.searchParams.has('after') ? next : TAGGED[tags]) ?? []
+      const statuses = url.searchParams.get('status')?.split(',')
+      const found = ((url.searchParams.has('after') ? next : TAGGED[tags]) ?? []).filter(
+        ({ followUp }) => !statuses || statuses.includes(followUp?.prospectingStatus ?? ''),
+      )
       return Response.json({
         items: found,
         found: found.length,
@@ -187,14 +212,43 @@ describe('my organizations by their tags', () => {
     expect(tagsAsked).toContain('ESN')
   })
 
-  it('offers neither an order nor a follow-up filter, since the tag search takes neither', async () => {
+  it('shows where my account stands with each organization carrying the tags', async () => {
     theApiAnswers()
 
     await renderTheSpaAt('/organizations?tags=ESN')
 
-    expect(await screen.findByText('2 organisations trouvées')).toBeInTheDocument()
-    expect(screen.queryByRole('combobox', { name: 'Trier' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Sans prochaine étape' })).not.toBeInTheDocument()
+    const acmeRow = (await screen.findByRole('link', { name: 'ACME' })).closest('tr')
+    expect(acmeRow).not.toBeNull()
+    expect(within(acmeRow as HTMLElement).getByText('Contactée')).toBeInTheDocument()
+  })
+
+  it('keeps only the organizations carrying the tags with the status chosen, and counts them', async () => {
+    const tagsAsked = theApiAnswers()
+    const router = await renderTheSpaAt('/organizations?tags=ESN')
+    await screen.findByText('2 organisations trouvées')
+
+    await userEvent.click(
+      within(screen.getByRole('group', { name: 'Statut' })).getByRole('button', { name: 'Contactée' }),
+    )
+
+    expect(await screen.findByText('1 organisation trouvée')).toBeInTheDocument()
+    expect(namesListed()).toEqual(['ACME'])
+    expect(router.state.location.search).toMatchObject({ tags: 'ESN', status: 'contacted' })
+    expect(tagsAsked).toContain('ESN&status=contacted')
+  })
+
+  it('keeps the status chosen as a tag is added', async () => {
+    const tagsAsked = theApiAnswers()
+    const router = await renderTheSpaAt('/organizations?tags=ESN&status=contacted')
+    await screen.findByText('1 organisation trouvée')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrer par tag' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#67' }))
+
+    await waitFor(() =>
+      expect(router.state.location.search).toMatchObject({ tags: 'ESN,67', status: 'contacted' }),
+    )
+    expect(tagsAsked).toContain('ESN,67&status=contacted')
   })
 
   it('offers to start prospecting while tags are chosen, as the tagged list links it', async () => {

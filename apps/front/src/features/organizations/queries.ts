@@ -65,16 +65,16 @@ export const organizationSlicesQuery = (q: string, view: OrganizationsView = {})
   })
 
 /**
- * The organizations that carry every chosen tag (`ESN,67`, the names without their mark), one slice after another.
- * Each slice gives the total count (ADR 0143).
+ * The organizations that carry every chosen tag (`ESN,67`, the names without their mark), listed as the search by text
+ * lists them, one slice after another. Each slice gives the total count (ADR 0143).
  */
-export const taggedOrganizationSlicesQuery = (tags: string) =>
+export const taggedOrganizationSlicesQuery = (tags: string, view: OrganizationsView = {}) =>
   infiniteQueryOptions({
-    queryKey: ['get', '/api/tagged-organizations', { params: { query: { tags } } }, 'slices'],
+    queryKey: ['get', '/api/tagged-organizations', { params: { query: { tags, ...view } } }, 'slices'],
     queryFn: async ({ pageParam, signal }) =>
       dataOf(
         await fetchClient.GET('/api/tagged-organizations', {
-          params: { query: { tags, after: pageParam } },
+          params: { query: { tags, after: pageParam, ...view } },
           signal,
         }),
       ),
