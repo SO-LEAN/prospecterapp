@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
+import { mySalesCalendarFor } from '@/test/my-sales-calendar'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** The calendar on the SPA's routes. The URL holds its view and its day, and the back button goes back through them. */
@@ -50,6 +51,34 @@ function theApiAnswersAnEmptyCalendar() {
     )
   })
 }
+
+/** Good Friday 2030, the only public holiday the API answers for a year the tests' sales calendar does not hold. */
+const GOOD_FRIDAY_2030 = { day: '2030-04-19', holiday: 'goodFriday', regional: true }
+
+const yearOf = (input: Parameters<typeof globalThis.fetch>[0]) =>
+  Number(new URL(input instanceof Request ? input.url : String(input)).searchParams.get('year'))
+
+const isMySalesCalendar = (input: Parameters<typeof globalThis.fetch>[0]) =>
+  new URL(input instanceof Request ? input.url : String(input)).pathname === '/api/me/sales-calendar'
+
+/** The API also serves my sales calendar for any year, Good Friday 2030 included. */
+function theApiAnswersMySalesCalendar() {
+  const others = theApi.getMockImplementation()
+  theApi.mockImplementation(async (input, init) => {
+    if (!isMySalesCalendar(input)) return (others as typeof globalThis.fetch)(input, init)
+    const year = yearOf(input)
+    const answer = mySalesCalendarFor(year)
+    return Response.json(year === 2030 ? { ...answer, publicHolidays: [GOOD_FRIDAY_2030] } : answer)
+  })
+}
+
+/** The years of my sales calendar the SPA asked the API for, in order. */
+const yearsOfTheSalesCalendarAsked = () =>
+  [
+    ...new Set(
+      theApi.mock.calls.filter(([input]) => isMySalesCalendar(input)).map(([input]) => yearOf(input)),
+    ),
+  ].sort()
 
 /** A call I planned with Ada Lovelace at that moment. */
 function aCallAt(moment: Date) {
@@ -166,6 +195,29 @@ describe('the calendar in the URL', () => {
     await vi.waitFor(() => expect(router.state.location.search).toEqual({ view: 'month', date: A_DAY }))
     router.history.back()
     await vi.waitFor(() => expect(router.state.location.search).toEqual({ view: 'day', date: A_DAY }))
+  })
+
+  it('reads my sales calendar around today before it shows a page, and around the day the calendar shows', async () => {
+    theApiAnswersMySalesCalendar()
+
+    await renderTheSpaAt('/calendar?view=month&date=2030-04-10', { mySalesCalendarRead: false })
+
+    expect(
+      screen.getByRole('listitem', { name: 'vendredi 19 avril 2030, férié, Vendredi saint, Alsace-Moselle' }),
+    ).toBeInTheDocument()
+    expect(yearsOfTheSalesCalendarAsked()).toEqual([2025, 2026, 2027, 2029, 2030, 2031])
+  })
+
+  it('shows the calendar, its weekends alone, when the API fails to answer my sales calendar', async () => {
+    const others = theApi.getMockImplementation() as typeof globalThis.fetch
+    theApi.mockImplementation(async (input, init) =>
+      isMySalesCalendar(input) ? new Response(null, { status: 503 }) : others(input, init),
+    )
+
+    await renderTheSpaAt('/calendar?view=month&date=2026-12-10', { mySalesCalendarRead: false })
+
+    expect(screen.getByRole('listitem', { name: 'vendredi 25 décembre 2026' })).toBeInTheDocument()
+    expect(screen.getByRole('listitem', { name: 'samedi 26 décembre 2026, week-end' })).toBeInTheDocument()
   })
 
   it('shows the public holidays of my account’s region, Alsace-Moselle for Metz', async () => {

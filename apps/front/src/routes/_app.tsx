@@ -26,6 +26,7 @@ import { myPlatformsQuery } from '@/features/platforms/queries'
 import { remindersQuery } from '@/features/settings/queries'
 import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
 import { session } from '@/shared/auth/session'
+import { readMySalesCalendarAround } from '@/shared/hooks/use-sales-calendar'
 import { openedExchangeSearch } from '@/shared/lib/route-params'
 import { PageError } from '@/shared/ui/feedback/page-error'
 
@@ -57,6 +58,7 @@ export const Route = createFileRoute('/_app')({
       ensureSharedQueryData(queryClient, accountQuery()).catch(noAccountWhileMyProfileIsPrepared),
       theBannersReads(queryClient),
       ensureSharedQueryData(queryClient, { ...myPlatformsQuery(), retry: false }).catch(noPlatformToShow),
+      readMySalesCalendarAround(queryClient, new Date()),
     ])
     if (account && hasAProfileToComplete(account)) {
       await queryClient.ensureQueryData(signInQuery())
