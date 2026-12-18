@@ -440,5 +440,12 @@
     "events": ["MemberRemoved.v1"],
     "policy": "Prospecter\\Core\\Booking\\Application\\Policy\\CloseTheRemovedHostsBookingPolicy",
     "inbox": true
+  },
+  "connectors-disconnect-removed-member": {
+    "context": "connectors",
+    "sources": ["prospecter.accounts"],
+    "events": ["MemberRemoved.v1"],
+    "policy": "Prospecter\\Core\\Connectors\\Application\\Policy\\DisconnectRemovedMemberPolicy",
+    "inbox": true
   }
 }

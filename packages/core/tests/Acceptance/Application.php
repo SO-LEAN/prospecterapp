@@ -228,6 +228,7 @@ use Prospecter\Core\Connectors\Application\Connection\ConsultMyConnections\Consu
 use Prospecter\Core\Connectors\Application\Connection\ConsultMyConnections\ConsultMyConnectionsHandler;
 use Prospecter\Core\Connectors\Application\Connection\ConsultMyConnections\KeptConnections;
 use Prospecter\Core\Connectors\Application\Connection\Disconnect\DisconnectHandler;
+use Prospecter\Core\Connectors\Application\Connection\DisconnectTheRemovedMember\DisconnectTheRemovedMemberHandler;
 use Prospecter\Core\Connectors\Application\Connection\WhichHaveAConnectedCalendar\WhichHaveAConnectedCalendarHandler;
 use Prospecter\Core\Connectors\Application\MailImport\AskToImportMail\AskToImportMailHandler;
 use Prospecter\Core\Connectors\Application\MailImport\CatchUpMailHistory\CatchUpMailHistoryHandler;
@@ -240,6 +241,7 @@ use Prospecter\Core\Connectors\Application\MailImport\ReadMailboxHistory\ReadMai
 use Prospecter\Core\Connectors\Application\MailImport\RenewMailWatch\RenewMailWatch;
 use Prospecter\Core\Connectors\Application\MailImport\RenewMailWatch\RenewMailWatchHandler;
 use Prospecter\Core\Connectors\Application\MailImport\StopMailImport\StopMailImportHandler;
+use Prospecter\Core\Connectors\Application\Policy\DisconnectRemovedMemberPolicy;
 use Prospecter\Core\Connectors\Application\Policy\ImportMailPolicy;
 use Prospecter\Core\Connectors\Application\Policy\PushExchangePolicy;
 use Prospecter\Core\Connectors\Application\Policy\PushUpcomingExchangesPolicy;
@@ -2105,6 +2107,7 @@ final class Application
             new ConnectHandler($this->authorizations, $this->connections, $this->clients, $this->providerAccess, $this->mailboxes, $this->connectingMembers, $this->events),
             new CheckMyConnectionHandler($this->connections, $this->clients, $this->providerAccess, $this->connectingMembers, $this->events),
             new DisconnectHandler($this->connections, $this->providerAccess, $this->clients, $this->mailboxes, $this->connectingMembers, $this->events),
+            new DisconnectTheRemovedMemberHandler($this->connections, $this->providerAccess, $this->clients, $this->mailboxes, $this->connectingMembers, $this->events),
             new ConfigureClientHandler($this->clients, $this->connectingMembers, $this->events),
             new RemoveClientHandler($this->clients, $this->connectingMembers, $this->events),
             new ConfigureMailboxNotificationsHandler($this->clients, $this->connectingMembers, $this->events),
@@ -2527,6 +2530,7 @@ final class Application
             new PushBackErasureOfContactToAttachPolicy(),
             new HandOverContactsOfRemovedMemberPolicy($this->contactsToAttachRetriever),
             new CloseTheRemovedHostsBookingPolicy(),
+            new DisconnectRemovedMemberPolicy($this->myConnectionsRetriever),
             new IdentifyBookerPolicy(),
             new PlanBookedAppointmentPolicy(),
             new OpenTheAcceptedAccountPolicy(),
