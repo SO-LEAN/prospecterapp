@@ -70,6 +70,14 @@ final readonly class Credentials
         $this->cognito->adminUserGlobalSignOut(['UserPoolId' => $this->pool->id(), 'Username' => $memberId]);
     }
 
+    /**
+     * The member signs in again, once invited back: a no-op for a newcomer, whose user is enabled.
+     */
+    public function letSignInAgain(string $memberId): void
+    {
+        $this->cognito->adminEnableUser(['UserPoolId' => $this->pool->id(), 'Username' => $memberId]);
+    }
+
     public function loginEmailOf(string $memberId): string
     {
         $attributes = $this->cognito->adminGetUser(['UserPoolId' => $this->pool->id(), 'Username' => $memberId])['UserAttributes'] ?? [];
