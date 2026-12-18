@@ -1986,6 +1986,7 @@ export const fr = {
     organizationWithoutNameNorEmail: 'Renseignez au moins une raison sociale ou un e-mail.',
     contactToAttachOfAnother:
       'Seul le membre qui a rendez-vous avec ce contact s’en occupe jusqu’à son rattachement.',
+    notAColleague: 'Un contact ne se transfère qu’à un membre du compte.',
     contactWithoutOrganization: 'Un contact est rattaché à au moins une organisation.',
     personalDataManagersOnly: 'Il faut le droit de gérer les données personnelles.',
     thePersonOrAPersonalDataManagerOnly:
