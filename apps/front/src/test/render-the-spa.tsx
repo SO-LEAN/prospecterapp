@@ -42,14 +42,15 @@ await loadTheCodeOfEveryRoute()
 /**
  * The SPA on its routes, opened at a path once the router loaded it: its routes, their code and their data, its scroll
  * restoration, the refusals of its mutations told in toasts and its tooltips as in the app. My account's sales calendar,
- * for an account in Strasbourg, is already read: no test of a screen answers it.
+ * for an account in Strasbourg, is already read, so that no test of a screen answers it, unless the test asks the SPA
+ * to read it.
  */
-export async function renderTheSpaAt(path: string) {
+export async function renderTheSpaAt(path: string, { mySalesCalendarRead = true } = {}) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
     mutationCache: mutationsToastingTheirRefusals(),
   })
-  mySalesCalendarIs(queryClient)
+  if (mySalesCalendarRead) mySalesCalendarIs(queryClient)
   const router = createRouter({
     routeTree,
     context: { queryClient },

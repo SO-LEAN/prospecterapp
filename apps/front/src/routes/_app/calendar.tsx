@@ -10,6 +10,7 @@ import { defaultView } from '@/features/exchanges/calendar/view'
 import { InterlocutorSearch } from '@/features/organizations/components/interlocutor-search'
 import { ToDoBox } from '@/features/to-dos/components/to-do-box'
 import { useReviseToDo } from '@/features/to-dos/mutations'
+import { readMySalesCalendarAround } from '@/shared/hooks/use-sales-calendar'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
 
 const searchSchema = z.object({
@@ -41,7 +42,10 @@ export const Route = createFileRoute('/_app/calendar')({
   loaderDeps: ({ search: { view, date } }) => ({ view, date }),
   loader: ({ context, deps }) => {
     const { view, day } = shownBy(deps)
-    return context.queryClient.ensureQueryData(calendarQuery(periodOf(view, day)))
+    return Promise.all([
+      context.queryClient.ensureQueryData(calendarQuery(periodOf(view, day))),
+      readMySalesCalendarAround(context.queryClient, day),
+    ])
   },
   pendingComponent: () => <CalendarSkeleton />,
   errorComponent: ({ error, reset }) => <ErrorState error={error} reset={reset} />,
