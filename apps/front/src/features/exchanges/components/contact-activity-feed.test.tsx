@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { type OrganizationOfContact, organizationsOfContactQuery } from '@/features/contacts/queries'
 import { ON_THE_RULE } from '@/shared/ui/feed-section'
+import { THE_SALES_CALENDAR_IN_PARIS } from '@/test/my-sales-calendar'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { scrollingTheListsByHand, theEndIsInView } from '@/test/the-end-of-a-list'
 import {
@@ -126,7 +127,7 @@ async function renderTheSection(
         reimportGmail={
           mayCatchUpGmail ? { href: `/api/contacts/${ADA}/gmail-reimports`, method: 'POST' } : undefined
         }
-        holidayCalendar="national"
+        holidayCalendar={THE_SALES_CALENDAR_IN_PARIS}
         toDos={toDos}
         stillReading={stillReading}
       />
@@ -513,7 +514,7 @@ describe('ContactActivityFeed', () => {
     theApi.mockReturnValue(new Promise(() => {}))
     await renderInARouter(
       <QueryClientProvider client={new QueryClient()}>
-        <ContactActivityFeed contactId={ADA} holidayCalendar="national" />
+        <ContactActivityFeed contactId={ADA} holidayCalendar={THE_SALES_CALENDAR_IN_PARIS} />
       </QueryClientProvider>,
     )
 
@@ -531,7 +532,7 @@ describe('ContactActivityFeed', () => {
     })
     await renderInARouter(
       <QueryClientProvider client={queryClient}>
-        <ContactActivityFeed contactId={ADA} holidayCalendar="national" />
+        <ContactActivityFeed contactId={ADA} holidayCalendar={THE_SALES_CALENDAR_IN_PARIS} />
       </QueryClientProvider>,
     )
 

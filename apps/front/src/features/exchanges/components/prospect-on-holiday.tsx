@@ -1,5 +1,6 @@
 import { TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useSalesCalendar } from '@/shared/hooks/use-sales-calendar'
 import { dayOfIso } from '@/shared/lib/iso-day'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { type ProspectPlace, placesOnHoliday } from '../prospect-holidays'
@@ -18,7 +19,8 @@ const PLACES_LIST = new Intl.ListFormat('fr', { type: 'conjunction' })
  */
 export function ProspectOnHoliday({ places, date }: Props) {
   const { t } = useTranslation()
-  const onHoliday = placesOnHoliday(places, dayOfIso(date))
+  const day = dayOfIso(date)
+  const onHoliday = placesOnHoliday(places, day, useSalesCalendar(day))
 
   if (onHoliday.length === 0) {
     return null

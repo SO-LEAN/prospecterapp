@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Toaster } from '@/shared/ui/sonner'
 import { UNDO_TOAST_DURATION_MS } from '@/shared/ui/undo-toast'
 import { myAccountIs } from '@/test/my-account'
+import { mySalesCalendarIs } from '@/test/my-sales-calendar'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { chooseTheShortcut } from '@/test/sales-date-picker'
 import type { ProspectPlace } from '../prospect-holidays'
@@ -89,6 +90,7 @@ async function renderTheDetail(exchange: ExchangeDetail, placesOfAda: ProspectPl
   queryClient.setQueryData(organizationsOfContactQuery(ADA).queryKey, organizationsAt(placesOfAda))
   queryClient.setQueryData(googleSyncQuery(exchange.id).queryKey, { sync: null, _links: { self } })
   myAccountIs(queryClient)
+  mySalesCalendarIs(queryClient)
   await renderInARouter(
     <QueryClientProvider client={queryClient}>
       <ExchangeDetailSheet exchangeId={exchange.id} onClose={vi.fn()} />

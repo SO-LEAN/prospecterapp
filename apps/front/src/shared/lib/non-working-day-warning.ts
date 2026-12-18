@@ -1,5 +1,11 @@
-import { type HolidayCalendar, type PublicHoliday, publicHolidayOn } from './public-holidays'
-import { type SalesDay, salesDayOf, workingDayAfter } from './sales-calendar'
+import {
+  type PublicHoliday,
+  publicHolidayOn,
+  type SalesCalendar,
+  type SalesDay,
+  salesDayOf,
+  workingDayAfter,
+} from './sales-calendar'
 import { type SchoolZone, schoolHolidaysOn, type ZonesOnHoliday } from './school-holidays'
 
 /**
@@ -15,8 +21,8 @@ export type WarningReason =
 export type DayWarning = { reason: WarningReason; before: Date; after: Date }
 
 /** The warning a day chosen to sell on deserves, or none for a working day. */
-export function warningOn(day: Date, calendar: HolidayCalendar): DayWarning | null {
-  const reason = reasonOf(salesDayOf(day, calendar), day)
+export function warningOn(day: Date, calendar: SalesCalendar): DayWarning | null {
+  const reason = reasonOf(salesDayOf(day, calendar), day, calendar)
   if (!reason) return null
 
   return {
@@ -26,12 +32,12 @@ export function warningOn(day: Date, calendar: HolidayCalendar): DayWarning | nu
   }
 }
 
-function reasonOf(salesDay: SalesDay, day: Date): WarningReason | null {
+function reasonOf(salesDay: SalesDay, day: Date, calendar: SalesCalendar): WarningReason | null {
   switch (salesDay.nature) {
     case 'weekend':
-      return salesDay.holiday ? publicHoliday(salesDay.holiday, day) : { about: 'weekend' }
+      return salesDay.holiday ? publicHoliday(salesDay.holiday, day, calendar) : { about: 'weekend' }
     case 'publicHoliday':
-      return publicHoliday(salesDay.holiday, day)
+      return publicHoliday(salesDay.holiday, day, calendar)
     case 'schoolHolidays':
       return { about: 'schoolHolidays', zonesOnHoliday: salesDay.zonesOnHoliday }
     default:
@@ -39,10 +45,10 @@ function reasonOf(salesDay: SalesDay, day: Date): WarningReason | null {
   }
 }
 
-const publicHoliday = (holiday: PublicHoliday, day: Date): WarningReason => ({
+const publicHoliday = (holiday: PublicHoliday, day: Date, calendar: SalesCalendar): WarningReason => ({
   about: 'publicHoliday',
   holiday,
-  regional: publicHolidayOn(day, 'national') === null,
+  regional: publicHolidayOn(day, calendar)?.regional ?? false,
 })
 
 /**
@@ -50,7 +56,7 @@ const publicHoliday = (holiday: PublicHoliday, day: Date): WarningReason => ({
  * holidays of every zone on holiday that day. The proposed day may fall in another zone's holidays: a prospect lives in
  * one zone only.
  */
-const alternativeTo = (day: Date, reason: WarningReason, calendar: HolidayCalendar, direction: 1 | -1) =>
+const alternativeTo = (day: Date, reason: WarningReason, calendar: SalesCalendar, direction: 1 | -1) =>
   reason.about === 'schoolHolidays'
     ? workingDayOutOfSchoolHolidays(day, zonesOf(reason.zonesOnHoliday), calendar, direction)
     : workingDayAfter(day, calendar, direction)
@@ -60,11 +66,12 @@ const zonesOf = (zonesOnHoliday: ZonesOnHoliday[]) => zonesOnHoliday.flatMap(({ 
 function workingDayOutOfSchoolHolidays(
   day: Date,
   zones: SchoolZone[],
-  calendar: HolidayCalendar,
+  calendar: SalesCalendar,
   direction: 1 | -1,
 ): Date {
   let next = workingDayAfter(day, calendar, direction)
-  while (zones.some((zone) => schoolHolidaysOn(next, zone))) next = workingDayAfter(next, calendar, direction)
+  while (zones.some((zone) => schoolHolidaysOn(next, zone, calendar)))
+    next = workingDayAfter(next, calendar, direction)
 
   return next
 }

@@ -11,8 +11,7 @@ import {
   formatWeekNumber,
   formatWorkweek,
 } from '@/shared/lib/format'
-import type { HolidayCalendar } from '@/shared/lib/public-holidays'
-import { type SalesDay, salesDayOf } from '@/shared/lib/sales-calendar'
+import { type SalesCalendar, type SalesDay, salesDayOf } from '@/shared/lib/sales-calendar'
 import {
   nextSlowSpellIn,
   type SalesWeek,
@@ -30,7 +29,7 @@ import { SCHOOL_ZONE_TINTS } from '@/shared/ui/school-zone-tints'
 type Props = {
   today: Date
   /** The public holidays of my account's region. */
-  calendar: HolidayCalendar
+  calendar: SalesCalendar
 }
 
 /**
@@ -76,8 +75,8 @@ export function SalesClimate({ today, calendar }: Props) {
 }
 
 /** « 8 semaines · fériés nationaux et vacances scolaires de la zone B »: the public holidays and the zones it reads. */
-function scopeOf(calendar: HolidayCalendar, zones: readonly SchoolZone[], t: TFunction): string {
-  const scope = t(`dashboard.climate.scope.${calendar}`)
+function scopeOf(calendar: SalesCalendar, zones: readonly SchoolZone[], t: TFunction): string {
+  const scope = t(`dashboard.climate.scope.${calendar.region}`)
   if (zones.length === 0) return scope
 
   return t('dashboard.climate.scopeAndSchoolHolidays', {
@@ -122,7 +121,7 @@ const ON_THE_ROWS_OF_THE_WEEKS = 'row-span-6 grid grid-rows-subgrid'
 
 type WeekTileProps = {
   week: SalesWeek
-  calendar: HolidayCalendar
+  calendar: SalesCalendar
   zones: readonly SchoolZone[]
   current: boolean
 }
@@ -162,7 +161,7 @@ function WeekTile({ week, calendar, zones, current }: WeekTileProps) {
       </span>
       <span aria-hidden className="flex flex-col gap-0.5">
         {zones.map((zone) => (
-          <ZoneRow key={zone} zone={zone} weekdays={week.weekdays} />
+          <ZoneRow key={zone} zone={zone} weekdays={week.weekdays} calendar={calendar} />
         ))}
       </span>
       <span aria-hidden className="text-muted-foreground text-xs">
@@ -199,13 +198,13 @@ function Weekday({
   zones,
 }: {
   day: Date
-  calendar: HolidayCalendar
+  calendar: SalesCalendar
   zones: readonly SchoolZone[]
 }) {
   const { t } = useTranslation()
   const salesDay = withoutSchoolHolidays(salesDayOf(day, calendar))
   const note = noteOf(salesDay, t)
-  const holidays = zonesOnHoliday(day, zones).map((onHoliday) =>
+  const holidays = zonesOnHoliday(day, zones, calendar).map((onHoliday) =>
     namesOfZonesOnHoliday(onHoliday, t).join(', '),
   )
 
@@ -223,12 +222,20 @@ function Weekday({
 }
 
 /** A zone's letter, then a segment for each weekday, in the zone's tint when the zone is on holiday that day. */
-function ZoneRow({ zone, weekdays }: { zone: SchoolZone; weekdays: Date[] }) {
+function ZoneRow({
+  zone,
+  weekdays,
+  calendar,
+}: {
+  zone: SchoolZone
+  weekdays: Date[]
+  calendar: SalesCalendar
+}) {
   return (
     <span data-slot="school-zone" className="flex items-center gap-0.5">
       <span className="w-2.5 shrink-0 font-medium text-[9px] text-muted-foreground leading-none">{zone}</span>
       {weekdays.map((day) => {
-        const onHoliday = schoolHolidaysOn(day, zone) !== null
+        const onHoliday = schoolHolidaysOn(day, zone, calendar) !== null
         return (
           <span
             key={day.getTime()}

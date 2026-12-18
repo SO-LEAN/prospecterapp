@@ -1,5 +1,5 @@
 import { isoDayOf } from './iso-day'
-import type { HolidayCalendar } from './public-holidays'
+import type { SalesCalendar } from './sales-calendar'
 import { isWorkingDay, workingDayAfter } from './sales-calendar'
 
 const QUARTER = 15
@@ -67,7 +67,7 @@ export function quarterHoursOfADay(): string[] {
 /** The first quarter hour still to come between 9:00 and 18:00 on a working day, from a moment on. */
 export function firstWorkingSlotFrom(
   now: Date,
-  calendar: HolidayCalendar,
+  calendar: SalesCalendar,
   durationInMinutes: number,
 ): { day: string; time: string } | null {
   let day = new Date(now.getFullYear(), now.getMonth(), now.getDate())

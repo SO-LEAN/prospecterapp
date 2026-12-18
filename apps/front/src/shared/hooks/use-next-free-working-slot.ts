@@ -3,7 +3,7 @@ import { useBusyOn } from '@/shared/api/busy'
 import { dayOfIso, isoDayOf } from '@/shared/lib/iso-day'
 import { workingDayAfter } from '@/shared/lib/sales-calendar'
 import { firstFreeWorkingTime, firstWorkingSlotFrom } from '@/shared/lib/time-slots'
-import { useHolidayCalendar } from './use-holiday-calendar'
+import { useSalesCalendar } from './use-sales-calendar'
 
 type WorkingSlot = { day: string; time: string }
 
@@ -19,7 +19,7 @@ export function useNextFreeWorkingSlot(
   durationInMinutes: number,
   searching: boolean,
 ): WorkingSlot | undefined {
-  const calendar = useHolidayCalendar()
+  const calendar = useSalesCalendar(now)
   const [search, setSearch] = useState(() => ({
     day: firstWorkingSlotFrom(now, calendar, durationInMinutes)?.day ?? '',
     read: 0,

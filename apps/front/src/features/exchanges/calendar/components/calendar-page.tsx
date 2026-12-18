@@ -2,7 +2,7 @@ import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-quer
 import { CalendarSearch, ChevronLeft, ChevronRight } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useHolidayCalendar } from '@/shared/hooks/use-holiday-calendar'
+import { useSalesCalendar } from '@/shared/hooks/use-sales-calendar'
 import { formatDayTitle, formatMonthTitle, formatWeekTitle } from '@/shared/lib/format'
 import { usePreferences } from '@/shared/stores/preferences'
 import { Button } from '@/shared/ui/button'
@@ -95,7 +95,7 @@ export function CalendarPage({
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const now = useNow()
-  const holidays = useHolidayCalendar()
+  const holidays = useSalesCalendar(day)
   const schoolZones = usePreferences((state) => state.schoolZones)
   const contextOfDay = (shown: Date) => contextShownOf(contextOf(shown, holidays, schoolZones), hidden)
   const period = periodOf(view, day)

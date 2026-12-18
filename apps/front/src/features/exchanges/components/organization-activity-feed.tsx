@@ -2,7 +2,7 @@ import { useInfiniteQuery } from '@tanstack/react-query'
 import { ShieldAlert } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { HolidayCalendar } from '@/shared/lib/public-holidays'
+import type { SalesCalendar } from '@/shared/lib/sales-calendar'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { NonWorkingDayMarker } from '@/shared/ui/event/non-working-day-marker'
@@ -41,7 +41,7 @@ import { PlanForm } from './plan-form'
 type Props = {
   organizationId: string
   /** The public holidays of the account's region, to warn about an exchange planned on a day off. */
-  holidayCalendar: HolidayCalendar
+  holidayCalendar: SalesCalendar
   /** The organization's to-dos, between what is to come and what is past. */
   toDos?: ReactNode
   /** The page is still reading what it passes in, such as its to-dos. The feed keeps its skeleton until it is done. */

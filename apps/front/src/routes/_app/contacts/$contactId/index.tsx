@@ -40,7 +40,7 @@ import { ContactToDosSection } from '@/features/to-dos/components/to-dos-section
 import { useNoteTheExchangeProposal } from '@/features/to-dos/note-the-exchange'
 import { contactToDosQuery } from '@/features/to-dos/queries'
 import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
-import { useHolidayCalendar } from '@/shared/hooks/use-holiday-calendar'
+import { useSalesCalendar } from '@/shared/hooks/use-sales-calendar'
 import { notFoundWhenTheApiSaysSo, uuidParams } from '@/shared/lib/route-params'
 import { Badge } from '@/shared/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
@@ -244,7 +244,7 @@ function ActivityFeed({ contact, name }: OfTheContact) {
   const proposal = useNoteTheExchangeProposal()
   const mayNote = useMayNoteWithTheContact(contact.id)
   const toDosStillReading = useToDosStillReading(contact)
-  const holidayCalendar = useHolidayCalendar()
+  const holidayCalendar = useSalesCalendar(new Date())
 
   return (
     <>

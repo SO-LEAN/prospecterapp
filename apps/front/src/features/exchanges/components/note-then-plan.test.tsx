@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { type ReactNode, useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { withMySalesCalendar } from '@/test/my-sales-calendar'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { chooseTheShortcut } from '@/test/sales-date-picker'
 import { chooseInTheSentence } from '@/test/sentence'
@@ -92,7 +93,10 @@ async function planningSent() {
   return planning && { path: new URL(planning.url).pathname, body: JSON.parse(await planning.clone().text()) }
 }
 
-const aCache = () => new QueryClient({ defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } } })
+const aCache = () =>
+  withMySalesCalendar(
+    new QueryClient({ defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } } }),
+  )
 
 afterEach(() => {
   vi.useRealTimers()

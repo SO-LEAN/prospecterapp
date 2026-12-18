@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useHolidayCalendar } from '@/shared/hooks/use-holiday-calendar'
+import { useSalesCalendar } from '@/shared/hooks/use-sales-calendar'
 import { dateShortcuts } from '@/shared/lib/date-shortcuts'
 import { formatCalendarDay } from '@/shared/lib/format'
 import { dayOfIso, isoDayOf } from '@/shared/lib/iso-day'
@@ -76,10 +76,10 @@ export function DateField({
   ...control
 }: Props) {
   const { t } = useTranslation()
-  const calendar = useHolidayCalendar()
   const [open, setOpen] = useState(false)
   const chosen = day ? dayOfIso(day) : null
   const [month, setMonth] = useState(chosen ?? new Date())
+  const calendar = useSalesCalendar(month)
   const note = chosen ? noteOf(salesDayOf(chosen, calendar), t) : null
   const openOrClose = (opening: boolean) => {
     if (opening) setMonth(chosen ?? new Date())

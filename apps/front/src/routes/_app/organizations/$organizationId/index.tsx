@@ -44,10 +44,9 @@ import { OrganizationToDosSection } from '@/features/to-dos/components/to-dos-se
 import { useNoteTheExchangeProposal } from '@/features/to-dos/note-the-exchange'
 import { organizationToDosQuery } from '@/features/to-dos/queries'
 import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
+import { useSalesCalendar } from '@/shared/hooks/use-sales-calendar'
 import { placeOf } from '@/shared/lib/address'
-import type { HolidayCalendar } from '@/shared/lib/public-holidays'
 import { notFoundWhenTheApiSaysSo, uuidParams } from '@/shared/lib/route-params'
-import { holidayCalendarOf } from '@/shared/lib/sales-calendar'
 import { FeedAndRail, Rail } from '@/shared/ui/feed-and-rail'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { LandOnTheLinkedSection } from '@/shared/ui/land-on-the-linked-section'
@@ -131,15 +130,7 @@ function OrganizationPage() {
       {organization._links.tags && <OrganizationTags organizationId={organization.id} />}
 
       <FeedAndRail
-        feed={
-          organization._links.exchanges && (
-            <ActivityFeed
-              organization={organization}
-              name={name}
-              holidayCalendar={holidayCalendarOf(account.organization.address)}
-            />
-          )
-        }
+        feed={organization._links.exchanges && <ActivityFeed organization={organization} name={name} />}
         rail={
           organization._links.exchanges ? (
             <AfterTheFeed organization={organization}>{rail}</AfterTheFeed>
@@ -241,7 +232,6 @@ function useInterlocutorsOf({ organization, name }: OfTheOrganization) {
 type FeedProps = {
   organization: Organization
   name: string
-  holidayCalendar: HolidayCalendar
 }
 
 /**
@@ -249,7 +239,8 @@ type FeedProps = {
  * those logged with the organization or with one of its contacts. A completed to-do offers to log the exchange it led
  * to, while the past exchanges offer to log one. The feed keeps its skeleton until the to-dos it shows are read too.
  */
-function ActivityFeed({ organization, name, holidayCalendar }: FeedProps) {
+function ActivityFeed({ organization, name }: FeedProps) {
+  const holidayCalendar = useSalesCalendar(new Date())
   const proposal = useNoteTheExchangeProposal()
   const mayNote = useMayNoteWithTheOrganization(organization.id)
   const { interlocutors, recipients } = useInterlocutorsOf({ organization, name })

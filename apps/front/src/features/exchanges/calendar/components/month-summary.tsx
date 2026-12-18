@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { HolidayCalendar } from '@/shared/lib/public-holidays'
+import type { SalesCalendar } from '@/shared/lib/sales-calendar'
 import { publicHolidaysOnWorkdaysIn } from '@/shared/lib/sales-calendar'
 import type { Calendar } from '../queries'
 
@@ -8,7 +8,7 @@ type Props = {
   summed: Calendar['month']
   /** The shown month's first day. */
   month: Date
-  calendar: HolidayCalendar
+  calendar: SalesCalendar
 }
 
 /**

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { withMySalesCalendar } from '@/test/my-sales-calendar'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { chooseTheShortcut } from '@/test/sales-date-picker'
 import { chooseInTheSentence } from '@/test/sentence'
@@ -25,7 +26,7 @@ async function renderTheNoting({ plan, toDoFor, interlocutors }: Partial<Props>)
   const note = vi.fn(async () => undefined)
   const close = vi.fn()
   await renderInARouter(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={withMySalesCalendar(new QueryClient())}>
       <NoteThenFollowUp
         name="ACME"
         note={note}

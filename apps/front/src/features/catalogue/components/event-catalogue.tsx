@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
+import { salesCalendarOf } from '@/shared/lib/sales-calendar'
 import { CHANNEL_ICONS, type Channel } from '@/shared/ui/event/channel'
 import { EventPill } from '@/shared/ui/event/event-pill'
 import {
@@ -136,7 +137,7 @@ function Markers() {
       <ToAttachMarker exchange={{ contactToAttach: true }} />
       <ToRedactMarker />
       <LateMarker />
-      <NonWorkingDayMarker moment={A_SUNDAY} calendar="national" />
+      <NonWorkingDayMarker moment={A_SUNDAY} calendar={salesCalendarOf([])} />
       <SyncMarker sync={{ provider: 'google', state: 'synced', at: now, reason: null }} />
       <SyncMarker sync={{ provider: 'google', state: 'pending', at: null, reason: null }} />
       <SyncMarker sync={{ provider: 'google', state: 'failed', at: now, reason: 'calendarRefusedThePush' }} />

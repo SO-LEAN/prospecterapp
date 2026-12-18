@@ -7,6 +7,7 @@ import { ToProcessCount } from '@/features/exchanges/to-process/components/to-pr
 import { formatCalendarDay } from '@/shared/lib/format'
 import { ON_THE_RULE } from '@/shared/ui/feed-section'
 import { myAccountIs } from '@/test/my-account'
+import { mySalesCalendarIs, withMySalesCalendar } from '@/test/my-sales-calendar'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { chooseTheShortcut } from '@/test/sales-date-picker'
 import { THE_MOMENT_OF_THE_TESTS } from '@/test/the-moment-of-the-tests'
@@ -61,6 +62,7 @@ async function renderTheList(
   recipients?: Recipients,
 ) {
   myAccountIs(queryClient)
+  mySalesCalendarIs(queryClient)
   await renderInARouter(
     <QueryClientProvider client={queryClient}>
       <ToDosSection
@@ -452,7 +454,7 @@ describe('ContactToDosSection', () => {
     theApi.mockResolvedValue(Response.json(listOf([aToDo({ text: 'Envoyer le CV' })])))
 
     await renderInARouter(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={withMySalesCalendar(new QueryClient())}>
         <ContactToDosSection contactId={CONTACT} />
       </QueryClientProvider>,
     )
@@ -475,7 +477,7 @@ describe('ContactToDosSection', () => {
           }),
     )
     await renderInARouter(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={withMySalesCalendar(new QueryClient())}>
         <ContactToDosSection contactId={CONTACT} />
       </QueryClientProvider>,
     )
@@ -501,7 +503,7 @@ describe('ContactToDosSection', () => {
     theApiBeforeAndAfterTheTick(toDo)
     const onTickedOff = vi.fn()
     await renderInARouter(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={withMySalesCalendar(new QueryClient())}>
         <ToProcessCount />
         <ContactToDosSection contactId={CONTACT} onTickedOff={onTickedOff} />
       </QueryClientProvider>,
@@ -535,7 +537,7 @@ describe('OrganizationToDosSection', () => {
 
   async function noteFrom(recipient: string, recipients: Recipients = SAFRAN) {
     await renderInARouter(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={withMySalesCalendar(new QueryClient())}>
         <OrganizationToDosSection organizationId={ORGANIZATION} recipients={recipients} />
         <Toaster />
       </QueryClientProvider>,
@@ -551,7 +553,7 @@ describe('OrganizationToDosSection', () => {
     theApi.mockResolvedValue(Response.json(listOf([aToDo({ text: 'Envoyer le CV' })])))
 
     await renderInARouter(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={withMySalesCalendar(new QueryClient())}>
         <OrganizationToDosSection organizationId={ORGANIZATION} recipients={SAFRAN} />
       </QueryClientProvider>,
     )
@@ -568,7 +570,7 @@ describe('OrganizationToDosSection', () => {
   async function renderTheSection(list: ToDoList) {
     theApi.mockResolvedValue(Response.json(list))
     await renderInARouter(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={withMySalesCalendar(new QueryClient())}>
         <OrganizationToDosSection organizationId={ORGANIZATION} recipients={SAFRAN} />
       </QueryClientProvider>,
     )

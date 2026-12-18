@@ -2,14 +2,14 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { type DateShortcut, type ResolvedShortcut, resolvedShortcut } from '@/shared/lib/date-shortcuts'
 import { formatDay } from '@/shared/lib/format'
-import type { HolidayCalendar } from '@/shared/lib/public-holidays'
+import type { SalesCalendar } from '@/shared/lib/sales-calendar'
 import { salesDayOf } from '@/shared/lib/sales-calendar'
 import { Button } from '@/shared/ui/button'
 import { noteOf } from './sales-day-note'
 
 type Props = {
   shortcuts: DateShortcut[]
-  calendar: HolidayCalendar
+  calendar: SalesCalendar
   onChoose: (day: Date) => void
 }
 
@@ -50,12 +50,7 @@ export function DateShortcutList({ shortcuts, calendar, onChoose }: Props) {
 }
 
 /** "ven. 25 déc. → lun. 28 déc." and "ven. 25 déc. : Noël" for a shortcut moved to a working day, else nothing. */
-function shiftOf(
-  { reached, proposed }: ResolvedShortcut,
-  now: Date,
-  calendar: HolidayCalendar,
-  t: TFunction,
-) {
+function shiftOf({ reached, proposed }: ResolvedShortcut, now: Date, calendar: SalesCalendar, t: TFunction) {
   const note = noteOf(salesDayOf(reached, calendar), t)
   if (reached.getTime() === proposed.getTime() || !note) return null
 

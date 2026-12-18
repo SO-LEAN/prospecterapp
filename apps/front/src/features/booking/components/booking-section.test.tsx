@@ -6,6 +6,7 @@ import { Toaster, toast } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mutationsToastingTheirRefusals } from '@/app/query-client'
 import { myAccountIs } from '@/test/my-account'
+import { mySalesCalendarIs } from '@/test/my-sales-calendar'
 import type { BookingPage } from '../mutations'
 import { myBookingPageQuery } from '../queries'
 import { BookingSection } from './booking-section'
@@ -95,6 +96,7 @@ async function renderTheSection(page: BookingPage) {
   const queryClient = new QueryClient({ mutationCache: mutationsToastingTheirRefusals() })
   theCache = queryClient
   myAccountIs(queryClient)
+  mySalesCalendarIs(queryClient)
   const rootRoute = createRootRoute({ component: () => <BookingSection page={page} /> })
   const router = createRouter({
     routeTree: rootRoute,

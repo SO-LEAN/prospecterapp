@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
-import { Suspense } from 'react'
+import { Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PlanAnExchange } from '@/app/layout/plan-an-exchange'
 import { AddAToDo } from '@/app/layout/to-do-with-someone'
@@ -25,7 +25,7 @@ import { ToFollowUpCard } from '@/features/organizations/to-follow-up/components
 import { whoToFollowUpQuery } from '@/features/organizations/to-follow-up/queries'
 import { ToDoLine } from '@/features/to-dos/components/to-do-line'
 import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
-import { useHolidayCalendar } from '@/shared/hooks/use-holiday-calendar'
+import { useSalesCalendar } from '@/shared/hooks/use-sales-calendar'
 import { formatDayTitleAndWeek } from '@/shared/lib/format'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { PageHeader } from '@/shared/ui/page-header'
@@ -57,7 +57,8 @@ function Today() {
   const { t } = useTranslation()
   const { data: dashboard } = useSuspenseQuery(dashboardQuery())
   const { data: account } = useSuspenseQuery(accountQuery())
-  const holidayCalendar = useHolidayCalendar()
+  const [today] = useState(() => new Date())
+  const holidayCalendar = useSalesCalendar(today)
 
   return (
     <div className="space-y-8">
@@ -98,7 +99,7 @@ function Today() {
           </Suspense>
         </div>
         <div className="xl:col-span-2">
-          <SalesClimate today={new Date()} calendar={holidayCalendar} />
+          <SalesClimate today={today} calendar={holidayCalendar} />
         </div>
         <TerrainPreview markers={dashboard.markers} stats={dashboard.stats} />
         <div className="xl:col-span-3">

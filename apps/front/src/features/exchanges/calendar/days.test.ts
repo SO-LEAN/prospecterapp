@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { SchoolZone } from '@/shared/lib/school-holidays'
+import { THE_SALES_CALENDAR_IN_PARIS, THE_SALES_CALENDAR_IN_STRASBOURG } from '@/test/my-sales-calendar'
 import { parseDay } from './dates'
 import { contextOf, zoneBandsOf } from './days'
 
 describe('a day’s context in the calendar', () => {
   it('leaves an ordinary working day without context', () => {
-    expect(contextOf(parseDay('2026-11-12'), 'national', ['B'])).toEqual({
+    expect(contextOf(parseDay('2026-11-12'), THE_SALES_CALENDAR_IN_PARIS, ['B'])).toEqual({
       weekend: false,
       holiday: null,
       schoolHolidays: [],
@@ -18,25 +19,25 @@ describe('a day’s context in the calendar', () => {
     ['2026-11-20', false],
     ['2026-11-23', false],
   ])('says whether %s is a weekend day', (day, weekend) => {
-    expect(contextOf(parseDay(day), 'national', ['B']).weekend).toBe(weekend)
+    expect(contextOf(parseDay(day), THE_SALES_CALENDAR_IN_PARIS, ['B']).weekend).toBe(weekend)
   })
 
   it('names a public holiday that the whole country keeps', () => {
-    expect(contextOf(parseDay('2026-11-11'), 'alsaceMoselle', ['B']).holiday).toEqual({
+    expect(contextOf(parseDay('2026-11-11'), THE_SALES_CALENDAR_IN_STRASBOURG, ['B']).holiday).toEqual({
       name: 'armistice',
       regional: false,
     })
   })
 
   it('says that Alsace-Moselle alone keeps Saint Stephen’s Day', () => {
-    expect(contextOf(parseDay('2026-12-26'), 'alsaceMoselle', ['B']).holiday).toEqual({
+    expect(contextOf(parseDay('2026-12-26'), THE_SALES_CALENDAR_IN_STRASBOURG, ['B']).holiday).toEqual({
       name: 'saintStephensDay',
       regional: true,
     })
   })
 
   it('names no holiday on Saint Stephen’s Day outside Alsace-Moselle', () => {
-    expect(contextOf(parseDay('2026-12-26'), 'national', ['B']).holiday).toBeNull()
+    expect(contextOf(parseDay('2026-12-26'), THE_SALES_CALENDAR_IN_PARIS, ['B']).holiday).toBeNull()
   })
 
   it.each([
@@ -45,19 +46,21 @@ describe('a day’s context in the calendar', () => {
     ['2027-01-03', [{ holidays: 'christmas', zones: ['B'] }]],
     ['2027-01-04', []],
   ])('names zone B’s school holidays on %s, weekend days included', (day, schoolHolidays) => {
-    expect(contextOf(parseDay(day), 'national', ['B']).schoolHolidays).toEqual(schoolHolidays)
+    expect(contextOf(parseDay(day), THE_SALES_CALENDAR_IN_PARIS, ['B']).schoolHolidays).toEqual(
+      schoolHolidays,
+    )
   })
 
   it('groups the zones shown that share the same school holidays on a day', () => {
-    expect(contextOf(parseDay('2027-02-15'), 'national', ['A', 'B', 'C']).schoolHolidays).toEqual([
-      { holidays: 'winter', zones: ['A', 'C'] },
-    ])
+    expect(
+      contextOf(parseDay('2027-02-15'), THE_SALES_CALENDAR_IN_PARIS, ['A', 'B', 'C']).schoolHolidays,
+    ).toEqual([{ holidays: 'winter', zones: ['A', 'C'] }])
   })
 })
 
 describe('a day’s bands of school holidays in the calendar', () => {
   const ALL_ZONES: SchoolZone[] = ['A', 'B', 'C']
-  const contextOfDay = (day: Date) => contextOf(day, 'national', ALL_ZONES)
+  const contextOfDay = (day: Date) => contextOf(day, THE_SALES_CALENDAR_IN_PARIS, ALL_ZONES)
   const bandsOn = (day: string, startsARow = false) =>
     zoneBandsOf(parseDay(day), startsARow, { contextOfDay, zones: ALL_ZONES })
 

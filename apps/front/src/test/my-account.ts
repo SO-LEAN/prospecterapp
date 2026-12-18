@@ -4,7 +4,7 @@ import type { components } from '@/shared/api/schema'
 
 type Account = components['schemas']['AccountResource']
 
-/** Ada Lovelace's account, its organization in Strasbourg: Alsace-Moselle's public holidays apply. */
+/** Ada Lovelace's account, its organization in Strasbourg. */
 export const AN_ACCOUNT_IN_STRASBOURG: Account = {
   name: { firstName: 'Ada', lastName: 'Lovelace' },
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },

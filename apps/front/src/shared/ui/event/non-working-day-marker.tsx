@@ -1,7 +1,7 @@
 import { TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatWeekdayName } from '@/shared/lib/format'
-import type { HolidayCalendar } from '@/shared/lib/public-holidays'
+import type { SalesCalendar } from '@/shared/lib/sales-calendar'
 import { isWorkingDay } from '@/shared/lib/sales-calendar'
 import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
@@ -11,7 +11,7 @@ type Props = {
   /** The exchange's moment, as the API writes it. */
   moment: string
   /** The public holidays of the account's region. */
-  calendar: HolidayCalendar
+  calendar: SalesCalendar
 }
 
 /**

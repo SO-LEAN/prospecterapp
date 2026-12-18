@@ -9,6 +9,7 @@ import { TooltipProvider } from '@/shared/ui/tooltip'
 import { UNDO_TOAST_DURATION_MS } from '@/shared/ui/undo-toast'
 import { onAPhone } from '@/test/a-screen'
 import { myAccountIs } from '@/test/my-account'
+import { mySalesCalendarIs } from '@/test/my-sales-calendar'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { chooseTheShortcut } from '@/test/sales-date-picker'
 import type { ToDo } from '../queries'
@@ -51,6 +52,7 @@ async function showTheLine(
 ) {
   const queryClient = new QueryClient()
   myAccountIs(queryClient)
+  mySalesCalendarIs(queryClient)
   const line = <ToDoLine toDo={toDo} daysOverdue={daysOverdue} onLeave={onLeave} />
   await renderInARouter(
     <QueryClientProvider client={queryClient}>

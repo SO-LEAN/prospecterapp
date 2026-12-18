@@ -10,8 +10,8 @@ import { DateTimeField } from '@/shared/forms/date-time-field'
 import { FormField } from '@/shared/forms/form-field'
 import { useGuardedForm } from '@/shared/forms/guarded-form'
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
-import { useHolidayCalendar } from '@/shared/hooks/use-holiday-calendar'
 import { useNextFreeWorkingSlot } from '@/shared/hooks/use-next-free-working-slot'
+import { useSalesCalendar } from '@/shared/hooks/use-sales-calendar'
 import { formatRange } from '@/shared/lib/format'
 import { firstWorkingSlotFrom } from '@/shared/lib/time-slots'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
@@ -79,7 +79,7 @@ export function PlanForm({
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
   const [now] = useState(() => new Date())
-  const calendar = useHolidayCalendar()
+  const calendar = useSalesCalendar(now)
   const [firstWorkingSlot] = useState(() => firstWorkingSlotFrom(now, calendar, USUAL_DURATION))
   const form = useGuardedForm<PlanValues>({
     resolver: zodResolver(planSchema),
