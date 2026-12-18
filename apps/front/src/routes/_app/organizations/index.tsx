@@ -43,6 +43,7 @@ import { Button } from '@/shared/ui/button'
 import { ContinuousList } from '@/shared/ui/continuous-list'
 import { EmptyState } from '@/shared/ui/feedback/empty-state'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
+import { FilterToggle } from '@/shared/ui/filter-toggle'
 import { Input } from '@/shared/ui/input'
 import { Kbd } from '@/shared/ui/kbd'
 import { PageHeader } from '@/shared/ui/page-header'
@@ -464,9 +465,9 @@ function WithoutNextStepFilter({ on, onChange }: { on: boolean; onChange: (on: b
   const { t } = useTranslation()
 
   return (
-    <Button variant={on ? 'secondary' : 'outline'} aria-pressed={on} onClick={() => onChange(!on)}>
+    <FilterToggle pressed={on} onPressedChange={onChange}>
       <CalendarX2 aria-hidden /> {t('organizations.withoutNextStep')}
-    </Button>
+    </FilterToggle>
   )
 }
 
@@ -494,15 +495,14 @@ function StatusFilter({
     <fieldset className="flex flex-wrap gap-1">
       <legend className="sr-only">{t('organizations.table.status')}</legend>
       {PROSPECTING_STATUSES.map((status) => (
-        <Button
+        <FilterToggle
           key={status}
           size="sm"
-          variant={chosen.includes(status) ? 'secondary' : 'outline'}
-          aria-pressed={chosen.includes(status)}
-          onClick={() => onChange(toggled(status))}
+          pressed={chosen.includes(status)}
+          onPressedChange={() => onChange(toggled(status))}
         >
           {t(`organizations.prospectingStatuses.${status}`)}
-        </Button>
+        </FilterToggle>
       ))}
     </fieldset>
   )
