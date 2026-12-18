@@ -15,6 +15,7 @@ use Prospecter\Core\Connectors\Application\Connection\CheckMyConnection\CheckMyC
 use Prospecter\Core\Connectors\Application\Connection\Connect\Connect;
 use Prospecter\Core\Connectors\Application\Connection\ConsultMyConnections\KeptConnections;
 use Prospecter\Core\Connectors\Application\Connection\Disconnect\Disconnect;
+use Prospecter\Core\Connectors\Application\Connection\DisconnectTheRemovedMember\DisconnectTheRemovedMember;
 use Prospecter\Core\Connectors\Application\Connection\MyConnection;
 use Prospecter\Core\Connectors\Domain\Model\ClientCredentials;
 use Prospecter\Core\Connectors\Domain\Model\Provider;
@@ -43,6 +44,7 @@ final class ConnectorContext implements Context
     private ?KeptConnections $myConnections = null;
     /** @var array<string, string> each account's prospector who connects in the scenario, by the account's name */
     private array $prospectors = [];
+    private ?string $failedCut = null;
 
     #[When('je connecte mon compte Google :account et que Google accorde l\'accès')]
     #[Given('mon compte Google :account est connecté')]
@@ -168,6 +170,26 @@ final class ConnectorContext implements Context
         $this->application->dispatch(new Disconnect($this->application->signedIn(), self::GOOGLE, $this->application->now()));
     }
 
+    /**
+     * Delivers the removal's reaction again, as the bus may do once the connection is already cut. The worker keeps what
+     * fails, to try it again: so does the scenario.
+     */
+    #[When('la coupure de la connexion Google de :name est demandée de nouveau')]
+    public function theCutIsAskedAgain(string $name): void
+    {
+        try {
+            $this->application->dispatch(new DisconnectTheRemovedMember($this->scenario->memberIdOf($name)->value, self::GOOGLE, $this->application->now()));
+        } catch (\Throwable $failure) {
+            $this->failedCut = $failure->getMessage();
+        }
+    }
+
+    #[Then('la coupure n\'échoue pas')]
+    public function theCutDoesNotFail(): void
+    {
+        Expect::same(null, $this->failedCut);
+    }
+
     #[When('je consulte mes connecteurs')]
     public function iConsultMyConnectors(): void
     {
@@ -212,6 +234,12 @@ final class ConnectorContext implements Context
         $connection = Expect::present($connection, sprintf('A connection to Google was expected, got: %s', $this->application->refusal()?->getMessage()));
 
         return ['state' => $connection->state, 'account' => $connection->account];
+    }
+
+    #[Then(':name n\'a pas de connexion Google')]
+    public function hasNoConnection(string $name): void
+    {
+        Expect::same([], $this->application->database->connectionsOf($this->scenario->memberIdOf($name)->value));
     }
 
     #[Then('je n\'ai pas de connexion Google')]
