@@ -782,6 +782,26 @@ describe('the organizations’ table', () => {
       expect(await screen.findByRole('link', { name: 'Safran SA' })).toBeInTheDocument()
       expect(router.state.location.href).not.toContain('withoutNextStep')
     })
+
+    it('keeps the order chosen once the filters are removed', async () => {
+      theApiAnswers({ '/api/organizations?q=&order=lastExchangeAscending': aSlice([safran]) })
+      const router = await renderTheSpaAt('/organizations?status=client&order=lastExchangeAscending')
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Retirer les filtres' }))
+
+      expect(await screen.findByRole('link', { name: 'Safran SA' })).toBeInTheDocument()
+      expect(router.state.location.search).toMatchObject({ order: 'lastExchangeAscending' })
+    })
+
+    it('removes them without a step the back button would return to', async () => {
+      theApiAnswers({ '/api/organizations?q=': aSlice([safran]) })
+      const router = await renderTheSpaAt('/organizations?status=client')
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Retirer les filtres' }))
+
+      expect(await screen.findByRole('link', { name: 'Safran SA' })).toBeInTheDocument()
+      expect(router.history.length).toBe(1)
+    })
   })
 
   it('empties the search box when the navigation clears the search', async () => {
