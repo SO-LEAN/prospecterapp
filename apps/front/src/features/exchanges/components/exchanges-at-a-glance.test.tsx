@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/shared/ui/tooltip'
+import { mySalesCalendarIs } from '@/test/my-sales-calendar'
 import { renderInARouter } from '@/test/render-in-a-router'
 import {
   type Exchange,
@@ -60,6 +61,7 @@ async function renderAtAGlance(past: Timeline, upcoming: Timeline) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
   })
+  mySalesCalendarIs(queryClient)
   queryClient.setQueryData(timelineQuery(NICOLAS).queryKey, { pages: [past], pageParams: [undefined] })
   queryClient.setQueryData(upcomingQuery(NICOLAS).queryKey, { pages: [upcoming], pageParams: [undefined] })
   await renderInARouter(
@@ -154,6 +156,7 @@ describe("a contact's exchanges at a glance", () => {
 
   it('says nothing while their upcoming exchanges are still read', async () => {
     const queryClient = new QueryClient()
+    mySalesCalendarIs(queryClient)
     queryClient.setQueryData(timelineQuery(NICOLAS).queryKey, { pages: [thePast()], pageParams: [undefined] })
     theApiNeverAnswers()
     await renderInARouter(
@@ -220,6 +223,7 @@ async function renderItsExchangesAtAGlance(past: OrganizationTimeline, upcoming:
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
   })
+  mySalesCalendarIs(queryClient)
   queryClient.setQueryData(organizationTimelineQuery(SAFRAN).queryKey, {
     pages: [past],
     pageParams: [undefined],

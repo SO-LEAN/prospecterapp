@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { mySalesCalendarIs } from '@/test/my-sales-calendar'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { startOfDay } from '../../calendar/dates'
 import { OpenedExchange } from '../../components/opened-exchange'
@@ -99,6 +100,7 @@ async function showMyDay(myDay: MyDay) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY, retry: false } },
   })
+  mySalesCalendarIs(queryClient)
   queryClient.setQueryData(myDayQuery(startOfDay(NOW)).queryKey, myDay)
   await renderInARouter(
     <QueryClientProvider client={queryClient}>

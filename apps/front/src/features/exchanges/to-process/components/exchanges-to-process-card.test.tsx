@@ -9,6 +9,7 @@ import { CardWithKeys } from '@/shared/ui/card-with-keys'
 import { Toaster } from '@/shared/ui/sonner'
 import { TooltipProvider } from '@/shared/ui/tooltip'
 import { UNDO_TOAST_DURATION_MS } from '@/shared/ui/undo-toast'
+import { mySalesCalendarIs } from '@/test/my-sales-calendar'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { OpenedExchange } from '../../components/opened-exchange'
 import type { ExchangeDetail } from '../../queries'
@@ -181,6 +182,7 @@ function aQueryClientWith(
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY, retry: false } },
     mutationCache: new MutationCache(theAppQueryClient.getMutationCache().config),
   })
+  mySalesCalendarIs(queryClient)
   queryClient.setQueryData(exchangesToProcessQuery().queryKey, toProcess(items, toDos, contactsToAttach))
   return queryClient
 }

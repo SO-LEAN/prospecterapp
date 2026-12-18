@@ -8,6 +8,7 @@ import { Toaster } from '@/shared/ui/sonner'
 import { TooltipProvider } from '@/shared/ui/tooltip'
 import { UNDO_TOAST_DURATION_MS } from '@/shared/ui/undo-toast'
 import { onAPhone } from '@/test/a-screen'
+import { mySalesCalendarIs } from '@/test/my-sales-calendar'
 import type { Exchange } from '../queries'
 import { ExchangeGestureColumns, ExchangeGestures } from './exchange-gestures'
 
@@ -52,6 +53,7 @@ function showTheGestures(
     defaultOptions: { queries: { retry: false } },
     mutationCache: new MutationCache(theAppQueryClient.getMutationCache().config),
   })
+  mySalesCalendarIs(queryClient)
   const gestures = (
     <ExchangeGestures exchange={{ id: EXCHANGE, _links: links }} onOpen={onOpen} onLeave={onLeave} />
   )
@@ -330,6 +332,7 @@ function showTheGesturesInColumns(links: Exchange['_links']) {
     defaultOptions: { queries: { retry: false } },
     mutationCache: new MutationCache(theAppQueryClient.getMutationCache().config),
   })
+  mySalesCalendarIs(queryClient)
   render(
     <QueryClientProvider client={queryClient}>
       <ExchangeGestureColumns exchange={{ id: EXCHANGE, _links: links }} onOpen={onOpen} onLeave={onLeave} />

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mySalesCalendarIs } from '@/test/my-sales-calendar'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { type Organization, type OrganizationInList, organizationQuery } from '../queries'
 import { OrganizationListPreview } from './organization-list-preview'
@@ -46,6 +47,7 @@ async function renderThePreview(record?: Organization, onClose = () => {}) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
   })
+  mySalesCalendarIs(queryClient)
   if (record) queryClient.setQueryData(organizationQuery(SAFRAN).queryKey, record)
   await renderInARouter(
     <QueryClientProvider client={queryClient}>
