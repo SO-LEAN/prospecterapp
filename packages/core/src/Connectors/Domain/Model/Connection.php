@@ -46,7 +46,6 @@ final class Connection implements ReleasesEvents
     private const int MOST_MESSAGES_BY_HISTORY = 500;
     private const int MOST_MESSAGES_BY_DATE = 1000;
     private const int MOST_MESSAGES_CAUGHT_UP = 200;
-    private const string CATCH_UP_SINCE = '-12 months';
 
     private ConnectionState $state = ConnectionState::Connected;
     private ?string $calendar = null;
@@ -385,20 +384,20 @@ final class Connection implements ReleasesEvents
     }
 
     /**
-     * Lists the messages that the mailbox exchanged with an address over the previous 12 months. It takes the 200
-     * newest. Each one is imported as an added message is. This works only while the import is active. A token that
+     * Lists the messages that the mailbox exchanged with a correspondent over the period the member chose. It takes the
+     * 200 newest. Each one is imported as an added message is. This works only while the import is active. A token that
      * the provider refuses leaves the import to reconnect.
      *
      * @throws MailImportNotActive
      */
-    public function catchUpMailWith(Email $address, ClientCredentials $client, ProviderMailbox $mailbox, \DateTimeImmutable $at): void
+    public function catchUpMailHistory(MailHistory $history, ClientCredentials $client, ProviderMailbox $mailbox, \DateTimeImmutable $at): void
     {
         if (!$this->importsMail()) {
             throw MailImportNotActive::toCatchUp();
         }
 
         try {
-            $messageIds = $mailbox->messagesExchangedWith($client, $this->refreshToken, $address, $at->modify(self::CATCH_UP_SINCE), self::MOST_MESSAGES_CAUGHT_UP);
+            $messageIds = $mailbox->messagesExchangedWith($client, $this->refreshToken, $history->correspondent, $history->period->since($at), self::MOST_MESSAGES_CAUGHT_UP);
         } catch (AccessRevoked) {
             $this->loseTheMailImport($at);
 

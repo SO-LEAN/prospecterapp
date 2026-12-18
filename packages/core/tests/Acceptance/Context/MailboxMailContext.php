@@ -62,6 +62,14 @@ final class MailboxMailContext implements Context
     private const int MEGABYTE = 1024 * self::KILOBYTE;
     private const int ELEVENTH = 11;
 
+    /** The periods a catch-up reads, as a scenario words them. */
+    private const array CATCH_UP_PERIODS = [
+        'les 12 derniers mois' => 'last12Months',
+        'les 24 derniers mois' => 'last24Months',
+        'les 36 derniers mois' => 'last36Months',
+        'toute la boîte' => 'wholeMailbox',
+    ];
+
     private int $messages = 0;
     /** @var array<string, MailboxMail> the last message received, by mailbox */
     private array $lastReceived = [];
@@ -266,13 +274,31 @@ final class MailboxMailContext implements Context
         Expect::that(!$imported, sprintf('The e-mail "%s" was expected not to be imported', $subject));
     }
 
+    /**
+     * Without a period named, the catch-up reads the last 12 months, the first period the screen offers.
+     */
     #[When('je rattrape l\'historique Gmail de :name')]
     #[Given('j\'ai rattrapé l\'historique Gmail de :name')]
     public function iCatchUpTheMailHistoryOf(string $name): void
     {
+        $this->iCatchUpTheMailHistoryOver($name, 'les 12 derniers mois');
+    }
+
+    #[When('/^je rattrape l\'historique Gmail de "(?<name>[^"]+)" sur (?<period>.+)$/')]
+    public function iCatchUpTheMailHistoryOver(string $name, string $period): void
+    {
+        $period = self::CATCH_UP_PERIODS[$period] ?? $period;
         $this->application->dispatch($this->scenario->isAnOrganization($name)
-            ? CatchUpMailHistory::ofOrganization($this->application->signedIn(), $this->scenario->idOf($name), $this->application->now())
-            : CatchUpMailHistory::ofContact($this->application->signedIn(), $this->scenario->personIdOf($name), $this->application->now()));
+            ? CatchUpMailHistory::ofOrganization($this->application->signedIn(), $this->scenario->idOf($name), $period, $this->application->now())
+            : CatchUpMailHistory::ofContact($this->application->signedIn(), $this->scenario->personIdOf($name), $period, $this->application->now()));
+    }
+
+    #[Then('le refus nomme la période :period')]
+    public function theRefusalNamesThePeriod(string $period): void
+    {
+        $refusal = $this->application->refusal();
+
+        Expect::same(['invalidCatchUpPeriod', 'period', ['period' => $period]], [$refusal?->reason, $refusal?->field, $refusal?->context]);
     }
 
     #[Then('le rattrapage Gmail de :name m\'est proposé')]

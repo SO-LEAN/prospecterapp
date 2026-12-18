@@ -31,6 +31,6 @@ final readonly class CatchUpContactGmailTool
     {
         $this->access->denyUnlessGranted('ROLE_USER');
         $this->access->denyUnlessGranted(User::PERSONAL_DATA);
-        $this->commandBus->dispatch(CatchUpMailHistory::ofContact($this->access->member()->memberId(), $id, $this->clock->now()));
+        $this->commandBus->dispatch(CatchUpMailHistory::ofContact($this->access->member()->memberId(), $id, 'last12Months', $this->clock->now()));
     }
 }

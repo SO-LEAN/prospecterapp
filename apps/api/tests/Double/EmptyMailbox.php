@@ -44,7 +44,7 @@ final readonly class EmptyMailbox implements ProviderMailbox
         return new MailboxChanges([], $this->historyId, true);
     }
 
-    public function messagesExchangedWith(ClientCredentials $client, RefreshToken $refreshToken, Email $address, \DateTimeImmutable $moment, int $atMost): array
+    public function messagesExchangedWith(ClientCredentials $client, RefreshToken $refreshToken, Email $address, ?\DateTimeImmutable $after, int $atMost): array
     {
         return [];
     }

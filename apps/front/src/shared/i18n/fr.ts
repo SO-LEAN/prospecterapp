@@ -2058,6 +2058,7 @@ export const fr = {
     mailImportUnavailable: 'L’import des e-mails n’est pas disponible : le compte n’a pas de topic Pub/Sub.',
     mailImportNotActive: 'L’import de vos e-mails Gmail n’est pas actif : activez-le dans les connecteurs.',
     noAddressToReimport: 'Sans e-mail, il n’y a rien à rattraper dans Gmail.',
+    invalidCatchUpPeriod: 'Choisissez de rattraper les 12, 24 ou 36 derniers mois, ou toute la boîte.',
     accessRevoked: 'Google n’accorde plus l’accès : connectez votre compte à nouveau.',
     calendarGone: 'L’agenda Prospecter n’est plus dans Google.',
     calendarRefusedThePush: 'Google a refusé l’événement de l’échange.',

@@ -68,11 +68,42 @@ Fonctionnalité: Rattraper l'historique Gmail d'un contact ou d'une organisation
       | 02/09/2026 09:00 | E-mail | reçu   | Fait   |
       | 19/11/2025 09:00 | E-mail | reçu   | Fait   |
 
+  Plan du scénario: Un e-mail ancien est rattrapé selon la période choisie
+    Soit ma boîte Gmail contient :
+      | moment           | de          | à                 | copie | dossier | objet          |
+      | 2024-05-18 09:00 | ada@acme.fr | michel@exemple.fr |       | INBOX   | Il y a 30 mois |
+    Quand je rattrape l'historique Gmail de "Ada Lovelace" sur <période>
+    Alors <nombre> échanges sont importés
+
+    Exemples:
+      | période                | nombre |
+      | les 12 derniers mois   | 2      |
+      | les 24 derniers mois   | 2      |
+      | les 36 derniers mois   | 3      |
+      | toute la boîte         | 3      |
+
+  Scénario: Le rattrapage de toute la boîte remonte sans limite
+    Soit ma boîte Gmail contient :
+      | moment           | de          | à                 | copie | dossier | objet         |
+      | 2016-11-18 09:00 | ada@acme.fr | michel@exemple.fr |       | INBOX   | Il y a 10 ans |
+    Quand je rattrape l'historique Gmail de "Ada Lovelace" sur toute la boîte
+    Alors la timeline de "Ada Lovelace" est, du plus récent au plus ancien :
+      | moment           | canal  | sens   | statut |
+      | 03/09/2026 09:00 | E-mail | envoyé | Fait   |
+      | 02/09/2026 09:00 | E-mail | reçu   | Fait   |
+      | 18/11/2016 09:00 | E-mail | reçu   | Fait   |
+
   Scénario: Le rattrapage lit les 200 e-mails les plus récents
     Soit ma boîte Gmail contient 199 e-mails de "ada@acme.fr" reçus depuis le "2026-10-01 09:00"
     Quand je rattrape l'historique Gmail de "Ada Lovelace"
     Alors 199 échanges sont importés
     Et l'e-mail "RE: Présentation" n'est pas importé
+
+  Scénario: Le rattrapage de toute la boîte lit aussi les 200 e-mails les plus récents
+    Soit ma boîte Gmail contient 300 e-mails de "ada@acme.fr" reçus depuis le "2026-10-01 09:00"
+    Quand je rattrape l'historique Gmail de "Ada Lovelace" sur toute la boîte
+    Alors 200 échanges sont importés
+    Et l'e-mail "Présentation" n'est pas importé
 
   Plan du scénario: Le rattrapage est proposé sur la fiche d'un contact ou d'une organisation qui a un e-mail
     Alors le rattrapage Gmail de "<correspondant>" m'est proposé
@@ -109,6 +140,16 @@ Fonctionnalité: Rattraper l'historique Gmail d'un contact ou d'une organisation
   Scénario: Sans le droit aux données personnelles, pas de rattrapage
     Soit je perds le droit aux données personnelles
     Quand je rattrape l'historique Gmail de "Globex"
+    Alors c'est refusé : "Only a member allowed to manage personal data can reimport e-mails from their mailbox"
+
+  Scénario: Une période inconnue est refusée
+    Quand je rattrape l'historique Gmail de "Ada Lovelace" sur les 48 derniers mois
+    Alors c'est refusé : "A catch-up reads the last 12, 24 or 36 months, or the whole mailbox"
+    Et le refus nomme la période "les 48 derniers mois"
+
+  Scénario: Sans le droit aux données personnelles, la période n'est pas examinée
+    Soit je perds le droit aux données personnelles
+    Quand je rattrape l'historique Gmail de "Globex" sur les 48 derniers mois
     Alors c'est refusé : "Only a member allowed to manage personal data can reimport e-mails from their mailbox"
 
   Scénario: Sans e-mail, pas de rattrapage

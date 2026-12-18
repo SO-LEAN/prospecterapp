@@ -39,6 +39,6 @@ final readonly class CatchUpOrganizationGmailTool
         $this->access->denyUnlessGranted('ROLE_USER');
         $this->access->denyUnlessGranted(OrganizationVoter::ACCESS, $organization);
         $this->access->denyUnlessGranted(User::PERSONAL_DATA);
-        $this->commandBus->dispatch(CatchUpMailHistory::ofOrganization($this->access->member()->memberId(), $organization->id, $this->clock->now()));
+        $this->commandBus->dispatch(CatchUpMailHistory::ofOrganization($this->access->member()->memberId(), $organization->id, 'last12Months', $this->clock->now()));
     }
 }

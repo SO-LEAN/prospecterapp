@@ -198,9 +198,9 @@ final readonly class GoogleMailbox implements ProviderMailbox
      *
      * @see https://support.google.com/mail/answer/7190
      */
-    public function messagesExchangedWith(ClientCredentials $client, RefreshToken $refreshToken, Email $address, \DateTimeImmutable $moment, int $atMost): array
+    public function messagesExchangedWith(ClientCredentials $client, RefreshToken $refreshToken, Email $address, ?\DateTimeImmutable $after, int $atMost): array
     {
-        $query = ['q' => sprintf('{from:%1$s to:%1$s} after:%2$d %3$s', $address->value, $moment->getTimestamp(), self::NOT_EXCHANGED), 'maxResults' => $atMost];
+        $query = ['q' => sprintf('{from:%1$s to:%1$s} after:%2$d %3$s', $address->value, $after?->getTimestamp() ?? 0, self::NOT_EXCHANGED), 'maxResults' => $atMost];
         $page = $this->answerOf($client, $this->read($client, $refreshToken, '/users/me/messages', $query));
 
         return self::idsOf($page['messages'] ?? []);
