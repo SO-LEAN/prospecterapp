@@ -751,6 +751,81 @@
                 }
             }
         },
+        "/api/me/team/members/{member}": {
+            "delete": {
+                "tags": [
+                    "My account"
+                ],
+                "summary": "Remove a member from my account. They no longer sign in. What they did stays, under their name.",
+                "operationId": "delete_api_me_team_remove_member",
+                "parameters": [
+                    {
+                        "name": "member",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "My team, without the member",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "I am not an administrator of my account (`administratorsOnly`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No member of my account has this id, or they are removed already (`unknownMember`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Another role change in my account was written meanwhile (`changedMeanwhile`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "I am the member (`ownRemoval`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/me/organization/legal-identity": {
             "patch": {
                 "tags": [
@@ -835,6 +910,44 @@
                                 }
                             }
                         }
+                    }
+                }
+            }
+        },
+        "/api/me/team/members/{member}/removal": {
+            "get": {
+                "tags": [
+                    "My account"
+                ],
+                "summary": "Read what a member of my account still has in progress, before removing them.",
+                "operationId": "get_api_me_team_member_removal",
+                "parameters": [
+                    {
+                        "name": "member",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Their upcoming exchanges and open to-dos, counted",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MemberRemovalResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "I may not remove them: I am no administrator, they are me, or no member of my account has this id (`roleNotAllowed`)"
                     }
                 }
             }
@@ -12961,6 +13074,12 @@
                 "properties": {
                     "changeRoles": {
                         "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "remove": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "removal": {
+                        "$ref": "#/components/schemas/LinkResource"
                     }
                 },
                 "type": "object"
@@ -13607,6 +13726,23 @@
                     },
                     "_links": {
                         "$ref": "#/components/schemas/SalesCalendarLinksResource"
+                    }
+                },
+                "type": "object"
+            },
+            "MemberRemovalResource": {
+                "required": [
+                    "upcomingExchanges",
+                    "openToDos"
+                ],
+                "properties": {
+                    "upcomingExchanges": {
+                        "description": "The exchanges they still have planned from now on, booked appointments included",
+                        "type": "integer"
+                    },
+                    "openToDos": {
+                        "description": "The to-dos they have not done yet",
+                        "type": "integer"
                     }
                 },
                 "type": "object"

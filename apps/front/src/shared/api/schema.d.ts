@@ -194,6 +194,23 @@ export interface paths {
         patch: operations["patch_api_me_relocate_organization"];
         trace?: never;
     };
+    "/api/me/team/members/{member}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a member from my account. They no longer sign in. What they did stays, under their name. */
+        delete: operations["delete_api_me_team_remove_member"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/organization/legal-identity": {
         parameters: {
             query?: never;
@@ -220,6 +237,23 @@ export interface paths {
         };
         /** Get my account and my organization */
         get: operations["get_api_me_show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/team/members/{member}/removal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read what a member of my account still has in progress, before removing them. */
+        get: operations["get_api_me_team_member_removal"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3422,6 +3456,8 @@ export interface components {
         };
         TeammateLinksResource: {
             changeRoles?: components["schemas"]["LinkResource"];
+            remove?: components["schemas"]["LinkResource"];
+            removal?: components["schemas"]["LinkResource"];
         };
         TeammateResource: {
             name: components["schemas"]["PersonNameResource"];
@@ -3636,6 +3672,12 @@ export interface components {
             /** @description Every zone's school holidays that overlap the period, from the last synchronization with the National Education */
             schoolHolidays: components["schemas"]["SchoolHolidaysResource"][];
             _links: components["schemas"]["SalesCalendarLinksResource"];
+        };
+        MemberRemovalResource: {
+            /** @description The exchanges they still have planned from now on, booked appointments included */
+            upcomingExchanges: number;
+            /** @description The to-dos they have not done yet */
+            openToDos: number;
         };
         OrganizationContactLinksResource: {
             self: components["schemas"]["LinkResource"];
@@ -5905,6 +5947,71 @@ export interface operations {
             };
         };
     };
+    delete_api_me_team_remove_member: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My team, without the member */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description I am not an administrator of my account (`administratorsOnly`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No member of my account has this id, or they are removed already (`unknownMember`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Another role change in my account was written meanwhile (`changedMeanwhile`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description I am the member (`ownRemoval`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
     patch_api_me_revise_organization_identity: {
         parameters: {
             query?: never;
@@ -5987,6 +6094,42 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["ProblemResource"];
                 };
+            };
+        };
+    };
+    get_api_me_team_member_removal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Their upcoming exchanges and open to-dos, counted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberRemovalResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description I may not remove them: I am no administrator, they are me, or no member of my account has this id (`roleNotAllowed`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
