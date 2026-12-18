@@ -25,4 +25,14 @@ final class InMemoryLoginEmails implements LoginEmails
     {
         return $this->emails[$member->value] ?? null;
     }
+
+    /**
+     * Who signs in with the email, as authentication tells Accounts (`InMemoryLoginEmailHolders`).
+     */
+    public function holderOf(Email $email): ?MemberId
+    {
+        $member = array_find_key($this->emails, static fn (Email $loginEmail): bool => $loginEmail->equals($email));
+
+        return null === $member ? null : new MemberId($member);
+    }
 }

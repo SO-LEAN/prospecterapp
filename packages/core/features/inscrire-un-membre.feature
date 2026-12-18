@@ -76,3 +76,78 @@ Fonctionnalité: Inscrire un membre
     Quand j'inscris "Alan" à mon compte :
       | rôles |  |
     Alors c'est refusé : "A member needs at least one role: prospector, personal data or administrator"
+
+  Scénario: Un membre retiré, invité à nouveau avec son e-mail, revient avec ce qu'il avait
+    Soit "Alan" est membre de "SOLEAN IT" sans le droit aux données personnelles
+    Et "Alan" se connecte avec "alan@exemple.fr"
+    Et je suis connecté en tant que "Michel"
+    Et j'ai retiré "Alan" du compte
+    Quand j'invite "alan@exemple.fr" à mon compte :
+      | rôles | prospecteur, données personnelles |
+    Alors "Alan" est dans l'équipe de "SOLEAN IT"
+    Et "Alan" est membre de "SOLEAN IT" avec les rôles "ROLE_USER, ROLE_PROSPECTOR, ROLE_PERSONAL_DATA"
+    Et les événements publiés comprennent :
+      | événement        | compte    | membre | moment             |
+      | MemberReinstated | SOLEAN IT | Michel | 15/10/2026 à 09h00 |
+
+  Scénario: Un membre de mon équipe n'est pas invité une seconde fois
+    Soit "Alan" est membre de "SOLEAN IT" sans le droit aux données personnelles
+    Et "Alan" se connecte avec "alan@exemple.fr"
+    Et je suis connecté en tant que "Michel"
+    Quand j'invite "alan@exemple.fr" à mon compte :
+      | rôles | prospecteur, données personnelles |
+    Alors c'est refusé : "A member already signs in with this email"
+    Et le refus porte sur le champ "email", pour la raison "loginEmailTaken"
+    Et "Alan" est membre de "SOLEAN IT" avec les rôles "ROLE_USER, ROLE_PROSPECTOR"
+
+  Scénario: Un membre retiré d'un autre compte n'est pas invité dans le mien
+    Soit l'organisation "ACME" qui utilise Prospecter
+    Et "Grace" est administrateur de "ACME"
+    Et "Alan" est membre de "ACME" sans le droit aux données personnelles
+    Et "Alan" se connecte avec "alan@exemple.fr"
+    Et je suis connecté en tant que "Grace"
+    Et j'ai retiré "Alan" du compte
+    Et je suis connecté en tant que "Michel"
+    Quand j'invite "alan@exemple.fr" à mon compte :
+      | rôles | prospecteur |
+    Alors c'est refusé : "A member already signs in with this email"
+    Et le refus porte sur le champ "email", pour la raison "loginEmailTaken"
+    Et "Alan" n'est pas dans l'équipe de "SOLEAN IT"
+
+  Scénario: Un membre retiré invité à nouveau garde au moins un rôle de travail
+    Soit "Alan" est membre de "SOLEAN IT" sans le droit aux données personnelles
+    Et "Alan" se connecte avec "alan@exemple.fr"
+    Et je suis connecté en tant que "Michel"
+    Et j'ai retiré "Alan" du compte
+    Quand j'invite "alan@exemple.fr" à mon compte :
+      | rôles |  |
+    Alors c'est refusé : "A member needs at least one role: prospector, personal data or administrator"
+    Et "Alan" n'est pas dans l'équipe de "SOLEAN IT"
+
+  Scénario: Seul un administrateur invite à nouveau un membre retiré
+    Soit "Alan" est membre de "SOLEAN IT" sans le droit aux données personnelles
+    Et "Alan" se connecte avec "alan@exemple.fr"
+    Et "Ada" est membre de "SOLEAN IT" avec le droit aux données personnelles
+    Et je suis connecté en tant que "Michel"
+    Et j'ai retiré "Alan" du compte
+    Et je suis connecté en tant que "Ada"
+    Quand j'invite "alan@exemple.fr" à mon compte :
+      | rôles | prospecteur |
+    Alors c'est refusé : "Only the account's administrators can register a member"
+    Et "Alan" n'est pas dans l'équipe de "SOLEAN IT"
+
+  Scénario: Une personne qui se connecte sans être membre, après s'être inscrite seule, n'est pas invitée avec son e-mail
+    Soit une personne qui n'est membre d'aucun compte se connecte avec "ada@exemple.fr"
+    Et je suis connecté en tant que "Michel"
+    Quand j'invite "ada@exemple.fr" à mon compte :
+      | rôles | prospecteur |
+    Alors c'est refusé : "A member already signs in with this email"
+    Et le refus porte sur le champ "email", pour la raison "loginEmailTaken"
+
+  Scénario: Seul un administrateur invite, quel que soit l'e-mail
+    Soit une personne qui n'est membre d'aucun compte se connecte avec "ada@exemple.fr"
+    Et "Grace" est membre de "SOLEAN IT" avec le droit aux données personnelles
+    Et je suis connecté en tant que "Grace"
+    Quand j'invite "ada@exemple.fr" à mon compte :
+      | rôles | prospecteur |
+    Alors c'est refusé : "Only the account's administrators can register a member"

@@ -53,7 +53,7 @@ final readonly class RegisterAMemberController
     {
         $memberId = $this->identities->next();
         $this->credentials->prepareTheInvitation($memberId, $input->email);
-        $this->register(new RegisterAMember(administratorId: $user->memberId(), id: $memberId, profileId: $this->identities->next(), roles: $input->coreRoles(), executedAt: $this->clock->now()));
+        $this->register(new RegisterAMember(administratorId: $user->memberId(), id: $memberId, profileId: $this->identities->next(), loginEmail: $input->email, roles: $input->coreRoles(), executedAt: $this->clock->now()));
         $this->credentials->sendTheInvitation($memberId);
 
         return $this->jsonResponses->of($this->myTeamComposition->read($user->memberId()), Response::HTTP_CREATED);

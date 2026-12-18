@@ -320,6 +320,7 @@ services:
     Prospecter\Core\PersonalData\Application\Port\OrganizationIdentificationRetriever: '@App\PersonalData\AntiCorruption\ProspectingOrganizationIdentifications'
     Prospecter\Core\PersonalData\Domain\Port\Bookers: '@App\PersonalData\AntiCorruption\BookingBookers'
     Prospecter\Core\PersonalData\Domain\Port\LoginEmails: '@App\SignIn\CognitoLoginEmails'
+    Prospecter\Core\Accounts\Domain\Port\LoginEmailHolders: '@App\SignIn\CognitoLoginEmailHolders'
     Prospecter\Core\Prospecting\Domain\Port\BookedAppointments: '@App\Prospecting\AntiCorruption\BookingBookedAppointments'
     Prospecter\Core\Prospecting\Domain\Port\ReportedOpportunities: '@App\Prospecting\AntiCorruption\SalesReportedOpportunities'
     Prospecter\Core\Sales\Domain\Repository\OpportunityRepository: '@App\Sales\Persistence\DynamoOpportunityRepository'
