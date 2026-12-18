@@ -203,6 +203,20 @@ describe('OrganizationsTable', () => {
       expect(cellOf('Acme SAS', 'Statut')).toHaveTextContent(/^En conversation$/)
     })
 
+    it('names « À relancer » in a tooltip, for the list beside the preview, where the flag keeps only its bell', async () => {
+      await renderInARouter(
+        <TheTable
+          organizations={[aSummary({ followUp: { ...NO_FOLLOW_UP, prospectingStatus: 'inConversation' } })]}
+          onGesture={vi.fn<OnGesture>()}
+          toFollowUp={new Set([SAFRAN])}
+        />,
+      )
+
+      await userEvent.hover(within(cellOf('Safran SA', 'Statut')).getByText('À relancer'))
+
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(/^À relancer$/)
+    })
+
     it('shows the last exchange’s channel and its day, with how long ago it was', async () => {
       await renderTheTable(
         aSummary({
