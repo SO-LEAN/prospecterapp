@@ -56,7 +56,7 @@ const followedUp = (
   ...organization,
   followUp: {
     lastExchange:
-      prospectingStatus === 'contacted' ? { at: '2026-12-08T09:00:00+00:00', channel: 'email' } : null,
+      prospectingStatus === 'contacted' ? { at: '2026-11-08T09:00:00+00:00', channel: 'email' } : null,
     nextExchange: null,
     openToDos: 0,
     nextToDoDueOn: null,
@@ -218,8 +218,7 @@ describe('my organizations by their tags', () => {
     await renderTheSpaAt('/organizations?tags=ESN')
 
     const acmeRow = (await screen.findByRole('link', { name: 'ACME' })).closest('tr')
-    expect(acmeRow).not.toBeNull()
-    expect(within(acmeRow as HTMLElement).getByText('Contactée')).toBeInTheDocument()
+    expect(acmeRow).toHaveTextContent(/Contactée.*8 nov\..*Aucune prochaine étape/)
   })
 
   it('keeps only the organizations carrying the tags with the status chosen, and counts them', async () => {
@@ -237,16 +236,24 @@ describe('my organizations by their tags', () => {
     expect(tagsAsked).toContain('ESN&status=contacted')
   })
 
-  it('keeps the status chosen as a tag is added', async () => {
+  it('keeps the order and the filters chosen as a tag is added', async () => {
     const tagsAsked = theApiAnswers()
-    const router = await renderTheSpaAt('/organizations?tags=ESN&status=contacted')
+    const router = await renderTheSpaAt(
+      '/organizations?tags=ESN&status=contacted&order=lastExchangeAscending&withoutNextStep=true&temperature=none',
+    )
     await screen.findByText('1 organisation trouvée')
 
     await userEvent.click(screen.getByRole('button', { name: 'Filtrer par tag' }))
     await userEvent.click(await screen.findByRole('option', { name: '#67' }))
 
     await waitFor(() =>
-      expect(router.state.location.search).toMatchObject({ tags: 'ESN,67', status: 'contacted' }),
+      expect(router.state.location.search).toMatchObject({
+        tags: 'ESN,67',
+        status: 'contacted',
+        order: 'lastExchangeAscending',
+        withoutNextStep: true,
+        temperature: 'none',
+      }),
     )
     expect(tagsAsked).toContain('ESN,67&status=contacted')
   })
