@@ -92,6 +92,7 @@ use Prospecter\Core\Booking\Application\BookingPage\BookingPages;
 use Prospecter\Core\Booking\Application\BookingPage\ChangeBookingLink\ChangeBookingLinkHandler;
 use Prospecter\Core\Booking\Application\BookingPage\ChooseSlotDuration\ChooseSlotDurationHandler;
 use Prospecter\Core\Booking\Application\BookingPage\CloseBooking\CloseBookingHandler;
+use Prospecter\Core\Booking\Application\BookingPage\CloseTheRemovedHostsBooking\CloseTheRemovedHostsBookingHandler;
 use Prospecter\Core\Booking\Application\BookingPage\ConsultMyBookingPage\ConsultMyBookingPage;
 use Prospecter\Core\Booking\Application\BookingPage\ConsultMyBookingPage\ConsultMyBookingPageHandler;
 use Prospecter\Core\Booking\Application\BookingPage\ConsultMyBookingPage\KeptMyBookingPage;
@@ -100,6 +101,7 @@ use Prospecter\Core\Booking\Application\BookingPage\OfferChannels\OfferChannelsH
 use Prospecter\Core\Booking\Application\BookingPage\OpenBooking\OpenBookingHandler;
 use Prospecter\Core\Booking\Application\BookingPage\RemoveInactivePeriod\RemoveInactivePeriodHandler;
 use Prospecter\Core\Booking\Application\BookingPage\SetWeeklyWindows\SetWeeklyWindowsHandler;
+use Prospecter\Core\Booking\Application\Policy\CloseTheRemovedHostsBookingPolicy;
 use Prospecter\Core\Booking\Application\Policy\ForgetAppointmentOfErasedExchangePolicy;
 use Prospecter\Core\Booking\Application\PublicLink\BookSlot\BookSlotHandler;
 use Prospecter\Core\Booking\Application\PublicLink\ConsultPublicBookingCard\ConsultPublicBookingCard;
@@ -2130,6 +2132,7 @@ final class Application
             new ChooseSlotDurationHandler($this->hostedPages, $this->bookingPages, $this->events),
             new OpenBookingHandler($this->hostedPages, $this->bookingPages, $this->connectedCalendars, $this->events),
             new CloseBookingHandler($this->hostedPages, $this->bookingPages, $this->events),
+            new CloseTheRemovedHostsBookingHandler($this->bookingPages, $this->events),
             new ChangeBookingLinkHandler($this->hostedPages, $this->bookingPages, $this->events),
             new BookSlotHandler($this->bookingPages, $this->appointments, new LinkAvailability($this->connectedCalendars, $this->hosts), $this->busyPeriods, $this->hostHolidays, $this->events),
             new OpenOpportunityHandler($this->opportunities, $this->sellers, $this->dealOrganizations, new ProspectingInterlocutors($this->whichOrganizationsNameTheseContactsService), new ProspectingOpeningExchanges($this->consultHeldExchangesService), $this->events),
@@ -2523,6 +2526,7 @@ final class Application
             new KeepToDoOfAttachedContactPolicy($this->toDoListRetriever),
             new PushBackErasureOfContactToAttachPolicy(),
             new HandOverContactsOfRemovedMemberPolicy($this->contactsToAttachRetriever),
+            new CloseTheRemovedHostsBookingPolicy(),
             new IdentifyBookerPolicy(),
             new PlanBookedAppointmentPolicy(),
             new OpenTheAcceptedAccountPolicy(),

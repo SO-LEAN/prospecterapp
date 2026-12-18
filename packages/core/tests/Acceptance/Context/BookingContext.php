@@ -299,6 +299,18 @@ final class BookingContext implements Context
         Expect::that($this->myPage()->open, 'The booking page is closed');
     }
 
+    #[Then('la prise de rendez-vous de :name est coupée')]
+    public function theBookingOfIsClosed(string $name): void
+    {
+        Expect::that(!Expect::present($this->application->bookingPages->find($this->scenario->memberIdOf($name)), sprintf('%s has no booking page', $name))->isOpen(), sprintf('The booking page of %s is open', $name));
+    }
+
+    #[Then(':name n\'a pas de page de prise de rendez-vous')]
+    public function hasNoBookingPage(string $name): void
+    {
+        Expect::same(null, $this->application->bookingPages->find($this->scenario->memberIdOf($name)));
+    }
+
     #[Then('mon lien de prise de rendez-vous est coupé')]
     public function myBookingIsClosed(): void
     {

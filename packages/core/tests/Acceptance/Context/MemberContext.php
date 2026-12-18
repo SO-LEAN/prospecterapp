@@ -14,6 +14,7 @@ use Prospecter\Core\Accounts\Application\Member\MyTeam;
 use Prospecter\Core\Accounts\Application\Member\RegisterAMember\RegisterAMember;
 use Prospecter\Core\Accounts\Application\Member\RemoveAMember\RemoveAMember;
 use Prospecter\Core\Accounts\Application\Member\Teammate;
+use Prospecter\Core\Accounts\Contract\Event\MemberRemoved;
 use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembers;
 use Prospecter\Core\Accounts\Domain\Model\Member;
 use Prospecter\Core\Accounts\Domain\Model\Role;
@@ -68,6 +69,12 @@ final class MemberContext implements Context
     public function iRemoveAMember(string $name): void
     {
         $this->application->dispatch(new RemoveAMember($this->application->signedIn(), $this->scenario->memberIdOf($name)->value, $this->application->now()));
+    }
+
+    #[Then('aucune réaction au retrait n\'échoue')]
+    public function noReactionToTheRemovalFails(): void
+    {
+        Expect::same([], array_map(static fn (\Throwable $failure): string => $failure->getMessage(), $this->application->events->failuresOf(MemberRemoved::class)));
     }
 
     #[Given(':name se connecte avec :loginEmail')]
