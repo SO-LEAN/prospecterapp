@@ -378,7 +378,10 @@ describe('TeamSection', () => {
   it('offers an administrator to remove a member, from the member’s row', () => {
     renderTheTeam(team(CAMILLE, LOUIS_TO_REMOVE))
 
-    expect(within(theMemberAt(1)).getByRole('button', { name: 'Retirer Louis Petit' })).toBeInTheDocument()
+    expect(within(theMemberAt(1)).getByRole('button', { name: 'Retirer Louis Petit' })).toHaveAttribute(
+      'title',
+      'Retirer Louis Petit',
+    )
   })
 
   it('offers no removal on a member whose links do not offer it', () => {
@@ -393,6 +396,9 @@ describe('TeamSection', () => {
 
     const removal = await openTheRemovalOf(user, 'Louis Petit')
 
+    expect(theApi.mock.calls.map(([request]) => new URL((request as Request).url).pathname)).toEqual([
+      '/api/me/team/members/0190-louis/removal',
+    ])
     expect(
       await within(removal).findByText(
         'Louis Petit a encore 2 échanges planifiés à venir et 1 action à faire : gérez-les avant de le retirer.',
@@ -425,6 +431,26 @@ describe('TeamSection', () => {
     const removal = await openTheRemovalOf(user, 'Louis Petit')
 
     expect(await within(removal).findByText('Louis Petit n’a plus rien en cours.')).toBeInTheDocument()
+  })
+
+  it('says it reads what the member still has in progress, until the API answers', async () => {
+    theApi.mockReturnValue(new Promise<Response>(() => {}))
+    const user = renderTheTeam(team(CAMILLE, LOUIS_TO_REMOVE))
+
+    const removal = await openTheRemovalOf(user, 'Louis Petit')
+
+    expect(within(removal).getByText('Lecture de ce qui est en cours…')).toBeInTheDocument()
+  })
+
+  it('keeps the member when the removal is cancelled', async () => {
+    theApiRemovingLouis({ upcomingExchanges: 0, openToDos: 0 }, team(CAMILLE))
+    const user = renderTheTeam(team(CAMILLE, LOUIS_TO_REMOVE))
+
+    const removal = await openTheRemovalOf(user, 'Louis Petit')
+    await user.click(within(removal).getByRole('button', { name: 'Annuler' }))
+
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(theApi.mock.calls.map(([request]) => (request as Request).method)).not.toContain('DELETE')
   })
 
   it('removes the member once confirmed, then keeps the team the API answers', async () => {
