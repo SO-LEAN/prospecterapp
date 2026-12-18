@@ -1,4 +1,4 @@
-import { Pencil } from 'lucide-react'
+import { Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/shared/ui/badge'
@@ -7,6 +7,7 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { ContactAvatar } from '@/shared/ui/contact-avatar'
 import type { Team, Teammate } from '../queries'
 import { InvitationDialog } from './invitation-dialog'
+import { RemovalConfirmation } from './removal-confirmation'
 import { RolesDialog } from './roles-dialog'
 
 type Props = { team: Team }
@@ -39,8 +40,8 @@ export function TeamSection({ team }: Props) {
       </CardHeader>
       <CardContent className="text-sm">
         <ul aria-label={t('settings.team.list')} className="divide-y rounded-lg border">
-          {team.members.map((member, index) => (
-            <TeammateRow key={member.email ?? index} member={member} />
+          {team.members.map((member) => (
+            <TeammateRow key={member.id} member={member} />
           ))}
         </ul>
       </CardContent>
@@ -51,8 +52,9 @@ export function TeamSection({ team }: Props) {
 function TeammateRow({ member }: { member: Teammate }) {
   const { t } = useTranslation()
   const [changingRoles, setChangingRoles] = useState(false)
+  const [removing, setRemoving] = useState(false)
   const name = nameOf(member) || t('settings.team.profileToComplete')
-  const { changeRoles } = member._links
+  const { changeRoles, remove } = member._links
 
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
@@ -80,6 +82,17 @@ function TeammateRow({ member }: { member: Teammate }) {
             <Pencil aria-hidden />
           </Button>
         )}
+        {remove && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t('settings.team.removeMember', { name })}
+            title={t('settings.team.removeMember', { name })}
+            onClick={() => setRemoving(true)}
+          >
+            <Trash2 aria-hidden />
+          </Button>
+        )}
       </div>
       {changeRoles && (
         <RolesDialog
@@ -88,6 +101,15 @@ function TeammateRow({ member }: { member: Teammate }) {
           roles={member.roles}
           open={changingRoles}
           onClose={() => setChangingRoles(false)}
+        />
+      )}
+      {remove && (
+        <RemovalConfirmation
+          member={member.id}
+          link={remove}
+          name={name}
+          open={removing}
+          onClose={() => setRemoving(false)}
         />
       )}
     </li>

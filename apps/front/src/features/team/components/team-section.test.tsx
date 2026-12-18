@@ -26,6 +26,7 @@ const team = (...members: Team['members']): Team => ({
 })
 
 const CAMILLE: Team['members'][number] = {
+  id: '0190-camille',
   name: { firstName: 'Camille', lastName: 'Martin' },
   email: 'prospector@solean-it.io',
   picture: null,
@@ -33,6 +34,7 @@ const CAMILLE: Team['members'][number] = {
   _links: {},
 }
 const LOUIS: Team['members'][number] = {
+  id: '0190-louis',
   name: { firstName: 'Louis', lastName: 'Petit' },
   email: 'assistant@solean-it.io',
   picture: null,
@@ -40,6 +42,7 @@ const LOUIS: Team['members'][number] = {
   _links: {},
 }
 const NEWCOMER: Team['members'][number] = {
+  id: '0190-newcomer',
   name: { firstName: null, lastName: null },
   email: 'camille@exemple.fr',
   picture: null,
@@ -51,6 +54,30 @@ const NEWCOMER: Team['members'][number] = {
 const LOUIS_TO_CHANGE: Team['members'][number] = {
   ...LOUIS,
   _links: { changeRoles: { href: '/api/me/team/members/0190-louis/roles', method: 'PATCH' } },
+}
+
+/** Louis as an administrator reads him: he may be removed, once his removal is read. */
+const LOUIS_TO_REMOVE: Team['members'][number] = {
+  ...LOUIS,
+  _links: {
+    remove: { href: '/api/me/team/members/0190-louis', method: 'DELETE' },
+    removal: { href: '/api/me/team/members/0190-louis/removal', method: 'GET' },
+  },
+}
+
+/** The API reading Louis's removal, with what he still has in progress, then answering his removal with this team. */
+function theApiRemovingLouis(inProgress: { upcomingExchanges: number; openToDos: number }, teamAfter: Team) {
+  theApi.mockImplementation(async (input) => {
+    const request = input as Request
+    return request.method === 'GET' ? Response.json(inProgress) : Response.json(teamAfter)
+  })
+}
+
+/** Opens a member's removal from their row. */
+async function openTheRemovalOf(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await user.click(screen.getByRole('button', { name: `Retirer ${name}` }))
+
+  return screen.getByRole('dialog', { name: `Retirer ${name} du compte ?` })
 }
 
 /** My team as an administrator reads it: it offers to invite a member. */
@@ -346,5 +373,71 @@ describe('TeamSection', () => {
       ),
     ).toBeInTheDocument()
     expect(roles).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('offers an administrator to remove a member, from the member’s row', () => {
+    renderTheTeam(team(CAMILLE, LOUIS_TO_REMOVE))
+
+    expect(within(theMemberAt(1)).getByRole('button', { name: 'Retirer Louis Petit' })).toBeInTheDocument()
+  })
+
+  it('offers no removal on a member whose links do not offer it', () => {
+    renderTheTeam(team(CAMILLE, LOUIS))
+
+    expect(screen.queryAllByRole('button', { name: /Retirer/ })).toHaveLength(0)
+  })
+
+  it('warns of what the member still has in progress, and of what the removal does', async () => {
+    theApiRemovingLouis({ upcomingExchanges: 2, openToDos: 1 }, team(CAMILLE))
+    const user = renderTheTeam(team(CAMILLE, LOUIS_TO_REMOVE))
+
+    const removal = await openTheRemovalOf(user, 'Louis Petit')
+
+    expect(
+      await within(removal).findByText(
+        'Louis Petit a encore 2 échanges planifiés à venir et 1 action à faire : gérez-les avant de le retirer.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(removal).getByText(
+        'Ce membre ne pourra plus se connecter. Ses contacts à rattacher vous reviennent, sa page de prise de rendez-vous est fermée et ses connexions à Google sont coupées. Ce qu’il a fait reste dans l’historique.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('names only what the member still has in progress', async () => {
+    theApiRemovingLouis({ upcomingExchanges: 0, openToDos: 3 }, team(CAMILLE))
+    const user = renderTheTeam(team(CAMILLE, LOUIS_TO_REMOVE))
+
+    const removal = await openTheRemovalOf(user, 'Louis Petit')
+
+    expect(
+      await within(removal).findByText(
+        'Louis Petit a encore 3 actions à faire : gérez-les avant de le retirer.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('says when the member has nothing in progress', async () => {
+    theApiRemovingLouis({ upcomingExchanges: 0, openToDos: 0 }, team(CAMILLE))
+    const user = renderTheTeam(team(CAMILLE, LOUIS_TO_REMOVE))
+
+    const removal = await openTheRemovalOf(user, 'Louis Petit')
+
+    expect(await within(removal).findByText('Louis Petit n’a plus rien en cours.')).toBeInTheDocument()
+  })
+
+  it('removes the member once confirmed, then keeps the team the API answers', async () => {
+    theApiRemovingLouis({ upcomingExchanges: 0, openToDos: 0 }, team(CAMILLE))
+    const user = renderTheTeam(team(CAMILLE, LOUIS_TO_REMOVE))
+
+    const removal = await openTheRemovalOf(user, 'Louis Petit')
+    await user.click(within(removal).getByRole('button', { name: 'Retirer' }))
+
+    const deletion = theApi.mock.calls
+      .map(([request]) => request as Request)
+      .find(({ method }) => method === 'DELETE')
+    expect(new URL(deletion?.url ?? '').pathname).toBe('/api/me/team/members/0190-louis')
+    await vi.waitFor(() => expect(myTeamKept()).toEqual(team(CAMILLE)))
   })
 })
