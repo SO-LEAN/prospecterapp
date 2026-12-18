@@ -18,6 +18,7 @@ use Prospecter\Core\Prospecting\Application\Contact\EraseContactLeftUnattached\E
 use Prospecter\Core\Prospecting\Application\Contact\HandOverContactToAttach\HandOverContactToAttach;
 use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\ProposedOrganization;
 use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\ProposeOrganizationToAttach;
+use Prospecter\Core\Prospecting\Application\Contact\TransferContact\TransferContact;
 use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanExchange\PlanExchange;
 use Prospecter\Core\Prospecting\Contract\Event\UnattachedContactErased;
@@ -191,6 +192,48 @@ final class ContactToAttachContext implements Context
         Expect::same([], Expect::present($this->holders, sprintf('Holders were expected, got: %s', $this->application->refusal()?->getMessage())));
     }
 
+    #[When('je transfère :contact à :colleague')]
+    public function iTransferTo(string $contact, string $colleague): void
+    {
+        $this->application->dispatch(new TransferContact($this->application->signedIn(), $this->scenario->personIdOf($contact), $this->scenario->memberIdOf($colleague)->value, $this->application->now()));
+    }
+
+    #[Then(':member détient :contact')]
+    public function holds(string $member, string $contact): void
+    {
+        Expect::that(null !== $this->contactToAttachHeldBy($this->scenario->memberIdOf($member), $contact), sprintf('"%s" does not hold "%s"', $member, $contact));
+    }
+
+    #[Then(':member ne détient pas :contact')]
+    public function doesNotHold(string $member, string $contact): void
+    {
+        Expect::same(null, $this->contactToAttachHeldBy($this->scenario->memberIdOf($member), $contact));
+    }
+
+    #[Then('le transfert est refusé, pour la raison :reason')]
+    public function theTransferIsRefusedFor(string $reason): void
+    {
+        Expect::same($reason, $this->application->refusal()?->reason);
+    }
+
+    #[Then('/^le refus nomme le contact "(?<name>[^"]+)"$/')]
+    public function theRefusalNamesTheContact(string $name): void
+    {
+        Expect::same(['contactId' => $this->scenario->personIdOf($name)], $this->application->refusal()?->context);
+    }
+
+    #[Then('le refus nomme le membre :name')]
+    public function theRefusalNamesTheMember(string $name): void
+    {
+        Expect::same(['colleagueId' => $this->scenario->memberIdOf($name)->value], $this->application->refusal()?->context);
+    }
+
+    #[Then('je ne détiens plus :contact')]
+    public function iNoLongerHold(string $contact): void
+    {
+        Expect::same(null, $this->contactToAttachHeldBy(new MemberId($this->application->signedIn()), $contact));
+    }
+
     #[When('les contacts jamais rattachés sont effacés')]
     public function theContactsLeftUnattachedAreErased(): void
     {
@@ -238,9 +281,14 @@ final class ContactToAttachContext implements Context
         Expect::same([[], []], [$this->exchangesWith($this->lastMet), $this->application->toDos->forContact(new ContactId($this->scenario->personIdOf($this->lastMet)), $this->accountOfMine())]);
     }
 
+    private function contactToAttachHeldBy(MemberId $member, string $name): ?ContactToAttachInList
+    {
+        return $this->application->consultContactToAttach(new ConsultContactToAttach($member->value, $this->scenario->personIdOf($name)));
+    }
+
     private function contactToAttach(string $name): ?ContactToAttachInList
     {
-        return $this->application->consultContactToAttach(new ConsultContactToAttach($this->application->signedIn(), $this->scenario->personIdOf($name)));
+        return $this->contactToAttachHeldBy(new MemberId($this->application->signedIn()), $name);
     }
 
     /**
