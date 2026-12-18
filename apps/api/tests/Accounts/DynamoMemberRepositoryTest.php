@@ -9,6 +9,7 @@ use App\Accounts\Persistence\DynamoMemberRepository;
 use App\Shared\Persistence\ConditionFailed;
 use App\Shared\Persistence\DynamoUnitOfWork;
 use App\Shared\Persistence\Revision;
+use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\Accounts\Domain\Model\Member;
 use Prospecter\Core\Accounts\Domain\Model\ProfileId;
 use Prospecter\Core\Accounts\Domain\Model\ReminderDelay;
@@ -76,6 +77,73 @@ class DynamoMemberRepositoryTest extends ApiTestCase
         $this->members()->save($member);
 
         $this->assertSame(1, self::storedItem(self::tableOf('accounts'), AccountsKeys::membersOf($account->value), AccountsKeys::ROLES)[Revision::ATTRIBUTE]);
+    }
+
+    public function testARemovedAdministratorNoLongerAdministersTheAccount(): void
+    {
+        $account = new AccountId(self::newIdentity());
+        $ada = $this->aMemberIn($account, ...Role::cases());
+        $grace = $this->aMemberIn($account, ...Role::cases());
+
+        $this->remove($grace, by: $ada);
+
+        $this->assertFalse($this->members()->isAdministeredByAnotherThan($account, $ada));
+    }
+
+    public function testARemovalMovesTheAccountsRolesToTheirNextRevision(): void
+    {
+        $account = new AccountId(self::newIdentity());
+        $ada = $this->aMemberIn($account, ...Role::cases());
+        $grace = $this->aMemberIn($account, ...Role::cases());
+
+        $this->remove($grace, by: $ada);
+
+        $this->assertSame(3, self::storedItem(self::tableOf('accounts'), AccountsKeys::membersOf($account->value), AccountsKeys::ROLES)[Revision::ATTRIBUTE]);
+    }
+
+    public function testARemovedMemberIsReadBackRemoved(): void
+    {
+        $account = new AccountId(self::newIdentity());
+        $ada = $this->aMemberIn($account, ...Role::cases());
+        $grace = $this->aMemberIn($account, ...Role::cases());
+        $this->remove($grace, by: $ada);
+
+        $this->expectException(UnknownMember::class);
+
+        $this->members()->get($grace)->removeBy($this->members()->get($ada), new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
+    }
+
+    public function testAReinstatedAdministratorAdministersTheAccountAgain(): void
+    {
+        $account = new AccountId(self::newIdentity());
+        $ada = $this->aMemberIn($account, ...Role::cases());
+        $grace = $this->aMemberIn($account, ...Role::cases());
+        $this->remove($grace, by: $ada);
+        $reinstated = $this->members()->get($grace);
+
+        $reinstated->reinstateBy($this->members()->get($ada), [Role::Admin], new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
+        $this->members()->save($reinstated);
+
+        $this->assertTrue($this->members()->isAdministeredByAnotherThan($account, $ada));
+    }
+
+    public function testWritingTheKeysAgainKeepsARemovedMemberOutOfTheirAccount(): void
+    {
+        $account = new AccountId(self::newIdentity());
+        $ada = $this->aMemberIn($account, ...Role::cases());
+        $grace = $this->aMemberIn($account, ...Role::cases());
+        $this->remove($grace, by: $ada);
+
+        self::service(DynamoMemberRepository::class)->writeTheKeysAgain();
+
+        $this->assertFalse($this->members()->isAdministeredByAnotherThan($account, $ada));
+    }
+
+    private function remove(MemberId $member, MemberId $by): void
+    {
+        $removed = $this->members()->get($member);
+        $removed->removeBy($this->members()->get($by), new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
+        $this->members()->save($removed);
     }
 
     private function anotherRequestDemotes(MemberId $member, MemberId $by): void

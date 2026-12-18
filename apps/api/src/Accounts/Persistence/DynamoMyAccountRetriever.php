@@ -32,7 +32,7 @@ final readonly class DynamoMyAccountRetriever implements MyAccountRetriever
 
     public function of(MemberId $me): MyAccount
     {
-        $member = Typed::document(($this->accountsTable->item(AccountsKeys::member($me->value), AccountsKeys::MEMBER) ?? throw UnknownMember::identifiedBy($me))['member']);
+        $member = $this->presentMember($me);
         $accountId = Typed::string($member['accountId']);
         $account = Typed::document(($this->accountsTable->item(AccountsKeys::account($accountId), AccountsKeys::ACCOUNT) ?? throw UnknownAccount::identifiedBy(new AccountId($accountId)))['account']);
         $identity = Documents::legalIdentityOf($account['legalIdentity']);
@@ -61,5 +61,17 @@ final readonly class DynamoMyAccountRetriever implements MyAccountRetriever
             createdAt: Documents::momentOf(Typed::string($account['createdAt'])),
             modifiedAt: Documents::momentOf(Typed::string($account['modifiedAt'])),
         );
+    }
+
+    /**
+     * A removed member has no account any more: they no longer sign in (ADR 0075).
+     *
+     * @return array<string, mixed>
+     */
+    private function presentMember(MemberId $me): array
+    {
+        $member = Typed::document(($this->accountsTable->item(AccountsKeys::member($me->value), AccountsKeys::MEMBER) ?? throw UnknownMember::identifiedBy($me))['member']);
+
+        return null === ($member['removedAt'] ?? null) ? $member : throw UnknownMember::identifiedBy($me);
     }
 }

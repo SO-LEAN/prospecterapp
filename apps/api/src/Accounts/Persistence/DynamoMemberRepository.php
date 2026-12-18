@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Persistence;
 
+use App\Shared\Persistence\Documents;
 use App\Shared\Persistence\Hydrator;
 use App\Shared\Persistence\Revision;
 use App\Shared\Persistence\Table;
@@ -41,6 +42,7 @@ final readonly class DynamoMemberRepository implements MemberRepository
             'roles' => array_map(Role::from(...), Typed::strings($document['roles'])),
             'reminders' => RemindersDocument::restore($document['reminders'] ?? null),
             'platforms' => PlatformsDocument::restore($document['platforms'] ?? null),
+            'removedAt' => Documents::momentOfOrNone(Typed::stringOrNull($document['removedAt'] ?? null)),
         ]);
     }
 
@@ -54,6 +56,7 @@ final readonly class DynamoMemberRepository implements MemberRepository
             'roles' => array_map(static fn (Role $role): string => $role->value, Typed::objects($state['roles'], Role::class)),
             'reminders' => RemindersDocument::of(Typed::object($state['reminders'], Reminders::class)),
             'platforms' => PlatformsDocument::of(Typed::object($state['platforms'], Platforms::class)),
+            'removedAt' => Documents::momentOrNone(Typed::objectOrNull($state['removedAt'], \DateTimeImmutable::class)),
         ];
 
         $this->accountsTable->transact([
@@ -63,9 +66,9 @@ final readonly class DynamoMemberRepository implements MemberRepository
     }
 
     /**
-     * The safety net of `AccountAdministrators` (ADR 0039): a member whose roles change moves their account's roles
-     * item to its next revision, on condition that it is still at the revision the unit read. Two role changes in one
-     * account that read the same revision cannot both commit.
+     * The safety net of `AccountAdministrators` (ADR 0039): a member whose roles change, who is removed or who comes
+     * back moves their account's roles item to its next revision, on condition that it is still at the revision the
+     * unit read. Two such changes in one account that read the same revision cannot both commit.
      *
      * @param array<string, mixed> $document
      *
@@ -75,13 +78,30 @@ final readonly class DynamoMemberRepository implements MemberRepository
     {
         $stored = $this->accountsTable->item(AccountsKeys::member(Typed::string($document['id'])), AccountsKeys::MEMBER);
 
-        if (null !== $stored && Typed::document($stored['member'])['roles'] === $document['roles']) {
+        if (null !== $stored && self::sameRolesAndPresence(Typed::document($stored['member']), $document)) {
             return [];
         }
 
         $roles = $this->rolesOf(Typed::string($document['accountId']));
 
         return [$this->accountsTable->revising(['PK' => AccountsKeys::membersOf(Typed::string($document['accountId'])), 'SK' => AccountsKeys::ROLES, Revision::ATTRIBUTE => Revision::after($roles)])];
+    }
+
+    /**
+     * @param array<string, mixed> $stored
+     * @param array<string, mixed> $document
+     */
+    private static function sameRolesAndPresence(array $stored, array $document): bool
+    {
+        return $stored['roles'] === $document['roles'] && self::isRemoved($stored) === self::isRemoved($document);
+    }
+
+    /**
+     * @param array<string, mixed> $document
+     */
+    private static function isRemoved(array $document): bool
+    {
+        return null !== ($document['removedAt'] ?? null);
     }
 
     /**
@@ -122,7 +142,7 @@ final readonly class DynamoMemberRepository implements MemberRepository
 
     /**
      * Writes every member's item again, with the key that lists them in their account, for the members saved before
-     * it. It returns how many it wrote.
+     * it. A removed member stays out of the listing. It returns how many it wrote.
      */
     public function writeTheKeysAgain(): int
     {
@@ -133,6 +153,8 @@ final readonly class DynamoMemberRepository implements MemberRepository
     }
 
     /**
+     * A removed member keeps their item, without the key that lists them in their account (ADR 0075).
+     *
      * @param array<string, mixed> $document
      *
      * @return array{PK: string, SK: string, ...}
@@ -140,13 +162,8 @@ final readonly class DynamoMemberRepository implements MemberRepository
     private static function itemOf(array $document): array
     {
         $id = Typed::string($document['id']);
+        $item = ['PK' => AccountsKeys::member($id), 'SK' => AccountsKeys::MEMBER, 'member' => $document];
 
-        return [
-            'PK' => AccountsKeys::member($id),
-            'SK' => AccountsKeys::MEMBER,
-            'GSI1PK' => AccountsKeys::membersOf(Typed::string($document['accountId'])),
-            'GSI1SK' => $id,
-            'member' => $document,
-        ];
+        return self::isRemoved($document) ? $item : [...$item, 'GSI1PK' => AccountsKeys::membersOf(Typed::string($document['accountId'])), 'GSI1SK' => $id];
     }
 }
