@@ -53,7 +53,7 @@ const nicolas: ContactInList = {
 }
 
 /**
- * The contacts the API finds for each text searched, the text followed by « | without others » when the search hides
+ * The contacts the API finds for each text searched, the text followed by « | with others » when the search keeps
  * the contacts a colleague holds. Any other text finds Nicolas. Each slice follows the cursor `after`.
  */
 function theApiAnswers(
@@ -63,8 +63,8 @@ function theApiAnswers(
   theApi.mockImplementation(async (input) => {
     const url = new URL(input instanceof Request ? input.url : String(input))
     const cursor = url.searchParams.get('after')
-    const hidden = url.searchParams.get('withoutOthersContacts') === 'true' ? ' | without others' : ''
-    const searched = cursor === null ? `${url.searchParams.get('q') ?? ''}${hidden}` : cursor
+    const everyones = url.searchParams.get('withoutOthersContacts') === 'true' ? '' : ' | with others'
+    const searched = cursor === null ? `${url.searchParams.get('q') ?? ''}${everyones}` : cursor
     const slices = cursor === null ? found : after
     const items = slices[searched] ?? [nicolas]
     const next = after[items.at(-1)?.id ?? ''] && items.at(-1)?.id
@@ -128,16 +128,40 @@ describe('my contacts as a table', () => {
     expect(screen.getByRole('searchbox')).toHaveValue('')
   })
 
-  it('hides on request the contacts a colleague holds, an option the address keeps', async () => {
+  it('shows by default only « Mes contacts », without the contacts a colleague holds', async () => {
+    theApiAnswers({ '': [], ' | with others': [nicolas] })
+    const router = await renderTheSpaAt('/contacts')
+
+    const option = await screen.findByRole('checkbox', { name: 'Mes contacts' })
+
+    expect(option).toBeChecked()
+    expect(await screen.findByText('Aucun contact')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Nicolas Bonnet' })).not.toBeInTheDocument()
+    expect(router.state.location.search).not.toHaveProperty('withOthers')
+  })
+
+  it('shows the contacts a colleague holds once the member unticks « Mes contacts », which the address keeps', async () => {
     const held: ContactInList = {
       ...nicolas,
       heldBy: { name: { firstName: 'Camille', lastName: 'Martin' }, email: 'camille@babbage.test' },
     }
-    theApiAnswers({ '': [held], ' | without others': [] })
+    theApiAnswers({ '': [], ' | with others': [held] })
     const router = await renderTheSpaAt('/contacts')
-    const option = await screen.findByRole('checkbox', { name: 'Masquer les contacts des autres membres' })
-    expect(option).not.toBeChecked()
+    const option = await screen.findByRole('checkbox', { name: 'Mes contacts' })
+
+    await userEvent.click(option)
+
     expect(await screen.findByText('À rattacher · détenu par Camille Martin')).toBeInTheDocument()
+    expect(option).not.toBeChecked()
+    expect(router.state.location.search).toMatchObject({ withOthers: true })
+  })
+
+  it('hides again the contacts a colleague holds once the member ticks « Mes contacts » again', async () => {
+    theApiAnswers({ '': [], ' | with others': [nicolas] })
+    const router = await renderTheSpaAt('/contacts?withOthers=true')
+    const option = await screen.findByRole('checkbox', { name: 'Mes contacts' })
+    expect(option).not.toBeChecked()
+    await screen.findByRole('link', { name: 'Nicolas Bonnet' })
 
     await userEvent.click(option)
 
@@ -145,27 +169,23 @@ describe('my contacts as a table', () => {
       expect(screen.queryByRole('link', { name: 'Nicolas Bonnet' })).not.toBeInTheDocument(),
     )
     expect(option).toBeChecked()
-    expect(router.state.location.search).toMatchObject({ withoutOthers: true })
+    expect(router.state.location.search).not.toHaveProperty('withOthers')
   })
 
-  it('shows again the contacts a colleague holds once the member unticks the option', async () => {
-    theApiAnswers({ '': [nicolas], ' | without others': [] })
-    const router = await renderTheSpaAt('/contacts?withoutOthers=true')
-    const option = await screen.findByRole('checkbox', { name: 'Masquer les contacts des autres membres' })
+  it('keeps « Mes contacts » while the member types a search', async () => {
+    theApiAnswers({ bon: [], 'bon | with others': [nicolas] })
+    await renderTheSpaAt('/contacts')
+    expect(await screen.findByRole('checkbox', { name: 'Mes contacts' })).toBeChecked()
 
-    await userEvent.click(option)
+    await userEvent.type(screen.getByRole('searchbox'), 'bon')
 
-    expect(await screen.findByRole('link', { name: 'Nicolas Bonnet' })).toBeInTheDocument()
-    expect(option).not.toBeChecked()
-    expect(router.state.location.search).not.toHaveProperty('withoutOthers')
+    expect(await screen.findByText('Aucun contact ne correspond à « bon ».')).toBeInTheDocument()
   })
 
-  it('keeps hiding the contacts a colleague holds while the member types a search', async () => {
-    theApiAnswers({ 'bon | without others': [] })
-    await renderTheSpaAt('/contacts?withoutOthers=true')
-    expect(
-      await screen.findByRole('checkbox', { name: 'Masquer les contacts des autres membres' }),
-    ).toBeChecked()
+  it('keeps the contacts a colleague holds while the member types a search, once « Mes contacts » is unticked', async () => {
+    theApiAnswers({ bon: [nicolas], 'bon | with others': [] })
+    await renderTheSpaAt('/contacts?withOthers=true')
+    await screen.findByRole('checkbox', { name: 'Mes contacts' })
 
     await userEvent.type(screen.getByRole('searchbox'), 'bon')
 
