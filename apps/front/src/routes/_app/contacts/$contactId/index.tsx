@@ -244,14 +244,14 @@ function ActivityFeed({ contact, name }: OfTheContact) {
   const proposal = useNoteTheExchangeProposal()
   const mayNote = useMayNoteWithTheContact(contact.id)
   const toDosStillReading = useToDosStillReading(contact)
-  const holidayCalendar = useSalesCalendar(new Date())
+  const salesCalendar = useSalesCalendar(new Date())
 
   return (
     <>
       <ContactActivityFeed
         contactId={contact.id}
         reimportGmail={contact._links.reimportGmail}
-        holidayCalendar={holidayCalendar}
+        salesCalendar={salesCalendar}
         stillReading={toDosStillReading}
         toDos={
           contact._links.toDos && (

@@ -1,6 +1,5 @@
 import { isoDayOf } from './iso-day'
-import type { SalesCalendar } from './sales-calendar'
-import { isWorkingDay, workingDayAfter } from './sales-calendar'
+import { isWorkingDay, type SalesCalendar, workingDayAfter } from './sales-calendar'
 
 const QUARTER = 15
 const MINUTES_IN_AN_HOUR = 60

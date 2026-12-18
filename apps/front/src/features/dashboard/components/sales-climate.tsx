@@ -28,7 +28,7 @@ import { SCHOOL_ZONE_TINTS } from '@/shared/ui/school-zone-tints'
 
 type Props = {
   today: Date
-  /** The public holidays of my account's region. */
+  /** My account's sales calendar. */
   calendar: SalesCalendar
 }
 

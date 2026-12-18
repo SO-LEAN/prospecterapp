@@ -1,6 +1,5 @@
 import { daysAfter, monthsAfter, nextWeekday, startOfDay } from './days-after'
-import type { SalesCalendar } from './sales-calendar'
-import { isWorkingDay, workingDayAfter } from './sales-calendar'
+import { isWorkingDay, type SalesCalendar, workingDayAfter } from './sales-calendar'
 
 /** The sales date picker's shortcuts, in the order it offers them. */
 export const DATE_SHORTCUTS = ['tomorrow', 'monday', 'inAWeek', 'inAMonth', 'inThreeWorkingDays'] as const

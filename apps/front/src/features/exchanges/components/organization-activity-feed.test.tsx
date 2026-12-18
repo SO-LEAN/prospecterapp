@@ -3,7 +3,7 @@ import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { THE_SALES_CALENDAR_IN_PARIS } from '@/test/my-sales-calendar'
+import { mySalesCalendarIs, THE_SALES_CALENDAR_IN_PARIS, withMySalesCalendar } from '@/test/my-sales-calendar'
 import { scrollingTheListsByHand, theEndIsInView } from '@/test/the-end-of-a-list'
 import {
   type Exchange,
@@ -71,6 +71,7 @@ function renderTheSection(
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
   })
+  mySalesCalendarIs(queryClient)
   queryClient.setQueryData(organizationTimelineQuery(ACME).queryKey, {
     pages: [timeline],
     pageParams: [undefined],
@@ -98,7 +99,7 @@ function renderTheSection(
     <QueryClientProvider client={queryClient}>
       <OrganizationActivityFeed
         organizationId={ACME}
-        holidayCalendar={THE_SALES_CALENDAR_IN_PARIS}
+        salesCalendar={THE_SALES_CALENDAR_IN_PARIS}
         toDos={toDos}
         stillReading={stillReading}
       />
@@ -572,8 +573,8 @@ describe('OrganizationActivityFeed', () => {
   it('keeps its place under a skeleton while its past is not read yet', () => {
     theApi.mockReturnValue(new Promise(() => {}))
     render(
-      <QueryClientProvider client={new QueryClient()}>
-        <OrganizationActivityFeed organizationId={ACME} holidayCalendar={THE_SALES_CALENDAR_IN_PARIS} />
+      <QueryClientProvider client={withMySalesCalendar(new QueryClient())}>
+        <OrganizationActivityFeed organizationId={ACME} salesCalendar={THE_SALES_CALENDAR_IN_PARIS} />
       </QueryClientProvider>,
     )
 
@@ -594,13 +595,14 @@ describe('OrganizationActivityFeed', () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
     })
+    mySalesCalendarIs(queryClient)
     queryClient.setQueryData(organizationTimelineQuery(ACME).queryKey, {
       pages: [{ items: [], toRedact: 0, _links: { self: timelineLink } }],
       pageParams: [undefined],
     })
     render(
       <QueryClientProvider client={queryClient}>
-        <OrganizationActivityFeed organizationId={ACME} holidayCalendar={THE_SALES_CALENDAR_IN_PARIS} />
+        <OrganizationActivityFeed organizationId={ACME} salesCalendar={THE_SALES_CALENDAR_IN_PARIS} />
       </QueryClientProvider>,
     )
 

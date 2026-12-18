@@ -125,7 +125,7 @@ describe('salesCalendarOf', () => {
     expect(calendar.likelyBridges.has('2027-11-12')).toBe(true)
   })
 
-  it('keeps once the school holidays that two years share', () => {
+  it('keeps the school holidays two years share only once', () => {
     const calendar = salesCalendarOf([mySalesCalendarFor(2026), mySalesCalendarFor(2027)])
 
     expect(calendar.schoolHolidays.filter(({ zone, from }) => zone === 'B' && from === '2026-12-19')).toEqual(
