@@ -3,6 +3,39 @@ import { type HolidayCalendar, type PublicHoliday, publicHolidayOn } from './pub
 import { SCHOOL_ZONES, type ZonesOnHoliday, zonesOnHoliday } from './school-holidays'
 
 type Address = components['schemas']['AddressResource']
+type SalesCalendarAnswer = components['schemas']['SalesCalendarResource']
+type SchoolHolidaysPeriod = components['schemas']['SchoolHolidaysResource']
+
+/** A public holiday, regional when only the account's region keeps it. */
+export type HolidayOfTheDay = { holiday: PublicHoliday; regional: boolean }
+
+/**
+ * My account's sales calendar, as the API answers it: its region's public holidays and likely bridges by their ISO
+ * day, and every zone's school holidays.
+ */
+export type SalesCalendar = {
+  publicHolidays: ReadonlyMap<string, HolidayOfTheDay>
+  likelyBridges: ReadonlySet<string>
+  schoolHolidays: readonly SchoolHolidaysPeriod[]
+}
+
+/** The sales calendar that the API's answers make up, a year each. */
+export function salesCalendarOf(answers: readonly SalesCalendarAnswer[]): SalesCalendar {
+  return {
+    publicHolidays: new Map(
+      answers.flatMap(({ publicHolidays }) =>
+        publicHolidays.map(({ day, holiday, regional }) => [day, { holiday, regional }] as const),
+      ),
+    ),
+    likelyBridges: new Set(answers.flatMap(({ likelyBridges }) => likelyBridges.map(({ day }) => day))),
+    schoolHolidays: onceEach(answers.flatMap(({ schoolHolidays }) => schoolHolidays)),
+  }
+}
+
+/** School holidays that overlap two years come in both years' answers. */
+const onceEach = (periods: SchoolHolidaysPeriod[]) => [
+  ...new Map(periods.map((period) => [`${period.zone} ${period.from}`, period])).values(),
+]
 
 /**
  * What a day is worth for selling. It only helps the display: nothing is refused on it. A public holiday on a weekend

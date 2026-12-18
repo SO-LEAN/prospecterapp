@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { holidayCalendarOf, salesDayOf, workingDayAfter } from './sales-calendar'
+import { mySalesCalendarFor } from '@/test/my-sales-calendar'
+import { holidayCalendarOf, salesCalendarOf, salesDayOf, workingDayAfter } from './sales-calendar'
 
 const day = (written: string) => new Date(`${written}T00:00`)
 
@@ -123,5 +124,44 @@ describe('workingDayAfter', () => {
 
   it('stops on a likely bridge', () => {
     expect(workingDayAfter(day('2026-07-10'), holidayCalendarOf(PARIS), 1)).toEqual(day('2026-07-13'))
+  })
+})
+
+describe('salesCalendarOf', () => {
+  it("keeps each public holiday the API answers by its day, with whether only the account's region keeps it", () => {
+    const calendar = salesCalendarOf([mySalesCalendarFor(2026)])
+
+    expect(calendar.publicHolidays.get('2026-04-03')).toEqual({ holiday: 'goodFriday', regional: true })
+    expect(calendar.publicHolidays.get('2026-11-11')).toEqual({ holiday: 'armistice', regional: false })
+    expect(calendar.publicHolidays.size).toBe(13)
+  })
+
+  it('keeps each likely bridge the API answers by its day', () => {
+    expect(salesCalendarOf([mySalesCalendarFor(2026)]).likelyBridges).toEqual(
+      new Set(['2026-01-02', '2026-05-15', '2026-07-13']),
+    )
+  })
+
+  it('joins the answers of several years', () => {
+    const calendar = salesCalendarOf([mySalesCalendarFor(2026), mySalesCalendarFor(2027)])
+
+    expect(calendar.publicHolidays.get('2027-03-26')).toEqual({ holiday: 'goodFriday', regional: true })
+    expect(calendar.likelyBridges.has('2027-11-12')).toBe(true)
+  })
+
+  it('keeps once the school holidays that two years share', () => {
+    const calendar = salesCalendarOf([mySalesCalendarFor(2026), mySalesCalendarFor(2027)])
+
+    expect(calendar.schoolHolidays.filter(({ zone, from }) => zone === 'B' && from === '2026-12-19')).toEqual(
+      [{ holidays: 'christmas', zone: 'B', from: '2026-12-19', until: '2027-01-04' }],
+    )
+  })
+
+  it('knows no day before the API answers', () => {
+    expect(salesCalendarOf([])).toEqual({
+      publicHolidays: new Map(),
+      likelyBridges: new Set(),
+      schoolHolidays: [],
+    })
   })
 })
