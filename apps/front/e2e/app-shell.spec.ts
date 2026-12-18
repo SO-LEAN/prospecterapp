@@ -141,8 +141,8 @@ const A_COMPUTER_BESIDE_THE_PANE = { width: 1600, height: 900 }
 const THE_LONGEST_ORDERS_NAME = 'lastExchangeDescending'
 const A_PHONE = { width: 390, height: 844 }
 /**
- * The organizations to follow up, which the list reads after its rows: their « À relancer » flags change the rows'
- * layout once they arrive.
+ * The organizations to follow up, which the list reads beside its rows. Their « À relancer » flags change the rows'
+ * layout once that answer arrives.
  */
 const WHO_TO_FOLLOW_UP = '**/api/me/organizations-to-follow-up?**'
 const A_LARGE_SCREEN = { width: 1920, height: 1080 }
@@ -192,7 +192,9 @@ test('signed in, the shell keeps my account’s logo and spreads the organizatio
 
   await test.step('on a computer, the organizations’ table fits beside its reading pane, its order and filter on one line', async () => {
     await page.setViewportSize(A_COMPUTER_BESIDE_THE_PANE)
-    const theOrganizationsToFollowUp = page.waitForResponse(WHO_TO_FOLLOW_UP)
+    const theOrganizationsToFollowUp = page
+      .waitForURL(/order=/, { waitUntil: 'commit' })
+      .then(() => page.waitForResponse(WHO_TO_FOLLOW_UP))
     await page.goto(`/organizations?order=${THE_LONGEST_ORDERS_NAME}`)
     const table = page.getByRole('table')
     const readingPane = page.getByRole('complementary', { name: /^Aperçu/ })
