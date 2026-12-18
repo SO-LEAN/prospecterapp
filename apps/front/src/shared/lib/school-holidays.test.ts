@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { THE_SALES_CALENDAR_IN_STRASBOURG } from '@/test/my-sales-calendar'
 import { schoolHolidaysOn } from './school-holidays'
 
 const day = (written: string) => new Date(`${written}T00:00`)
@@ -50,67 +51,67 @@ const SHARED_BY_ZONE = (['A', 'C'] as const).flatMap((zone) =>
 
 describe('schoolHolidaysOn', () => {
   it('names the school holidays a day falls in', () => {
-    expect(schoolHolidaysOn(day('2026-12-21'), 'B')).toBe('christmas')
+    expect(schoolHolidaysOn(day('2026-12-21'), 'B', THE_SALES_CALENDAR_IN_STRASBOURG)).toBe('christmas')
   })
 
   it('starts the school holidays on their first day', () => {
-    expect(schoolHolidaysOn(day('2026-12-19'), 'B')).toBe('christmas')
+    expect(schoolHolidaysOn(day('2026-12-19'), 'B', THE_SALES_CALENDAR_IN_STRASBOURG)).toBe('christmas')
   })
 
   it('ends the school holidays before the day school starts again', () => {
-    expect(schoolHolidaysOn(day('2027-01-04'), 'B')).toBeNull()
+    expect(schoolHolidaysOn(day('2027-01-04'), 'B', THE_SALES_CALENDAR_IN_STRASBOURG)).toBeNull()
   })
 
   it.each(ZONE_B)('names the %s holidays from %s', (holidays, first) => {
-    expect(schoolHolidaysOn(day(first), 'B')).toBe(holidays)
+    expect(schoolHolidaysOn(day(first), 'B', THE_SALES_CALENDAR_IN_STRASBOURG)).toBe(holidays)
   })
 
   it.each(ZONE_B)('names the %s holidays until %s', (holidays, _first, last) => {
-    expect(schoolHolidaysOn(day(last), 'B')).toBe(holidays)
+    expect(schoolHolidaysOn(day(last), 'B', THE_SALES_CALENDAR_IN_STRASBOURG)).toBe(holidays)
   })
 
   it.each(ZONE_B)(
     'names no school holidays once the %s holidays from %s end',
     (_holidays, _first, _last, back) => {
-      expect(schoolHolidaysOn(day(back), 'B')).toBeNull()
+      expect(schoolHolidaysOn(day(back), 'B', THE_SALES_CALENDAR_IN_STRASBOURG)).toBeNull()
     },
   )
 
   it('names the school holidays of the zone asked, zone A on holiday while zone B is not', () => {
-    expect(schoolHolidaysOn(day('2027-02-15'), 'A')).toBe('winter')
+    expect(schoolHolidaysOn(day('2027-02-15'), 'A', THE_SALES_CALENDAR_IN_STRASBOURG)).toBe('winter')
   })
 
   it('names zone C’s school holidays, zone C on holiday while zones A and B are not', () => {
-    expect(schoolHolidaysOn(day('2027-02-08'), 'C')).toBe('winter')
+    expect(schoolHolidaysOn(day('2027-02-08'), 'C', THE_SALES_CALENDAR_IN_STRASBOURG)).toBe('winter')
   })
 
   it.each(OWN_HOLIDAYS)('names zone %s’s %s holidays from %s', (zone, holidays, first) => {
-    expect(schoolHolidaysOn(day(first), zone)).toBe(holidays)
+    expect(schoolHolidaysOn(day(first), zone, THE_SALES_CALENDAR_IN_STRASBOURG)).toBe(holidays)
   })
 
   it.each(OWN_HOLIDAYS)('names zone %s’s %s holidays from %s until %s', (zone, holidays, _first, last) => {
-    expect(schoolHolidaysOn(day(last), zone)).toBe(holidays)
+    expect(schoolHolidaysOn(day(last), zone, THE_SALES_CALENDAR_IN_STRASBOURG)).toBe(holidays)
   })
 
   it.each(OWN_HOLIDAYS)(
     'names no school holidays for zone %s once its %s holidays from %s end',
     (zone, _holidays, _first, _last, back) => {
-      expect(schoolHolidaysOn(day(back), zone)).toBeNull()
+      expect(schoolHolidaysOn(day(back), zone, THE_SALES_CALENDAR_IN_STRASBOURG)).toBeNull()
     },
   )
 
   it.each(SHARED_BY_ZONE)('gives zone %s zone B’s %s holidays from %s', (zone, holidays, first) => {
-    expect(schoolHolidaysOn(day(first), zone)).toBe(holidays)
+    expect(schoolHolidaysOn(day(first), zone, THE_SALES_CALENDAR_IN_STRASBOURG)).toBe(holidays)
   })
 
   it.each(SHARED_BY_ZONE)(
     'gives zone %s zone B’s %s holidays from %s until %s',
     (zone, holidays, _first, last) => {
-      expect(schoolHolidaysOn(day(last), zone)).toBe(holidays)
+      expect(schoolHolidaysOn(day(last), zone, THE_SALES_CALENDAR_IN_STRASBOURG)).toBe(holidays)
     },
   )
 
   it('names no school holidays before the first ones it knows', () => {
-    expect(schoolHolidaysOn(day('2025-10-17'), 'B')).toBeNull()
+    expect(schoolHolidaysOn(day('2025-10-17'), 'B', THE_SALES_CALENDAR_IN_STRASBOURG)).toBeNull()
   })
 })

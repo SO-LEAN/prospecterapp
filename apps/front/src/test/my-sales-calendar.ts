@@ -1,6 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { api } from '@/shared/api/client'
 import type { components } from '@/shared/api/schema'
+import { salesCalendarOf } from '@/shared/lib/sales-calendar'
 
 type SalesCalendarAnswer = components['schemas']['SalesCalendarResource']
 type PublicHoliday = components['schemas']['PublicHolidayResource']['holiday']
@@ -8,7 +9,7 @@ type SchoolHolidays = components['schemas']['SchoolHolidaysResource']
 
 const REGIONAL = true
 
-/** France's public holidays from 2025 to 2028, as the core computes them. Alsace-Moselle alone keeps the regional ones. */
+/** France's public holidays from 2025 to 2029, as the core computes them. Alsace-Moselle alone keeps the regional ones. */
 const PUBLIC_HOLIDAYS: Record<number, [string, PublicHoliday, boolean?][]> = {
   2025: [
     ['2025-01-01', 'newYearsDay'],
@@ -70,9 +71,24 @@ const PUBLIC_HOLIDAYS: Record<number, [string, PublicHoliday, boolean?][]> = {
     ['2028-12-25', 'christmas'],
     ['2028-12-26', 'saintStephensDay', REGIONAL],
   ],
+  2029: [
+    ['2029-01-01', 'newYearsDay'],
+    ['2029-03-30', 'goodFriday', REGIONAL],
+    ['2029-04-02', 'easterMonday'],
+    ['2029-05-01', 'labourDay'],
+    ['2029-05-08', 'victoryInEurope'],
+    ['2029-05-10', 'ascension'],
+    ['2029-05-21', 'whitMonday'],
+    ['2029-07-14', 'bastilleDay'],
+    ['2029-08-15', 'assumption'],
+    ['2029-11-01', 'allSaints'],
+    ['2029-11-11', 'armistice'],
+    ['2029-12-25', 'christmas'],
+    ['2029-12-26', 'saintStephensDay', REGIONAL],
+  ],
 }
 
-/** The likely bridges from 2025 to 2028, with the public holiday each one joins to the weekend. */
+/** The likely bridges from 2025 to 2029, with the public holiday each one joins to the weekend. */
 const LIKELY_BRIDGES: Record<number, [string, PublicHoliday][]> = {
   2025: [
     ['2025-05-02', 'labourDay'],
@@ -92,6 +108,14 @@ const LIKELY_BRIDGES: Record<number, [string, PublicHoliday][]> = {
   2028: [
     ['2028-05-26', 'ascension'],
     ['2028-08-14', 'assumption'],
+  ],
+  2029: [
+    ['2029-04-30', 'labourDay'],
+    ['2029-05-07', 'victoryInEurope'],
+    ['2029-05-11', 'ascension'],
+    ['2029-11-02', 'allSaints'],
+    ['2029-12-24', 'christmas'],
+    ['2029-12-31', 'newYearsDay'],
   ],
 }
 
@@ -165,8 +189,11 @@ export function mySalesCalendarFor(year: number, region: Region = 'alsaceMoselle
   }
 }
 
-/** The years whose sales calendar the tests put in the cache: those any screen may read around the tests' dates. */
-const YEARS_READ = [2024, 2025, 2026, 2027, 2028, 2029]
+/**
+ * The years whose sales calendar the tests put in the cache: every year the API answers, so that a test's day far
+ * ahead reads a calendar too. The years without a public holiday above answer none.
+ */
+const YEARS_READ = Array.from({ length: 101 }, (_, index) => 2000 + index)
 
 /** Puts my account's sales calendar in the cache, each year as the API answers it, so that no screen asks for it. */
 export function mySalesCalendarIs(queryClient: QueryClient, region: Region = 'alsaceMoselle') {
@@ -177,3 +204,19 @@ export function mySalesCalendarIs(queryClient: QueryClient, region: Region = 'al
 
 const salesCalendarKeyOf = (year: number) =>
   api.queryOptions('get', '/api/me/sales-calendar', { params: { query: { year } } }).queryKey
+
+/** The sales calendar of an account in Strasbourg, as the screens build it from the API's answers. */
+export const THE_SALES_CALENDAR_IN_STRASBOURG = salesCalendarOf(
+  YEARS_READ.map((year) => mySalesCalendarFor(year)),
+)
+
+/** The sales calendar of an account in Paris, as the screens build it from the API's answers. */
+export const THE_SALES_CALENDAR_IN_PARIS = salesCalendarOf(
+  YEARS_READ.map((year) => mySalesCalendarFor(year, 'national')),
+)
+
+/** A cache that already holds my account's sales calendar, for an account in Strasbourg. */
+export function withMySalesCalendar(queryClient: QueryClient): QueryClient {
+  mySalesCalendarIs(queryClient)
+  return queryClient
+}

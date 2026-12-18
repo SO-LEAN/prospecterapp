@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { type KeyboardEvent, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatFullDay, formatMonthTitle, formatWeekday } from '@/shared/lib/format'
-import type { HolidayCalendar } from '@/shared/lib/public-holidays'
+import type { SalesCalendar } from '@/shared/lib/sales-calendar'
 import { type SalesDay, salesDayOf, workingDayAfter } from '@/shared/lib/sales-calendar'
 import { SCHOOL_ZONES, type SchoolZone } from '@/shared/lib/school-holidays'
 import { cn } from '@/shared/lib/utils'
@@ -14,7 +14,7 @@ type Props = {
   /** Any day of the month shown. */
   month: Date
   chosen: Date | null
-  calendar: HolidayCalendar
+  calendar: SalesCalendar
   onChoose: (day: Date) => void
   /** A day reached with the arrows: the choice moves there, and the grid stays open. */
   onMove: (day: Date) => void
@@ -29,7 +29,7 @@ const DAYS_IN_A_WEEK = 7
 const MONDAY = 1
 
 /** The day each arrow reaches. Left and right skip the days nobody sells on. */
-const ARROWS: Record<string, (day: Date, calendar: HolidayCalendar) => Date> = {
+const ARROWS: Record<string, (day: Date, calendar: SalesCalendar) => Date> = {
   ArrowRight: (day, calendar) => workingDayAfter(day, calendar, 1),
   ArrowLeft: (day, calendar) => workingDayAfter(day, calendar, -1),
 }

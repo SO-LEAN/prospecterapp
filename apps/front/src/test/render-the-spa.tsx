@@ -8,6 +8,7 @@ import { mutationsToastingTheirRefusals } from '@/app/query-client'
 import { routeTree } from '@/app/routeTree.gen'
 import { fetchClient } from '@/shared/api/client'
 import { TooltipProvider } from '@/shared/ui/tooltip'
+import { mySalesCalendarIs } from './my-sales-calendar'
 import { watchTheLinksServed } from './the-links-served'
 
 /**
@@ -40,13 +41,15 @@ await loadTheCodeOfEveryRoute()
 
 /**
  * The SPA on its routes, opened at a path once the router loaded it: its routes, their code and their data, its scroll
- * restoration, the refusals of its mutations told in toasts and its tooltips as in the app.
+ * restoration, the refusals of its mutations told in toasts and its tooltips as in the app. My account's sales calendar,
+ * for an account in Strasbourg, is already read: no test of a screen answers it.
  */
 export async function renderTheSpaAt(path: string) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
     mutationCache: mutationsToastingTheirRefusals(),
   })
+  mySalesCalendarIs(queryClient)
   const router = createRouter({
     routeTree,
     context: { queryClient },

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { THE_SALES_CALENDAR_IN_PARIS, THE_SALES_CALENDAR_IN_STRASBOURG } from '@/test/my-sales-calendar'
 import { firstFreeWorkingTime, firstWorkingSlotFrom, isTaken, quarterHoursOfADay } from './time-slots'
 
 describe('quarterHoursOfADay', () => {
@@ -73,27 +74,27 @@ describe('firstFreeWorkingTime', () => {
 
 describe('firstWorkingSlotFrom', () => {
   it('proposes 9:00 on the next working day once the working hours are over', () => {
-    expect(firstWorkingSlotFrom(new Date('2026-12-24T17:50'), 'alsaceMoselle', 30)).toEqual({
+    expect(firstWorkingSlotFrom(new Date('2026-12-24T17:50'), THE_SALES_CALENDAR_IN_STRASBOURG, 30)).toEqual({
       day: '2026-12-28',
       time: '09:00',
     })
   })
 
   it('proposes the same day while its working hours last', () => {
-    expect(firstWorkingSlotFrom(new Date('2026-11-25T03:00'), 'national', 30)).toEqual({
+    expect(firstWorkingSlotFrom(new Date('2026-11-25T03:00'), THE_SALES_CALENDAR_IN_PARIS, 30)).toEqual({
       day: '2026-11-25',
       time: '09:00',
     })
   })
 
   it('skips a public holiday that is today', () => {
-    expect(firstWorkingSlotFrom(new Date('2026-12-25T08:00'), 'national', 30)).toEqual({
+    expect(firstWorkingSlotFrom(new Date('2026-12-25T08:00'), THE_SALES_CALENDAR_IN_PARIS, 30)).toEqual({
       day: '2026-12-28',
       time: '09:00',
     })
   })
 
   it('proposes nothing for an exchange longer than the working hours', () => {
-    expect(firstWorkingSlotFrom(new Date('2026-11-25T03:00'), 'national', 600)).toBeNull()
+    expect(firstWorkingSlotFrom(new Date('2026-11-25T03:00'), THE_SALES_CALENDAR_IN_PARIS, 600)).toBeNull()
   })
 })

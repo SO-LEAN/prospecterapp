@@ -3,6 +3,7 @@ import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { THE_SALES_CALENDAR_IN_PARIS } from '@/test/my-sales-calendar'
 import { scrollingTheListsByHand, theEndIsInView } from '@/test/the-end-of-a-list'
 import {
   type Exchange,
@@ -97,7 +98,7 @@ function renderTheSection(
     <QueryClientProvider client={queryClient}>
       <OrganizationActivityFeed
         organizationId={ACME}
-        holidayCalendar="national"
+        holidayCalendar={THE_SALES_CALENDAR_IN_PARIS}
         toDos={toDos}
         stillReading={stillReading}
       />
@@ -572,7 +573,7 @@ describe('OrganizationActivityFeed', () => {
     theApi.mockReturnValue(new Promise(() => {}))
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <OrganizationActivityFeed organizationId={ACME} holidayCalendar="national" />
+        <OrganizationActivityFeed organizationId={ACME} holidayCalendar={THE_SALES_CALENDAR_IN_PARIS} />
       </QueryClientProvider>,
     )
 
@@ -599,7 +600,7 @@ describe('OrganizationActivityFeed', () => {
     })
     render(
       <QueryClientProvider client={queryClient}>
-        <OrganizationActivityFeed organizationId={ACME} holidayCalendar="national" />
+        <OrganizationActivityFeed organizationId={ACME} holidayCalendar={THE_SALES_CALENDAR_IN_PARIS} />
       </QueryClientProvider>,
     )
 

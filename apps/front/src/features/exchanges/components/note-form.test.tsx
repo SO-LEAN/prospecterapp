@@ -3,6 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { myAccountIs } from '@/test/my-account'
+import { mySalesCalendarIs } from '@/test/my-sales-calendar'
 import { chooseInTheSentence } from '@/test/sentence'
 import type { Interlocutors } from './note-form'
 import { NoteForm } from './note-form'
@@ -16,6 +17,7 @@ function renderTheSentence(onSubmit = vi.fn().mockResolvedValue(undefined), opti
   const onCancel = vi.fn()
   const queryClient = new QueryClient()
   myAccountIs(queryClient)
+  mySalesCalendarIs(queryClient)
   render(
     <QueryClientProvider client={queryClient}>
       <NoteForm onSubmit={onSubmit} onCancel={onCancel} name="Atelier Neuf" {...options} />

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { type OrganizationOfContact, organizationsOfContactQuery } from '@/features/contacts/queries'
 import type { Link } from '@/shared/api/commands'
 import { placeOf } from '@/shared/lib/address'
-import type { HolidayCalendar } from '@/shared/lib/public-holidays'
+import type { SalesCalendar } from '@/shared/lib/sales-calendar'
 import { cn } from '@/shared/lib/utils'
 import { NonWorkingDayMarker } from '@/shared/ui/event/non-working-day-marker'
 import { FeedSection, ON_THE_RULE } from '@/shared/ui/feed-section'
@@ -77,7 +77,7 @@ type FeedProps = {
   /** The contact's link to catch up the e-mails exchanged with them, when it gives one. */
   reimportGmail?: Link
   /** The public holidays of the account's region, to warn about an exchange planned on a day off. */
-  holidayCalendar: HolidayCalendar
+  holidayCalendar: SalesCalendar
   /** The contact's to-dos, between what is to come and what is past. */
   toDos?: ReactNode
   /** The page is still reading what it passes in, such as its to-dos. The feed keeps its skeleton until it is done. */

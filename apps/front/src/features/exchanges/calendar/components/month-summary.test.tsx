@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { THE_SALES_CALENDAR_IN_PARIS } from '@/test/my-sales-calendar'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { parseDay } from '../dates'
 import { MonthSummary } from './month-summary'
@@ -14,7 +15,7 @@ describe('the month’s summary', () => {
       <MonthSummary
         summed={{ month: '2026-11', exchanges: 11, upcoming: 2 }}
         month={NOVEMBER}
-        calendar="national"
+        calendar={THE_SALES_CALENDAR_IN_PARIS}
       />,
     )
 
@@ -26,7 +27,7 @@ describe('the month’s summary', () => {
       <MonthSummary
         summed={{ month: '2026-05', exchanges: 1, upcoming: 0 }}
         month={parseDay('2026-05-01')}
-        calendar="national"
+        calendar={THE_SALES_CALENDAR_IN_PARIS}
       />,
     )
 
@@ -34,7 +35,9 @@ describe('the month’s summary', () => {
   })
 
   it('says nothing when the calendar sums up no month', async () => {
-    await renderInARouter(<MonthSummary summed={null} month={NOVEMBER} calendar="national" />)
+    await renderInARouter(
+      <MonthSummary summed={null} month={NOVEMBER} calendar={THE_SALES_CALENDAR_IN_PARIS} />,
+    )
 
     expect(screen.queryByText(/à venir/)).not.toBeInTheDocument()
   })

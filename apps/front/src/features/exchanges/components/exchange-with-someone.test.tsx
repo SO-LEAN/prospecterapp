@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { withMySalesCalendar } from '@/test/my-sales-calendar'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { chooseTheShortcut } from '@/test/sales-date-picker'
 import type { Timeline } from '../queries'
@@ -134,7 +135,7 @@ const OPENERS = { note: 'Ouvrir pour noter', plan: 'Ouvrir pour planifier' } as 
 
 async function open(gesture: Gesture, onClose = () => {}) {
   await renderInARouter(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={withMySalesCalendar(new QueryClient())}>
       <APage onClose={onClose} />
     </QueryClientProvider>,
   )
@@ -357,7 +358,7 @@ const ROW_GESTURES = { note: 'Noter avec ACME', plan: 'Planifier avec ACME' } as
 
 async function openFromTheRow(gesture: Gesture, onClose = () => {}) {
   await renderInARouter(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={withMySalesCalendar(new QueryClient())}>
       <AListOfOrganizations onClose={onClose} />
     </QueryClientProvider>,
   )

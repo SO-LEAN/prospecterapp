@@ -1,5 +1,9 @@
-import { type HolidayCalendar, type PublicHoliday, publicHolidayOn } from '@/shared/lib/public-holidays'
-import { isWeekend } from '@/shared/lib/sales-calendar'
+import {
+  isWeekend,
+  type PublicHoliday,
+  publicHolidayOn,
+  type SalesCalendar,
+} from '@/shared/lib/sales-calendar'
 import {
   type SchoolHolidays,
   type SchoolZone,
@@ -19,18 +23,18 @@ export type DayContext = {
   schoolHolidays: ZonesOnHoliday[]
 }
 
-export function contextOf(day: Date, calendar: HolidayCalendar, zones: readonly SchoolZone[]): DayContext {
+export function contextOf(day: Date, calendar: SalesCalendar, zones: readonly SchoolZone[]): DayContext {
   return {
     weekend: isWeekend(day),
     holiday: holidayOn(day, calendar),
-    schoolHolidays: zonesOnHoliday(day, zones),
+    schoolHolidays: zonesOnHoliday(day, zones, calendar),
   }
 }
 
-function holidayOn(day: Date, calendar: HolidayCalendar): DayContext['holiday'] {
+function holidayOn(day: Date, calendar: SalesCalendar): DayContext['holiday'] {
   const holiday = publicHolidayOn(day, calendar)
 
-  return holiday && { name: holiday, regional: publicHolidayOn(day, 'national') === null }
+  return holiday && { name: holiday.holiday, regional: holiday.regional }
 }
 
 /** A zone's band of school holidays at the foot of a day. */

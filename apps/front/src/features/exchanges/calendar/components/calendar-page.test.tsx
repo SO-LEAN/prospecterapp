@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { usePreferences } from '@/shared/stores/preferences'
 import { myAccountIs } from '@/test/my-account'
+import { mySalesCalendarIs, type Region } from '@/test/my-sales-calendar'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { dayOf, parseDay, periodOf, type View } from '../dates'
 import type { LegendEntry } from '../legend'
@@ -168,6 +169,7 @@ async function showTheCalendar(
   hidden: LegendEntry[] = [],
   answer: Partial<Calendar> = {},
   nextMonth?: CalendarExchange[],
+  region: Region = 'alsaceMoselle',
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
@@ -186,6 +188,7 @@ async function showTheCalendar(
     )
   }
   myAccountIs(queryClient)
+  mySalesCalendarIs(queryClient, region)
   const onShow = vi.fn()
   await renderInARouter(
     <QueryClientProvider client={queryClient}>
@@ -853,6 +856,17 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
     expect(within(holiday).getByText('Alsace-Moselle')).toBeInTheDocument()
   })
 
+  it('leaves Good Friday out when the API answers the national public holidays, as for an account in Paris', async () => {
+    await showTheCalendar('month', parseDay('2027-03-10'), [], [], {}, undefined, 'national')
+
+    expect(screen.getByRole('listitem', { name: 'vendredi 26 mars 2027' })).not.toHaveClass(
+      'bg-day-holiday-soft',
+    )
+    expect(screen.getByRole('listitem', { name: 'lundi 29 mars 2027, férié, Lundi de Pâques' })).toHaveClass(
+      'bg-day-holiday-soft',
+    )
+  })
+
   it('runs zone B’s band in its colour at the foot of each day of its school holidays, weekends included', async () => {
     await showTheCalendar('month', parseDay('2026-12-10'))
 
@@ -1171,6 +1185,7 @@ async function browseTheCalendar(view: View, day: Date, { readsThePeriodLater = 
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
   })
   myAccountIs(queryClient)
+  mySalesCalendarIs(queryClient)
   let asked: Shown | undefined
   let show: (shown: Shown) => void = () => undefined
   function Browsed() {

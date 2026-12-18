@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { myAccountIs } from '@/test/my-account'
+import { mySalesCalendarIs } from '@/test/my-sales-calendar'
 import type { ExchangeValues } from '../schema'
 import { ExchangeForm } from './exchange-form'
 
@@ -20,6 +21,7 @@ const aLinkedInMessage = (): ExchangeValues => ({
 function renderForm(onSubmit = vi.fn().mockResolvedValue(undefined), defaultValues = aLinkedInMessage()) {
   const queryClient = new QueryClient()
   myAccountIs(queryClient)
+  mySalesCalendarIs(queryClient)
   render(
     <QueryClientProvider client={queryClient}>
       <ExchangeForm onSubmit={onSubmit} onCancel={vi.fn()} defaultValues={defaultValues} />

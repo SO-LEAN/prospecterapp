@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mySalesCalendarIs, withMySalesCalendar } from '@/test/my-sales-calendar'
 import { chooseTheShortcut } from '@/test/sales-date-picker'
 import type { ProspectPlace } from '../prospect-holidays'
 import { type Connections, myConnectionsQuery, overlappingQuery, type PlannedExchanges } from '../queries'
@@ -48,6 +49,7 @@ function renderForm(
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
   })
+  mySalesCalendarIs(queryClient)
   if (google) {
     queryClient.setQueryData(myConnectionsQuery().queryKey, connectionsWithGoogle(google))
   }
@@ -76,7 +78,7 @@ function renderFormAt(startsAt: string, prospectPlaces: ProspectPlace[]) {
   theApiAnswersMyPlannedExchanges()
   const onSubmit = vi.fn().mockResolvedValue(undefined)
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={withMySalesCalendar(new QueryClient())}>
       <PlanForm
         onSubmit={onSubmit}
         onCancel={vi.fn()}

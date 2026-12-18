@@ -2,6 +2,7 @@ import { act, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { dayOfIso } from '@/shared/lib/iso-day'
 import { usePreferences } from '@/shared/stores/preferences'
+import { THE_SALES_CALENDAR_IN_PARIS, THE_SALES_CALENDAR_IN_STRASBOURG } from '@/test/my-sales-calendar'
 import { SalesClimate } from './sales-climate'
 
 const TUESDAY_17_NOVEMBER_2026 = dayOfIso('2026-11-17')
@@ -15,7 +16,7 @@ afterEach(() => act(() => usePreferences.setState({ schoolZones: ['B'] })))
 
 describe('the sales climate', () => {
   it('judges the eight weeks from the current one, each with its working days', () => {
-    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar="alsaceMoselle" />)
+    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar={THE_SALES_CALENDAR_IN_STRASBOURG} />)
 
     expect(weeksShown()).toEqual([
       'S47, 16 – 20 nov., 5 jours ouvrés, Pleine',
@@ -30,7 +31,7 @@ describe('the sales climate', () => {
   })
 
   it('announces the next slow week, the day to send the follow-ups by and the day selling restarts', () => {
-    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar="alsaceMoselle" />)
+    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar={THE_SALES_CALENDAR_IN_STRASBOURG} />)
 
     expect(
       screen.getByText(
@@ -41,7 +42,7 @@ describe('the sales climate', () => {
 
   it('finds a week slow while one of the zones I chose is on holiday all week, and names that zone', () => {
     act(() => usePreferences.setState({ schoolZones: ['A', 'C'] }))
-    render(<SalesClimate today={dayOfIso('2027-02-16')} calendar="alsaceMoselle" />)
+    render(<SalesClimate today={dayOfIso('2027-02-16')} calendar={THE_SALES_CALENDAR_IN_STRASBOURG} />)
 
     expect(screen.getByRole('listitem', { name: /^S8,/ })).toHaveAccessibleName(
       'S8, 22 – 26 févr., 5 jours ouvrés, Creuse, zone A en vacances',
@@ -50,7 +51,7 @@ describe('the sales climate', () => {
 
   it('names every zone I chose that is on holiday all week', () => {
     act(() => usePreferences.setState({ schoolZones: ['A', 'B', 'C'] }))
-    render(<SalesClimate today={dayOfIso('2027-02-16')} calendar="alsaceMoselle" />)
+    render(<SalesClimate today={dayOfIso('2027-02-16')} calendar={THE_SALES_CALENDAR_IN_STRASBOURG} />)
 
     expect(screen.getByRole('listitem', { name: /^S8,/ })).toHaveAccessibleName(
       'S8, 22 – 26 févr., 5 jours ouvrés, Creuse, zones A et B en vacances',
@@ -59,20 +60,20 @@ describe('the sales climate', () => {
 
   it('names the zones on holiday all week when hovering the verdict', () => {
     act(() => usePreferences.setState({ schoolZones: ['A', 'C'] }))
-    render(<SalesClimate today={dayOfIso('2027-02-16')} calendar="alsaceMoselle" />)
+    render(<SalesClimate today={dayOfIso('2027-02-16')} calendar={THE_SALES_CALENDAR_IN_STRASBOURG} />)
 
     const week = screen.getByRole('listitem', { name: /^S8,/ })
     expect(within(week).getByText('Creuse')).toHaveAttribute('title', 'zone A en vacances')
   })
 
   it('says that no slow week comes within the eight weeks', () => {
-    render(<SalesClimate today={dayOfIso('2026-12-22')} calendar="alsaceMoselle" />)
+    render(<SalesClimate today={dayOfIso('2026-12-22')} calendar={THE_SALES_CALENDAR_IN_STRASBOURG} />)
 
     expect(screen.getByText('Aucune semaine creuse à venir dans les huit semaines.')).toBeInTheDocument()
   })
 
   it('names the public holidays it reads, those of my account’s region', () => {
-    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar="national" />)
+    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar={THE_SALES_CALENDAR_IN_PARIS} />)
 
     expect(
       screen.getByText('8 semaines · fériés nationaux et vacances scolaires de la zone B'),
@@ -81,7 +82,7 @@ describe('the sales climate', () => {
 
   it('names the zones whose school holidays it reads', () => {
     act(() => usePreferences.setState({ schoolZones: ['A', 'C'] }))
-    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar="alsaceMoselle" />)
+    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar={THE_SALES_CALENDAR_IN_STRASBOURG} />)
 
     expect(
       screen.getByText('8 semaines · fériés d’Alsace-Moselle et vacances scolaires des zones A et C'),
@@ -90,13 +91,13 @@ describe('the sales climate', () => {
 
   it('names only the public holidays it reads when I chose no zone', () => {
     act(() => usePreferences.setState({ schoolZones: [] }))
-    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar="national" />)
+    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar={THE_SALES_CALENDAR_IN_PARIS} />)
 
     expect(screen.getByText('8 semaines · fériés nationaux')).toBeInTheDocument()
   })
 
   it('marks the current week', () => {
-    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar="alsaceMoselle" />)
+    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar={THE_SALES_CALENDAR_IN_STRASBOURG} />)
 
     expect(screen.getByRole('listitem', { current: 'date' })).toHaveAccessibleName(
       'S47, 16 – 20 nov., 5 jours ouvrés, Pleine',
@@ -104,7 +105,7 @@ describe('the sales climate', () => {
   })
 
   it('shows each weekday of a week with what it is worth for selling', () => {
-    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar="alsaceMoselle" />)
+    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar={THE_SALES_CALENDAR_IN_STRASBOURG} />)
 
     const christmas = screen.getByRole('listitem', { name: /^S52/ })
     expect(
@@ -121,7 +122,7 @@ describe('the sales climate', () => {
   })
 
   it('hatches a public holiday among the weekdays, an ordinary weekday left plain', () => {
-    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar="alsaceMoselle" />)
+    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar={THE_SALES_CALENDAR_IN_STRASBOURG} />)
 
     expect(screen.getByTitle('vendredi 25 décembre 2026, Noël, vacances de Noël, zone B')).toHaveClass(
       'holiday-hatching',
@@ -136,7 +137,7 @@ describe('the sales climate', () => {
     'draws each zone’s days on holiday in the zone’s colour, as the calendar does, in the week of %s',
     (today, a, b, c) => {
       act(() => usePreferences.setState({ schoolZones: ['A', 'B', 'C'] }))
-      render(<SalesClimate today={dayOfIso(today)} calendar="alsaceMoselle" />)
+      render(<SalesClimate today={dayOfIso(today)} calendar={THE_SALES_CALENDAR_IN_STRASBOURG} />)
 
       const week = screen.getByRole('listitem', { current: 'date' })
       expect(
@@ -154,7 +155,7 @@ describe('the sales climate', () => {
 
   it('draws a row of each zone I chose under the weekdays, its days on holiday marked', () => {
     act(() => usePreferences.setState({ schoolZones: ['A', 'B', 'C'] }))
-    render(<SalesClimate today={dayOfIso('2027-02-16')} calendar="alsaceMoselle" />)
+    render(<SalesClimate today={dayOfIso('2027-02-16')} calendar={THE_SALES_CALENDAR_IN_STRASBOURG} />)
 
     const week = screen.getByRole('listitem', { current: 'date' })
     expect(
@@ -170,7 +171,7 @@ describe('the sales climate', () => {
   })
 
   it('lays each week on the rows its weeks share, so that dates on two lines move no other row', () => {
-    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar="alsaceMoselle" />)
+    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar={THE_SALES_CALENDAR_IN_STRASBOURG} />)
 
     const week = screen.getByRole('listitem', { name: /^S49/ })
     expect(week).toHaveClass('row-span-6', 'grid', 'grid-rows-subgrid')
@@ -178,7 +179,7 @@ describe('the sales climate', () => {
   })
 
   it('shows each weekday by its initial', () => {
-    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar="alsaceMoselle" />)
+    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar={THE_SALES_CALENDAR_IN_STRASBOURG} />)
 
     const current = screen.getByRole('listitem', { current: 'date' })
     expect(
@@ -189,7 +190,7 @@ describe('the sales climate', () => {
   })
 
   it('names an ordinary working day by its date alone', () => {
-    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar="alsaceMoselle" />)
+    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar={THE_SALES_CALENDAR_IN_STRASBOURG} />)
 
     const current = screen.getByRole('listitem', { current: 'date' })
     expect(within(current).getAllByTitle(/2026/)[0]).toHaveAttribute('title', 'lundi 16 novembre 2026')
@@ -198,7 +199,7 @@ describe('the sales climate', () => {
   it('asks nothing of the network', () => {
     const theNetwork = vi.spyOn(globalThis, 'fetch')
 
-    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar="alsaceMoselle" />)
+    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar={THE_SALES_CALENDAR_IN_STRASBOURG} />)
 
     expect(theNetwork).not.toHaveBeenCalled()
     theNetwork.mockRestore()

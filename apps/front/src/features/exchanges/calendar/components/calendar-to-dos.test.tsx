@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { mySalesCalendarIs } from '@/test/my-sales-calendar'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { parseDay, periodOf, type View } from '../dates'
 import type { LegendEntry } from '../legend'
@@ -78,6 +79,7 @@ async function showTheCalendar(view: View, calendar: Partial<Calendar>, hidden: 
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
   })
+  mySalesCalendarIs(queryClient)
   queryClient.setQueryData(calendarQuery(periodOf(view, TODAY)).queryKey, {
     items: [],
     toDos: [],

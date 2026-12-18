@@ -4,13 +4,13 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { capitalized, formatDay, formatWeekdayName } from '@/shared/lib/format'
 import { type WarningReason, warningOn } from '@/shared/lib/non-working-day-warning'
-import type { HolidayCalendar } from '@/shared/lib/public-holidays'
+import type { SalesCalendar } from '@/shared/lib/sales-calendar'
 import { nameOfSchoolHolidays } from '@/shared/lib/zones-on-holiday-names'
 import { Button } from '@/shared/ui/button'
 
 type Props = {
   day: Date
-  calendar: HolidayCalendar
+  calendar: SalesCalendar
   onChoose: (day: Date) => void
 }
 

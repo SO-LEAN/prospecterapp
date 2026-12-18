@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Channel } from '@/shared/ui/event/channel'
+import { THE_SALES_CALENDAR_IN_PARIS, THE_SALES_CALENDAR_IN_STRASBOURG } from '@/test/my-sales-calendar'
 import { dayOf, parseDay } from './dates'
 import { type ExchangeToWatch, type WatchLine, watchListOf } from './watch-list'
 
@@ -11,7 +12,13 @@ const planned = (id: string, occurredAt: string, channel: Channel = 'meeting'): 
 })
 
 const watched = (exchanges: ExchangeToWatch[], zones: ('A' | 'B' | 'C')[] = []) =>
-  watchListOf({ month: NOVEMBER, now: ON_17_NOVEMBER, exchanges, calendar: 'national', zones })
+  watchListOf({
+    month: NOVEMBER,
+    now: ON_17_NOVEMBER,
+    exchanges,
+    calendar: THE_SALES_CALENDAR_IN_PARIS,
+    zones,
+  })
 
 const exchangesIn = (lines: WatchLine[]) =>
   lines.filter((line): line is Extract<WatchLine, { kind: 'exchange' }> => line.kind === 'exchange')
@@ -51,7 +58,7 @@ describe('what the calendar watches over in the shown month and the next', () =>
       month: parseDay('2027-01-01'),
       now: ON_17_NOVEMBER,
       exchanges: [planned('meeting', '2026-12-27T10:00:00+01:00')],
-      calendar: 'national',
+      calendar: THE_SALES_CALENDAR_IN_PARIS,
       zones: [],
     })
 
@@ -63,7 +70,7 @@ describe('what the calendar watches over in the shown month and the next', () =>
       month: NOVEMBER,
       now: new Date('2026-10-20T09:00:00+02:00'),
       exchanges: [planned('meeting', '2026-11-01T10:00:00+01:00')],
-      calendar: 'national',
+      calendar: THE_SALES_CALENDAR_IN_PARIS,
       zones: [],
     })
 
@@ -90,7 +97,7 @@ describe('what the calendar watches over in the shown month and the next', () =>
       month: parseDay('2027-01-01'),
       now: ON_17_NOVEMBER,
       exchanges: [],
-      calendar: 'national',
+      calendar: THE_SALES_CALENDAR_IN_PARIS,
       zones: ['A', 'C'],
     })
 
@@ -105,7 +112,7 @@ describe('what the calendar watches over in the shown month and the next', () =>
       month: parseDay('2026-10-01'),
       now: new Date('2026-10-20T09:00:00+02:00'),
       exchanges: [],
-      calendar: 'national',
+      calendar: THE_SALES_CALENDAR_IN_PARIS,
       zones: ['B'],
     })
 
@@ -117,7 +124,7 @@ describe('what the calendar watches over in the shown month and the next', () =>
       month: parseDay('2026-12-01'),
       now: ON_17_NOVEMBER,
       exchanges: [],
-      calendar: 'alsaceMoselle',
+      calendar: THE_SALES_CALENDAR_IN_STRASBOURG,
       zones: [],
     })
 
@@ -142,7 +149,7 @@ describe('what the calendar watches over in the shown month and the next', () =>
       month: parseDay('2026-12-01'),
       now: ON_17_NOVEMBER,
       exchanges: [],
-      calendar: 'national',
+      calendar: THE_SALES_CALENDAR_IN_PARIS,
       zones: [],
     })
 

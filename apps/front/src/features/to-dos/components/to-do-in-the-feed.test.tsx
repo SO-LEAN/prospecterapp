@@ -5,6 +5,7 @@ import type { ComponentProps } from 'react'
 import { Toaster, toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { myAccountIs } from '@/test/my-account'
+import { mySalesCalendarIs } from '@/test/my-sales-calendar'
 import { renderInARouter } from '@/test/render-in-a-router'
 import type { ToDo } from '../queries'
 import { ToDoInTheFeed } from './to-do-in-the-feed'
@@ -42,6 +43,7 @@ const aToDo = (toDo: Partial<ToDo> = {}): ToDo => ({
 async function showTheLine(toDo: ToDo, props: Omit<ComponentProps<typeof ToDoInTheFeed>, 'toDo'> = {}) {
   const queryClient = new QueryClient()
   myAccountIs(queryClient)
+  mySalesCalendarIs(queryClient)
   await renderInARouter(
     <QueryClientProvider client={queryClient}>
       <ToDoInTheFeed toDo={toDo} {...props} />

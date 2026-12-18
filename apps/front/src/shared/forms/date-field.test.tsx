@@ -7,6 +7,7 @@ import type { components } from '@/shared/api/schema'
 import { usePreferences } from '@/shared/stores/preferences'
 import { Field } from '@/shared/ui/form/field'
 import { myAccountIs } from '@/test/my-account'
+import { mySalesCalendarIs } from '@/test/my-sales-calendar'
 import { aPlannedMeeting, plannedOn } from '@/test/planned-exchanges'
 import { DateField } from './date-field'
 
@@ -67,6 +68,7 @@ function renderTheMoment(
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
   })
   myAccountIs(queryClient)
+  mySalesCalendarIs(queryClient)
   if (day) plannedOn(queryClient, day, planned)
   render(
     <QueryClientProvider client={queryClient}>
@@ -87,6 +89,7 @@ function renderTheField(day: string) {
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
   })
   myAccountIs(queryClient)
+  mySalesCalendarIs(queryClient)
   render(
     <QueryClientProvider client={queryClient}>
       <ADay initial={day} />
@@ -656,6 +659,7 @@ describe('DateField for a past moment', () => {
       defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
     })
     myAccountIs(queryClient)
+    mySalesCalendarIs(queryClient)
     plannedOn(queryClient, day, planned)
     render(
       <QueryClientProvider client={queryClient}>
@@ -768,6 +772,7 @@ describe('DateField in a sentence', () => {
   function renderAToken() {
     const queryClient = new QueryClient()
     myAccountIs(queryClient)
+    mySalesCalendarIs(queryClient)
     render(
       <QueryClientProvider client={queryClient}>
         <DateField day="2026-11-17" onDayChange={vi.fn()} aria-label="Moment : mar. 17 nov." look="token" />

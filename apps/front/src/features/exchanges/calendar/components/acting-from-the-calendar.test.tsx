@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { queryClient as theAppQueryClient } from '@/app/query-client'
 import { Toaster } from '@/shared/ui/sonner'
+import { mySalesCalendarIs } from '@/test/my-sales-calendar'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { OpenedExchange } from '../../components/opened-exchange'
 import type { ExchangeDetail } from '../../queries'
@@ -149,6 +150,7 @@ async function showTheCalendar(view: View, calendar: ReturnType<typeof aCalendar
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
     mutationCache: new MutationCache(theAppQueryClient.getMutationCache().config),
   })
+  mySalesCalendarIs(queryClient)
   queryClient.setQueryData(calendarQuery(periodOf(view, TUESDAY)).queryKey, calendar)
   const onShow = vi.fn()
   theToasterOutlivesThePage()
