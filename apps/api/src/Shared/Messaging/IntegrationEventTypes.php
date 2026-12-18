@@ -21,6 +21,7 @@ final readonly class IntegrationEventTypes extends EventTypes
         'prospecter.accounts' => [
             'AccountOpened.v1' => Accounts\AccountOpened::class,
             'MemberRegistered.v2' => Accounts\MemberRegistered::class,
+            'MemberRemoved.v1' => Accounts\MemberRemoved::class,
         ],
         'prospecter.booking' => [
             'SlotBooked.v1' => Booking\SlotBooked::class,

@@ -147,6 +147,18 @@ final class ContactToAttachTest extends TestCase
         return new Prospector(new MemberId(self::ANOTHER), new AccountId(self::ACCOUNT), managesPersonalData: true);
     }
 
+    public function testPassedOnToTheAdministratorWhoRemovedTheirHolderTheyAreTheirsAndKeepTheirErasure(): void
+    {
+        $toAttach = $this->metOn('2026-11-20 14:00 Europe/Paris');
+        $toAttach->releaseEvents();
+
+        $toAttach->passOnTo(self::another(), new \DateTimeImmutable(self::NOW));
+
+        $this->assertEquals([new ContactToAttachHandedOver(new AccountId(self::ACCOUNT), new MemberId(self::ANOTHER), new ContactId(self::ADA), new \DateTimeImmutable(self::NOW))], $toAttach->releaseEvents());
+        $this->assertSame([true, false], [$toAttach->isHeldBy(new MemberId(self::ANOTHER)), $toAttach->isHeldBy(new MemberId(self::ME))]);
+        $this->assertSame([false, true], [$toAttach->isLeftUnattachedAt(new \DateTimeImmutable('2026-12-19 23:59 Europe/Paris')), $toAttach->isLeftUnattachedAt(new \DateTimeImmutable('2026-12-20 00:00 Europe/Paris'))]);
+    }
+
     private function metOn(string $meeting): ContactToAttach
     {
         return ContactToAttach::metBy(new Prospector(new MemberId(self::ME), new AccountId(self::ACCOUNT), managesPersonalData: true), new ContactId(self::ADA), new \DateTimeImmutable($meeting), new \DateTimeImmutable(self::NOW));
