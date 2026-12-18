@@ -533,6 +533,7 @@ use Prospecter\Core\Prospecting\Application\Policy\KeepExchangeOfAttachedContact
 use Prospecter\Core\Prospecting\Application\Policy\KeepExchangeOfForgottenContactPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\KeepImportedAttachmentPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\KeepToDoOfAttachedContactPolicy;
+use Prospecter\Core\Prospecting\Application\Policy\TransferToDoOfTransferredContactPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\LiftSuspicionInReturnPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\NoteImportedEmailPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\PlanBookedAppointmentPolicy;
@@ -2544,6 +2545,7 @@ final class Application
             new AttachContactToAttachPolicy(),
             new KeepExchangeOfAttachedContactPolicy(new InMemoryExchangeIdsRetriever($this->exchanges)),
             new KeepToDoOfAttachedContactPolicy($this->toDoListRetriever),
+            new TransferToDoOfTransferredContactPolicy($this->toDoListRetriever),
             new PushBackErasureOfContactToAttachPolicy(),
             new HandOverContactsOfRemovedMemberPolicy($this->contactsToAttachRetriever),
             new CloseTheRemovedHostsBookingPolicy(),
