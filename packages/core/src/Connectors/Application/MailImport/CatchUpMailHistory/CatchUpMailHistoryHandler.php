@@ -6,6 +6,8 @@ namespace Prospecter\Core\Connectors\Application\MailImport\CatchUpMailHistory;
 
 use Prospecter\Core\Connectors\Domain\Exception\NoAddressToReimport;
 use Prospecter\Core\Connectors\Domain\Model\ContactId;
+use Prospecter\Core\Connectors\Domain\Model\MailCatchUpPeriod;
+use Prospecter\Core\Connectors\Domain\Model\MailHistory;
 use Prospecter\Core\Connectors\Domain\Model\Member;
 use Prospecter\Core\Connectors\Domain\Model\OrganizationId;
 use Prospecter\Core\Connectors\Domain\Model\Provider;
@@ -45,10 +47,11 @@ final readonly class CatchUpMailHistoryHandler implements CommandHandler
     {
         $me = $this->members->get(new MemberId($command->memberId));
         $me->ensureMayCatchUpMail();
+        $period = MailCatchUpPeriod::named($command->period);
         $address = $this->addressOf($command, $me);
         $connection = $this->connections->get($me->id, Provider::Google);
         $client = $this->clients->get($me->accountId, Provider::Google);
-        $connection->catchUpMailWith($address, $client->credentials(), $this->mailbox, $command->executedAt);
+        $connection->catchUpMailHistory(new MailHistory($address, $period), $client->credentials(), $this->mailbox, $command->executedAt);
         $this->connections->save($connection);
         $this->publishWhatHappenedTo($connection);
     }

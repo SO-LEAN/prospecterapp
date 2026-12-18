@@ -36,7 +36,7 @@ final readonly class ReimportContactGmailController
     #[OA\Response(response: 409, description: 'My e-mail import is not active, or the contact has no e-mail', content: new ProblemContent())]
     public function __invoke(string $id, #[CurrentUser] User $user): Response
     {
-        $this->commandBus->dispatch(CatchUpMailHistory::ofContact($user->memberId(), $id, $this->clock->now()));
+        $this->commandBus->dispatch(CatchUpMailHistory::ofContact($user->memberId(), $id, 'last12Months', $this->clock->now()));
 
         return new Response(status: Response::HTTP_ACCEPTED);
     }

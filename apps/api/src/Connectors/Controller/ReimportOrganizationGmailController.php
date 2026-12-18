@@ -39,7 +39,7 @@ final readonly class ReimportOrganizationGmailController
     #[OA\Response(response: 409, description: 'My e-mail import is not active, or the organization has no e-mail', content: new ProblemContent())]
     public function __invoke(OrganizationSheet $organization, #[CurrentUser] User $user): Response
     {
-        $this->commandBus->dispatch(CatchUpMailHistory::ofOrganization($user->memberId(), $organization->id, $this->clock->now()));
+        $this->commandBus->dispatch(CatchUpMailHistory::ofOrganization($user->memberId(), $organization->id, 'last12Months', $this->clock->now()));
 
         return new Response(status: Response::HTTP_ACCEPTED);
     }

@@ -14,17 +14,18 @@ final readonly class CatchUpMailHistory
         public string $memberId,
         public ?string $contactId,
         public ?string $organizationId,
+        public string $period,
         public \DateTimeImmutable $executedAt,
     ) {
     }
 
-    public static function ofContact(string $memberId, string $contactId, \DateTimeImmutable $executedAt): self
+    public static function ofContact(string $memberId, string $contactId, string $period, \DateTimeImmutable $executedAt): self
     {
-        return new self(memberId: $memberId, contactId: $contactId, organizationId: null, executedAt: $executedAt);
+        return new self(memberId: $memberId, contactId: $contactId, organizationId: null, period: $period, executedAt: $executedAt);
     }
 
-    public static function ofOrganization(string $memberId, string $organizationId, \DateTimeImmutable $executedAt): self
+    public static function ofOrganization(string $memberId, string $organizationId, string $period, \DateTimeImmutable $executedAt): self
     {
-        return new self(memberId: $memberId, contactId: null, organizationId: $organizationId, executedAt: $executedAt);
+        return new self(memberId: $memberId, contactId: null, organizationId: $organizationId, period: $period, executedAt: $executedAt);
     }
 }

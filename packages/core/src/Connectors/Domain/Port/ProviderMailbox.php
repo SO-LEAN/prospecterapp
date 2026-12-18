@@ -51,14 +51,14 @@ interface ProviderMailbox
     public function messagesExchangedAfter(ClientCredentials $client, RefreshToken $refreshToken, \DateTimeImmutable $moment, int $atMost): MailboxChanges;
 
     /**
-     * The messages exchanged with this address after this moment, from it or to it, except the spam, the trash and the
-     * drafts. It takes the newest, up to `$atMost`.
+     * The messages exchanged with this address, from it or to it, after this moment, or at any time when no moment is
+     * given. It leaves out the spam, the trash and the drafts. It takes the newest, up to `$atMost`.
      *
      * @return list<string> their ids at the provider
      *
      * @throws AccessRevoked
      */
-    public function messagesExchangedWith(ClientCredentials $client, RefreshToken $refreshToken, Email $address, \DateTimeImmutable $moment, int $atMost): array;
+    public function messagesExchangedWith(ClientCredentials $client, RefreshToken $refreshToken, Email $address, ?\DateTimeImmutable $after, int $atMost): array;
 
     /**
      * A message in the mailbox. None once the message was deleted.

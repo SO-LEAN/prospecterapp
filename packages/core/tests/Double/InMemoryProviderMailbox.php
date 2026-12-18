@@ -124,10 +124,10 @@ final class InMemoryProviderMailbox implements ProviderMailbox
      * As Gmail searches `from:` or `to:` an address, copies included. The search leaves out the spam, the trash and the
      * drafts. The newest messages come first, by the moment they were exchanged.
      */
-    public function messagesExchangedWith(ClientCredentials $client, RefreshToken $refreshToken, Email $address, \DateTimeImmutable $moment, int $atMost): array
+    public function messagesExchangedWith(ClientCredentials $client, RefreshToken $refreshToken, Email $address, ?\DateTimeImmutable $after, int $atMost): array
     {
         $mailbox = $this->mailboxOf($client, $refreshToken);
-        $exchanged = array_filter($this->messages[$mailbox] ?? [], static fn (array $message): bool => $message['mail']->exchangedAt > $moment
+        $exchanged = array_filter($this->messages[$mailbox] ?? [], static fn (array $message): bool => (null === $after || $message['mail']->exchangedAt > $after)
             && ($message['mail']->isReceived() || $message['mail']->isSent())
             && array_any([$message['mail']->sender, ...$message['mail']->recipients, ...$message['copied']], static fn (Email $mentioned): bool => $mentioned->equals($address)));
         usort($exchanged, static fn (array $newer, array $older): int => $older['mail']->exchangedAt <=> $newer['mail']->exchangedAt);
