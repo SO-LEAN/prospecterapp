@@ -286,6 +286,12 @@ final class PersonalDataContext implements Context
         $this->found = $this->application->searchContacts(new SearchContacts($this->application->signedIn(), query: $text));
     }
 
+    #[When('je cherche :text dans mes contacts sans ceux des autres membres')]
+    public function iSearchMyContactsWithoutThoseOfOthers(string $text): void
+    {
+        $this->found = $this->application->searchContacts(new SearchContacts($this->application->signedIn(), query: $text, withoutOthersContacts: true));
+    }
+
     /**
      * Composes the two contexts as the API does. Campaigns finds the contacts that carry the tags, and PersonalData
      * reads them.

@@ -127,6 +127,15 @@ Fonctionnalité: Rechercher mes contacts
       | Grace  | Hopper   |
       | Ada    | Lovelace |
 
+  Scénario: Je cherche dans mes contacts sans ceux des autres membres
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et "Ada Byron" (ada.byron@acme.test) a pris une visio avec moi le 20/11/2026 à 14h00
+    Et je suis connecté en tant qu'un autre prospecteur de "SOLEAN IT"
+    Quand je cherche "Ada" dans mes contacts sans ceux des autres membres
+    Alors la liste des contacts affiche :
+      | prénom | nom      |
+      | Ada    | Lovelace |
+
   Scénario: Une tranche dont je masque des contacts se complète des suivants
     Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
     Et "Edsger Dijkstra" (edsger@acme.test) a pris une visio avec moi le 20/11/2026 à 14h00
