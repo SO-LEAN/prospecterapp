@@ -58,6 +58,8 @@ class EveryEndpointHasItsToolTest extends KernelTestCase
         'api_school_holidays_synchronize',
         'api_me_team_register_member',
         'api_me_team_change_member_roles',
+        'api_me_team_remove_member',
+        'api_me_team_member_removal',
         'api_accounts_list',
     ];
 

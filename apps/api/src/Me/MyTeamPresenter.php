@@ -20,6 +20,8 @@ final class MyTeamPresenter implements ConsultMyTeamOutput
 {
     private const string CHANGE_ROLES = 'ChangeAMembersRoles';
 
+    private const string REMOVE = 'RemoveAMember';
+
     private const array ROUTES = [
         'RegisterAMember' => ['registerMember', 'api_me_team_register_member'],
     ];
@@ -47,9 +49,13 @@ final class MyTeamPresenter implements ConsultMyTeamOutput
 
     private function linksOn(Teammate $member): TeammateLinksResource
     {
-        return in_array(self::CHANGE_ROLES, $member->intents, true)
-            ? new TeammateLinksResource($this->routes->to('api_me_team_change_member_roles', ['member' => $member->memberId]))
-            : new TeammateLinksResource();
+        $removable = in_array(self::REMOVE, $member->intents, true);
+
+        return new TeammateLinksResource(
+            changeRoles: in_array(self::CHANGE_ROLES, $member->intents, true) ? $this->routes->to('api_me_team_change_member_roles', ['member' => $member->memberId]) : null,
+            remove: $removable ? $this->routes->to('api_me_team_remove_member', ['member' => $member->memberId]) : null,
+            removal: $removable ? $this->routes->to('api_me_team_member_removal', ['member' => $member->memberId]) : null,
+        );
     }
 
     /**
