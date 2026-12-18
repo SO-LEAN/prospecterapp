@@ -737,6 +737,53 @@ describe('the organizations’ table', () => {
     expect(screen.getByRole('searchbox')).toHaveValue('')
   })
 
+  describe('a filter that finds no organization', () => {
+    it('says no organization matches the filters, rather than inviting the member to prospect a first one', async () => {
+      theApiAnswers({ '/api/organizations?q=&status=client': aSlice([]) })
+      await renderTheSpaAt('/organizations?status=client')
+
+      expect(await screen.findByRole('heading', { name: 'Aucun résultat' })).toBeInTheDocument()
+      expect(screen.getByText('Aucune organisation ne correspond aux filtres choisis.')).toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'Aucune organisation' })).not.toBeInTheDocument()
+    })
+
+    it('offers to remove the filters, which lists them all again and leaves the address naming none', async () => {
+      theApiAnswers({ '/api/organizations?q=': aSlice([safran]) })
+      const router = await renderTheSpaAt('/organizations?status=client')
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Retirer les filtres' }))
+
+      expect(await screen.findByRole('link', { name: 'Safran SA' })).toBeInTheDocument()
+      expect(router.state.location.href).not.toContain('status')
+    })
+
+    it('says so for a temperature, and removes it with the other filters', async () => {
+      theApiAnswers({ '/api/organizations?q=': aSlice([safran]) })
+      const router = await renderTheSpaAt('/organizations?temperature=hot')
+
+      expect(
+        await screen.findByText('Aucune organisation ne correspond aux filtres choisis.'),
+      ).toBeInTheDocument()
+      await userEvent.click(screen.getByRole('button', { name: 'Retirer les filtres' }))
+
+      expect(await screen.findByRole('link', { name: 'Safran SA' })).toBeInTheDocument()
+      expect(router.state.location.href).not.toContain('temperature')
+    })
+
+    it('says so for « Sans prochaine étape », and removes it with the other filters', async () => {
+      theApiAnswers({ '/api/organizations?q=': aSlice([safran]) })
+      const router = await renderTheSpaAt('/organizations?withoutNextStep=true')
+
+      expect(
+        await screen.findByText('Aucune organisation ne correspond aux filtres choisis.'),
+      ).toBeInTheDocument()
+      await userEvent.click(screen.getByRole('button', { name: 'Retirer les filtres' }))
+
+      expect(await screen.findByRole('link', { name: 'Safran SA' })).toBeInTheDocument()
+      expect(router.state.location.href).not.toContain('withoutNextStep')
+    })
+  })
+
   it('empties the search box when the navigation clears the search', async () => {
     theApiAnswers({
       '/api/organizations?q=': aSlice([acme, safran]),

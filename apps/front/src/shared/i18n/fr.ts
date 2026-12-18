@@ -578,6 +578,11 @@ export const fr = {
       description: 'Aucune organisation ne correspond à « {{query}} ».',
       clear: 'Effacer la recherche',
     },
+    noneFiltered: {
+      title: 'Aucun résultat',
+      description: 'Aucune organisation ne correspond aux filtres choisis.',
+      remove: 'Retirer les filtres',
+    },
     found_one: '{{count}} organisation trouvée',
     found_other: '{{count}} organisations trouvées',
     noneTagged: {

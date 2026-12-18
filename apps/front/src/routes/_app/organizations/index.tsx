@@ -270,6 +270,25 @@ function Organizations() {
                 </Button>
               }
             />
+          ) : filtered(search) ? (
+            <EmptyState
+              icon={SearchX}
+              title={t('organizations.noneFiltered.title')}
+              description={t('organizations.noneFiltered.description')}
+              action={
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    navigate({
+                      search: (previous) => ({ ...previous, ...WITHOUT_FILTERS }),
+                      replace: true,
+                    })
+                  }
+                >
+                  <X /> {t('organizations.noneFiltered.remove')}
+                </Button>
+              }
+            />
           ) : (
             <EmptyState
               icon={Building2}
@@ -428,6 +447,13 @@ function useSlicesUpTo(
 
   return canRead && loaded < wanted
 }
+
+/** The filters the list offers beside the search, none chosen. */
+const WITHOUT_FILTERS = { status: undefined, temperature: undefined, withoutNextStep: undefined }
+
+/** Whether the member chose one of the filters the list offers beside the search. */
+const filtered = ({ status, temperature, withoutNextStep }: OrganizationsView) =>
+  [status, temperature, withoutNextStep].some((filter) => filter !== undefined)
 
 /** The order the organizations are listed in. */
 function OrderChoice({
