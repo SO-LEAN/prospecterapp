@@ -695,11 +695,11 @@ final class InMemoryDatabase
     }
 
     /**
-     * @return list<Member> the account's members, by their ids
+     * @return list<Member> the account's members, by their ids. A removed member is no longer listed in their account.
      */
     public function membersOf(string $account): array
     {
-        $members = array_filter($this->members, static fn (Member $member): bool => $account === $member->accountId()->value);
+        $members = array_filter($this->members, static fn (Member $member): bool => $account === $member->accountId()->value && null === StateOf::the($member)->objectOrNull('removedAt', \DateTimeImmutable::class));
         ksort($members);
 
         return array_values(array_map(static fn (Member $member): Member => clone $member, $members));

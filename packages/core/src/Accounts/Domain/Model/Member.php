@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Prospecter\Core\Accounts\Domain\Model;
 
 use Prospecter\Core\Accounts\Domain\Event\MemberRegistered;
+use Prospecter\Core\Accounts\Domain\Event\MemberRemoved;
 use Prospecter\Core\Accounts\Domain\Event\MemberRolesChanged;
 use Prospecter\Core\Accounts\Domain\Event\PlatformsChanged;
 use Prospecter\Core\Accounts\Domain\Event\RemindersChanged;
 use Prospecter\Core\Accounts\Domain\Exception\AdministratorsOnly;
 use Prospecter\Core\Accounts\Domain\Exception\MemberWithoutRole;
+use Prospecter\Core\Accounts\Domain\Exception\OwnRemoval;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\Accounts\Domain\Rule\AdministrationRight;
 use Prospecter\Core\Accounts\Domain\Rule\WorkingRole;
@@ -30,6 +32,7 @@ final class Member implements ReleasesEvents
     private array $roles;
     private Reminders $reminders;
     private Platforms $platforms;
+    private ?\DateTimeImmutable $removedAt = null;
 
     private function __construct(
         private readonly MemberId $id,
@@ -123,6 +126,19 @@ final class Member implements ReleasesEvents
     }
 
     /**
+     * An administrator removes the member from the account. The member no longer signs in and leaves the team. What they
+     * did stays theirs in the history.
+     */
+    public function removeBy(self $administrator, \DateTimeImmutable $at): void
+    {
+        $this->ensureKnownTo($administrator);
+        $administrator->ensureAdministratorTo('remove a member');
+        $this->ensureNotRemovedBy($administrator);
+        $this->removedAt = $at;
+        $this->recordThat(new MemberRemoved($this->accountId, $administrator->id, $this->id, $at));
+    }
+
+    /**
      * The member chooses whether they are reminded of their planned exchanges, and how long before.
      */
     public function changeReminders(Reminders $reminders, \DateTimeImmutable $at): void
@@ -160,12 +176,20 @@ final class Member implements ReleasesEvents
     }
 
     /**
-     * A member of another account is unknown, like the whole account (ADR 0088).
+     * A member of another account is unknown, like the whole account (ADR 0088). So is a member removed from the
+     * account.
      */
     private function ensureKnownTo(self $colleague): void
     {
-        if (!$this->accountId->equals($colleague->accountId)) {
+        if (!$this->accountId->equals($colleague->accountId) || null !== $this->removedAt) {
             throw UnknownMember::identifiedBy($this->id);
+        }
+    }
+
+    private function ensureNotRemovedBy(self $administrator): void
+    {
+        if ($this->id->equals($administrator->id)) {
+            throw OwnRemoval::refused();
         }
     }
 

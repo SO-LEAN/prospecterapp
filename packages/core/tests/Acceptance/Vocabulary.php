@@ -78,6 +78,7 @@ final class Vocabulary
         'Complete' => 'compléter',
         'RegisterAMember' => 'inscrire un membre',
         'ChangeAMembersRoles' => 'changer ses rôles',
+        'RemoveAMember' => 'le retirer',
         'Accept' => 'accepter',
         'Attach' => 'rattacher à un compte',
         'Refuse' => 'refuser',

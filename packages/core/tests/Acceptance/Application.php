@@ -31,6 +31,7 @@ use Prospecter\Core\Accounts\Application\Member\PublishMemberRegistered\PublishM
 use Prospecter\Core\Accounts\Application\Member\RegisterAMember\RegisterAMemberHandler;
 use Prospecter\Core\Accounts\Application\Member\RegisterTheAttachedMember\RegisterTheAttachedMemberHandler;
 use Prospecter\Core\Accounts\Application\Member\RegisterTheFounder\RegisterTheFounderHandler;
+use Prospecter\Core\Accounts\Application\Member\RemoveAMember\RemoveAMemberHandler;
 use Prospecter\Core\Accounts\Application\Platforms\ChangeMyPlatforms\ChangeMyPlatformsHandler;
 use Prospecter\Core\Accounts\Application\Platforms\ConsultMyPlatforms\ConsultMyPlatforms;
 use Prospecter\Core\Accounts\Application\Platforms\ConsultMyPlatforms\ConsultMyPlatformsHandler;
@@ -2054,6 +2055,7 @@ final class Application
             new OpenTheSignedUpAccountHandler($this->accounts, $this->mySignUpRetriever, $this->events),
             new RegisterAMemberHandler($this->members, $this->events),
             new ChangeAMembersRolesHandler($this->members, new AccountAdministrators($this->members), $this->events),
+            new RemoveAMemberHandler($this->members, $this->events),
             new ChangeMyRemindersHandler($this->members, $this->events),
             new ChangeMyPlatformsHandler($this->members, $this->events),
             new CollectContactHandler($this->persons, $this->readers, $this->prospectedOrganizations, $this->events, $this->personEmails, $this->personReferences, $this->contactDuplicateSuspicion),
