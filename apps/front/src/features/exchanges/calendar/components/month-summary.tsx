@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { SalesCalendar } from '@/shared/lib/sales-calendar'
-import { publicHolidaysOnWorkdaysIn } from '@/shared/lib/sales-calendar'
+import { publicHolidaysOnWorkdaysIn, type SalesCalendar } from '@/shared/lib/sales-calendar'
 import type { Calendar } from '../queries'
 
 type Props = {

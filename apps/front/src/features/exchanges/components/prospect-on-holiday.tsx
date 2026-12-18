@@ -20,7 +20,8 @@ const PLACES_LIST = new Intl.ListFormat('fr', { type: 'conjunction' })
 export function ProspectOnHoliday({ places, date }: Props) {
   const { t } = useTranslation()
   const day = dayOfIso(date)
-  const onHoliday = placesOnHoliday(places, day, useSalesCalendar(day))
+  const calendar = useSalesCalendar(day)
+  const onHoliday = placesOnHoliday(places, day, calendar)
 
   if (onHoliday.length === 0) {
     return null

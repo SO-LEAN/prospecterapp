@@ -41,7 +41,7 @@ import { PlanForm } from './plan-form'
 type Props = {
   organizationId: string
   /** The public holidays of the account's region, to warn about an exchange planned on a day off. */
-  holidayCalendar: SalesCalendar
+  salesCalendar: SalesCalendar
   /** The organization's to-dos, between what is to come and what is past. */
   toDos?: ReactNode
   /** The page is still reading what it passes in, such as its to-dos. The feed keeps its skeleton until it is done. */
@@ -118,7 +118,7 @@ export function NoteTheExchangeWithTheOrganization({
  */
 export function OrganizationActivityFeed({
   organizationId,
-  holidayCalendar,
+  salesCalendar,
   toDos,
   stillReading,
   className,
@@ -168,7 +168,7 @@ export function OrganizationActivityFeed({
               label={t('exchanges.upcoming')}
               items={toCome}
               notice={(item) => (
-                <NonWorkingDayMarker moment={item.exchange.occurredAt} calendar={holidayCalendar} />
+                <NonWorkingDayMarker moment={item.exchange.occurredAt} calendar={salesCalendar} />
               )}
             />
           </ContinuedPart>

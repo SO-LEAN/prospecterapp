@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { type OrganizationOfContact, organizationsOfContactQuery } from '@/features/contacts/queries'
 import { ON_THE_RULE } from '@/shared/ui/feed-section'
-import { THE_SALES_CALENDAR_IN_PARIS } from '@/test/my-sales-calendar'
+import { mySalesCalendarIs, THE_SALES_CALENDAR_IN_PARIS, withMySalesCalendar } from '@/test/my-sales-calendar'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { scrollingTheListsByHand, theEndIsInView } from '@/test/the-end-of-a-list'
 import {
@@ -114,6 +114,7 @@ async function renderTheSection(
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
   })
+  mySalesCalendarIs(queryClient)
   queryClient.setQueryData(timelineQuery(ADA).queryKey, { pages: [timeline], pageParams: [undefined] })
   queryClient.setQueryData(upcomingQuery(ADA).queryKey, { pages: [upcoming], pageParams: [undefined] })
   queryClient.setQueryData(organizationsOfContactQuery(ADA).queryKey, { items: organizations })
@@ -127,7 +128,7 @@ async function renderTheSection(
         reimportGmail={
           mayCatchUpGmail ? { href: `/api/contacts/${ADA}/gmail-reimports`, method: 'POST' } : undefined
         }
-        holidayCalendar={THE_SALES_CALENDAR_IN_PARIS}
+        salesCalendar={THE_SALES_CALENDAR_IN_PARIS}
         toDos={toDos}
         stillReading={stillReading}
       />
@@ -513,8 +514,8 @@ describe('ContactActivityFeed', () => {
   it('keeps its place under a skeleton while its past is not read yet', async () => {
     theApi.mockReturnValue(new Promise(() => {}))
     await renderInARouter(
-      <QueryClientProvider client={new QueryClient()}>
-        <ContactActivityFeed contactId={ADA} holidayCalendar={THE_SALES_CALENDAR_IN_PARIS} />
+      <QueryClientProvider client={withMySalesCalendar(new QueryClient())}>
+        <ContactActivityFeed contactId={ADA} salesCalendar={THE_SALES_CALENDAR_IN_PARIS} />
       </QueryClientProvider>,
     )
 
@@ -526,13 +527,14 @@ describe('ContactActivityFeed', () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
     })
+    mySalesCalendarIs(queryClient)
     queryClient.setQueryData(timelineQuery(ADA).queryKey, {
       pages: [{ items: [], _links: { self: timelineLink } }],
       pageParams: [undefined],
     })
     await renderInARouter(
       <QueryClientProvider client={queryClient}>
-        <ContactActivityFeed contactId={ADA} holidayCalendar={THE_SALES_CALENDAR_IN_PARIS} />
+        <ContactActivityFeed contactId={ADA} salesCalendar={THE_SALES_CALENDAR_IN_PARIS} />
       </QueryClientProvider>,
     )
 

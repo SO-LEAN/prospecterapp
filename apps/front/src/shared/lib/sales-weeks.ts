@@ -1,5 +1,4 @@
-import type { SalesCalendar } from './sales-calendar'
-import { isWorkingDay, workingDayAfter } from './sales-calendar'
+import { isWorkingDay, type SalesCalendar, workingDayAfter } from './sales-calendar'
 import { type SchoolZone, schoolHolidaysOn } from './school-holidays'
 
 /** What a week is worth for selling. A restart is the week after a slow one. */

@@ -58,7 +58,7 @@ function Today() {
   const { data: dashboard } = useSuspenseQuery(dashboardQuery())
   const { data: account } = useSuspenseQuery(accountQuery())
   const [today] = useState(() => new Date())
-  const holidayCalendar = useSalesCalendar(today)
+  const salesCalendar = useSalesCalendar(today)
 
   return (
     <div className="space-y-8">
@@ -99,7 +99,7 @@ function Today() {
           </Suspense>
         </div>
         <div className="xl:col-span-2">
-          <SalesClimate today={today} calendar={holidayCalendar} />
+          <SalesClimate today={today} calendar={salesCalendar} />
         </div>
         <TerrainPreview markers={dashboard.markers} stats={dashboard.stats} />
         <div className="xl:col-span-3">

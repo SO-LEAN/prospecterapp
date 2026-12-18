@@ -77,7 +77,7 @@ type FeedProps = {
   /** The contact's link to catch up the e-mails exchanged with them, when it gives one. */
   reimportGmail?: Link
   /** The public holidays of the account's region, to warn about an exchange planned on a day off. */
-  holidayCalendar: SalesCalendar
+  salesCalendar: SalesCalendar
   /** The contact's to-dos, between what is to come and what is past. */
   toDos?: ReactNode
   /** The page is still reading what it passes in, such as its to-dos. The feed keeps its skeleton until it is done. */
@@ -101,7 +101,7 @@ export function useContactFeedStillReading(contactId: string): boolean {
 export function ContactActivityFeed({
   contactId,
   reimportGmail,
-  holidayCalendar,
+  salesCalendar,
   toDos,
   stillReading,
 }: FeedProps) {
@@ -130,7 +130,7 @@ export function ContactActivityFeed({
               label={t('exchanges.upcoming')}
               exchanges={toCome}
               notice={(exchange) => (
-                <NonWorkingDayMarker moment={exchange.occurredAt} calendar={holidayCalendar} />
+                <NonWorkingDayMarker moment={exchange.occurredAt} calendar={salesCalendar} />
               )}
             />
           </ContinuedPart>

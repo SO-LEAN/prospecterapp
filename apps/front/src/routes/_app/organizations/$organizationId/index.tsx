@@ -240,7 +240,7 @@ type FeedProps = {
  * to, while the past exchanges offer to log one. The feed keeps its skeleton until the to-dos it shows are read too.
  */
 function ActivityFeed({ organization, name }: FeedProps) {
-  const holidayCalendar = useSalesCalendar(new Date())
+  const salesCalendar = useSalesCalendar(new Date())
   const proposal = useNoteTheExchangeProposal()
   const mayNote = useMayNoteWithTheOrganization(organization.id)
   const { interlocutors, recipients } = useInterlocutorsOf({ organization, name })
@@ -250,7 +250,7 @@ function ActivityFeed({ organization, name }: FeedProps) {
     <>
       <OrganizationActivityFeed
         organizationId={organization.id}
-        holidayCalendar={holidayCalendar}
+        salesCalendar={salesCalendar}
         stillReading={toDosStillReading}
         toDos={
           organization._links.toDos && (

@@ -95,9 +95,9 @@ export function CalendarPage({
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const now = useNow()
-  const holidays = useSalesCalendar(day)
+  const salesCalendar = useSalesCalendar(day)
   const schoolZones = usePreferences((state) => state.schoolZones)
-  const contextOfDay = (shown: Date) => contextShownOf(contextOf(shown, holidays, schoolZones), hidden)
+  const contextOfDay = (shown: Date) => contextShownOf(contextOf(shown, salesCalendar, schoolZones), hidden)
   const period = periodOf(view, day)
   const { data } = useSuspenseQuery(calendarQuery(period))
   const showsAMonth = view === 'month' || view === 'agenda'
@@ -198,7 +198,7 @@ export function CalendarPage({
           <CalendarLegend hidden={hidden} onFilter={onFilter} />
           <ZoneKey zones={schoolZones} />
           <StatusKey />
-          {showsAMonth && <MonthSummary summed={data.month} month={month} calendar={holidays} />}
+          {showsAMonth && <MonthSummary summed={data.month} month={month} calendar={salesCalendar} />}
         </div>
         {showsAMonth && (
           <WatchList
@@ -206,7 +206,7 @@ export function CalendarPage({
               month,
               now,
               exchanges: onceEach([...data.items, ...(nextMonth.data?.items ?? [])]),
-              calendar: holidays,
+              calendar: salesCalendar,
               zones: schoolZones,
             })}
             onOpen={openById}
