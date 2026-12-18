@@ -18,6 +18,7 @@ import { LastExchange } from '@/shared/ui/event/exchange-on-its-day'
 import { OrganizationAvatar } from '@/shared/ui/organization-avatar'
 import { PreviewButton } from '@/shared/ui/preview-button'
 import { TemperatureDot } from '@/shared/ui/temperature-badge'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 import { UnlocatedBadge } from '@/shared/ui/unlocated-badge'
 import { localityOf } from '../locality'
 import type { OrganizationInList } from '../queries'
@@ -219,10 +220,15 @@ function ToFollowUpFlag() {
   const { t } = useTranslation()
 
   return (
-    <Badge variant="outline" className="border-warning bg-warning/15">
-      <BellRing className="text-warning" aria-hidden />
-      {t('organizations.table.toFollowUp')}
-    </Badge>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Badge variant="outline" className="border-warning bg-warning/15">
+          <BellRing className="text-warning" aria-hidden />
+          {t('organizations.table.toFollowUp')}
+        </Badge>
+      </TooltipTrigger>
+      <TooltipContent>{t('organizations.table.toFollowUp')}</TooltipContent>
+    </Tooltip>
   )
 }
 
