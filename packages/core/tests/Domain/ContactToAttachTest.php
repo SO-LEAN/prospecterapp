@@ -10,7 +10,10 @@ use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachAttached;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachHandedOver;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachMet;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachMetAgain;
+use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachTransferred;
 use Prospecter\Core\Prospecting\Domain\Event\UnattachedContactErased;
+use Prospecter\Core\Prospecting\Domain\Exception\ContactToAttachOfAnother;
+use Prospecter\Core\Prospecting\Domain\Exception\NotAColleague;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\ContactToAttach;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
@@ -30,6 +33,7 @@ final class ContactToAttachTest extends TestCase
     private const string ADA = '0190a1c0-0000-7000-8000-000000000003';
     private const string ACME = '0190a1c0-0000-7000-8000-000000000004';
     private const string ANOTHER = '0190a1c0-0000-7000-8000-000000000005';
+    private const string ANOTHER_ACCOUNT = '0190a1c0-0000-7000-8000-000000000006';
     private const string NOW = '2026-11-18 10:00 Europe/Paris';
 
     public function testMeetingThemRecordsIt(): void
@@ -140,6 +144,34 @@ final class ContactToAttachTest extends TestCase
         $toAttach->handOverTo(self::another(), new \DateTimeImmutable('2026-11-19 09:00 Europe/Paris'), new \DateTimeImmutable(self::NOW));
 
         $this->assertFalse($toAttach->isLeftUnattachedAt(new \DateTimeImmutable('2026-12-19 23:59 Europe/Paris')));
+    }
+
+    public function testTransferredToAColleagueTheyAreTheirs(): void
+    {
+        $toAttach = $this->metOn('2026-11-20 14:00 Europe/Paris');
+        $toAttach->releaseEvents();
+
+        $toAttach->transferTo(self::another(), new MemberId(self::ME), new \DateTimeImmutable(self::NOW));
+
+        $this->assertEquals([new ContactToAttachTransferred(new AccountId(self::ACCOUNT), new MemberId(self::ME), new ContactId(self::ADA), new MemberId(self::ANOTHER), new \DateTimeImmutable(self::NOW))], $toAttach->releaseEvents());
+        $this->assertSame([true, false], [$toAttach->isHeldBy(new MemberId(self::ANOTHER)), $toAttach->isHeldBy(new MemberId(self::ME))]);
+    }
+
+    public function testOnlyItsHolderTransfersThem(): void
+    {
+        $this->expectExceptionObject(ContactToAttachOfAnother::because('Only the member who holds a contact to attach transfers them'));
+
+        $this->metOn('2026-11-20 14:00 Europe/Paris')->transferTo(self::another(), new MemberId(self::ANOTHER), new \DateTimeImmutable(self::NOW));
+    }
+
+    public function testTheyAreTransferredOnlyToAMemberOfTheirAccount(): void
+    {
+        try {
+            $this->metOn('2026-11-20 14:00 Europe/Paris')->transferTo(new Prospector(new MemberId(self::ANOTHER), new AccountId(self::ANOTHER_ACCOUNT)), new MemberId(self::ME), new \DateTimeImmutable(self::NOW));
+            $this->fail('The transfer was expected to be refused');
+        } catch (NotAColleague $refusal) {
+            $this->assertSame(['A contact is transferred only to a member of their account', 'colleagueId', ['colleagueId' => self::ANOTHER]], [$refusal->getMessage(), $refusal->field, $refusal->context]);
+        }
     }
 
     private static function another(): Prospector

@@ -8,7 +8,10 @@ use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachAttached;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachHandedOver;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachMet;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachMetAgain;
+use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachTransferred;
 use Prospecter\Core\Prospecting\Domain\Event\UnattachedContactErased;
+use Prospecter\Core\Prospecting\Domain\Exception\ContactToAttachOfAnother;
+use Prospecter\Core\Prospecting\Domain\Exception\NotAColleague;
 use Prospecter\Core\Prospecting\Domain\Rule\UnattachedErasure;
 use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
 use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
@@ -25,6 +28,8 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 final class ContactToAttach implements ReleasesEvents
 {
     use RecordsEvents;
+
+    private const string COLLEAGUE = 'colleagueId';
 
     private \DateTimeImmutable $modifiedAt;
 
@@ -105,6 +110,27 @@ final class ContactToAttach implements ReleasesEvents
         $this->holder = $holder->id;
         $this->modifiedAt = $at;
         $this->recordThat(new ContactToAttachHandedOver($this->accountId, $holder->id, $this->id, $at));
+    }
+
+    /**
+     * Its holder hands them to a colleague, who follows them better or takes over their sector. What the holder
+     * planned with them stays the holder's.
+     *
+     * @throws ContactToAttachOfAnother
+     * @throws NotAColleague
+     */
+    public function transferTo(Prospector $colleague, MemberId $by, \DateTimeImmutable $at): void
+    {
+        if (!$this->isHeldBy($by)) {
+            throw ContactToAttachOfAnother::because('Only the member who holds a contact to attach transfers them');
+        }
+        if (!$colleague->accountId->equals($this->accountId)) {
+            throw NotAColleague::because('A contact is transferred only to a member of their account', self::COLLEAGUE, context: [self::COLLEAGUE => $colleague->id->value]);
+        }
+
+        $this->holder = $colleague->id;
+        $this->modifiedAt = $at;
+        $this->recordThat(new ContactToAttachTransferred($this->accountId, $by, $this->id, $colleague->id, $at));
     }
 
     public function attachTo(OrganizationId $organization, MemberId $by, \DateTimeImmutable $at): void
