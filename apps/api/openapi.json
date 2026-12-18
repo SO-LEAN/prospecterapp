@@ -2554,7 +2554,7 @@
                 "tags": [
                     "Organizations"
                 ],
-                "summary": "Search the organizations that my account prospects and that carry every chosen tag, and count them. A tag may be put by hand or set by where they are",
+                "summary": "Search the organizations that my account prospects and that carry every chosen tag, say where my account stands with each one, and count them. A tag may be put by hand, or set by where they are or by their prospecting status",
                 "operationId": "get_api_organizations_search_by_tags",
                 "parameters": [
                     {
@@ -2565,11 +2565,11 @@
                         "schema": {
                             "description": "The chosen tags, 1 to 5. Give their names without their mark, separated by commas",
                             "type": "string",
-                            "example": "ESN,EMAIL",
+                            "example": "ESN,67",
                             "default": "",
                             "maxLength": 200
                         },
-                        "example": "ESN,EMAIL"
+                        "example": "ESN,67"
                     },
                     {
                         "name": "after",
@@ -2581,11 +2581,68 @@
                             "default": null,
                             "maxLength": 200
                         }
+                    },
+                    {
+                        "name": "order",
+                        "in": "query",
+                        "description": "newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after; warmest: the warmest first, those without a conversation after; coldest: those without a conversation first, then the coldest",
+                        "required": false,
+                        "schema": {
+                            "description": "newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after; warmest: the warmest first, those without a conversation after; coldest: those without a conversation first, then the coldest",
+                            "type": "string",
+                            "default": "newest",
+                            "enum": [
+                                "newest",
+                                "lastExchangeAscending",
+                                "lastExchangeDescending",
+                                "warmest",
+                                "coldest"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "withoutNextStep",
+                        "in": "query",
+                        "description": "Only the organizations with neither an exchange to come nor an open to-do",
+                        "required": false,
+                        "schema": {
+                            "description": "Only the organizations with neither an exchange to come nor an open to-do",
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Only the organizations with one of these prospecting statuses, separated by commas: neverContacted, contacted, inConversation, client",
+                        "required": false,
+                        "schema": {
+                            "description": "Only the organizations with one of these prospecting statuses, separated by commas: neverContacted, contacted, inConversation, client",
+                            "type": "string",
+                            "pattern": ".*(^((neverContacted|contacted|inConversation|client)(,|$))*$).*",
+                            "example": "neverContacted,contacted",
+                            "default": ""
+                        },
+                        "example": "neverContacted,contacted"
+                    },
+                    {
+                        "name": "temperature",
+                        "in": "query",
+                        "description": "Only the organizations with one of these temperatures, separated by commas: hot, warm, mild, cool, cold, none",
+                        "required": false,
+                        "schema": {
+                            "description": "Only the organizations with one of these temperatures, separated by commas: hot, warm, mild, cool, cold, none",
+                            "type": "string",
+                            "pattern": ".*(^((hot|warm|mild|cool|cold|none)(,|$))*$).*",
+                            "example": "cold,none",
+                            "default": ""
+                        },
+                        "example": "cold,none"
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "A slice of organizations, most recent first, the next one at the link next",
+                        "description": "A slice of organizations in the order asked for, most recent first by default. The link next leads to the next slice",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2608,7 +2665,7 @@
                         }
                     },
                     "422": {
-                        "description": "No tag, more than five, one that makes no tag, or an unknown query parameter",
+                        "description": "No tag, more than five, one that makes no tag, an unknown query parameter, or an invalid value",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -11496,12 +11553,12 @@
                 },
                 "type": "object"
             },
-            "ChosenTagsQuery": {
+            "TaggedOrganizationListQuery": {
                 "properties": {
                     "tags": {
                         "description": "The chosen tags, 1 to 5. Give their names without their mark, separated by commas",
                         "type": "string",
-                        "example": "ESN,EMAIL",
+                        "example": "ESN,67",
                         "default": "",
                         "maxLength": 200
                     },
@@ -11510,6 +11567,37 @@
                         "nullable": true,
                         "default": null,
                         "maxLength": 200
+                    },
+                    "order": {
+                        "description": "newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after; warmest: the warmest first, those without a conversation after; coldest: those without a conversation first, then the coldest",
+                        "type": "string",
+                        "default": "newest",
+                        "enum": [
+                            "newest",
+                            "lastExchangeAscending",
+                            "lastExchangeDescending",
+                            "warmest",
+                            "coldest"
+                        ]
+                    },
+                    "withoutNextStep": {
+                        "description": "Only the organizations with neither an exchange to come nor an open to-do",
+                        "type": "boolean",
+                        "default": false
+                    },
+                    "status": {
+                        "description": "Only the organizations with one of these prospecting statuses, separated by commas: neverContacted, contacted, inConversation, client",
+                        "type": "string",
+                        "pattern": ".*(^((neverContacted|contacted|inConversation|client)(,|$))*$).*",
+                        "example": "neverContacted,contacted",
+                        "default": ""
+                    },
+                    "temperature": {
+                        "description": "Only the organizations with one of these temperatures, separated by commas: hot, warm, mild, cool, cold, none",
+                        "type": "string",
+                        "pattern": ".*(^((hot|warm|mild|cool|cold|none)(,|$))*$).*",
+                        "example": "cold,none",
+                        "default": ""
                     }
                 },
                 "type": "object"
@@ -11717,6 +11805,24 @@
                         "type": "string",
                         "nullable": true,
                         "default": null
+                    }
+                },
+                "type": "object"
+            },
+            "ChosenTagsQuery": {
+                "properties": {
+                    "tags": {
+                        "description": "The chosen tags, 1 to 5. Give their names without their mark, separated by commas",
+                        "type": "string",
+                        "example": "ESN,EMAIL",
+                        "default": "",
+                        "maxLength": 200
+                    },
+                    "after": {
+                        "type": "string",
+                        "nullable": true,
+                        "default": null,
+                        "maxLength": 200
                     }
                 },
                 "type": "object"
