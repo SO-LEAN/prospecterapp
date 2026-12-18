@@ -72,6 +72,7 @@ Each lane alone: [Calendar](../event-storming/connectors/calendar.svg), [Client]
   - Without a client on the account, the connection is not checked. It stays as it was last seen.
   - A provider that does not answer also leaves the connection as it was last seen, and the check fails.
 - Disconnecting revokes the access at the provider, then forgets the connection (`Disconnect`). It is refused when there is no connection (`NoConnection`). A failed revocation does not keep the connection.
+- Once an administrator removes a member from the account, each of their connections is disconnected the same way, one command per connection (`DisconnectRemovedMemberPolicy` sends `DisconnectTheRemovedMember`; ADR 0075). A member without a connection leaves nothing to do, and a connection already cut is left alone when the reaction runs again. A member invited back connects again.
 - Connectors pushes each change to an exchange that is planned, cancelled or erased (`PushExchange`). It reacts to `ExchangeFactsChanged`, and the bus passes it only those facts. It reads the exchange again from Prospecting, so the latest state wins whatever the delivery order (ADR 0127).
   - A planned call, meeting or video call is put into its holder's calendar « Prospecter ». The first push creates the calendar. A push creates it again once its member deleted it.
   - The event names its contact as the holder reads them (`ContactNames`). It reminds the holder at their delay. It has no reminder when the holder turned their reminders off.
@@ -174,7 +175,7 @@ It reads:
 - from PersonalData, the contacts' names, and the e-mail and phone number of a booker it invites (`ContactNames`, `NameContactsService`);
 - a contact's address from PersonalData, and an organization's address from Prospecting. It uses them to reimport the e-mails exchanged with them (`ContactAddresses`, `WhichEmailsHaveTheseContactsService`; `OrganizationAddresses`, `WhichEmailsHaveTheseOrganizationsService`, ADR 0176).
 
-It reacts to the exchanges' facts (`ExchangeFactsChanged`) and to forgotten contacts (`ContactForgotten`).
+It reacts to the exchanges' facts (`ExchangeFactsChanged`), to forgotten contacts (`ContactForgotten`) and to removed members (`MemberRemoved`, ADR 0075).
 
 ## Features
 
@@ -192,7 +193,7 @@ It reacts to the exchanges' facts (`ExchangeFactsChanged`) and to forgotten cont
     - `ProviderMailbox`: watch a mailbox through a topic, and stop its watch. List the messages added since a history point (`HistoryExpired` once the history is no longer kept). List the messages received or sent after a moment, or exchanged with an address after a moment. Read a message. Send one of its attachments to the private storage;
     - `ContactCorrespondents`, `OrganizationCorrespondents`, `ContactAddresses`, `OrganizationAddresses`, `AccountMembers`, `MemberFirstNames`, `HeldExchanges` and `ContactNames`, one context each (ADR 0223). The domain service `Members` puts a member and their first name together.
 - `src/Connectors/Application`, in four modules (ADR 0206):
-  - `Connection`, a member's connection at a provider: `AskForAuthorization`, `Connect`, `CheckMyConnection`, `Disconnect`, `ConsultMyConnections` (`MyConnection`, the port `MyConnectionsRetriever`), and `WhichHaveAConnectedCalendar` (the service it publishes, ADR 0148);
+  - `Connection`, a member's connection at a provider: `AskForAuthorization`, `Connect`, `CheckMyConnection`, `Disconnect`, `DisconnectTheRemovedMember`, `ConsultMyConnections` (`MyConnection`, the port `MyConnectionsRetriever`), and `WhichHaveAConnectedCalendar` (the service it publishes, ADR 0148);
   - `Client`, the account's client at the provider and its mailbox notifications: `ConfigureClient`, `RemoveClient`, `ConsultMyAccountClients` (the port `AccountClientsRetriever`), and, for ADR 0154, `ConfigureMailboxNotifications`, `RemoveMailboxNotifications` and `ConsultMailboxPusher`;
   - `Calendar`, the exchanges pushed into the holders' calendars, through `CalendarPusher`:
     - `PushExchange`, which its policy sends for `ExchangeFactsChanged` (the subscription `connectors-push-exchange`);

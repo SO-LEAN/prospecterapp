@@ -41,6 +41,7 @@ Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Book
 
   A page without windows still opens, and offers no slot. The first opening gives the page the code the API drew. A page opened again keeps its link.
 - The host closes their page at once (`CloseBooking`): the public link offers nothing, and the settings are kept. A page opens only while closed and closes only while open (`BookingPagePossibilities`).
+- Once an administrator removes a member from the account, their page closes the same way (`CloseTheRemovedHostsBookingPolicy`, `CloseTheRemovedHostsBooking`; ADR 0075). A member without a page, or whose page is closed already, leaves nothing to do. The appointments already booked stay: the administrator read them before removing the member. A member invited back finds their page closed.
 - The host changes the link of a page that has one (`ChangeBookingLink`). It is refused before the first opening (`BookingPageWithoutLink`). The newly drawn code replaces the link, and the old one leads nowhere.
 - The host views their page on their own clock (`ConsultMyBookingPage`):
   - its windows and their time zone;
@@ -77,7 +78,7 @@ It reads:
 - their account's public holidays from Accounts (`AccountHolidays`, `ConsultPublicHolidaysService`), for the year of the viewing and the next: the 14 days never reach further (`HostHolidays`);
 - the exchanges they still have planned from Prospecting (`HostAgendas`, `ConsultPlannedExchangesService`), asked from 8 hours before the viewing, the longest exchange Prospecting plans. Booking decides how long each one keeps the host busy: its duration, or 15 minutes when it has none (`PlannedExchange`).
 
-It forgets an appointment on its exchange's terminal fact (`ExchangeFactsChanged`, ADR 0171).
+It forgets an appointment on its exchange's terminal fact (`ExchangeFactsChanged`, ADR 0171). It closes a removed member's page on `MemberRemoved` (ADR 0075).
 
 ## Features
 
