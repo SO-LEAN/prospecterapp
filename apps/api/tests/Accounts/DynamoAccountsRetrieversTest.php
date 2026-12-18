@@ -68,6 +68,16 @@ class DynamoAccountsRetrieversTest extends ApiTestCase
         self::service(MyAccountRetriever::class)->of(new MemberId(self::newIdentity()));
     }
 
+    public function testARemovedMemberHasNoAccountAnyMore(): void
+    {
+        $account = $this->anAccount();
+        $removed = $this->removedFrom($account);
+
+        $this->expectException(UnknownMember::class);
+
+        self::service(MyAccountRetriever::class)->of($removed->id());
+    }
+
     /**
      * @param list<Role> $roles
      */
@@ -178,6 +188,15 @@ class DynamoAccountsRetrieversTest extends ApiTestCase
         $this->assertSame([$me->id()->value], array_column(self::service(MyTeamRetriever::class)->of($me->id()), 'memberId'));
     }
 
+    public function testARemovedMemberLeavesMyTeam(): void
+    {
+        $account = $this->anAccount();
+        $me = $this->aMemberOf($account, Role::User, Role::Prospector);
+        $removed = $this->removedFrom($account);
+
+        $this->assertNotContains($removed->id()->value, array_column(self::service(MyTeamRetriever::class)->of($me->id()), 'memberId'));
+    }
+
     public function testAMemberNeverRegisteredHasNoTeam(): void
     {
         $this->expectException(UnknownMember::class);
@@ -207,6 +226,16 @@ class DynamoAccountsRetrieversTest extends ApiTestCase
     private function aMemberOf(Account $account, Role ...$roles): Member
     {
         $member = Member::register(new MemberId(self::newIdentity()), $account->id(), new ProfileId(self::newIdentity()), ...$roles);
+        self::service(MemberRepository::class)->save($member);
+
+        return $member;
+    }
+
+    private function removedFrom(Account $account): Member
+    {
+        $administrator = $this->aMemberOf($account, ...Role::cases());
+        $member = $this->aMemberOf($account, Role::User, Role::Prospector);
+        $member->removeBy($administrator, new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
         self::service(MemberRepository::class)->save($member);
 
         return $member;
