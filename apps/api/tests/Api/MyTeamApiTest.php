@@ -36,6 +36,19 @@ class MyTeamApiTest extends ApiTestCase
         $this->assertSame(['href' => '/api/me/team', 'method' => 'GET'], self::valueAt($team, '_links', 'self'));
     }
 
+    public function testEachMemberIsNamedByTheirId(): void
+    {
+        $this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin);
+        $this->login();
+
+        $team = $this->requestJson('GET', '/api/me/team');
+
+        $this->assertSame(
+            [$this->memberIdOf('prospector-user'), $this->memberIdOf('assistant-user'), $this->memberIdOf('administrator')],
+            [self::valueAt($team, 'members', 0, 'id'), self::valueAt($team, 'members', 1, 'id'), self::valueAt($team, 'members', 4, 'id')],
+        );
+    }
+
     public function testAMemberWithoutTheRightToManagePersonalDataStillReadsTheNamesAndEmailsOfTheirColleagues(): void
     {
         $this->login('assistant-user');
@@ -66,12 +79,12 @@ class MyTeamApiTest extends ApiTestCase
     }
 
     /**
-     * The members as they are, without what I may do on them, which `TeamRolesChangeApiTest` reads.
+     * The members as they are, without their ids and what I may do on them, which `TeamRolesChangeApiTest` reads.
      *
      * @return list<array<string, mixed>>
      */
     private static function withoutLinks(mixed $members): array
     {
-        return array_map(static fn (array $member): array => array_diff_key($member, ['_links' => true]), Typed::documents($members));
+        return array_map(static fn (array $member): array => array_diff_key($member, ['id' => true, '_links' => true]), Typed::documents($members));
     }
 }

@@ -3460,6 +3460,8 @@ export interface components {
             removal?: components["schemas"]["LinkResource"];
         };
         TeammateResource: {
+            /** @description Their member id, which names them in my team's paths */
+            id: string;
             name: components["schemas"]["PersonNameResource"];
             /** @description Their profile's email. Every member of the account reads it unmasked (ADR 0129, amended). */
             email?: string | null;

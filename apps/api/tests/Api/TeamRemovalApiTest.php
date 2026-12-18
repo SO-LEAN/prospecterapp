@@ -115,15 +115,13 @@ class TeamRemovalApiTest extends ApiTestCase
     }
 
     /**
-     * The members' ids, as each one's link to change their roles names them.
-     *
      * @param array<string, mixed> $team
      *
      * @return list<string>
      */
     private function idsIn(array $team): array
     {
-        return array_map(static fn (array $member): string => basename(dirname(Typed::string(self::valueAt($member, '_links', 'changeRoles', 'href')))), Typed::documents($team['members']));
+        return Typed::strings(array_column(Typed::documents($team['members']), 'id'));
     }
 
     /**
