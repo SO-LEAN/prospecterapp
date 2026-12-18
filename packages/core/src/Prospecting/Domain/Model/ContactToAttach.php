@@ -96,6 +96,17 @@ final class ContactToAttach implements ReleasesEvents
         $this->recordThat(new ContactToAttachHandedOver($this->accountId, $holder->id, $this->id, $at));
     }
 
+    /**
+     * Their holder was removed from the account: the administrator who removed them holds the contact from then on. The
+     * erasure keeps its day.
+     */
+    public function passOnTo(Prospector $holder, \DateTimeImmutable $at): void
+    {
+        $this->holder = $holder->id;
+        $this->modifiedAt = $at;
+        $this->recordThat(new ContactToAttachHandedOver($this->accountId, $holder->id, $this->id, $at));
+    }
+
     public function attachTo(OrganizationId $organization, MemberId $by, \DateTimeImmutable $at): void
     {
         $this->modifiedAt = $at;

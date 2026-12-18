@@ -426,5 +426,12 @@
     "events": ["ExchangePlanned.v1", "ExchangeNoted.v1", "ExchangeMoved.v1", "ExchangeCorrected.v1"],
     "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\PushBackErasureOfContactToAttachPolicy",
     "inbox": true
+  },
+  "prospecting-hand-over-contacts-of-removed-member": {
+    "context": "prospecting",
+    "sources": ["prospecter.accounts"],
+    "events": ["MemberRemoved.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\HandOverContactsOfRemovedMemberPolicy",
+    "inbox": true
   }
 }

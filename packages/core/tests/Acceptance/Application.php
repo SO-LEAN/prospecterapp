@@ -28,6 +28,7 @@ use Prospecter\Core\Accounts\Application\Member\ConsultMyTeam\ConsultMyTeamHandl
 use Prospecter\Core\Accounts\Application\Member\ConsultMyTeam\KeptTeam;
 use Prospecter\Core\Accounts\Application\Member\MyTeam;
 use Prospecter\Core\Accounts\Application\Member\PublishMemberRegistered\PublishMemberRegisteredHandler;
+use Prospecter\Core\Accounts\Application\Member\PublishMemberRemoved\PublishMemberRemovedHandler;
 use Prospecter\Core\Accounts\Application\Member\RegisterAMember\RegisterAMemberHandler;
 use Prospecter\Core\Accounts\Application\Member\RegisterTheAttachedMember\RegisterTheAttachedMemberHandler;
 use Prospecter\Core\Accounts\Application\Member\RegisterTheFounder\RegisterTheFounderHandler;
@@ -381,6 +382,7 @@ use Prospecter\Core\Prospecting\Application\Contact\EraseContactLeftUnattached\E
 use Prospecter\Core\Prospecting\Application\Contact\GetContactsTemperatures\GetContactsTemperatures;
 use Prospecter\Core\Prospecting\Application\Contact\GetContactsTemperatures\GetContactsTemperaturesHandler;
 use Prospecter\Core\Prospecting\Application\Contact\GetContactsTemperatures\KeptContactsTemperatures;
+use Prospecter\Core\Prospecting\Application\Contact\HandOverContactToAttach\HandOverContactToAttachHandler;
 use Prospecter\Core\Prospecting\Application\Contact\ListOrganizationContacts\KeptOrganizationContacts;
 use Prospecter\Core\Prospecting\Application\Contact\ListOrganizationContacts\ListOrganizationContacts;
 use Prospecter\Core\Prospecting\Application\Contact\ListOrganizationContacts\ListOrganizationContactsHandler;
@@ -516,6 +518,7 @@ use Prospecter\Core\Prospecting\Application\Policy\EraseToDoOfForgottenContactPo
 use Prospecter\Core\Prospecting\Application\Policy\ForgetCampaignOfExchangePolicy;
 use Prospecter\Core\Prospecting\Application\Policy\ForgetErasedCampaignPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\ForgetFingerprintsOfForgottenContactPolicy;
+use Prospecter\Core\Prospecting\Application\Policy\HandOverContactsOfRemovedMemberPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\KeepCreatedVideoCallLinkPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\KeepExchangeOfAttachedContactPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\KeepExchangeOfForgottenContactPolicy;
@@ -1966,6 +1969,7 @@ final class Application
             new NoteImportedEmailHandler($this->exchanges, $this->organizations, $this->prospectors, $this->contactOrganizations, new NotedOnce($this->exchanges), $this->privateStorage, $this->events),
             new PlanBookedAppointmentHandler($this->exchanges, $this->contactsToAttach, $this->contactOrganizations, new BookingBookedAppointments($this->consultAppointmentsService), $this->prospectors, $this->events),
             new PushBackErasureOfContactToAttachHandler($this->exchanges, $this->contactsToAttach, $this->events),
+            new HandOverContactToAttachHandler($this->contactsToAttach, $this->prospectors, $this->events),
             new KeepToDoOfAttachedContactHandler($this->toDos, $this->events),
             new KeepExchangeOfAttachedContactHandler($this->exchanges, $this->events),
             new AttachContactToAttachHandler($this->contactsToAttach, $this->events),
@@ -2476,6 +2480,7 @@ final class Application
             new PublishOpportunityFactsHandler($this->opportunityFactsRetriever, $this->events),
             new PublishAccountOpenedHandler($this->events),
             new PublishMemberRegisteredHandler($this->events),
+            new PublishMemberRemovedHandler($this->events),
             new PublishContactCollectedHandler($this->events),
             new PublishContactForgottenHandler($this->events),
             new PublishContactsLeftWithoutOrganizationHandler($this->events),
@@ -2517,6 +2522,7 @@ final class Application
             new KeepExchangeOfAttachedContactPolicy(new InMemoryExchangeIdsRetriever($this->exchanges)),
             new KeepToDoOfAttachedContactPolicy($this->toDoListRetriever),
             new PushBackErasureOfContactToAttachPolicy(),
+            new HandOverContactsOfRemovedMemberPolicy($this->contactsToAttachRetriever),
             new IdentifyBookerPolicy(),
             new PlanBookedAppointmentPolicy(),
             new OpenTheAcceptedAccountPolicy(),

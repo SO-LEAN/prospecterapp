@@ -15,6 +15,7 @@ use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\PersonName;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultContactToAttach\ConsultContactToAttach;
 use Prospecter\Core\Prospecting\Application\Contact\EraseContactLeftUnattached\EraseContactLeftUnattached;
+use Prospecter\Core\Prospecting\Application\Contact\HandOverContactToAttach\HandOverContactToAttach;
 use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\ProposedOrganization;
 use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\ProposeOrganizationToAttach;
 use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
@@ -94,6 +95,32 @@ final class ContactToAttachContext implements Context
         $toAttach = Expect::present($toAttach, sprintf('"%s" is no contact to attach', $name));
 
         Expect::same($day, $this->dayOf($toAttach->erasableFrom));
+    }
+
+    /**
+     * Hands the contact over, as the reaction to the removal of the member who held them does.
+     */
+    #[When('le contact à rattacher :contact de :former, retiré par :administrator, lui revient')]
+    public function theContactToAttachComesBackTo(string $contact, string $former, string $administrator): void
+    {
+        $this->application->dispatch(new HandOverContactToAttach($this->scenario->personIdOf($contact), $this->scenario->memberIdOf($former)->value, $this->scenario->memberIdOf($administrator)->value, $this->application->now()));
+    }
+
+    #[Then(':member détient :contact à rattacher')]
+    public function holdsTheContactToAttach(string $member, string $contact): void
+    {
+        $toAttach = Expect::present($this->application->contactsToAttach->find(new ContactId($this->scenario->personIdOf($contact))), sprintf('"%s" is no contact to attach', $contact));
+
+        Expect::that($toAttach->isHeldBy($this->scenario->memberIdOf($member)), sprintf('"%s" was expected to hold "%s"', $member, $contact));
+    }
+
+    /**
+     * Arranges an attachment that happened meanwhile: the contact is no longer to attach.
+     */
+    #[Given(':name a été rattachée entre-temps')]
+    public function wasAttachedMeanwhile(string $name): void
+    {
+        $this->application->contactsToAttach->remove(Expect::present($this->application->contactsToAttach->find(new ContactId($this->scenario->personIdOf($name))), sprintf('"%s" is no contact to attach', $name)));
     }
 
     #[Then(':name n\'est plus à rattacher')]
