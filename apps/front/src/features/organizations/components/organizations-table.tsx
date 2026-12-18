@@ -59,6 +59,18 @@ const FOLDED_WHEN_NARROW = 'md:@max-[60rem]:hidden'
  */
 const LEFT_OUT_WHEN_EMPTY_ON_A_PHONE = 'max-md:empty:hidden'
 
+/**
+ * The cells' margins while the list is narrower than its columns need, as beside the preview: narrower than a computer's
+ * usual ones, so that the columns left fit beside it.
+ */
+const TIGHTER_WHEN_NARROW = 'md:@max-[60rem]:[&_td]:px-2.5 md:@max-[60rem]:[&_th]:px-2.5'
+
+/**
+ * The words a flag leaves to its tooltip while the list is narrower than its columns need, as beside the preview: its
+ * icon alone keeps the row at 44 px. A screen reader still reads them.
+ */
+const LEFT_TO_THE_TOOLTIP_WHEN_NARROW = 'md:@max-[60rem]:sr-only'
+
 const NONE: ReadonlySet<string> = new Set()
 
 /** The organizations found, one dense row each: what the search's answer holds, nothing more. */
@@ -68,7 +80,12 @@ export function OrganizationsTable({ organizations, toFollowUp = NONE, preview, 
 
   return (
     <div className="@container">
-      <table className="block w-full overflow-hidden rounded-card border bg-card text-body shadow-card md:table">
+      <table
+        className={cn(
+          'block w-full overflow-hidden rounded-card border bg-card text-body shadow-card md:table',
+          TIGHTER_WHEN_NARROW,
+        )}
+      >
         <thead className="max-md:sr-only">
           <tr className="border-b text-left text-label text-muted-foreground uppercase">
             <th scope="col" className="px-4 py-2.5">
@@ -224,7 +241,7 @@ function ToFollowUpFlag() {
       <TooltipTrigger asChild>
         <Badge variant="outline" className="border-warning bg-warning/15">
           <BellRing className="text-warning" aria-hidden />
-          {t('organizations.table.toFollowUp')}
+          <span className={LEFT_TO_THE_TOOLTIP_WHEN_NARROW}>{t('organizations.table.toFollowUp')}</span>
         </Badge>
       </TooltipTrigger>
       <TooltipContent>{t('organizations.table.toFollowUp')}</TooltipContent>

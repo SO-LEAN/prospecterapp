@@ -9,7 +9,8 @@ type FollowUp = components['schemas']['FollowUpResource']
 
 /**
  * Where my account stands with the organization, as the search deduces it, and the flag that follows it, if any.
- * Nothing while the search does not say.
+ * Nothing while the search does not say. While the list is narrower than its columns need, as beside the preview, the
+ * flag keeps only its icon and stays on the status's line, so that the row keeps its 44 px.
  */
 export function ProspectingStatus({ followUp, flag }: { followUp?: FollowUp; flag?: ReactNode }) {
   const { t } = useTranslation()
@@ -17,7 +18,7 @@ export function ProspectingStatus({ followUp, flag }: { followUp?: FollowUp; fla
   if (!followUp) return null
 
   return (
-    <span className="flex flex-wrap items-center gap-1.5">
+    <span className="flex flex-wrap items-center gap-1.5 md:@max-[60rem]:flex-nowrap">
       <span className="whitespace-nowrap">
         {t(`organizations.prospectingStatuses.${followUp.prospectingStatus}`)}
       </span>{' '}
