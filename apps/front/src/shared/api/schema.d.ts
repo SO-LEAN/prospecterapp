@@ -616,7 +616,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get the organizations of the member's account to follow up. An organization is to follow up when a call planned with it has passed and nobody logged it. It is also to follow up when it has neither an exchange to come nor an open to-do, and its last exchange held is at least the given days old, on the member's clock. That clock is UTC unless the request gives their time zone */
+        /** Get the organizations of the member's account to follow up. An organization is to follow up when a call with it was marked or logged missed, and no exchange was done since. A call still planned is not missed, even once its moment has passed. It is also to follow up when it has neither an exchange to come nor an open to-do, and its last exchange held is at least the given days old, on the member's clock. That clock is UTC unless the request gives their time zone */
         get: operations["get_api_me_organizations_to_follow_up"];
         put?: never;
         post?: never;
@@ -4040,7 +4040,7 @@ export interface components {
             id: string;
             name: string;
             /**
-             * @description missedCall: a call planned with it has passed and nobody logged it; quiet: it has had no next step and no exchange held for the days asked
+             * @description missedCall: a call with it was marked or logged missed, and no exchange was done since; quiet: it has had no next step and no exchange held for the days asked
              * @enum {string}
              */
             reason: "missedCall" | "quiet";
@@ -4050,7 +4050,7 @@ export interface components {
             lastExchange?: components["schemas"]["FollowUpExchangeResource"] | null;
             /**
              * Format: date-time
-             * @description When the oldest call planned with it and never logged was to take place
+             * @description When the oldest call missed since its last exchange done was to take place
              */
             missedCallAt?: string | null;
             _links: components["schemas"]["OrganizationToFollowUpLinksResource"];

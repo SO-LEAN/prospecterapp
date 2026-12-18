@@ -35,6 +35,7 @@ final readonly class FollowUp
         private array $erasedOpportunities = [],
         private array $openOpportunities = [],
         private array $lostOpportunities = [],
+        private ?Milestone $missedCall = null,
     ) {
     }
 
@@ -44,7 +45,7 @@ final readonly class FollowUp
      */
     public static function of(AccountId $accountId, OrganizationId $organization, array $exchanges, array $openToDos): self
     {
-        return new self($accountId, $organization, Milestone::lastHeldAmong($exchanges), self::plannedOf($exchanges), count($openToDos), self::earliestOf($openToDos), ProspectingStatus::of($exchanges), Milestone::lastConversationAmong($exchanges));
+        return new self($accountId, $organization, Milestone::lastHeldAmong($exchanges), self::plannedOf($exchanges), count($openToDos), self::earliestOf($openToDos), ProspectingStatus::of($exchanges), Milestone::lastConversationAmong($exchanges), missedCall: Milestone::missedCallAmong($exchanges));
     }
 
     /**
@@ -202,12 +203,11 @@ final readonly class FollowUp
     }
 
     /**
-     * The oldest call planned before the moment that nobody logged done, missed or cancelled. A call planned before
-     * the last exchange held is no longer missed: the organization was met since.
+     * The oldest call marked missed since the last exchange done.
      */
-    public function missedCallAsOf(\DateTimeImmutable $asOf): ?Milestone
+    public function missedCall(): ?Milestone
     {
-        return array_find($this->planned, fn (Milestone $planned): bool => Channel::Call === $planned->channel && $planned->at < $asOf && $planned->at > $this->lastExchange?->at);
+        return $this->missedCall;
     }
 
     /**

@@ -22,7 +22,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
  * An organization's follow-up as its item keeps it: moments, channels, counts, the prospecting status its exchanges
  * give, and the ids of the opportunities open, won, lost and erased with it. A follow-up kept before its status reads
  * as never contacted until `app:follow-ups:rebuild` recomputes it. A follow-up kept before its last conversation and
- * its open opportunities reads as having none until then.
+ * its open opportunities reads as having none until then, and so does one kept before its missed call.
  */
 final class FollowUpDocument
 {
@@ -47,6 +47,7 @@ final class FollowUpDocument
             'lastConversation' => self::milestoneDocument(Typed::objectOrNull($state['lastConversation'], Milestone::class)),
             'openOpportunities' => array_map(self::openOpportunityDocument(...), Typed::objects($state['openOpportunities'], OpenOpportunity::class)),
             'lostOpportunities' => array_map(strval(...), Typed::objects($state['lostOpportunities'], OpportunityId::class)),
+            'missedCall' => self::milestoneDocument(Typed::objectOrNull($state['missedCall'], Milestone::class)),
         ];
     }
 
@@ -68,6 +69,7 @@ final class FollowUpDocument
             'lastConversation' => null === ($document['lastConversation'] ?? null) ? null : self::milestone($document['lastConversation']),
             'openOpportunities' => array_map(self::openOpportunity(...), Typed::documents($document['openOpportunities'] ?? [])),
             'lostOpportunities' => self::opportunities($document['lostOpportunities'] ?? []),
+            'missedCall' => null === ($document['missedCall'] ?? null) ? null : self::milestone($document['missedCall']),
         ]);
     }
 

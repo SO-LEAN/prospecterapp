@@ -116,46 +116,40 @@ final class FollowUpTest extends TestCase
         $this->assertNull($followUp->quietDaysAsOf(new \DateTimeImmutable(self::READING)));
     }
 
-    public function testAMissedCallIsTheOldestCallPlannedBeforeTheMomentAndNeverLogged(): void
+    public function testTheMissedCallIsTheOldestCallMarkedMissed(): void
     {
         $followUp = $this->followUpOf([
-            $this->exchange(ExchangeStatus::Planned, '2026-11-19 09:00', Channel::Call),
-            $this->exchange(ExchangeStatus::Planned, '2026-11-18 09:00', Channel::Call),
-            $this->exchange(ExchangeStatus::Planned, '2026-11-21 09:00', Channel::Call),
+            $this->exchange(ExchangeStatus::Missed, '2026-11-19 09:00', Channel::Call),
+            $this->exchange(ExchangeStatus::Missed, '2026-11-18 09:00', Channel::Call),
         ]);
 
-        $this->assertEquals(new Milestone(new \DateTimeImmutable('2026-11-18 09:00'), Channel::Call), $followUp->missedCallAsOf(new \DateTimeImmutable(self::READING)));
+        $this->assertEquals(new Milestone(new \DateTimeImmutable('2026-11-18 09:00'), Channel::Call), $followUp->missedCall());
     }
 
-    public function testACallPlannedBeforeTheLastExchangeHeldIsNoLongerMissed(): void
+    public function testACallMissedBeforeTheLastExchangeDoneIsNoLongerAMissedCall(): void
     {
         $followUp = $this->followUpOf([
-            $this->exchange(ExchangeStatus::Planned, '2026-11-18 09:00', Channel::Call),
+            $this->exchange(ExchangeStatus::Done, '2026-11-17 09:00', Channel::Email),
+            $this->exchange(ExchangeStatus::Missed, '2026-11-18 09:00', Channel::Call),
             $this->exchange(ExchangeStatus::Done, '2026-11-19 09:00', Channel::Email),
+            $this->exchange(ExchangeStatus::Missed, '2026-11-19 14:00', Channel::Call),
         ]);
 
-        $this->assertNull($followUp->missedCallAsOf(new \DateTimeImmutable(self::READING)));
+        $this->assertEquals(new Milestone(new \DateTimeImmutable('2026-11-19 14:00'), Channel::Call), $followUp->missedCall());
     }
 
-    /**
-     * @param array{ExchangeStatus, string, Channel} $exchange
-     */
-    #[DataProvider('noMissedCalls')]
-    public function testOnlyACallPlannedThatHasPassedIsMissed(array $exchange): void
+    public function testACallStillPlannedOnceItsMomentHasPassedIsNoMissedCall(): void
     {
-        $followUp = $this->followUpOf([$this->exchange(...$exchange)]);
+        $followUp = $this->followUpOf([$this->exchange(ExchangeStatus::Planned, '2026-11-18 09:00', Channel::Call)]);
 
-        $this->assertNull($followUp->missedCallAsOf(new \DateTimeImmutable(self::READING)));
+        $this->assertNull($followUp->missedCall());
     }
 
-    /**
-     * @return iterable<string, array{array{ExchangeStatus, string, Channel}}>
-     */
-    public static function noMissedCalls(): iterable
+    public function testAVideoCallMarkedMissedIsNoMissedCall(): void
     {
-        yield 'a call planned at the moment' => [[ExchangeStatus::Planned, '2026-11-20 10:00', Channel::Call]];
-        yield 'a call logged missed' => [[ExchangeStatus::Missed, '2026-11-19 09:00', Channel::Call]];
-        yield 'a video call planned that has passed' => [[ExchangeStatus::Planned, '2026-11-19 09:00', Channel::VideoCall]];
+        $followUp = $this->followUpOf([$this->exchange(ExchangeStatus::Missed, '2026-11-18 09:00', Channel::VideoCall)]);
+
+        $this->assertNull($followUp->missedCall());
     }
 
     public function testItsTemperatureFollowsItsLastConversationNotAMessageSentSince(): void

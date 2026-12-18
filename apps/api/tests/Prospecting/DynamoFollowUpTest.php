@@ -19,6 +19,7 @@ use Prospecter\Core\Prospecting\Domain\Model\ExchangeFacts;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
+use Prospecter\Core\Prospecting\Domain\Model\Milestone;
 use Prospecter\Core\Prospecting\Domain\Model\Noting;
 use Prospecter\Core\Prospecting\Domain\Model\OpenOpportunity;
 use Prospecter\Core\Prospecting\Domain\Model\OpportunityId;
@@ -82,6 +83,34 @@ class DynamoFollowUpTest extends ApiTestCase
         self::service(FollowUpRepository::class)->save($followUp);
 
         $this->assertEquals([$followUp], self::service(FollowUpRepository::class)->ofOrganizations($accountId, [$organization]));
+    }
+
+    public function testAFollowUpIsReadWithItsMissedCall(): void
+    {
+        $accountId = new AccountId(self::newIdentity());
+        $organization = new OrganizationId(self::newIdentity());
+        $missed = new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Missed, new \DateTimeImmutable('2026-11-18 14:00 UTC'), Channel::Call, Direction::Outbound);
+        self::service(FollowUpRepository::class)->save(FollowUp::of($accountId, $organization, [$missed], []));
+
+        $kept = self::service(FollowUpRepository::class)->ofOrganizations($accountId, [$organization])[0];
+
+        $this->assertEquals(new Milestone(new \DateTimeImmutable('2026-11-18 14:00 UTC'), Channel::Call), $kept->missedCall());
+    }
+
+    public function testAFollowUpKeptBeforeItsMissedCallReadsWithoutOne(): void
+    {
+        $accountId = new AccountId(self::newIdentity());
+        $organization = new OrganizationId(self::newIdentity());
+        $missed = new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Missed, new \DateTimeImmutable('2026-11-18 14:00 UTC'), Channel::Call, Direction::Outbound);
+        self::service(FollowUpRepository::class)->save(FollowUp::of($accountId, $organization, [$missed], []));
+        $item = self::tableOf('prospecting')->item(FollowUpKeys::ofAccount($accountId->value), FollowUpKeys::organization($organization->value)) ?? [];
+        $document = Typed::document($item['followUp'] ?? null);
+        unset($document['missedCall']);
+        self::tableOf('prospecting')->batch([['followUp' => $document] + $item]);
+
+        $kept = self::service(FollowUpRepository::class)->ofOrganizations($accountId, [$organization])[0];
+
+        $this->assertNull($kept->missedCall());
     }
 
     public function testAFollowUpKeptBeforeTheStatusReadsNeverContactedAndWonWithNothing(): void

@@ -45,7 +45,7 @@ final class ToFollowUp
      */
     private static function urgencyOf(FollowUp $followUp, \DateTimeImmutable $asOf): array
     {
-        $missedCall = $followUp->missedCallAsOf($asOf);
+        $missedCall = $followUp->missedCall();
 
         return null === $missedCall ? [1, -($followUp->quietDaysAsOf($asOf) ?? 0)] : [0, $missedCall->at];
     }
@@ -58,7 +58,7 @@ final class ToFollowUp
     public static function reasonFor(FollowUp $followUp, \DateTimeImmutable $asOf, int $quietForDays): ?FollowUpReason
     {
         return match (true) {
-            null !== $followUp->missedCallAsOf($asOf) => FollowUpReason::MissedCall,
+            null !== $followUp->missedCall() => FollowUpReason::MissedCall,
             !$followUp->hasNextStepAsOf($asOf) && ($followUp->quietDaysAsOf($asOf) ?? 0) >= $quietForDays => FollowUpReason::Quiet,
             default => null,
         };
