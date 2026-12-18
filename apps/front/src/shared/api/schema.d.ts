@@ -3938,7 +3938,7 @@ export interface components {
             followUp?: components["schemas"]["FollowUpResource"];
             _links?: components["schemas"]["OrganizationSummaryLinksResource"];
         };
-        TaggedOrganizationListLinksResource: {
+        OrganizationPageLinksResource: {
             self: components["schemas"]["LinkResource"];
             startProspecting: components["schemas"]["LinkResource"];
             next?: components["schemas"]["LinkResource"];
@@ -3950,12 +3950,7 @@ export interface components {
              * @example 12
              */
             found: number;
-            _links: components["schemas"]["TaggedOrganizationListLinksResource"];
-        };
-        OrganizationPageLinksResource: {
-            self: components["schemas"]["LinkResource"];
-            startProspecting: components["schemas"]["LinkResource"];
-            next?: components["schemas"]["LinkResource"];
+            _links: components["schemas"]["OrganizationPageLinksResource"];
         };
         OrganizationListResource: {
             items: components["schemas"]["OrganizationInListResource"][];

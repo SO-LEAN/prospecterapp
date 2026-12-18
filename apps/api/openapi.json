@@ -14524,7 +14524,7 @@
                 },
                 "type": "object"
             },
-            "TaggedOrganizationListLinksResource": {
+            "OrganizationPageLinksResource": {
                 "required": [
                     "self",
                     "startProspecting"
@@ -14561,25 +14561,7 @@
                         "example": 12
                     },
                     "_links": {
-                        "$ref": "#/components/schemas/TaggedOrganizationListLinksResource"
-                    }
-                },
-                "type": "object"
-            },
-            "OrganizationPageLinksResource": {
-                "required": [
-                    "self",
-                    "startProspecting"
-                ],
-                "properties": {
-                    "self": {
-                        "$ref": "#/components/schemas/LinkResource"
-                    },
-                    "startProspecting": {
-                        "$ref": "#/components/schemas/LinkResource"
-                    },
-                    "next": {
-                        "$ref": "#/components/schemas/LinkResource"
+                        "$ref": "#/components/schemas/OrganizationPageLinksResource"
                     }
                 },
                 "type": "object"

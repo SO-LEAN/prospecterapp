@@ -186,12 +186,9 @@ use Prospecter\Core\Campaigns\Application\Tagging\SearchContactsByTags\KeptTagge
 use Prospecter\Core\Campaigns\Application\Tagging\SearchContactsByTags\SearchContactsByTags;
 use Prospecter\Core\Campaigns\Application\Tagging\SearchContactsByTags\SearchContactsByTagsHandler;
 use Prospecter\Core\Campaigns\Application\Tagging\SearchContactsByTags\TaggedContactPage;
-use Prospecter\Core\Campaigns\Application\Tagging\SearchOrganizationsByTags\KeptTaggedOrganizationPage;
-use Prospecter\Core\Campaigns\Application\Tagging\SearchOrganizationsByTags\SearchOrganizationsByTags;
-use Prospecter\Core\Campaigns\Application\Tagging\SearchOrganizationsByTags\SearchOrganizationsByTagsHandler;
-use Prospecter\Core\Campaigns\Application\Tagging\SearchOrganizationsByTags\TaggedOrganizationPage;
 use Prospecter\Core\Campaigns\Application\Tagging\SuggestedTags;
 use Prospecter\Core\Campaigns\Application\Tagging\TakeOffTag\TakeOffTagHandler;
+use Prospecter\Core\Campaigns\Application\Tagging\WhichOrganizationsCarryTheseTags\WhichOrganizationsCarryTheseTagsHandler;
 use Prospecter\Core\Campaigns\Application\TagsOfEveryContact;
 use Prospecter\Core\Campaigns\Contract\Service\NameCampaigns\KeptCampaignNames;
 use Prospecter\Core\Campaigns\Contract\Service\NameCampaigns\NameCampaigns;
@@ -698,6 +695,7 @@ use Tests\Core\Double\BookingBookedAppointments;
 use Tests\Core\Double\BookingBookers;
 use Tests\Core\Double\CampaignsCampaignNames;
 use Tests\Core\Double\CampaignsCampaignRecipients;
+use Tests\Core\Double\CampaignsTaggedOrganizations;
 use Tests\Core\Double\ConnectorsConnectedCalendars;
 use Tests\Core\Double\InMemoryAccountClientsRetriever;
 use Tests\Core\Double\InMemoryAccountListRetriever;
@@ -1342,7 +1340,7 @@ final class Application
     {
         $kept = new KeptOrganizationPage();
 
-        return $this->ask(new SearchProspectedOrganizationsHandler($this->foundOrganizationRetriever, $this->foundOrganizationRetriever, $this->followUps, $this->prospectors, new PersonalDataFoundContacts(new WhichContactsAreFoundByHandler($this->contactPageRetriever, $this->readers)), new InMemoryOrganizationOfContactRetriever($this->database)), $query, $kept) ? $kept->page : null;
+        return $this->ask(new SearchProspectedOrganizationsHandler($this->foundOrganizationRetriever, $this->foundOrganizationRetriever, $this->followUps, $this->prospectors, new PersonalDataFoundContacts(new WhichContactsAreFoundByHandler($this->contactPageRetriever, $this->readers)), new InMemoryOrganizationOfContactRetriever($this->database), new CampaignsTaggedOrganizations(new WhichOrganizationsCarryTheseTagsHandler($this->taggedOrganizationsRetriever, $this->taggableHolders))), $query, $kept) ? $kept->page : null;
     }
 
     public function consultWhoToFollowUp(ConsultWhoToFollowUp $query): ?WhoToFollowUp
@@ -1577,13 +1575,6 @@ final class Application
         $kept = new KeptTaggedContactPage();
 
         return $this->ask(new SearchContactsByTagsHandler($this->taggedContactsRetriever, $this->taggers, $this->taggableContacts), $query, $kept) ? $kept->page : null;
-    }
-
-    public function searchOrganizationsByTags(SearchOrganizationsByTags $query): ?TaggedOrganizationPage
-    {
-        $kept = new KeptTaggedOrganizationPage();
-
-        return $this->ask(new SearchOrganizationsByTagsHandler($this->taggedOrganizationsRetriever, $this->taggers, $this->taggableHolders), $query, $kept) ? $kept->page : null;
     }
 
     public function consultSuggestedTags(ConsultSuggestedTags $query): ?SuggestedTags

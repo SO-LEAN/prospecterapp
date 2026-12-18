@@ -12,8 +12,8 @@ use Tests\App\Base\ReadsResources;
 use Tests\App\Double\OutsideServices;
 
 /**
- * The organizations carrying every chosen tag, put by hand or set by where they are, newest first and counted
- * (Campaigns, then Prospecting summing them up for the list and the map).
+ * The organizations carrying every chosen tag, put by hand or set by where they are, newest first and counted, each with
+ * where my account stands with it (Prospecting, asking Campaigns which organizations carry the tags).
  */
 #[Group('api')]
 class TaggedOrganizationsApiTest extends ApiTestCase
@@ -59,9 +59,14 @@ class TaggedOrganizationsApiTest extends ApiTestCase
         $this->assertSame([$this->globex], array_column(self::recordsAt($this->requestJson('GET', '/api/tagged-organizations?tags=CAMPAIGN_452,NEVER_CONTACTED'), 'items'), 'id'));
     }
 
-    public function testTheTaggedOrganizationsGiveNoFollowUp(): void
+    public function testEachTaggedOrganizationGivesWhereMyAccountStandsWithIt(): void
     {
-        $this->assertArrayNotHasKey('followUp', self::recordAt($this->requestJson('GET', '/api/tagged-organizations?tags=CAMPAIGN_452'), 'items', 0));
+        $this->requestJson('POST', '/api/organizations/'.$this->acme.'/exchanges', ['exchange' => ['channel' => 'email', 'direction' => 'outbound', 'occurredAt' => '2026-10-01T09:00:00+00:00']]);
+
+        $found = $this->requestJson('GET', '/api/tagged-organizations?tags=CAMPAIGN_452');
+
+        $this->assertSame(['lastExchange' => ['at' => '2026-10-01T09:00:00+00:00', 'channel' => 'email'], 'nextExchange' => null, 'openToDos' => 0, 'nextToDoDueOn' => null, 'prospectingStatus' => 'contacted', 'temperature' => 'none'], self::valueAt($found, 'items', 1, 'followUp'));
+        $this->assertSame('neverContacted', self::valueAt($found, 'items', 0, 'followUp', 'prospectingStatus'));
     }
 
     public function testATagOfWhereTheyAreCountsAsATagPutByHand(): void

@@ -9,7 +9,6 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Campaigns\Application\Tagging\SearchOrganizationsByTags\SearchOrganizationsByTags;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonContactDetails\ChangePersonContactDetails;
 use Prospecter\Core\Prospecting\Application\Contact\AddContact\AddContact;
 use Prospecter\Core\Prospecting\Application\Contact\AttachCollectedContact\AttachCollectedContact;
@@ -65,8 +64,7 @@ final class OrganizationContext implements Context
 
     private ?OrganizationSheet $consulted = null;
     private ?FoundOrganizationPage $found = null;
-    private ?SearchOrganizationsByTags $searchedByTags = null;
-    private ?int $foundByTags = null;
+    private ?SearchProspectedOrganizations $searchedByTags = null;
     private int $max = 20;
     private string $query = '';
     private OrganizationOrder $order = OrganizationOrder::Newest;
@@ -550,13 +548,35 @@ final class OrganizationContext implements Context
     #[When('je cherche mes organisations taguées :tags')]
     public function iSearchMyOrganizationsTagged(string $tags): void
     {
-        $this->searchByTags(new SearchOrganizationsByTags($this->me(), explode(' ', $tags)));
+        $this->searchByTags(new SearchProspectedOrganizations($this->me(), $this->application->now(), tags: explode(' ', $tags)));
     }
 
     #[When('je cherche mes organisations taguées :tags par tranches de :max')]
     public function iSearchMyOrganizationsTaggedBySlicesOf(string $tags, int $max): void
     {
-        $this->searchByTags(new SearchOrganizationsByTags($this->me(), explode(' ', $tags), max: $max));
+        $this->searchByTags(new SearchProspectedOrganizations($this->me(), $this->application->now(), max: $max, tags: explode(' ', $tags)));
+    }
+
+    /**
+     * The statuses as the list words them: « Contactée » ou « Cliente ».
+     */
+    #[When('/^je cherche mes organisations taguées "(?<tags>[^"]+)" (?<statuses>« .+ »)$/')]
+    public function iSearchMyOrganizationsTaggedWithTheStatuses(string $tags, string $statuses): void
+    {
+        preg_match_all('/« ([^»]+) »/u', $statuses, $labels);
+        $this->searchByTags(new SearchProspectedOrganizations($this->me(), $this->application->now(), statuses: array_map(Vocabulary::prospectingStatus(...), $labels[1]), tags: explode(' ', $tags)));
+    }
+
+    #[When('je cherche mes organisations taguées :tags sans prochaine étape')]
+    public function iSearchMyOrganizationsTaggedWithoutNextStep(string $tags): void
+    {
+        $this->searchByTags(new SearchProspectedOrganizations($this->me(), $this->application->now(), withoutNextStep: true, tags: explode(' ', $tags)));
+    }
+
+    #[When('je cherche mes organisations taguées :tags du dernier échange le plus ancien au plus récent')]
+    public function iSearchMyOrganizationsTaggedFromTheOldestLastExchange(string $tags): void
+    {
+        $this->searchByTags(new SearchProspectedOrganizations($this->me(), $this->application->now(), order: OrganizationOrder::LastExchangeAscending->value, tags: explode(' ', $tags)));
     }
 
     #[When('je demande la suite des organisations taguées')]
@@ -564,7 +584,7 @@ final class OrganizationContext implements Context
     {
         $searched = Expect::present($this->searchedByTags, 'A search by tags was expected');
         $next = Expect::present($this->found?->next, 'A next slice was expected');
-        $this->searchByTags(new SearchOrganizationsByTags($searched->memberId, $searched->tags, $next, $searched->max));
+        $this->searchByTags(new SearchProspectedOrganizations($searched->prospectorId, $searched->asOf, after: $next, max: $searched->max, tags: $searched->tags));
     }
 
     #[When('/^je résume les organisations "(?<first>[^"]+)" et "(?<second>[^"]+)"$/')]
@@ -577,7 +597,7 @@ final class OrganizationContext implements Context
     #[Then('/^(?<count>\d+) organisations? (?:sont|est) trouvées?$/')]
     public function organizationsAreFound(int $count): void
     {
-        Expect::same($count, $this->foundByTags);
+        Expect::same($count, $this->found?->found);
     }
 
     #[Then('l\'organisation :name est enregistrée avec :')]
@@ -735,12 +755,10 @@ final class OrganizationContext implements Context
         Expect::that(!$this->application->storage->has(InMemoryStorage::urlOf($fileName)), sprintf('"%s" is still stored', $fileName));
     }
 
-    private function searchByTags(SearchOrganizationsByTags $query): void
+    private function searchByTags(SearchProspectedOrganizations $query): void
     {
         $this->searchedByTags = $query;
-        $page = $this->application->searchOrganizationsByTags($query);
-        $this->foundByTags = $page?->found;
-        $this->found = null === $page ? null : FoundOrganizationPage::of(new Slice($this->application->sumUpOrganizations(new SumUpOrganizations($this->me(), $page->organizationIds)) ?? [], $page->next));
+        $this->found = $this->application->searchProspectedOrganizations($query);
     }
 
     private function me(): string

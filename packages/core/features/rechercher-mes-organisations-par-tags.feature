@@ -1,5 +1,5 @@
 # language: fr
-@SearchOrganizationsByTags @SumUpOrganizations
+@SearchProspectedOrganizations @WhichOrganizationsCarryTheseTags @SumUpOrganizations
 Fonctionnalité: Rechercher mes organisations par tags
   En tant que prospecteur
   Je veux retrouver les organisations qui portent tous les tags que je choisis
@@ -74,6 +74,59 @@ Fonctionnalité: Rechercher mes organisations par tags
       | nom     |
       | Initech |
     Et 1 organisation est trouvée
+
+  Scénario: Chaque organisation taguée donne où j'en suis avec elle
+    Soit le contact "Nicolas Bonnet" de "ACME"
+    Et le suivi des organisations est recalculé
+    Et nous sommes le 17/11/2026 à 10h00
+    Et j'ai noté un message LinkedIn envoyé à "Nicolas Bonnet" le 16/11/2026 à 9h00
+    Et j'ai planifié une visio avec "Nicolas Bonnet" le 29/11/2026 à 18h45
+    Quand je cherche mes organisations taguées "#ESN"
+    Alors la liste affiche :
+      | nom     | dernier échange              | prochain échange          | statut           |
+      | Initech |                              |                           | Jamais contactée |
+      | ACME    | LinkedIn du 16/11/2026 09:00 | Visio du 29/11/2026 18:45 | Contactée        |
+
+  Scénario: Les statuts filtrent les organisations taguées, toutes comptées
+    Soit l'organisation "Umbrella" appartient à "SOLEAN IT", taguée "#ESN"
+    Et le contact "Nicolas Bonnet" de "ACME"
+    Et le contact "Ada Lovelace" de "Globex"
+    Et le suivi des organisations est recalculé
+    Et les tags calculés ont été reconstruits
+    Et nous sommes le 17/11/2026 à 10h00
+    Et j'ai noté un message LinkedIn envoyé à "Nicolas Bonnet" le 16/11/2026 à 9h00
+    Et j'ai noté un message LinkedIn envoyé à "Ada Lovelace" le 16/11/2026 à 9h00
+    Quand je cherche mes organisations taguées "#ESN" « Contactée »
+    Alors la liste affiche :
+      | nom  | statut    |
+      | ACME | Contactée |
+    Et 1 organisation est trouvée
+
+  Scénario: Sans prochaine étape s'applique aux organisations taguées
+    Soit le suivi des organisations est recalculé
+    Et nous sommes le 17/11/2026 à 10h00
+    Et j'ai noté à faire pour "Initech" "Préparer la proposition" pour le 25/11/2026
+    Quand je cherche mes organisations taguées "#ESN" sans prochaine étape
+    Alors la liste affiche :
+      | nom  |
+      | ACME |
+    Et 1 organisation est trouvée
+
+  Scénario: L'ordre du dernier échange s'applique aux organisations taguées
+    Soit l'organisation "Umbrella" appartient à "SOLEAN IT", taguée "#ESN"
+    Et le contact "Nicolas Bonnet" de "ACME"
+    Et le contact "Ada Lovelace" de "Initech"
+    Et le suivi des organisations est recalculé
+    Et les tags calculés ont été reconstruits
+    Et nous sommes le 17/11/2026 à 10h00
+    Et j'ai noté un message LinkedIn envoyé à "Nicolas Bonnet" le 15/11/2026 à 9h00
+    Et j'ai noté un message LinkedIn envoyé à "Ada Lovelace" le 16/11/2026 à 9h00
+    Quand je cherche mes organisations taguées "#ESN" du dernier échange le plus ancien au plus récent
+    Alors la liste affiche :
+      | nom      |
+      | Umbrella |
+      | ACME     |
+      | Initech  |
 
   Scénario: Le tag choisi est écrit comme un tag
     Quand je cherche mes organisations taguées "esn"
