@@ -32,7 +32,7 @@ class CredentialsTest extends TestCase
     protected function setUp(): void
     {
         $cognito = new MockHandler();
-        $cognito->append($this->answer(...));
+        $cognito->append($this->answer(...), $this->answer(...));
         $client = new CognitoIdentityProviderClient(['region' => 'eu-west-3', 'credentials' => ['key' => 'test', 'secret' => 'test'], 'handler' => $cognito]);
         $this->credentials = new Credentials($client, new UserPool($client, $this->knownPool(), self::POOL, 'eu-west-3', 'https://keys.test/%s', new AuthorizationServer(new ProtectedResource('api.test'))));
     }
@@ -42,6 +42,13 @@ class CredentialsTest extends TestCase
         $this->credentials->signOutEverywhere(self::THE_MEMBER);
 
         $this->assertSame([['AdminUserGlobalSignOut', ['UserPoolId' => self::POOL_ID, 'Username' => self::THE_MEMBER]]], $this->asked);
+    }
+
+    public function testRevokingAMemberDisablesTheirUserWhichRevokesTheirTokens(): void
+    {
+        $this->credentials->revoke(self::THE_MEMBER);
+
+        $this->assertSame([['AdminDisableUser', ['UserPoolId' => self::POOL_ID, 'Username' => self::THE_MEMBER]]], $this->asked);
     }
 
     private function answer(CommandInterface $command): Result
