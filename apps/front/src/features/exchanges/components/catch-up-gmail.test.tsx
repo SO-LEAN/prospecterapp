@@ -42,10 +42,10 @@ function renderTheButton(correspondent: { contactId: string } | { organizationId
   return { user: userEvent.setup(), invalidated }
 }
 
-const sent = () => {
+const sent = async () => {
   const request = theApi.mock.calls[0]?.[0] as Request
 
-  return { path: new URL(request.url).pathname, method: request.method }
+  return { path: new URL(request.url).pathname, method: request.method, body: await request.json() }
 }
 
 afterEach(() => {
@@ -54,27 +54,56 @@ afterEach(() => {
 })
 
 describe('CatchUpGmail', () => {
-  it('catches up the e-mails exchanged with the contact, says it started and reads the timeline again', async () => {
+  it('offers the periods to catch up, the 200 newest e-mails of each', async () => {
+    const { user } = renderTheButton({ contactId: ADA })
+
+    await user.click(screen.getByRole('button', { name: 'Rattraper Gmail' }))
+
+    expect(await screen.findByRole('menu')).toHaveTextContent(/^Les 200 e-mails les plus récents de\s:/)
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      '12 derniers mois',
+      '24 derniers mois',
+      '36 derniers mois',
+      'Toute la boîte',
+    ])
+  })
+
+  it('catches up the e-mails exchanged with the contact over the period chosen, says so and reads the timeline again', async () => {
     theApi.mockResolvedValue(new Response(null, { status: 202 }))
     const { user, invalidated } = renderTheButton({ contactId: ADA })
 
     await user.click(screen.getByRole('button', { name: 'Rattraper Gmail' }))
+    await user.click(await screen.findByRole('menuitem', { name: '24 derniers mois' }))
 
-    expect(sent()).toEqual({ path: `/api/contacts/${ADA}/gmail-reimports`, method: 'POST' })
-    expect(toast.success).toHaveBeenCalledWith('Rattrapage lancé : les e-mails arrivent dans la timeline.')
+    expect(await sent()).toEqual({
+      path: `/api/contacts/${ADA}/gmail-reimports`,
+      method: 'POST',
+      body: { period: 'last24Months' },
+    })
+    expect(toast.success).toHaveBeenCalledWith(
+      'Rattrapage des 24 derniers mois lancé : les e-mails arrivent dans la timeline.',
+    )
     expect(invalidated).toHaveBeenCalledWith(
       expect.objectContaining({ queryKey: timelineQuery(ADA).queryKey }),
       expect.anything(),
     )
   })
 
-  it('catches up the e-mails exchanged with the organization itself into its timeline', async () => {
+  it('catches up the whole mailbox for the organization itself into its timeline', async () => {
     theApi.mockResolvedValue(new Response(null, { status: 202 }))
     const { user, invalidated } = renderTheButton({ organizationId: GLOBEX })
 
     await user.click(screen.getByRole('button', { name: 'Rattraper Gmail' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Toute la boîte' }))
 
-    expect(sent()).toEqual({ path: `/api/organizations/${GLOBEX}/gmail-reimports`, method: 'POST' })
+    expect(await sent()).toEqual({
+      path: `/api/organizations/${GLOBEX}/gmail-reimports`,
+      method: 'POST',
+      body: { period: 'wholeMailbox' },
+    })
+    expect(toast.success).toHaveBeenCalledWith(
+      'Rattrapage de toute la boîte lancé : les e-mails arrivent dans la timeline.',
+    )
     expect(invalidated).toHaveBeenCalledWith(
       expect.objectContaining({ queryKey: organizationTimelineQuery(GLOBEX).queryKey }),
       expect.anything(),
@@ -86,6 +115,7 @@ describe('CatchUpGmail', () => {
     const { user } = renderTheButton({ contactId: ADA })
 
     await user.click(screen.getByRole('button', { name: 'Rattraper Gmail' }))
+    await user.click(await screen.findByRole('menuitem', { name: '12 derniers mois' }))
 
     expect(await screen.findByRole('button', { name: 'Lecture de Gmail…' })).toBeDisabled()
   })
