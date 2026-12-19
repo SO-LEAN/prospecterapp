@@ -45,17 +45,17 @@ describe('the wall of a context', () => {
     const lanes = wallOf(modelOf('prospecting')).lanes.map((lane) => lane.name)
 
     expect([
-      lanes.indexOf('Exchange') < lanes.indexOf('Contact'),
+      lanes.indexOf('Contact') < lanes.indexOf('Exchange'),
       lanes.indexOf('Exchange') < lanes.indexOf('Attachment'),
     ]).toEqual([true, true])
   })
 
   it('moves a reaction into the lane of the event it hears when that lane stands lower, naming its own module', () => {
     const erasure = wallOf(modelOf('prospecting')).notes.find(
-      (note) => note.kind === 'policy' && note.label === 'Erase exchange of contact left unattached',
+      (note) => note.kind === 'policy' && note.label === 'Push back erasure of contact to attach',
     )
 
-    expect([erasure?.step.lane, erasure?.step.module]).toEqual(['Contact', 'Exchange'])
+    expect([erasure?.step.lane, erasure?.step.module]).toEqual(['Exchange', 'Contact'])
   })
 
   it('leads a policy from the event it hears in another step, even when its own command records that event', () => {
