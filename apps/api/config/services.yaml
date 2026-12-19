@@ -104,6 +104,7 @@ services:
     Prospecter\Core\Prospecting\Application\Agenda\PublishedHeldExchanges: ~
     Prospecter\Core\Prospecting\Application\Organization\FollowUpTracker: ~
     Prospecter\Core\Prospecting\Application\Contact\ContactFollowUpTracker: ~
+    Prospecter\Core\Prospecting\Application\Contact\ContactTemperatures: ~
     Prospecter\Core\Prospecting\Application\LatestExchanges: ~
     Prospecter\Core\Campaigns\Domain\Service\TaggableHolders: ~
     Prospecter\Core\Campaigns\Domain\Service\Addressees: ~
