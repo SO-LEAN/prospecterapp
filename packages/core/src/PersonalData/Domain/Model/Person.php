@@ -369,11 +369,12 @@ final class Person implements ReleasesEvents
     }
 
     /**
-     * A member's profile without an email receives the email the member signs in with. A profile that has one keeps it.
+     * A member's profile takes the email the member signs in with, the only email a member has. A profile that already
+     * has it records nothing.
      */
     public function receiveTheLoginEmail(Email $loginEmail, MemberId $member, \DateTimeImmutable $at): void
     {
-        if (null !== $this->contactDetails->email) {
+        if (true === $this->contactDetails->email?->equals($loginEmail)) {
             return;
         }
 
