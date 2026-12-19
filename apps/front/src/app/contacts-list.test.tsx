@@ -25,6 +25,11 @@ vi.mock('@/shared/auth/session', () => ({
 }))
 
 const NICOLAS = '0190a1c0-0000-7000-8000-000000000007'
+const JULIE = '0190a1c0-0000-7000-8000-000000000008'
+
+/** The contacts' names, in the table's order. */
+const theNamesInTheTable = () =>
+  screen.getAllByRole('link', { name: /^(Nicolas Bonnet|Julie Martin)$/ }).map((link) => link.textContent)
 
 const me: Account = {
   name: { firstName: 'Alan', lastName: 'Turing' },
@@ -54,7 +59,8 @@ const nicolas: ContactInList = {
 
 /**
  * The contacts the API finds for each text searched, the text followed by « | with others » when the search keeps
- * the contacts a colleague holds. Any other text finds Nicolas. Each slice follows the cursor `after`.
+ * the contacts a colleague holds, then by « | <order> » and « | <temperatures> » when the search names them. Any other
+ * text finds Nicolas. Each slice follows the cursor `after`.
  */
 function theApiAnswers(
   found: Record<string, ContactInList[]> = {},
@@ -64,7 +70,12 @@ function theApiAnswers(
     const url = new URL(input instanceof Request ? input.url : String(input))
     const cursor = url.searchParams.get('after')
     const everyones = url.searchParams.get('withoutOthersContacts') === 'true' ? '' : ' | with others'
-    const searched = cursor === null ? `${url.searchParams.get('q') ?? ''}${everyones}` : cursor
+    const ranked = ['order', 'temperature']
+      .map((name) => url.searchParams.get(name))
+      .filter((value) => value !== null)
+      .map((value) => ` | ${value}`)
+      .join('')
+    const searched = cursor === null ? `${url.searchParams.get('q') ?? ''}${everyones}${ranked}` : cursor
     const slices = cursor === null ? found : after
     const items = slices[searched] ?? [nicolas]
     const next = after[items.at(-1)?.id ?? ''] && items.at(-1)?.id
@@ -188,6 +199,90 @@ describe('my contacts as a table', () => {
     await screen.findByRole('checkbox', { name: 'Mes contacts' })
 
     await userEvent.type(screen.getByRole('searchbox'), 'bon')
+
+    expect(await screen.findByText('Aucun contact ne correspond à « bon ».')).toBeInTheDocument()
+  })
+
+  it('lists the warmest contacts first, which the address keeps', async () => {
+    const julie: ContactInList = { ...nicolas, id: JULIE, name: { firstName: 'Julie', lastName: 'Martin' } }
+    theApiAnswers({ '': [nicolas, julie], ' | warmest': [julie, nicolas] })
+    const router = await renderTheSpaAt('/contacts')
+    await screen.findByRole('link', { name: 'Nicolas Bonnet' })
+
+    await userEvent.click(screen.getByRole('combobox', { name: 'Trier' }))
+    await userEvent.click(screen.getByRole('option', { name: 'Les plus chauds d’abord' }))
+
+    await waitFor(() => expect(theNamesInTheTable()).toEqual(['Julie Martin', 'Nicolas Bonnet']))
+    expect(router.state.location.search).toMatchObject({ order: 'warmest' })
+  })
+
+  it('lists the most recent contacts first again, without naming that order in the address', async () => {
+    const julie: ContactInList = { ...nicolas, id: JULIE, name: { firstName: 'Julie', lastName: 'Martin' } }
+    theApiAnswers({ '': [nicolas, julie], ' | coldest': [julie, nicolas] })
+    const router = await renderTheSpaAt('/contacts?order=coldest')
+    await screen.findByRole('link', { name: 'Julie Martin' })
+
+    await userEvent.click(screen.getByRole('combobox', { name: 'Trier' }))
+    await userEvent.click(screen.getByRole('option', { name: 'Les plus récents' }))
+
+    await waitFor(() => expect(theNamesInTheTable()).toEqual(['Nicolas Bonnet', 'Julie Martin']))
+    expect(router.state.location.search).not.toHaveProperty('order')
+  })
+
+  it('keeps only the contacts of the temperatures chosen, which the address names', async () => {
+    const julie: ContactInList = { ...nicolas, id: JULIE, name: { firstName: 'Julie', lastName: 'Martin' } }
+    theApiAnswers({ ' | cold': [nicolas], ' | cold,none': [julie] })
+    const router = await renderTheSpaAt('/contacts?temperature=cold')
+    await screen.findByRole('link', { name: 'Nicolas Bonnet' })
+
+    await userEvent.click(
+      within(screen.getByRole('group', { name: 'Température' })).getByRole('button', {
+        name: 'Aucun échange',
+      }),
+    )
+
+    await waitFor(() => expect(theNamesInTheTable()).toEqual(['Julie Martin']))
+    expect(screen.getByRole('button', { name: 'Froid' })).toHaveAttribute('aria-pressed', 'true')
+    expect(router.state.location.search).toMatchObject({ temperature: 'cold,none' })
+  })
+
+  it('offers to remove the filters that keep no contact, which lists them all again in the order chosen', async () => {
+    theApiAnswers({ ' | coldest | hot': [] })
+    const router = await renderTheSpaAt('/contacts?order=coldest&temperature=hot')
+
+    expect(await screen.findByText('Aucun contact ne correspond aux filtres choisis.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Retirer les filtres' }))
+
+    expect(await screen.findByRole('link', { name: 'Nicolas Bonnet' })).toBeInTheDocument()
+    expect(router.state.location.search).not.toHaveProperty('temperature')
+    expect(router.state.location.search).toMatchObject({ order: 'coldest' })
+  })
+
+  it('keeps the order and the temperatures while the member types a search', async () => {
+    const julie: ContactInList = { ...nicolas, id: JULIE, name: { firstName: 'Julie', lastName: 'Martin' } }
+    theApiAnswers({ 'bon | coldest | cold': [julie] })
+    await renderTheSpaAt('/contacts?order=coldest&temperature=cold')
+    await screen.findByRole('link', { name: 'Nicolas Bonnet' })
+
+    await userEvent.type(screen.getByRole('searchbox'), 'bon')
+
+    expect(await screen.findByRole('link', { name: 'Julie Martin' })).toBeInTheDocument()
+  })
+
+  it('keeps the order and the temperatures once the member unticks « Mes contacts »', async () => {
+    const julie: ContactInList = { ...nicolas, id: JULIE, name: { firstName: 'Julie', lastName: 'Martin' } }
+    theApiAnswers({ ' | with others | coldest | cold': [julie] })
+    await renderTheSpaAt('/contacts?order=coldest&temperature=cold')
+    await screen.findByRole('link', { name: 'Nicolas Bonnet' })
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Mes contacts' }))
+
+    expect(await screen.findByRole('link', { name: 'Julie Martin' })).toBeInTheDocument()
+  })
+
+  it('says that no contact matches the text searched, even with temperatures chosen', async () => {
+    theApiAnswers({ 'bon | cold': [] })
+    await renderTheSpaAt('/contacts?q=bon&temperature=cold')
 
     expect(await screen.findByText('Aucun contact ne correspond à « bon ».')).toBeInTheDocument()
   })

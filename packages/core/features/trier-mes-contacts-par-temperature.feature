@@ -1,0 +1,117 @@
+# language: fr
+@SearchContacts @RankContactsByTemperature
+Fonctionnalité: Trier et filtrer mes contacts par température
+  En tant que prospecteur
+  Je veux voir d'abord les contacts qui refroidissent
+  Sans passer par leurs organisations
+
+  Contexte:
+    Soit l'organisation "SOLEAN IT" qui utilise Prospecter
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et l'organisation "Safran" fait partie de mes organisations
+    Et le contact "Paul Durand" de "Safran"
+    Et le contact "Julie Martin" de "Safran"
+    Et le contact "Nicolas Bonnet" de "Safran"
+    Et nous sommes le 01/12/2026 à 10h00
+    Et j'ai noté un appel envoyé à "Nicolas Bonnet" le 25/11/2026 à 9h00
+    Et j'ai noté un appel envoyé à "Julie Martin" le 02/06/2026 à 9h00
+
+  Scénario: Filtrer par température
+    Quand je liste mes contacts de température « bleu foncé »
+    Alors la liste des contacts affiche :
+      | prénom | nom    |
+      | Julie  | Martin |
+
+  Scénario: Le filtre accepte plusieurs températures, dont le gris des contacts sans échange tenu
+    Quand je liste mes contacts de température « bleu foncé » ou « gris »
+    Alors la liste des contacts affiche :
+      | prénom | nom    |
+      | Julie  | Martin |
+      | Paul   | Durand |
+
+  Scénario: Les plus froids d'abord, ceux sans échange tenu en tête
+    Quand je liste mes contacts du plus froid au plus chaud
+    Alors la liste des contacts affiche :
+      | prénom  | nom    |
+      | Paul    | Durand |
+      | Julie   | Martin |
+      | Nicolas | Bonnet |
+
+  Scénario: Les plus chauds d'abord, l'interlocuteur d'une opportunité ouverte en tête
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran" et le contact "Julie Martin"
+    Quand je liste mes contacts du plus chaud au plus froid
+    Alors la liste des contacts affiche :
+      | prénom  | nom    |
+      | Julie   | Martin |
+      | Nicolas | Bonnet |
+      | Paul    | Durand |
+
+  Scénario: À température égale, les plus récents d'abord
+    Soit le contact "Léa Petit" de "Safran"
+    Quand je liste mes contacts du plus froid au plus chaud
+    Alors la liste des contacts affiche :
+      | prénom  | nom    |
+      | Léa     | Petit  |
+      | Paul    | Durand |
+      | Julie   | Martin |
+      | Nicolas | Bonnet |
+
+  Scénario: Filtrés sans tri, les plus récents d'abord
+    Soit le contact "Léa Petit" de "Safran"
+    Quand je liste mes contacts de température « orange » ou « gris »
+    Alors la liste des contacts affiche :
+      | prénom  | nom    |
+      | Léa     | Petit  |
+      | Nicolas | Bonnet |
+      | Paul    | Durand |
+
+  Scénario: Le filtre se combine avec la recherche par nom
+    Soit le contact "Julien Roux" de "Safran"
+    Et j'ai noté un appel envoyé à "Julien Roux" le 02/06/2026 à 9h00
+    Quand je cherche "Julie" parmi mes contacts de température « bleu foncé »
+    Alors la liste des contacts affiche :
+      | prénom | nom    |
+      | Julien | Roux   |
+      | Julie  | Martin |
+
+  Scénario: Le tri se combine avec l'option qui masque les contacts que détient un autre membre
+    Soit "Edsger Dijkstra" (edsger@acme.test) a pris une visio avec moi le 05/12/2026 à 14h00
+    Et je suis connecté en tant qu'un autre prospecteur de "SOLEAN IT"
+    Quand je liste mes contacts du plus froid au plus chaud sans ceux des autres membres
+    Alors la liste des contacts affiche :
+      | prénom  | nom    |
+      | Paul    | Durand |
+      | Julie   | Martin |
+      | Nicolas | Bonnet |
+
+  Scénario: Le tri se lit par tranches
+    Quand je liste mes contacts du plus froid au plus chaud par tranches de 2
+    Alors la liste des contacts affiche :
+      | prénom | nom    |
+      | Paul   | Durand |
+      | Julie  | Martin |
+    Quand je demande la tranche suivante
+    Alors la liste des contacts affiche :
+      | prénom  | nom    |
+      | Nicolas | Bonnet |
+    Et c'est la dernière tranche
+
+  Scénario: Une dernière tranche pleine est bien la dernière
+    Soit le contact "Léa Petit" de "Safran"
+    Quand je liste mes contacts du plus froid au plus chaud par tranches de 2
+    Et je demande la tranche suivante
+    Alors la liste des contacts affiche :
+      | prénom  | nom    |
+      | Julie   | Martin |
+      | Nicolas | Bonnet |
+    Et c'est la dernière tranche
+
+  Scénario: Un contact sorti du filtre entre deux tranches clôt la liste
+    Quand je liste mes contacts de température « bleu foncé » ou « gris » par tranches de 1
+    Alors la liste des contacts affiche :
+      | prénom | nom    |
+      | Julie  | Martin |
+    Soit j'ai noté un appel envoyé à "Julie Martin" le 30/11/2026 à 9h00
+    Quand je demande la tranche suivante
+    Alors la liste des contacts est vide
+    Et c'est la dernière tranche

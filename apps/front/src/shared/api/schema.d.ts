@@ -753,7 +753,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Search the persons my organization prospects, with their organizations. Search by name, or by email with the right to manage personal data */
+        /** Search the persons my organization prospects, with their organizations. Search by name, or by email with the right to manage personal data. Rank them by temperature, or keep some temperatures */
         get: operations["get_api_contacts_search"];
         put?: never;
         /** Collect a person my organization prospects, as a contact of the organizations they work for. At least one organization is required */
@@ -2929,6 +2929,18 @@ export interface components {
              * @default false
              */
             withoutOthersContacts: boolean;
+            /**
+             * @description newest: the contacts most recently collected first; warmest: the warmest first, those without a conversation last; coldest: those without a conversation first, then the coldest. On a tie, the newest first
+             * @default newest
+             * @enum {string}
+             */
+            order: "newest" | "warmest" | "coldest";
+            /**
+             * @description Only the contacts with one of these temperatures, separated by commas: hot, warm, mild, cool, cold, none
+             * @default
+             * @example cold,none
+             */
+            temperature: string;
         };
         CalendarQuery: {
             /**
@@ -8473,6 +8485,13 @@ export interface operations {
                 after?: string | null;
                 /** @description Leaves out the contacts that wait for a colleague to attach them. Only that colleague deals with them until then (ADR 0146) */
                 withoutOthersContacts?: boolean;
+                /** @description newest: the contacts most recently collected first; warmest: the warmest first, those without a conversation last; coldest: those without a conversation first, then the coldest. On a tie, the newest first */
+                order?: "newest" | "warmest" | "coldest";
+                /**
+                 * @description Only the contacts with one of these temperatures, separated by commas: hot, warm, mild, cool, cold, none
+                 * @example cold,none
+                 */
+                temperature?: string;
             };
             header?: never;
             path?: never;
@@ -8480,7 +8499,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description A slice of contacts, most recent first, the next one at the link next */
+            /** @description A slice of contacts, most recent first unless ranked by temperature, the next one at the link next */
             200: {
                 headers: {
                     [name: string]: unknown;

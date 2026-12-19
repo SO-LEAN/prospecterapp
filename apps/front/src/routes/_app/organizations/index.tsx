@@ -50,7 +50,7 @@ import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
-import { TEMPERATURES, type Temperature, TemperatureBadge } from '@/shared/ui/temperature-badge'
+import { chosenTemperaturesIn, searchOfTemperatures, TemperatureFilter } from '@/shared/ui/temperature-filter'
 
 const searchSchema = z
   .object({
@@ -537,43 +537,6 @@ function StatusFilter({
           onPressedChange={() => onChange(toggled(status))}
         >
           {t(`organizations.prospectingStatuses.${status}`)}
-        </FilterToggle>
-      ))}
-    </fieldset>
-  )
-}
-
-/** The temperatures the address names, separated by commas. It ignores a name that is no temperature. */
-const chosenTemperaturesIn = (temperature: string | undefined): Temperature[] =>
-  TEMPERATURES.filter((each) => temperature?.split(',').includes(each))
-
-/** The temperatures as the address and the search name them, or nothing when none is chosen. */
-const searchOfTemperatures = (temperatures: Temperature[]) =>
-  temperatures.length === 0 ? undefined : temperatures.join(',')
-
-/** Keeps only the organizations of the temperatures chosen, one or more, or lists them all when none is. */
-function TemperatureFilter({
-  chosen,
-  onChange,
-}: {
-  chosen: Temperature[]
-  onChange: (temperatures: Temperature[]) => void
-}) {
-  const { t } = useTranslation()
-  const toggled = (temperature: Temperature) =>
-    TEMPERATURES.filter((each) => (each === temperature) !== chosen.includes(each))
-
-  return (
-    <fieldset className="flex flex-wrap gap-1">
-      <legend className="sr-only">{t('temperatures.title')}</legend>
-      {TEMPERATURES.map((temperature) => (
-        <FilterToggle
-          key={temperature}
-          size="sm"
-          pressed={chosen.includes(temperature)}
-          onPressedChange={() => onChange(toggled(temperature))}
-        >
-          <TemperatureBadge temperature={temperature} />
         </FilterToggle>
       ))}
     </fieldset>
