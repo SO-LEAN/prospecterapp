@@ -91,7 +91,7 @@ final readonly class InMemoryPersonCardRetriever implements PersonCardRetriever
             masked: $masked,
             firstName: $name->firstName,
             lastName: $name->lastName,
-            civility: $person->civility()->value,
+            title: $person->title()->value,
             jobTitle: $masked ? Masking::jobTitle($state->stringOrNull('jobTitle')) : $state->stringOrNull('jobTitle'),
             email: $emailMasked ? Masking::email($contact->email?->value) : $contact->email?->value,
             phoneNumber: $masked ? Masking::phoneNumber($contact->phoneNumber) : $contact->phoneNumber?->international(),

@@ -21,7 +21,7 @@ final readonly class CollectContact implements Addition
         public string $id,
         public ?string $firstName,
         public ?string $lastName,
-        public string $civility,
+        public string $title,
         public ?string $jobTitle,
         public ?string $email,
         public ?string $phoneNumber,

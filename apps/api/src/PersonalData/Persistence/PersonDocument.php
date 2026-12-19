@@ -7,11 +7,11 @@ namespace App\PersonalData\Persistence;
 use App\Shared\Persistence\Documents;
 use App\Shared\Persistence\Hydrator;
 use App\Shared\Typed;
-use Prospecter\Core\PersonalData\Domain\Model\Civility;
 use Prospecter\Core\PersonalData\Domain\Model\Person;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\PersonName;
 use Prospecter\Core\PersonalData\Domain\Model\Purpose;
+use Prospecter\Core\PersonalData\Domain\Model\Title;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
 use Prospecter\Core\SharedKernel\Domain\File\File;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Origin;
@@ -44,7 +44,7 @@ final class PersonDocument
             'references' => Documents::references(Typed::object($state['references'], ExternalReferences::class)),
             'formerReferences' => Documents::references(ExternalReferences::of(Typed::objects($state['formerReferences'], ExternalReference::class))),
             'jobTitle' => Typed::stringOrNull($state['jobTitle']),
-            'title' => Typed::object($state['civility'], Civility::class)->value,
+            'title' => Typed::object($state['title'], Title::class)->value,
             'picture' => Documents::file(Typed::objectOrNull($state['picture'], File::class)),
             'possibleDuplicates' => array_map(static fn (PersonId $id): string => $id->value, Typed::objects($state['possibleDuplicates'], PersonId::class)),
             'notDuplicates' => array_map(static fn (PersonId $id): string => $id->value, Typed::objects($state['notDuplicates'], PersonId::class)),
@@ -71,7 +71,7 @@ final class PersonDocument
             'references' => self::referencesOf($document),
             'formerReferences' => self::formerReferencesOf($document)->all(),
             'jobTitle' => Typed::stringOrNull($document['jobTitle']),
-            'civility' => self::civilityOf($document),
+            'title' => self::titleOf($document),
             'picture' => Documents::fileOf($document['picture']),
             'possibleDuplicates' => array_map(static fn (string $id): PersonId => new PersonId($id), Typed::strings($document['possibleDuplicates'] ?? [])),
             'notDuplicates' => array_map(static fn (string $id): PersonId => new PersonId($id), Typed::strings($document['notDuplicates'] ?? [])),
@@ -86,9 +86,9 @@ final class PersonDocument
      *
      * @param array<string, mixed> $document
      */
-    public static function civilityOf(array $document): Civility
+    public static function titleOf(array $document): Title
     {
-        return Civility::tryFrom(Typed::stringOrNull($document['title'] ?? null) ?? '') ?? Civility::X;
+        return Title::tryFrom(Typed::stringOrNull($document['title'] ?? null) ?? '') ?? Title::X;
     }
 
     /**

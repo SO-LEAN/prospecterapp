@@ -52,7 +52,7 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 final readonly class ContactRecorder
 {
     /** A person's title when no clue says how to address them. */
-    private const string UNKNOWN_CIVILITY = 'x';
+    private const string UNKNOWN_TITLE = 'x';
 
     public function __construct(
         #[Target]
@@ -223,7 +223,7 @@ final readonly class ContactRecorder
     private function contactComparison(string $memberId, string $personId, array $person): Comparison
     {
         $compared = new KeptContactComparison();
-        $this->compareWithContact->__invoke(new CompareWithContact(readerId: $memberId, id: $personId, civility: $person['title'] ?? self::UNKNOWN_CIVILITY, jobTitle: $person['jobTitle'] ?? null, email: $person['email'] ?? null, phoneNumber: $person['phoneNumber'] ?? null, links: $person['links'] ?? []), $compared);
+        $this->compareWithContact->__invoke(new CompareWithContact(readerId: $memberId, id: $personId, title: $person['title'] ?? self::UNKNOWN_TITLE, jobTitle: $person['jobTitle'] ?? null, email: $person['email'] ?? null, phoneNumber: $person['phoneNumber'] ?? null, links: $person['links'] ?? []), $compared);
 
         return $compared->comparison;
     }
@@ -257,7 +257,7 @@ final readonly class ContactRecorder
     private function completedContact(string $memberId, string $personId, array $person, Comparison $comparison, string $organizationId): RecordedResource
     {
         if ([] !== $comparison->completed) {
-            $this->commandBus->dispatch(new CompleteContact(readerId: $memberId, id: $personId, civility: $person['title'] ?? self::UNKNOWN_CIVILITY, jobTitle: $person['jobTitle'] ?? null, email: $person['email'] ?? null, phoneNumber: $person['phoneNumber'] ?? null, links: $person['links'] ?? [], executedAt: $this->clock->now()));
+            $this->commandBus->dispatch(new CompleteContact(readerId: $memberId, id: $personId, title: $person['title'] ?? self::UNKNOWN_TITLE, jobTitle: $person['jobTitle'] ?? null, email: $person['email'] ?? null, phoneNumber: $person['phoneNumber'] ?? null, links: $person['links'] ?? [], executedAt: $this->clock->now()));
         }
 
         if (!in_array($personId, $this->organizations->read($organizationId)->contactIds, true)) {
@@ -317,7 +317,7 @@ final readonly class ContactRecorder
     {
         return $this->inputs->valid(new CollectContactInput(
             new PersonNameInput($person['firstName'] ?? null, $person['lastName'] ?? null),
-            $person['title'] ?? self::UNKNOWN_CIVILITY,
+            $person['title'] ?? self::UNKNOWN_TITLE,
             $person['jobTitle'] ?? null,
             new PersonContactDetailsInput($person['email'] ?? null, $person['phoneNumber'] ?? null, null, $person['links'] ?? []),
             $organizationIds,

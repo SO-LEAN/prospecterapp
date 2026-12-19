@@ -191,7 +191,7 @@ class ContactApiTest extends ApiTestCase
         $this->assertSame('roleNotAllowed', $problem['reason']);
     }
 
-    public function testTheCivilityIsNotedChangedAndRemovedAndShownInTheLists(): void
+    public function testTheTitleIsNotedChangedAndRemovedAndShownInTheLists(): void
     {
         $organization = $this->anOrganization('ACME');
         $id = $this->collectedId(['name' => ['firstName' => 'Camille', 'lastName' => 'Martin']], $organization);

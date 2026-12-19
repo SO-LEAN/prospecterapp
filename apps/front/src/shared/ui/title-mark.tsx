@@ -3,18 +3,18 @@ import { useTranslation } from 'react-i18next'
 import type { components } from '@/shared/api/schema'
 import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip'
 
-type Civility = components['schemas']['ContactResource']['title']
+type Title = components['schemas']['ContactResource']['title']
 
 const MARKS = { ms: Venus, mr: Mars } as const
 
 /** A discreet mark beside a contact's name. It says Madame or Monsieur on hover and to a screen reader. Nothing shows when the title is unknown. */
-export function CivilityMark({ civility }: { civility: Civility }) {
+export function TitleMark({ title }: { title: Title }) {
   const { t } = useTranslation()
 
-  if (civility === 'x') return null
+  if (title === 'x') return null
 
-  const Mark = MARKS[civility]
-  const label = t(`civilities.${civility}`)
+  const Mark = MARKS[title]
+  const label = t(`titles.${title}`)
 
   return (
     <Tooltip>

@@ -10,7 +10,6 @@ use App\Shared\Persistence\ConditionFailed;
 use App\Shared\Persistence\DynamoUnitOfWork;
 use App\Shared\Persistence\Hydrator;
 use App\Shared\Persistence\Table;
-use Prospecter\Core\PersonalData\Domain\Model\Civility;
 use Prospecter\Core\PersonalData\Domain\Model\ContactCard;
 use Prospecter\Core\PersonalData\Domain\Model\NewContact;
 use Prospecter\Core\PersonalData\Domain\Model\OrganizationId;
@@ -20,6 +19,7 @@ use Prospecter\Core\PersonalData\Domain\Model\PersonName;
 use Prospecter\Core\PersonalData\Domain\Model\PersonResemblanceKey;
 use Prospecter\Core\PersonalData\Domain\Model\Purpose;
 use Prospecter\Core\PersonalData\Domain\Model\Reader;
+use Prospecter\Core\PersonalData\Domain\Model\Title;
 use Prospecter\Core\PersonalData\Domain\Repository\PersonRepository;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
@@ -114,7 +114,7 @@ class DynamoPersonRepositoryTest extends ApiTestCase
     {
         $persons = self::service(PersonRepository::class);
         $camille = $this->personWithTheEmail(new AccountId(self::newIdentity()), 'camille@solean-it.io');
-        $camille->changeCivility(Civility::Mr, by: new Reader(new MemberId(self::newIdentity()), $camille->accountId(), new PersonId(self::newIdentity()), readsPersonalData: true), at: new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
+        $camille->changeTitle(Title::Mr, by: new Reader(new MemberId(self::newIdentity()), $camille->accountId(), new PersonId(self::newIdentity()), readsPersonalData: true), at: new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
         $camille->releaseEvents();
         $persons->save($camille);
 
@@ -122,7 +122,7 @@ class DynamoPersonRepositoryTest extends ApiTestCase
         $savedBefore = PersonDocument::of($camille);
         $this->assertSame('mr', $savedBefore['title']);
         unset($savedBefore['title']);
-        $this->assertSame(Civility::X, PersonDocument::person($savedBefore)->civility());
+        $this->assertSame(Title::X, PersonDocument::person($savedBefore)->title());
     }
 
     public function testAContactAnAiCollectedIsReadBackCreatedByAnAiAndAPersonSavedBeforeByHand(): void
@@ -130,7 +130,7 @@ class DynamoPersonRepositoryTest extends ApiTestCase
         $persons = self::service(PersonRepository::class);
         $accountId = new AccountId(self::newIdentity());
         $collector = new Reader(new MemberId(self::newIdentity()), $accountId, new PersonId(self::newIdentity()), readsPersonalData: true);
-        $grace = Person::collectAsContact($collector, new NewContact(new PersonId(self::newIdentity()), new ContactCard(new PersonName('Grace', 'Hopper'), new ContactDetails(), Civility::X, null, ExternalReferences::none()), [new OrganizationId(self::newIdentity())]), new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS), Origin::Ai);
+        $grace = Person::collectAsContact($collector, new NewContact(new PersonId(self::newIdentity()), new ContactCard(new PersonName('Grace', 'Hopper'), new ContactDetails(), Title::X, null, ExternalReferences::none()), [new OrganizationId(self::newIdentity())]), new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS), Origin::Ai);
         $grace->releaseEvents();
         $persons->save($grace);
 

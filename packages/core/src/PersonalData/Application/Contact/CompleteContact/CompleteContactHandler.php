@@ -32,7 +32,7 @@ final readonly class CompleteContactHandler implements CommandHandler
     {
         $contact = $this->persons->get(new PersonId($command->id));
         $heldBefore = $contact->referencesHeld();
-        $contact->completeWith(ContactSupplement::given($command->civility, $command->jobTitle, $command->email, $command->phoneNumber, $command->links), by: $this->readers->readerFrom(new MemberId($command->readerId)), at: $command->executedAt);
+        $contact->completeWith(ContactSupplement::given($command->title, $command->jobTitle, $command->email, $command->phoneNumber, $command->links), by: $this->readers->readerFrom(new MemberId($command->readerId)), at: $command->executedAt);
         $this->emails->ensureAvailableFor($contact);
         $this->references->ensureAvailableFor($contact, $heldBefore);
         $this->persons->save($contact);

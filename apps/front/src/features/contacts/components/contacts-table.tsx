@@ -12,13 +12,13 @@ import {
 } from '@/shared/hooks/use-previewed-rows'
 import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
-import { CivilityMark } from '@/shared/ui/civility-mark'
 import { ContactAvatar } from '@/shared/ui/contact-avatar'
 import { LastExchange } from '@/shared/ui/event/exchange-on-its-day'
 import { HeldByMark } from '@/shared/ui/held-by-mark'
 import { OrganizationAvatar } from '@/shared/ui/organization-avatar'
 import { PreviewButton } from '@/shared/ui/preview-button'
 import { TemperatureDot } from '@/shared/ui/temperature-badge'
+import { TitleMark } from '@/shared/ui/title-mark'
 import { type ContactInList, fullNameOf } from '../queries'
 import { ContactReach } from './contact-reach'
 import { ContactTags } from './contact-tags'
@@ -119,7 +119,7 @@ function ContactRow({ contact, active, onActivate, onPointerEnter, onChoose, pre
               >
                 {name}
               </Link>
-              <CivilityMark civility={contact.title} />
+              <TitleMark title={contact.title} />
               <TemperatureDot temperature={contact.temperature} />
             </div>
             {contact.jobTitle && <p className="truncate text-muted-foreground text-xs">{contact.jobTitle}</p>}

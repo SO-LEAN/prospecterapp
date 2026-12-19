@@ -19,9 +19,9 @@ use Prospecter\Core\PersonalData\Application\Contact\ForgetContactLeftWithoutOrg
 use Prospecter\Core\PersonalData\Application\Contact\SearchContacts\ByTemperature;
 use Prospecter\Core\PersonalData\Application\Contact\SearchContacts\SearchContacts;
 use Prospecter\Core\PersonalData\Application\Duplicate\DismissPossibleDuplicate\DismissPossibleDuplicate;
-use Prospecter\Core\PersonalData\Application\Person\ChangeCivility\ChangeCivility;
 use Prospecter\Core\PersonalData\Application\Person\ChangeJobTitle\ChangeJobTitle;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonPicture\ChangePersonPicture;
+use Prospecter\Core\PersonalData\Application\Person\ChangeTitle\ChangeTitle;
 use Prospecter\Core\PersonalData\Application\Person\RenamePerson\RenamePerson;
 use Prospecter\Core\PersonalData\Application\Person\ViewPerson\ViewPerson;
 use Prospecter\Core\PersonalData\Application\Person\ViewPersons\ViewPersons;
@@ -29,13 +29,13 @@ use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\PersonalData\Application\PossibleDuplicate;
 use Prospecter\Core\PersonalData\Contract\Event\ContactCollected;
 use Prospecter\Core\PersonalData\Domain\Event\DuplicateSuspicionLifted;
-use Prospecter\Core\PersonalData\Domain\Model\Civility;
 use Prospecter\Core\PersonalData\Domain\Model\ContactCard;
 use Prospecter\Core\PersonalData\Domain\Model\NewContact;
 use Prospecter\Core\PersonalData\Domain\Model\OrganizationId as PersonalDataOrganizationId;
 use Prospecter\Core\PersonalData\Domain\Model\Person;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\PersonName;
+use Prospecter\Core\PersonalData\Domain\Model\Title;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
@@ -131,11 +131,11 @@ final class PersonalDataContext implements Context
         $this->application->persons->save($person);
     }
 
-    #[Given(':name a la civilité :civility')]
-    public function aPersonWithTheCivility(string $name, string $civility): void
+    #[Given(':name a la civilité :title')]
+    public function aPersonWithTheTitle(string $name, string $title): void
     {
         $person = $this->scenario->personNamed($name);
-        $person->changeCivility(Civility::from(Vocabulary::civility($civility)), by: $this->scenario->managerOfPersonalDataOf($person->accountId()), at: $this->application->now());
+        $person->changeTitle(Title::from(Vocabulary::title($title)), by: $this->scenario->managerOfPersonalDataOf($person->accountId()), at: $this->application->now());
         $this->application->persons->save($person);
     }
 
@@ -183,7 +183,7 @@ final class PersonalDataContext implements Context
     public function iCollectAContactNamed(string $name, string $organization, string $firstName, string $lastName): void
     {
         $id = $this->application->newIdentity();
-        $this->application->dispatch(new CollectContact($this->application->signedIn(), $id, $firstName, $lastName, Vocabulary::civility(null), jobTitle: null, email: null, phoneNumber: null, language: null, links: [], organizationIds: [$this->scenario->idOf($organization)], executedAt: $this->application->now()));
+        $this->application->dispatch(new CollectContact($this->application->signedIn(), $id, $firstName, $lastName, Vocabulary::title(null), jobTitle: null, email: null, phoneNumber: null, language: null, links: [], organizationIds: [$this->scenario->idOf($organization)], executedAt: $this->application->now()));
         $this->scenario->rememberPerson($name, new PersonId($id));
     }
 
@@ -192,7 +192,7 @@ final class PersonalDataContext implements Context
     {
         [$firstName, $lastName] = explode(' ', $name, 2);
         $id = $this->application->newIdentity();
-        $this->application->dispatch(new CollectContact($this->application->signedIn(), $id, $firstName, $lastName, Vocabulary::civility(null), jobTitle: null, email: null, phoneNumber: null, language: null, links: [], organizationIds: [$this->scenario->idOf($organization)], executedAt: $this->application->now(), byAnAI: true));
+        $this->application->dispatch(new CollectContact($this->application->signedIn(), $id, $firstName, $lastName, Vocabulary::title(null), jobTitle: null, email: null, phoneNumber: null, language: null, links: [], organizationIds: [$this->scenario->idOf($organization)], executedAt: $this->application->now(), byAnAI: true));
         $this->scenario->rememberPerson($name, new PersonId($id));
     }
 
@@ -422,16 +422,16 @@ final class PersonalDataContext implements Context
         $this->application->dispatch(new ChangePersonPicture($this->application->signedIn(), $this->scenario->personIdOf($name), $this->scenario->upload($fileName), $this->application->now()));
     }
 
-    #[When('je change la civilité de :name en :civility')]
-    public function iChangeTheCivility(string $name, string $civility): void
+    #[When('je change la civilité de :name en :title')]
+    public function iChangeTheTitle(string $name, string $title): void
     {
-        $this->application->dispatch(new ChangeCivility($this->application->signedIn(), $this->scenario->personIdOf($name), Vocabulary::civility($civility), $this->application->now()));
+        $this->application->dispatch(new ChangeTitle($this->application->signedIn(), $this->scenario->personIdOf($name), Vocabulary::title($title), $this->application->now()));
     }
 
     #[When('je retire la civilité de :name')]
-    public function iRemoveTheCivility(string $name): void
+    public function iRemoveTheTitle(string $name): void
     {
-        $this->application->dispatch(new ChangeCivility($this->application->signedIn(), $this->scenario->personIdOf($name), Vocabulary::civility('inconnue'), $this->application->now()));
+        $this->application->dispatch(new ChangeTitle($this->application->signedIn(), $this->scenario->personIdOf($name), Vocabulary::title('inconnue'), $this->application->now()));
     }
 
     #[When('j\'efface les contacts :one et :other')]
@@ -545,10 +545,10 @@ final class PersonalDataContext implements Context
     }
 
     #[Then('sa civilité n\'est pas renseignée')]
-    public function theCivilityIsNotNoted(): void
+    public function theTitleIsNotNoted(): void
     {
         $viewed = Expect::present($this->viewed, sprintf('The person was expected, got: %s', $this->application->refusal()?->getMessage()));
-        Expect::same(Vocabulary::civility('inconnue'), $viewed->civility);
+        Expect::same(Vocabulary::title('inconnue'), $viewed->title);
     }
 
     #[Then('je vois les fiches :')]
@@ -628,7 +628,7 @@ final class PersonalDataContext implements Context
     {
         $values = Vocabulary::values(Vocabulary::rows($table));
         $id = $this->application->newIdentity();
-        $this->application->dispatch(new CollectContact($this->application->signedIn(), $id, $values['prénom'], $values['nom'], Vocabulary::civility($values['Civilité']), $values['fonction'], $values['e-mail'], $values['téléphone'], $values['langue'], Vocabulary::links($values), $organizationIds, $this->application->now()));
+        $this->application->dispatch(new CollectContact($this->application->signedIn(), $id, $values['prénom'], $values['nom'], Vocabulary::title($values['Civilité']), $values['fonction'], $values['e-mail'], $values['téléphone'], $values['langue'], Vocabulary::links($values), $organizationIds, $this->application->now()));
 
         if (null === $this->application->refusal()) {
             $this->scenario->rememberPerson($name, new PersonId($id));
@@ -641,7 +641,7 @@ final class PersonalDataContext implements Context
     private function describe(PersonCard $person): array
     {
         return [
-            'Civilité' => Vocabulary::describeCivility($person->civility),
+            'Civilité' => Vocabulary::describeTitle($person->title),
             'prénom' => (string) $person->firstName,
             'nom' => (string) $person->lastName,
             'fonction' => (string) $person->jobTitle,

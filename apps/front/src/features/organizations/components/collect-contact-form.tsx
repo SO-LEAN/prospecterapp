@@ -3,13 +3,13 @@ import { useEffect, useState } from 'react'
 import { Controller, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { applyViolations } from '@/shared/api/problem'
-import { CivilityField } from '@/shared/forms/civility'
 import { FormField } from '@/shared/forms/form-field'
 import { type FormLayout, inACard } from '@/shared/forms/form-layout'
 import { useGuardedForm } from '@/shared/forms/guarded-form'
 import { PersonContactDetailsFields } from '@/shared/forms/person-contact-details'
 import { PersonNameFields } from '@/shared/forms/person-name'
 import { under } from '@/shared/forms/section-form'
+import { TitleField } from '@/shared/forms/title'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { useOpening } from '@/shared/ui/editable-section'
@@ -107,7 +107,7 @@ export function CollectContactForm({
       )}
       <Group title={t('organizations.contacts.identity')}>
         <PersonNameFields form={form} path={under<CollectContactValues>('name')} />
-        <CivilityField form={form} name="title" />
+        <TitleField form={form} name="title" />
         <FormField
           form={form}
           name="jobTitle"

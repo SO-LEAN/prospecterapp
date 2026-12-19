@@ -50,7 +50,7 @@ final readonly class NameContactsHandler implements QueryHandler, NameContactsSe
             $card->id,
             $card->firstName,
             $card->lastName,
-            $card->civility,
+            $card->title,
             $card->jobTitle,
             $card->masked ? null : $card->email,
             $card->masked ? null : self::e164Of($card->phoneNumber),

@@ -33,6 +33,6 @@ final readonly class Addressees
         $named = $this->names->nameOf($reader, $contact);
         $organization = AddresseeOrganization::shownAmong($this->organizations->of($accountId, $contact));
 
-        return new Addressee($named->firstName, $named->lastName, $named->civility, $organization?->name, $named->jobTitle);
+        return new Addressee($named->firstName, $named->lastName, $named->title, $organization?->name, $named->jobTitle);
     }
 }

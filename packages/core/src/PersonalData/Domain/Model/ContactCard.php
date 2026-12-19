@@ -18,7 +18,7 @@ final readonly class ContactCard
     public function __construct(
         public PersonName $name = new PersonName(),
         public ContactDetails $contactDetails = new ContactDetails(),
-        public Civility $civility = Civility::X,
+        public Title $title = Title::X,
         public ?string $jobTitle = null,
         ?ExternalReferences $references = null,
     ) {

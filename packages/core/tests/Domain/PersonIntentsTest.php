@@ -7,7 +7,6 @@ namespace Tests\Core\Domain;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\PersonalData\Domain\Event\ProfileCollected;
-use Prospecter\Core\PersonalData\Domain\Model\Civility;
 use Prospecter\Core\PersonalData\Domain\Model\ContactSupplement;
 use Prospecter\Core\PersonalData\Domain\Model\Person;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
@@ -15,6 +14,7 @@ use Prospecter\Core\PersonalData\Domain\Model\PersonIntent;
 use Prospecter\Core\PersonalData\Domain\Model\PersonName;
 use Prospecter\Core\PersonalData\Domain\Model\Purpose;
 use Prospecter\Core\PersonalData\Domain\Model\Reader;
+use Prospecter\Core\PersonalData\Domain\Model\Title;
 use Prospecter\Core\PersonalData\Domain\Rule\PersonPossibilities;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
 use Prospecter\Core\SharedKernel\Domain\Contact\PhoneNumber;
@@ -113,12 +113,12 @@ class PersonIntentsTest extends TestCase
             match ($intent) {
                 PersonIntent::Rename => $person->rename(new PersonName('Ada'), $by, new \DateTimeImmutable(self::AT)),
                 PersonIntent::ChangeJobTitle => $person->changeJobTitle('Directrice commerciale', $by, new \DateTimeImmutable(self::AT)),
-                PersonIntent::ChangeCivility => $person->changeCivility(Civility::Ms, $by, new \DateTimeImmutable(self::AT)),
+                PersonIntent::ChangeTitle => $person->changeTitle(Title::Ms, $by, new \DateTimeImmutable(self::AT)),
                 PersonIntent::ChangeContactDetails => $person->changeContactDetails(new ContactDetails(phoneNumber: PhoneNumber::of('03 88 00 00 00')), ExternalReferences::none(), $by, new \DateTimeImmutable(self::AT)),
                 PersonIntent::ChangePicture => $person->changePicture(new File('https://storage.test/ada.png', 'png', 1024), $by, new \DateTimeImmutable(self::AT)),
                 PersonIntent::Forget => $person->forget($by, new \DateTimeImmutable(self::AT)),
                 PersonIntent::DismissPossibleDuplicate => $person->dismissSuspicionOf($this->suspectedDuplicateOf($person), $by, new \DateTimeImmutable(self::AT)),
-                PersonIntent::Complete => $person->completeWith(new ContactSupplement(Civility::Ms, 'Directrice technique'), $by, new \DateTimeImmutable(self::AT)),
+                PersonIntent::Complete => $person->completeWith(new ContactSupplement(Title::Ms, 'Directrice technique'), $by, new \DateTimeImmutable(self::AT)),
             };
         } catch (NotFound|BusinessRuleViolation) {
             return false;

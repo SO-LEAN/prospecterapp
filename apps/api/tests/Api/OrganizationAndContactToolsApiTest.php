@@ -39,7 +39,7 @@ class OrganizationAndContactToolsApiTest extends ApiTestCase
         $this->assertSame($name, $renamed['name']);
     }
 
-    public function testTheAiChangesTheCivilityOfAContact(): void
+    public function testTheAiChangesTheTitleOfAContact(): void
     {
         $ada = $this->ada();
 

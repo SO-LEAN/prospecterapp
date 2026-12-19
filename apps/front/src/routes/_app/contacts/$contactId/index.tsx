@@ -44,13 +44,13 @@ import { useSalesCalendar } from '@/shared/hooks/use-sales-calendar'
 import { notFoundWhenTheApiSaysSo, uuidParams } from '@/shared/lib/route-params'
 import { Badge } from '@/shared/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
-import { CivilityMark } from '@/shared/ui/civility-mark'
 import { CreatedByAnAIBadge } from '@/shared/ui/created-by-an-ai-badge'
 import { FeedAndRail, Rail } from '@/shared/ui/feed-and-rail'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
 import { TemperatureBadge } from '@/shared/ui/temperature-badge'
+import { TitleMark } from '@/shared/ui/title-mark'
 
 export const Route = createFileRoute('/_app/contacts/$contactId/')({
   params: uuidParams('contactId'),
@@ -97,7 +97,7 @@ function ContactPage() {
         title={
           <span className="inline-flex max-w-full items-center gap-2">
             <span className="truncate">{name}</span>
-            <CivilityMark civility={contact.title} />
+            <TitleMark title={contact.title} />
           </span>
         }
         description={
@@ -145,7 +145,7 @@ function ContactPage() {
 type OfTheContact = { contact: Contact; name: string }
 
 /**
- * The rail beside the feed: the means to reach the contact, their organizations, their name and civility, their job
+ * The rail beside the feed: the means to reach the contact, their organizations, their name and title, their job
  * title, then their tags, each still edited in place.
  */
 function ContactRail({ contact }: { contact: Contact }) {

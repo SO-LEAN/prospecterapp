@@ -2,14 +2,14 @@ import { render, screen, waitFor } from '@testing-library/react'
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { describe, expect, it } from 'vitest'
-import { type Civility, CivilityField, UNKNOWN_CIVILITY } from './civility'
+import { type Title, TitleField, UNKNOWN_TITLE } from './title'
 
 function ATitleWithTheCursor() {
-  const form = useForm<{ title: Civility }>({ defaultValues: { title: UNKNOWN_CIVILITY } })
+  const form = useForm<{ title: Title }>({ defaultValues: { title: UNKNOWN_TITLE } })
   useEffect(() => {
     form.setFocus('title')
   }, [form])
-  return <CivilityField form={form} name="title" />
+  return <TitleField form={form} name="title" />
 }
 
 describe('the title list', () => {

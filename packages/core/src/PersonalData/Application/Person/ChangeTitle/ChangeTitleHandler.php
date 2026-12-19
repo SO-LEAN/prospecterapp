@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Prospecter\Core\PersonalData\Application\Person\ChangeCivility;
+namespace Prospecter\Core\PersonalData\Application\Person\ChangeTitle;
 
-use Prospecter\Core\PersonalData\Domain\Model\Civility;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
+use Prospecter\Core\PersonalData\Domain\Model\Title;
 use Prospecter\Core\PersonalData\Domain\Port\Readers;
 use Prospecter\Core\PersonalData\Domain\Repository\PersonRepository;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
@@ -13,7 +13,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-final readonly class ChangeCivilityHandler implements CommandHandler
+final readonly class ChangeTitleHandler implements CommandHandler
 {
     use PublishesEvents;
 
@@ -21,10 +21,10 @@ final readonly class ChangeCivilityHandler implements CommandHandler
     {
     }
 
-    public function __invoke(ChangeCivility $command): void
+    public function __invoke(ChangeTitle $command): void
     {
         $person = $this->persons->get(new PersonId($command->id));
-        $person->changeCivility(Civility::of($command->civility), by: $this->readers->readerFrom(new MemberId($command->readerId)), at: $command->executedAt);
+        $person->changeTitle(Title::of($command->title), by: $this->readers->readerFrom(new MemberId($command->readerId)), at: $command->executedAt);
         $this->persons->save($person);
         $this->publishWhatHappenedTo($person);
     }

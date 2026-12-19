@@ -46,10 +46,10 @@ final class MessageTemplateTest extends TestCase
         $this->assertSame('Ada, CTO', MessageTemplate::of('{firstName}, {jobTitle}', null, Channel::Sms)->renderedFor($addressee)->text);
     }
 
-    #[DataProvider('civilities')]
-    public function testItAddressesAContactByTheirCivility(string $civility, string $rendered): void
+    #[DataProvider('titles')]
+    public function testItAddressesAContactByTheirTitle(string $title, string $rendered): void
     {
-        $addressee = new Addressee('Grace', 'Hopper', $civility, null, null);
+        $addressee = new Addressee('Grace', 'Hopper', $title, null, null);
 
         $this->assertSame($rendered, MessageTemplate::of('Bonjour {title} {lastName},', null, Channel::Sms)->renderedFor($addressee)->text);
     }
@@ -57,7 +57,7 @@ final class MessageTemplateTest extends TestCase
     /**
      * @return iterable<string, array{string, string}>
      */
-    public static function civilities(): iterable
+    public static function titles(): iterable
     {
         yield 'ms' => ['ms', 'Bonjour Madame Hopper,'];
         yield 'mr' => ['mr', 'Bonjour Monsieur Hopper,'];

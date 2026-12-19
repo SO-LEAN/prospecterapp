@@ -17,7 +17,7 @@ final readonly class ContactNameResponse
         public string $personId,
         public ?string $firstName,
         public ?string $lastName,
-        public string $civility,
+        public string $title,
         public ?string $jobTitle,
         public ?string $email = null,
         public ?string $phoneNumber = null,

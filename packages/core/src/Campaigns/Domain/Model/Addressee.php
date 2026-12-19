@@ -13,7 +13,7 @@ final readonly class Addressee
     public function __construct(
         public ?string $firstName,
         public ?string $lastName,
-        public string $civility,
+        public string $title,
         public ?string $organization,
         public ?string $jobTitle,
     ) {
@@ -28,9 +28,9 @@ final readonly class Addressee
 
     /** How a message addresses them: Madame or Monsieur. It is empty while their title is unknown. */
     #[\NoDiscard]
-    public function civilityTitle(): string
+    public function salutation(): string
     {
-        return match ($this->civility) {
+        return match ($this->title) {
             'ms' => 'Madame',
             'mr' => 'Monsieur',
             default => '',

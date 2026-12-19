@@ -42,7 +42,7 @@ final class CompletionContext implements Context
     public function iCompleteTheContact(string $name, TableNode $table): void
     {
         $values = Vocabulary::values(Vocabulary::rows($table));
-        $this->application->dispatch(new CompleteContact($this->application->signedIn(), $this->scenario->personIdOf($name), Vocabulary::civility($values['Civilité']), $values['fonction'], $values['e-mail'], $values['téléphone'], Vocabulary::links($values), $this->application->now()));
+        $this->application->dispatch(new CompleteContact($this->application->signedIn(), $this->scenario->personIdOf($name), Vocabulary::title($values['Civilité']), $values['fonction'], $values['e-mail'], $values['téléphone'], Vocabulary::links($values), $this->application->now()));
     }
 
     #[When('je complète l\'organisation :name :')]
@@ -56,7 +56,7 @@ final class CompletionContext implements Context
     public function iCompareTheContact(string $name, TableNode $table): void
     {
         $values = Vocabulary::values(Vocabulary::rows($table));
-        $this->comparison = $this->application->compareWithContact(new CompareWithContact($this->application->signedIn(), $this->scenario->personIdOf($name), Vocabulary::civility($values['Civilité']), $values['fonction'], $values['e-mail'], $values['téléphone'], Vocabulary::links($values)));
+        $this->comparison = $this->application->compareWithContact(new CompareWithContact($this->application->signedIn(), $this->scenario->personIdOf($name), Vocabulary::title($values['Civilité']), $values['fonction'], $values['e-mail'], $values['téléphone'], Vocabulary::links($values)));
     }
 
     #[When('je compare l\'organisation :name à :')]

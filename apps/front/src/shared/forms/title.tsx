@@ -6,35 +6,35 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { FormField, type FormFieldProps } from './form-field'
 
 /** Unknown (x) comes first: the choice for a contact whose title is not recorded. */
-export const CIVILITIES = ['x', 'ms', 'mr'] as const
+export const TITLES = ['x', 'ms', 'mr'] as const
 
-export type Civility = (typeof CIVILITIES)[number]
+export type Title = (typeof TITLES)[number]
 
-export const UNKNOWN_CIVILITY: Civility = 'x'
+export const UNKNOWN_TITLE: Title = 'x'
 
-export const civilitySchema = z.enum(CIVILITIES)
+export const titleSchema = z.enum(TITLES)
 
 type SelectProps = {
   ref?: Ref<HTMLButtonElement>
   id?: string
-  value: Civility
-  onChange: (civility: Civility) => void
+  value: Title
+  onChange: (title: Title) => void
   'aria-invalid'?: boolean
   'aria-describedby'?: string
 }
 
-function CivilitySelect({ ref, value, onChange, ...trigger }: SelectProps) {
+function TitleSelect({ ref, value, onChange, ...trigger }: SelectProps) {
   const { t } = useTranslation()
 
   return (
-    <Select value={value} onValueChange={(next) => onChange(civilitySchema.parse(next))}>
+    <Select value={value} onValueChange={(next) => onChange(titleSchema.parse(next))}>
       <SelectTrigger ref={ref} className="w-full" {...trigger}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        {CIVILITIES.map((civility) => (
-          <SelectItem key={civility} value={civility}>
-            {t(`civilities.${civility}`)}
+        {TITLES.map((title) => (
+          <SelectItem key={title} value={title}>
+            {t(`titles.${title}`)}
           </SelectItem>
         ))}
       </SelectContent>
@@ -46,7 +46,7 @@ function CivilitySelect({ ref, value, onChange, ...trigger }: SelectProps) {
  * A contact's title, in a `FormField`, never required. The `Controller` wraps the field. The field gives its label
  * and its error to its direct child, the list itself.
  */
-export function CivilityField<Values extends FieldValues>({
+export function TitleField<Values extends FieldValues>({
   form,
   name,
   ...field
@@ -61,11 +61,11 @@ export function CivilityField<Values extends FieldValues>({
         <FormField
           form={form}
           name={name}
-          label={t('fields.civility')}
+          label={t('fields.title')}
           optional={t('common.optional')}
           {...field}
         >
-          <CivilitySelect ref={ref} value={value} onChange={onChange} />
+          <TitleSelect ref={ref} value={value} onChange={onChange} />
         </FormField>
       )}
     />

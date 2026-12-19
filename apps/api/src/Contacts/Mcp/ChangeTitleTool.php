@@ -14,14 +14,14 @@ use App\Shared\Mcp\ToolInputs;
 use App\Shared\Mcp\ToolResults;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
-use Prospecter\Core\PersonalData\Application\Person\ChangeCivility\ChangeCivility;
+use Prospecter\Core\PersonalData\Application\Person\ChangeTitle\ChangeTitle;
 use Symfony\Component\Clock\ClockInterface;
 
 /**
  * `PATCH /api/contacts/{id}/title`, for an AI (ADR 0163).
  */
 #[Adapts('api_contacts_change_title')]
-final readonly class ChangeCivilityTool
+final readonly class ChangeTitleTool
 {
     public function __construct(
         private ToolAccess $access,
@@ -47,7 +47,7 @@ final readonly class ChangeCivilityTool
         $this->access->denyUnlessGranted('ROLE_PROSPECTOR');
         $input = $this->inputs->valid(new TitleInput($title));
         $memberId = $this->access->member()->memberId();
-        $this->commandBus->dispatch(new ChangeCivility(readerId: $memberId, id: $id, civility: $input->title, executedAt: $this->clock->now()), $this->revisions->readAt($id, $revision));
+        $this->commandBus->dispatch(new ChangeTitle(readerId: $memberId, id: $id, title: $input->title, executedAt: $this->clock->now()), $this->revisions->readAt($id, $revision));
 
         return $this->results->of($this->contactComposition->read($memberId, $id));
     }

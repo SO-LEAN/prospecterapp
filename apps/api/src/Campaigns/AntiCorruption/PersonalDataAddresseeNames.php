@@ -29,6 +29,6 @@ final readonly class PersonalDataAddresseeNames implements AddresseeNames
         ($this->nameContactsService)(new NameContacts($reader->value, [$contact->value]), $names);
         $named = $names->names[0] ?? throw UnknownContact::identifiedBy($contact);
 
-        return new AddresseeName($named->firstName, $named->lastName, $named->civility, $named->jobTitle);
+        return new AddresseeName($named->firstName, $named->lastName, $named->title, $named->jobTitle);
     }
 }

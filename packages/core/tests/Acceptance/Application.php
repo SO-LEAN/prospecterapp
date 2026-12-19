@@ -290,10 +290,10 @@ use Prospecter\Core\PersonalData\Application\Identification\PublishBookerIdentif
 use Prospecter\Core\PersonalData\Application\Identification\RecognizeCallingContact\KeptCallingContacts;
 use Prospecter\Core\PersonalData\Application\Identification\RecognizeCallingContact\RecognizeCallingContact;
 use Prospecter\Core\PersonalData\Application\Identification\RecognizeCallingContact\RecognizeCallingContactHandler;
-use Prospecter\Core\PersonalData\Application\Person\ChangeCivility\ChangeCivilityHandler;
 use Prospecter\Core\PersonalData\Application\Person\ChangeJobTitle\ChangeJobTitleHandler;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonContactDetails\ChangePersonContactDetailsHandler;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonPicture\ChangePersonPictureHandler;
+use Prospecter\Core\PersonalData\Application\Person\ChangeTitle\ChangeTitleHandler;
 use Prospecter\Core\PersonalData\Application\Person\DiscardRemovedPicture\DiscardRemovedPictureHandler;
 use Prospecter\Core\PersonalData\Application\Person\RenamePerson\RenamePersonHandler;
 use Prospecter\Core\PersonalData\Application\Person\ViewPerson\KeptPerson;
@@ -2116,7 +2116,7 @@ final class Application
             new CollectContactHandler($this->persons, $this->readers, $this->prospectedOrganizations, $this->events, $this->personEmails, $this->personReferences, $this->contactDuplicateSuspicion),
             new ChangeJobTitleHandler($this->persons, $this->readers, $this->events),
             new CompleteContactHandler($this->persons, $this->readers, $this->events, $this->personEmails, $this->personReferences),
-            new ChangeCivilityHandler($this->persons, $this->readers, $this->events),
+            new ChangeTitleHandler($this->persons, $this->readers, $this->events),
             new ForgetContactHandler($this->persons, $this->readers, $this->events),
             new DismissPossibleDuplicateOfContactHandler($this->persons, $this->readers, $this->events),
             new AddContactHandler($this->organizations, $this->knownContacts, $this->events),

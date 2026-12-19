@@ -24,7 +24,7 @@ final readonly class CompareWithContactHandler implements QueryHandler
 
     public function __invoke(CompareWithContact $query, CompareWithContactOutput $output): void
     {
-        $completion = $this->persons->get(new PersonId($query->id))->completionWith(ContactSupplement::given($query->civility, $query->jobTitle, $query->email, $query->phoneNumber, $query->links), by: $this->readers->readerFrom(new MemberId($query->readerId)));
+        $completion = $this->persons->get(new PersonId($query->id))->completionWith(ContactSupplement::given($query->title, $query->jobTitle, $query->email, $query->phoneNumber, $query->links), by: $this->readers->readerFrom(new MemberId($query->readerId)));
         $output->present(new Comparison($completion->completed, $completion->differing));
     }
 }

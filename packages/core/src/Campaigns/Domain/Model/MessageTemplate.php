@@ -63,7 +63,7 @@ final readonly class MessageTemplate
     private static function valueOf(MessageVariable $variable, Addressee $addressee): string
     {
         return match ($variable) {
-            MessageVariable::Title => $addressee->civilityTitle(),
+            MessageVariable::Title => $addressee->salutation(),
             MessageVariable::FirstName => $addressee->firstName ?? '',
             MessageVariable::LastName => $addressee->lastName ?? '',
             MessageVariable::Organization => $addressee->organization ?? '',

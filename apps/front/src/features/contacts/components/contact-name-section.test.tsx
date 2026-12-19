@@ -18,7 +18,7 @@ vi.mock('@/shared/auth/session', () => ({
 
 const CAMILLE = '0190a1c0-0000-7000-8000-000000000001'
 
-const camille = (links: Partial<Contact['_links']>, civility: Contact['title'] = 'x'): Contact => ({
+const camille = (links: Partial<Contact['_links']>, title: Contact['title'] = 'x'): Contact => ({
   prospectingStatus: 'neverContacted',
   temperature: 'none',
   id: CAMILLE,
@@ -26,7 +26,7 @@ const camille = (links: Partial<Contact['_links']>, civility: Contact['title'] =
   name: { firstName: 'Camille', lastName: 'Martin' },
   possibleDuplicates: [],
   createdByAnAI: false,
-  title: civility,
+  title: title,
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   masked: false,
   _links: { self: { href: `/api/contacts/${CAMILLE}`, method: 'GET' }, ...links },
@@ -49,13 +49,13 @@ function renderTheSection(contact: Contact) {
 afterEach(() => theApi.mockReset())
 
 describe('the name of a contact', () => {
-  it('shows the civility noted beside the name', () => {
+  it('shows the title noted beside the name', () => {
     renderTheSection(camille({}, 'mr'))
 
     expect(screen.getByText('Civilité').nextSibling).toHaveTextContent('Monsieur')
   })
 
-  it('invites the member to choose a civility not noted yet, and the invitation opens the name', async () => {
+  it('invites the member to choose a title not noted yet, and the invitation opens the name', async () => {
     const user = renderTheSection(camille(theRightToChangeIt))
 
     await user.click(screen.getByRole('button', { name: 'Choisir la civilité' }))
@@ -78,7 +78,7 @@ describe('the name of a contact', () => {
     await waitFor(() => expect(screen.getByLabelText(field)).toHaveFocus())
   })
 
-  it('shows only a dash for a civility it cannot note, even while the name can change', () => {
+  it('shows only a dash for a title it cannot note, even while the name can change', () => {
     renderTheSection(camille({ rename: theRightToChangeIt.rename }))
 
     expect(screen.queryByRole('button', { name: 'Choisir la civilité' })).not.toBeInTheDocument()
@@ -94,7 +94,7 @@ describe('the name of a contact', () => {
     ])
   })
 
-  it('notes the civility with the name, never required', async () => {
+  it('notes the title with the name, never required', async () => {
     const sent: Array<{ url: string; body: unknown }> = []
     theApi.mockImplementation(async (input) => {
       const request = input as Request
@@ -157,7 +157,7 @@ describe('the name of a contact', () => {
     )
   })
 
-  it('removes the civility when none is chosen again', async () => {
+  it('removes the title when none is chosen again', async () => {
     const sent: Array<{ url: string; body: unknown }> = []
     theApi.mockImplementation(async (input) => {
       const request = input as Request
@@ -176,7 +176,7 @@ describe('the name of a contact', () => {
     )
   })
 
-  it('does not send the civility when it did not change', async () => {
+  it('does not send the title when it did not change', async () => {
     const sent: string[] = []
     theApi.mockImplementation(async (input) => {
       sent.push(new URL((input as Request).url).pathname)
