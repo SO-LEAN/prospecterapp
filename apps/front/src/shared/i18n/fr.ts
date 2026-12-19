@@ -515,6 +515,10 @@ export const fr = {
     attachTo: 'Rattacher à {{name}}',
     newOrganization: 'Nouvelle organisation',
     searchOrganization: 'Rechercher une de mes organisations…',
+    transfer: 'Transférer à un collègue',
+    transferTitle: 'Transférer {{name}} à un collègue',
+    transferTo: 'Transférer à {{name}}',
+    transferred: 'Contact transféré',
   },
   fields: {
     civility: 'Civilité',
@@ -1987,7 +1991,7 @@ export const fr = {
     contactToAttachOfAnother:
       'Seul le membre qui a rendez-vous avec ce contact s’en occupe jusqu’à son rattachement.',
     notAColleague: 'Un contact ne se transfère qu’à un membre du compte.',
-    notAContactToAttach: 'Un contact rattaché appartient à tout le compte : il ne se transfère pas.',
+    notAContactToAttach: 'Un contact rattaché appartient à tout le compte : il ne se transfère pas.',
     contactWithoutOrganization: 'Un contact est rattaché à au moins une organisation.',
     personalDataManagersOnly: 'Il faut le droit de gérer les données personnelles.',
     thePersonOrAPersonalDataManagerOnly:

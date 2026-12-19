@@ -66,3 +66,28 @@ async function createdToAttachTo({
   })
   return organization._links.addContact
 }
+
+/**
+ * Transfers a contact to attach to a colleague, who holds them from then on with the to-dos still to do (ADR 0146).
+ * The page no longer says when they are erased: that is the colleague's concern. The to-dos move once the reactions
+ * have run.
+ */
+export function useTransfer(onTransferred: () => void) {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ transfer, colleagueId }: { transfer: Link; colleagueId: string }) =>
+      perform('transferContact', { link: transfer, body: { colleagueId } }),
+    onSuccess: () => {
+      toast.success(t('toAttach.transferred'))
+      onTransferred()
+      readAgainAfterTheReactions(
+        queryClient,
+        queryKeys.contact,
+        queryKeys.exchangesToProcess,
+        queryKeys.myCalendar,
+      )
+    },
+  })
+}
