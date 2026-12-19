@@ -42,7 +42,7 @@ final readonly class SignUps
      * says the email is verified too, once no other user holds it: its pool lets two users confirm one email, which
      * Cognito refuses.
      *
-     * @throws SignUpCodeRefused   for a wrong or expired code, or a sign-up Cognito does not know
+     * @throws CodeRefused         for a wrong or expired code, or a sign-up Cognito does not know
      * @throws EmailTakenMeanwhile when another user confirmed the email first
      */
     public function confirm(string $id, string $code): void
@@ -128,18 +128,18 @@ final readonly class SignUps
     }
 
     /**
-     * @throws SignUpCodeRefused for a sign-up Cognito does not know, told as a wrong code
+     * @throws CodeRefused for a sign-up Cognito does not know, told as a wrong code
      */
     private function emailToConfirmOf(string $id): string
     {
-        return $this->emailOf($id) ?? throw SignUpCodeRefused::mismatch();
+        return $this->emailOf($id) ?? throw CodeRefused::mismatch();
     }
 
     private static function codeRefusal(CognitoIdentityProviderException $refusal): \Throwable
     {
         return match ($refusal->getAwsErrorCode()) {
-            'CodeMismatchException', self::USER_NOT_FOUND => SignUpCodeRefused::mismatch(),
-            'ExpiredCodeException' => SignUpCodeRefused::expired(),
+            'CodeMismatchException', self::USER_NOT_FOUND => CodeRefused::mismatch(),
+            'ExpiredCodeException' => CodeRefused::expired(),
             default => $refusal,
         };
     }
