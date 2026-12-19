@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\App\Api;
 
 use App\Shared\Typed;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Tests\App\Base\ApiTestCase;
@@ -21,6 +22,12 @@ class ImpersonationApiTest extends ApiTestCase
     use CallsTheMcpServer;
     use ReadsResources;
 
+    /** The sections of my account that roles open, in the order my account links them. */
+    private const array SECTIONS_BY_ROLE = ['dashboard', 'organizations', 'contacts', 'calendar', 'campaigns', 'toDos', 'pipeline', 'signUps', 'members', 'synchronizeSchoolHolidays'];
+
+    /** What a prospector with the personal data reaches, and a super administrator who holds no role of theirs does not. */
+    private const array SECTIONS_OF_A_PROSPECTOR_WITH_THE_PERSONAL_DATA = ['dashboard', 'organizations', 'contacts', 'calendar', 'campaigns', 'toDos', 'pipeline'];
+
     public function testTheSuperAdministratorSeesProspecterAsAMemberOfAnyAccount(): void
     {
         $this->aMemberOfAnotherAccount('member');
@@ -30,13 +37,27 @@ class ImpersonationApiTest extends ApiTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertSame('Another account', self::valueAt($account, 'organization', 'legalIdentity', 'corporateName'));
-        $this->assertArrayNotHasKey('signUps', self::record(self::valueAt($account, '_links')));
+        $this->assertSame(self::SECTIONS_OF_A_PROSPECTOR_WITH_THE_PERSONAL_DATA, array_values(array_intersect(self::SECTIONS_BY_ROLE, array_keys(self::record(self::valueAt($account, '_links'))))));
     }
 
-    public function testAnAdministratorOfAnAccountMayNotTakeAMembersPlace(): void
+    /**
+     * The profiles of an account, none of whom is a super administrator.
+     *
+     * @return iterable<string, list<Role>>
+     */
+    public static function membersOfAnAccount(): iterable
+    {
+        yield 'assistant' => [Role::User];
+        yield 'prospector' => [Role::User, Role::Prospector];
+        yield 'prospector with the personal data' => [Role::User, Role::Prospector, Role::PersonalData];
+        yield 'administrator' => [Role::User, Role::Admin];
+    }
+
+    #[DataProvider('membersOfAnAccount')]
+    public function testOnlyTheSuperAdministratorTakesAMembersPlace(Role ...$roles): void
     {
         $this->aMemberOfTheFixtures('member', Role::User, Role::Prospector);
-        $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
+        $this->login($this->aMemberOfTheFixtures('caller', ...$roles));
 
         $problem = $this->inThePlaceOf('member', 'GET', '/api/me');
 
