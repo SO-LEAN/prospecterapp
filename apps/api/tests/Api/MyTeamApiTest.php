@@ -78,26 +78,13 @@ class MyTeamApiTest extends ApiTestCase
         $this->assertSame([['name' => ['firstName' => 'Camille', 'lastName' => 'Martin'], 'email' => 'prospector@solean-it.io', 'picture' => null, 'roles' => ['prospector', 'personalData']]], self::withoutLinks([$colleague]));
     }
 
-    public function testISeeWhichMemberIAm(): void
-    {
-        $this->login('assistant-user');
-
-        $team = $this->requestJson('GET', '/api/me/team');
-
-        $this->assertSame(
-            [false, true, false],
-            [self::valueAt($team, 'members', 0, 'me'), self::valueAt($team, 'members', 1, 'me'), self::valueAt($team, 'members', 2, 'me')],
-        );
-    }
-
     /**
-     * The members as they are, without their ids, whether they are me, and what I may do on them, which
-     * `TeamRolesChangeApiTest` reads.
+     * The members as they are, without their ids and what I may do on them, which `TeamRolesChangeApiTest` reads.
      *
      * @return list<array<string, mixed>>
      */
     private static function withoutLinks(mixed $members): array
     {
-        return array_map(static fn (array $member): array => array_diff_key($member, ['id' => true, 'me' => true, '_links' => true]), Typed::documents($members));
+        return array_map(static fn (array $member): array => array_diff_key($member, ['id' => true, '_links' => true]), Typed::documents($members));
     }
 }

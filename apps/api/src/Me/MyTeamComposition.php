@@ -43,7 +43,7 @@ final readonly class MyTeamComposition
         $profiles = $this->profilesOf($me, $team->team->members);
 
         return new TeamResource(
-            array_map(fn (Teammate $member): TeammateResource => $this->teammateOf($member, $member->memberId === $me, $profiles[$member->personId] ?? null, $team->teammateLinks[$member->memberId]), $team->team->members),
+            array_map(fn (Teammate $member): TeammateResource => $this->teammateOf($member, $profiles[$member->personId] ?? null, $team->teammateLinks[$member->memberId]), $team->team->members),
             new TeamLinksResource($this->links->to('api_me_team'), $team->links->registerMember),
         );
     }
@@ -61,11 +61,10 @@ final readonly class MyTeamComposition
         return $kept->persons;
     }
 
-    private function teammateOf(Teammate $member, bool $isMe, ?PersonCard $profile, TeammateLinksResource $links): TeammateResource
+    private function teammateOf(Teammate $member, ?PersonCard $profile, TeammateLinksResource $links): TeammateResource
     {
         return new TeammateResource(
             $member->memberId,
-            $isMe,
             new PersonNameResource($profile?->firstName, $profile?->lastName),
             $profile?->email,
             $this->images->create($profile?->picture?->url),

@@ -261,7 +261,7 @@ describe('the card of a contact', () => {
     expect(await screen.findByRole('button', { name: 'Rattraper Gmail' })).toBeInTheDocument()
   })
 
-  it('offers to transfer a contact to attach to a colleague when the page links it', async () => {
+  it('offers to transfer a contact to attach to a colleague when the page links it, naming the contact', async () => {
     theApiAnswers(
       theContact({
         toAttach: {
@@ -278,8 +278,11 @@ describe('the card of a contact', () => {
     )
 
     await renderTheSpaAt(`/contacts/${ADA}`)
+    await userEvent.click(await screen.findByRole('button', { name: 'Transférer à un collègue' }))
 
-    expect(await screen.findByRole('button', { name: 'Transférer à un collègue' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('dialog', { name: 'Transférer Ada Lovelace à un collègue' }),
+    ).toBeInTheDocument()
   })
 
   it('offers no transfer of a contact to attach that a colleague holds', async () => {

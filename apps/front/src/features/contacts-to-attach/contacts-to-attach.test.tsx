@@ -12,7 +12,7 @@ import { ContactToAttachLine } from './components/contact-to-attach-line'
 import { ErasureReminders } from './components/erasure-reminders'
 import { ToAttachBanner } from './components/to-attach-banner'
 import { daysBeforeErasure } from './erasure'
-import type { ContactToAttach } from './queries'
+import type { ContactToAttach, ToAttach } from './queries'
 
 const theApi = vi.hoisted(() => {
   const fetch = vi.fn<typeof globalThis.fetch>()
@@ -469,83 +469,99 @@ describe('the banner of the page of a contact to attach', () => {
 
 describe('the transfer of a contact to attach to a colleague', () => {
   const GRACE = '0190a1c0-0000-7000-8000-00000000b000'
-  const NEWCOMER = '0190a1c0-0000-7000-8000-00000000d000'
   const transfer = { href: `/api/contacts/${ADA}/transfers`, method: 'POST' }
-  const teammate = (id: string, firstName: string, lastName: string, me = false) => ({
+  const grace = { id: GRACE, name: { firstName: 'Grace', lastName: 'Hopper' }, email: 'grace@solean-it.io' }
+  const anonymous = (id: string, email: string | null) => ({
     id,
-    me,
-    name: { firstName, lastName },
-    email: `${firstName.toLowerCase()}@solean-it.io`,
-    picture: null,
-    roles: ['prospector'],
-    _links: {},
+    name: { firstName: null, lastName: null },
+    email,
   })
 
-  /** My team: me, Grace Hopper, then a newcomer who has not completed their profile yet. */
-  function theTeamIs() {
-    theApi.mockImplementation(async (input) => {
-      const request = input as Request
-      if (new URL(request.url).pathname === '/api/me/team')
-        return Response.json({
-          members: [
-            teammate('0190-me', 'Camille', 'Martin', true),
-            teammate(GRACE, 'Grace', 'Hopper'),
-            {
-              ...teammate(NEWCOMER, '', ''),
-              name: { firstName: null, lastName: null },
-              email: 'newcomer@solean-it.io',
-            },
-          ],
-          _links: { self: { href: '/api/me/team', method: 'GET' } },
-        })
-      return new Response(null, { status: 204 })
-    })
-  }
-
-  const showTheBanner = (transferring?: { name: string; transfer: typeof transfer }) =>
-    show(
+  /** The banner of Ada Lovelace's page, which lists the colleagues the API accepts, and links her transfer. */
+  const showTheBanner = (
+    colleagues: ToAttach['colleagues'],
+    transferring?: { name: string; transfer: typeof transfer },
+  ) => {
+    theApi.mockImplementation(async () => new Response(null, { status: 204 }))
+    return show(
       <ToAttachBanner
         contactId={ADA}
         toAttach={{
           lastMeetingAt: NOW.toISOString(),
           erasableFrom: new Date(2026, 11, 20).toISOString(),
-          colleagues: [],
+          colleagues,
         }}
         transferring={transferring}
       />,
     )
+  }
+
+  const openTheTransfer = async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Transférer à un collègue' }))
+    return screen.findByRole('dialog', { name: 'Transférer Ada Lovelace à un collègue' })
+  }
+
+  const offered = (dialog: HTMLElement) =>
+    within(dialog)
+      .queryAllByRole('button', { name: /^Transférer à / })
+      .map((button) => button.textContent)
 
   it('offers no transfer when the page does not link it', async () => {
-    await showTheBanner()
+    await showTheBanner([grace])
 
     expect(screen.queryByRole('button', { name: 'Transférer à un collègue' })).not.toBeInTheDocument()
   })
 
-  it('offers to transfer to each colleague, named by their e-mail until they complete their profile, but not to me', async () => {
-    theTeamIs()
-    await showTheBanner({ name: 'Ada Lovelace', transfer })
+  it('offers to transfer to the colleagues the page lists, and to no one else', async () => {
+    await showTheBanner([grace], { name: 'Ada Lovelace', transfer })
 
-    await userEvent.click(screen.getByRole('button', { name: 'Transférer à un collègue' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Transférer Ada Lovelace à un collègue' })
+    const dialog = await openTheTransfer()
 
-    expect(
-      (await within(dialog).findAllByRole('button', { name: /^Transférer à / })).map(
-        (button) => button.textContent,
-      ),
-    ).toEqual(['Transférer à Grace Hopper', 'Transférer à newcomer@solean-it.io'])
+    expect(offered(dialog)).toEqual(['Transférer à Grace Hopper'])
+    expect(dialog).not.toHaveTextContent('Aucun collègue')
   })
 
-  it('transfers the contact to the colleague chosen', async () => {
-    theTeamIs()
-    await showTheBanner({ name: 'Ada Lovelace', transfer })
+  it('names a colleague by their e-mail until they complete their profile', async () => {
+    await showTheBanner([anonymous(GRACE, 'newcomer@solean-it.io')], { name: 'Ada Lovelace', transfer })
 
-    await userEvent.click(screen.getByRole('button', { name: 'Transférer à un collègue' }))
-    await userEvent.click(await screen.findByRole('button', { name: 'Transférer à Grace Hopper' }))
+    expect(offered(await openTheTransfer())).toEqual(['Transférer à newcomer@solean-it.io'])
+  })
+
+  it('names a colleague without a name or an e-mail as a member without a name', async () => {
+    await showTheBanner([anonymous(GRACE, null)], { name: 'Ada Lovelace', transfer })
+
+    expect(offered(await openTheTransfer())).toEqual(['Transférer à Membre sans nom'])
+  })
+
+  it('says that no colleague may receive the contact when the page lists none', async () => {
+    await showTheBanner([], { name: 'Ada Lovelace', transfer })
+
+    expect(await openTheTransfer()).toHaveTextContent(
+      'Aucun collègue ne peut recevoir ce contact : il faut le droit de gérer les données personnelles.',
+    )
+  })
+
+  it('transfers the contact to the colleague chosen, then closes', async () => {
+    await showTheBanner([grace], { name: 'Ada Lovelace', transfer })
+
+    await userEvent.click(
+      within(await openTheTransfer()).getByRole('button', { name: 'Transférer à Grace Hopper' }),
+    )
 
     await waitFor(async () =>
       expect(await Promise.all(sent())).toEqual([[`/api/contacts/${ADA}/transfers`, { colleagueId: GRACE }]]),
     )
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('says the contact is transferred', async () => {
+    await showTheBanner([grace], { name: 'Ada Lovelace', transfer })
+
+    await userEvent.click(
+      within(await openTheTransfer()).getByRole('button', { name: 'Transférer à Grace Hopper' }),
+    )
+
+    expect(await screen.findByText('Contact transféré')).toBeInTheDocument()
   })
 })
 

@@ -5,12 +5,15 @@ import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { ContactAvatar } from '@/shared/ui/contact-avatar'
-import { nameOfTeammate, type Team, type Teammate } from '../queries'
+import type { Team, Teammate } from '../queries'
 import { InvitationDialog } from './invitation-dialog'
 import { RemovalConfirmation } from './removal-confirmation'
 import { RolesDialog } from './roles-dialog'
 
 type Props = { team: Team }
+
+/** A member's name as their profile gives it, or nothing while they have not completed it. */
+const nameOf = (member: Teammate) => [member.name.firstName, member.name.lastName].filter(Boolean).join(' ')
 
 /**
  * The members of my account in « Réglages », in the order they joined: their name, their e-mail and their roles, as I
@@ -50,7 +53,7 @@ function TeammateRow({ member }: { member: Teammate }) {
   const { t } = useTranslation()
   const [changingRoles, setChangingRoles] = useState(false)
   const [removing, setRemoving] = useState(false)
-  const name = nameOfTeammate(member) || t('settings.team.profileToComplete')
+  const name = nameOf(member) || t('settings.team.profileToComplete')
   const { changeRoles, remove } = member._links
 
   return (

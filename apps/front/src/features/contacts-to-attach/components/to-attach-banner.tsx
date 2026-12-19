@@ -53,6 +53,7 @@ export function ToAttachBanner({ contactId, toAttach, attaching, transferring }:
           <TransferDialog
             name={transferring.name}
             transfer={transferring.transfer}
+            colleagues={toAttach.colleagues}
             open={transferOpen}
             onClose={() => setTransferOpen(false)}
           />
