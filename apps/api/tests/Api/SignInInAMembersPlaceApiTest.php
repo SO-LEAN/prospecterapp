@@ -96,6 +96,27 @@ class SignInInAMembersPlaceApiTest extends ApiTestCase
         $this->assertTrue($this->asksACode($member.'@another.test'));
     }
 
+    public function testTheSuperAdministratorSignsAMemberOutEverywhereInTheirPlace(): void
+    {
+        $this->aMemberOfAnotherAccount('member');
+        $this->login($this->aSuperAdministrator('super-administrator'));
+        $this->inThePlaceOf('member');
+
+        $this->requestJson('POST', '/api/me/sign-in/global-sign-out');
+
+        $this->assertResponseStatusCodeSame(204);
+    }
+
+    public function testTheMemberThemselvesSignsOutEverywhereOnTheUserPoolOnly(): void
+    {
+        $this->login($this->aMemberOfAnotherAccount('member'));
+
+        $problem = $this->requestJson('POST', '/api/me/sign-in/global-sign-out');
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSame('roleNotAllowed', $problem['reason']);
+    }
+
     private function anAuthenticatorAppIsOnFor(string $member): void
     {
         self::service(CognitoIdentityProviderClient::class)->adminSetUserMFAPreference([
