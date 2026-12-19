@@ -325,6 +325,63 @@ class ContactApiTest extends ApiTestCase
         $this->assertSame(['Margaret' => 'none', 'Grace' => 'warm'], array_column(array_map(static fn (array $contact): array => [self::stringAt($contact, 'name', 'firstName'), $contact['temperature']], self::recordsAt($page, 'items')), 1, 0));
     }
 
+    public function testTheTemperatureKeepsTheContactsWithOneOfTheTemperaturesAndItsLinksKeepIt(): void
+    {
+        $this->twoHoppersOneWarm();
+
+        $page = $this->requestJson('GET', '/api/contacts?q=hop&temperature=cold,none');
+
+        $this->assertSame(['Margaret'], $this->firstNamesIn($page));
+        $this->assertSame('/api/contacts?q=hop&temperature=cold,none', self::stringAt($page, '_links', 'self', 'href'));
+    }
+
+    public function testTheContactsComeFromTheWarmest(): void
+    {
+        $this->twoHoppersOneWarm();
+
+        $this->assertSame(['Grace', 'Margaret'], $this->firstNamesIn($this->requestJson('GET', '/api/contacts?q=hop&order=warmest')));
+    }
+
+    public function testTheContactsComeFromTheColdest(): void
+    {
+        $this->twoHoppersOneWarm();
+
+        $this->assertSame(['Margaret', 'Grace'], $this->firstNamesIn($this->requestJson('GET', '/api/contacts?q=hop&order=coldest')));
+    }
+
+    public function testTheNextSliceOfTheColdestKeepsTheOrder(): void
+    {
+        $this->twoHoppersOneWarm();
+        $organization = $this->anOrganization('ACME');
+
+        for ($contact = 0; $contact < 20; ++$contact) {
+            $this->collect(['name' => ['firstName' => 'Ada '.$contact, 'lastName' => 'Hopping']], $organization);
+        }
+
+        $first = $this->requestJson('GET', '/api/contacts?q=hop&order=coldest');
+        $next = self::stringAt($first, '_links', 'next', 'href');
+        $this->assertStringStartsWith('/api/contacts?q=hop&order=coldest&after=', $next);
+        $this->assertSame(['Margaret', 'Grace'], $this->firstNamesIn($this->requestJson('GET', $next)));
+    }
+
+    public function testAnUnknownTemperatureIsRefused(): void
+    {
+        $problem = $this->requestJson('GET', '/api/contacts?temperature=hot,frozen');
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(['temperature'], $this->violatedFields($problem));
+        $this->assertSame('Give temperatures among hot, warm, mild, cool, cold and none, separated by commas.', self::stringAt($problem, 'violations', 0, 'title'));
+    }
+
+    public function testAnUnknownOrderIsRefused(): void
+    {
+        $problem = $this->requestJson('GET', '/api/contacts?order=oldest');
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(['order'], $this->violatedFields($problem));
+        $this->assertSame('The value you selected is not a valid choice.', self::stringAt($problem, 'violations', 0, 'title'));
+    }
+
     public function testAContactShowsTheirTemperature(): void
     {
         $grace = self::stringAt($this->requestJson('POST', '/api/contacts', ['name' => ['firstName' => 'Grace', 'lastName' => 'Hopper'], 'organizationIds' => [$this->anOrganization('Navy')]]), 'id');
@@ -609,6 +666,24 @@ class ContactApiTest extends ApiTestCase
 
         $this->assertResponseStatusCodeSame(409);
         $this->assertSame('notASuspectedDuplicateContact', $problem['reason']);
+    }
+
+    private function twoHoppersOneWarm(): void
+    {
+        $organization = $this->anOrganization('Navy');
+        $grace = self::stringAt($this->requestJson('POST', '/api/contacts', ['name' => ['firstName' => 'Grace', 'lastName' => 'Hopper'], 'organizationIds' => [$organization]]), 'id');
+        $this->collect(['name' => ['firstName' => 'Margaret', 'lastName' => 'Hopkins']], $organization);
+        $this->requestJson('POST', '/api/contacts/'.$grace.'/exchanges', ['channel' => 'call', 'direction' => 'outbound', 'occurredAt' => '2026-10-10T09:00:00+00:00']);
+    }
+
+    /**
+     * @param array<mixed> $page
+     *
+     * @return list<string>
+     */
+    private function firstNamesIn(array $page): array
+    {
+        return array_map(static fn (array $contact): string => self::stringAt($contact, 'name', 'firstName'), self::recordsAt($page, 'items'));
     }
 
     /**

@@ -31,13 +31,13 @@ final readonly class SearchContactsController
     }
 
     #[Route('/api/contacts', name: 'api_contacts_search', methods: ['GET'])]
-    #[OA\Get(summary: 'Search the persons my organization prospects, with their organizations. Search by name, or by email with the right to manage personal data')]
-    #[OA\Response(response: 200, description: 'A slice of contacts, most recent first, the next one at the link next', content: new Model(type: ContactListResource::class))]
+    #[OA\Get(summary: 'Search the persons my organization prospects, with their organizations. Search by name, or by email with the right to manage personal data. Rank them by temperature, or keep some temperatures')]
+    #[OA\Response(response: 200, description: 'A slice of contacts, most recent first unless ranked by temperature, the next one at the link next', content: new Model(type: ContactListResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
     #[OA\Response(response: 403, description: 'Not a prospector', content: new ProblemContent())]
     #[OA\Response(response: 422, description: 'An unknown query parameter, or an invalid value', content: new ProblemContent())]
     public function __invoke(#[CurrentUser] User $user, #[MapQueryString(validationFailedStatusCode: Response::HTTP_UNPROCESSABLE_ENTITY)] ContactListQuery $query = new ContactListQuery()): JsonResponse
     {
-        return $this->jsonResponses->of($this->contacts->search($user->memberId(), $query->q, $query->after, $query->withoutOthersContacts));
+        return $this->jsonResponses->of($this->contacts->search($user->memberId(), $query));
     }
 }

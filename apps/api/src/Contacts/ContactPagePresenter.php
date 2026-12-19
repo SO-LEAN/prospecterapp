@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Contacts;
 
 use App\Contacts\Resource\ContactListLinksResource;
+use App\PersonalData\Input\ContactListQuery;
 use App\Shared\Links;
 use Prospecter\Core\PersonalData\Application\Contact\ContactPage;
 use Prospecter\Core\PersonalData\Application\Contact\SearchContacts\SearchContactsOutput;
@@ -19,7 +20,7 @@ final class ContactPagePresenter implements SearchContactsOutput
 
     public private(set) ContactListLinksResource $links;
 
-    public function __construct(private readonly Links $routes, private readonly string $query, private readonly bool $withoutOthersContacts = false)
+    public function __construct(private readonly Links $routes, private readonly ContactListQuery $query)
     {
     }
 
@@ -41,6 +42,11 @@ final class ContactPagePresenter implements SearchContactsOutput
      */
     private function searched(): array
     {
-        return array_filter(['q' => $this->query, 'withoutOthersContacts' => $this->withoutOthersContacts ? 'true' : '']);
+        return array_filter([
+            'q' => $this->query->q,
+            'withoutOthersContacts' => $this->query->withoutOthersContacts ? 'true' : '',
+            'order' => 'newest' === $this->query->order ? '' : $this->query->order,
+            'temperature' => $this->query->temperature,
+        ]);
     }
 }
