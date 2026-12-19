@@ -42,7 +42,7 @@ jobs:
       merges: ${{ steps.checks.outputs.merges }}
       e2e: ${{ steps.checks.outputs.e2e }}
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -88,7 +88,7 @@ jobs:
       # The project whose PHP lint the check runs: PHPStan, Rector and php-cs-fixer keep their caches in its var/cache
       LINTED: ${{ fromJSON('{"core":"packages/core","api-lint":"apps/api","storage":"apps/storage"}')[matrix.check] }}
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # make secrets-branch scans the commits since dev, make commit-subjects those in neither dev nor main. The
           # number 0 is falsy in an expression: the depths are strings
@@ -102,7 +102,7 @@ jobs:
 
       - name: Cache the PHP image
         if: env.PHP == 'true'
-        uses: actions/cache@v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/images/php.tar
           key: image-${{ env.PHP_IMAGE }}
@@ -113,7 +113,7 @@ jobs:
 
       - name: Cache the Node image
         if: env.NODE == 'true'
-        uses: actions/cache@v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/images/node.tar
           key: image-${{ env.NODE_IMAGE }}
@@ -124,7 +124,7 @@ jobs:
 
       - name: Cache the Composer dependencies
         if: env.PHP == 'true'
-        uses: actions/cache@v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             apps/api/vendor
@@ -134,7 +134,7 @@ jobs:
 
       - name: Cache the pnpm dependencies
         if: env.NODE == 'true'
-        uses: actions/cache@v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/front/node_modules
           key: pnpm-${{ hashFiles('apps/front/pnpm-lock.yaml') }}
@@ -143,7 +143,7 @@ jobs:
       # of the tool's configuration, and a run restores the latest cache of the same configuration
       - name: Cache the results of the PHP lint
         if: env.LINTED != ''
-        uses: actions/cache@v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         env:
           CONFIGURATION: ${{ hashFiles('*/*/phpstan.dist.neon', '*/*/rector.php', '*/*/.php-cs-fixer.dist.php', 'packages/phpstan-rules/**/*.neon', '*/*/composer.lock') }}
         with:
@@ -156,7 +156,7 @@ jobs:
 
       - name: Cache the result of the event storming's analysis
         if: matrix.check == 'event-storming'
-        uses: actions/cache@v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         env:
           CONFIGURATION: ${{ hashFiles('packages/phpstan-rules/**/*.neon', '*/*/composer.lock') }}
         with:
@@ -166,7 +166,7 @@ jobs:
 
       - name: Cache the results of Vitest
         if: matrix.check == 'front'
-        uses: actions/cache@v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         env:
           CONFIGURATION: ${{ hashFiles('apps/front/vite.config.ts', 'apps/front/pnpm-lock.yaml') }}
         with:
@@ -209,7 +209,7 @@ jobs:
       # the generator's tests read the walls' models, which its job writes from the code with the API's PHP (ADR 0238)
       PHP: ${{ matrix.part == 'core' || matrix.part == 'event-storming' }}
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # the merge-base with dev, from which the added lines are read
           fetch-depth: 0
@@ -220,7 +220,7 @@ jobs:
 
       - name: Cache the PHP image
         if: env.PHP == 'true'
-        uses: actions/cache@v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/images/php.tar
           key: image-${{ env.PHP_IMAGE }}
@@ -230,7 +230,7 @@ jobs:
         run: make image-load IMAGE=php ARCHIVE="$RUNNER_TEMP/images/php.tar"
 
       - name: Cache the Node image
-        uses: actions/cache@v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/images/node.tar
           key: image-${{ env.NODE_IMAGE }}
@@ -240,7 +240,7 @@ jobs:
 
       - name: Cache the Composer dependencies
         if: env.PHP == 'true'
-        uses: actions/cache@v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             apps/api/vendor
@@ -250,7 +250,7 @@ jobs:
 
       - name: Cache the pnpm dependencies
         if: matrix.part != 'core'
-        uses: actions/cache@v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/front/node_modules
           key: pnpm-${{ hashFiles('apps/front/pnpm-lock.yaml') }}
@@ -287,7 +287,7 @@ jobs:
       # a shard's artifact is not named mutation-<part>: the definition of done reads only the summary of all its shards
       - name: Publish the report
         if: always()
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.shards > 1 && format('shard-{0}-{1}-of-{2}', matrix.part, matrix.shard, matrix.shards) || format('mutation-{0}', matrix.part) }}
           path: mutation/
@@ -312,13 +312,13 @@ jobs:
     outputs:
       ids: ${{ steps.stale.outputs.ids }}
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Name the images
         run: make images-env >> "$GITHUB_ENV"
 
       - name: Cache the Node image
-        uses: actions/cache@v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/images/node.tar
           key: image-${{ env.NODE_IMAGE }}
@@ -379,13 +379,13 @@ jobs:
       matrix:
         part: ${{ fromJSON(needs.changes.outputs.merges) }}
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Name the images
         run: make images-env >> "$GITHUB_ENV"
 
       - name: Cache the Node image
-        uses: actions/cache@v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/images/node.tar
           key: image-${{ env.NODE_IMAGE }}
@@ -394,7 +394,7 @@ jobs:
         run: make image-load IMAGE=node ARCHIVE="$RUNNER_TEMP/images/node.tar"
 
       - name: Bring the shards' artifacts
-        uses: actions/download-artifact@v8.0.2
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: shard-${{ matrix.part }}-*
           path: shards
@@ -407,7 +407,7 @@ jobs:
           cat mutation/summary.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish the summary
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mutation-${{ matrix.part }}
           path: mutation/
@@ -428,12 +428,12 @@ jobs:
         if: env.NEEDED != 'true'
         run: echo "No change of this group is one the journeys cover (make changed-checks)"
 
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: env.NEEDED == 'true'
 
       - name: Cache the Composer dependencies
         if: env.NEEDED == 'true'
-        uses: actions/cache@v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             apps/api/vendor
@@ -443,7 +443,7 @@ jobs:
 
       - name: Cache the pnpm dependencies
         if: env.NEEDED == 'true'
-        uses: actions/cache@v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/front/node_modules
           key: pnpm-${{ hashFiles('apps/front/pnpm-lock.yaml') }}
@@ -462,7 +462,7 @@ jobs:
 
       - name: Keep the report of the journeys
         if: failure() && env.NEEDED == 'true'
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-report
           path: |
@@ -472,7 +472,7 @@ jobs:
 
       - name: Keep the logs
         if: failure() && env.NEEDED == 'true'
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-logs
           path: e2e-logs
