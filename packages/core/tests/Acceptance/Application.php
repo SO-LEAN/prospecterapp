@@ -388,6 +388,7 @@ use Prospecter\Core\Prospecting\Application\Contact\ConsultProspectingStatusesOf
 use Prospecter\Core\Prospecting\Application\Contact\ConsultProspectingStatusesOfContacts\ConsultProspectingStatusesOfContactsHandler;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultProspectingStatusesOfContacts\KeptProspectingStatusesOfContacts;
 use Prospecter\Core\Prospecting\Application\Contact\ContactFollowUpTracker;
+use Prospecter\Core\Prospecting\Application\Contact\ContactTemperatures;
 use Prospecter\Core\Prospecting\Application\Contact\DetachForgottenContact\DetachForgottenContactHandler;
 use Prospecter\Core\Prospecting\Application\Contact\EraseContactLeftUnattached\EraseContactLeftUnattached;
 use Prospecter\Core\Prospecting\Application\Contact\EraseContactLeftUnattached\EraseContactLeftUnattachedHandler;
@@ -1858,7 +1859,7 @@ final class Application
     {
         $kept = new KeptContactsTemperatures();
 
-        return $this->ask(new GetContactsTemperaturesHandler($this->contactFollowUps, $this->followUps, $this->prospectors), $query, $kept) ? $kept->temperatures : null;
+        return $this->ask(new GetContactsTemperaturesHandler($this->contactTemperatures(), $this->prospectors), $query, $kept) ? $kept->temperatures : null;
     }
 
     /**
@@ -1993,6 +1994,11 @@ final class Application
     private function contactFollowUpTracker(): ContactFollowUpTracker
     {
         return new ContactFollowUpTracker($this->followUpSources, new LatestExchanges($this->heldExchangeRetriever), $this->contactFollowUps, $this->events);
+    }
+
+    private function contactTemperatures(): ContactTemperatures
+    {
+        return new ContactTemperatures($this->contactFollowUps, $this->followUps);
     }
 
     private function followUpTracker(): FollowUpTracker
