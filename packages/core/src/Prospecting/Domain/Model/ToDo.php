@@ -11,6 +11,7 @@ use Prospecter\Core\Prospecting\Domain\Event\ToDoNoLongerKeptFor;
 use Prospecter\Core\Prospecting\Domain\Event\ToDoNoted;
 use Prospecter\Core\Prospecting\Domain\Event\ToDoRevised;
 use Prospecter\Core\Prospecting\Domain\Event\ToDoTickedOff;
+use Prospecter\Core\Prospecting\Domain\Event\ToDoTransferred;
 use Prospecter\Core\Prospecting\Domain\Event\ToDoUnticked;
 use Prospecter\Core\Prospecting\Domain\Exception\ToDoWithoutText;
 use Prospecter\Core\Prospecting\Domain\Rule\ToDoPossibilities;
@@ -23,9 +24,10 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
  * Aggregate root: work a prospector has to prepare for a contact or an organization, without them present. It is due
- * on a day (ADR 0113). Its author, the member who logged it, holds it. Its text may hold personal data. Like an
- * exchange, it is kept for the organizations the contact is part of when it is logged, or for the organization
- * itself. It lives as long as one of them is prospected. Unlike an exchange, it is erased with its contact.
+ * on a day (ADR 0113). Its author, the member who logged it, holds it until they transfer its contact to a colleague.
+ * Its text may hold personal data. Like an exchange, it is kept for the organizations the contact is part of when it is
+ * logged, or for the organization itself. It lives as long as one of them is prospected. Unlike an exchange, it is
+ * erased with its contact.
  */
 final class ToDo implements ReleasesEvents
 {
@@ -43,7 +45,7 @@ final class ToDo implements ReleasesEvents
     private function __construct(
         private readonly ToDoId $id,
         private readonly AccountId $accountId,
-        private readonly MemberId $holder,
+        private MemberId $holder,
         private readonly ?ContactId $contact,
         private array $keptFor,
         string $text,
@@ -101,6 +103,26 @@ final class ToDo implements ReleasesEvents
         $this->keptFor = [$organization];
         $this->modifiedAt = $at;
         $this->recordThat(new ToDoKeptFor($this->accountId, $by, $this->id, $organization, $at));
+    }
+
+    /**
+     * Its holder transferred its contact to a colleague. The colleague holds the to-do from then on, while it is still
+     * to do. A done to-do stays with the member who did it, and a to-do another member holds stays theirs.
+     */
+    public function transferTo(MemberId $colleague, MemberId $by, \DateTimeImmutable $at): void
+    {
+        if (!$this->isStillToDoBy($by)) {
+            return;
+        }
+
+        $this->holder = $colleague;
+        $this->modifiedAt = $at;
+        $this->recordThat(new ToDoTransferred($this->accountId, $by, $this->id, $colleague, $at));
+    }
+
+    private function isStillToDoBy(MemberId $member): bool
+    {
+        return null === $this->doneAt && $this->holder->equals($member);
     }
 
     /**
