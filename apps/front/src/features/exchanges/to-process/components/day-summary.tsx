@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { formatDayTitleAndWeek } from '@/shared/lib/format'
 import { startOfDay } from '../../calendar/dates'
 import { myDayQuery } from '../../my-day/queries'
-import { countOf, exchangesToProcessQuery } from '../queries'
+import { useLeftToProcess } from '../leaving'
+import { exchangesToProcessQuery } from '../queries'
 
 /**
  * The sentence that sums up my day under the greeting of « Aujourd’hui »: the day and its week, how many things I have
@@ -14,10 +15,11 @@ export function DaySummary() {
   const now = new Date()
   const { data: toProcess } = useSuspenseQuery(exchangesToProcessQuery())
   const { data: myDay } = useSuspenseQuery(myDayQuery(startOfDay(now)))
+  const left = useLeftToProcess(toProcess)
 
   const summary = t('today.summary', {
     day: formatDayTitleAndWeek(now),
-    toProcess: t('today.toProcess', { count: countOf(toProcess) }),
+    toProcess: t('today.toProcess', { count: left }),
     exchanges: t('today.exchanges', { count: myDay.today.length }),
   })
 

@@ -677,6 +677,55 @@ describe('« Aujourd’hui »', () => {
     })
   })
 
+  describe('while a gesture’s toast can still take it back', () => {
+    /** The API serves my day with the ended meeting to process, and my account with the link to « Aujourd’hui ». */
+    async function openTodayWithTheMeetingToProcess() {
+      const me = myAnswers['/api/me'] as { _links: object }
+      theApiAnswersMyDay({
+        '/api/me/exchanges-to-process': AN_ENDED_MEETING_TO_PROCESS,
+        '/api/me': { ...me, _links: { ...me._links, dashboard: self('/').self } },
+      })
+      await renderTheSpaAt('/')
+      await screen.findByRole('list', { name: 'À traiter' })
+    }
+
+    const theBadgeOfToday = () =>
+      within(screen.getByRole('navigation', { name: 'Navigation principale' })).queryByText(
+        '1 élément à traiter',
+      )
+
+    it('says « Rien à traiter » under the greeting at once when the only call is marked missed', async () => {
+      await openTodayWithTheMeetingToProcess()
+      expect(screen.getByText(/Une chose à traiter/)).toBeInTheDocument()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Manqué' }))
+
+      expect(screen.getByText(/Rien à traiter/)).toBeInTheDocument()
+    })
+
+    it('drops the badge beside « Aujourd’hui » at once when the only call is marked missed', async () => {
+      await openTodayWithTheMeetingToProcess()
+      expect(theBadgeOfToday()).toBeInTheDocument()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Manqué' }))
+
+      expect(theBadgeOfToday()).not.toBeInTheDocument()
+    })
+
+    it('counts the call again under the greeting and beside « Aujourd’hui » once its toast takes the gesture back', async () => {
+      await openTodayWithTheMeetingToProcess()
+      await userEvent.click(screen.getByRole('button', { name: 'Manqué' }))
+      const told = await screen.findByText('Échange marqué manqué')
+
+      await userEvent.click(
+        within(told.closest('[data-sonner-toast]') as HTMLElement).getByRole('button', { name: 'Annuler' }),
+      )
+
+      expect(screen.getByText(/Une chose à traiter/)).toBeInTheDocument()
+      expect(theBadgeOfToday()).toBeInTheDocument()
+    })
+  })
+
   it('leaves Ctrl P to the browser', async () => {
     theApiAnswersMyDay({ '/api/me/day': { today: [], next: [], upcoming: 0, _links: self('/api/me/day') } })
     await renderTheSpaAt('/')

@@ -24,6 +24,7 @@ import { ExchangeLine } from '../../components/exchange-line'
 import { useOpenTheExchange } from '../../components/opened-exchange'
 import { useActiveLine } from '../active-line'
 import { useQueueKeys } from '../keys'
+import { useLeavingLines } from '../leaving'
 import {
   type ContactsToAttach,
   countOf,
@@ -287,25 +288,6 @@ function QueueItem({ active, answering, designating, leaving, children }: ItemPr
 }
 
 const activeOutline = 'ring-2 ring-ring ring-offset-2 ring-offset-background'
-
-/** The handled lines, taken away at once while their gesture can still be taken back. */
-function useLeavingLines() {
-  const [leaving, setLeaving] = useState<ReadonlySet<string>>(new Set())
-
-  return {
-    has: (id: string) => leaving.has(id),
-    /** Takes the line away. The returned function puts it back when its gesture is taken back. */
-    add: (id: string) => {
-      setLeaving((ids) => new Set(ids).add(id))
-      return () =>
-        setLeaving((ids) => {
-          const back = new Set(ids)
-          back.delete(id)
-          return back
-        })
-    },
-  }
-}
 
 /** « Tout est à jour 🎉 », once what I processed on the page leaves nothing to process. */
 function useEverythingProcessedTold(nothingLeft: boolean) {
