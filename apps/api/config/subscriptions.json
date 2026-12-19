@@ -263,7 +263,7 @@
     "context": "prospecting",
     "sources": ["prospecter.connectors"],
     "events": ["EmailExchanged.v1", "EmailExchanged.v2", "EmailExchanged.v3"],
-    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\NoteImportedEmailPolicy",
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\LogImportedEmailPolicy",
     "inbox": true
   },
   "connectors-push-upcoming-exchanges": {

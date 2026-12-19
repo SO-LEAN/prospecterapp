@@ -6,10 +6,10 @@ namespace Tests\Core\Application\Prospecting;
 
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Connectors\Contract\Event\EmailExchanged;
-use Prospecter\Core\Prospecting\Application\Exchange\NoteImportedEmail\NoteImportedEmail;
-use Prospecter\Core\Prospecting\Application\Policy\NoteImportedEmailPolicy;
+use Prospecter\Core\Prospecting\Application\Exchange\LogImportedEmail\LogImportedEmail;
+use Prospecter\Core\Prospecting\Application\Policy\LogImportedEmailPolicy;
 
-class NoteImportedEmailPolicyTest extends TestCase
+class LogImportedEmailPolicyTest extends TestCase
 {
     private const string ACCOUNT = '01960000-0000-7000-8000-000000000001';
     private const string MEMBER = '01960000-0000-7000-8000-000000000002';
@@ -38,7 +38,7 @@ class NoteImportedEmailPolicyTest extends TestCase
             attachmentsLeftOut: self::LEFT_OUT,
         );
 
-        $this->assertEquals(new NoteImportedEmail(
+        $this->assertEquals(new LogImportedEmail(
             memberId: self::MEMBER,
             provider: 'google',
             emailId: '<offer@example.com>',
@@ -52,6 +52,6 @@ class NoteImportedEmailPolicyTest extends TestCase
             attachments: self::ATTACHMENTS,
             attachmentsLeftOut: self::LEFT_OUT,
             executedAt: new \DateTimeImmutable(self::AT),
-        ), new NoteImportedEmailPolicy()($exchanged));
+        ), new LogImportedEmailPolicy()($exchanged));
     }
 }

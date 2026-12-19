@@ -9,7 +9,7 @@ use Prospecter\Core\Prospecting\Domain\Model\TimelineIntent;
 final readonly class TimelineIntentsResponse
 {
     /**
-     * @param list<string> $possibleIntents the names of what the timeline offers, none for a person who is not a contact: ViewTimeline, NoteExchange, PlanExchange
+     * @param list<string> $possibleIntents the names of what the timeline offers, none for a person who is not a contact: ViewTimeline, LogExchange, PlanExchange
      */
     private function __construct(public array $possibleIntents)
     {

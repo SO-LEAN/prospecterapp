@@ -14,7 +14,7 @@ use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\Calendar;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\ViewCalendar;
 use Prospecter\Core\Prospecting\Application\Exchange\CancelExchange\CancelExchange;
-use Prospecter\Core\Prospecting\Application\Exchange\NoteExchange\NoteExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\LogExchange\LogExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanExchange\PlanExchange;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
@@ -39,7 +39,7 @@ final class CalendarContext implements Context
     #[Given('/^j\'ai noté (?<exchange>'.ExchangeContext::ANY_EXCHANGE.') avec "(?<contact>[^"]+)" le (?<day>\S+) à (?<time>\S+)$/')]
     public function iNotedAnExchange(string $exchange, string $contact, string $day, string $time): void
     {
-        $this->application->dispatch(new NoteExchange($this->application->signedIn(), $this->application->newIdentity(), $this->scenario->personIdOf($contact), Vocabulary::channelOfAnExchange($exchange), Direction::Outbound->value, self::moment($day, $time), null, false, $this->application->now()));
+        $this->application->dispatch(new LogExchange($this->application->signedIn(), $this->application->newIdentity(), $this->scenario->personIdOf($contact), Vocabulary::channelOfAnExchange($exchange), Direction::Outbound->value, self::moment($day, $time), null, false, $this->application->now()));
         $this->expectAccepted();
     }
 

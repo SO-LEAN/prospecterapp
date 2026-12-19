@@ -18,7 +18,7 @@ final readonly class Timeline
     /**
      * @param list<ExchangeInTimeline>    $exchanges
      * @param string|null                 $next            the next slice's cursor, null when this one is the last
-     * @param list<string>                $possibleIntents the names of what the timeline offers: ViewTimeline, NoteExchange, PlanExchange
+     * @param list<string>                $possibleIntents the names of what the timeline offers: ViewTimeline, LogExchange, PlanExchange
      * @param int                         $toMakeConform   how many of its exchanges still need redacting, counting all of them and not only the slice's. It is known while the timeline is read, and is zero in a contact's timeline
      * @param array<string, list<string>> $exchangeIntents by exchange id, the names of what each exchange offers its reader: MarkExchangeDone, MarkExchangeMissed, MoveExchange, CancelExchange and so on
      */

@@ -1,5 +1,5 @@
 # language: fr
-@NoteMailboxNotification @ReadMailboxHistory @ImportMail @NoteImportedEmail @RenewMailWatch
+@NoteMailboxNotification @ReadMailboxHistory @ImportMail @LogImportedEmail @RenewMailWatch
 Fonctionnalité: Importer un e-mail envoyé à un contact ou une organisation connus
   En tant que prospecteur qui a activé l'import de ses e-mails Gmail
   Je veux qu'un e-mail que j'envoie à un contact, ou à l'adresse d'une organisation que je prospecte, soit noté tout seul

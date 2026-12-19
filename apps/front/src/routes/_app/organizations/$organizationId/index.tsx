@@ -9,8 +9,8 @@ import { useRememberTheCard } from '@/app/layout/recently-viewed'
 import { accountQuery } from '@/features/account/queries'
 import { ContactReach } from '@/features/contacts/components/contact-reach'
 import {
-  NoteAnExchangeWithTheOrganization,
-  NoteTheExchangeWithTheOrganization,
+  LogAnExchangeWithTheOrganization,
+  LogTheExchangeWithTheOrganization,
   OrganizationActivityFeed,
   PlanAnExchangeWithTheOrganization,
   useMayNoteWithTheOrganization,
@@ -41,7 +41,7 @@ import { OrganizationTags } from '@/features/tags/components/holder-tags'
 import { useToDoAfterAnExchangeWithTheOrganization } from '@/features/to-dos/components/to-do-after-an-exchange'
 import { ToDoForTheOrganization } from '@/features/to-dos/components/to-do-for-the-organization'
 import { OrganizationToDosSection } from '@/features/to-dos/components/to-dos-section'
-import { useNoteTheExchangeProposal } from '@/features/to-dos/note-the-exchange'
+import { useLogTheExchangeProposal } from '@/features/to-dos/note-the-exchange'
 import { organizationToDosQuery } from '@/features/to-dos/queries'
 import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
 import { useSalesCalendar } from '@/shared/hooks/use-sales-calendar'
@@ -192,7 +192,7 @@ function OrganizationGestures({ organization, name }: OfTheOrganization) {
   return (
     <>
       <CardGestures offered={offered} onStart={setStarted} />
-      <NoteAnExchangeWithTheOrganization
+      <LogAnExchangeWithTheOrganization
         organizationId={organization.id}
         interlocutors={interlocutors}
         mayPlan={offered.plan}
@@ -241,7 +241,7 @@ type FeedProps = {
  */
 function ActivityFeed({ organization, name }: FeedProps) {
   const salesCalendar = useSalesCalendar(new Date())
-  const proposal = useNoteTheExchangeProposal()
+  const proposal = useLogTheExchangeProposal()
   const mayNote = useMayNoteWithTheOrganization(organization.id)
   const { interlocutors, recipients } = useInterlocutorsOf({ organization, name })
   const toDosStillReading = useToDosStillReading(organization)
@@ -262,7 +262,7 @@ function ActivityFeed({ organization, name }: FeedProps) {
           )
         }
       />
-      <NoteTheExchangeWithTheOrganization
+      <LogTheExchangeWithTheOrganization
         organizationId={organization.id}
         interlocutors={interlocutors}
         personId={proposal.accepted?.contact?.id ?? null}

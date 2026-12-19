@@ -8,7 +8,7 @@ import type { SalesCalendar } from '@/shared/lib/sales-calendar'
 import { cn } from '@/shared/lib/utils'
 import { NonWorkingDayMarker } from '@/shared/ui/event/non-working-day-marker'
 import { FeedSection, ON_THE_RULE } from '@/shared/ui/feed-section'
-import { attachTheFiles, useAttachFiles, useNoteExchange, usePlanExchange } from '../mutations'
+import { attachTheFiles, useAttachFiles, useLogExchange, usePlanExchange } from '../mutations'
 import type { Slot } from '../planning'
 import {
   type Exchange,
@@ -24,14 +24,14 @@ import { ActivityFeedCard, ContinuedPart, FeedSkeleton } from './activity-feed'
 import { CatchUpGmail } from './catch-up-gmail'
 import { ExchangeActions } from './exchange-actions'
 import {
-  NoteExchangeDialog,
+  LogExchangeDialog,
   type OpenedByThePage,
   PlanExchangeDialog,
   ProposedExchangeDialog,
 } from './exchange-dialogs'
 import { ExchangeLine } from './exchange-line'
 import { NoteThenFollowUp, type ToDoForm } from './follow-up'
-import { NoteForm } from './note-form'
+import { LogForm } from './log-form'
 import { useOpenTheExchange } from './opened-exchange'
 import { PlanForm } from './plan-form'
 
@@ -52,14 +52,14 @@ export function useMayNoteWithTheContact(contactId: string): boolean {
 type ProposedProps = { contactId: string; contactName: string; open: boolean; onClose: () => void }
 
 /** The exchange with the contact that a gesture led to. It is logged now when the member accepts. */
-export function NoteTheExchangeWithTheContact({ contactId, contactName, open, onClose }: ProposedProps) {
-  const note = useNoteExchange()
+export function LogTheExchangeWithTheContact({ contactId, contactName, open, onClose }: ProposedProps) {
+  const note = useLogExchange()
   const timeline = useContactTimelineLinks(contactId)
   const attach = useAttachFiles()
 
   return (
     <ProposedExchangeDialog name={contactName} open={open} onClose={onClose}>
-      <NoteForm
+      <LogForm
         name={contactName}
         onCancel={onClose}
         onSubmit={async (body, _itself, files) => {
@@ -223,21 +223,21 @@ type NoteProps = GestureProps & {
 }
 
 /** Logs an exchange with the contact, then asks what comes next. */
-export function NoteAnExchangeWithTheContact({
+export function LogAnExchangeWithTheContact({
   contactId,
   contactName,
   mayPlan,
   toDo,
   openedByThePage,
 }: NoteProps) {
-  const note = useNoteExchange()
+  const note = useLogExchange()
   const plan = usePlanExchange(contactId)
   const attach = useAttachFiles()
   const timeline = useContactTimelineLinks(contactId)
   const prospectPlaces = useProspectPlaces({ kind: 'person', id: contactId })
 
   return (
-    <NoteExchangeDialog name={contactName} openedByThePage={openedByThePage}>
+    <LogExchangeDialog name={contactName} openedByThePage={openedByThePage}>
       {(close, planTheFollowUp, addAToDo) => (
         <NoteThenFollowUp
           name={contactName}
@@ -253,7 +253,7 @@ export function NoteAnExchangeWithTheContact({
           plan={mayPlan ? (body) => plan.mutateAsync({ link: timeline?.planExchange, body }) : undefined}
         />
       )}
-    </NoteExchangeDialog>
+    </LogExchangeDialog>
   )
 }
 

@@ -6,15 +6,15 @@ import { Button } from '@/shared/ui/button'
 import {
   attachTheFiles,
   useAttachFiles,
-  useNoteExchange,
-  useNoteOrganizationExchange,
+  useLogExchange,
+  useLogOrganizationExchange,
   usePlanExchange,
   usePlanOrganizationExchange,
 } from '../mutations'
 import type { Slot } from '../planning'
 import { organizationTimelineQuery, timelineQuery, useProspectPlaces } from '../queries'
 import { ContactPlanForm } from './contact-activity-feed'
-import { NoteForm } from './note-form'
+import { LogForm } from './log-form'
 import { PlanForm } from './plan-form'
 
 /** Who the exchange is with: a contact or the organization itself. */
@@ -131,13 +131,13 @@ export function NoteWith(props: NoteWithProps) {
 }
 
 function NoteWithTheContact({ chosen, onCancel, onNoted }: NoteWithProps) {
-  const note = useNoteExchange()
+  const note = useLogExchange()
   const attach = useAttachFiles()
   const timeline = useInfiniteQuery(timelineQuery(chosen.id))
 
   return (
     <May chosen={chosen} gesture="noteExchange" timeline={timeline.data?.pages[0]} onCancel={onCancel}>
-      <NoteForm
+      <LogForm
         name={chosen.name}
         onCancel={onCancel}
         onSubmit={async (body, _itself, files) => {
@@ -155,13 +155,13 @@ function NoteWithTheContact({ chosen, onCancel, onNoted }: NoteWithProps) {
 }
 
 function NoteWithTheOrganization({ chosen, onCancel, onNoted }: NoteWithProps) {
-  const note = useNoteOrganizationExchange()
+  const note = useLogOrganizationExchange()
   const attach = useAttachFiles()
   const timeline = useInfiniteQuery(organizationTimelineQuery(chosen.id))
 
   return (
     <May chosen={chosen} gesture="noteExchange" timeline={timeline.data?.pages[0]} onCancel={onCancel}>
-      <NoteForm
+      <LogForm
         name={chosen.name}
         onCancel={onCancel}
         onSubmit={async (exchange, _itself, files) => {

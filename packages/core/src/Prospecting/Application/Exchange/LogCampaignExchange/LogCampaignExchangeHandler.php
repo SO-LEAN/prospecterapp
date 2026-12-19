@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Prospecter\Core\Prospecting\Application\Exchange\NoteCampaignExchange;
+namespace Prospecter\Core\Prospecting\Application\Exchange\LogCampaignExchange;
 
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownCampaign;
 use Prospecter\Core\Prospecting\Domain\Model\CampaignId;
@@ -32,7 +32,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
  * does so before it asks about the recipient. When a mailbox's import logged that exchange outside any campaign, it
  * becomes the recipient's exchange. Otherwise, logging it again is refused as « already logged » (ADR 0166, 0195).
  */
-final readonly class NoteCampaignExchangeHandler implements CommandHandler
+final readonly class LogCampaignExchangeHandler implements CommandHandler
 {
     use PublishesEvents;
 
@@ -46,7 +46,7 @@ final readonly class NoteCampaignExchangeHandler implements CommandHandler
     ) {
     }
 
-    public function __invoke(NoteCampaignExchange $command): void
+    public function __invoke(LogCampaignExchange $command): void
     {
         $prospector = $this->prospectors->prospectorFrom(new MemberId($command->prospectorId));
         $campaign = new CampaignId($command->campaignId);

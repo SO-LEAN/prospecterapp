@@ -14,7 +14,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Fingerprints the message as `NoteCampaignExchange` does. Then it reads which exchange the account logged under that
+ * Fingerprints the message as `LogCampaignExchange` does. Then it reads which exchange the account logged under that
  * fingerprint.
  */
 final readonly class SendingNotedHandler implements QueryHandler

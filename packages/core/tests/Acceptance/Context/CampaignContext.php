@@ -53,8 +53,8 @@ use Prospecter\Core\PersonalData\Application\Person\ChangePersonContactDetails\C
 use Prospecter\Core\PersonalData\Application\Person\ViewPersons\ViewPersons;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\Prospecting\Application\Exchange\EraseExchange\EraseExchange;
-use Prospecter\Core\Prospecting\Application\Exchange\NoteCampaignExchange\NoteCampaignExchange;
-use Prospecter\Core\Prospecting\Application\Exchange\NoteExchange\NoteExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\LogCampaignExchange\LogCampaignExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\LogExchange\LogExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\SendingNoted\SendingNoted;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ViewExchange;
@@ -393,7 +393,7 @@ final class CampaignContext implements Context
         $this->current = $name;
         $id = $this->application->newIdentity();
         $this->lastSending = new SendingNoted($this->application->signedIn(), $this->currentId(), $this->scenario->personIdOf($contact), $this->application->now(), $text, $messageId);
-        $this->application->dispatch(new NoteCampaignExchange(
+        $this->application->dispatch(new LogCampaignExchange(
             $this->application->signedIn(),
             $id,
             $this->currentId(),
@@ -599,7 +599,7 @@ final class CampaignContext implements Context
     public function iNotedAnotherEmail(string $contact): void
     {
         $this->other = $this->application->newIdentity();
-        $this->application->dispatch(new NoteExchange($this->application->signedIn(), $this->other, $this->scenario->personIdOf($contact), 'email', 'outbound', $this->application->now(), null, false, $this->application->now()));
+        $this->application->dispatch(new LogExchange($this->application->signedIn(), $this->other, $this->scenario->personIdOf($contact), 'email', 'outbound', $this->application->now(), null, false, $this->application->now()));
         $this->scenario->itIsNotRefused();
     }
 
@@ -1214,7 +1214,7 @@ final class CampaignContext implements Context
     {
         $this->current = $name;
         $id = $this->application->newIdentity();
-        $this->application->dispatch(new NoteCampaignExchange(
+        $this->application->dispatch(new LogCampaignExchange(
             $this->application->signedIn(),
             $id,
             $this->currentId(),

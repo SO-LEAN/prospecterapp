@@ -29,7 +29,7 @@ const notedIn = (response: Response) => response.headers.get('Location')?.split(
  * The API returns the timeline's first slice with the new exchange. The timeline starts again from that slice, and
  * the timelines of the contact's organizations will be read again.
  */
-export function useNoteExchange() {
+export function useLogExchange() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
@@ -68,7 +68,7 @@ export function useNoteExchange() {
  * Logs an exchange from an organization's card. Its timeline starts again from the first slice that the API returns.
  * The other timelines, those of its contacts and of their other organizations, will be read again when shown.
  */
-export function useNoteOrganizationExchange() {
+export function useLogOrganizationExchange() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 

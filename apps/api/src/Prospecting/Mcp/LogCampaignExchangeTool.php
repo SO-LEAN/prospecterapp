@@ -15,7 +15,7 @@ use App\Shared\Mcp\ToolInputs;
 use App\Shared\Mcp\ToolResults;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
-use Prospecter\Core\Prospecting\Application\Exchange\NoteCampaignExchange\NoteCampaignExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\LogCampaignExchange\LogCampaignExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\SendingNoted\KeptSendingNoted;
 use Prospecter\Core\Prospecting\Application\Exchange\SendingNoted\SendingNoted;
 use Prospecter\Core\Prospecting\Application\Exchange\SendingNoted\SendingNotedOutput;
@@ -29,7 +29,7 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
  * (ADR 0145).
  */
 #[Adapts('api_campaigns_note_exchange')]
-final readonly class NoteCampaignExchangeTool
+final readonly class LogCampaignExchangeTool
 {
     /**
      * @param QueryHandler&callable(SendingNoted, SendingNotedOutput): void $sendingNoted
@@ -79,7 +79,7 @@ final readonly class NoteCampaignExchangeTool
             linkedInConversation: $input->linkedInConversation,
         );
 
-        return $this->results->of($this->answers->ofNoted($member->memberId(), fn (): string => $this->exchangeNotedFor($sending) ?? $exchange, fn () => $this->commandBus->dispatch(new NoteCampaignExchange(
+        return $this->results->of($this->answers->ofNoted($member->memberId(), fn (): string => $this->exchangeNotedFor($sending) ?? $exchange, fn () => $this->commandBus->dispatch(new LogCampaignExchange(
             prospectorId: $member->memberId(),
             id: $exchange,
             campaignId: $id,

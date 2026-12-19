@@ -15,14 +15,14 @@ use App\Shared\Mcp\ToolInputs;
 use App\Shared\Mcp\ToolResults;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
-use Prospecter\Core\Prospecting\Application\Exchange\NoteExchange\NoteExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\LogExchange\LogExchange;
 use Symfony\Component\Clock\ClockInterface;
 
 /**
  * `POST /api/contacts/{id}/exchanges`, for an AI. The AI logs each exchange it reads, once (ADR 0163, 0166).
  */
 #[Adapts('api_contacts_note_exchange')]
-final readonly class NoteExchangeTool
+final readonly class LogExchangeTool
 {
     public function __construct(
         private ToolAccess $access,
@@ -60,7 +60,7 @@ final readonly class NoteExchangeTool
         $input = $this->inputs->mapped(ExchangeInput::class, ['channel' => $channel, 'direction' => $direction, 'occurredAt' => $occurredAt, 'text' => $text, 'missed' => $missed, 'messageId' => $messageId, 'linkedInConversation' => $linkedInConversation]);
         $exchange = $this->identities->next();
 
-        return $this->results->of($this->answers->of($member->memberId(), $exchange, fn () => $this->commandBus->dispatch(new NoteExchange(
+        return $this->results->of($this->answers->of($member->memberId(), $exchange, fn () => $this->commandBus->dispatch(new LogExchange(
             prospectorId: $member->memberId(),
             id: $exchange,
             personId: $id,

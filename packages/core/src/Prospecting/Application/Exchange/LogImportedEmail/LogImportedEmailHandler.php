@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Prospecter\Core\Prospecting\Application\Exchange\NoteImportedEmail;
+namespace Prospecter\Core\Prospecting\Application\Exchange\LogImportedEmail;
 
 use Prospecter\Core\Prospecting\Application\Port\PrivateStorage;
 use Prospecter\Core\Prospecting\Domain\Exception\AttachmentTooHeavy;
@@ -42,7 +42,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
  * A member's mailbox exchanged an e-mail with a contact, or with an organization itself. The e-mail is logged as an
  * exchange by that member (ADR 0154).
  */
-final readonly class NoteImportedEmailHandler implements CommandHandler
+final readonly class LogImportedEmailHandler implements CommandHandler
 {
     use PublishesEvents;
 
@@ -57,7 +57,7 @@ final readonly class NoteImportedEmailHandler implements CommandHandler
     ) {
     }
 
-    public function __invoke(NoteImportedEmail $email): void
+    public function __invoke(LogImportedEmail $email): void
     {
         $prospector = $this->prospectors->prospectorFrom(new MemberId($email->memberId));
         $correspondent = null === $email->contactId ? new OrganizationId((string) $email->organizationId) : new ContactId($email->contactId);
@@ -83,7 +83,7 @@ final readonly class NoteImportedEmailHandler implements CommandHandler
      *
      * @return array{list<Attachment>, list<array{name: string, size: int}>}
      */
-    private function attachmentsOf(NoteImportedEmail $email, ExchangeId $exchange): array
+    private function attachmentsOf(LogImportedEmail $email, ExchangeId $exchange): array
     {
         $attachments = [];
         $leftOut = $email->attachmentsLeftOut;
@@ -135,7 +135,7 @@ final readonly class NoteImportedEmailHandler implements CommandHandler
      * read. It also returns none for a contact to attach that another member holds, because only that member met them
      * (ADR 0146).
      */
-    private function exchangeWith(ContactId|OrganizationId $correspondent, ExchangeId $id, Prospector $prospector, NoteImportedEmail $email, ExchangeFacts $facts): ?Exchange
+    private function exchangeWith(ContactId|OrganizationId $correspondent, ExchangeId $id, Prospector $prospector, LogImportedEmail $email, ExchangeFacts $facts): ?Exchange
     {
         try {
             return $correspondent instanceof ContactId
@@ -146,7 +146,7 @@ final readonly class NoteImportedEmailHandler implements CommandHandler
         }
     }
 
-    private function withAContact(ExchangeId $id, ContactId $contact, Prospector $prospector, NoteImportedEmail $email, ExchangeFacts $facts): Exchange
+    private function withAContact(ExchangeId $id, ContactId $contact, Prospector $prospector, LogImportedEmail $email, ExchangeFacts $facts): Exchange
     {
         return Exchange::noted(
             new Gesture($prospector->accountId, $prospector->id, $email->executedAt),
@@ -156,7 +156,7 @@ final readonly class NoteImportedEmailHandler implements CommandHandler
         );
     }
 
-    private function withTheOrganization(ExchangeId $id, OrganizationId $organizationId, Prospector $prospector, NoteImportedEmail $email, ExchangeFacts $facts): Exchange
+    private function withTheOrganization(ExchangeId $id, OrganizationId $organizationId, Prospector $prospector, LogImportedEmail $email, ExchangeFacts $facts): Exchange
     {
         $organization = $this->organizations->get($organizationId);
 
@@ -174,14 +174,14 @@ final readonly class NoteImportedEmailHandler implements CommandHandler
      *
      * @param list<array{name: string, size: int}> $leftOut
      */
-    private static function factsOf(NoteImportedEmail $email, array $leftOut): ExchangeFacts
+    private static function factsOf(LogImportedEmail $email, array $leftOut): ExchangeFacts
     {
         $mentions = array_map(static fn (array $attachment): string => "\n".AttachmentLeftOut::mention($attachment['name'], $attachment['size']), $leftOut);
 
         return new ExchangeFacts(Channel::Email, Direction::from($email->direction), $email->exchangedAt, sprintf("%s\n\n%s", $email->subject, $email->text).implode('', $mentions));
     }
 
-    private static function importedFrom(NoteImportedEmail $email): ImportedEmail
+    private static function importedFrom(LogImportedEmail $email): ImportedEmail
     {
         return new ImportedEmail($email->provider, $email->emailId, $email->providerMessageId);
     }

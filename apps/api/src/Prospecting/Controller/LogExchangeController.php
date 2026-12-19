@@ -14,7 +14,7 @@ use App\Shared\JsonResponses;
 use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
-use Prospecter\Core\Prospecting\Application\Exchange\NoteExchange\NoteExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\LogExchange\LogExchange;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,7 +27,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[OA\Tag('Contacts')]
 #[IsGranted('ROLE_PROSPECTOR')]
-final readonly class NoteExchangeController
+final readonly class LogExchangeController
 {
     public function __construct(
         private CommandBus $commandBus,
@@ -51,7 +51,7 @@ final readonly class NoteExchangeController
     public function __invoke(string $id, #[MapRequestPayload] ExchangeInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $exchange = $this->identities->next();
-        $this->commandBus->dispatch(new NoteExchange(
+        $this->commandBus->dispatch(new LogExchange(
             prospectorId: $user->memberId(),
             id: $exchange,
             personId: $id,

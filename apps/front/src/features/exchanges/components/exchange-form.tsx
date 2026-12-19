@@ -34,7 +34,7 @@ export type ChosenFile = { key: string; file: File }
 
 /**
  * Corrects a logged exchange: its channel, its direction, whether it was missed, its moment and its text. Its files are
- * in its detail. A new exchange is logged in one sentence (`NoteForm`).
+ * in its detail. A new exchange is logged in one sentence (`LogForm`).
  */
 export function ExchangeForm({ onSubmit, onCancel, defaultValues, mayDeclareConform = false }: Props) {
   const { t } = useTranslation()

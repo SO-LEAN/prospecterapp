@@ -9,8 +9,8 @@ use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Prospecting\Application\Exchange\EraseExchange\EraseExchange;
-use Prospecter\Core\Prospecting\Application\Exchange\NoteExchange\NoteExchange;
-use Prospecter\Core\Prospecting\Application\Exchange\NoteOrganizationExchange\NoteOrganizationExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\LogExchange\LogExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\LogOrganizationExchange\LogOrganizationExchange;
 use Prospecter\Core\Prospecting\Domain\Exception\ExchangeAlreadyNoted;
 use Prospecter\Core\Prospecting\Domain\Exception\ExchangeErasedBefore;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
@@ -135,7 +135,7 @@ final class FingerprintContext implements Context
     private function aiNotesWithTheOrganization(string $organization, Channel $channel, string $direction, string $day, string $time, ?string $text, ?string $contact = null): string
     {
         $id = $this->application->newIdentity();
-        $this->application->dispatch(new NoteOrganizationExchange(
+        $this->application->dispatch(new LogOrganizationExchange(
             prospectorId: $this->application->signedIn(),
             id: $id,
             organizationId: $this->scenario->idOf($organization),
@@ -157,7 +157,7 @@ final class FingerprintContext implements Context
     private function aiNotes(string $contact, Channel $channel, string $direction, string $day, string $time, ?string $text, ?string $messageId, ?string $linkedInConversation): string
     {
         $id = $this->application->newIdentity();
-        $this->application->dispatch(new NoteExchange(
+        $this->application->dispatch(new LogExchange(
             prospectorId: $this->application->signedIn(),
             id: $id,
             personId: $this->scenario->personIdOf($contact),

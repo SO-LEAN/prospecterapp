@@ -15,7 +15,7 @@ use App\Shared\JsonResponses;
 use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
-use Prospecter\Core\Prospecting\Application\Exchange\NoteOrganizationExchange\NoteOrganizationExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\LogOrganizationExchange\LogOrganizationExchange;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -29,7 +29,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[OA\Tag('Organizations')]
 #[IsGranted('ROLE_PROSPECTOR')]
-final readonly class NoteOrganizationExchangeController
+final readonly class LogOrganizationExchangeController
 {
     public function __construct(
         private CommandBus $commandBus,
@@ -55,7 +55,7 @@ final readonly class NoteOrganizationExchangeController
     {
         $exchange = $input->exchange;
         $noted = $this->identities->next();
-        $this->commandBus->dispatch(new NoteOrganizationExchange(
+        $this->commandBus->dispatch(new LogOrganizationExchange(
             prospectorId: $user->memberId(),
             id: $noted,
             organizationId: $organization->id,

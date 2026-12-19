@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Prospecter\Core\Prospecting\Application\Exchange\NoteImportedEmail;
+namespace Prospecter\Core\Prospecting\Application\Exchange\LogImportedEmail;
 
-final readonly class NoteImportedEmail
+final readonly class LogImportedEmail
 {
     /**
      * @param string                                               $memberId           the member whose mailbox exchanged the e-mail

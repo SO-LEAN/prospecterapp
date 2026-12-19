@@ -14,8 +14,8 @@ use Prospecter\Core\Prospecting\Application\Agenda\ViewOverlappingExchanges\View
 use Prospecter\Core\Prospecting\Application\Exchange\EraseExchangeOfContactLeftUnattached\EraseExchangeOfContactLeftUnattached;
 use Prospecter\Core\Prospecting\Application\Exchange\KeepExchangeOfAttachedContact\KeepExchangeOfAttachedContact;
 use Prospecter\Core\Prospecting\Application\Exchange\KeepExchangeOfForgottenContact\KeepExchangeOfForgottenContact;
-use Prospecter\Core\Prospecting\Application\Exchange\NoteExchange\NoteExchange;
-use Prospecter\Core\Prospecting\Application\Exchange\NoteOrganizationExchange\NoteOrganizationExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\LogExchange\LogExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\LogOrganizationExchange\LogOrganizationExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanExchange\PlanExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanOrganizationExchange\PlanOrganizationExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\MeetingPlace;
@@ -81,21 +81,21 @@ final class ExchangeContext implements Context
     private ?array $timelineIntents = null;
 
     #[Given('/^(?:j\'ai noté|je note) (?<exchange>'.self::ANY_EXCHANGE.') (?<direction>reçu|envoyé) (?:à|de) "(?<contact>[^"]+)"(?: le (?<day>\S+) à (?<time>\S+))?(?<missed> qui n\'a pas abouti)?$/')]
-    public function iNoteAnExchange(string $exchange, string $direction, string $contact, string $day = '', string $time = '', string $missed = ''): void
+    public function iLogAnExchange(string $exchange, string $direction, string $contact, string $day = '', string $time = '', string $missed = ''): void
     {
         $occurredAt = '' === $day ? $this->application->now() : Vocabulary::frenchMoment(sprintf('%s à %s', $day, $time));
         $this->note($contact, Vocabulary::channelOfAnExchange($exchange), Vocabulary::direction($direction), $occurredAt, null, '' !== $missed);
     }
 
     #[When('je note un échange avec :contact :')]
-    public function iNoteAnExchangeWith(string $contact, TableNode $table): void
+    public function iLogAnExchangeWith(string $contact, TableNode $table): void
     {
         $values = Vocabulary::rows($table);
         $this->note($contact, Vocabulary::channel($values['canal']), Vocabulary::direction($values['sens']), Vocabulary::frenchMoment($values['moment']), $values['texte'] ?? null, false);
     }
 
     #[Given('/^(?:j\'ai noté|je note) (?<exchange>'.self::ANY_EXCHANGE.') (?<direction>reçu|envoyé) (?:à|de) "(?<organization>[^"]+)" elle-même(?: le (?<day>\S+) à (?<time>\S+))?$/')]
-    public function iNoteAnExchangeWithTheOrganization(string $exchange, string $direction, string $organization, string $day = '', string $time = ''): void
+    public function iLogAnExchangeWithTheOrganization(string $exchange, string $direction, string $organization, string $day = '', string $time = ''): void
     {
         $occurredAt = '' === $day ? $this->application->now() : Vocabulary::frenchMoment(sprintf('%s à %s', $day, $time));
         $this->noteFrom($organization, null, Vocabulary::channelOfAnExchange($exchange), Vocabulary::direction($direction), $occurredAt);
@@ -607,14 +607,14 @@ final class ExchangeContext implements Context
     private function noteFrom(string $organization, ?string $personId, string $channel, string $direction, \DateTimeImmutable $occurredAt): void
     {
         $id = $this->application->newIdentity();
-        $this->application->dispatch(new NoteOrganizationExchange($this->application->signedIn(), $id, $this->scenario->idOf($organization), $personId, $channel, $direction, $occurredAt, null, false, $this->application->now()));
+        $this->application->dispatch(new LogOrganizationExchange($this->application->signedIn(), $id, $this->scenario->idOf($organization), $personId, $channel, $direction, $occurredAt, null, false, $this->application->now()));
         $this->lastNoted = null === $this->application->refusal() ? $id : null;
     }
 
     private function note(string $contact, string $channel, string $direction, \DateTimeImmutable $occurredAt, ?string $text, bool $missed): void
     {
         $id = $this->application->newIdentity();
-        $this->application->dispatch(new NoteExchange($this->application->signedIn(), $id, $this->scenario->personIdOf($contact), $channel, $direction, $occurredAt, $text, $missed, $this->application->now()));
+        $this->application->dispatch(new LogExchange($this->application->signedIn(), $id, $this->scenario->personIdOf($contact), $channel, $direction, $occurredAt, $text, $missed, $this->application->now()));
         $this->lastNoted = null === $this->application->refusal() ? $id : null;
         $this->lastNotedWith = $contact;
     }

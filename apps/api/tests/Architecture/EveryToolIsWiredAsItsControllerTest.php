@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\App\Architecture;
 
 use App\Contacts\Mcp\CollectContactTool;
-use App\Contacts\Mcp\NoteOrganizationExchangeTool;
+use App\Contacts\Mcp\LogOrganizationExchangeTool;
 use App\Contacts\OrganizationTimelineComposition;
 use App\PersonalData\Input\CollectContactInput;
 use App\Prospecting\Input\StartProspectingInput;
-use App\Prospecting\Mcp\NoteCampaignExchangeTool;
-use App\Prospecting\Mcp\NoteExchangeTool;
+use App\Prospecting\Mcp\LogCampaignExchangeTool;
+use App\Prospecting\Mcp\LogExchangeTool;
 use App\Prospecting\Mcp\StartProspectingTool;
 use App\Prospecting\TimelineReader;
 use App\Security\ToolAccess;
@@ -52,9 +52,9 @@ class EveryToolIsWiredAsItsControllerTest extends KernelTestCase
      * an AI (ADR 0185).
      */
     private const array DONE_OTHERWISE = [
-        NoteExchangeTool::class => [TimelineReader::class.'::read'],
-        NoteCampaignExchangeTool::class => [TimelineReader::class.'::read'],
-        NoteOrganizationExchangeTool::class => [OrganizationTimelineComposition::class.'::read'],
+        LogExchangeTool::class => [TimelineReader::class.'::read'],
+        LogCampaignExchangeTool::class => [TimelineReader::class.'::read'],
+        LogOrganizationExchangeTool::class => [OrganizationTimelineComposition::class.'::read'],
         StartProspectingTool::class => [StartProspectingInput::class.'::commandOf'],
         CollectContactTool::class => [CollectContactInput::class.'::commandOf'],
     ];

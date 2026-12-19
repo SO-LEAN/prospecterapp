@@ -24,8 +24,8 @@ import {
 import { ToAttachBanner } from '@/features/contacts-to-attach/components/to-attach-banner'
 import {
   ContactActivityFeed,
-  NoteAnExchangeWithTheContact,
-  NoteTheExchangeWithTheContact,
+  LogAnExchangeWithTheContact,
+  LogTheExchangeWithTheContact,
   PlanAnExchangeWithTheContact,
   useContactFeedStillReading,
   useMayNoteWithTheContact,
@@ -37,7 +37,7 @@ import { ContactTags } from '@/features/tags/components/holder-tags'
 import { useToDoAfterAnExchangeWithTheContact } from '@/features/to-dos/components/to-do-after-an-exchange'
 import { ToDoForTheContact } from '@/features/to-dos/components/to-do-for-the-contact'
 import { ContactToDosSection } from '@/features/to-dos/components/to-dos-section'
-import { useNoteTheExchangeProposal } from '@/features/to-dos/note-the-exchange'
+import { useLogTheExchangeProposal } from '@/features/to-dos/note-the-exchange'
 import { contactToDosQuery } from '@/features/to-dos/queries'
 import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
 import { useSalesCalendar } from '@/shared/hooks/use-sales-calendar'
@@ -217,7 +217,7 @@ function ContactGestures({ contact, name }: OfTheContact) {
   return (
     <>
       <CardGestures offered={offered} onStart={setStarted} />
-      <NoteAnExchangeWithTheContact
+      <LogAnExchangeWithTheContact
         contactId={contact.id}
         contactName={name}
         mayPlan={offered.plan}
@@ -242,7 +242,7 @@ function ContactGestures({ contact, name }: OfTheContact) {
  * completed to-do offers to log the exchange it led to, while the timeline offers to log one.
  */
 function ActivityFeed({ contact, name }: OfTheContact) {
-  const proposal = useNoteTheExchangeProposal()
+  const proposal = useLogTheExchangeProposal()
   const mayNote = useMayNoteWithTheContact(contact.id)
   const toDosStillReading = useToDosStillReading(contact)
   const salesCalendar = useSalesCalendar(new Date())
@@ -263,7 +263,7 @@ function ActivityFeed({ contact, name }: OfTheContact) {
           )
         }
       />
-      <NoteTheExchangeWithTheContact
+      <LogTheExchangeWithTheContact
         contactId={contact.id}
         contactName={name}
         open={proposal.accepted !== null}

@@ -10,7 +10,7 @@ import { FeedSection, ON_THE_RULE } from '@/shared/ui/feed-section'
 import {
   attachTheFiles,
   useAttachFiles,
-  useNoteOrganizationExchange,
+  useLogOrganizationExchange,
   usePlanOrganizationExchange,
 } from '../mutations'
 import {
@@ -26,15 +26,15 @@ import { ActivityFeedCard, ContinuedPart, FeedSkeleton } from './activity-feed'
 import { CatchUpGmail } from './catch-up-gmail'
 import { ExchangeActions } from './exchange-actions'
 import {
-  NoteExchangeDialog,
+  LogExchangeDialog,
   type OpenedByThePage,
   PlanExchangeDialog,
   ProposedExchangeDialog,
 } from './exchange-dialogs'
 import { ExchangeLine } from './exchange-line'
 import { NoteThenFollowUp, type ToDoFor } from './follow-up'
-import type { Interlocutors } from './note-form'
-import { NoteForm } from './note-form'
+import type { Interlocutors } from './log-form'
+import { LogForm } from './log-form'
 import { useOpenTheExchange } from './opened-exchange'
 import { PlanForm } from './plan-form'
 
@@ -76,20 +76,20 @@ export function useOrganizationFeedStillReading(organizationId: string): boolean
 }
 
 /** The exchange with the organization or one of its contacts that a gesture led to. It is logged now when the member accepts. */
-export function NoteTheExchangeWithTheOrganization({
+export function LogTheExchangeWithTheOrganization({
   organizationId,
   interlocutors,
   personId,
   open,
   onClose,
 }: ProposedProps) {
-  const note = useNoteOrganizationExchange()
+  const note = useLogOrganizationExchange()
   const attach = useAttachFiles()
   const timeline = useOrganizationTimelineLinks(organizationId)
 
   return (
     <ProposedExchangeDialog name={interlocutors.organization} open={open} onClose={onClose}>
-      <NoteForm
+      <LogForm
         name={interlocutors.organization}
         interlocutors={interlocutors}
         personId={personId}
@@ -275,21 +275,21 @@ type NoteProps = GestureProps & {
 }
 
 /** Logs an exchange with the organization or one of its contacts, then asks what comes next. */
-export function NoteAnExchangeWithTheOrganization({
+export function LogAnExchangeWithTheOrganization({
   organizationId,
   interlocutors,
   mayPlan,
   toDoFor,
   openedByThePage,
 }: NoteProps) {
-  const note = useNoteOrganizationExchange()
+  const note = useLogOrganizationExchange()
   const plan = usePlanOrganizationExchange(organizationId)
   const attach = useAttachFiles()
   const timeline = useOrganizationTimelineLinks(organizationId)
   const prospectPlaces = useProspectPlaces({ kind: 'organization', id: organizationId })
 
   return (
-    <NoteExchangeDialog name={interlocutors.organization} openedByThePage={openedByThePage}>
+    <LogExchangeDialog name={interlocutors.organization} openedByThePage={openedByThePage}>
       {(close, planTheFollowUp, addAToDo) => (
         <NoteThenFollowUp
           name={interlocutors.organization}
@@ -315,7 +315,7 @@ export function NoteAnExchangeWithTheOrganization({
           }
         />
       )}
-    </NoteExchangeDialog>
+    </LogExchangeDialog>
   )
 }
 

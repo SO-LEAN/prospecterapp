@@ -9,7 +9,7 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Prospecting\Application\Exchange\NoteOrganizationExchange\NoteOrganizationExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\LogOrganizationExchange\LogOrganizationExchange;
 use Prospecter\Core\Prospecting\Application\Organization\StartProspecting\StartProspecting;
 use Prospecter\Core\Prospecting\Contract\Event\OrganizationFactsChanged;
 use Prospecter\Core\Reporting\Application\RebuildFigures\RebuildFigures;
@@ -196,7 +196,7 @@ final class ReportingContext implements Context
 
     private function noteACallFrom(string $organization): void
     {
-        $this->application->dispatch(new NoteOrganizationExchange(
+        $this->application->dispatch(new LogOrganizationExchange(
             prospectorId: $this->application->signedIn(),
             id: $this->application->newIdentity(),
             organizationId: $this->scenario->idOf($organization),
