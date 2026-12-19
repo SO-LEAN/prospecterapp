@@ -71,9 +71,9 @@ jobs:
         uses: ./.github/actions/infra-instance
         with:
           instance: ${{ matrix.instance }}
-          tfvars: ${{ secrets[format('INFRA_TFVARS_{0}', matrix.instance)] }}
-          tfbackend: ${{ secrets[format('INFRA_TFBACKEND_{0}', matrix.instance)] }}
-          role-to-assume: ${{ secrets[format('AWS_PLAN_ROLE_ARN_{0}', matrix.instance)] }}
+          tfvars: ${{ matrix.instance == 'dev' && secrets.INFRA_TFVARS_DEV || matrix.instance == 'prod' && secrets.INFRA_TFVARS_PROD || '' }}
+          tfbackend: ${{ matrix.instance == 'dev' && secrets.INFRA_TFBACKEND_DEV || matrix.instance == 'prod' && secrets.INFRA_TFBACKEND_PROD || '' }}
+          role-to-assume: ${{ matrix.instance == 'dev' && secrets.AWS_PLAN_ROLE_ARN_DEV || matrix.instance == 'prod' && secrets.AWS_PLAN_ROLE_ARN_PROD || '' }}
 
       - name: Plan
         id: plan

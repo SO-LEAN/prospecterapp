@@ -71,9 +71,9 @@ jobs:
         uses: ./.github/actions/infra-instance
         with:
           instance: ${{ matrix.instance }}
-          tfvars: ${{ secrets[format('INFRA_TFVARS_{0}', matrix.instance)] }}
-          tfbackend: ${{ secrets[format('INFRA_TFBACKEND_{0}', matrix.instance)] }}
-          role-to-assume: ${{ secrets[format('AWS_TF_ROLE_ARN_{0}', matrix.instance)] }}
+          tfvars: ${{ matrix.instance == 'prod' && secrets.INFRA_TFVARS_PROD || '' }}
+          tfbackend: ${{ matrix.instance == 'prod' && secrets.INFRA_TFBACKEND_PROD || '' }}
+          role-to-assume: ${{ matrix.instance == 'prod' && secrets.AWS_TF_ROLE_ARN_PROD || '' }}
 
       - name: Package the app, if it has a package (ADR 0063)
         run: if make -n "package-$APP" > /dev/null 2>&1; then make "package-$APP"; fi

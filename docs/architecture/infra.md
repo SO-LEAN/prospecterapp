@@ -72,6 +72,8 @@ The same commands work from an app's directory, which knows its app (ADR 0080): 
 | `AWS_PLAN_ROLE_ARN_<INSTANCE>` | the plan role in the instance's account |
 | `AWS_TF_ROLE_ARN_<INSTANCE>` | the role that applies in the instance's account: a repository secret for the instances applied from `dev`, a secret of the `production` environment for those applied from `main` |
 
+`<INSTANCE>` is `DEV` or `PROD`. Each workflow names these secrets in full, and picks them by the matrix's instance (`matrix.instance == 'dev' && secrets.INFRA_TFVARS_DEV || …`). A secret name computed from the instance would make GitHub give every secret of the repository and the organization to the job. So the plans read the secrets of `dev` and `prod`, the `dev` apply only those of `dev`, the `main` apply only those of `prod`. An instance the workflows do not name gets empty values, and its job fails. A new instance needs its secrets named in the workflows.
+
 The plan role trusts the account's GitHub OIDC provider for `repo:<owner>/<repository>:pull_request`. It has `ReadOnlyAccess` and `kms:Decrypt` through SSM only (for the `SecureString` parameters). It is denied the application data: DynamoDB items, S3 objects other than the state, Cognito users, CloudWatch logs, Secrets Manager values.
 
 `.github/workflows/terraform-apply-dev.yml` applies each push to `dev` that touches the infrastructure ([ADR 0061](../adr/0061-terraform-applies-each-merge-into-dev.md)). It applies each changed app on each instance of `vars.INFRA_DEV_INSTANCES` (by default `["dev"]`), with `-auto-approve`. Two applies of the same app and instance wait for each other. The role that applies trusts the account's GitHub OIDC provider for `repo:<owner>/<repository>:ref:refs/heads/dev` only.
