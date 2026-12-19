@@ -133,6 +133,24 @@ class ImpersonationApiTest extends ApiTestCase
         $this->assertSame('roleNotAllowed', $problem['reason']);
     }
 
+    public function testMyAccountLeadsTheSuperAdministratorToTheMembers(): void
+    {
+        $this->login($this->aSuperAdministrator('super-administrator'));
+
+        $account = $this->requestJson('GET', '/api/me');
+
+        $this->assertSame(['href' => '/api/members', 'method' => 'GET'], self::valueAt($account, '_links', 'members'));
+    }
+
+    public function testMyAccountLeadsNoAdministratorOfAnAccountToTheMembers(): void
+    {
+        $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
+
+        $account = $this->requestJson('GET', '/api/me');
+
+        $this->assertArrayNotHasKey('members', self::record(self::valueAt($account, '_links')));
+    }
+
     private function signUpAndConfirm(string $email): void
     {
         $id = Typed::string($this->requestJson('POST', '/api/sign-ups', ['corporateName' => 'Atelier Martin', 'form' => 'SARL', 'email' => $email, 'password' => 'a long password'])['id'] ?? null);
