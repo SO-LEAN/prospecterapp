@@ -182,6 +182,15 @@ class GmailMessageTest extends TestCase
         $this->assertSame($utf8, $mail?->text);
     }
 
+    public function testATextInASevenBitCharsetIsReadFromTheCharsetOfItsPart(): void
+    {
+        $utf7 = mb_convert_encoding('Validé, à mardi.', 'UTF-7', 'UTF-8');
+
+        $mail = GmailMessage::read(self::message(['mimeType' => 'text/plain', 'body' => ['data' => self::encoded($utf7)]], [['name' => 'Content-Type', 'value' => 'text/plain; charset=utf-7']]));
+
+        $this->assertSame('Validé, à mardi.', $mail?->text);
+    }
+
     public function testAMessageWithoutTheAddressOfItsSenderIsNoneToImport(): void
     {
         $message = self::message(['mimeType' => 'text/plain', 'body' => ['data' => self::encoded('Bonjour')]], [['name' => 'From', 'value' => 'undisclosed-recipients:;']]);
