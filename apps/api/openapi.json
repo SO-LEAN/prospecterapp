@@ -6169,6 +6169,50 @@
                 }
             }
         },
+        "/api/me/sign-in/email-change": {
+            "post": {
+                "tags": [
+                    "Sign-in"
+                ],
+                "summary": "Ask to sign in with another email: Cognito emails a code to it, and I sign in with my current email until I give the code",
+                "operationId": "post_api_me_request_email_change",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginEmailInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "What I sign in with, unchanged until I give the code",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SignInResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "422": {
+                        "description": "A missing or invalid email, one that another member signs in with (`loginEmailTaken`), or the one I sign in with (`sameLoginEmail`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/me/sign-in/password": {
             "put": {
                 "tags": [
@@ -16970,13 +17014,17 @@
             "SignInLinksResource": {
                 "required": [
                     "self",
-                    "changeMyLoginEmail"
+                    "changeMyLoginEmail",
+                    "requestMyEmailChange"
                 ],
                 "properties": {
                     "self": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "changeMyLoginEmail": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "requestMyEmailChange": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "setMyPassword": {
