@@ -23,6 +23,8 @@ use Tests\App\Base\ReadsResources;
 class SignInInAMembersPlaceApiTest extends ApiTestCase
 {
     use ReadsResources;
+    /** In microseconds. */
+    private const int ONE_SECOND_AND_A_MARGIN = 1_100_000;
 
     public function testTheSuperAdministratorChangesAMembersLoginEmailInTheirPlace(): void
     {
@@ -115,11 +117,15 @@ class SignInInAMembersPlaceApiTest extends ApiTestCase
     {
         $this->aMemberOfAnotherAccount('member');
         $this->login($this->aSuperAdministrator('super-administrator'));
+        $ofTheMember = $this->tokensOf($this->memberIdOf('member'))['RefreshToken'];
+        $ofTheSuperAdministrator = $this->tokensOf($this->memberIdOf('super-administrator'))['RefreshToken'];
+        $this->waitForTheUserPoolsNextSecond();
         $this->inThePlaceOf('member');
 
         $this->requestJson('POST', '/api/me/sign-in/global-sign-out');
 
         $this->assertResponseStatusCodeSame(204);
+        $this->assertSame([false, true], [$this->renews($ofTheMember), $this->renews($ofTheSuperAdministrator)]);
     }
 
     public function testTheMemberThemselvesSignsOutEverywhereOnTheUserPoolOnly(): void
@@ -217,5 +223,30 @@ class SignInInAMembersPlaceApiTest extends ApiTestCase
             'AuthFlow' => 'ADMIN_USER_PASSWORD_AUTH',
             'AuthParameters' => ['USERNAME' => $loginEmail, 'PASSWORD' => $password],
         ]);
+    }
+
+    /**
+     * MiniStack revokes a refresh token only when it was issued in an earlier second than the global sign-out.
+     */
+    private function waitForTheUserPoolsNextSecond(): void
+    {
+        usleep(self::ONE_SECOND_AND_A_MARGIN);
+    }
+
+    private function renews(string $refreshToken): bool
+    {
+        $pool = self::service(UserPool::class);
+        try {
+            self::service(CognitoIdentityProviderClient::class)->adminInitiateAuth([
+                'UserPoolId' => $pool->id(),
+                'ClientId' => $pool->clientId(),
+                'AuthFlow' => 'REFRESH_TOKEN_AUTH',
+                'AuthParameters' => ['REFRESH_TOKEN' => $refreshToken],
+            ]);
+
+            return true;
+        } catch (CognitoIdentityProviderException) {
+            return false;
+        }
     }
 }
