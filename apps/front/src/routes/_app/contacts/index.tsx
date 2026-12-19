@@ -14,7 +14,14 @@ import {
 } from '@/app/gestures/gesture-on-the-result'
 import { ContactPreview } from '@/features/contacts/components/contact-preview'
 import { ContactsTable } from '@/features/contacts/components/contacts-table'
-import { type ContactInList, contactSlicesQuery, fullNameOf } from '@/features/contacts/queries'
+import {
+  CONTACTS_ORDERS,
+  type ContactInList,
+  type ContactsOrder,
+  type ContactsView,
+  contactSlicesQuery,
+  fullNameOf,
+} from '@/features/contacts/queries'
 import { ExchangesAtAGlance } from '@/features/exchanges/components/exchanges-at-a-glance'
 import type { Chosen } from '@/features/exchanges/components/with-the-chosen'
 import { TagsFilter } from '@/features/tags/components/tags-filter'
@@ -36,19 +43,29 @@ import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
+import { chosenTemperaturesIn, searchOfTemperatures, TemperatureFilter } from '@/shared/ui/temperature-filter'
 
 const searchSchema = z
   .object({
     q: z.string().catch('').default(''),
     tags: z.string().catch('').default(''),
     withOthers: z.boolean().optional().catch(undefined),
+    order: z.enum(CONTACTS_ORDERS).optional().catch(undefined),
+    /** The temperatures chosen, separated by commas, without a name that is no temperature. */
+    temperature: z
+      .string()
+      .optional()
+      .catch(undefined)
+      .transform((temperature) => searchOfTemperatures(chosenTemperaturesIn(temperature))),
   })
   .extend(chosenRowSearch.shape)
 
 /**
  * The persons my organization prospects, in a table that loads its next slice by itself once the member reaches its end
  * (ADR 0246). « Mes contacts », ticked by default, leaves out the contacts to attach a colleague holds (ADR 0146).
- * The URL holds the search, the option once unticked, and the chosen row.
+ * The text search also ranks the contacts by temperature, and keeps only some temperatures. The URL holds the search, the
+ * option once unticked, the order and the temperatures, and the chosen row.
  * The search is by text or by tags, never both at once. The text search finds emails only with the right to manage
  * personal data (ADR 0129). The tag search finds the contacts that carry all the tags, and counts them. « Nouveau
  * contact » opens a form that chooses the contact's organization. The page shows it when its links offer to collect
@@ -57,11 +74,17 @@ const searchSchema = z
  */
 export const Route = createFileRoute('/_app/contacts/')({
   validateSearch: zodValidator(searchSchema),
-  loaderDeps: ({ search: { q, tags, withOthers } }) => ({ q, tags, withOthers }),
-  loader: ({ context, deps }) =>
-    deps.tags
-      ? context.queryClient.ensureInfiniteQueryData(taggedContactSlicesQuery(deps.tags))
-      : ensureSharedInfiniteQueryData(context.queryClient, contactSlicesQuery(deps.q, !deps.withOthers)),
+  loaderDeps: ({ search: { q, tags, withOthers, order, temperature } }) => ({
+    q,
+    tags,
+    withOthers,
+    order,
+    temperature,
+  }),
+  loader: ({ context, deps: { q, tags, withOthers, ...view } }) =>
+    tags
+      ? context.queryClient.ensureInfiniteQueryData(taggedContactSlicesQuery(tags))
+      : ensureSharedInfiniteQueryData(context.queryClient, contactSlicesQuery(q, !withOthers, view)),
   pendingComponent: () => <PageSkeleton rows={6} />,
   errorComponent: ({ error, reset }) => <ErrorState error={error} reset={reset} />,
   component: Contacts,
@@ -72,9 +95,10 @@ function Contacts() {
   const search = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
   const chosen = chosenTagsIn(search.tags)
-  const list = useContactList(search.q, search.tags, !search.withOthers)
+  const view = { order: search.order, temperature: search.temperature }
+  const list = useContactList(search.q, search.tags, !search.withOthers, view)
   const [query, setQuery] = useSearchAsYouType(search.q, (q) =>
-    navigate({ search: { q, withOthers: search.withOthers }, replace: true }),
+    navigate({ search: { q, withOthers: search.withOthers, ...view }, replace: true }),
   )
   const pane = useReadingPane(list.items, { ...useChosenRow(), complete: list.complete })
   const { previewed } = pane
@@ -127,13 +151,40 @@ function Contacts() {
               checked={search.withOthers !== true}
               onCheckedChange={(checked) =>
                 navigate({
-                  search: (previous) => ({ q: previous.q, withOthers: checked !== true || undefined }),
+                  search: ({ q, order, temperature }) => ({
+                    q,
+                    order,
+                    temperature,
+                    withOthers: checked !== true || undefined,
+                  }),
                 })
               }
             />
             <Label htmlFor="mine" className="font-normal text-sm">
               {t('contacts.mine')}
             </Label>
+          </div>
+        )}
+        {list.searchesByText && (
+          <div className="flex flex-wrap items-center gap-2">
+            <OrderChoice
+              order={search.order ?? 'newest'}
+              onChange={(order) =>
+                navigate({
+                  search: (previous) => ({ ...previous, order: withoutTheDefault(order) }),
+                  replace: true,
+                })
+              }
+            />
+            <TemperatureFilter
+              chosen={chosenTemperaturesIn(search.temperature)}
+              onChange={(temperatures) =>
+                navigate({
+                  search: (previous) => ({ ...previous, temperature: searchOfTemperatures(temperatures) }),
+                  replace: true,
+                })
+              }
+            />
           </div>
         )}
         {(list.searchesByTags || chosen.length > 0) && (
@@ -148,7 +199,15 @@ function Contacts() {
       </div>
 
       {list.loaded && list.items.length === 0 ? (
-        <NoContact query={search.q} tagged={chosen.length > 0} onClear={() => setQuery('')} />
+        <NoContact
+          query={search.q}
+          tagged={chosen.length > 0}
+          filtered={search.temperature !== undefined}
+          onClear={() => setQuery('')}
+          onRemoveFilters={() =>
+            navigate({ search: (previous) => ({ ...previous, temperature: undefined }), replace: true })
+          }
+        />
       ) : (
         <BesideTheList
           preview={previewed && <PreviewBeside contact={previewed} onGesture={start} onClose={pane.close} />}
@@ -219,12 +278,12 @@ function PreviewBeside({ contact, onGesture, onClose }: PreviewBesideProps) {
 }
 
 /**
- * The contacts found by text, or, once a tag is chosen, the contacts that carry every chosen tag, with their count.
- * The text search is offered while no tag is chosen, as the full list's links say.
+ * The contacts found by text, in the order and with the temperatures chosen, or, once a tag is chosen, the contacts that
+ * carry every chosen tag, with their count. The text search is offered while no tag is chosen, as the full list's links say.
  */
-function useContactList(q: string, tags: string, withoutOthers: boolean) {
+function useContactList(q: string, tags: string, withoutOthers: boolean, view: ContactsView) {
   const byText = useInfiniteQuery({
-    ...contactSlicesQuery(q, withoutOthers),
+    ...contactSlicesQuery(q, withoutOthers, view),
     placeholderData: keepPreviousData,
     enabled: !tags,
   })
@@ -253,10 +312,50 @@ function useContactList(q: string, tags: string, withoutOthers: boolean) {
   }
 }
 
-type NoContactProps = { query: string; tagged: boolean; onClear: () => void }
+/** The order the contacts are listed in. */
+function OrderChoice({
+  order,
+  onChange,
+}: {
+  order: ContactsOrder
+  onChange: (order: ContactsOrder) => void
+}) {
+  const { t } = useTranslation()
 
-/** Why the list is empty: no contact carries the chosen tags, none matches the text searched, or there is none yet. */
-function NoContact({ query, tagged, onClear }: NoContactProps) {
+  return (
+    <Select value={order} onValueChange={(next) => onChange(orderNamed(next))}>
+      <SelectTrigger className="w-auto" aria-label={t('contacts.order.title')}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {CONTACTS_ORDERS.map((each) => (
+          <SelectItem key={each} value={each}>
+            {t(`contacts.order.${each}`)}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
+const orderNamed = (value: string) => z.enum(CONTACTS_ORDERS).parse(value)
+
+/** The address names the order only when it is not the default, so the default list's address stays as it was. */
+const withoutTheDefault = (order: ContactsOrder) => (order === 'newest' ? undefined : order)
+
+type NoContactProps = {
+  query: string
+  tagged: boolean
+  filtered: boolean
+  onClear: () => void
+  onRemoveFilters: () => void
+}
+
+/**
+ * Why the list is empty: no contact carries the chosen tags, none matches the text searched, none has the
+ * temperatures chosen, or there is none yet.
+ */
+function NoContact({ query, tagged, filtered, onClear, onRemoveFilters }: NoContactProps) {
   const { t } = useTranslation()
 
   if (tagged) {
@@ -265,6 +364,20 @@ function NoContact({ query, tagged, onClear }: NoContactProps) {
         icon={SearchX}
         title={t('contacts.noneTagged.title')}
         description={t('contacts.noneTagged.description')}
+      />
+    )
+  }
+  if (filtered && !query) {
+    return (
+      <EmptyState
+        icon={SearchX}
+        title={t('contacts.noneFiltered.title')}
+        description={t('contacts.noneFiltered.description')}
+        action={
+          <Button variant="outline" onClick={onRemoveFilters}>
+            <X /> {t('contacts.noneFiltered.remove')}
+          </Button>
+        }
       />
     )
   }
