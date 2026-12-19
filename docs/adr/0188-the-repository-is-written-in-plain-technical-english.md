@@ -34,3 +34,12 @@ ADR 0017 made English the language of the code and the commits. The grammar and 
 ## Revisit when
 
 The reviews keep finding French syntax in new text, or the false-friend table grows too long to read.
+
+## Amendment of 2026-12-19
+
+The maintainer amends this accepted record, as an exception to the immutable journal of ADR 0090, rather than superseding it.
+
+The rule "never in a global pass" left the false friends in place. The existing names prevailed over the table: 63 new `Consult…` names appeared after this record. So the table's false friends that a name can hold were renamed in one pass: `consult` became `view` (`View…`), `civility` became `title`, `note` for an exchange became `log` (`Log…`), and `make conform` became `redact`. Route names, URLs, JSON fields and links, MCP tool names, subscription names, event names and stored keys kept their names.
+
+Architecture tests now guard the table: `NoFalseFriendTest` in the core and in the API, and `lint/no-false-friend.test.ts` in the front. They refuse a file, class, method, enum case or constant that holds one of these false friends. A false friend added to the table that a name can hold gets its pattern in these tests, and its names are renamed in the same change. Other names, such as chains of `of`, still follow the boy scout rule.
+- Implemented by: `packages/core/tests/Architecture/NoFalseFriendTest.php`, `apps/api/tests/Architecture/NoFalseFriendTest.php`, `apps/front/lint/no-false-friend.test.ts`, `docs/architecture/clean-code.md` (section 14), `CLAUDE.md`.
