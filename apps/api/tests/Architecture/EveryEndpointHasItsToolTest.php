@@ -37,6 +37,7 @@ class EveryEndpointHasItsToolTest extends KernelTestCase
         'api_me_set_password',
         'api_me_turn_authenticator_app_off',
         'api_me_sign_out_everywhere',
+        'api_me_request_email_change',
         'api_me_connections_google_authorize',
         'api_me_connections_google_connect',
         'api_me_connections_google_import_gmail',

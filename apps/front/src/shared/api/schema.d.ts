@@ -1244,6 +1244,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/sign-in/email-change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask to sign in with another email: Cognito emails a code to it, and I sign in with my current email until I give the code */
+        post: operations["post_api_me_request_email_change"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/sign-in/password": {
         parameters: {
             query?: never;
@@ -4711,6 +4728,7 @@ export interface components {
         SignInLinksResource: {
             self: components["schemas"]["LinkResource"];
             changeMyLoginEmail: components["schemas"]["LinkResource"];
+            requestMyEmailChange: components["schemas"]["LinkResource"];
             setMyPassword?: components["schemas"]["LinkResource"];
             turnMyAuthenticatorAppOff?: components["schemas"]["LinkResource"];
             signMeOutEverywhere?: components["schemas"]["LinkResource"];
@@ -10324,6 +10342,46 @@ export interface operations {
                 };
             };
             /** @description Missing or invalid email */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_me_request_email_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginEmailInput"];
+            };
+        };
+        responses: {
+            /** @description What I sign in with, unchanged until I give the code */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A missing or invalid email, one that another member signs in with (`loginEmailTaken`), or the one I sign in with (`sameLoginEmail`) */
             422: {
                 headers: {
                     [name: string]: unknown;

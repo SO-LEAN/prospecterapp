@@ -41,6 +41,7 @@ class SignInTest extends ApiTestCase
 
         $this->assertSame('prospector@solean-it.io', $signIn['loginEmail']);
         $this->assertSame(['href' => '/api/me/sign-in/login-email', 'method' => 'PATCH'], self::valueAt($signIn, '_links', 'changeMyLoginEmail'));
+        $this->assertSame(['href' => '/api/me/sign-in/email-change', 'method' => 'POST'], self::valueAt($signIn, '_links', 'requestMyEmailChange'));
         $this->assertArrayNotHasKey('changeMyPassword', self::recordAt($signIn, '_links'));
     }
 
@@ -51,6 +52,48 @@ class SignInTest extends ApiTestCase
         $this->assertSame('ada@solean-it.io', self::valueAt($this->requestJson('PATCH', '/api/me/sign-in/login-email', ['email' => 'ada@solean-it.io']), 'loginEmail'));
         $this->assertSame(DemoData::PROSPECTOR, self::service(Credentials::class)->memberSigningInWith('ada@solean-it.io'));
         $this->assertNull(self::service(Credentials::class)->memberSigningInWith('prospector@solean-it.io'));
+    }
+
+    public function testISignInWithMyEmailUntilIGiveTheCodeSentToTheNewOne(): void
+    {
+        $this->login();
+
+        $signIn = $this->requestJson('POST', '/api/me/sign-in/email-change', ['email' => 'ada@solean-it.io']);
+
+        $this->assertResponseStatusCodeSame(202);
+        $this->assertSame('prospector@solean-it.io', $signIn['loginEmail']);
+        $this->assertSame(DemoData::PROSPECTOR, self::service(Credentials::class)->memberSigningInWith('prospector@solean-it.io'));
+        $this->assertNull(self::service(Credentials::class)->memberSigningInWith('ada@solean-it.io'));
+    }
+
+    public function testANewEmailIsNotOneAnotherMemberSignsInWith(): void
+    {
+        $this->login();
+
+        $problem = $this->requestJson('POST', '/api/me/sign-in/email-change', ['email' => 'assistant@solean-it.io']);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(['email', 'loginEmailTaken'], [self::valueAt($problem, 'violations', 0, 'propertyPath'), self::valueAt($problem, 'reason')]);
+    }
+
+    public function testANewEmailIsNotTheOneISignInWith(): void
+    {
+        $this->login('assistant-user');
+
+        $problem = $this->requestJson('POST', '/api/me/sign-in/email-change', ['email' => 'assistant@solean-it.io']);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(['email', 'sameLoginEmail'], [self::valueAt($problem, 'violations', 0, 'propertyPath'), self::valueAt($problem, 'reason')]);
+    }
+
+    public function testANewEmailIsAValidEmail(): void
+    {
+        $this->login();
+
+        $problem = $this->requestJson('POST', '/api/me/sign-in/email-change', ['email' => 'not an email']);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame('email', self::valueAt($problem, 'violations', 0, 'propertyPath'));
     }
 
     public function testALoginEmailIsAValidEmail(): void
