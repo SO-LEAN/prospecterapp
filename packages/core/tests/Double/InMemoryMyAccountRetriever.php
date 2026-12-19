@@ -6,6 +6,7 @@ namespace Tests\Core\Double;
 
 use Prospecter\Core\Accounts\Application\Account\MyAccount;
 use Prospecter\Core\Accounts\Application\Port\MyAccountRetriever;
+use Prospecter\Core\Accounts\Domain\Exception\RemovedMember;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownAccount;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\Accounts\Domain\Model\AccountIntent;
@@ -31,6 +32,9 @@ final readonly class InMemoryMyAccountRetriever implements MyAccountRetriever
     public function of(MemberId $me): MyAccount
     {
         $member = $this->database->member((string) $me) ?? throw UnknownMember::identifiedBy($me);
+        if (null !== StateOf::the($member)->objectOrNull('removedAt', \DateTimeImmutable::class)) {
+            throw RemovedMember::identifiedBy($me);
+        }
         $account = $this->database->account((string) $member->accountId()) ?? throw UnknownAccount::identifiedBy($member->accountId());
         $memberState = StateOf::the($member);
         $state = StateOf::the($account);
