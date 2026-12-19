@@ -15,9 +15,10 @@ use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\ReadsResources;
 
 /**
- * In a member's place, the super administrator recovers the member's sign-in: they set a new password, turn the
- * authenticator app off and sign the member out everywhere, through the API's admin calls on the member's user. The
- * member themselves does these on the user pool, with their own token (ADR 0232, 0262, amended).
+ * In a member's place, the super administrator recovers the member's sign-in: they change the member's email without
+ * a code, set a new password, turn the authenticator app off and sign the member out everywhere, through the API's
+ * admin calls on the member's user. The member themselves changes their email with a code, and does the rest on the
+ * user pool, with their own token (ADR 0032, 0232, 0262, amended).
  */
 #[Group('api')]
 class SignInInAMembersPlaceApiTest extends ApiTestCase
@@ -38,6 +39,32 @@ class SignInInAMembersPlaceApiTest extends ApiTestCase
         $this->assertResponseIsSuccessful();
         $this->assertSame($member, self::service(Credentials::class)->memberSigningInWith('julie@exemple.fr'));
         $this->assertSame($super, self::service(Credentials::class)->memberSigningInWith($super.'@solean-it.io'));
+        $this->assertSame('julie@exemple.fr', self::valueAt($this->requestJson('GET', '/api/me'), 'contactDetails', 'email'));
+    }
+
+    public function testALoginEmailChangedInAMembersPlaceIsAValidEmail(): void
+    {
+        $this->aMemberOfAnotherAccount('member');
+        $this->login($this->aSuperAdministrator('super-administrator'));
+        $this->inThePlaceOf('member');
+
+        $problem = $this->requestJson('PATCH', '/api/me/sign-in/login-email', ['email' => 'not an email']);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(['email'], $this->violatedFields($problem));
+    }
+
+    public function testALoginEmailChangedInAMembersPlaceIsNotOneAnotherMemberSignsInWith(): void
+    {
+        $this->aMemberOfAnotherAccount('member');
+        $super = $this->memberIdOf($this->aSuperAdministrator('super-administrator'));
+        $this->login('super-administrator');
+        $this->inThePlaceOf('member');
+
+        $problem = $this->requestJson('PATCH', '/api/me/sign-in/login-email', ['email' => $super.'@solean-it.io']);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(['email'], $this->violatedFields($problem));
     }
 
     public function testTheSuperAdministratorSetsANewPasswordInAMembersPlace(): void
@@ -151,9 +178,9 @@ class SignInInAMembersPlaceApiTest extends ApiTestCase
             'authenticatorAppIsOn' => false,
             '_links' => [
                 'self' => ['href' => '/api/me/sign-in', 'method' => 'GET'],
-                'changeMyLoginEmail' => ['href' => '/api/me/sign-in/login-email', 'method' => 'PATCH'],
                 'requestMyEmailChange' => ['href' => '/api/me/sign-in/email-change', 'method' => 'POST'],
                 'confirmMyEmailChange' => ['href' => '/api/me/sign-in/email-change/confirmation', 'method' => 'POST'],
+                'changeMyLoginEmail' => ['href' => '/api/me/sign-in/login-email', 'method' => 'PATCH'],
                 'setMyPassword' => ['href' => '/api/me/sign-in/password', 'method' => 'PUT'],
                 'signMeOutEverywhere' => ['href' => '/api/me/sign-in/global-sign-out', 'method' => 'POST'],
             ],
@@ -181,7 +208,7 @@ class SignInInAMembersPlaceApiTest extends ApiTestCase
         $signIn = $this->requestJson('GET', '/api/me/sign-in');
 
         $this->assertTrue($signIn['authenticatorAppIsOn']);
-        $this->assertSame(['self', 'changeMyLoginEmail', 'requestMyEmailChange', 'confirmMyEmailChange'], array_keys(self::recordAt($signIn, '_links')));
+        $this->assertSame(['self', 'requestMyEmailChange', 'confirmMyEmailChange'], array_keys(self::recordAt($signIn, '_links')));
     }
 
     private function anAuthenticatorAppIsOnFor(string $member): void

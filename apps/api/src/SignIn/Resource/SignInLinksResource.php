@@ -12,11 +12,13 @@ final readonly class SignInLinksResource
 {
     public function __construct(
         public LinkResource $self,
-        public LinkResource $changeMyLoginEmail,
         #[Offers('api_me_request_email_change')]
         public LinkResource $requestMyEmailChange,
         #[Offers('api_me_confirm_email_change')]
         public LinkResource $confirmMyEmailChange,
+        #[Offers('api_me_change_login_email')]
+        #[OA\Property(description: 'Change the email the member signs in with, without a code. Offered only to the super administrator in a member\'s place', nullable: false)]
+        public ?LinkResource $changeMyLoginEmail = null,
         #[OA\Property(description: 'Set a new password without the current one. Offered only to the super administrator in a member\'s place', nullable: false)]
         public ?LinkResource $setMyPassword = null,
         #[OA\Property(description: 'Stop asking for the authenticator app\'s code. Offered only to the super administrator in a member\'s place, while the app is on', nullable: false)]

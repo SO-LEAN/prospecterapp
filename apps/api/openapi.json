@@ -6019,7 +6019,7 @@
                 "tags": [
                     "Sign-in"
                 ],
-                "summary": "Change the email I sign in with, unique on the platform",
+                "summary": "Change, without a code, the email that the member whose place the super administrator takes signs in with, and their profile's",
                 "operationId": "patch_api_me_change_login_email",
                 "requestBody": {
                     "required": true,
@@ -6033,7 +6033,7 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "What I sign in with",
+                        "description": "What the member signs in with",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -6044,6 +6044,16 @@
                     },
                     "401": {
                         "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not the super administrator in a member's place: a member changes their email with a code",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
                     },
                     "422": {
                         "description": "Missing or invalid email, or an email that another member signs in with",
@@ -17067,7 +17077,6 @@
             "SignInLinksResource": {
                 "required": [
                     "self",
-                    "changeMyLoginEmail",
                     "requestMyEmailChange",
                     "confirmMyEmailChange"
                 ],
@@ -17075,13 +17084,13 @@
                     "self": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
-                    "changeMyLoginEmail": {
-                        "$ref": "#/components/schemas/LinkResource"
-                    },
                     "requestMyEmailChange": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "confirmMyEmailChange": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "changeMyLoginEmail": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "setMyPassword": {
