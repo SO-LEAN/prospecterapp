@@ -36,9 +36,9 @@ services:
     # beyond 8 once, kept until it stops: killed at its bound, it loses them with its functions (ADR 0118, 0121)
     mem_limit: 12g
     environment:
-      # MiniStack 1.5.27 passes the memory to the functions it starts, neither their CPU nor their cgroup: bounded as on
-      # AWS (1024 MB, docker/lambda/deploy.sh), they go back to their warm TTL sooner than in the main checkout
-      LAMBDA_DOCKER_FLAGS: -v ${PROJECT_DIR:-${PWD}}:/var/www/src --memory=1g
+      # MiniStack bounds each function to its memory size (docker/lambda/deploy.sh), with no swap. It sets neither
+      # their CPU nor their cgroup, so they stay warm for less time than in the main checkout
+      LAMBDA_DOCKER_FLAGS: -v ${PROJECT_DIR:-${PWD}}:/var/www/src
       LAMBDA_WARM_TTL_SECONDS: "600"
       # its limit of memory would otherwise bound the functions running at once: those of a rule beyond it would be
       # lost (docs/architecture/local-stack.md)
