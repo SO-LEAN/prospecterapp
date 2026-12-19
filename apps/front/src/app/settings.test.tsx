@@ -239,7 +239,7 @@ describe('the settings', () => {
 
     expect(await screen.findByText('grace@babbage.example')).toBeInTheDocument()
     expect(theSectionShown()).toBe('Connexion')
-    expect(theCardsShown()).toEqual(['E-mail de connexion', 'Mot de passe', 'Double authentification'])
+    expect(theCardsShown()).toEqual(['E-mail', 'Mot de passe', 'Double authentification'])
   })
 
   it('shows my reminders in « Réglages › Rappels »', async () => {

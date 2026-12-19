@@ -1,16 +1,15 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { type ReactNode, Suspense } from 'react'
+import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Toaster } from '@/shared/ui/sonner'
 import { UNDO_TOAST_DURATION_MS } from '@/shared/ui/undo-toast'
 import { expectEachLabelBesideItsInvitation } from '@/test/details'
 import type { Account } from '../mutations'
-import { accountQuery, signInQuery } from '../queries'
+import { accountQuery } from '../queries'
 import {
   ContactDetailsSection,
-  LoginEmailSection,
   MyOrganizationAddressSection,
   MyOrganizationIdentitySection,
   MyOrganizationLogoSection,
@@ -145,14 +144,6 @@ const myAccountToChange: Account = {
   },
 }
 
-const mySignIn = {
-  loginEmail: 'ada@solean-it.test',
-  _links: {
-    self: { href: '/api/me/sign-in', method: 'GET' },
-    changeMyLoginEmail: { href: '/api/me/sign-in/login-email', method: 'PATCH' },
-  },
-}
-
 const theRequestSent = () => theApi.mock.calls[0]?.[0] as Request
 
 /** The command sent, as the API reads it. */
@@ -173,21 +164,6 @@ async function theFileSent() {
 const aPng = () => new File(['png'], 'me.png', { type: 'image/png' })
 
 const theFileInput = () => document.querySelector('input[type="file"]') as HTMLInputElement
-
-function renderMyLoginEmail() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
-  })
-  queryClient.setQueryData(signInQuery().queryKey, mySignIn)
-  render(
-    <QueryClientProvider client={queryClient}>
-      <Suspense>
-        <LoginEmailSection />
-      </Suspense>
-    </QueryClientProvider>,
-  )
-  return userEvent.setup()
-}
 
 describe('my account’s changes', () => {
   it('change my picture where my account’s link points', async () => {
@@ -286,23 +262,6 @@ describe('my account’s changes', () => {
       body: { street: '1 rue de la Paix', postalCode: '75002', city: 'Paris', country: null },
     })
     await waitFor(() => expect(myAccountKept()).toEqual(myAccountToChange))
-  })
-
-  it('change my login email where my sign-in’s link points', async () => {
-    theApi.mockResolvedValue(Response.json({ ...mySignIn, loginEmail: 'ada@lovelace.test' }))
-    const user = renderMyLoginEmail()
-
-    await user.click(screen.getByRole('button', { name: /^Modifier\s:\sE-mail de connexion$/ }))
-    await user.clear(screen.getByLabelText(/^E-mail de connexion/))
-    await user.type(screen.getByLabelText(/^E-mail de connexion/), 'ada@lovelace.test')
-    await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
-
-    await vi.waitFor(() => expect(theApi).toHaveBeenCalled())
-    expect(await sent()).toEqual({
-      path: '/api/me/sign-in/login-email',
-      method: 'PATCH',
-      body: { email: 'ada@lovelace.test' },
-    })
   })
 })
 

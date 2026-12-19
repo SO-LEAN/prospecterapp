@@ -548,6 +548,8 @@ export const fr = {
     firstName: 'Prénom',
     lastName: 'Nom',
     loginEmail: 'E-mail de connexion',
+    newEmail: 'Nouvel e-mail',
+    emailCode: 'Code reçu',
     currentPassword: 'Mot de passe actuel',
     password: 'Nouveau mot de passe',
     passwordConfirmation: 'Confirmer le nouveau mot de passe',
@@ -1263,7 +1265,7 @@ export const fr = {
     sections: {
       picture: 'Photo de profil',
       name: 'Nom',
-      loginEmail: 'E-mail de connexion',
+      email: 'E-mail',
       contactDetails: 'Coordonnées',
       password: 'Mot de passe',
       authenticatorApp: 'Double authentification',
@@ -1279,6 +1281,13 @@ export const fr = {
     logoRemoved: 'Logo retiré',
     wrongCurrentPassword: 'Ce n’est pas votre mot de passe actuel.',
     passwordChangeFailed: 'Le changement du mot de passe a échoué, réessayez.',
+    emailChange: {
+      hint: 'C’est l’e-mail avec lequel vous vous connectez, et celui que vos collègues voient.',
+      sendCode: 'Recevoir un code',
+      codeSent:
+        'Un code a été envoyé à {{email}}. Vous vous connectez avec votre e-mail actuel tant que vous ne l’avez pas saisi.',
+      confirm: 'Confirmer',
+    },
     authenticatorApp: {
       on: 'Activée : la connexion demande aussi le code de votre application.',
       off: 'Désactivée : la connexion ne demande que votre mot de passe.',
@@ -1980,7 +1989,7 @@ export const fr = {
     unknownLoginEmail: 'Aucun membre ne se connecte avec cet e-mail.',
     sameLoginEmail: 'Vous vous connectez déjà avec cette adresse e-mail.',
     memberEmailVerifiedFirst:
-      'Votre e-mail change depuis « Mon compte », une fois la nouvelle adresse vérifiée.',
+      'Votre e-mail change depuis « Réglages › Connexion », une fois la nouvelle adresse vérifiée.',
     codeMismatch: 'Ce code n’est pas celui reçu par e-mail.',
     codeExpired: 'Ce code a expiré : inscrivez-vous de nouveau pour en recevoir un autre.',
     emailCodeExpired: 'Ce code a expiré : demandez de nouveau à changer d’e-mail pour en recevoir un autre.',

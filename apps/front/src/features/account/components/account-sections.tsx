@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { UseFormSetError } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
@@ -59,15 +59,23 @@ import {
   useChangeMyOrganizationLogo,
   useChangeMyPassword,
   useChangeMyPicture,
+  useConfirmMyEmailChange,
   useRelocateMyOrganization,
   useRemoveMyOrganizationLogo,
+  useRequestMyEmailChange,
   useReviseMyOrganizationIdentity,
   useSetTheMembersPassword,
 } from '../mutations'
 import { signInQuery } from '../queries'
 
 const myContactDetailsFields = ['phoneNumber', 'language', 'links'] as const
-const loginEmailSchema = z.object({ email: z.email({ error: () => i18n.t('validation.email') }) })
+const newEmailSchema = z.object({ email: z.email({ error: () => i18n.t('validation.email') }) })
+const emailCodeSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .min(1, { error: () => i18n.t('validation.required') }),
+})
 const passwordChangeSchema = confirmedTwice(
   z.object({
     currentPassword: z.string().min(1, { error: () => i18n.t('validation.required') }),
@@ -167,37 +175,116 @@ export function NameSection({ account }: { account: Account }) {
   )
 }
 
-export function LoginEmailSection() {
+/**
+ * The one email a member has: they sign in with it, and their colleagues see it. A new email counts once the member
+ * gives the code sent to it, so the section asks for the new email, then for the code.
+ */
+export function EmailSection() {
   const { t } = useTranslation()
   const { data: signIn } = useSuspenseQuery(signInQuery())
-  const change = useChangeMyLoginEmail()
+  const { requestMyEmailChange, confirmMyEmailChange, changeMyLoginEmail } = signIn._links
 
   return (
     <EditableSection
-      title={t('account.sections.loginEmail')}
-      editable={Boolean(signIn._links.changeMyLoginEmail)}
-      editor={(close) => (
-        <SectionForm
-          schema={loginEmailSchema}
-          defaultValues={{ email: signIn.loginEmail }}
-          fields={['email']}
-          save={(values) => change.mutateAsync({ link: signIn._links.changeMyLoginEmail, body: values })}
-          onDone={close}
-        >
-          {(form) => (
-            <FormField form={form} name="email" label={t('fields.loginEmail')}>
-              <Input type="email" autoComplete="username" {...form.register('email')} />
-            </FormField>
-          )}
-        </SectionForm>
-      )}
+      title={t('account.sections.email')}
+      editable={Boolean(requestMyEmailChange ?? changeMyLoginEmail)}
+      editor={(close) =>
+        requestMyEmailChange && confirmMyEmailChange ? (
+          <EmailChange links={{ requestMyEmailChange, confirmMyEmailChange }} close={close} />
+        ) : (
+          <EmailChangeWithoutACode link={changeMyLoginEmail} close={close} />
+        )
+      }
     >
-      <Detail label={t('fields.loginEmail')}>{signIn.loginEmail}</Detail>
+      <Detail label={t('fields.email')}>{signIn.loginEmail}</Detail>
+      <p className="text-muted-foreground text-sm">{t('account.emailChange.hint')}</p>
     </EditableSection>
   )
 }
 
-/** My contact details but my email: it is the one I sign in with, changed from « Connexion », and is sent back as it is. */
+/** In a member's place, the super administrator changes the member's email at once: the member may have lost the old one. */
+function EmailChangeWithoutACode({ link, close }: { link: Link | undefined; close: () => void }) {
+  const { t } = useTranslation()
+  const change = useChangeMyLoginEmail()
+
+  return (
+    <SectionForm
+      schema={newEmailSchema}
+      defaultValues={{ email: '' }}
+      fields={['email']}
+      columns={1}
+      save={(values) => change.mutateAsync({ link, body: values })}
+      onDone={close}
+    >
+      {(form) => (
+        <FormField form={form} name="email" label={t('fields.newEmail')}>
+          <Input type="email" autoComplete="email" {...form.register('email')} />
+        </FormField>
+      )}
+    </SectionForm>
+  )
+}
+
+type SignInLinks = { requestMyEmailChange: Link; confirmMyEmailChange: Link }
+
+function EmailChange({ links, close }: { links: SignInLinks; close: () => void }) {
+  const { t } = useTranslation()
+  const request = useRequestMyEmailChange()
+  const confirm = useConfirmMyEmailChange()
+  const [newEmail, setNewEmail] = useState<string | null>(null)
+  const requested = useRef<string | null>(null)
+
+  if (newEmail === null) {
+    return (
+      <SectionForm
+        key="email"
+        schema={newEmailSchema}
+        defaultValues={{ email: '' }}
+        fields={['email']}
+        columns={1}
+        submitLabel={t('account.emailChange.sendCode')}
+        save={async (values) => {
+          await request.mutateAsync({ link: links.requestMyEmailChange, body: values })
+          requested.current = values.email
+        }}
+        onDone={() => (requested.current === null ? close() : setNewEmail(requested.current))}
+      >
+        {(form) => (
+          <FormField form={form} name="email" label={t('fields.newEmail')}>
+            <Input type="email" autoComplete="email" {...form.register('email')} />
+          </FormField>
+        )}
+      </SectionForm>
+    )
+  }
+
+  return (
+    <SectionForm
+      key="code"
+      schema={emailCodeSchema}
+      defaultValues={{ code: '' }}
+      fields={['code']}
+      columns={1}
+      submitLabel={t('account.emailChange.confirm')}
+      save={(values) => confirm.mutateAsync({ link: links.confirmMyEmailChange, body: values })}
+      onDone={close}
+    >
+      {(form) => (
+        <>
+          <p className="text-sm">{t('account.emailChange.codeSent', { email: newEmail })}</p>
+          <FormField form={form} name="code" label={t('fields.emailCode')}>
+            <Input inputMode="numeric" autoComplete="one-time-code" {...form.register('code')} />
+          </FormField>
+        </>
+      )}
+    </SectionForm>
+  )
+}
+
+/**
+ * My contact details without my email. The email is the one I sign in with and changes from « Connexion », so the form
+ * sends it back unchanged.
+ */
 export function ContactDetailsSection({ account }: { account: Account }) {
   const { t } = useTranslation()
   const change = useChangeMyContactDetails()

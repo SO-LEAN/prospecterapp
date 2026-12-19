@@ -64,6 +64,28 @@ export function useChangeMyLoginEmail() {
   })
 }
 
+/** Asks to sign in with another email: the API has a code sent to it, and nothing changes until I give it. */
+export function useRequestMyEmailChange() {
+  return useCommand('requestMyEmailChange', formIntention)
+}
+
+/**
+ * Gives the code sent to my new email. I then sign in with it, and my profile shows it: my account is read again.
+ */
+export function useConfirmMyEmailChange() {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation()
+
+  return useCommand('confirmMyEmailChange', {
+    ...formIntention,
+    onSuccess: (signIn) => {
+      queryClient.setQueryData(signInQuery().queryKey, signIn)
+      void queryClient.invalidateQueries({ queryKey: accountQuery().queryKey })
+      toast.success(t('common.saved'))
+    },
+  })
+}
+
 export function useChangeMyContactDetails() {
   return useCommand('changeMyContactDetails', { ...formIntention, onSuccess: useStoreAccount() })
 }

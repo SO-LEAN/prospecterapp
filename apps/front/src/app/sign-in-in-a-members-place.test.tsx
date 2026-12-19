@@ -206,8 +206,8 @@ describe('the sign-in in a member’s place', () => {
     expect(useImpersonation.getState().member).not.toBeNull()
   })
 
-  it('names the member by their new login email once it is changed in their place', async () => {
-    theApiAnswers({
+  it('changes the member’s email without a code, then names the member by it', async () => {
+    const sent = theApiAnswers({
       answering: {
         '/api/me/sign-in/login-email': () =>
           Response.json({ ...julieSignIn(false), loginEmail: 'julie.martin@example.com' }),
@@ -216,15 +216,16 @@ describe('the sign-in in a member’s place', () => {
     await renderTheSpaAt('/settings/sign-in')
     await screen.findByText('julie@example.com')
 
-    await userEvent.click(screen.getByRole('button', { name: /^Modifier\s:\sE-mail de connexion$/ }))
-    const field = screen.getByLabelText('E-mail de connexion')
-    await userEvent.clear(field)
-    await userEvent.type(field, 'julie.martin@example.com')
+    await userEvent.click(screen.getByRole('button', { name: /^Modifier\s:\sE-mail$/ }))
+    await userEvent.type(screen.getByLabelText('Nouvel e-mail'), 'julie.martin@example.com')
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
     expect(await screen.findByRole('region', { name: 'À la place d’un membre' })).toHaveTextContent(
       'Vous êtes à la place de julie.martin@example.com',
     )
+    expect(sent).toEqual([
+      { method: 'PATCH', path: '/api/me/sign-in/login-email', body: { email: 'julie.martin@example.com' } },
+    ])
     expect(useImpersonation.getState().member).toEqual({ id: JULIE, loginEmail: 'julie.martin@example.com' })
   })
 })
