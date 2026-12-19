@@ -6326,7 +6326,7 @@
                 "tags": [
                     "Sign-in"
                 ],
-                "summary": "Stop asking a code from an authenticator app, for the member whose place the super administrator takes",
+                "summary": "Stop asking for the authenticator app's code, for the member whose place the super administrator takes",
                 "operationId": "delete_api_me_turn_authenticator_app_off",
                 "responses": {
                     "204": {

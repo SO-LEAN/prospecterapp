@@ -16,9 +16,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
 /**
- * What the API asks the user pool for a member's credentials, where MiniStack cannot show it: it revokes a refresh
- * token only once a whole second passed since it was issued, and checks no access token. Cognito's answers are
- * scripted.
+ * What the API asks the user pool for a member's credentials. Cognito's answers are scripted.
  */
 class CredentialsTest extends TestCase
 {
