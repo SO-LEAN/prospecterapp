@@ -81,7 +81,7 @@ describe('CatchUpGmail', () => {
       body: { period: 'last24Months' },
     })
     expect(toast.success).toHaveBeenCalledWith(
-      'Rattrapage des 24 derniers mois lancé : les e-mails arrivent dans la timeline.',
+      'Rattrapage des 24 derniers mois lancé : les e-mails arrivent dans le fil.',
     )
     expect(invalidated).toHaveBeenCalledWith(
       expect.objectContaining({ queryKey: timelineQuery(ADA).queryKey }),
@@ -102,11 +102,25 @@ describe('CatchUpGmail', () => {
       body: { period: 'wholeMailbox' },
     })
     expect(toast.success).toHaveBeenCalledWith(
-      'Rattrapage de toute la boîte lancé : les e-mails arrivent dans la timeline.',
+      'Rattrapage de toute la boîte lancé : les e-mails arrivent dans le fil.',
     )
     expect(invalidated).toHaveBeenCalledWith(
       expect.objectContaining({ queryKey: organizationTimelineQuery(GLOBEX).queryKey }),
       expect.anything(),
+    )
+  })
+
+  it.each([12, 36])('says the last %i months’ e-mails arrive in the feed', async (months) => {
+    theApi.mockResolvedValue(new Response(null, { status: 202 }))
+    const { user } = renderTheButton({ contactId: ADA })
+
+    await user.click(screen.getByRole('button', { name: 'Rattraper Gmail' }))
+    await user.click(await screen.findByRole('menuitem', { name: `${months} derniers mois` }))
+
+    await vi.waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith(
+        `Rattrapage des ${months} derniers mois lancé : les e-mails arrivent dans le fil.`,
+      ),
     )
   })
 
