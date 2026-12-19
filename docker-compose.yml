@@ -55,7 +55,7 @@ services:
   # APIs (ADR 0055). It runs the functions in containers of the Docker of the host, whose socket it gets: the
   # rights of root on the host, accepted locally. The repository is mounted in the functions as in php.
   ministack:
-    image: ministackorg/ministack:1.5.27
+    image: ministackorg/ministack:1.6.3
     environment:
       MINISTACK_REGION: eu-west-3
       # the host it is reached under in the network of the stack: by default localhost, which made it read the hosts
@@ -80,9 +80,11 @@ services:
   # the AWS services of the tests of the API and the storage (.env.test), one per checkout: neither port nor container
   # name of its own, nor state kept, nor Lambdas, so that the tests never wait for the stack another checkout holds
   ministack-test:
-    image: ministackorg/ministack:1.5.27
+    image: ministackorg/ministack:1.6.3
     environment:
       MINISTACK_REGION: eu-west-3
+      # checks a signed link's signature as S3 does: since 1.6, MiniStack checks it only with AUTH on
+      AUTH: "true"
     # the health check of the image, more often: the tests wait for it
     healthcheck:
       interval: 1s

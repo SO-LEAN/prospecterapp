@@ -155,7 +155,7 @@ Check that a scenario really protects its rule: break the rule in `src`, see the
 
 ## Storage tests
 
-`tests/StorageTest` tests the storage as the API and the browsers use it. It runs on the test MiniStack's `prospecter-test-files` bucket (`ministack-test`, as for the API), which is recreated before each test. `tests/PrivateFilesTest` tests the private files on `prospecter-test-private-files`. The test sends and reads them as a browser does.
+`tests/StorageTest` tests the storage as the API and the browsers use it. It runs on the test MiniStack's `prospecter-test-files` bucket (`ministack-test`, as for the API), which is recreated before each test. `tests/PrivateFilesTest` tests the private files on `prospecter-test-private-files`. The test sends and reads them as a browser does. The test MiniStack runs with `AUTH=true`, so it checks a signed link's signature as S3 does. Without it, MiniStack 1.6 takes any signature.
 
 ## Front tests
 
