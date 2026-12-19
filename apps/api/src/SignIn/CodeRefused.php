@@ -20,6 +20,14 @@ final class CodeRefused extends \DomainException
         return new self('This code is not the one sent', 'codeMismatch');
     }
 
+    /**
+     * The member asks for another code by asking again to change their email.
+     */
+    public static function expiredEmailCode(): self
+    {
+        return new self('This code expired', 'emailCodeExpired');
+    }
+
     public static function expired(): self
     {
         return new self('This code expired', 'codeExpired');

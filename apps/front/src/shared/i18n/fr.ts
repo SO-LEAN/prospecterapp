@@ -1984,6 +1984,7 @@ export const fr = {
       'Votre e-mail change depuis « Mon compte », une fois la nouvelle adresse vérifiée.',
     codeMismatch: 'Ce code n’est pas celui reçu par e-mail.',
     codeExpired: 'Ce code a expiré : inscrivez-vous de nouveau pour en recevoir un autre.',
+    emailCodeExpired: 'Ce code a expiré : demandez de nouveau à changer d’e-mail pour en recevoir un autre.',
     roleNotAllowed: 'Votre rôle ne vous permet pas cette action.',
     accountWithoutCorporateName: 'Un compte a besoin de la raison sociale de son organisation.',
     signUpWithoutCorporateName: 'Indiquez la raison sociale de votre organisation.',

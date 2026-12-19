@@ -153,6 +153,7 @@ class SignInInAMembersPlaceApiTest extends ApiTestCase
                 'self' => ['href' => '/api/me/sign-in', 'method' => 'GET'],
                 'changeMyLoginEmail' => ['href' => '/api/me/sign-in/login-email', 'method' => 'PATCH'],
                 'requestMyEmailChange' => ['href' => '/api/me/sign-in/email-change', 'method' => 'POST'],
+                'confirmMyEmailChange' => ['href' => '/api/me/sign-in/email-change/confirmation', 'method' => 'POST'],
                 'setMyPassword' => ['href' => '/api/me/sign-in/password', 'method' => 'PUT'],
                 'signMeOutEverywhere' => ['href' => '/api/me/sign-in/global-sign-out', 'method' => 'POST'],
             ],
@@ -180,7 +181,7 @@ class SignInInAMembersPlaceApiTest extends ApiTestCase
         $signIn = $this->requestJson('GET', '/api/me/sign-in');
 
         $this->assertTrue($signIn['authenticatorAppIsOn']);
-        $this->assertSame(['self', 'changeMyLoginEmail', 'requestMyEmailChange'], array_keys(self::recordAt($signIn, '_links')));
+        $this->assertSame(['self', 'changeMyLoginEmail', 'requestMyEmailChange', 'confirmMyEmailChange'], array_keys(self::recordAt($signIn, '_links')));
     }
 
     private function anAuthenticatorAppIsOnFor(string $member): void

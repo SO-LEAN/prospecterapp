@@ -6058,6 +6058,50 @@
                 }
             }
         },
+        "/api/me/sign-in/email-change/confirmation": {
+            "post": {
+                "tags": [
+                    "Sign-in"
+                ],
+                "summary": "Give the code Cognito emailed to my new email: I sign in with it from now on, and my profile shows it",
+                "operationId": "post_api_me_confirm_email_change",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EmailCodeInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "What I sign in with",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SignInResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "422": {
+                        "description": "A missing code, a wrong one (`codeMismatch`), or one that expired or that nobody asked for (`emailCodeExpired`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/sign-ups/{id}/confirmation": {
             "post": {
                 "tags": [
@@ -12537,6 +12581,15 @@
                 },
                 "type": "object"
             },
+            "EmailCodeInput": {
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "default": ""
+                    }
+                },
+                "type": "object"
+            },
             "SignUpCodeInput": {
                 "properties": {
                     "code": {
@@ -17015,7 +17068,8 @@
                 "required": [
                     "self",
                     "changeMyLoginEmail",
-                    "requestMyEmailChange"
+                    "requestMyEmailChange",
+                    "confirmMyEmailChange"
                 ],
                 "properties": {
                     "self": {
@@ -17025,6 +17079,9 @@
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "requestMyEmailChange": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "confirmMyEmailChange": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "setMyPassword": {
