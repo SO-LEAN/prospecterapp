@@ -301,6 +301,12 @@ final class PersonalDataContext implements Context
         $this->search(new SearchContacts($this->application->signedIn(), byTemperature: $this->byTemperature(temperatures: self::temperatures($temperatures))));
     }
 
+    #[When('/^je liste mes contacts de température (?<temperatures>« .+ ») par tranches de (?<max>\\d+)$/')]
+    public function iListMyContactsWithTheTemperaturesBySlicesOf(string $temperatures, string $max): void
+    {
+        $this->search(new SearchContacts($this->application->signedIn(), max: (int) $max, byTemperature: $this->byTemperature(temperatures: self::temperatures($temperatures))));
+    }
+
     #[When('/^je cherche "(?<text>[^"]+)" parmi mes contacts de température (?<temperatures>« .+ »)$/')]
     public function iSearchAmongMyContactsWithTheTemperatures(string $text, string $temperatures): void
     {

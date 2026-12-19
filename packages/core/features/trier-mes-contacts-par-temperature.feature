@@ -105,3 +105,13 @@ Fonctionnalité: Trier et filtrer mes contacts par température
       | Julie   | Martin |
       | Nicolas | Bonnet |
     Et c'est la dernière tranche
+
+  Scénario: Un contact sorti du filtre entre deux tranches clôt la liste
+    Quand je liste mes contacts de température « bleu foncé » ou « gris » par tranches de 1
+    Alors la liste des contacts affiche :
+      | prénom | nom    |
+      | Julie  | Martin |
+    Soit j'ai noté un appel envoyé à "Julie Martin" le 30/11/2026 à 9h00
+    Quand je demande la tranche suivante
+    Alors la liste des contacts est vide
+    Et c'est la dernière tranche
