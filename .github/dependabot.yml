@@ -1,0 +1,34 @@
+# Dependabot opens security updates only: open-pull-requests-limit 0 turns off its version updates, and the security
+# updates still follow these settings (docs/architecture/workflow.md). The prefix gives its commits the type that
+# make commit-subjects accepts ("chore: bump vite from 8.3.4 to 8.3.7 in /apps/front"): by default it writes a scope
+# between parentheses, which the repository refuses. A subject over 72 characters still fails the rule: Dependabot
+# cannot shorten it. The file lists each of the repository's ecosystems that GitHub's advisories cover: an ecosystem
+# left out keeps the default subject
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /apps/front
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: chore
+
+  - package-ecosystem: composer
+    directories:
+      - /apps/api
+      - /apps/storage
+      - /packages/core
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: chore
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: chore
