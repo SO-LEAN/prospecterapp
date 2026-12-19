@@ -19,7 +19,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\Core\Double\StateOf;
 
 /**
- * A member's profile without an email receives the email the member signs in with.
+ * A member's profile takes the email the member signs in with, the only email a member has.
  */
 class PersonLoginEmailTest extends TestCase
 {
@@ -39,13 +39,13 @@ class PersonLoginEmailTest extends TestCase
         $this->assertEquals(new ContactDetails(new Email('alan@exemple.fr'), PhoneNumber::of('0388000042'), 'FR'), $profile->contactDetails());
     }
 
-    public function testAProfileWithAnEmailKeepsIt(): void
+    public function testAProfileWithAnotherEmailTakesTheLoginEmail(): void
     {
-        $profile = self::profileWith(new ContactDetails(new Email('alan.turing@solean.fr')));
+        $profile = self::profileWith(new ContactDetails(new Email('alan.turing@solean.fr'), PhoneNumber::of('0388000042'), 'FR'));
 
         $profile->receiveTheLoginEmail(new Email('alan@exemple.fr'), new MemberId(self::MEMBER), new \DateTimeImmutable(self::RECEIVED_AT));
 
-        $this->assertEquals(new ContactDetails(new Email('alan.turing@solean.fr')), $profile->contactDetails());
+        $this->assertEquals(new ContactDetails(new Email('alan@exemple.fr'), PhoneNumber::of('0388000042'), 'FR'), $profile->contactDetails());
     }
 
     public function testTheMemberChangesTheirProfilesContactDetailsWhenItReceivesTheLoginEmail(): void
@@ -66,9 +66,9 @@ class PersonLoginEmailTest extends TestCase
         $this->assertEquals(new \DateTimeImmutable(self::RECEIVED_AT), StateOf::the($profile)->object('modifiedAt', \DateTimeImmutable::class));
     }
 
-    public function testAProfileThatKeepsItsEmailRecordsNothing(): void
+    public function testAProfileThatAlreadyHasTheLoginEmailRecordsNothing(): void
     {
-        $profile = self::profileWith(new ContactDetails(new Email('alan.turing@solean.fr')));
+        $profile = self::profileWith(new ContactDetails(new Email('alan@exemple.fr')));
 
         $profile->receiveTheLoginEmail(new Email('alan@exemple.fr'), new MemberId(self::MEMBER), new \DateTimeImmutable(self::RECEIVED_AT));
 

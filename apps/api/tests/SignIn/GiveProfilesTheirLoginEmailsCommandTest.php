@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\App\SignIn;
 
+use App\Demo\DemoData;
+use Prospecter\Core\Accounts\Application\Port\MyAccountRetriever;
 use Prospecter\Core\Accounts\Domain\Model\Member;
 use Prospecter\Core\Accounts\Domain\Model\ProfileId;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Accounts\Domain\Repository\MemberRepository;
+use Prospecter\Core\PersonalData\Domain\Model\PersonId;
+use Prospecter\Core\PersonalData\Domain\Repository\PersonRepository;
+use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
@@ -16,8 +21,8 @@ use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\ReadsResources;
 
 /**
- * `app:profiles:give-login-emails` gives every member's profile without an email the email the member signs in with:
- * the members registered before their profile started with it.
+ * `app:profiles:give-login-emails` gives every member's profile the email the member signs in with: the members
+ * registered before their profile started with it, and those whose profile held another email.
  */
 class GiveProfilesTheirLoginEmailsCommandTest extends ApiTestCase
 {
@@ -35,14 +40,14 @@ class GiveProfilesTheirLoginEmailsCommandTest extends ApiTestCase
         $this->assertSame($this->memberIdOf($camille).'@solean-it.io', self::valueAt($this->requestJson('GET', '/api/me'), 'contactDetails', 'email'));
     }
 
-    public function testAProfileWithAnEmailKeepsIt(): void
+    public function testAProfileWithAnotherEmailTakesTheLoginEmail(): void
     {
-        $this->login();
-        $this->requestJson('PATCH', '/api/me/contact-details', ['email' => 'camille.martin@exemple.fr', 'phoneNumber' => null, 'language' => null]);
+        $this->aProfileWithTheEmail(DemoData::PROSPECTOR, 'camille.martin@exemple.fr');
 
         $this->giveLoginEmails();
 
-        $this->assertSame('camille.martin@exemple.fr', self::valueAt($this->requestJson('GET', '/api/me'), 'contactDetails', 'email'));
+        $this->login();
+        $this->assertSame('prospector@solean-it.io', self::valueAt($this->requestJson('GET', '/api/me'), 'contactDetails', 'email'));
     }
 
     public function testAMemberWhoseProfileCannotReceiveTheEmailIsReportedAndTheOthersReceiveIt(): void
@@ -55,6 +60,17 @@ class GiveProfilesTheirLoginEmailsCommandTest extends ApiTestCase
         $this->assertStringContainsString($withoutProfile, $this->command->getDisplay());
         $this->login($camille);
         $this->assertSame($this->memberIdOf($camille).'@solean-it.io', self::valueAt($this->requestJson('GET', '/api/me'), 'contactDetails', 'email'));
+    }
+
+    /**
+     * A profile given another email than the login email, as members could give it before they had only one.
+     */
+    private function aProfileWithTheEmail(string $member, string $email): void
+    {
+        $persons = self::service(PersonRepository::class);
+        $person = $persons->get(new PersonId(self::service(MyAccountRetriever::class)->of(new MemberId($member))->personId));
+        $person->receiveTheLoginEmail(new Email($email), new MemberId($member), new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
+        $persons->save($person);
     }
 
     private function aMemberWithoutProfile(): string
