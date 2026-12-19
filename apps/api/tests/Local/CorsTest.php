@@ -67,6 +67,21 @@ class CorsTest extends WebTestCase
         $this->assertContains('x-switch-user', explode(',', $match[1] ?? ''));
     }
 
+    public function testTheApiLetsTheSpaSetAMembersPassword(): void
+    {
+        $preflight = $this->preflightFrom('https://prospecter.localhost', ['HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'PUT']);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertContains('PUT', array_map(trim(...), explode(',', (string) $preflight->headers->get('Access-Control-Allow-Methods'))));
+    }
+
+    public function testTheLocalHttpApiLetsTheSpaSetAMembersPassword(): void
+    {
+        preg_match('/AllowMethods=([^,]+(?:,[^,=]+)*),AllowHeaders=/', (string) file_get_contents(self::DEPLOYMENT_OF_THE_LOCAL_FUNCTIONS), $match);
+
+        $this->assertContains('PUT', explode(',', $match[1] ?? ''));
+    }
+
     /**
      * @param array<string, string> $headers
      */
