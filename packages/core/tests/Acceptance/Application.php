@@ -408,6 +408,7 @@ use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\
 use Prospecter\Core\Prospecting\Application\Contact\PublishContactsLeftWithoutOrganization\PublishContactsLeftWithoutOrganizationHandler;
 use Prospecter\Core\Prospecting\Application\Contact\PublishUnattachedContactErased\PublishUnattachedContactErasedHandler;
 use Prospecter\Core\Prospecting\Application\Contact\PushBackErasureOfContactToAttach\PushBackErasureOfContactToAttachHandler;
+use Prospecter\Core\Prospecting\Application\Contact\RankContactsByTemperature\RankContactsByTemperatureHandler;
 use Prospecter\Core\Prospecting\Application\Contact\RemoveContact\RemoveContactHandler;
 use Prospecter\Core\Prospecting\Application\Contact\TrackContactFollowUp\TrackContactFollowUpHandler;
 use Prospecter\Core\Prospecting\Application\Contact\TransferContact\TransferContactHandler;
@@ -816,6 +817,7 @@ use Tests\Core\Double\PersonalDataTaggableContacts;
 use Tests\Core\Double\ProspectingAddresseeOrganizations;
 use Tests\Core\Double\ProspectingCampaignExchanges;
 use Tests\Core\Double\ProspectingContactsOthersHold;
+use Tests\Core\Double\ProspectingContactTemperatureRanking;
 use Tests\Core\Double\ProspectingDealOrganizations;
 use Tests\Core\Double\ProspectingExchangeMoments;
 use Tests\Core\Double\ProspectingFactsFromProspecting;
@@ -1616,7 +1618,7 @@ final class Application
     {
         $kept = new KeptContactPage();
 
-        return $this->ask(new SearchContactsHandler($this->contactPageRetriever, $this->readers, new ProspectingContactsOthersHold($this->whichContactsOthersHoldService)), $query, $kept) ? $kept->page : null;
+        return $this->ask(new SearchContactsHandler($this->contactPageRetriever, $this->readers, new ProspectingContactsOthersHold($this->whichContactsOthersHoldService), new ProspectingContactTemperatureRanking(new RankContactsByTemperatureHandler($this->contactTemperatures(), $this->prospectors))), $query, $kept) ? $kept->page : null;
     }
 
     /**
