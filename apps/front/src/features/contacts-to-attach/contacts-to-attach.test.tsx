@@ -541,6 +541,16 @@ describe('the transfer of a contact to attach to a colleague', () => {
     )
   })
 
+  it('closes on Échap, transferring nothing', async () => {
+    await showTheBanner([grace], { name: 'Ada Lovelace', transfer })
+    await openTheTransfer()
+
+    await userEvent.keyboard('{Escape}')
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(sent()).toEqual([])
+  })
+
   it('transfers the contact to the colleague chosen, then closes', async () => {
     await showTheBanner([grace], { name: 'Ada Lovelace', transfer })
 
