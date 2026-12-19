@@ -59,6 +59,10 @@ locals {
         "cognito-idp:AdminAddUserToGroup",
         # an invited member is emailed a recovery code, to choose their first password
         "cognito-idp:AdminResetUserPassword",
+        # a super administrator, in a member's place, signs the member out everywhere
+        "cognito-idp:AdminUserGlobalSignOut",
+        # a super administrator, in a member's place, turns the member's authenticator app off
+        "cognito-idp:AdminSetUserMFAPreference",
       ]
       Resource = aws_cognito_user_pool.members.arn
     },
