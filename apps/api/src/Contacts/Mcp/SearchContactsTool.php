@@ -39,6 +39,6 @@ final readonly class SearchContactsTool
         $this->access->denyUnlessGranted('ROLE_PROSPECTOR');
         $query = $this->inputs->valid(new ContactListQuery($q, $after));
 
-        return $this->results->of($this->contacts->search($this->access->member()->memberId(), $query->q, $query->after));
+        return $this->results->of($this->contacts->search($this->access->member()->memberId(), $query));
     }
 }

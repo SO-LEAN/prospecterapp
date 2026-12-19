@@ -3758,7 +3758,7 @@
                 "tags": [
                     "Contacts"
                 ],
-                "summary": "Search the persons my organization prospects, with their organizations. Search by name, or by email with the right to manage personal data",
+                "summary": "Search the persons my organization prospects, with their organizations. Search by name, or by email with the right to manage personal data. Rank them by temperature, or keep some temperatures",
                 "operationId": "get_api_contacts_search",
                 "parameters": [
                     {
@@ -3792,11 +3792,41 @@
                             "type": "boolean",
                             "default": false
                         }
+                    },
+                    {
+                        "name": "order",
+                        "in": "query",
+                        "description": "newest: the contacts most recently collected first; warmest: the warmest first, those without a conversation last; coldest: those without a conversation first, then the coldest. On a tie, the newest first",
+                        "required": false,
+                        "schema": {
+                            "description": "newest: the contacts most recently collected first; warmest: the warmest first, those without a conversation last; coldest: those without a conversation first, then the coldest. On a tie, the newest first",
+                            "type": "string",
+                            "default": "newest",
+                            "enum": [
+                                "newest",
+                                "warmest",
+                                "coldest"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "temperature",
+                        "in": "query",
+                        "description": "Only the contacts with one of these temperatures, separated by commas: hot, warm, mild, cool, cold, none",
+                        "required": false,
+                        "schema": {
+                            "description": "Only the contacts with one of these temperatures, separated by commas: hot, warm, mild, cool, cold, none",
+                            "type": "string",
+                            "pattern": ".*(^((hot|warm|mild|cool|cold|none)(,|$))*$).*",
+                            "example": "cold,none",
+                            "default": ""
+                        },
+                        "example": "cold,none"
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "A slice of contacts, most recent first, the next one at the link next",
+                        "description": "A slice of contacts, most recent first unless ranked by temperature, the next one at the link next",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -12360,6 +12390,23 @@
                         "description": "Leaves out the contacts that wait for a colleague to attach them. Only that colleague deals with them until then (ADR 0146)",
                         "type": "boolean",
                         "default": false
+                    },
+                    "order": {
+                        "description": "newest: the contacts most recently collected first; warmest: the warmest first, those without a conversation last; coldest: those without a conversation first, then the coldest. On a tie, the newest first",
+                        "type": "string",
+                        "default": "newest",
+                        "enum": [
+                            "newest",
+                            "warmest",
+                            "coldest"
+                        ]
+                    },
+                    "temperature": {
+                        "description": "Only the contacts with one of these temperatures, separated by commas: hot, warm, mild, cool, cold, none",
+                        "type": "string",
+                        "pattern": ".*(^((hot|warm|mild|cool|cold|none)(,|$))*$).*",
+                        "example": "cold,none",
+                        "default": ""
                     }
                 },
                 "type": "object"
