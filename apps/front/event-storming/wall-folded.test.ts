@@ -15,7 +15,7 @@ beforeAll(() => {
   for (const script of page.body.querySelectorAll('script')) script.remove()
   document.body.innerHTML = page.body.innerHTML
   vi.stubGlobal('matchMedia', () => ({ matches: true }))
-  history.replaceState(null, '', `#at=${encodeURIComponent('readModel:ConsultHeldExchanges')}`)
+  history.replaceState(null, '', `#at=${encodeURIComponent('readModel:ViewHeldExchanges')}`)
   runTheWall(data)
 })
 

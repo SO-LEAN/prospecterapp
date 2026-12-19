@@ -5,19 +5,19 @@ declare(strict_types=1);
 namespace Tests\PHPStan\EventStorming;
 
 use PHPUnit\Framework\TestCase;
-use Prospecter\Core\Booking\Application\Appointment\ConsultAppointments\ConsultAppointmentsHandler;
 use Prospecter\Core\Booking\Application\Appointment\ForgetAppointmentOfErasedExchange\ForgetAppointmentOfErasedExchange;
 use Prospecter\Core\Booking\Application\Appointment\PublishSlotBooked\PublishSlotBookedHandler;
-use Prospecter\Core\Booking\Application\BookingPage\ConsultMyBookingPage\ConsultMyBookingPage;
-use Prospecter\Core\Booking\Application\BookingPage\ConsultMyBookingPage\ConsultMyBookingPageOutput;
+use Prospecter\Core\Booking\Application\Appointment\ViewAppointments\ViewAppointmentsHandler;
 use Prospecter\Core\Booking\Application\BookingPage\MyBookingPage;
 use Prospecter\Core\Booking\Application\BookingPage\OpenBooking\OpenBooking;
 use Prospecter\Core\Booking\Application\BookingPage\SetWeeklyWindows\SetWeeklyWindows;
+use Prospecter\Core\Booking\Application\BookingPage\ViewMyBookingPage\ViewMyBookingPage;
+use Prospecter\Core\Booking\Application\BookingPage\ViewMyBookingPage\ViewMyBookingPageOutput;
 use Prospecter\Core\Booking\Application\Policy\ForgetAppointmentOfErasedExchangePolicy;
 use Prospecter\Core\Booking\Application\PublicLink\BookSlot\BookSlot;
 use Prospecter\Core\Booking\Contract\Event as Published;
-use Prospecter\Core\Booking\Contract\Service\ConsultAppointments\ConsultAppointments;
-use Prospecter\Core\Booking\Contract\Service\ConsultAppointments\ConsultAppointmentsService;
+use Prospecter\Core\Booking\Contract\Service\ViewAppointments\ViewAppointments;
+use Prospecter\Core\Booking\Contract\Service\ViewAppointments\ViewAppointmentsService;
 use Prospecter\Core\Booking\Domain\Event\BookingOpened;
 use Prospecter\Core\Booking\Domain\Event\SlotBooked;
 use Prospecter\Core\Booking\Domain\Model\Appointment;
@@ -27,15 +27,15 @@ use Prospecter\Core\Booking\Domain\Port\HostAgendas;
 use Prospecter\Core\Booking\Domain\Port\Hosts;
 use Prospecter\Core\Booking\Domain\Repository\BookingPageRepository;
 use Prospecter\Core\Booking\Domain\Service\BusyPeriods;
-use Prospecter\Core\Campaigns\Application\Campaign\ConsultCampaign\ConsultCampaign;
-use Prospecter\Core\Campaigns\Application\Campaign\ConsultCampaign\ConsultCampaignHandler;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ConsultContactTags;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ConsultContactTagsHandler;
+use Prospecter\Core\Campaigns\Application\Campaign\ViewCampaign\ViewCampaign;
+use Prospecter\Core\Campaigns\Application\Campaign\ViewCampaign\ViewCampaignHandler;
 use Prospecter\Core\Campaigns\Application\Tagging\FactRecorder as CampaignsFactRecorder;
 use Prospecter\Core\Campaigns\Application\Tagging\ForgetTagsOfForgottenContact\ForgetTagsOfForgottenContact;
 use Prospecter\Core\Campaigns\Application\Tagging\ForgetTagsOfForgottenContact\ForgetTagsOfForgottenContactHandler;
 use Prospecter\Core\Campaigns\Application\Tagging\RecordContactFacts\RecordContactFacts;
 use Prospecter\Core\Campaigns\Application\Tagging\RecordContactFacts\RecordContactFactsHandler;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewContactTags\ViewContactTags;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewContactTags\ViewContactTagsHandler;
 use Prospecter\Core\Campaigns\Domain\Repository\FactRepository as CampaignsFactRepository;
 use Prospecter\Core\Campaigns\Domain\Repository\TaggingRepository;
 use Prospecter\Core\Connectors\Application\Connection\WhichHaveAConnectedCalendar\WhichHaveAConnectedCalendarHandler;
@@ -44,11 +44,11 @@ use Prospecter\Core\Connectors\Contract\Service\WhichHaveAConnectedCalendar\Whic
 use Prospecter\Core\PersonalData\Application\Policy\IdentifyBookerPolicy;
 use Prospecter\Core\Prospecting\Contract\Event\ExchangeFactsChanged;
 use Prospecter\Core\Prospecting\Domain\Port\BookedAppointments;
-use Prospecter\Core\Reporting\Application\ConsultFigures\ConsultFigures;
-use Prospecter\Core\Reporting\Application\ConsultFigures\ConsultFiguresHandler;
 use Prospecter\Core\Reporting\Application\FactRecorder as ReportingFactRecorder;
 use Prospecter\Core\Reporting\Application\RecordExchangeFacts\RecordExchangeFacts;
 use Prospecter\Core\Reporting\Application\RecordExchangeFacts\RecordExchangeFactsHandler;
+use Prospecter\Core\Reporting\Application\ViewFigures\ViewFigures;
+use Prospecter\Core\Reporting\Application\ViewFigures\ViewFiguresHandler;
 use Prospecter\Core\Reporting\Domain\Repository\FactRepository as ReportingFactRepository;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Application\Handler\EventHandler;
@@ -133,7 +133,7 @@ final class ContextStormingTest extends TestCase
 
     private const string CONNECTED_CALENDAR_HANDLER = WhichHaveAConnectedCalendarHandler::class;
 
-    private const string APPOINTMENTS_SERVICE = ConsultAppointmentsService::class;
+    private const string APPOINTMENTS_SERVICE = ViewAppointmentsService::class;
 
     private const string BOOKED_APPOINTMENTS = BookedAppointments::class;
 
@@ -145,7 +145,7 @@ final class ContextStormingTest extends TestCase
 
     private const string QUERY_HANDLER = QueryHandler::class;
 
-    private const string CONSULT_MY_BOOKING_PAGE = ConsultMyBookingPage::class;
+    private const string VIEW_MY_BOOKING_PAGE = ViewMyBookingPage::class;
 
     private const string MY_BOOKING_PAGE = MyBookingPage::class;
 
@@ -161,7 +161,7 @@ final class ContextStormingTest extends TestCase
 
     private const string REMIND_POLICY = 'Prospecter\Core\Booking\Application\Policy\RemindHostPolicy';
 
-    private const string MY_BOOKING_PAGE_OUTPUT = ConsultMyBookingPageOutput::class;
+    private const string MY_BOOKING_PAGE_OUTPUT = ViewMyBookingPageOutput::class;
 
     private const string MY_BOOKING_PAGE_PRESENTER = 'App\Booking\BookingPageResourcePresenter';
 
@@ -656,19 +656,19 @@ final class ContextStormingTest extends TestCase
 
     public function testAQueryIsAReadModelNamingWhatItPresents(): void
     {
-        $model = self::modelOf(new Facts([new ClassFacts(self::CONSULT_MY_BOOKING_PAGE.'Handler', interfaces: [self::QUERY_HANDLER], parameters: [[self::CONSULT_MY_BOOKING_PAGE]], presents: [self::MY_BOOKING_PAGE])], []), ['ConsultMyBookingPage' => ['Consulter ma prise de rendez-vous']]);
+        $model = self::modelOf(new Facts([new ClassFacts(self::VIEW_MY_BOOKING_PAGE.'Handler', interfaces: [self::QUERY_HANDLER], parameters: [[self::VIEW_MY_BOOKING_PAGE]], presents: [self::MY_BOOKING_PAGE])], []), ['ViewMyBookingPage' => ['Consulter ma prise de rendez-vous']]);
 
         self::assertSame(
-            ['id' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'slug' => 'readModel:ConsultMyBookingPage', 'type' => 'readModel', 'label' => 'My booking page', 'features' => ['Consulter ma prise de rendez-vous'], 'name' => 'ConsultMyBookingPage', 'class' => self::CONSULT_MY_BOOKING_PAGE, 'context' => 'Booking', 'module' => 'BookingPage', 'detail' => 'MyBookingPage', 'answeredBy' => [], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
-            self::stickyOf($model, 'readModel:'.self::CONSULT_MY_BOOKING_PAGE),
+            ['id' => 'readModel:'.self::VIEW_MY_BOOKING_PAGE, 'slug' => 'readModel:ViewMyBookingPage', 'type' => 'readModel', 'label' => 'My booking page', 'features' => ['Consulter ma prise de rendez-vous'], 'name' => 'ViewMyBookingPage', 'class' => self::VIEW_MY_BOOKING_PAGE, 'context' => 'Booking', 'module' => 'BookingPage', 'detail' => 'MyBookingPage', 'answeredBy' => [], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
+            self::stickyOf($model, 'readModel:'.self::VIEW_MY_BOOKING_PAGE),
         );
     }
 
     public function testAPublishedServiceIsAReadModelOfTheModuleOfItsHandler(): void
     {
-        $model = self::modelOf(new Facts([new ClassFacts(ConsultAppointmentsHandler::class, interfaces: [self::QUERY_HANDLER], parameters: [[ConsultAppointments::class]])], []));
+        $model = self::modelOf(new Facts([new ClassFacts(ViewAppointmentsHandler::class, interfaces: [self::QUERY_HANDLER], parameters: [[ViewAppointments::class]])], []));
 
-        self::assertSame('Appointment', self::stickyOf($model, 'readModel:'.ConsultAppointments::class)['module'] ?? null);
+        self::assertSame('Appointment', self::stickyOf($model, 'readModel:'.ViewAppointments::class)['module'] ?? null);
     }
 
     public function testAPublishedEventSaysSo(): void
@@ -739,33 +739,33 @@ final class ContextStormingTest extends TestCase
     public function testAPublishedServiceIsReadByThePortsOfTheAdaptersThatTakeIt(): void
     {
         $model = self::modelOf(new Facts([
-            new ClassFacts(ConsultAppointmentsHandler::class, interfaces: [self::QUERY_HANDLER, self::APPOINTMENTS_SERVICE], parameters: [[ConsultAppointments::class]]),
+            new ClassFacts(ViewAppointmentsHandler::class, interfaces: [self::QUERY_HANDLER, self::APPOINTMENTS_SERVICE], parameters: [[ViewAppointments::class]]),
             new ClassFacts(self::BOOKED_APPOINTMENTS_ADAPTER, interfaces: [self::BOOKED_APPOINTMENTS], dependencies: [self::APPOINTMENTS_SERVICE]),
         ], []));
 
         self::assertSame(
             [['context' => 'Prospecting', 'slug' => 'externalSystem:BookedAppointments', 'label' => 'Booked appointments']],
-            self::stickyOf($model, 'readModel:'.ConsultAppointments::class)['readBy'] ?? null,
+            self::stickyOf($model, 'readModel:'.ViewAppointments::class)['readBy'] ?? null,
         );
     }
 
     public function testAPublishedServiceTakenByAClassOfNoPortIsReadByThatClass(): void
     {
         $model = self::modelOf(new Facts([
-            new ClassFacts(ConsultAppointmentsHandler::class, interfaces: [self::QUERY_HANDLER, self::APPOINTMENTS_SERVICE], parameters: [[ConsultAppointments::class]]),
+            new ClassFacts(ViewAppointmentsHandler::class, interfaces: [self::QUERY_HANDLER, self::APPOINTMENTS_SERVICE], parameters: [[ViewAppointments::class]]),
             new ClassFacts('App\Dashboard\AgendaReader', dependencies: [self::APPOINTMENTS_SERVICE]),
         ], []));
 
         self::assertSame(
             [['context' => null, 'slug' => null, 'label' => 'AgendaReader']],
-            self::stickyOf($model, 'readModel:'.ConsultAppointments::class)['readBy'] ?? null,
+            self::stickyOf($model, 'readModel:'.ViewAppointments::class)['readBy'] ?? null,
         );
     }
 
     public function testTheReadersOfAPublishedServiceDependOnNoOrderOfTheCode(): void
     {
         $classes = [
-            new ClassFacts(ConsultAppointmentsHandler::class, interfaces: [self::QUERY_HANDLER, self::APPOINTMENTS_SERVICE], parameters: [[ConsultAppointments::class]]),
+            new ClassFacts(ViewAppointmentsHandler::class, interfaces: [self::QUERY_HANDLER, self::APPOINTMENTS_SERVICE], parameters: [[ViewAppointments::class]]),
             new ClassFacts('App\\Dashboard\\AgendaReader', dependencies: [self::APPOINTMENTS_SERVICE]),
             new ClassFacts(self::BOOKED_APPOINTMENTS_ADAPTER, interfaces: [self::BOOKED_APPOINTMENTS], dependencies: [self::APPOINTMENTS_SERVICE]),
         ];
@@ -776,12 +776,12 @@ final class ContextStormingTest extends TestCase
     public function testAReadModelAsksTheExternalSystemsOfTheServicesItsHandlerTakes(): void
     {
         $model = self::modelOf(new Facts([
-            new ClassFacts(self::CONSULT_MY_BOOKING_PAGE.'Handler', interfaces: [self::QUERY_HANDLER], parameters: [[self::CONSULT_MY_BOOKING_PAGE]], dependencies: [self::BUSY_PERIODS]),
+            new ClassFacts(self::VIEW_MY_BOOKING_PAGE.'Handler', interfaces: [self::QUERY_HANDLER], parameters: [[self::VIEW_MY_BOOKING_PAGE]], dependencies: [self::BUSY_PERIODS]),
             new ClassFacts(self::BUSY_PERIODS, dependencies: [self::HOST_AGENDAS]),
         ], []));
 
         self::assertSame(
-            [['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'externalSystem:'.self::HOST_AGENDAS, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]],
+            [['from' => 'readModel:'.self::VIEW_MY_BOOKING_PAGE, 'to' => 'externalSystem:'.self::HOST_AGENDAS, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]],
             self::linksOf($model),
         );
     }
@@ -821,14 +821,14 @@ final class ContextStormingTest extends TestCase
     public function testAControllerSendsTheUseCasesOfTheDeliveryClassesItCalls(): void
     {
         $model = self::modelOf(new Facts([
-            new ClassFacts(self::CONSULT_MY_BOOKING_PAGE.'Handler', interfaces: [self::QUERY_HANDLER], parameters: [[self::CONSULT_MY_BOOKING_PAGE]]),
+            new ClassFacts(self::VIEW_MY_BOOKING_PAGE.'Handler', interfaces: [self::QUERY_HANDLER], parameters: [[self::VIEW_MY_BOOKING_PAGE]]),
             new ClassFacts(self::OPEN_BOOKING_CONTROLLER, roles: ['ROLE_USER']),
         ], [
             new Call(self::OPEN_BOOKING_CONTROLLER, '__invoke', self::MY_BOOKING_PAGE_READER, 'read'),
-            new Call(self::MY_BOOKING_PAGE_READER, 'read', self::CONSULT_MY_BOOKING_PAGE, Call::CREATION),
+            new Call(self::MY_BOOKING_PAGE_READER, 'read', self::VIEW_MY_BOOKING_PAGE, Call::CREATION),
         ]));
 
-        self::assertSame([['from' => 'actor:ROLE_USER', 'to' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]], self::linksOf($model));
+        self::assertSame([['from' => 'actor:ROLE_USER', 'to' => 'readModel:'.self::VIEW_MY_BOOKING_PAGE, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]], self::linksOf($model));
     }
 
     public function testAToolOfTheMcpServerIsTheMembersAi(): void
@@ -887,16 +887,16 @@ final class ContextStormingTest extends TestCase
     public function testAnAuthenticatorReadsAsTheRolesOfTheUserItCreates(): void
     {
         $model = self::modelOf(new Facts([
-            new ClassFacts(self::CONSULT_MY_BOOKING_PAGE.'Handler', interfaces: [self::QUERY_HANDLER], parameters: [[self::CONSULT_MY_BOOKING_PAGE]]),
+            new ClassFacts(self::VIEW_MY_BOOKING_PAGE.'Handler', interfaces: [self::QUERY_HANDLER], parameters: [[self::VIEW_MY_BOOKING_PAGE]]),
             new ClassFacts(self::HOST_AUTHENTICATOR, interfaces: [self::AUTHENTICATOR]),
             new ClassFacts(self::HOST, interfaces: [self::USER], grants: ['ROLE_GMAIL_PUSHER']),
         ], [
-            new Call(self::HOST_AUTHENTICATOR, 'authenticate', self::CONSULT_MY_BOOKING_PAGE, Call::CREATION),
+            new Call(self::HOST_AUTHENTICATOR, 'authenticate', self::VIEW_MY_BOOKING_PAGE, Call::CREATION),
             new Call(self::HOST_AUTHENTICATOR, 'authenticate', self::HOST, Call::CREATION),
         ]));
 
         self::assertSame(
-            ['Google', ['from' => 'actor:ROLE_GMAIL_PUSHER', 'to' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]],
+            ['Google', ['from' => 'actor:ROLE_GMAIL_PUSHER', 'to' => 'readModel:'.self::VIEW_MY_BOOKING_PAGE, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]],
             [self::stickyOf($model, 'actor:ROLE_GMAIL_PUSHER')['label'] ?? null, ...self::linksOf($model)],
         );
     }
@@ -904,11 +904,11 @@ final class ContextStormingTest extends TestCase
     public function testAnAuthenticatorStandsForNoUserItOnlyCalls(): void
     {
         $model = self::modelOf(new Facts([
-            new ClassFacts(self::CONSULT_MY_BOOKING_PAGE.'Handler', interfaces: [self::QUERY_HANDLER], parameters: [[self::CONSULT_MY_BOOKING_PAGE]]),
+            new ClassFacts(self::VIEW_MY_BOOKING_PAGE.'Handler', interfaces: [self::QUERY_HANDLER], parameters: [[self::VIEW_MY_BOOKING_PAGE]]),
             new ClassFacts(self::HOST_AUTHENTICATOR, interfaces: [self::AUTHENTICATOR]),
             new ClassFacts(self::HOST, interfaces: [self::USER], grants: ['ROLE_GMAIL_PUSHER']),
         ], [
-            new Call(self::HOST_AUTHENTICATOR, 'authenticate', self::CONSULT_MY_BOOKING_PAGE, Call::CREATION),
+            new Call(self::HOST_AUTHENTICATOR, 'authenticate', self::VIEW_MY_BOOKING_PAGE, Call::CREATION),
             new Call(self::HOST_AUTHENTICATOR, 'authenticate', self::HOST, 'getRoles'),
         ]));
 
@@ -962,20 +962,20 @@ final class ContextStormingTest extends TestCase
     {
         $model = self::modelOf(new Facts([
             new ClassFacts(RecordExchangeFactsHandler::class, interfaces: [self::COMMAND_HANDLER], parameters: [[RecordExchangeFacts::class]]),
-            new ClassFacts(ConsultFiguresHandler::class, interfaces: [self::QUERY_HANDLER], parameters: [[ConsultFigures::class]]),
+            new ClassFacts(ViewFiguresHandler::class, interfaces: [self::QUERY_HANDLER], parameters: [[ViewFigures::class]]),
         ], [
             new Call(RecordExchangeFactsHandler::class, '__invoke', ReportingFactRecorder::class, 'record'),
             new Call(ReportingFactRecorder::class, 'record', ReportingFactRepository::class, 'record'),
         ]), context: 'Reporting');
 
-        self::assertSame([['from' => 'command:'.RecordExchangeFacts::class, 'to' => 'readModel:'.ConsultFigures::class, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]], self::linksOf($model));
+        self::assertSame([['from' => 'command:'.RecordExchangeFacts::class, 'to' => 'readModel:'.ViewFigures::class, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]], self::linksOf($model));
     }
 
     public function testACommandThatKeepsNoFactsLeadsToNoView(): void
     {
         $model = self::modelOf(new Facts([
             new ClassFacts(ForgetTagsOfForgottenContactHandler::class, interfaces: [self::COMMAND_HANDLER], parameters: [[ForgetTagsOfForgottenContact::class]]),
-            new ClassFacts(ConsultContactTagsHandler::class, interfaces: [self::QUERY_HANDLER], parameters: [[ConsultContactTags::class]]),
+            new ClassFacts(ViewContactTagsHandler::class, interfaces: [self::QUERY_HANDLER], parameters: [[ViewContactTags::class]]),
         ], [
             new Call(ForgetTagsOfForgottenContactHandler::class, '__invoke', TaggingRepository::class, 'forget'),
             new Call(ForgetTagsOfForgottenContactHandler::class, '__invoke', ForgetTagsOfForgottenContactHandler::class, '__invoke'),
@@ -990,15 +990,15 @@ final class ContextStormingTest extends TestCase
     {
         $model = self::modelOf(new Facts([
             new ClassFacts(RecordContactFactsHandler::class, interfaces: [self::COMMAND_HANDLER], parameters: [[RecordContactFacts::class]]),
-            new ClassFacts(ConsultContactTagsHandler::class, interfaces: [self::QUERY_HANDLER], parameters: [[ConsultContactTags::class]]),
-            new ClassFacts(ConsultCampaignHandler::class, interfaces: [self::QUERY_HANDLER], parameters: [[ConsultCampaign::class]]),
+            new ClassFacts(ViewContactTagsHandler::class, interfaces: [self::QUERY_HANDLER], parameters: [[ViewContactTags::class]]),
+            new ClassFacts(ViewCampaignHandler::class, interfaces: [self::QUERY_HANDLER], parameters: [[ViewCampaign::class]]),
         ], [
             new Call(RecordContactFactsHandler::class, '__invoke', CampaignsFactRecorder::class, 'record'),
             new Call(CampaignsFactRecorder::class, 'record', CampaignsFactRecorder::class, 'keep'),
             new Call(CampaignsFactRecorder::class, 'keep', CampaignsFactRepository::class, 'record'),
         ]), context: 'Campaigns');
 
-        self::assertSame([['from' => 'command:'.RecordContactFacts::class, 'to' => 'readModel:'.ConsultContactTags::class, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]], self::linksOf($model));
+        self::assertSame([['from' => 'command:'.RecordContactFacts::class, 'to' => 'readModel:'.ViewContactTags::class, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]], self::linksOf($model));
     }
 
     public function testAViewOffersTheCommandsItsPresenterLinksTo(): void
@@ -1006,7 +1006,7 @@ final class ContextStormingTest extends TestCase
         $model = self::modelOf(self::myBookingPageOffering(['setWindows' => [self::SET_WINDOWS_ROUTE]]));
 
         self::assertContains(
-            ['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'command:'.self::SET_WEEKLY_WINDOWS, 'via' => 'setWindows', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
+            ['from' => 'readModel:'.self::VIEW_MY_BOOKING_PAGE, 'to' => 'command:'.self::SET_WEEKLY_WINDOWS, 'via' => 'setWindows', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
             self::linksOf($model),
         );
     }
@@ -1016,7 +1016,7 @@ final class ContextStormingTest extends TestCase
         $model = self::modelOf(self::myBookingPageOffering(['open' => [self::OPEN_ROUTE]], ['open' => 'Open the page. Offered only while the page is closed']));
 
         self::assertContains(
-            ['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'command:'.self::OPEN_BOOKING, 'via' => 'open', 'certain' => false, 'when' => 'while the page is closed', 'arm' => null, 'heard' => []],
+            ['from' => 'readModel:'.self::VIEW_MY_BOOKING_PAGE, 'to' => 'command:'.self::OPEN_BOOKING, 'via' => 'open', 'certain' => false, 'when' => 'while the page is closed', 'arm' => null, 'heard' => []],
             self::linksOf($model),
         );
     }
@@ -1026,7 +1026,7 @@ final class ContextStormingTest extends TestCase
         $model = self::modelOf(self::myBookingPageOffering(['open' => [self::OPEN_ROUTE]], ['open' => 'Open the page, while it is closed']));
 
         self::assertContains(
-            ['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'command:'.self::OPEN_BOOKING, 'via' => 'open', 'certain' => false, 'when' => null, 'arm' => null, 'heard' => []],
+            ['from' => 'readModel:'.self::VIEW_MY_BOOKING_PAGE, 'to' => 'command:'.self::OPEN_BOOKING, 'via' => 'open', 'certain' => false, 'when' => null, 'arm' => null, 'heard' => []],
             self::linksOf($model),
         );
     }
@@ -1036,8 +1036,8 @@ final class ContextStormingTest extends TestCase
         $model = self::modelOf(self::myBookingPageOffering(['change' => [self::OPEN_ROUTE, self::SET_WINDOWS_ROUTE]]));
 
         self::assertSame([
-            ['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'command:'.self::OPEN_BOOKING, 'via' => 'change', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
-            ['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'command:'.self::SET_WEEKLY_WINDOWS, 'via' => 'change', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
+            ['from' => 'readModel:'.self::VIEW_MY_BOOKING_PAGE, 'to' => 'command:'.self::OPEN_BOOKING, 'via' => 'change', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
+            ['from' => 'readModel:'.self::VIEW_MY_BOOKING_PAGE, 'to' => 'command:'.self::SET_WEEKLY_WINDOWS, 'via' => 'change', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
         ], self::offersOf($model));
     }
 
@@ -1056,7 +1056,7 @@ final class ContextStormingTest extends TestCase
             self::INACTIVE_PERIOD_RESOURCE => [self::MY_BOOKING_PAGE_LINKS],
         ]));
 
-        self::assertSame([['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'command:'.self::OPEN_BOOKING, 'via' => 'open', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]], self::offersOf($model));
+        self::assertSame([['from' => 'readModel:'.self::VIEW_MY_BOOKING_PAGE, 'to' => 'command:'.self::OPEN_BOOKING, 'via' => 'open', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]], self::offersOf($model));
     }
 
     public function testAViewOffersNothingALinksResourceItsPresenterDoesNotHoldDeclares(): void
@@ -1080,7 +1080,7 @@ final class ContextStormingTest extends TestCase
             self::MY_BOOKING_PAGE_RESOURCE => [self::MY_BOOKING_PAGE_RESOURCE, self::MY_BOOKING_PAGE_LINKS],
         ]));
 
-        self::assertSame([['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'command:'.self::OPEN_BOOKING, 'via' => 'open', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]], self::offersOf($model));
+        self::assertSame([['from' => 'readModel:'.self::VIEW_MY_BOOKING_PAGE, 'to' => 'command:'.self::OPEN_BOOKING, 'via' => 'open', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]], self::offersOf($model));
     }
 
     public function testTheOtherContextsReactToAPublishedEventByTheirSubscriptions(): void
@@ -1129,7 +1129,7 @@ final class ContextStormingTest extends TestCase
 
     public function testTheModulesAreThoseOfTheUseCasesOfTheContext(): void
     {
-        $model = self::modelOf(new Facts([self::handlerOf(self::BOOK_SLOT), self::handlerOf(self::OPEN_BOOKING), self::handlerOf(self::CONSULT_MY_BOOKING_PAGE)], []));
+        $model = self::modelOf(new Facts([self::handlerOf(self::BOOK_SLOT), self::handlerOf(self::OPEN_BOOKING), self::handlerOf(self::VIEW_MY_BOOKING_PAGE)], []));
 
         self::assertSame(['BookingPage', 'PublicLink'], $model->modules);
     }
@@ -1146,7 +1146,7 @@ final class ContextStormingTest extends TestCase
     {
         $controllers = [self::SET_WINDOWS_ROUTE => [self::SET_WINDOWS_CONTROLLER, self::SET_WEEKLY_WINDOWS], self::OPEN_ROUTE => [self::OPEN_BOOKING_CONTROLLER, self::OPEN_BOOKING]];
         $classes = [
-            new ClassFacts(self::CONSULT_MY_BOOKING_PAGE.'Handler', interfaces: [self::QUERY_HANDLER], parameters: [[self::CONSULT_MY_BOOKING_PAGE], [self::MY_BOOKING_PAGE_OUTPUT]], outputPorts: [self::MY_BOOKING_PAGE_OUTPUT]),
+            new ClassFacts(self::VIEW_MY_BOOKING_PAGE.'Handler', interfaces: [self::QUERY_HANDLER], parameters: [[self::VIEW_MY_BOOKING_PAGE], [self::MY_BOOKING_PAGE_OUTPUT]], outputPorts: [self::MY_BOOKING_PAGE_OUTPUT]),
             new ClassFacts(self::MY_BOOKING_PAGE_PRESENTER, interfaces: [self::MY_BOOKING_PAGE_OUTPUT], holds: $holds[self::MY_BOOKING_PAGE_PRESENTER] ?? []),
             new ClassFacts(self::MY_BOOKING_PAGE_RESOURCE, holds: $holds[self::MY_BOOKING_PAGE_RESOURCE] ?? []),
             new ClassFacts(self::INACTIVE_PERIOD_RESOURCE, holds: $holds[self::INACTIVE_PERIOD_RESOURCE] ?? []),

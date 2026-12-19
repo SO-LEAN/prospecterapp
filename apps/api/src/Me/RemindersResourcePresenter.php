@@ -7,13 +7,13 @@ namespace App\Me;
 use App\Me\Resource\RemindersLinksResource;
 use App\Me\Resource\RemindersResource;
 use App\Shared\Links;
-use Prospecter\Core\Accounts\Application\Reminders\ConsultMyReminders\ConsultMyRemindersOutput;
 use Prospecter\Core\Accounts\Application\Reminders\MyReminders;
+use Prospecter\Core\Accounts\Application\Reminders\ViewMyReminders\ViewMyRemindersOutput;
 
 /**
  * Presents my reminders as the API shows them. Each call builds its own presenter (ADR 0085).
  */
-final class RemindersResourcePresenter implements ConsultMyRemindersOutput
+final class RemindersResourcePresenter implements ViewMyRemindersOutput
 {
     public private(set) RemindersResource $resource;
 

@@ -114,10 +114,7 @@ describe('the wall of a context', () => {
     const member = noteOf('command:BookSlot').step.notes.find((note) => note.kind === 'actor')
 
     expect(member?.jumps.map((jump) => [jump.href, jump.tip])).toEqual([
-      [
-        '../accounts/#at=readModel%3AConsultMembers',
-        'Identified by “Hosts”, answered by “Members” · Accounts',
-      ],
+      ['../accounts/#at=readModel%3AViewMembers', 'Identified by “Hosts”, answered by “Members” · Accounts'],
     ])
   })
 
@@ -233,7 +230,7 @@ describe('the wall of a context', () => {
   })
 
   it('stands an actor post-it just left of each view it reads', () => {
-    expect(actorsBefore(noteOf('readModel:ConsultMyBookingPage')).map((actor) => actor.label)).toEqual([
+    expect(actorsBefore(noteOf('readModel:ViewMyBookingPage')).map((actor) => actor.label)).toEqual([
       'Member',
     ])
   })
@@ -311,7 +308,7 @@ describe('the wall of a context', () => {
   })
 
   it('hangs from a view the commands its links offer, dashed when only in some states', () => {
-    const offers = wall.brackets.find((bracket) => bracket.from === noteOf('readModel:ConsultMyBookingPage'))
+    const offers = wall.brackets.find((bracket) => bracket.from === noteOf('readModel:ViewMyBookingPage'))
 
     expect(
       offers?.items.filter((item) => !item.certain).map((item) => [item.command.label, item.tip]),
@@ -323,7 +320,7 @@ describe('the wall of a context', () => {
   })
 
   it('ends each line of a view at the actor of the command it offers: view, actor, command', () => {
-    const offers = wall.brackets.find((bracket) => bracket.from === noteOf('readModel:ConsultMyBookingPage'))
+    const offers = wall.brackets.find((bracket) => bracket.from === noteOf('readModel:ViewMyBookingPage'))
 
     expect(
       offers?.items
@@ -338,7 +335,7 @@ describe('the wall of a context', () => {
       (note) => note.slug === 'command:AddRecipient' && note.kind === 'command',
     )
     const sheet = campaigns.notes.find(
-      (note) => note.slug === 'readModel:ConsultCampaign' && note.kind === 'readModel',
+      (note) => note.slug === 'readModel:ViewCampaign' && note.kind === 'readModel',
     )
     const list = campaigns.notes.find(
       (note) => note.slug === 'readModel:ListCampaigns' && note.kind === 'readModel',
@@ -352,7 +349,7 @@ describe('the wall of a context', () => {
     ]).toEqual([
       [['Offered by “Campaign sheet” · Campaign', true]],
       [['Offers “Add recipient” · Recipient', false]],
-      [sheet, list],
+      [list, sheet],
       null,
     ])
   })
@@ -554,7 +551,7 @@ describe('the wall of a context', () => {
     const forget =
       'command:Prospecter\\Core\\Booking\\Application\\Appointment\\ForgetAppointmentOfErasedExchange\\ForgetAppointmentOfErasedExchange'
     const page =
-      'readModel:Prospecter\\Core\\Booking\\Application\\BookingPage\\ConsultMyBookingPage\\ConsultMyBookingPage'
+      'readModel:Prospecter\\Core\\Booking\\Application\\BookingPage\\ViewMyBookingPage\\ViewMyBookingPage'
     const projected = wallOf({
       ...BOOKING,
       links: [
@@ -655,7 +652,7 @@ describe('the wall of a context', () => {
   it('keeps "in some states" for a view whose offer has no condition, when another view offers the command under one', () => {
     const open = 'command:Prospecter\\Core\\Booking\\Application\\BookingPage\\OpenBooking\\OpenBooking'
     const publicPage =
-      'readModel:Prospecter\\Core\\Booking\\Application\\PublicLink\\ConsultPublicBookingPage\\ConsultPublicBookingPage'
+      'readModel:Prospecter\\Core\\Booking\\Application\\PublicLink\\ViewPublicBookingPage\\ViewPublicBookingPage'
     const conditional = (link: Model['links'][number]): boolean => link.to === open && link.when !== null
     const offered = wallOf({
       ...BOOKING,
@@ -679,7 +676,7 @@ describe('the wall of a context', () => {
     const windows =
       'command:Prospecter\\Core\\Booking\\Application\\BookingPage\\SetWeeklyWindows\\SetWeeklyWindows'
     const page =
-      'readModel:Prospecter\\Core\\Booking\\Application\\BookingPage\\ConsultMyBookingPage\\ConsultMyBookingPage'
+      'readModel:Prospecter\\Core\\Booking\\Application\\BookingPage\\ViewMyBookingPage\\ViewMyBookingPage'
     const actor = `actor:${name}`
     const unoffered = wallOf({
       ...BOOKING,
@@ -723,7 +720,7 @@ describe('the wall of a context', () => {
       ...BOOKING,
       stickies: BOOKING.stickies.map((sticky) => ({ ...sticky, readBy: [] })),
     })
-    const appointments = unread.notes.find((note) => note.slug === 'readModel:ConsultAppointments')
+    const appointments = unread.notes.find((note) => note.slug === 'readModel:ViewAppointments')
 
     expect(
       appointments?.step.notes.filter((note) => note.kind === 'hotspot').map((note) => note.label),
@@ -766,9 +763,9 @@ describe('the wall of a context', () => {
     )
 
     expect(held?.jumps.map((jump) => [jump.href, jump.tip])).toEqual([
-      ['../prospecting/#at=readModel%3AConsultHeldExchanges', 'Answered by “Held exchanges” · Prospecting'],
+      ['../prospecting/#at=readModel%3AViewHeldExchanges', 'Answered by “Held exchanges” · Prospecting'],
       [
-        '../prospecting/#at=readModel%3AConsultPlannedExchanges',
+        '../prospecting/#at=readModel%3AViewPlannedExchanges',
         'Answered by “Planned exchanges” · Prospecting',
       ],
     ])
@@ -784,7 +781,7 @@ describe('the wall of a context', () => {
   })
 
   it('jumps from a published service to the ports that read it, on their wall', () => {
-    expect(noteOf('readModel:ConsultAppointments').jumps.map((jump) => jump.href)).toEqual([
+    expect(noteOf('readModel:ViewAppointments').jumps.map((jump) => jump.href)).toEqual([
       '../personal-data/#at=externalSystem%3ABookers',
       '../prospecting/#at=externalSystem%3ABookedAppointments',
     ])
@@ -849,7 +846,7 @@ describe('the wall of a context', () => {
   })
 
   it('names the wall a published service is read from, and the port that reads it', () => {
-    expect(noteOf('readModel:ConsultAppointments').jumps.map((jump) => jump.tip)).toEqual([
+    expect(noteOf('readModel:ViewAppointments').jumps.map((jump) => jump.tip)).toEqual([
       'Read by “Bookers” · Personal data',
       'Read by “Booked appointments” · Prospecting',
     ])
@@ -857,7 +854,7 @@ describe('the wall of a context', () => {
 
   it('jumps from a published service to no wall for a reader of no context', () => {
     const appointments =
-      'readModel:Prospecter\\Core\\Booking\\Contract\\Service\\ConsultAppointments\\ConsultAppointments'
+      'readModel:Prospecter\\Core\\Booking\\Contract\\Service\\ViewAppointments\\ViewAppointments'
     const readByTheDelivery = wallOf({
       ...BOOKING,
       stickies: BOOKING.stickies.map((sticky) =>

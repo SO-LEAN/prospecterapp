@@ -16,7 +16,7 @@ This guide is alive: rules get added and sharpened as the code is improved, iter
 - **Length follows scope.** The wider the scope, the longer and more precise the name; private helpers can be shorter than public API.
 - **Use the business's words** (prospect, holding, owner), the solution's words (presenter, gateway, adapter) for technical code.
 - **A delivery class carries its role** (ADR 0087): `StartProspectingController`, `OrganizationPagePresenter`, `OrganizationReader`, `ImageResourceFactory`. The command it dispatches keeps the intent's name and is never imported under an alias.
-- **A property is named after its type** (`ImageResourceFactory $imageResourceFactory`, `CommandBus $commandBus`), **a repository after its collection** (`OrganizationRepository $organizations`: `$this->organizations->get($id)`, Evans), a query handler after its intent (`QueryHandler $consultOrganization`). A variable of several elements is in the plural. It is named after what the elements are here, not after the repository they come from: `$callingOrganizations = $this->organizations->withPhoneNumber(...)`.
+- **A property is named after its type** (`ImageResourceFactory $imageResourceFactory`, `CommandBus $commandBus`), **a repository after its collection** (`OrganizationRepository $organizations`: `$this->organizations->get($id)`, Evans), a query handler after its intent (`QueryHandler $viewOrganization`). A variable of several elements is in the plural. It is named after what the elements are here, not after the repository they come from: `$callingOrganizations = $this->organizations->withPhoneNumber(...)`.
 
 ## 2. Functions
 

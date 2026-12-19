@@ -1,5 +1,5 @@
 # language: fr
-@ConsultTimeline @ConsultUpcomingExchanges
+@ViewTimeline @ViewUpcomingExchanges
 Fonctionnalité: Consulter le fil des échanges
 
   Scénario: Consulter

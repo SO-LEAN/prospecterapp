@@ -14,8 +14,8 @@ use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Connectors\Application\AccountClient;
 use Prospecter\Core\Connectors\Application\Connection\AskForAuthorization\AskForAuthorization;
-use Prospecter\Core\Connectors\Application\Connection\ConsultMyConnections\ConsultMyConnections;
-use Prospecter\Core\Connectors\Application\Connection\ConsultMyConnections\KeptConnections;
+use Prospecter\Core\Connectors\Application\Connection\ViewMyConnections\KeptConnections;
+use Prospecter\Core\Connectors\Application\Connection\ViewMyConnections\ViewMyConnections;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -36,7 +36,7 @@ final readonly class AskForGoogleAuthorizationController
         private ClockInterface $clock,
         private GoogleAuthorization $googleAuthorization,
         #[Target]
-        private QueryHandler $consultMyConnections,
+        private QueryHandler $viewMyConnections,
         private JsonResponses $jsonResponses,
     ) {
     }
@@ -62,7 +62,7 @@ final readonly class AskForGoogleAuthorizationController
     private function clientOfMyAccount(User $user): string
     {
         $kept = new KeptConnections();
-        $this->consultMyConnections->__invoke(new ConsultMyConnections($user->memberId(), $this->clock->now()), $kept);
+        $this->viewMyConnections->__invoke(new ViewMyConnections($user->memberId(), $this->clock->now()), $kept);
         $google = array_find($kept->offered, static fn (AccountClient $client): bool => self::GOOGLE === $client->provider);
 
         return $google->clientId ?? throw new \LogicException('The account\'s Google client was removed while the authorization was being requested');

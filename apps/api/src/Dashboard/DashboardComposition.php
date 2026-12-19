@@ -11,10 +11,10 @@ use App\Prospecting\Presenter\OrganizationPagePresenter;
 use App\Prospecting\Resource\OrganizationSummaryResource;
 use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
-use Prospecter\Core\Accounts\Application\Account\ConsultMyAccount\ConsultMyAccount;
-use Prospecter\Core\Accounts\Application\Account\ConsultMyAccount\KeptAccount;
+use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\KeptAccount;
+use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\ViewMyAccount;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\SearchProspectedOrganizations;
-use Prospecter\Core\Reporting\Application\ConsultFigures\ConsultFigures;
+use Prospecter\Core\Reporting\Application\ViewFigures\ViewFigures;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -30,9 +30,9 @@ final readonly class DashboardComposition
 
     public function __construct(
         #[Target]
-        private QueryHandler $consultMyAccount,
+        private QueryHandler $viewMyAccount,
         #[Target]
-        private QueryHandler $consultFigures,
+        private QueryHandler $viewFigures,
         #[Target]
         private QueryHandler $searchProspectedOrganizations,
         private ImageResourceFactory $imageResourceFactory,
@@ -44,7 +44,7 @@ final readonly class DashboardComposition
     public function read(string $memberId): DashboardResource
     {
         $myAccount = new KeptAccount();
-        $this->consultMyAccount->__invoke(new ConsultMyAccount($memberId), $myAccount);
+        $this->viewMyAccount->__invoke(new ViewMyAccount($memberId), $myAccount);
 
         return new DashboardResource(
             organizationName: (string) $myAccount->account->organizationCorporateName,
@@ -56,7 +56,7 @@ final readonly class DashboardComposition
     private function figuresOf(string $memberId): DashboardStatsResource
     {
         $presenter = new FiguresPresenter();
-        $this->consultFigures->__invoke(new ConsultFigures($memberId, $this->clock->now()), $presenter);
+        $this->viewFigures->__invoke(new ViewFigures($memberId, $this->clock->now()), $presenter);
 
         return $presenter->resource;
     }

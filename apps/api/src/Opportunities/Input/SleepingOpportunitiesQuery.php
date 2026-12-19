@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Opportunities\Input;
 
 use OpenApi\Attributes as OA;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultSleepingOpportunities\ConsultSleepingOpportunities;
+use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\ViewSleepingOpportunities;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
@@ -21,7 +21,7 @@ final readonly class SleepingOpportunitiesQuery
         public ?\DateTimeImmutable $at = null,
         #[Assert\Positive]
         #[OA\Property(description: 'The days without activity after which an open opportunity sleeps', minimum: 1)]
-        public int $asleepAfterDays = ConsultSleepingOpportunities::ASLEEP_AFTER_DAYS,
+        public int $asleepAfterDays = ViewSleepingOpportunities::ASLEEP_AFTER_DAYS,
     ) {
     }
 
@@ -43,7 +43,7 @@ final readonly class SleepingOpportunitiesQuery
         return array_filter([
             'timeZone' => $this->timeZone,
             'at' => $this->at?->format(\DATE_ATOM),
-            'asleepAfterDays' => ConsultSleepingOpportunities::ASLEEP_AFTER_DAYS === $this->asleepAfterDays ? null : (string) $this->asleepAfterDays,
+            'asleepAfterDays' => ViewSleepingOpportunities::ASLEEP_AFTER_DAYS === $this->asleepAfterDays ? null : (string) $this->asleepAfterDays,
         ], static fn (?string $value): bool => null !== $value);
     }
 }

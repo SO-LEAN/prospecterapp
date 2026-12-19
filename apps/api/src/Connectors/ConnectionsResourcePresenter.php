@@ -13,15 +13,15 @@ use App\Security\User;
 use App\Shared\Links;
 use App\Shared\Resource\LinkResource;
 use Prospecter\Core\Connectors\Application\AccountClient;
-use Prospecter\Core\Connectors\Application\Connection\ConsultMyConnections\ConsultMyConnectionsOutput;
 use Prospecter\Core\Connectors\Application\Connection\MyConnection;
+use Prospecter\Core\Connectors\Application\Connection\ViewMyConnections\ViewMyConnectionsOutput;
 
 /**
  * Presents my connections as the API shows them. It is built for each call (ADR 0085). Google is connected or
  * reconnected only while it is offered. My e-mail import is offered while the account has a Gmail topic and I may
  * manage personal data. That is the role that the import's controller requires (ADR 0081, 0154).
  */
-final class ConnectionsResourcePresenter implements ConsultMyConnectionsOutput
+final class ConnectionsResourcePresenter implements ViewMyConnectionsOutput
 {
     private const string GOOGLE = 'google';
     /** the role that the controller of the account's client requires (ADR 0081, 0125) */

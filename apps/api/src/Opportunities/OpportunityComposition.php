@@ -20,14 +20,14 @@ use App\Security\IntentLinks;
 use App\Shared\Links;
 use App\Shared\Resource\LinkResource;
 use Prospecter\Core\PersonalData\Application\PersonCard;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\ConsultOpportunities;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\KeptOpportunities;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\OpportunityInList;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\ConsultOpportunity;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunityHistory\ConsultOpportunityHistory;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunityHistory\KeptOpportunityHistory;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\StageInSheet;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunities\KeptOpportunities;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunities\OpportunityInList;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunities\ViewOpportunities;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunity\ViewOpportunity;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunityHistory\KeptOpportunityHistory;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunityHistory\ViewOpportunityHistory;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
@@ -43,11 +43,11 @@ final readonly class OpportunityComposition
 
     public function __construct(
         #[Target]
-        private QueryHandler $consultOpportunity,
+        private QueryHandler $viewOpportunity,
         #[Target]
-        private QueryHandler $consultOpportunities,
+        private QueryHandler $viewOpportunities,
         #[Target]
-        private QueryHandler $consultOpportunityHistory,
+        private QueryHandler $viewOpportunityHistory,
         private PersonsOfAViewComposition $personsOfAView,
         private OrganizationNames $organizationNames,
         private Links $links,
@@ -58,7 +58,7 @@ final readonly class OpportunityComposition
     public function read(string $reader, string $id): OpportunityResource
     {
         $presenter = $this->presenter();
-        $this->consultOpportunity->__invoke(new ConsultOpportunity(memberId: $reader, opportunityId: $id), $presenter);
+        $this->viewOpportunity->__invoke(new ViewOpportunity(memberId: $reader, opportunityId: $id), $presenter);
         $opportunity = $presenter->opportunity;
 
         return $this->resourceOf($opportunity, $this->organizationNames->ofOpportunities([$opportunity]), $this->interlocutorsOf($reader, [$opportunity]), $presenter);
@@ -66,12 +66,12 @@ final readonly class OpportunityComposition
 
     public function ofOrganization(string $reader, string $organizationId): OpportunityListResource
     {
-        return $this->list($reader, new ConsultOpportunities($reader, organizationId: $organizationId), $this->links->to('api_organizations_opportunities', ['id' => $organizationId]));
+        return $this->list($reader, new ViewOpportunities($reader, organizationId: $organizationId), $this->links->to('api_organizations_opportunities', ['id' => $organizationId]));
     }
 
     public function ofContact(string $reader, string $contactId): OpportunityListResource
     {
-        return $this->list($reader, new ConsultOpportunities($reader, contactId: $contactId), $this->links->to('api_contacts_opportunities', ['id' => $contactId]));
+        return $this->list($reader, new ViewOpportunities($reader, contactId: $contactId), $this->links->to('api_contacts_opportunities', ['id' => $contactId]));
     }
 
     /**
@@ -82,7 +82,7 @@ final readonly class OpportunityComposition
     {
         $clock = new \DateTimeZone($query->timeZone ?? self::NO_CLOCK);
         $kept = new KeptOpportunityHistory();
-        $this->consultOpportunityHistory->__invoke(new ConsultOpportunityHistory(
+        $this->viewOpportunityHistory->__invoke(new ViewOpportunityHistory(
             memberId: $reader,
             outcome: $query->outcome,
             closedFrom: self::dayOn($query->from, $clock),
@@ -120,10 +120,10 @@ final readonly class OpportunityComposition
         return null === $day ? null : (\DateTimeImmutable::createFromFormat('!'.self::DAY, $day, $clock) ?: throw new \UnexpectedValueException(sprintf('"%s" is no day', $day)));
     }
 
-    private function list(string $reader, ConsultOpportunities $query, LinkResource $self): OpportunityListResource
+    private function list(string $reader, ViewOpportunities $query, LinkResource $self): OpportunityListResource
     {
         $kept = new KeptOpportunities();
-        $this->consultOpportunities->__invoke($query, $kept);
+        $this->viewOpportunities->__invoke($query, $kept);
         $listed = $kept->opportunities ?? [];
         $opportunities = array_map(static fn (OpportunityInList $shown): OpportunitySheet => $shown->opportunity, $listed);
         $names = $this->organizationNames->ofOpportunities($opportunities);

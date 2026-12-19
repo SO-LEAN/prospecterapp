@@ -1,5 +1,5 @@
 # language: fr
-@SearchProspectedOrganizations @ConsultOrganization @GetContactsTemperatures @TrackFollowUp @TrackContactFollowUp
+@SearchProspectedOrganizations @ViewOrganization @GetContactsTemperatures @TrackFollowUp @TrackContactFollowUp
 Fonctionnalité: La température d'une organisation et d'un contact
   En tant que prospecteur
   Je veux voir où la relation est chaude et où elle refroidit

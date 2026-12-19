@@ -6,7 +6,7 @@ namespace App\Tags;
 
 use App\Shared\Links;
 use App\Tags\Resource\ContactTagsResource;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ConsultContactTags;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewContactTags\ViewContactTags;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
@@ -18,7 +18,7 @@ final readonly class ContactTagsReader
 {
     public function __construct(
         #[Target]
-        private QueryHandler $consultContactTags,
+        private QueryHandler $viewContactTags,
         private Links $links,
     ) {
     }
@@ -26,7 +26,7 @@ final readonly class ContactTagsReader
     public function read(string $me, string $contactId): ContactTagsResource
     {
         $presenter = new ContactTagsResourcePresenter($this->links, $contactId);
-        $this->consultContactTags->__invoke(new ConsultContactTags($me, $contactId), $presenter);
+        $this->viewContactTags->__invoke(new ViewContactTags($me, $contactId), $presenter);
 
         return $presenter->resource;
     }

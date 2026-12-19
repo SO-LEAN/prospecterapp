@@ -11,7 +11,7 @@ use App\Tags\Resource\SuggestedTagsResource;
 use App\Tags\SuggestedTagsPresenter;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultSuggestedTags\ConsultSuggestedTags;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewSuggestedTags\ViewSuggestedTags;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -23,7 +23,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_PROSPECTOR')]
 final readonly class ShowSuggestedTagsController
 {
-    public function __construct(#[Target] private QueryHandler $consultSuggestedTags, private JsonResponses $jsonResponses)
+    public function __construct(#[Target] private QueryHandler $viewSuggestedTags, private JsonResponses $jsonResponses)
     {
     }
 
@@ -35,7 +35,7 @@ final readonly class ShowSuggestedTagsController
     public function __invoke(#[CurrentUser] User $user): JsonResponse
     {
         $presenter = new SuggestedTagsPresenter();
-        $this->consultSuggestedTags->__invoke(new ConsultSuggestedTags($user->memberId()), $presenter);
+        $this->viewSuggestedTags->__invoke(new ViewSuggestedTags($user->memberId()), $presenter);
 
         return $this->jsonResponses->of($presenter->resource);
     }

@@ -1,5 +1,5 @@
 # language: fr
-@TransferContact @TransferToDo @ConsultColleaguesToTransferTo
+@TransferContact @TransferToDo @ViewColleaguesToTransferTo
 Fonctionnalité: Transférer un contact à un collègue
   En tant que prospecteur
   Je veux transférer un contact que je détiens à un collègue de mon compte

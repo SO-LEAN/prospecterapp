@@ -19,7 +19,7 @@ services:
         Prospecter\Core\SharedKernel\Application\Handler\CommandHandler:
             tags: [app.command_handler]
         # every query handler of the core is injected through the translation of its refusals, by the name of
-        # its intent: #[Target] QueryHandler $consultOrganization
+        # its intent: #[Target] QueryHandler $viewOrganization
         Prospecter\Core\SharedKernel\Application\Handler\QueryHandler:
             tags: [app.query_handler]
         # every event handler of the core is a translator, on the event bus as it is, within the decorators of the
@@ -167,8 +167,8 @@ services:
         arguments: { $declaration: '%kernel.project_dir%/config/tables.json' }
 
     # The services the contexts offer each other, answered in process by the handlers of their Contracts (ADR 0089)
-    Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembersService: '@Prospecter\Core\Accounts\Application\Member\ConsultMembers\ConsultMembersHandler'
-    Prospecter\Core\Accounts\Contract\Service\ConsultPublicHolidays\ConsultPublicHolidaysService: '@Prospecter\Core\Accounts\Application\SalesCalendar\ConsultPublicHolidays\ConsultPublicHolidaysHandler'
+    Prospecter\Core\Accounts\Contract\Service\ViewMembers\ViewMembersService: '@Prospecter\Core\Accounts\Application\Member\ViewMembers\ViewMembersHandler'
+    Prospecter\Core\Accounts\Contract\Service\ViewPublicHolidays\ViewPublicHolidaysService: '@Prospecter\Core\Accounts\Application\SalesCalendar\ViewPublicHolidays\ViewPublicHolidaysHandler'
     Prospecter\Core\PersonalData\Contract\Service\WhichAreContacts\WhichAreContactsService: '@Prospecter\Core\PersonalData\Application\Contact\WhichAreContacts\WhichAreContactsHandler'
     Prospecter\Core\PersonalData\Contract\Service\WhichContactsHaveTheseEmails\WhichContactsHaveTheseEmailsService: '@Prospecter\Core\PersonalData\Application\Contact\WhichContactsHaveTheseEmails\WhichContactsHaveTheseEmailsHandler'
     Prospecter\Core\PersonalData\Contract\Service\WhichEmailsHaveTheseContacts\WhichEmailsHaveTheseContactsService: '@Prospecter\Core\PersonalData\Application\Contact\WhichEmailsHaveTheseContacts\WhichEmailsHaveTheseContactsHandler'
@@ -179,14 +179,14 @@ services:
     Prospecter\Core\Prospecting\Contract\Service\WhichContactsHaveExchangesOfCampaign\WhichContactsHaveExchangesOfCampaignService: '@Prospecter\Core\Prospecting\Application\Exchange\WhichContactsHaveExchangesOfCampaign\WhichContactsHaveExchangesOfCampaignHandler'
     Prospecter\Core\Prospecting\Contract\Service\WhichOrganizationsHaveTheseEmails\WhichOrganizationsHaveTheseEmailsService: '@Prospecter\Core\Prospecting\Application\Organization\WhichOrganizationsHaveTheseEmails\WhichOrganizationsHaveTheseEmailsHandler'
     Prospecter\Core\Prospecting\Contract\Service\WhichEmailsHaveTheseOrganizations\WhichEmailsHaveTheseOrganizationsService: '@Prospecter\Core\Prospecting\Application\Organization\WhichEmailsHaveTheseOrganizations\WhichEmailsHaveTheseOrganizationsHandler'
-    Prospecter\Core\Prospecting\Contract\Service\ConsultProspectingStatuses\ConsultProspectingStatusesService: '@Prospecter\Core\Prospecting\Application\Facts\ConsultProspectingStatuses\ConsultProspectingStatusesHandler'
+    Prospecter\Core\Prospecting\Contract\Service\ViewProspectingStatuses\ViewProspectingStatusesService: '@Prospecter\Core\Prospecting\Application\Facts\ViewProspectingStatuses\ViewProspectingStatusesHandler'
     Prospecter\Core\Prospecting\Contract\Service\ListOrganizationFacts\ListOrganizationFactsService: '@Prospecter\Core\Prospecting\Application\Facts\ListOrganizationFacts\ListOrganizationFactsHandler'
     Prospecter\Core\Prospecting\Contract\Service\ListExchangeFacts\ListExchangeFactsService: '@Prospecter\Core\Prospecting\Application\Facts\ListExchangeFacts\ListExchangeFactsHandler'
     Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\ListOpportunityFactsService: '@Prospecter\Core\Sales\Application\Facts\ListOpportunityFacts\ListOpportunityFactsHandler'
     Prospecter\Core\PersonalData\Contract\Service\ListContactFacts\ListContactFactsService: '@Prospecter\Core\PersonalData\Application\Facts\ListContactFacts\ListContactFactsHandler'
     Prospecter\Core\Accounts\Contract\Service\ListAccounts\ListAccountsService: '@Prospecter\Core\Accounts\Application\Account\ListAccounts\ListAccountsHandler'
-    Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\ConsultHeldExchangesService: '@Prospecter\Core\Prospecting\Application\Agenda\ConsultHeldExchanges\ConsultHeldExchangesHandler'
-    Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\ConsultPlannedExchangesService: '@Prospecter\Core\Prospecting\Application\Agenda\ConsultPlannedExchanges\ConsultPlannedExchangesHandler'
+    Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\ViewHeldExchangesService: '@Prospecter\Core\Prospecting\Application\Agenda\ViewHeldExchanges\ViewHeldExchangesHandler'
+    Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\ViewPlannedExchangesService: '@Prospecter\Core\Prospecting\Application\Agenda\ViewPlannedExchanges\ViewPlannedExchangesHandler'
     Prospecter\Core\PersonalData\Contract\Service\NameContacts\NameContactsService: '@Prospecter\Core\PersonalData\Application\Contact\NameContacts\NameContactsHandler'
     Prospecter\Core\PersonalData\Contract\Service\PresentMembers\PresentMembersService: '@Prospecter\Core\PersonalData\Application\Profile\PresentMembers\PresentMembersHandler'
     Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\IdentifyOrganizationsService: '@Prospecter\Core\Prospecting\Application\Identification\IdentifyOrganizations\IdentifyOrganizationsHandler'
@@ -196,7 +196,7 @@ services:
     Prospecter\Core\Campaigns\Contract\Service\WhichOrganizationsCarryTheseTags\WhichOrganizationsCarryTheseTagsService: '@Prospecter\Core\Campaigns\Application\Tagging\WhichOrganizationsCarryTheseTags\WhichOrganizationsCarryTheseTagsHandler'
     Prospecter\Core\Campaigns\Contract\Service\NameCampaigns\NameCampaignsService: '@Prospecter\Core\Campaigns\Application\Campaign\NameCampaigns\NameCampaignsHandler'
     Prospecter\Core\Connectors\Contract\Service\WhichHaveAConnectedCalendar\WhichHaveAConnectedCalendarService: '@Prospecter\Core\Connectors\Application\Connection\WhichHaveAConnectedCalendar\WhichHaveAConnectedCalendarHandler'
-    Prospecter\Core\Booking\Contract\Service\ConsultAppointments\ConsultAppointmentsService: '@Prospecter\Core\Booking\Application\Appointment\ConsultAppointments\ConsultAppointmentsHandler'
+    Prospecter\Core\Booking\Contract\Service\ViewAppointments\ViewAppointmentsService: '@Prospecter\Core\Booking\Application\Appointment\ViewAppointments\ViewAppointmentsHandler'
     Prospecter\Core\Prospecting\Contract\Service\NameOrganizations\NameOrganizationsService: '@Prospecter\Core\Prospecting\Application\Organization\NameOrganizations\NameOrganizationsHandler'
 
     # Ports of the core, implemented by the application

@@ -9,12 +9,12 @@ use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Prospecting\Application\Exchange\CancelExchange\CancelExchange;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\ConsultExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\MarkExchangeDone\MarkExchangeDone;
 use Prospecter\Core\Prospecting\Application\Exchange\MarkExchangeMissed\MarkExchangeMissed;
 use Prospecter\Core\Prospecting\Application\Exchange\MoveExchange\MoveExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ViewExchange;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultUpcomingExchanges\ConsultUpcomingExchanges;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewUpcomingExchanges\ViewUpcomingExchanges;
 use Prospecter\Core\Prospecting\Domain\Model\Canceller;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeFacts;
@@ -83,7 +83,7 @@ final class PlannedExchangeContext implements Context
     #[Then('/^je (?<may>peux|ne peux pas) remettre cette visio à son ancien moment$/')]
     public function iMayMoveItBack(string $may): void
     {
-        $detail = $this->application->consultExchange(new ConsultExchange($this->application->signedIn(), $this->scenario->theExchange(), $this->application->now(), $this->movedFrom));
+        $detail = $this->application->viewExchange(new ViewExchange($this->application->signedIn(), $this->scenario->theExchange(), $this->application->now(), $this->movedFrom));
         $detail = Expect::present($detail, sprintf('The exchange was expected, got: %s', $this->application->refusal()?->getMessage()));
 
         Expect::same('peux' === $may, in_array('MoveExchangeBack', $detail->possibleIntents, true));
@@ -94,7 +94,7 @@ final class PlannedExchangeContext implements Context
     {
         Expect::that(null === $this->application->refusal(), sprintf('Refused: %s', $this->application->refusal()?->getMessage()));
         $contact = $this->planned()->objectOrNull('contact', ContactId::class);
-        $upcoming = $this->application->consultUpcomingExchanges(new ConsultUpcomingExchanges($this->application->signedIn(), (string) $contact?->value, $this->application->now()));
+        $upcoming = $this->application->viewUpcomingExchanges(new ViewUpcomingExchanges($this->application->signedIn(), (string) $contact?->value, $this->application->now()));
 
         Expect::that(!array_any($upcoming->exchanges ?? [], fn (ExchangeInTimeline $exchange): bool => $exchange->id === $this->scenario->theExchange()), 'The exchange is still among the upcoming ones');
     }

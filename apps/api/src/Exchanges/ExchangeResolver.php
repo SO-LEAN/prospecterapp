@@ -6,9 +6,9 @@ namespace App\Exchanges;
 
 use App\Prospecting\Persistence\ExchangeRevisions;
 use App\Security\User;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\ConsultExchange;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\ExchangeDetail;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\KeptExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\KeptExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ViewExchange;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
@@ -23,7 +23,7 @@ use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
  */
 final readonly class ExchangeResolver implements ValueResolverInterface
 {
-    public function __construct(#[Target] private QueryHandler $consultExchange, private Security $security, private ClockInterface $clock, private ExchangeRevisions $revisions)
+    public function __construct(#[Target] private QueryHandler $viewExchange, private Security $security, private ClockInterface $clock, private ExchangeRevisions $revisions)
     {
     }
 
@@ -60,7 +60,7 @@ final readonly class ExchangeResolver implements ValueResolverInterface
     {
         $kept = new KeptExchange();
         $this->revisions->watch($id);
-        $this->consultExchange->__invoke(new ConsultExchange($reader->memberId(), $id, $this->clock->now()), $kept);
+        $this->viewExchange->__invoke(new ViewExchange($reader->memberId(), $id, $this->clock->now()), $kept);
 
         return $kept;
     }

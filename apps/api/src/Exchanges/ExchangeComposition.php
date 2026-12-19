@@ -14,9 +14,9 @@ use App\Prospecting\Persistence\ExchangeRevisions;
 use App\Prospecting\Resource\CampaignOfExchangeResource;
 use App\Security\IntentLinks;
 use App\Shared\Links;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\ConsultExchange;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\ExchangeDetail;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\KeptExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\KeptExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ViewExchange;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
@@ -34,7 +34,7 @@ final readonly class ExchangeComposition
 {
     public function __construct(
         #[Target]
-        private QueryHandler $consultExchange,
+        private QueryHandler $viewExchange,
         private PersonsOfAViewComposition $personsOfAView,
         private Links $links,
         private IntentLinks $intents,
@@ -48,7 +48,7 @@ final readonly class ExchangeComposition
     {
         $presenter = new ExchangeDetailPresenter($this->links, $this->intents);
         $this->revisions->watch($id);
-        $this->consultExchange->__invoke(new ConsultExchange(prospectorId: $reader, id: $id, asOf: $this->clock->now(), movedFrom: $movedFrom), $presenter);
+        $this->viewExchange->__invoke(new ViewExchange(prospectorId: $reader, id: $id, asOf: $this->clock->now(), movedFrom: $movedFrom), $presenter);
 
         return $this->resourceOf($reader, $presenter);
     }

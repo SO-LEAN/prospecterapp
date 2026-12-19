@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Opportunities;
 
 use App\Security\User;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\ConsultOpportunity;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\KeptOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunity\KeptOpportunity;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunity\ViewOpportunity;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -21,7 +21,7 @@ use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
  */
 final readonly class OpportunityResolver implements ValueResolverInterface
 {
-    public function __construct(#[Target] private QueryHandler $consultOpportunity, private Security $security)
+    public function __construct(#[Target] private QueryHandler $viewOpportunity, private Security $security)
     {
     }
 
@@ -43,7 +43,7 @@ final readonly class OpportunityResolver implements ValueResolverInterface
     public function read(User $member, string $id): OpportunitySheet
     {
         $kept = new KeptOpportunity();
-        $this->consultOpportunity->__invoke(new ConsultOpportunity(memberId: $member->memberId(), opportunityId: $id), $kept);
+        $this->viewOpportunity->__invoke(new ViewOpportunity(memberId: $member->memberId(), opportunityId: $id), $kept);
 
         return $kept->opportunity ?? throw new \LogicException('The opportunity was not presented');
     }

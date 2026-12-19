@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Core\Double;
 
-use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembers;
-use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembersService;
-use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\KeptMembers;
+use Prospecter\Core\Accounts\Contract\Service\ViewMembers\KeptMembers;
+use Prospecter\Core\Accounts\Contract\Service\ViewMembers\ViewMembers;
+use Prospecter\Core\Accounts\Contract\Service\ViewMembers\ViewMembersService;
 use Prospecter\Core\Connectors\Domain\Exception\UnknownMember;
 use Prospecter\Core\Connectors\Domain\Model\Member;
 use Prospecter\Core\Connectors\Domain\Port\AccountMembers;
@@ -20,16 +20,16 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
  */
 final readonly class AccountsMembers implements AccountMembers
 {
-    public function __construct(private ConsultMembersService $consultMembersService)
+    public function __construct(private ViewMembersService $viewMembersService)
     {
     }
 
     public function get(MemberId $member): Member
     {
         $kept = new KeptMembers();
-        ($this->consultMembersService)(new ConsultMembers([$member->value]), $kept);
-        $consulted = $kept->members[$member->value] ?? throw UnknownMember::identifiedBy($member);
+        ($this->viewMembersService)(new ViewMembers([$member->value]), $kept);
+        $viewed = $kept->members[$member->value] ?? throw UnknownMember::identifiedBy($member);
 
-        return new Member($member, new AccountId($consulted->accountId), $consulted->administers, $consulted->reminderMinutesBefore, $consulted->readsPersonalData, $consulted->personId);
+        return new Member($member, new AccountId($viewed->accountId), $viewed->administers, $viewed->reminderMinutesBefore, $viewed->readsPersonalData, $viewed->personId);
     }
 }

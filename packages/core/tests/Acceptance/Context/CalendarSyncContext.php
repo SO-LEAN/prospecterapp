@@ -124,7 +124,7 @@ final class CalendarSyncContext implements Context
 
     private function itsSync(): ?ExchangeSync
     {
-        $kept = $this->application->consultExchangeSync($this->scenario->theExchange());
+        $kept = $this->application->viewExchangeSync($this->scenario->theExchange());
         $kept = Expect::present($kept, sprintf('Refused: %s', $this->application->refusal()?->getMessage()));
 
         return $kept->sync;
@@ -133,7 +133,7 @@ final class CalendarSyncContext implements Context
     #[Then('/^mes connecteurs comptent (?<synced>\d+) échanges? synchronisés? et (?<failed>\d+) en échec$/')]
     public function myConnectorsCount(int $synced, int $failed): void
     {
-        $connections = $this->application->consultMyConnections()->connections ?? [];
+        $connections = $this->application->viewMyConnections()->connections ?? [];
         $google = array_find($connections, static fn (MyConnection $connection): bool => 'google' === $connection->provider);
 
         Expect::same(['synced' => $synced, 'failed' => $failed], ['synced' => $google?->synced, 'failed' => $google?->failed]);

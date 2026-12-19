@@ -35,7 +35,7 @@ final class ModelDocumentTest extends TestCase
 
     public function testTwoViewsSharingAPresenterAreEachNamedAfterTheirQuery(): void
     {
-        $document = (array) json_decode(self::viewsDocument()->of(self::viewsOf('ConsultTimeline', 'ConsultUpcomingExchanges'), []), true, flags: \JSON_THROW_ON_ERROR);
+        $document = (array) json_decode(self::viewsDocument()->of(self::viewsOf('ViewTimeline', 'ViewUpcomingExchanges'), []), true, flags: \JSON_THROW_ON_ERROR);
 
         self::assertSame(['Timeline', 'Upcoming exchanges'], self::readModelLabelsOf($document));
     }

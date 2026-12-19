@@ -31,7 +31,7 @@ class AccountApiTest extends ApiTestCase
         $this->login();
     }
 
-    public function testConsultMyAccount(): void
+    public function testViewMyAccount(): void
     {
         $account = $this->requestJson('GET', '/api/me');
 

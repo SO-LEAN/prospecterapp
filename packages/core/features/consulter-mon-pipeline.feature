@@ -1,5 +1,5 @@
 # language: fr
-@ConsultPipeline
+@ViewPipeline
 Fonctionnalité: Consulter mon pipeline
   En tant que prospecteur
   Je veux voir mes affaires en cours, rangées par étape

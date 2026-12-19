@@ -7,9 +7,9 @@ namespace Tests\Core\Acceptance\Context;
 use Behat\Behat\Context\Context;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Prospecting\Application\Organization\ConsultWhoToFollowUp\ConsultWhoToFollowUp;
-use Prospecter\Core\Prospecting\Application\Organization\ConsultWhoToFollowUp\OrganizationToFollowUp;
-use Prospecter\Core\Prospecting\Application\Organization\ConsultWhoToFollowUp\WhoToFollowUp;
+use Prospecter\Core\Prospecting\Application\Organization\ViewWhoToFollowUp\OrganizationToFollowUp;
+use Prospecter\Core\Prospecting\Application\Organization\ViewWhoToFollowUp\ViewWhoToFollowUp;
+use Prospecter\Core\Prospecting\Application\Organization\ViewWhoToFollowUp\WhoToFollowUp;
 use Tests\Core\Acceptance\Expect;
 
 /**
@@ -24,9 +24,9 @@ final class WhoToFollowUpContext implements Context
     private ?OrganizationToFollowUp $organization = null;
 
     #[When('je consulte qui relancer')]
-    public function iConsultWhoToFollowUp(): void
+    public function iViewWhoToFollowUp(): void
     {
-        $this->toFollowUp = $this->application->consultWhoToFollowUp(new ConsultWhoToFollowUp($this->application->signedIn(), $this->application->readingNow()));
+        $this->toFollowUp = $this->application->viewWhoToFollowUp(new ViewWhoToFollowUp($this->application->signedIn(), $this->application->readingNow()));
     }
 
     #[Then('/^"(?<name>[^"]+)" est à relancer, silencieuse depuis (?<days>\d+) jours$/')]
@@ -46,9 +46,9 @@ final class WhoToFollowUpContext implements Context
     }
 
     #[When('je consulte qui relancer après :days jours de silence')]
-    public function iConsultWhoToFollowUpAfter(int $days): void
+    public function iViewWhoToFollowUpAfter(int $days): void
     {
-        $this->toFollowUp = $this->application->consultWhoToFollowUp(new ConsultWhoToFollowUp($this->application->signedIn(), $this->application->readingNow(), $days));
+        $this->toFollowUp = $this->application->viewWhoToFollowUp(new ViewWhoToFollowUp($this->application->signedIn(), $this->application->readingNow(), $days));
     }
 
     #[Then('le seuil est de :days jours')]

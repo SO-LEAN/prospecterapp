@@ -10,7 +10,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
  * Port: the members who connect their accounts and who administer their account's clients (ADR 0045, 0089, 0223).
- * It is translated from Accounts, the context that knows them, through its published service `ConsultMembersService`.
+ * It is translated from Accounts, the context that knows them, through its published service `ViewMembersService`.
  * The member it gives has no first name yet.
  */
 interface AccountMembers

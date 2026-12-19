@@ -6,10 +6,10 @@ namespace App\Shop;
 
 use App\Shop\Resource\CartLinksResource;
 use App\Shop\Resource\CartResource;
-use Prospecter\Core\Shop\Application\Cart\ConsultCart\CartView;
-use Prospecter\Core\Shop\Application\Cart\ConsultCart\ConsultCartOutput;
+use Prospecter\Core\Shop\Application\Cart\ViewCart\CartView;
+use Prospecter\Core\Shop\Application\Cart\ViewCart\ViewCartOutput;
 
-final class CartResourcePresenter implements ConsultCartOutput
+final class CartResourcePresenter implements ViewCartOutput
 {
     public ?CartResource $resource = null;
 

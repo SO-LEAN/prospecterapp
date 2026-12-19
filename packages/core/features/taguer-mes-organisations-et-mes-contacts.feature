@@ -1,5 +1,5 @@
 # language: fr
-@PutTags @TakeOffTag @ConsultOrganizationTags @ConsultSuggestedTags @ForgetTagsOfForgottenContact
+@PutTags @TakeOffTag @ViewOrganizationTags @ViewSuggestedTags @ForgetTagsOfForgottenContact
 @ForgetTagsOfUnprospectedOrganization
 Fonctionnalité: Taguer mes organisations et mes contacts
   En tant que prospecteur

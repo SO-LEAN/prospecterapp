@@ -8,14 +8,14 @@ use App\Me\Resource\PlatformResource;
 use App\Me\Resource\PlatformsLinksResource;
 use App\Me\Resource\PlatformsResource;
 use App\Shared\Links;
-use Prospecter\Core\Accounts\Application\Platforms\ConsultMyPlatforms\ConsultMyPlatformsOutput;
 use Prospecter\Core\Accounts\Application\Platforms\MyPlatform;
 use Prospecter\Core\Accounts\Application\Platforms\MyPlatforms;
+use Prospecter\Core\Accounts\Application\Platforms\ViewMyPlatforms\ViewMyPlatformsOutput;
 
 /**
  * Presents my prospecting platforms as the API shows them. Each call builds its own presenter (ADR 0085).
  */
-final class PlatformsResourcePresenter implements ConsultMyPlatformsOutput
+final class PlatformsResourcePresenter implements ViewMyPlatformsOutput
 {
     public private(set) PlatformsResource $resource;
 

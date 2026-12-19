@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Fixtures;
 
 use Prospecter\Core\Campaigns\Application\Tagging\PutTags\PutTags;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultTimeline\ConsultTimeline;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewTimeline\ViewTimeline;
 
 final readonly class AsksOneContextAndCommandsAnother
 {
-    public function timeline(): ConsultTimeline
+    public function timeline(): ViewTimeline
     {
-        return new ConsultTimeline(prospectorId: 'prospector', personId: 'person', asOf: new \DateTimeImmutable('2026-11-27'));
+        return new ViewTimeline(prospectorId: 'prospector', personId: 'person', asOf: new \DateTimeImmutable('2026-11-27'));
     }
 
     public function tags(): PutTags

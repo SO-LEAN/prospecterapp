@@ -11,12 +11,12 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Prospecting\Domain\Model\Exchange;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunityHistory\ConsultOpportunityHistory;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunityHistory\OpportunityHistory;
 use Prospecter\Core\Sales\Application\Opportunity\LoseOpportunity\LoseOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunity\OpenOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\StageInSheet;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunityHistory\OpportunityHistory;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunityHistory\ViewOpportunityHistory;
 use Tests\Core\Acceptance\Expect;
 use Tests\Core\Acceptance\Vocabulary;
 
@@ -79,22 +79,22 @@ final class OpportunityHistoryContext implements Context
     }
 
     #[When('je consulte l\'historique des opportunités')]
-    public function iConsultTheHistory(): void
+    public function iViewTheHistory(): void
     {
-        $this->history = $this->application->consultOpportunityHistory(new ConsultOpportunityHistory($this->scenario->me()->id()->value));
+        $this->history = $this->application->viewOpportunityHistory(new ViewOpportunityHistory($this->scenario->me()->id()->value));
     }
 
     #[When('je consulte la suite de l\'historique')]
-    public function iConsultTheRestOfTheHistory(): void
+    public function iViewTheRestOfTheHistory(): void
     {
-        $this->iConsultTheHistory();
-        $this->history = $this->application->consultOpportunityHistory(new ConsultOpportunityHistory($this->scenario->me()->id()->value, after: $this->consulted()->next));
+        $this->iViewTheHistory();
+        $this->history = $this->application->viewOpportunityHistory(new ViewOpportunityHistory($this->scenario->me()->id()->value, after: $this->viewed()->next));
     }
 
     #[Then('l\'historique en montre :count et donne un lien vers la suite')]
     public function theHistoryShowsAndLinksTheRest(int $count): void
     {
-        $history = $this->consulted();
+        $history = $this->viewed();
 
         Expect::same([$count, array_last($history->opportunities)?->id], [count($history->opportunities), $history->next]);
     }
@@ -102,22 +102,22 @@ final class OpportunityHistoryContext implements Context
     #[Then('l\'historique n\'a pas de suite')]
     public function theHistoryHasNoRest(): void
     {
-        Expect::same(null, $this->consulted()->next);
+        Expect::same(null, $this->viewed()->next);
     }
 
     #[When('/^je consulte l\'historique des opportunités (?<outcome>gagnées|perdues)$/')]
-    public function iConsultTheHistoryOf(string $outcome): void
+    public function iViewTheHistoryOf(string $outcome): void
     {
-        $this->history = $this->application->consultOpportunityHistory(new ConsultOpportunityHistory($this->scenario->me()->id()->value, outcome: 'gagnées' === $outcome ? 'won' : 'lost'));
+        $this->history = $this->application->viewOpportunityHistory(new ViewOpportunityHistory($this->scenario->me()->id()->value, outcome: 'gagnées' === $outcome ? 'won' : 'lost'));
     }
 
     /**
      * Both days on the reader's clock.
      */
     #[When('/^je consulte l\'historique des opportunités closes du (?<from>\S+) au (?<to>\S+)$/')]
-    public function iConsultTheHistoryOfThePeriod(string $from, string $to): void
+    public function iViewTheHistoryOfThePeriod(string $from, string $to): void
     {
-        $this->history = $this->application->consultOpportunityHistory(new ConsultOpportunityHistory(
+        $this->history = $this->application->viewOpportunityHistory(new ViewOpportunityHistory(
             memberId: $this->scenario->me()->id()->value,
             closedFrom: $this->dayOnTheReadersClock($from),
             closedTo: $this->dayOnTheReadersClock($to),
@@ -125,22 +125,22 @@ final class OpportunityHistoryContext implements Context
     }
 
     #[When('un prospecteur de :account consulte l\'historique des opportunités')]
-    public function aProspectorOfConsultsTheHistory(string $account): void
+    public function aProspectorOfViewsTheHistory(string $account): void
     {
         $prospector = $this->scenario->aMemberOf('le prospecteur de '.$account, $account, Role::User, Role::Prospector)->id()->value;
-        $this->history = $this->application->consultOpportunityHistory(new ConsultOpportunityHistory($prospector));
+        $this->history = $this->application->viewOpportunityHistory(new ViewOpportunityHistory($prospector));
     }
 
     #[Then('l\'historique est vide')]
     public function theHistoryIsEmpty(): void
     {
-        Expect::same([], $this->consulted()->opportunities);
+        Expect::same([], $this->viewed()->opportunities);
     }
 
     #[Then('je vois dans l\'historique :names')]
     public function iSeeInTheHistory(string $names): void
     {
-        Expect::same(explode(', ', $names), array_map(static fn (OpportunitySheet $opportunity): string => $opportunity->name, $this->consulted()->opportunities));
+        Expect::same(explode(', ', $names), array_map(static fn (OpportunitySheet $opportunity): string => $opportunity->name, $this->viewed()->opportunities));
     }
 
     /**
@@ -176,7 +176,7 @@ final class OpportunityHistoryContext implements Context
             'issue' => self::OUTCOMES[(string) $opportunity->outcome] ?? 'ouverte',
             'raison' => self::LOSS_REASONS[(string) $opportunity->lossReason] ?? '',
             'close le' => null === $opportunity->closedAt ? '' : Vocabulary::describeFrenchMoment($opportunity->closedAt),
-        ], $this->consulted()->opportunities);
+        ], $this->viewed()->opportunities);
 
         Expect::same(
             array_map(static fn (array $row): array => array_replace($row, isset($row['close le']) && '' !== $row['close le'] ? ['close le' => Vocabulary::describeFrenchMoment(Vocabulary::frenchMoment($row['close le']))] : []), $expected),
@@ -186,7 +186,7 @@ final class OpportunityHistoryContext implements Context
 
     private function shown(string $name): OpportunitySheet
     {
-        return Expect::present(array_find($this->consulted()->opportunities, static fn (OpportunitySheet $shown): bool => $shown->name === $name), sprintf('"%s" is not in the history', $name));
+        return Expect::present(array_find($this->viewed()->opportunities, static fn (OpportunitySheet $shown): bool => $shown->name === $name), sprintf('"%s" is not in the history', $name));
     }
 
     private function dayOnTheReadersClock(string $day): \DateTimeImmutable
@@ -194,7 +194,7 @@ final class OpportunityHistoryContext implements Context
         return \DateTimeImmutable::createFromFormat('!d/m/Y', $day, $this->application->readerClock()) ?: throw new \LogicException(sprintf('"%s" is no day', $day));
     }
 
-    private function consulted(): OpportunityHistory
+    private function viewed(): OpportunityHistory
     {
         return $this->history ?? throw new \LogicException(sprintf('The history was not read: %s', $this->application->refusal()?->getMessage()));
     }

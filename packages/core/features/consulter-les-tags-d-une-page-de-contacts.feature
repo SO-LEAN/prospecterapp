@@ -1,5 +1,5 @@
 # language: fr
-@ConsultTagsOfContacts
+@ViewTagsOfContacts
 Fonctionnalité: Les tags d'une page de contacts
   En tant que prospecteur
   Je veux lire d'un coup les tags des contacts d'une page

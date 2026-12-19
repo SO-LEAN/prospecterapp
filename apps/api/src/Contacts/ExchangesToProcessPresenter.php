@@ -11,8 +11,8 @@ use App\Prospecting\TimelineResourceFactory;
 use App\Shared\Links;
 use App\ToDos\Resource\ToDoLinksResource;
 use App\ToDos\ToDoResourceFactory;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultWhatIsToProcess\ConsultWhatIsToProcessOutput;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultWhatIsToProcess\WhatIsToProcess;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewWhatIsToProcess\ViewWhatIsToProcessOutput;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewWhatIsToProcess\WhatIsToProcess;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 
 /**
@@ -22,7 +22,7 @@ use Prospecter\Core\Prospecting\Application\ToDoInList;
  * to attach also links to the organization proposed to attach them to (ADR 0146). One presenter serves one call
  * (ADR 0085, 0217).
  */
-final class ExchangesToProcessPresenter implements ConsultWhatIsToProcessOutput
+final class ExchangesToProcessPresenter implements ViewWhatIsToProcessOutput
 {
     public private(set) WhatIsToProcess $toProcess;
 

@@ -6,7 +6,7 @@ namespace App\Tags;
 
 use App\Shared\Links;
 use App\Tags\Resource\TagsResource;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\ConsultOrganizationTags;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewOrganizationTags\ViewOrganizationTags;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
@@ -18,7 +18,7 @@ final readonly class TagsReader
 {
     public function __construct(
         #[Target]
-        private QueryHandler $consultOrganizationTags,
+        private QueryHandler $viewOrganizationTags,
         private Links $links,
     ) {
     }
@@ -26,7 +26,7 @@ final readonly class TagsReader
     public function read(string $me, string $organizationId): TagsResource
     {
         $presenter = new TagsResourcePresenter($this->links);
-        $this->consultOrganizationTags->__invoke(new ConsultOrganizationTags($me, [$organizationId]), $presenter);
+        $this->viewOrganizationTags->__invoke(new ViewOrganizationTags($me, [$organizationId]), $presenter);
 
         return $presenter->resource;
     }

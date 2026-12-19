@@ -9,14 +9,14 @@ use App\Connectors\Resource\GoogleClientLinksResource;
 use App\Connectors\Resource\GoogleClientResource;
 use App\Shared\Links;
 use Prospecter\Core\Connectors\Application\AccountClient;
-use Prospecter\Core\Connectors\Application\Client\ConsultMyAccountClients\ConsultMyAccountClientsOutput;
+use Prospecter\Core\Connectors\Application\Client\ViewMyAccountClients\ViewMyAccountClientsOutput;
 
 /**
  * Presents the Google client among my account's clients. It says whether the secret is set, but never gives it
  * (ADR 0125). It also gives the topic that the mailboxes notify Prospecter through, and the endpoint that the account's
  * subscription pushes the notifications to (ADR 0154).
  */
-final class GoogleClientResourcePresenter implements ConsultMyAccountClientsOutput
+final class GoogleClientResourcePresenter implements ViewMyAccountClientsOutput
 {
     private const string GOOGLE = 'google';
 

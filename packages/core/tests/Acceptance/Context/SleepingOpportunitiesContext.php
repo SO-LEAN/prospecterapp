@@ -8,9 +8,9 @@ use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultSleepingOpportunities\ConsultSleepingOpportunities;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultSleepingOpportunities\SleepingOpportunities;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultSleepingOpportunities\SleepingOpportunity;
+use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\SleepingOpportunities;
+use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\SleepingOpportunity;
+use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\ViewSleepingOpportunities;
 use Tests\Core\Acceptance\Expect;
 
 /**
@@ -31,15 +31,15 @@ final class SleepingOpportunitiesContext implements Context
     private ?SleepingOpportunities $sleeping = null;
 
     #[When('je consulte les opportunités qui dorment')]
-    public function iConsultTheSleepingOpportunities(): void
+    public function iViewTheSleepingOpportunities(): void
     {
-        $this->sleeping = $this->application->consultSleepingOpportunities(new ConsultSleepingOpportunities($this->scenario->me()->id()->value, $this->application->readingNow()));
+        $this->sleeping = $this->application->viewSleepingOpportunities(new ViewSleepingOpportunities($this->scenario->me()->id()->value, $this->application->readingNow()));
     }
 
     #[When('je consulte les opportunités qui dorment depuis plus de :days jours')]
-    public function iConsultTheOpportunitiesSleepingForMoreThan(int $days): void
+    public function iViewTheOpportunitiesSleepingForMoreThan(int $days): void
     {
-        $this->sleeping = $this->application->consultSleepingOpportunities(new ConsultSleepingOpportunities($this->scenario->me()->id()->value, $this->application->readingNow(), $days));
+        $this->sleeping = $this->application->viewSleepingOpportunities(new ViewSleepingOpportunities($this->scenario->me()->id()->value, $this->application->readingNow(), $days));
     }
 
     #[Then('les opportunités qui dorment sont :')]
@@ -50,7 +50,7 @@ final class SleepingOpportunitiesContext implements Context
             'organisation' => $this->scenario->organizationNameOf($opportunity->organizationId),
             'étape' => self::STAGES[$opportunity->stage],
             'jours sans activité' => (string) $opportunity->daysAsleep,
-        ], $this->consulted()->opportunities);
+        ], $this->viewed()->opportunities);
         $expected = $table->getColumnsHash();
 
         Expect::same($expected, array_map(static fn (array $row): array => array_intersect_key($row, $expected[0] ?? []), $shown));
@@ -59,10 +59,10 @@ final class SleepingOpportunitiesContext implements Context
     #[Then('aucune opportunité ne dort')]
     public function noOpportunitySleeps(): void
     {
-        Expect::same([], $this->consulted()->opportunities);
+        Expect::same([], $this->viewed()->opportunities);
     }
 
-    private function consulted(): SleepingOpportunities
+    private function viewed(): SleepingOpportunities
     {
         return $this->sleeping ?? throw new \LogicException(sprintf('The sleeping opportunities were not read: %s', $this->application->refusal()?->getMessage()));
     }

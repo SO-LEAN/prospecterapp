@@ -11,10 +11,10 @@ use App\Me\Resource\TeamResource;
 use App\PersonalData\Resource\PersonNameResource;
 use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
-use Prospecter\Core\Accounts\Application\Member\ConsultMyTeam\ConsultMyTeam;
 use Prospecter\Core\Accounts\Application\Member\Teammate;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\ConsultPersons;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\KeptPersons;
+use Prospecter\Core\Accounts\Application\Member\ViewMyTeam\ViewMyTeam;
+use Prospecter\Core\PersonalData\Application\Person\ViewPersons\KeptPersons;
+use Prospecter\Core\PersonalData\Application\Person\ViewPersons\ViewPersons;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -28,9 +28,9 @@ final readonly class MyTeamComposition
 {
     public function __construct(
         #[Target]
-        private QueryHandler $consultMyTeam,
+        private QueryHandler $viewMyTeam,
         #[Target]
-        private QueryHandler $consultPersons,
+        private QueryHandler $viewPersons,
         private ImageResourceFactory $images,
         private Links $links,
     ) {
@@ -39,7 +39,7 @@ final readonly class MyTeamComposition
     public function read(string $me): TeamResource
     {
         $team = new MyTeamPresenter($this->links);
-        $this->consultMyTeam->__invoke(new ConsultMyTeam($me), $team);
+        $this->viewMyTeam->__invoke(new ViewMyTeam($me), $team);
         $profiles = $this->profilesOf($me, $team->team->members);
 
         return new TeamResource(
@@ -56,7 +56,7 @@ final readonly class MyTeamComposition
     private function profilesOf(string $me, array $members): array
     {
         $kept = new KeptPersons();
-        $this->consultPersons->__invoke(new ConsultPersons($me, array_map(static fn (Teammate $member): string => $member->personId, $members)), $kept);
+        $this->viewPersons->__invoke(new ViewPersons($me, array_map(static fn (Teammate $member): string => $member->personId, $members)), $kept);
 
         return $kept->persons;
     }

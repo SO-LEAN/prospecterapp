@@ -47,7 +47,7 @@ flowchart TD
   subgraph READ["Reporting and its readers"]
     WK -- "reporting-figures" --> RT["Table reporting<br/>FACTS#, FIGURES#, PROJECTION"]
     RB["app:reporting:rebuild<br/>the services List…Facts"] --> RT
-    RT --> DB["GET /api/dashboard<br/>ConsultFigures"]
+    RT --> DB["GET /api/dashboard<br/>ViewFigures"]
   end
 ```
 

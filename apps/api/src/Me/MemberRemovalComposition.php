@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Me;
 
 use App\Me\Resource\MemberRemovalResource;
-use Prospecter\Core\Accounts\Application\Member\ConsultMyTeam\ConsultMyTeam;
-use Prospecter\Core\Accounts\Application\Member\ConsultMyTeam\KeptTeam;
 use Prospecter\Core\Accounts\Application\Member\Teammate;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultWorkInProgress\ConsultWorkInProgress;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultWorkInProgress\KeptWorkInProgress;
+use Prospecter\Core\Accounts\Application\Member\ViewMyTeam\KeptTeam;
+use Prospecter\Core\Accounts\Application\Member\ViewMyTeam\ViewMyTeam;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewWorkInProgress\KeptWorkInProgress;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewWorkInProgress\ViewWorkInProgress;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -24,9 +24,9 @@ final readonly class MemberRemovalComposition
 
     public function __construct(
         #[Target]
-        private QueryHandler $consultMyTeam,
+        private QueryHandler $viewMyTeam,
         #[Target]
-        private QueryHandler $consultWorkInProgress,
+        private QueryHandler $viewWorkInProgress,
     ) {
     }
 
@@ -37,7 +37,7 @@ final readonly class MemberRemovalComposition
     {
         $this->ensureRemovable($me, $member);
         $kept = new KeptWorkInProgress();
-        $this->consultWorkInProgress->__invoke(new ConsultWorkInProgress($accountId, $member, $at), $kept);
+        $this->viewWorkInProgress->__invoke(new ViewWorkInProgress($accountId, $member, $at), $kept);
 
         return new MemberRemovalResource($kept->workInProgress->upcomingExchanges, $kept->workInProgress->openToDos);
     }
@@ -45,7 +45,7 @@ final readonly class MemberRemovalComposition
     private function ensureRemovable(string $me, string $member): void
     {
         $team = new KeptTeam();
-        $this->consultMyTeam->__invoke(new ConsultMyTeam($me), $team);
+        $this->viewMyTeam->__invoke(new ViewMyTeam($me), $team);
 
         if (!array_any($team->team->members, static fn (Teammate $teammate): bool => $member === $teammate->memberId && in_array(self::REMOVE, $teammate->intents, true))) {
             throw new AccessDeniedException();

@@ -23,8 +23,8 @@ use Prospecter\Core\Accounts\Domain\Model\Member;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonContactDetails\ChangePersonContactDetails;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonPicture\ChangePersonPicture;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPerson\ConsultPerson;
 use Prospecter\Core\PersonalData\Application\Person\RenamePerson\RenamePerson;
+use Prospecter\Core\PersonalData\Application\Person\ViewPerson\ViewPerson;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
@@ -77,7 +77,7 @@ final class AccountContext implements Context
 
         if (null === $this->application->refusal()) {
             $this->application->signIn(new MemberId($founder));
-            $this->iConsultMyAccount();
+            $this->iViewMyAccount();
         }
     }
 
@@ -89,10 +89,10 @@ final class AccountContext implements Context
     }
 
     #[When('je consulte mon compte')]
-    public function iConsultMyAccount(): void
+    public function iViewMyAccount(): void
     {
-        $this->account = $this->application->consultMyAccount();
-        $this->myPerson = null === $this->account ? null : $this->application->consultPerson(new ConsultPerson($this->application->signedIn(), $this->scenario->profileOf($this->scenario->me())->value));
+        $this->account = $this->application->viewMyAccount();
+        $this->myPerson = null === $this->account ? null : $this->application->viewPerson(new ViewPerson($this->application->signedIn(), $this->scenario->profileOf($this->scenario->me())->value));
     }
 
     #[When('je change mon nom :')]

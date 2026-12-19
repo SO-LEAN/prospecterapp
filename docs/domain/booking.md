@@ -43,19 +43,19 @@ Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Book
 - The host closes their page at once (`CloseBooking`): the public link offers nothing, and the settings are kept. A page opens only while closed and closes only while open (`BookingPagePossibilities`).
 - Once an administrator removes a member from the account, their page closes the same way (`CloseTheRemovedHostsBookingPolicy`, `CloseTheRemovedHostsBooking`; ADR 0075). A member without a page, or whose page is closed already, leaves nothing to do. The appointments already booked stay: the administrator read them before removing the member. A member invited back finds their page closed.
 - The host changes the link of a page that has one (`ChangeBookingLink`). It is refused before the first opening (`BookingPageWithoutLink`). The newly drawn code replaces the link, and the old one leads nowhere.
-- The host views their page on their own clock (`ConsultMyBookingPage`):
+- The host views their page on their own clock (`ViewMyBookingPage`):
   - its windows and their time zone;
   - the inactive periods not ended before the day of viewing, soonest first;
   - its channels and its code;
   - whether it is open, whether their calendar is connected, and whether it is suspended;
   - what it offers.
-- Anyone holding a link views the page it leads to at a given moment, without signing in (`ConsultPublicBookingPage`). They see:
+- Anyone holding a link views the page it leads to at a given moment, without signing in (`ViewPublicBookingPage`). They see:
   - who the host is, with their account's logo when it has one, their channels and their time zone;
   - the 14 days from the day after the viewing, on the host's clock, each with its slots (`Slots`), and how long each slot lasts. The slots are the windows cut by the page's slot duration, none on an inactive period's day or on a public holiday of the host's account. A slot that an exchange the host still has planned overlaps for any of its minutes is taken. A taken slot gives only its start and that it is taken: no exchange, appointment, name or reason (ADR 0153, 0253, 0256).
 
   A code no page currently has, a closed page and a suspended page all get the same answer: no slot, nothing about the host, not even why.
 
-- A link preview robot that reads a link gets its card (`ConsultPublicBookingCard`, ADR 0259). The card of a link that offers slots presents its host: their name, picture and organization, their account's logo, the slots' duration and the channels. It shows no slot, since the platforms keep a preview for days. A link that offers nothing names nobody: it gets the site's card.
+- A link preview robot that reads a link gets its card (`ViewPublicBookingCard`, ADR 0259). The card of a link that offers slots presents its host: their name, picture and organization, their account's logo, the slots' duration and the channels. It shows no slot, since the platforms keep a preview for days. A link that offers nothing names nobody: it gets the site's card.
 
 - The link of a host who may not hold the contacts their bookers become, a member without the right to manage personal data, offers nothing and books nothing (`LinkAvailability`, ADR 0146, 0164).
 - Anyone holding a link books a slot without signing in (`BookSlot`, ADR 0164), through the page the link leads to (`BookingPage::book`, an `AppointmentRequest` against the `HostAgenda`):
@@ -69,14 +69,14 @@ Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Book
 
 ## What it publishes
 
-`SlotBooked` (the appointment, the account, the host, the booker's identity) and the `ConsultAppointmentsService` service (what was booked, and by whom). PersonalData and Prospecting read them to identify the booker and plan the exchange (ADR 0164). Its other domain events (`WindowsSet`, `InactivePeriodAdded`, `InactivePeriodRemoved`, `SlotDurationChosen`, `ChannelsOffered`, `BookingOpened`, `BookingClosed`, `BookingLinkChanged`) stay inside the context.
+`SlotBooked` (the appointment, the account, the host, the booker's identity) and the `ViewAppointmentsService` service (what was booked, and by whom). PersonalData and Prospecting read them to identify the booker and plan the exchange (ADR 0164). Its other domain events (`WindowsSet`, `InactivePeriodAdded`, `InactivePeriodRemoved`, `SlotDurationChosen`, `ChannelsOffered`, `BookingOpened`, `BookingClosed`, `BookingLinkChanged`) stay inside the context.
 
 It reads:
 
-- a member's account, its corporate name and its logo from Accounts, and how the member presents themselves from PersonalData (`Hosts`, `ConsultMembersService`, `PresentMembersService`);
+- a member's account, its corporate name and its logo from Accounts, and how the member presents themselves from PersonalData (`Hosts`, `ViewMembersService`, `PresentMembersService`);
 - whether their calendar is connected from Connectors (`ConnectedCalendars`, `WhichHaveAConnectedCalendarService`);
-- their account's public holidays from Accounts (`AccountHolidays`, `ConsultPublicHolidaysService`), for the year of the viewing and the next: the 14 days never reach further (`HostHolidays`);
-- the exchanges they still have planned from Prospecting (`HostAgendas`, `ConsultPlannedExchangesService`), asked from 8 hours before the viewing, the longest exchange Prospecting plans. Booking decides how long each one keeps the host busy: its duration, or 15 minutes when it has none (`PlannedExchange`).
+- their account's public holidays from Accounts (`AccountHolidays`, `ViewPublicHolidaysService`), for the year of the viewing and the next: the 14 days never reach further (`HostHolidays`);
+- the exchanges they still have planned from Prospecting (`HostAgendas`, `ViewPlannedExchangesService`), asked from 8 hours before the viewing, the longest exchange Prospecting plans. Booking decides how long each one keeps the host busy: its duration, or 15 minutes when it has none (`PlannedExchange`).
 
 It forgets an appointment on its exchange's terminal fact (`ExchangeFactsChanged`, ADR 0171). It closes a removed member's page on `MemberRemoved` (ADR 0075).
 
@@ -95,13 +95,13 @@ It forgets an appointment on its exchange's terminal fact (`ExchangeFactsChanged
 - `src/Booking/Application`, in three modules (ADR 0206):
   - `BookingPage`, the host sets up their page:
     - `SetWeeklyWindows`, `ChooseSlotDuration`, `AddInactivePeriod`, `RemoveInactivePeriod`, `OfferChannels`, `OpenBooking`, `CloseBooking`, `ChangeBookingLink`, through `BookingPages` (a host's page, set up by their first action on it);
-    - `ConsultMyBookingPage` (`MyBookingPage`, the port `MyBookingPageRetriever`);
+    - `ViewMyBookingPage` (`MyBookingPage`, the port `MyBookingPageRetriever`);
   - `PublicLink`, anyone holding the link:
-    - `ConsultPublicBookingPage` (`PublicBookingPage`, `PublicHost`, the port `PublicBookingPageRetriever` reading a `BookingSchedule`);
-    - `ConsultPublicBookingCard` (`PublicBookingCard`, what a link's preview card shows, from the same retriever);
+    - `ViewPublicBookingPage` (`PublicBookingPage`, `PublicHost`, the port `PublicBookingPageRetriever` reading a `BookingSchedule`);
+    - `ViewPublicBookingCard` (`PublicBookingCard`, what a link's preview card shows, from the same retriever);
     - `BookSlot`;
   - `Appointment`, what was booked, until its exchange is erased:
-    - `ConsultAppointments`, the published service;
+    - `ViewAppointments`, the published service;
     - `PublishSlotBooked`, its translator;
     - `ForgetAppointmentOfErasedExchange`, the command that `Policy/ForgetAppointmentOfErasedExchangePolicy` sends when an exchange is erased (ADR 0203);
   - at the application's root, the ports (`Port/`) and the policy (`Policy/`).

@@ -1,5 +1,5 @@
 # language: fr
-@ConsultPerson @ConsultPersons
+@ViewPerson @ViewPersons
 Fonctionnalité: Consulter les données personnelles d'une personne
   En tant que membre d'un compte
   Je veux voir les personnes de mon compte

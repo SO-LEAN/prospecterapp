@@ -10,7 +10,7 @@ use App\Prospecting\Resource\OrganizationResource;
 use App\Security\IntentLinks;
 use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
-use Prospecter\Core\Prospecting\Application\Organization\ConsultOrganization\ConsultOrganization;
+use Prospecter\Core\Prospecting\Application\Organization\ViewOrganization\ViewOrganization;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
@@ -25,7 +25,7 @@ final readonly class OrganizationReader
 {
     public function __construct(
         #[Target]
-        private QueryHandler $consultOrganization,
+        private QueryHandler $viewOrganization,
         private ImageResourceFactory $images,
         private Links $links,
         private IntentLinks $intents,
@@ -38,7 +38,7 @@ final readonly class OrganizationReader
     {
         $presenter = $this->presenter();
         $this->revisions->watch($id);
-        $this->consultOrganization->__invoke(new ConsultOrganization($id, $this->clock->now()), $presenter);
+        $this->viewOrganization->__invoke(new ViewOrganization($id, $this->clock->now()), $presenter);
 
         return $presenter->resource;
     }

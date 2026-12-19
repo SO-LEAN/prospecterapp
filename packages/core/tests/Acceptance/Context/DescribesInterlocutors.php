@@ -6,7 +6,7 @@ namespace Tests\Core\Acceptance\Context;
 
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\Prospecting\Application\Agenda\Interlocutors;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\OrganizationOfContact;
+use Prospecter\Core\Prospecting\Application\Contact\ViewOrganizationsOfContacts\OrganizationOfContact;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 
 /**

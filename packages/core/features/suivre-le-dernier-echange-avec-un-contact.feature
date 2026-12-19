@@ -1,5 +1,5 @@
 # language: fr
-@TrackContactFollowUp @ConsultLastExchangesOfContacts
+@TrackContactFollowUp @ViewLastExchangesOfContacts
 Fonctionnalité: Suivre le dernier échange avec un contact
   En tant que prospecteur
   Je veux connaître le dernier échange fait ou manqué avec chacun de mes contacts

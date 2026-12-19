@@ -6,9 +6,6 @@ namespace Tests\Core\Acceptance;
 
 use Prospecter\Core\Accounts\Application\Account\AccountPage;
 use Prospecter\Core\Accounts\Application\Account\ChangeMyOrganizationLogo\ChangeMyOrganizationLogoHandler;
-use Prospecter\Core\Accounts\Application\Account\ConsultMyAccount\ConsultMyAccount;
-use Prospecter\Core\Accounts\Application\Account\ConsultMyAccount\ConsultMyAccountHandler;
-use Prospecter\Core\Accounts\Application\Account\ConsultMyAccount\KeptAccount;
 use Prospecter\Core\Accounts\Application\Account\DiscardRemovedAccountLogo\DiscardRemovedAccountLogoHandler;
 use Prospecter\Core\Accounts\Application\Account\ListAccounts\ListAccountsHandler;
 use Prospecter\Core\Accounts\Application\Account\ListTheAccounts\KeptAccountPage;
@@ -21,11 +18,10 @@ use Prospecter\Core\Accounts\Application\Account\PublishAccountOpened\PublishAcc
 use Prospecter\Core\Accounts\Application\Account\RelocateMyOrganization\RelocateMyOrganizationHandler;
 use Prospecter\Core\Accounts\Application\Account\RemoveMyOrganizationLogo\RemoveMyOrganizationLogoHandler;
 use Prospecter\Core\Accounts\Application\Account\ReviseMyOrganizationIdentity\ReviseMyOrganizationIdentityHandler;
+use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\KeptAccount;
+use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\ViewMyAccount;
+use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\ViewMyAccountHandler;
 use Prospecter\Core\Accounts\Application\Member\ChangeAMembersRoles\ChangeAMembersRolesHandler;
-use Prospecter\Core\Accounts\Application\Member\ConsultMembers\ConsultMembersHandler;
-use Prospecter\Core\Accounts\Application\Member\ConsultMyTeam\ConsultMyTeam;
-use Prospecter\Core\Accounts\Application\Member\ConsultMyTeam\ConsultMyTeamHandler;
-use Prospecter\Core\Accounts\Application\Member\ConsultMyTeam\KeptTeam;
 use Prospecter\Core\Accounts\Application\Member\MyTeam;
 use Prospecter\Core\Accounts\Application\Member\PublishMemberRegistered\PublishMemberRegisteredHandler;
 use Prospecter\Core\Accounts\Application\Member\PublishMemberRemoved\PublishMemberRemovedHandler;
@@ -34,33 +30,34 @@ use Prospecter\Core\Accounts\Application\Member\RegisterTheAttachedMember\Regist
 use Prospecter\Core\Accounts\Application\Member\RegisterTheFounder\RegisterTheFounderHandler;
 use Prospecter\Core\Accounts\Application\Member\RemoveAMember\RemoveAMemberHandler;
 use Prospecter\Core\Accounts\Application\Member\RequestMyEmailChange\RequestMyEmailChangeHandler;
+use Prospecter\Core\Accounts\Application\Member\ViewMembers\ViewMembersHandler;
+use Prospecter\Core\Accounts\Application\Member\ViewMyTeam\KeptTeam;
+use Prospecter\Core\Accounts\Application\Member\ViewMyTeam\ViewMyTeam;
+use Prospecter\Core\Accounts\Application\Member\ViewMyTeam\ViewMyTeamHandler;
 use Prospecter\Core\Accounts\Application\Platforms\ChangeMyPlatforms\ChangeMyPlatformsHandler;
-use Prospecter\Core\Accounts\Application\Platforms\ConsultMyPlatforms\ConsultMyPlatforms;
-use Prospecter\Core\Accounts\Application\Platforms\ConsultMyPlatforms\ConsultMyPlatformsHandler;
-use Prospecter\Core\Accounts\Application\Platforms\ConsultMyPlatforms\KeptPlatforms;
 use Prospecter\Core\Accounts\Application\Platforms\MyPlatforms;
+use Prospecter\Core\Accounts\Application\Platforms\ViewMyPlatforms\KeptPlatforms;
+use Prospecter\Core\Accounts\Application\Platforms\ViewMyPlatforms\ViewMyPlatforms;
+use Prospecter\Core\Accounts\Application\Platforms\ViewMyPlatforms\ViewMyPlatformsHandler;
 use Prospecter\Core\Accounts\Application\Policy\DiscardRemovedAccountLogoPolicy;
 use Prospecter\Core\Accounts\Application\Policy\OpenTheAcceptedAccountPolicy;
 use Prospecter\Core\Accounts\Application\Policy\RegisterTheAttachedMemberPolicy;
 use Prospecter\Core\Accounts\Application\Policy\RegisterTheFounderPolicy;
 use Prospecter\Core\Accounts\Application\Reminders\ChangeMyReminders\ChangeMyRemindersHandler;
-use Prospecter\Core\Accounts\Application\Reminders\ConsultMyReminders\ConsultMyReminders;
-use Prospecter\Core\Accounts\Application\Reminders\ConsultMyReminders\ConsultMyRemindersHandler;
-use Prospecter\Core\Accounts\Application\Reminders\ConsultMyReminders\KeptReminders;
 use Prospecter\Core\Accounts\Application\Reminders\MyReminders;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\ConsultMySalesCalendar;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\ConsultMySalesCalendarHandler;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\KeptSalesCalendar;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\MySalesCalendar;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultPublicHolidays\ConsultPublicHolidaysHandler;
+use Prospecter\Core\Accounts\Application\Reminders\ViewMyReminders\KeptReminders;
+use Prospecter\Core\Accounts\Application\Reminders\ViewMyReminders\ViewMyReminders;
+use Prospecter\Core\Accounts\Application\Reminders\ViewMyReminders\ViewMyRemindersHandler;
 use Prospecter\Core\Accounts\Application\SalesCalendar\RenewSchoolHolidays\RenewSchoolHolidaysHandler;
 use Prospecter\Core\Accounts\Application\SalesCalendar\SynchronizeSchoolHolidays\SynchronizeSchoolHolidaysHandler;
+use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\KeptSalesCalendar;
+use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\MySalesCalendar;
+use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\ViewMySalesCalendar;
+use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\ViewMySalesCalendarHandler;
+use Prospecter\Core\Accounts\Application\SalesCalendar\ViewPublicHolidays\ViewPublicHolidaysHandler;
 use Prospecter\Core\Accounts\Application\SignUp\AcceptASignUp\AcceptASignUpHandler;
 use Prospecter\Core\Accounts\Application\SignUp\AttachASignUp\AttachASignUpHandler;
 use Prospecter\Core\Accounts\Application\SignUp\ConfirmMySignUp\ConfirmMySignUpHandler;
-use Prospecter\Core\Accounts\Application\SignUp\ConsultMySignUp\ConsultMySignUp;
-use Prospecter\Core\Accounts\Application\SignUp\ConsultMySignUp\ConsultMySignUpHandler;
-use Prospecter\Core\Accounts\Application\SignUp\ConsultMySignUp\KeptSignUp;
 use Prospecter\Core\Accounts\Application\SignUp\CountTheSignUpsAwaitingValidation\CountTheSignUpsAwaitingValidation;
 use Prospecter\Core\Accounts\Application\SignUp\CountTheSignUpsAwaitingValidation\CountTheSignUpsAwaitingValidationHandler;
 use Prospecter\Core\Accounts\Application\SignUp\CountTheSignUpsAwaitingValidation\KeptSignUpCount;
@@ -77,53 +74,53 @@ use Prospecter\Core\Accounts\Application\SignUp\SignUpPage;
 use Prospecter\Core\Accounts\Application\SignUp\ViewASignUp\KeptListedSignUp;
 use Prospecter\Core\Accounts\Application\SignUp\ViewASignUp\ViewASignUp;
 use Prospecter\Core\Accounts\Application\SignUp\ViewASignUp\ViewASignUpHandler;
-use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembers;
-use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\KeptMembers;
-use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\MemberResponse;
-use Prospecter\Core\Accounts\Contract\Service\ConsultPublicHolidays\ConsultPublicHolidays;
-use Prospecter\Core\Accounts\Contract\Service\ConsultPublicHolidays\KeptPublicHolidays;
+use Prospecter\Core\Accounts\Application\SignUp\ViewMySignUp\KeptSignUp;
+use Prospecter\Core\Accounts\Application\SignUp\ViewMySignUp\ViewMySignUp;
+use Prospecter\Core\Accounts\Application\SignUp\ViewMySignUp\ViewMySignUpHandler;
 use Prospecter\Core\Accounts\Contract\Service\ListAccounts\KeptAccounts;
 use Prospecter\Core\Accounts\Contract\Service\ListAccounts\ListAccounts;
+use Prospecter\Core\Accounts\Contract\Service\ViewMembers\KeptMembers;
+use Prospecter\Core\Accounts\Contract\Service\ViewMembers\MemberResponse;
+use Prospecter\Core\Accounts\Contract\Service\ViewMembers\ViewMembers;
+use Prospecter\Core\Accounts\Contract\Service\ViewPublicHolidays\KeptPublicHolidays;
+use Prospecter\Core\Accounts\Contract\Service\ViewPublicHolidays\ViewPublicHolidays;
 use Prospecter\Core\Accounts\Domain\Service\AccountAdministrators;
-use Prospecter\Core\Booking\Application\Appointment\ConsultAppointments\ConsultAppointmentsHandler;
 use Prospecter\Core\Booking\Application\Appointment\ForgetAppointmentOfErasedExchange\ForgetAppointmentOfErasedExchangeHandler;
 use Prospecter\Core\Booking\Application\Appointment\PublishSlotBooked\PublishSlotBookedHandler;
+use Prospecter\Core\Booking\Application\Appointment\ViewAppointments\ViewAppointmentsHandler;
 use Prospecter\Core\Booking\Application\BookingPage\AddInactivePeriod\AddInactivePeriodHandler;
 use Prospecter\Core\Booking\Application\BookingPage\BookingPages;
 use Prospecter\Core\Booking\Application\BookingPage\ChangeBookingLink\ChangeBookingLinkHandler;
 use Prospecter\Core\Booking\Application\BookingPage\ChooseSlotDuration\ChooseSlotDurationHandler;
 use Prospecter\Core\Booking\Application\BookingPage\CloseBooking\CloseBookingHandler;
 use Prospecter\Core\Booking\Application\BookingPage\CloseTheRemovedHostsBooking\CloseTheRemovedHostsBookingHandler;
-use Prospecter\Core\Booking\Application\BookingPage\ConsultMyBookingPage\ConsultMyBookingPage;
-use Prospecter\Core\Booking\Application\BookingPage\ConsultMyBookingPage\ConsultMyBookingPageHandler;
-use Prospecter\Core\Booking\Application\BookingPage\ConsultMyBookingPage\KeptMyBookingPage;
 use Prospecter\Core\Booking\Application\BookingPage\MyBookingPage;
 use Prospecter\Core\Booking\Application\BookingPage\OfferChannels\OfferChannelsHandler;
 use Prospecter\Core\Booking\Application\BookingPage\OpenBooking\OpenBookingHandler;
 use Prospecter\Core\Booking\Application\BookingPage\RemoveInactivePeriod\RemoveInactivePeriodHandler;
 use Prospecter\Core\Booking\Application\BookingPage\SetWeeklyWindows\SetWeeklyWindowsHandler;
+use Prospecter\Core\Booking\Application\BookingPage\ViewMyBookingPage\KeptMyBookingPage;
+use Prospecter\Core\Booking\Application\BookingPage\ViewMyBookingPage\ViewMyBookingPage;
+use Prospecter\Core\Booking\Application\BookingPage\ViewMyBookingPage\ViewMyBookingPageHandler;
 use Prospecter\Core\Booking\Application\Policy\CloseTheRemovedHostsBookingPolicy;
 use Prospecter\Core\Booking\Application\Policy\ForgetAppointmentOfErasedExchangePolicy;
 use Prospecter\Core\Booking\Application\PublicLink\BookSlot\BookSlotHandler;
-use Prospecter\Core\Booking\Application\PublicLink\ConsultPublicBookingCard\ConsultPublicBookingCard;
-use Prospecter\Core\Booking\Application\PublicLink\ConsultPublicBookingCard\ConsultPublicBookingCardHandler;
-use Prospecter\Core\Booking\Application\PublicLink\ConsultPublicBookingCard\KeptPublicBookingCard;
-use Prospecter\Core\Booking\Application\PublicLink\ConsultPublicBookingPage\ConsultPublicBookingPage;
-use Prospecter\Core\Booking\Application\PublicLink\ConsultPublicBookingPage\ConsultPublicBookingPageHandler;
-use Prospecter\Core\Booking\Application\PublicLink\ConsultPublicBookingPage\KeptPublicBookingPage;
 use Prospecter\Core\Booking\Application\PublicLink\PublicBookingCard;
 use Prospecter\Core\Booking\Application\PublicLink\PublicBookingPage;
-use Prospecter\Core\Booking\Contract\Service\ConsultAppointments\AppointmentResponse;
-use Prospecter\Core\Booking\Contract\Service\ConsultAppointments\ConsultAppointments;
-use Prospecter\Core\Booking\Contract\Service\ConsultAppointments\KeptAppointments;
+use Prospecter\Core\Booking\Application\PublicLink\ViewPublicBookingCard\KeptPublicBookingCard;
+use Prospecter\Core\Booking\Application\PublicLink\ViewPublicBookingCard\ViewPublicBookingCard;
+use Prospecter\Core\Booking\Application\PublicLink\ViewPublicBookingCard\ViewPublicBookingCardHandler;
+use Prospecter\Core\Booking\Application\PublicLink\ViewPublicBookingPage\KeptPublicBookingPage;
+use Prospecter\Core\Booking\Application\PublicLink\ViewPublicBookingPage\ViewPublicBookingPage;
+use Prospecter\Core\Booking\Application\PublicLink\ViewPublicBookingPage\ViewPublicBookingPageHandler;
+use Prospecter\Core\Booking\Contract\Service\ViewAppointments\AppointmentResponse;
+use Prospecter\Core\Booking\Contract\Service\ViewAppointments\KeptAppointments;
+use Prospecter\Core\Booking\Contract\Service\ViewAppointments\ViewAppointments;
 use Prospecter\Core\Booking\Domain\Service\BusyPeriods;
 use Prospecter\Core\Booking\Domain\Service\HostHolidays;
 use Prospecter\Core\Booking\Domain\Service\HostIdentities;
 use Prospecter\Core\Booking\Domain\Service\LinkAvailability;
 use Prospecter\Core\Campaigns\Application\Campaign\CampaignTargets;
-use Prospecter\Core\Campaigns\Application\Campaign\ConsultCampaign\ConsultCampaign;
-use Prospecter\Core\Campaigns\Application\Campaign\ConsultCampaign\ConsultCampaignHandler;
-use Prospecter\Core\Campaigns\Application\Campaign\ConsultCampaign\KeptCampaign;
 use Prospecter\Core\Campaigns\Application\Campaign\DiscardCampaign\DiscardCampaignHandler;
 use Prospecter\Core\Campaigns\Application\Campaign\EraseCampaign\EraseCampaignHandler;
 use Prospecter\Core\Campaigns\Application\Campaign\FreezeCampaign\FreezeCampaignHandler;
@@ -141,6 +138,9 @@ use Prospecter\Core\Campaigns\Application\Campaign\ReviseCampaign\ReviseCampaign
 use Prospecter\Core\Campaigns\Application\Campaign\SetDailyCap\SetDailyCapHandler;
 use Prospecter\Core\Campaigns\Application\Campaign\StartCampaign\StartCampaignHandler;
 use Prospecter\Core\Campaigns\Application\Campaign\StopCampaign\StopCampaignHandler;
+use Prospecter\Core\Campaigns\Application\Campaign\ViewCampaign\KeptCampaign;
+use Prospecter\Core\Campaigns\Application\Campaign\ViewCampaign\ViewCampaign;
+use Prospecter\Core\Campaigns\Application\Campaign\ViewCampaign\ViewCampaignHandler;
 use Prospecter\Core\Campaigns\Application\Policy\ForgetRecipientOfForgottenContactPolicy;
 use Prospecter\Core\Campaigns\Application\Policy\ForgetTagsOfForgottenContactPolicy;
 use Prospecter\Core\Campaigns\Application\Policy\ForgetTagsOfUnprospectedOrganizationPolicy;
@@ -164,18 +164,6 @@ use Prospecter\Core\Campaigns\Application\Recipient\ProcessRecipientOfCampaignEx
 use Prospecter\Core\Campaigns\Application\Recipient\RemoveRecipient\RemoveRecipientHandler;
 use Prospecter\Core\Campaigns\Application\Recipient\ReopenRecipientOfErasedExchange\ReopenRecipientOfErasedExchangeHandler;
 use Prospecter\Core\Campaigns\Application\Recipient\WhichRecipientsArePending\WhichRecipientsArePendingHandler;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ConsultContactTags;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ConsultContactTagsHandler;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\KeptContactTags;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\ConsultOrganizationTags;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\ConsultOrganizationTagsHandler;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\KeptOrganizationTags;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultSuggestedTags\ConsultSuggestedTags;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultSuggestedTags\ConsultSuggestedTagsHandler;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultSuggestedTags\KeptSuggestedTags;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultTagsOfContacts\ConsultTagsOfContacts;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultTagsOfContacts\ConsultTagsOfContactsHandler;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultTagsOfContacts\KeptTagsOfContacts;
 use Prospecter\Core\Campaigns\Application\Tagging\ContactTagsResponse;
 use Prospecter\Core\Campaigns\Application\Tagging\FactRecorder as CampaignsFactRecorder;
 use Prospecter\Core\Campaigns\Application\Tagging\ForgetTagsOfForgottenContact\ForgetTagsOfForgottenContactHandler;
@@ -193,6 +181,18 @@ use Prospecter\Core\Campaigns\Application\Tagging\SearchContactsByTags\SearchCon
 use Prospecter\Core\Campaigns\Application\Tagging\SearchContactsByTags\TaggedContactPage;
 use Prospecter\Core\Campaigns\Application\Tagging\SuggestedTags;
 use Prospecter\Core\Campaigns\Application\Tagging\TakeOffTag\TakeOffTagHandler;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewContactTags\KeptContactTags;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewContactTags\ViewContactTags;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewContactTags\ViewContactTagsHandler;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewOrganizationTags\KeptOrganizationTags;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewOrganizationTags\ViewOrganizationTags;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewOrganizationTags\ViewOrganizationTagsHandler;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewSuggestedTags\KeptSuggestedTags;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewSuggestedTags\ViewSuggestedTags;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewSuggestedTags\ViewSuggestedTagsHandler;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewTagsOfContacts\KeptTagsOfContacts;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewTagsOfContacts\ViewTagsOfContacts;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewTagsOfContacts\ViewTagsOfContactsHandler;
 use Prospecter\Core\Campaigns\Application\Tagging\WhichOrganizationsCarryTheseTags\WhichOrganizationsCarryTheseTagsHandler;
 use Prospecter\Core\Campaigns\Application\TagsOfEveryContact;
 use Prospecter\Core\Campaigns\Contract\Service\NameCampaigns\KeptCampaignNames;
@@ -203,45 +203,45 @@ use Prospecter\Core\Campaigns\Contract\Service\WhichRecipientsArePending\WhichRe
 use Prospecter\Core\Campaigns\Domain\Service\Addressees;
 use Prospecter\Core\Campaigns\Domain\Service\TaggableHolders;
 use Prospecter\Core\Connectors\Application\Calendar\CalendarPusher;
-use Prospecter\Core\Connectors\Application\Calendar\ConsultExchangeSync\ConsultExchangeSync;
-use Prospecter\Core\Connectors\Application\Calendar\ConsultExchangeSync\ConsultExchangeSyncHandler;
-use Prospecter\Core\Connectors\Application\Calendar\ConsultExchangeSync\KeptExchangeSync;
 use Prospecter\Core\Connectors\Application\Calendar\PublishVideoCallLinkCreated\PublishVideoCallLinkCreatedHandler;
 use Prospecter\Core\Connectors\Application\Calendar\PushExchange\PushExchangeHandler;
 use Prospecter\Core\Connectors\Application\Calendar\PushUpcomingExchanges\PushUpcomingExchangesHandler;
 use Prospecter\Core\Connectors\Application\Calendar\RetryFailedPushes\RetryFailedPushesHandler;
 use Prospecter\Core\Connectors\Application\Calendar\RetryPush\RetryPushHandler;
 use Prospecter\Core\Connectors\Application\Calendar\UnnameForgottenContact\UnnameForgottenContactHandler;
+use Prospecter\Core\Connectors\Application\Calendar\ViewExchangeSync\KeptExchangeSync;
+use Prospecter\Core\Connectors\Application\Calendar\ViewExchangeSync\ViewExchangeSync;
+use Prospecter\Core\Connectors\Application\Calendar\ViewExchangeSync\ViewExchangeSyncHandler;
 use Prospecter\Core\Connectors\Application\Client\ConfigureClient\ConfigureClientHandler;
 use Prospecter\Core\Connectors\Application\Client\ConfigureMailboxNotifications\ConfigureMailboxNotificationsHandler;
-use Prospecter\Core\Connectors\Application\Client\ConsultMailboxPusher\ConsultMailboxPusher;
-use Prospecter\Core\Connectors\Application\Client\ConsultMailboxPusher\ConsultMailboxPusherHandler;
-use Prospecter\Core\Connectors\Application\Client\ConsultMailboxPusher\KeptMailboxPusher;
-use Prospecter\Core\Connectors\Application\Client\ConsultMyAccountClients\ConsultMyAccountClients;
-use Prospecter\Core\Connectors\Application\Client\ConsultMyAccountClients\ConsultMyAccountClientsHandler;
-use Prospecter\Core\Connectors\Application\Client\ConsultMyAccountClients\KeptAccountClients;
 use Prospecter\Core\Connectors\Application\Client\RemoveClient\RemoveClientHandler;
 use Prospecter\Core\Connectors\Application\Client\RemoveMailboxNotifications\RemoveMailboxNotificationsHandler;
+use Prospecter\Core\Connectors\Application\Client\ViewMailboxPusher\KeptMailboxPusher;
+use Prospecter\Core\Connectors\Application\Client\ViewMailboxPusher\ViewMailboxPusher;
+use Prospecter\Core\Connectors\Application\Client\ViewMailboxPusher\ViewMailboxPusherHandler;
+use Prospecter\Core\Connectors\Application\Client\ViewMyAccountClients\KeptAccountClients;
+use Prospecter\Core\Connectors\Application\Client\ViewMyAccountClients\ViewMyAccountClients;
+use Prospecter\Core\Connectors\Application\Client\ViewMyAccountClients\ViewMyAccountClientsHandler;
 use Prospecter\Core\Connectors\Application\Connection\AskForAuthorization\AskForAuthorizationHandler;
 use Prospecter\Core\Connectors\Application\Connection\CheckMyConnection\CheckMyConnectionHandler;
 use Prospecter\Core\Connectors\Application\Connection\Connect\ConnectHandler;
-use Prospecter\Core\Connectors\Application\Connection\ConsultMyConnections\ConsultMyConnections;
-use Prospecter\Core\Connectors\Application\Connection\ConsultMyConnections\ConsultMyConnectionsHandler;
-use Prospecter\Core\Connectors\Application\Connection\ConsultMyConnections\KeptConnections;
 use Prospecter\Core\Connectors\Application\Connection\Disconnect\DisconnectHandler;
 use Prospecter\Core\Connectors\Application\Connection\DisconnectTheRemovedMember\DisconnectTheRemovedMemberHandler;
+use Prospecter\Core\Connectors\Application\Connection\ViewMyConnections\KeptConnections;
+use Prospecter\Core\Connectors\Application\Connection\ViewMyConnections\ViewMyConnections;
+use Prospecter\Core\Connectors\Application\Connection\ViewMyConnections\ViewMyConnectionsHandler;
 use Prospecter\Core\Connectors\Application\Connection\WhichHaveAConnectedCalendar\WhichHaveAConnectedCalendarHandler;
 use Prospecter\Core\Connectors\Application\MailImport\AskToImportMail\AskToImportMailHandler;
 use Prospecter\Core\Connectors\Application\MailImport\CatchUpMailHistory\CatchUpMailHistoryHandler;
-use Prospecter\Core\Connectors\Application\MailImport\ConsultMailCatchUpIntents\ConsultMailCatchUpIntents;
-use Prospecter\Core\Connectors\Application\MailImport\ConsultMailCatchUpIntents\ConsultMailCatchUpIntentsHandler;
-use Prospecter\Core\Connectors\Application\MailImport\ConsultMailCatchUpIntents\KeptMailCatchUpIntents;
 use Prospecter\Core\Connectors\Application\MailImport\ImportMail\ImportMailHandler;
 use Prospecter\Core\Connectors\Application\MailImport\NoteMailboxNotification\NoteMailboxNotificationHandler;
 use Prospecter\Core\Connectors\Application\MailImport\ReadMailboxHistory\ReadMailboxHistoryHandler;
 use Prospecter\Core\Connectors\Application\MailImport\RenewMailWatch\RenewMailWatch;
 use Prospecter\Core\Connectors\Application\MailImport\RenewMailWatch\RenewMailWatchHandler;
 use Prospecter\Core\Connectors\Application\MailImport\StopMailImport\StopMailImportHandler;
+use Prospecter\Core\Connectors\Application\MailImport\ViewMailCatchUpIntents\KeptMailCatchUpIntents;
+use Prospecter\Core\Connectors\Application\MailImport\ViewMailCatchUpIntents\ViewMailCatchUpIntents;
+use Prospecter\Core\Connectors\Application\MailImport\ViewMailCatchUpIntents\ViewMailCatchUpIntentsHandler;
 use Prospecter\Core\Connectors\Application\Policy\DisconnectRemovedMemberPolicy;
 use Prospecter\Core\Connectors\Application\Policy\ImportMailPolicy;
 use Prospecter\Core\Connectors\Application\Policy\PushExchangePolicy;
@@ -294,14 +294,14 @@ use Prospecter\Core\PersonalData\Application\Person\ChangeCivility\ChangeCivilit
 use Prospecter\Core\PersonalData\Application\Person\ChangeJobTitle\ChangeJobTitleHandler;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonContactDetails\ChangePersonContactDetailsHandler;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonPicture\ChangePersonPictureHandler;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPerson\ConsultPerson;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPerson\ConsultPersonHandler;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPerson\KeptPerson;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\ConsultPersons;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\ConsultPersonsHandler;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\KeptPersons;
 use Prospecter\Core\PersonalData\Application\Person\DiscardRemovedPicture\DiscardRemovedPictureHandler;
 use Prospecter\Core\PersonalData\Application\Person\RenamePerson\RenamePersonHandler;
+use Prospecter\Core\PersonalData\Application\Person\ViewPerson\KeptPerson;
+use Prospecter\Core\PersonalData\Application\Person\ViewPerson\ViewPerson;
+use Prospecter\Core\PersonalData\Application\Person\ViewPerson\ViewPersonHandler;
+use Prospecter\Core\PersonalData\Application\Person\ViewPersons\KeptPersons;
+use Prospecter\Core\PersonalData\Application\Person\ViewPersons\ViewPersons;
+use Prospecter\Core\PersonalData\Application\Person\ViewPersons\ViewPersonsHandler;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\PersonalData\Application\Policy\CollectTheMemberProfilePolicy;
 use Prospecter\Core\PersonalData\Application\Policy\DiscardRemovedPicturePolicy;
@@ -335,28 +335,28 @@ use Prospecter\Core\PersonalData\Domain\Service\DuplicateSuspicion as ContactDup
 use Prospecter\Core\PersonalData\Domain\Service\EmailUniqueness as PersonalDataEmailUniqueness;
 use Prospecter\Core\PersonalData\Domain\Service\ReferenceUniqueness as PersonReferenceUniqueness;
 use Prospecter\Core\Prospecting\Application\Agenda\AgendaInterlocutors;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultCalendar\Calendar;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultCalendar\ConsultCalendar;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultCalendar\ConsultCalendarHandler;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultCalendar\KeptCalendar;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultHeldExchanges\ConsultHeldExchangesHandler;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultMyDay\ConsultMyDay;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultMyDay\ConsultMyDayHandler;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultMyDay\KeptMyDay;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultMyDay\MyDay;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultOverlappingExchanges\ConsultOverlappingExchanges;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultOverlappingExchanges\ConsultOverlappingExchangesHandler;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultOverlappingExchanges\KeptOverlappingExchanges;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultOverlappingExchanges\OverlappingExchanges;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultPlannedExchanges\ConsultPlannedExchangesHandler;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultWhatIsToProcess\ConsultWhatIsToProcess;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultWhatIsToProcess\ConsultWhatIsToProcessHandler;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultWhatIsToProcess\KeptWhatIsToProcess;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultWhatIsToProcess\WhatIsToProcess;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultWorkInProgress\ConsultWorkInProgress;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultWorkInProgress\ConsultWorkInProgressHandler;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultWorkInProgress\KeptWorkInProgress;
 use Prospecter\Core\Prospecting\Application\Agenda\PublishedHeldExchanges;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\Calendar;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\KeptCalendar;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\ViewCalendar;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\ViewCalendarHandler;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewHeldExchanges\ViewHeldExchangesHandler;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewMyDay\KeptMyDay;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewMyDay\MyDay;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewMyDay\ViewMyDay;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewMyDay\ViewMyDayHandler;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewOverlappingExchanges\KeptOverlappingExchanges;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewOverlappingExchanges\OverlappingExchanges;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewOverlappingExchanges\ViewOverlappingExchanges;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewOverlappingExchanges\ViewOverlappingExchangesHandler;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewPlannedExchanges\ViewPlannedExchangesHandler;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewWhatIsToProcess\KeptWhatIsToProcess;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewWhatIsToProcess\ViewWhatIsToProcess;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewWhatIsToProcess\ViewWhatIsToProcessHandler;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewWhatIsToProcess\WhatIsToProcess;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewWorkInProgress\KeptWorkInProgress;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewWorkInProgress\ViewWorkInProgress;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewWorkInProgress\ViewWorkInProgressHandler;
 use Prospecter\Core\Prospecting\Application\Agenda\WorkInProgress;
 use Prospecter\Core\Prospecting\Application\Attachment\AttachFile\AttachFileHandler;
 use Prospecter\Core\Prospecting\Application\Attachment\DiscardAttachmentsOfErasedExchange\DiscardAttachmentsOfErasedExchangeHandler;
@@ -370,23 +370,6 @@ use Prospecter\Core\Prospecting\Application\Attachment\RemoveAttachment\RemoveAt
 use Prospecter\Core\Prospecting\Application\Contact\AddContact\AddContactHandler;
 use Prospecter\Core\Prospecting\Application\Contact\AttachCollectedContact\AttachCollectedContactHandler;
 use Prospecter\Core\Prospecting\Application\Contact\AttachContactToAttach\AttachContactToAttachHandler;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultColleaguesToTransferTo\ConsultColleaguesToTransferTo;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultColleaguesToTransferTo\ConsultColleaguesToTransferToHandler;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultColleaguesToTransferTo\KeptColleaguesToTransferTo;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultContactToAttach\ConsultContactToAttach;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultContactToAttach\ConsultContactToAttachHandler;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultContactToAttach\KeptContactToAttach;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultLastExchangesOfContacts\ConsultLastExchangesOfContacts;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultLastExchangesOfContacts\ConsultLastExchangesOfContactsHandler;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultLastExchangesOfContacts\KeptLastExchangesOfContacts;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultLastExchangesOfContacts\LastExchangeWithContact;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\ConsultOrganizationsOfContacts;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\ConsultOrganizationsOfContactsHandler;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\KeptOrganizationsOfContacts as KeptOrganizationsOfEachContact;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\OrganizationOfContact;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultProspectingStatusesOfContacts\ConsultProspectingStatusesOfContacts;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultProspectingStatusesOfContacts\ConsultProspectingStatusesOfContactsHandler;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultProspectingStatusesOfContacts\KeptProspectingStatusesOfContacts;
 use Prospecter\Core\Prospecting\Application\Contact\ContactFollowUpTracker;
 use Prospecter\Core\Prospecting\Application\Contact\ContactTemperatures;
 use Prospecter\Core\Prospecting\Application\Contact\DetachForgottenContact\DetachForgottenContactHandler;
@@ -412,6 +395,23 @@ use Prospecter\Core\Prospecting\Application\Contact\RankContactsByTemperature\Ra
 use Prospecter\Core\Prospecting\Application\Contact\RemoveContact\RemoveContactHandler;
 use Prospecter\Core\Prospecting\Application\Contact\TrackContactFollowUp\TrackContactFollowUpHandler;
 use Prospecter\Core\Prospecting\Application\Contact\TransferContact\TransferContactHandler;
+use Prospecter\Core\Prospecting\Application\Contact\ViewColleaguesToTransferTo\KeptColleaguesToTransferTo;
+use Prospecter\Core\Prospecting\Application\Contact\ViewColleaguesToTransferTo\ViewColleaguesToTransferTo;
+use Prospecter\Core\Prospecting\Application\Contact\ViewColleaguesToTransferTo\ViewColleaguesToTransferToHandler;
+use Prospecter\Core\Prospecting\Application\Contact\ViewContactToAttach\KeptContactToAttach;
+use Prospecter\Core\Prospecting\Application\Contact\ViewContactToAttach\ViewContactToAttach;
+use Prospecter\Core\Prospecting\Application\Contact\ViewContactToAttach\ViewContactToAttachHandler;
+use Prospecter\Core\Prospecting\Application\Contact\ViewLastExchangesOfContacts\KeptLastExchangesOfContacts;
+use Prospecter\Core\Prospecting\Application\Contact\ViewLastExchangesOfContacts\LastExchangeWithContact;
+use Prospecter\Core\Prospecting\Application\Contact\ViewLastExchangesOfContacts\ViewLastExchangesOfContacts;
+use Prospecter\Core\Prospecting\Application\Contact\ViewLastExchangesOfContacts\ViewLastExchangesOfContactsHandler;
+use Prospecter\Core\Prospecting\Application\Contact\ViewOrganizationsOfContacts\KeptOrganizationsOfContacts as KeptOrganizationsOfEachContact;
+use Prospecter\Core\Prospecting\Application\Contact\ViewOrganizationsOfContacts\OrganizationOfContact;
+use Prospecter\Core\Prospecting\Application\Contact\ViewOrganizationsOfContacts\ViewOrganizationsOfContacts;
+use Prospecter\Core\Prospecting\Application\Contact\ViewOrganizationsOfContacts\ViewOrganizationsOfContactsHandler;
+use Prospecter\Core\Prospecting\Application\Contact\ViewProspectingStatusesOfContacts\KeptProspectingStatusesOfContacts;
+use Prospecter\Core\Prospecting\Application\Contact\ViewProspectingStatusesOfContacts\ViewProspectingStatusesOfContacts;
+use Prospecter\Core\Prospecting\Application\Contact\ViewProspectingStatusesOfContacts\ViewProspectingStatusesOfContactsHandler;
 use Prospecter\Core\Prospecting\Application\Contact\WhichContactsOthersHold\WhichContactsOthersHoldHandler;
 use Prospecter\Core\Prospecting\Application\Contact\WhichOrganizationsNameTheseContacts\WhichOrganizationsNameTheseContactsHandler;
 use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
@@ -420,10 +420,6 @@ use Prospecter\Core\Prospecting\Application\Duplicate\DismissSuspicionInReturn\D
 use Prospecter\Core\Prospecting\Application\Duplicate\LiftSuspicionInReturn\LiftSuspicionInReturnHandler;
 use Prospecter\Core\Prospecting\Application\Duplicate\SuspectDuplicateInReturn\SuspectDuplicateInReturnHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\CancelExchange\CancelExchangeHandler;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\ConsultExchange;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\ConsultExchangeHandler;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\ExchangeDetail;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\KeptExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\CorrectExchange\CorrectExchangeHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\CorrectExchangeText\CorrectExchangeTextHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\CorrectExchangeVenue\CorrectExchangeVenueHandler;
@@ -454,12 +450,16 @@ use Prospecter\Core\Prospecting\Application\Exchange\SendingNoted\KeptSendingNot
 use Prospecter\Core\Prospecting\Application\Exchange\SendingNoted\SendingNoted;
 use Prospecter\Core\Prospecting\Application\Exchange\SendingNoted\SendingNotedHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\StopKeepingExchange\StopKeepingExchangeHandler;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\KeptExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ViewExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ViewExchangeHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\WhichContactsHaveExchangesOfCampaign\WhichContactsHaveExchangesOfCampaignHandler;
-use Prospecter\Core\Prospecting\Application\Facts\ConsultProspectingStatuses\ConsultProspectingStatusesHandler;
 use Prospecter\Core\Prospecting\Application\Facts\ListExchangeFacts\ListExchangeFactsHandler;
 use Prospecter\Core\Prospecting\Application\Facts\ListOrganizationFacts\ListOrganizationFactsHandler;
 use Prospecter\Core\Prospecting\Application\Facts\PublishExchangeFacts\PublishExchangeFactsHandler;
 use Prospecter\Core\Prospecting\Application\Facts\PublishOrganizationFacts\PublishOrganizationFactsHandler;
+use Prospecter\Core\Prospecting\Application\Facts\ViewProspectingStatuses\ViewProspectingStatusesHandler;
 use Prospecter\Core\Prospecting\Application\Identification\IdentifyOrganizations\IdentifyOrganizationsHandler;
 use Prospecter\Core\Prospecting\Application\Identification\RecognizeCallingOrganization\KeptCallingOrganizations;
 use Prospecter\Core\Prospecting\Application\Identification\RecognizeCallingOrganization\RecognizeCallingOrganization;
@@ -476,13 +476,6 @@ use Prospecter\Core\Prospecting\Application\Organization\CompareWithOrganization
 use Prospecter\Core\Prospecting\Application\Organization\CompareWithOrganization\CompareWithOrganizationHandler;
 use Prospecter\Core\Prospecting\Application\Organization\CompareWithOrganization\KeptComparison as KeptOrganizationComparison;
 use Prospecter\Core\Prospecting\Application\Organization\CompleteOrganization\CompleteOrganizationHandler;
-use Prospecter\Core\Prospecting\Application\Organization\ConsultOrganization\ConsultOrganization;
-use Prospecter\Core\Prospecting\Application\Organization\ConsultOrganization\ConsultOrganizationHandler;
-use Prospecter\Core\Prospecting\Application\Organization\ConsultOrganization\KeptOrganization;
-use Prospecter\Core\Prospecting\Application\Organization\ConsultWhoToFollowUp\ConsultWhoToFollowUp;
-use Prospecter\Core\Prospecting\Application\Organization\ConsultWhoToFollowUp\ConsultWhoToFollowUpHandler;
-use Prospecter\Core\Prospecting\Application\Organization\ConsultWhoToFollowUp\KeptWhoToFollowUp;
-use Prospecter\Core\Prospecting\Application\Organization\ConsultWhoToFollowUp\WhoToFollowUp;
 use Prospecter\Core\Prospecting\Application\Organization\DetachFromHolding\DetachFromHoldingHandler;
 use Prospecter\Core\Prospecting\Application\Organization\DetachFromHoldingNoLongerProspected\DetachFromHoldingNoLongerProspectedHandler;
 use Prospecter\Core\Prospecting\Application\Organization\DiscardRemovedLogo\DiscardRemovedLogoHandler;
@@ -513,6 +506,13 @@ use Prospecter\Core\Prospecting\Application\Organization\StartProspecting\StartP
 use Prospecter\Core\Prospecting\Application\Organization\StopProspecting\StopProspectingHandler;
 use Prospecter\Core\Prospecting\Application\Organization\TrackFollowUp\TrackFollowUpHandler;
 use Prospecter\Core\Prospecting\Application\Organization\TrackOpportunity\TrackOpportunityHandler;
+use Prospecter\Core\Prospecting\Application\Organization\ViewOrganization\KeptOrganization;
+use Prospecter\Core\Prospecting\Application\Organization\ViewOrganization\ViewOrganization;
+use Prospecter\Core\Prospecting\Application\Organization\ViewOrganization\ViewOrganizationHandler;
+use Prospecter\Core\Prospecting\Application\Organization\ViewWhoToFollowUp\KeptWhoToFollowUp;
+use Prospecter\Core\Prospecting\Application\Organization\ViewWhoToFollowUp\ViewWhoToFollowUp;
+use Prospecter\Core\Prospecting\Application\Organization\ViewWhoToFollowUp\ViewWhoToFollowUpHandler;
+use Prospecter\Core\Prospecting\Application\Organization\ViewWhoToFollowUp\WhoToFollowUp;
 use Prospecter\Core\Prospecting\Application\Organization\WhichAreProspected\WhichAreProspectedHandler;
 use Prospecter\Core\Prospecting\Application\Organization\WhichEmailsHaveTheseOrganizations\WhichEmailsHaveTheseOrganizationsHandler;
 use Prospecter\Core\Prospecting\Application\Organization\WhichOrganizationsHaveTheseEmails\WhichOrganizationsHaveTheseEmailsHandler;
@@ -551,33 +551,24 @@ use Prospecter\Core\Prospecting\Application\Policy\TrackFollowUpPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\TrackOpportunityPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\TransferToDoOfTransferredContactPolicy;
 use Prospecter\Core\Prospecting\Application\Timeline\CampaignsOfTimeline;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultExchangesToMakeConform\ConsultExchangesToMakeConform;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultExchangesToMakeConform\ConsultExchangesToMakeConformHandler;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultOrganizationTimeline\ConsultOrganizationTimeline;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultOrganizationTimeline\ConsultOrganizationTimelineHandler;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultOrganizationUpcomingExchanges\ConsultOrganizationUpcomingExchanges;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultOrganizationUpcomingExchanges\ConsultOrganizationUpcomingExchangesHandler;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultTimeline\ConsultTimeline;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultTimeline\ConsultTimelineHandler;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultTimelineIntents\ConsultTimelineIntents;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultTimelineIntents\ConsultTimelineIntentsHandler;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultTimelineIntents\KeptTimelineIntents;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultTimelineIntents\TimelineIntentsResponse;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultUpcomingExchanges\ConsultUpcomingExchanges;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultUpcomingExchanges\ConsultUpcomingExchangesHandler;
 use Prospecter\Core\Prospecting\Application\Timeline\KeptOrganizationTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\KeptTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\OrganizationTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\Timeline;
-use Prospecter\Core\Prospecting\Application\ToDo\ConsultMyToDos\ConsultMyToDos;
-use Prospecter\Core\Prospecting\Application\ToDo\ConsultMyToDos\ConsultMyToDosHandler;
-use Prospecter\Core\Prospecting\Application\ToDo\ConsultOrganizationToDos\ConsultOrganizationToDos;
-use Prospecter\Core\Prospecting\Application\ToDo\ConsultOrganizationToDos\ConsultOrganizationToDosHandler;
-use Prospecter\Core\Prospecting\Application\ToDo\ConsultToDo\ConsultToDo;
-use Prospecter\Core\Prospecting\Application\ToDo\ConsultToDo\ConsultToDoHandler;
-use Prospecter\Core\Prospecting\Application\ToDo\ConsultToDo\KeptToDo;
-use Prospecter\Core\Prospecting\Application\ToDo\ConsultToDos\ConsultToDos;
-use Prospecter\Core\Prospecting\Application\ToDo\ConsultToDos\ConsultToDosHandler;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewExchangesToMakeConform\ViewExchangesToMakeConform;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewExchangesToMakeConform\ViewExchangesToMakeConformHandler;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationTimeline\ViewOrganizationTimeline;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationTimeline\ViewOrganizationTimelineHandler;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationUpcomingExchanges\ViewOrganizationUpcomingExchanges;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationUpcomingExchanges\ViewOrganizationUpcomingExchangesHandler;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewTimeline\ViewTimeline;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewTimeline\ViewTimelineHandler;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewTimelineIntents\KeptTimelineIntents;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewTimelineIntents\TimelineIntentsResponse;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewTimelineIntents\ViewTimelineIntents;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewTimelineIntents\ViewTimelineIntentsHandler;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewUpcomingExchanges\ViewUpcomingExchanges;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewUpcomingExchanges\ViewUpcomingExchangesHandler;
 use Prospecter\Core\Prospecting\Application\ToDo\EraseToDo\EraseToDoHandler;
 use Prospecter\Core\Prospecting\Application\ToDo\EraseToDoLeftWithoutOrganization\EraseToDoLeftWithoutOrganizationHandler;
 use Prospecter\Core\Prospecting\Application\ToDo\EraseToDoOfForgottenContact\EraseToDoOfForgottenContactHandler;
@@ -590,14 +581,17 @@ use Prospecter\Core\Prospecting\Application\ToDo\StopKeepingToDo\StopKeepingToDo
 use Prospecter\Core\Prospecting\Application\ToDo\TickOffToDo\TickOffToDoHandler;
 use Prospecter\Core\Prospecting\Application\ToDo\TransferToDo\TransferToDoHandler;
 use Prospecter\Core\Prospecting\Application\ToDo\UntickToDo\UntickToDoHandler;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewMyToDos\ViewMyToDos;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewMyToDos\ViewMyToDosHandler;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewOrganizationToDos\ViewOrganizationToDos;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewOrganizationToDos\ViewOrganizationToDosHandler;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewToDo\KeptToDo;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewToDo\ViewToDo;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewToDo\ViewToDoHandler;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewToDos\ViewToDos;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewToDos\ViewToDosHandler;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 use Prospecter\Core\Prospecting\Application\ToDoList;
-use Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\ConsultHeldExchanges;
-use Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\ConsultPlannedExchanges;
-use Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\HeldExchangeResponse;
-use Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\KeptHeldExchanges;
-use Prospecter\Core\Prospecting\Contract\Service\ConsultProspectingStatuses\ConsultProspectingStatuses;
-use Prospecter\Core\Prospecting\Contract\Service\ConsultProspectingStatuses\KeptProspectingStatuses;
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\IdentificationResponse;
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\IdentifyOrganizations;
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\KeptOrganizationIdentifications;
@@ -611,6 +605,12 @@ use Prospecter\Core\Prospecting\Contract\Service\NameOrganizations\OrganizationN
 use Prospecter\Core\Prospecting\Contract\Service\NameOrganizationsOfContacts\KeptOrganizationsOfContacts;
 use Prospecter\Core\Prospecting\Contract\Service\NameOrganizationsOfContacts\NameOrganizationsOfContacts;
 use Prospecter\Core\Prospecting\Contract\Service\NameOrganizationsOfContacts\OrganizationsOfContactResponse;
+use Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\HeldExchangeResponse;
+use Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\KeptHeldExchanges;
+use Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\ViewHeldExchanges;
+use Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\ViewPlannedExchanges;
+use Prospecter\Core\Prospecting\Contract\Service\ViewProspectingStatuses\KeptProspectingStatuses;
+use Prospecter\Core\Prospecting\Contract\Service\ViewProspectingStatuses\ViewProspectingStatuses;
 use Prospecter\Core\Prospecting\Contract\Service\WhichAreProspected\KeptProspected;
 use Prospecter\Core\Prospecting\Contract\Service\WhichAreProspected\WhichAreProspected;
 use Prospecter\Core\Prospecting\Contract\Service\WhichContactsOthersHold\KeptHolders;
@@ -630,10 +630,6 @@ use Prospecter\Core\Prospecting\Domain\Service\OrphanContacts;
 use Prospecter\Core\Prospecting\Domain\Service\ReferenceUniqueness as OrganizationReferenceUniqueness;
 use Prospecter\Core\Prospecting\Domain\Service\SiretUniqueness;
 use Prospecter\Core\Prospecting\Domain\Service\WebsiteUniqueness;
-use Prospecter\Core\Reporting\Application\ConsultFigures\ConsultFigures;
-use Prospecter\Core\Reporting\Application\ConsultFigures\ConsultFiguresHandler;
-use Prospecter\Core\Reporting\Application\ConsultFigures\FiguresResponse;
-use Prospecter\Core\Reporting\Application\ConsultFigures\KeptFigures;
 use Prospecter\Core\Reporting\Application\FactRecorder;
 use Prospecter\Core\Reporting\Application\Policy\RecordFactsPolicy;
 use Prospecter\Core\Reporting\Application\RebuildFigures\RebuildFigures;
@@ -643,28 +639,13 @@ use Prospecter\Core\Reporting\Application\RecordContactFacts\RecordContactFactsH
 use Prospecter\Core\Reporting\Application\RecordExchangeFacts\RecordExchangeFactsHandler;
 use Prospecter\Core\Reporting\Application\RecordOpportunityFacts\RecordOpportunityFactsHandler;
 use Prospecter\Core\Reporting\Application\RecordOrganizationFacts\RecordOrganizationFactsHandler;
+use Prospecter\Core\Reporting\Application\ViewFigures\FiguresResponse;
+use Prospecter\Core\Reporting\Application\ViewFigures\KeptFigures;
+use Prospecter\Core\Reporting\Application\ViewFigures\ViewFigures;
+use Prospecter\Core\Reporting\Application\ViewFigures\ViewFiguresHandler;
 use Prospecter\Core\Reporting\Domain\Model\Fact;
 use Prospecter\Core\Sales\Application\Facts\ListOpportunityFacts\ListOpportunityFactsHandler;
 use Prospecter\Core\Sales\Application\Facts\PublishOpportunityFacts\PublishOpportunityFactsHandler;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\ConsultOpportunities;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\ConsultOpportunitiesHandler;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\KeptOpportunities;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\OpportunityInList;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\ConsultOpportunity;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\ConsultOpportunityHandler;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\KeptOpportunity;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunityHistory\ConsultOpportunityHistory;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunityHistory\ConsultOpportunityHistoryHandler;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunityHistory\KeptOpportunityHistory;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunityHistory\OpportunityHistory;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\ConsultPipeline;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\ConsultPipelineHandler;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\KeptPipeline;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\Pipeline;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultSleepingOpportunities\ConsultSleepingOpportunities;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultSleepingOpportunities\ConsultSleepingOpportunitiesHandler;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultSleepingOpportunities\KeptSleepingOpportunities;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultSleepingOpportunities\SleepingOpportunities;
 use Prospecter\Core\Sales\Application\Opportunity\EraseOpportunity\EraseOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\ForgetInterlocutorOfForgottenContact\ForgetInterlocutorOfForgottenContactHandler;
 use Prospecter\Core\Sales\Application\Opportunity\LinkExchangeToItsOnlyOpenOpportunity\LinkExchangeToItsOnlyOpenOpportunityHandler;
@@ -678,6 +659,25 @@ use Prospecter\Core\Sales\Application\Opportunity\ReviseOpportunity\ReviseOpport
 use Prospecter\Core\Sales\Application\Opportunity\SleepingDays;
 use Prospecter\Core\Sales\Application\Opportunity\UnlinkErasedExchange\UnlinkErasedExchangeHandler;
 use Prospecter\Core\Sales\Application\Opportunity\UnlinkExchangeFromOpportunity\UnlinkExchangeFromOpportunityHandler;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunities\KeptOpportunities;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunities\OpportunityInList;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunities\ViewOpportunities;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunities\ViewOpportunitiesHandler;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunity\KeptOpportunity;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunity\ViewOpportunity;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunity\ViewOpportunityHandler;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunityHistory\KeptOpportunityHistory;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunityHistory\OpportunityHistory;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunityHistory\ViewOpportunityHistory;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunityHistory\ViewOpportunityHistoryHandler;
+use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\KeptPipeline;
+use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\Pipeline;
+use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\ViewPipeline;
+use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\ViewPipelineHandler;
+use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\KeptSleepingOpportunities;
+use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\SleepingOpportunities;
+use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\ViewSleepingOpportunities;
+use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\ViewSleepingOpportunitiesHandler;
 use Prospecter\Core\Sales\Application\Opportunity\WinOpportunity\WinOpportunityHandler;
 use Prospecter\Core\Sales\Application\Policy\ForgetInterlocutorOfForgottenContactPolicy;
 use Prospecter\Core\Sales\Application\Policy\LinkExchangeToItsOnlyOpenOpportunityPolicy;
@@ -872,7 +872,7 @@ final class Application
     private readonly InMemoryDesignatedOrganizationRetriever $designatedOrganizationRetriever;
     private readonly InMemoryDesignatedContactRetriever $designatedContactRetriever;
     private readonly InMemoryContactPageRetriever $contactPageRetriever;
-    private readonly ConsultMembersHandler $consultMembersService;
+    private readonly ViewMembersHandler $viewMembersService;
     private readonly WhichAreContactsHandler $whichAreContactsService;
     private readonly WhichContactsHaveTheseEmailsHandler $whichContactsHaveTheseEmailsService;
     private readonly WhichAreProspectedHandler $whichAreProspectedService;
@@ -943,8 +943,8 @@ final class Application
     private readonly InMemoryAccountClientsRetriever $accountClientsRetriever;
     private readonly Members $connectingMembers;
     public readonly InMemoryProviderCalendar $calendars;
-    private readonly ConsultHeldExchangesHandler $consultHeldExchangesService;
-    private readonly ConsultPlannedExchangesHandler $consultPlannedExchangesService;
+    private readonly ViewHeldExchangesHandler $viewHeldExchangesService;
+    private readonly ViewPlannedExchangesHandler $viewPlannedExchangesService;
     private readonly NameContactsHandler $nameContactsService;
     private readonly AgendaInterlocutors $agendaInterlocutors;
     private readonly PresentMembersHandler $presentMembersService;
@@ -965,7 +965,7 @@ final class Application
     private readonly CampaignsFactRecorder $campaignsFactRecorder;
     private readonly ProspectingStatusRecorder $campaignsStatusRecorder;
     private readonly ProspectingProspectingStatuses $prospectingStatuses;
-    private readonly ConsultProspectingStatusesHandler $consultProspectingStatusesService;
+    private readonly ViewProspectingStatusesHandler $viewProspectingStatusesService;
     private readonly InMemoryContactTagsRetriever $contactTagsRetriever;
     private readonly InMemoryTaggedContactsRetriever $taggedContactsRetriever;
     private readonly InMemoryTaggedOrganizationsRetriever $taggedOrganizationsRetriever;
@@ -991,7 +991,7 @@ final class Application
     private readonly ProspectingHostAgendas $hostAgendas;
     private readonly BusyPeriods $busyPeriods;
     private readonly HostHolidays $hostHolidays;
-    private readonly ConsultAppointmentsHandler $consultAppointmentsService;
+    private readonly ViewAppointmentsHandler $viewAppointmentsService;
     private readonly AccountsHosts $hosts;
     private readonly HostIdentities $hostIdentities;
     public readonly InMemoryOpportunityRepository $opportunities;
@@ -1047,7 +1047,7 @@ final class Application
         $this->designatedOrganizationRetriever = new InMemoryDesignatedOrganizationRetriever($database);
         $this->designatedContactRetriever = new InMemoryDesignatedContactRetriever($database);
         $this->contactPageRetriever = new InMemoryContactPageRetriever($database);
-        $this->consultMembersService = new ConsultMembersHandler($this->memberRetriever);
+        $this->viewMembersService = new ViewMembersHandler($this->memberRetriever);
         $this->whichAreContactsService = new WhichAreContactsHandler($this->persons);
         $this->whichContactsHaveTheseEmailsService = new WhichContactsHaveTheseEmailsHandler($this->persons);
         $this->whichAreProspectedService = new WhichAreProspectedHandler($this->organizations);
@@ -1062,8 +1062,8 @@ final class Application
         $this->contactFactsRetriever = new InMemoryContactFactsRetriever($database);
         $this->listContactFactsService = new ListContactFactsHandler($this->contactFactsRetriever);
         $this->listAccountsService = new ListAccountsHandler(new InMemoryAccountListRetriever($database));
-        $this->prospectors = new AccountsProspectors($this->consultMembersService);
-        $this->readers = new AccountsReaders($this->consultMembersService);
+        $this->prospectors = new AccountsProspectors($this->viewMembersService);
+        $this->readers = new AccountsReaders($this->viewMembersService);
         $this->whichContactsOthersHoldService = new WhichContactsOthersHoldHandler($this->contactsToAttachRetriever, $this->prospectors);
         $this->contactAddresses = new PersonalDataContactAddresses(new WhichEmailsHaveTheseContactsHandler($this->personCardRetriever, $this->readers));
         $this->organizationAddresses = new ProspectingOrganizationAddresses(new WhichEmailsHaveTheseOrganizationsHandler($this->organizations));
@@ -1088,7 +1088,7 @@ final class Application
         $this->orphans = new OrphanContacts($this->organizations);
         $this->contactOrganizations = new ContactOrganizations($this->organizations, $this->contactsToAttach);
         $this->projectionVersions = new InMemoryProjectionVersions($database);
-        $this->sourceAccounts = new AccountsSourceAccounts($this->listAccountsService, $this->consultMembersService);
+        $this->sourceAccounts = new AccountsSourceAccounts($this->listAccountsService, $this->viewMembersService);
         $this->figuresRetriever = new InMemoryFiguresRetriever($database);
         $this->factRecorder = new FactRecorder(new InMemoryFactRepository($database), $this->projectionVersions);
         $this->connections = new InMemoryConnectionRepository($database);
@@ -1104,19 +1104,19 @@ final class Application
         $this->contactFollowUps = new InMemoryContactFollowUpRepository($database);
         $this->followUpSources = new InMemoryFollowUpSourceRetriever($database);
         $publishedHeldExchanges = new PublishedHeldExchanges($this->organizationSheetRetriever);
-        $this->consultHeldExchangesService = new ConsultHeldExchangesHandler($heldExchangeRetriever, $publishedHeldExchanges);
-        $this->consultPlannedExchangesService = new ConsultPlannedExchangesHandler($heldExchangeRetriever, $publishedHeldExchanges);
+        $this->viewHeldExchangesService = new ViewHeldExchangesHandler($heldExchangeRetriever, $publishedHeldExchanges);
+        $this->viewPlannedExchangesService = new ViewPlannedExchangesHandler($heldExchangeRetriever, $publishedHeldExchanges);
         $this->nameContactsService = new NameContactsHandler($this->personCardRetriever, $this->readers);
         $this->agendaInterlocutors = new AgendaInterlocutors($this->organizationSheetRetriever, new InMemoryOrganizationOfContactRetriever($database));
         $this->presentMembersService = new PresentMembersHandler(new InMemoryMemberPresentationRetriever($database));
-        $this->connectingMembers = new Members(new AccountsMembers($this->consultMembersService), new PersonalDataMemberFirstNames($this->presentMembersService));
-        $this->heldExchanges = new ProspectingHeldExchanges($this->consultHeldExchangesService, $this->consultPlannedExchangesService);
+        $this->connectingMembers = new Members(new AccountsMembers($this->viewMembersService), new PersonalDataMemberFirstNames($this->presentMembersService));
+        $this->heldExchanges = new ProspectingHeldExchanges($this->viewHeldExchangesService, $this->viewPlannedExchangesService);
         $this->calendarEntries = new InMemoryCalendarEntryRepository($database);
         $this->calendarPusher = new CalendarPusher($this->heldExchanges, $this->calendarEntries, $this->connections, $this->clients, $this->connectingMembers, new PersonalDataContactNames($this->nameContactsService), $this->calendars, $this->events);
 
         $this->taggings = new InMemoryTaggingRepository($database);
         $this->tagsRetriever = new InMemoryTagsRetriever($database);
-        $this->taggers = new AccountsTaggers($this->consultMembersService);
+        $this->taggers = new AccountsTaggers($this->viewMembersService);
         $this->taggableContacts = new PersonalDataTaggableContacts($this->whichAreContactsService);
         $this->identifyOrganizationsService = new IdentifyOrganizationsHandler($this->designatedOrganizationRetriever, $this->foundOrganizationRetriever, $this->prospectors);
         $this->personIdentifier = new PersonIdentifier($this->designatedContactRetriever, $this->personCardRetriever, new ProspectingOrganizationsOfContacts($this->whichOrganizationsNameTheseContactsService));
@@ -1124,8 +1124,8 @@ final class Application
         $this->campaignsFacts = new InMemoryCampaignsFactRepository($database);
         $this->campaignsFactRecorder = new CampaignsFactRecorder($this->campaignsFacts);
         $this->campaignsStatusRecorder = new ProspectingStatusRecorder(new InMemoryProspectingStatusRepository($database));
-        $this->consultProspectingStatusesService = new ConsultProspectingStatusesHandler($this->followUps, $this->contactFollowUps);
-        $this->prospectingStatuses = new ProspectingProspectingStatuses($this->consultProspectingStatusesService);
+        $this->viewProspectingStatusesService = new ViewProspectingStatusesHandler($this->followUps, $this->contactFollowUps);
+        $this->prospectingStatuses = new ProspectingProspectingStatuses($this->viewProspectingStatusesService);
         $this->contactTagsRetriever = new InMemoryContactTagsRetriever($database);
         $this->taggedContactsRetriever = new InMemoryTaggedContactsRetriever($database, $this->contactTagsRetriever);
         $this->taggedOrganizationsRetriever = new InMemoryTaggedOrganizationsRetriever($database, $this->tagsRetriever);
@@ -1136,7 +1136,7 @@ final class Application
         $this->campaignRecipients = new CampaignsCampaignRecipients($this->whichRecipientsArePendingService);
         $this->campaignNames = new CampaignsCampaignNames($this->nameCampaignsService);
         $this->campaignsOfTimeline = new CampaignsOfTimeline($this->campaignNames);
-        $this->campaigners = new AccountsCampaigners($this->consultMembersService);
+        $this->campaigners = new AccountsCampaigners($this->viewMembersService);
         $this->addressees = new Addressees(new PersonalDataAddresseeNames($this->nameContactsService), new ProspectingAddresseeOrganizations($this->nameOrganizationsOfContactsService));
         $this->campaignExchanges = new ProspectingCampaignExchanges(new WhichContactsHaveExchangesOfCampaignHandler($this->exchanges));
         $this->tagsOfEveryContact = new TagsOfEveryContact($this->taggedContactsRetriever);
@@ -1144,24 +1144,24 @@ final class Application
 
         $this->bookingPages = new InMemoryBookingPageRepository($database);
         $this->appointments = new InMemoryAppointmentRepository($database);
-        $this->hosts = new AccountsHosts($this->consultMembersService);
+        $this->hosts = new AccountsHosts($this->viewMembersService);
         $this->hostIdentities = new HostIdentities($this->hosts, new PersonalDataHostPresentations($this->presentMembersService));
         $this->hostedPages = new BookingPages($this->bookingPages, $this->hosts);
         $this->whichHaveAConnectedCalendarService = new WhichHaveAConnectedCalendarHandler($this->connections);
         $this->connectedCalendars = new ConnectorsConnectedCalendars($this->whichHaveAConnectedCalendarService);
         $this->myBookingPageRetriever = new InMemoryMyBookingPageRetriever($database);
         $this->publicBookingPageRetriever = new InMemoryPublicBookingPageRetriever($database);
-        $this->hostAgendas = new ProspectingHostAgendas($this->consultPlannedExchangesService);
+        $this->hostAgendas = new ProspectingHostAgendas($this->viewPlannedExchangesService);
         $this->busyPeriods = new BusyPeriods($this->hostAgendas, $this->appointments);
-        $this->hostHolidays = new HostHolidays(new AccountsHolidays(new ConsultPublicHolidaysHandler($this->myAccountRetriever)));
-        $this->consultAppointmentsService = new ConsultAppointmentsHandler($this->appointments);
+        $this->hostHolidays = new HostHolidays(new AccountsHolidays(new ViewPublicHolidaysHandler($this->myAccountRetriever)));
+        $this->viewAppointmentsService = new ViewAppointmentsHandler($this->appointments);
 
         $this->opportunities = new InMemoryOpportunityRepository($database);
         $this->opportunitiesRetriever = new InMemoryOpportunitiesRetriever($database);
         $this->opportunityFactsRetriever = new InMemoryOpportunityFactsRetriever($database);
         $this->listOpportunityFactsService = new ListOpportunityFactsHandler($this->opportunityFactsRetriever);
-        $this->sellers = new AccountsSellers($this->consultMembersService);
-        $this->sleepingDays = new SleepingDays(new ProspectingExchangeMoments($this->consultHeldExchangesService));
+        $this->sellers = new AccountsSellers($this->viewMembersService);
+        $this->sleepingDays = new SleepingDays(new ProspectingExchangeMoments($this->viewHeldExchangesService));
         $this->dealOrganizations = new ProspectingDealOrganizations($this->whichAreProspectedService);
 
         foreach ($this->translators() as $translator) {
@@ -1303,11 +1303,11 @@ final class Application
     /**
      * None when refused: `refusal()` tells why.
      */
-    public function consultOpportunity(ConsultOpportunity $query): ?OpportunitySheet
+    public function viewOpportunity(ViewOpportunity $query): ?OpportunitySheet
     {
         $kept = new KeptOpportunity();
 
-        return $this->ask(new ConsultOpportunityHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers), $query, $kept) ? $kept->opportunity : null;
+        return $this->ask(new ViewOpportunityHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers), $query, $kept) ? $kept->opportunity : null;
     }
 
     /**
@@ -1315,48 +1315,48 @@ final class Application
      *
      * @return list<OpportunityInList>|null
      */
-    public function consultOpportunities(ConsultOpportunities $query): ?array
+    public function viewOpportunities(ViewOpportunities $query): ?array
     {
         $kept = new KeptOpportunities();
 
-        return $this->ask(new ConsultOpportunitiesHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers, new PersonalDataSalesContacts($this->whichAreContactsService)), $query, $kept) ? $kept->opportunities : null;
+        return $this->ask(new ViewOpportunitiesHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers, new PersonalDataSalesContacts($this->whichAreContactsService)), $query, $kept) ? $kept->opportunities : null;
     }
 
     /**
      * None when refused: `refusal()` tells why.
      */
-    public function consultOpportunityHistory(ConsultOpportunityHistory $query): ?OpportunityHistory
+    public function viewOpportunityHistory(ViewOpportunityHistory $query): ?OpportunityHistory
     {
         $kept = new KeptOpportunityHistory();
 
-        return $this->ask(new ConsultOpportunityHistoryHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers), $query, $kept) ? $kept->history : null;
+        return $this->ask(new ViewOpportunityHistoryHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers), $query, $kept) ? $kept->history : null;
     }
 
     /**
      * None when refused: `refusal()` tells why.
      */
-    public function consultPipeline(ConsultPipeline $query): ?Pipeline
+    public function viewPipeline(ViewPipeline $query): ?Pipeline
     {
         $kept = new KeptPipeline();
 
-        return $this->ask(new ConsultPipelineHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers, $this->sleepingDays), $query, $kept) ? $kept->pipeline : null;
+        return $this->ask(new ViewPipelineHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers, $this->sleepingDays), $query, $kept) ? $kept->pipeline : null;
     }
 
     /**
      * None when refused: `refusal()` tells why.
      */
-    public function consultSleepingOpportunities(ConsultSleepingOpportunities $query): ?SleepingOpportunities
+    public function viewSleepingOpportunities(ViewSleepingOpportunities $query): ?SleepingOpportunities
     {
         $kept = new KeptSleepingOpportunities();
 
-        return $this->ask(new ConsultSleepingOpportunitiesHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers, $this->sleepingDays), $query, $kept) ? $kept->sleeping : null;
+        return $this->ask(new ViewSleepingOpportunitiesHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers, $this->sleepingDays), $query, $kept) ? $kept->sleeping : null;
     }
 
-    public function consultOrganization(ConsultOrganization $query): ?OrganizationSheet
+    public function viewOrganization(ViewOrganization $query): ?OrganizationSheet
     {
         $kept = new KeptOrganization();
 
-        return $this->ask(new ConsultOrganizationHandler($this->organizationSheetRetriever, $this->followUps), $query, $kept) ? $kept->organization : null;
+        return $this->ask(new ViewOrganizationHandler($this->organizationSheetRetriever, $this->followUps), $query, $kept) ? $kept->organization : null;
     }
 
     public function searchProspectedOrganizations(SearchProspectedOrganizations $query): ?FoundOrganizationPage
@@ -1366,11 +1366,11 @@ final class Application
         return $this->ask(new SearchProspectedOrganizationsHandler($this->foundOrganizationRetriever, $this->foundOrganizationRetriever, $this->followUps, $this->prospectors, new PersonalDataFoundContacts(new WhichContactsAreFoundByHandler($this->contactPageRetriever, $this->readers)), new InMemoryOrganizationOfContactRetriever($this->database), new CampaignsTaggedOrganizations(new WhichOrganizationsCarryTheseTagsHandler($this->taggedOrganizationsRetriever, $this->taggableHolders))), $query, $kept) ? $kept->page : null;
     }
 
-    public function consultWhoToFollowUp(ConsultWhoToFollowUp $query): ?WhoToFollowUp
+    public function viewWhoToFollowUp(ViewWhoToFollowUp $query): ?WhoToFollowUp
     {
         $kept = new KeptWhoToFollowUp();
 
-        return $this->ask(new ConsultWhoToFollowUpHandler($this->followUps, $this->foundOrganizationRetriever, $this->prospectors), $query, $kept) ? $kept->toFollowUp : null;
+        return $this->ask(new ViewWhoToFollowUpHandler($this->followUps, $this->foundOrganizationRetriever, $this->prospectors), $query, $kept) ? $kept->toFollowUp : null;
     }
 
     public function listOrganizationsToLocate(ListOrganizationsToLocate $query): ?FoundOrganizationPage
@@ -1380,32 +1380,32 @@ final class Application
         return $this->ask(new ListOrganizationsToLocateHandler($this->foundOrganizationRetriever, $this->prospectors), $query, $kept) ? $kept->page : null;
     }
 
-    public function consultMyAccount(): ?MyAccount
+    public function viewMyAccount(): ?MyAccount
     {
         $kept = new KeptAccount();
 
-        return $this->ask(new ConsultMyAccountHandler($this->myAccountRetriever), new ConsultMyAccount($this->signedIn()), $kept) ? $kept->account : null;
+        return $this->ask(new ViewMyAccountHandler($this->myAccountRetriever), new ViewMyAccount($this->signedIn()), $kept) ? $kept->account : null;
     }
 
-    public function consultMyReminders(): ?MyReminders
+    public function viewMyReminders(): ?MyReminders
     {
         $kept = new KeptReminders();
 
-        return $this->ask(new ConsultMyRemindersHandler($this->myRemindersRetriever), new ConsultMyReminders($this->signedIn()), $kept) ? $kept->reminders : null;
+        return $this->ask(new ViewMyRemindersHandler($this->myRemindersRetriever), new ViewMyReminders($this->signedIn()), $kept) ? $kept->reminders : null;
     }
 
-    public function consultMySalesCalendar(int $year, ?int $month): ?MySalesCalendar
+    public function viewMySalesCalendar(int $year, ?int $month): ?MySalesCalendar
     {
         $kept = new KeptSalesCalendar();
 
-        return $this->ask(new ConsultMySalesCalendarHandler($this->myAccountRetriever, $this->synchronizedSchoolHolidays), new ConsultMySalesCalendar($this->signedIn(), $year, $month), $kept) ? $kept->calendar : null;
+        return $this->ask(new ViewMySalesCalendarHandler($this->myAccountRetriever, $this->synchronizedSchoolHolidays), new ViewMySalesCalendar($this->signedIn(), $year, $month), $kept) ? $kept->calendar : null;
     }
 
-    public function consultMySignUp(string $id): ?MySignUp
+    public function viewMySignUp(string $id): ?MySignUp
     {
         $kept = new KeptSignUp();
 
-        return $this->ask(new ConsultMySignUpHandler($this->mySignUpRetriever), new ConsultMySignUp($id), $kept) ? $kept->signUp : null;
+        return $this->ask(new ViewMySignUpHandler($this->mySignUpRetriever), new ViewMySignUp($id), $kept) ? $kept->signUp : null;
     }
 
     public function listTheAccounts(?string $after, int $max): ?AccountPage
@@ -1436,67 +1436,67 @@ final class Application
         return $this->ask(new ViewASignUpHandler($this->listedSignUpRetriever), new ViewASignUp($id), $kept) ? $kept->signUp : null;
     }
 
-    public function consultMyPlatforms(): ?MyPlatforms
+    public function viewMyPlatforms(): ?MyPlatforms
     {
         $kept = new KeptPlatforms();
 
-        return $this->ask(new ConsultMyPlatformsHandler($this->myPlatformsRetriever), new ConsultMyPlatforms($this->signedIn()), $kept) ? $kept->platforms : null;
+        return $this->ask(new ViewMyPlatformsHandler($this->myPlatformsRetriever), new ViewMyPlatforms($this->signedIn()), $kept) ? $kept->platforms : null;
     }
 
-    public function consultMyTeam(): ?MyTeam
+    public function viewMyTeam(): ?MyTeam
     {
         $kept = new KeptTeam();
 
-        return $this->ask(new ConsultMyTeamHandler($this->myTeamRetriever), new ConsultMyTeam($this->signedIn()), $kept) ? $kept->team : null;
+        return $this->ask(new ViewMyTeamHandler($this->myTeamRetriever), new ViewMyTeam($this->signedIn()), $kept) ? $kept->team : null;
     }
 
-    public function consultMyConnections(?string $member = null): ?KeptConnections
+    public function viewMyConnections(?string $member = null): ?KeptConnections
     {
         $kept = new KeptConnections();
-        $handler = new ConsultMyConnectionsHandler($this->myConnectionsRetriever, $this->accountClientsRetriever, $this->connectingMembers);
+        $handler = new ViewMyConnectionsHandler($this->myConnectionsRetriever, $this->accountClientsRetriever, $this->connectingMembers);
 
-        return $this->ask($handler, new ConsultMyConnections($member ?? $this->signedIn(), $this->now), $kept) ? $kept : null;
+        return $this->ask($handler, new ViewMyConnections($member ?? $this->signedIn(), $this->now), $kept) ? $kept : null;
     }
 
     /**
      * @return list<string>|null
      */
-    public function consultMailCatchUpIntents(ConsultMailCatchUpIntents $query): ?array
+    public function viewMailCatchUpIntents(ViewMailCatchUpIntents $query): ?array
     {
         $kept = new KeptMailCatchUpIntents();
 
-        return $this->ask(new ConsultMailCatchUpIntentsHandler($this->connections, $this->connectingMembers, $this->contactAddresses, $this->organizationAddresses), $query, $kept) ? $kept->possibleIntents : null;
+        return $this->ask(new ViewMailCatchUpIntentsHandler($this->connections, $this->connectingMembers, $this->contactAddresses, $this->organizationAddresses), $query, $kept) ? $kept->possibleIntents : null;
     }
 
-    public function consultExchangeSync(string $exchange): ?KeptExchangeSync
+    public function viewExchangeSync(string $exchange): ?KeptExchangeSync
     {
         $kept = new KeptExchangeSync();
-        $handler = new ConsultExchangeSyncHandler($this->heldExchanges, new InMemoryExchangeSyncRetriever($this->database), $this->connections, $this->connectingMembers);
+        $handler = new ViewExchangeSyncHandler($this->heldExchanges, new InMemoryExchangeSyncRetriever($this->database), $this->connections, $this->connectingMembers);
 
-        return $this->ask($handler, new ConsultExchangeSync($this->signedIn(), $exchange, $this->now), $kept) ? $kept : null;
+        return $this->ask($handler, new ViewExchangeSync($this->signedIn(), $exchange, $this->now), $kept) ? $kept : null;
     }
 
-    public function consultMailboxPusher(string $account): KeptMailboxPusher
+    public function viewMailboxPusher(string $account): KeptMailboxPusher
     {
         $kept = new KeptMailboxPusher();
-        $this->ask(new ConsultMailboxPusherHandler($this->clients), new ConsultMailboxPusher($account, Provider::Google->value), $kept);
+        $this->ask(new ViewMailboxPusherHandler($this->clients), new ViewMailboxPusher($account, Provider::Google->value), $kept);
 
         return $kept;
     }
 
-    public function consultMyAccountClients(): ?KeptAccountClients
+    public function viewMyAccountClients(): ?KeptAccountClients
     {
         $kept = new KeptAccountClients();
-        $handler = new ConsultMyAccountClientsHandler($this->accountClientsRetriever, $this->connectingMembers);
+        $handler = new ViewMyAccountClientsHandler($this->accountClientsRetriever, $this->connectingMembers);
 
-        return $this->ask($handler, new ConsultMyAccountClients($this->signedIn()), $kept) ? $kept : null;
+        return $this->ask($handler, new ViewMyAccountClients($this->signedIn()), $kept) ? $kept : null;
     }
 
-    public function consultOrganizationTags(ConsultOrganizationTags $query): ?KeptOrganizationTags
+    public function viewOrganizationTags(ViewOrganizationTags $query): ?KeptOrganizationTags
     {
         $kept = new KeptOrganizationTags();
 
-        return $this->ask(new ConsultOrganizationTagsHandler($this->tagsRetriever, $this->taggers, $this->taggableHolders), $query, $kept) ? $kept : null;
+        return $this->ask(new ViewOrganizationTagsHandler($this->tagsRetriever, $this->taggers, $this->taggableHolders), $query, $kept) ? $kept : null;
     }
 
     /**
@@ -1524,21 +1524,21 @@ final class Application
         return $located;
     }
 
-    public function consultContactTags(ConsultContactTags $query): ?KeptContactTags
+    public function viewContactTags(ViewContactTags $query): ?KeptContactTags
     {
         $kept = new KeptContactTags();
 
-        return $this->ask(new ConsultContactTagsHandler($this->contactTagsRetriever, $this->taggers, $this->taggableHolders), $query, $kept) ? $kept : null;
+        return $this->ask(new ViewContactTagsHandler($this->contactTagsRetriever, $this->taggers, $this->taggableHolders), $query, $kept) ? $kept : null;
     }
 
     /**
      * @return ?list<ContactTagsResponse>
      */
-    public function consultTagsOfContacts(ConsultTagsOfContacts $query): ?array
+    public function viewTagsOfContacts(ViewTagsOfContacts $query): ?array
     {
         $kept = new KeptTagsOfContacts();
 
-        return $this->ask(new ConsultTagsOfContactsHandler($this->contactTagsRetriever, $this->taggers, $this->taggableHolders), $query, $kept) ? $kept->contacts : null;
+        return $this->ask(new ViewTagsOfContactsHandler($this->contactTagsRetriever, $this->taggers, $this->taggableHolders), $query, $kept) ? $kept->contacts : null;
     }
 
     public function listCampaigns(ListCampaigns $query): ?KeptCampaigns
@@ -1548,11 +1548,11 @@ final class Application
         return $this->ask(new ListCampaignsHandler($this->campaignSheetRetriever, $this->campaigners, $this->campaignTargets), $query, $kept) ? $kept : null;
     }
 
-    public function consultCampaign(ConsultCampaign $query): ?KeptCampaign
+    public function viewCampaign(ViewCampaign $query): ?KeptCampaign
     {
         $kept = new KeptCampaign();
 
-        return $this->ask(new ConsultCampaignHandler($this->campaignSheetRetriever, $this->campaigners, $this->campaignTargets), $query, $kept) ? $kept : null;
+        return $this->ask(new ViewCampaignHandler($this->campaignSheetRetriever, $this->campaigners, $this->campaignTargets), $query, $kept) ? $kept : null;
     }
 
     public function listCampaignRecipients(ListCampaignRecipients $query): ?CampaignRecipients
@@ -1590,28 +1590,28 @@ final class Application
         return $this->ask(new SearchContactsByTagsHandler($this->taggedContactsRetriever, $this->taggers, $this->taggableContacts), $query, $kept) ? $kept->page : null;
     }
 
-    public function consultSuggestedTags(ConsultSuggestedTags $query): ?SuggestedTags
+    public function viewSuggestedTags(ViewSuggestedTags $query): ?SuggestedTags
     {
         $kept = new KeptSuggestedTags();
 
-        return $this->ask(new ConsultSuggestedTagsHandler($this->tagsRetriever, $this->taggers), $query, $kept) ? $kept->suggested : null;
+        return $this->ask(new ViewSuggestedTagsHandler($this->tagsRetriever, $this->taggers), $query, $kept) ? $kept->suggested : null;
     }
 
-    public function consultPerson(ConsultPerson $query): ?PersonCard
+    public function viewPerson(ViewPerson $query): ?PersonCard
     {
         $kept = new KeptPerson();
 
-        return $this->ask(new ConsultPersonHandler($this->personCardRetriever, $this->readers), $query, $kept) ? $kept->person : null;
+        return $this->ask(new ViewPersonHandler($this->personCardRetriever, $this->readers), $query, $kept) ? $kept->person : null;
     }
 
     /**
      * @return array<string, PersonCard>|null
      */
-    public function consultPersons(ConsultPersons $query): ?array
+    public function viewPersons(ViewPersons $query): ?array
     {
         $kept = new KeptPersons();
 
-        return $this->ask(new ConsultPersonsHandler($this->personCardRetriever, $this->readers), $query, $kept) ? $kept->persons : null;
+        return $this->ask(new ViewPersonsHandler($this->personCardRetriever, $this->readers), $query, $kept) ? $kept->persons : null;
     }
 
     public function searchContacts(SearchContacts $query): ?ContactPage
@@ -1682,25 +1682,25 @@ final class Application
         return $this->ask(new IdentifyOrganizationsHandler($this->designatedOrganizationRetriever, $this->foundOrganizationRetriever, $this->prospectors), $query, $kept) ? $kept->identifications : null;
     }
 
-    public function consultToDo(ConsultToDo $query): ?ToDoInList
+    public function viewToDo(ViewToDo $query): ?ToDoInList
     {
         $kept = new KeptToDo();
 
-        return $this->ask(new ConsultToDoHandler($this->toDoListRetriever), $query, $kept) ? $kept->toDo : null;
+        return $this->ask(new ViewToDoHandler($this->toDoListRetriever), $query, $kept) ? $kept->toDo : null;
     }
 
-    public function consultToDos(ConsultToDos $query): ?ToDoList
+    public function viewToDos(ViewToDos $query): ?ToDoList
     {
         $kept = new KeptToDoList();
 
-        return $this->ask(new ConsultToDosHandler($this->toDoListRetriever, $this->prospectors, $this->contactOrganizations), $query, $kept) ? $kept->toDos : null;
+        return $this->ask(new ViewToDosHandler($this->toDoListRetriever, $this->prospectors, $this->contactOrganizations), $query, $kept) ? $kept->toDos : null;
     }
 
-    public function consultOrganizationToDos(ConsultOrganizationToDos $query): ?ToDoList
+    public function viewOrganizationToDos(ViewOrganizationToDos $query): ?ToDoList
     {
         $kept = new KeptToDoList();
 
-        return $this->ask(new ConsultOrganizationToDosHandler($this->toDoListRetriever, $this->organizationSheetRetriever), $query, $kept) ? $kept->toDos : null;
+        return $this->ask(new ViewOrganizationToDosHandler($this->toDoListRetriever, $this->organizationSheetRetriever), $query, $kept) ? $kept->toDos : null;
     }
 
     public function listOrganizationContacts(ListOrganizationContacts $query): ?OrganizationContacts
@@ -1710,46 +1710,46 @@ final class Application
         return $this->ask(new ListOrganizationContactsHandler($this->organizationSheetRetriever, $this->knownContacts), $query, $kept) ? $kept->contacts : null;
     }
 
-    public function consultMyToDos(ConsultMyToDos $query): ?ToDoList
+    public function viewMyToDos(ViewMyToDos $query): ?ToDoList
     {
         $kept = new KeptToDoList();
 
-        return $this->ask(new ConsultMyToDosHandler($this->toDoListRetriever), $query, $kept) ? $kept->toDos : null;
+        return $this->ask(new ViewMyToDosHandler($this->toDoListRetriever), $query, $kept) ? $kept->toDos : null;
     }
 
-    public function consultTimeline(ConsultTimeline $query): ?Timeline
+    public function viewTimeline(ViewTimeline $query): ?Timeline
     {
         $kept = new KeptTimeline();
 
-        return $this->ask(new ConsultTimelineHandler($this->timelineRetriever, $this->prospectors, $this->campaignsOfTimeline, $this->contactOrganizations), $query, $kept) ? $kept->timeline : null;
+        return $this->ask(new ViewTimelineHandler($this->timelineRetriever, $this->prospectors, $this->campaignsOfTimeline, $this->contactOrganizations), $query, $kept) ? $kept->timeline : null;
     }
 
-    public function consultOrganizationTimeline(ConsultOrganizationTimeline $query): ?OrganizationTimeline
+    public function viewOrganizationTimeline(ViewOrganizationTimeline $query): ?OrganizationTimeline
     {
         $kept = new KeptOrganizationTimeline();
 
-        return $this->ask(new ConsultOrganizationTimelineHandler($this->timelineRetriever, $this->organizationSheetRetriever, $this->prospectors, $this->campaignsOfTimeline), $query, $kept) ? $kept->timeline : null;
+        return $this->ask(new ViewOrganizationTimelineHandler($this->timelineRetriever, $this->organizationSheetRetriever, $this->prospectors, $this->campaignsOfTimeline), $query, $kept) ? $kept->timeline : null;
     }
 
-    public function consultExchangesToMakeConform(ConsultExchangesToMakeConform $query): ?OrganizationTimeline
+    public function viewExchangesToMakeConform(ViewExchangesToMakeConform $query): ?OrganizationTimeline
     {
         $kept = new KeptOrganizationTimeline();
 
-        return $this->ask(new ConsultExchangesToMakeConformHandler($this->timelineRetriever, $this->organizationSheetRetriever, $this->prospectors), $query, $kept) ? $kept->timeline : null;
+        return $this->ask(new ViewExchangesToMakeConformHandler($this->timelineRetriever, $this->organizationSheetRetriever, $this->prospectors), $query, $kept) ? $kept->timeline : null;
     }
 
-    public function consultUpcomingExchanges(ConsultUpcomingExchanges $query): ?Timeline
+    public function viewUpcomingExchanges(ViewUpcomingExchanges $query): ?Timeline
     {
         $kept = new KeptTimeline();
 
-        return $this->ask(new ConsultUpcomingExchangesHandler($this->timelineRetriever, $this->prospectors, $this->contactOrganizations), $query, $kept) ? $kept->timeline : null;
+        return $this->ask(new ViewUpcomingExchangesHandler($this->timelineRetriever, $this->prospectors, $this->contactOrganizations), $query, $kept) ? $kept->timeline : null;
     }
 
-    public function consultOrganizationUpcomingExchanges(ConsultOrganizationUpcomingExchanges $query): ?OrganizationTimeline
+    public function viewOrganizationUpcomingExchanges(ViewOrganizationUpcomingExchanges $query): ?OrganizationTimeline
     {
         $kept = new KeptOrganizationTimeline();
 
-        return $this->ask(new ConsultOrganizationUpcomingExchangesHandler($this->timelineRetriever, $this->organizationSheetRetriever, $this->prospectors), $query, $kept) ? $kept->timeline : null;
+        return $this->ask(new ViewOrganizationUpcomingExchangesHandler($this->timelineRetriever, $this->organizationSheetRetriever, $this->prospectors), $query, $kept) ? $kept->timeline : null;
     }
 
     /**
@@ -1796,62 +1796,62 @@ final class Application
         return $this->ask(new ProposeMeetingPlaceHandler($this->organizationSheetRetriever, $this->prospectors, $this->contactOrganizations), $query, $kept) ? $kept->place : null;
     }
 
-    public function consultOverlappingExchanges(ConsultOverlappingExchanges $query): ?OverlappingExchanges
+    public function viewOverlappingExchanges(ViewOverlappingExchanges $query): ?OverlappingExchanges
     {
         $kept = new KeptOverlappingExchanges();
 
-        return $this->ask(new ConsultOverlappingExchangesHandler($this->agendaRetriever, $this->prospectors, $this->agendaInterlocutors), $query, $kept) ? $kept->overlapping : null;
+        return $this->ask(new ViewOverlappingExchangesHandler($this->agendaRetriever, $this->prospectors, $this->agendaInterlocutors), $query, $kept) ? $kept->overlapping : null;
     }
 
-    public function consultCalendar(ConsultCalendar $query): ?Calendar
+    public function viewCalendar(ViewCalendar $query): ?Calendar
     {
         $kept = new KeptCalendar();
 
-        return $this->ask(new ConsultCalendarHandler($this->calendarRetriever, $this->toDoListRetriever, $this->prospectors, $this->agendaInterlocutors), $query, $kept) ? $kept->calendar : null;
+        return $this->ask(new ViewCalendarHandler($this->calendarRetriever, $this->toDoListRetriever, $this->prospectors, $this->agendaInterlocutors), $query, $kept) ? $kept->calendar : null;
     }
 
     /**
      * None when refused: `refusal()` tells why.
      */
-    public function consultWorkInProgress(ConsultWorkInProgress $query): ?WorkInProgress
+    public function viewWorkInProgress(ViewWorkInProgress $query): ?WorkInProgress
     {
         $kept = new KeptWorkInProgress();
 
-        return $this->ask(new ConsultWorkInProgressHandler($this->heldExchangeRetriever, $this->toDoListRetriever), $query, $kept) ? $kept->workInProgress : null;
+        return $this->ask(new ViewWorkInProgressHandler($this->heldExchangeRetriever, $this->toDoListRetriever), $query, $kept) ? $kept->workInProgress : null;
     }
 
-    public function consultMyDay(ConsultMyDay $query): ?MyDay
+    public function viewMyDay(ViewMyDay $query): ?MyDay
     {
         $kept = new KeptMyDay();
 
-        return $this->ask(new ConsultMyDayHandler($this->agendaRetriever, $this->prospectors, $this->agendaInterlocutors), $query, $kept) ? $kept->myDay : null;
+        return $this->ask(new ViewMyDayHandler($this->agendaRetriever, $this->prospectors, $this->agendaInterlocutors), $query, $kept) ? $kept->myDay : null;
     }
 
-    public function consultWhatIsToProcess(ConsultWhatIsToProcess $query): ?WhatIsToProcess
+    public function viewWhatIsToProcess(ViewWhatIsToProcess $query): ?WhatIsToProcess
     {
         $kept = new KeptWhatIsToProcess();
 
-        return $this->ask(new ConsultWhatIsToProcessHandler($this->agendaRetriever, $this->toDoListRetriever, $this->prospectors, $this->contactsToAttachRetriever, $this->agendaInterlocutors, $this->knownContacts, $this->followUps), $query, $kept) ? $kept->toProcess : null;
+        return $this->ask(new ViewWhatIsToProcessHandler($this->agendaRetriever, $this->toDoListRetriever, $this->prospectors, $this->contactsToAttachRetriever, $this->agendaInterlocutors, $this->knownContacts, $this->followUps), $query, $kept) ? $kept->toProcess : null;
     }
 
     /**
      * @return array<string, list<OrganizationOfContact>>|null
      */
-    public function consultOrganizationsOfContacts(ConsultOrganizationsOfContacts $query): ?array
+    public function viewOrganizationsOfContacts(ViewOrganizationsOfContacts $query): ?array
     {
         $kept = new KeptOrganizationsOfEachContact();
 
-        return $this->ask(new ConsultOrganizationsOfContactsHandler(new InMemoryOrganizationOfContactRetriever($this->database), $this->prospectors), $query, $kept) ? $kept->organizations : null;
+        return $this->ask(new ViewOrganizationsOfContactsHandler(new InMemoryOrganizationOfContactRetriever($this->database), $this->prospectors), $query, $kept) ? $kept->organizations : null;
     }
 
     /**
      * @return array<string, string>|null
      */
-    public function consultProspectingStatusesOfContacts(ConsultProspectingStatusesOfContacts $query): ?array
+    public function viewProspectingStatusesOfContacts(ViewProspectingStatusesOfContacts $query): ?array
     {
         $kept = new KeptProspectingStatusesOfContacts();
 
-        return $this->ask(new ConsultProspectingStatusesOfContactsHandler($this->contactFollowUps, $this->prospectors), $query, $kept) ? $kept->statuses : null;
+        return $this->ask(new ViewProspectingStatusesOfContactsHandler($this->contactFollowUps, $this->prospectors), $query, $kept) ? $kept->statuses : null;
     }
 
     /**
@@ -1867,11 +1867,11 @@ final class Application
     /**
      * @return array<string, LastExchangeWithContact|null>|null
      */
-    public function consultLastExchangesOfContacts(ConsultLastExchangesOfContacts $query): ?array
+    public function viewLastExchangesOfContacts(ViewLastExchangesOfContacts $query): ?array
     {
         $kept = new KeptLastExchangesOfContacts();
 
-        return $this->ask(new ConsultLastExchangesOfContactsHandler($this->contactFollowUps, $this->prospectors), $query, $kept) ? $kept->lastExchanges : null;
+        return $this->ask(new ViewLastExchangesOfContactsHandler($this->contactFollowUps, $this->prospectors), $query, $kept) ? $kept->lastExchanges : null;
     }
 
     /**
@@ -1887,18 +1887,18 @@ final class Application
     /**
      * @return list<string>|null
      */
-    public function consultColleaguesToTransferTo(ConsultColleaguesToTransferTo $query): ?array
+    public function viewColleaguesToTransferTo(ViewColleaguesToTransferTo $query): ?array
     {
         $kept = new KeptColleaguesToTransferTo();
 
-        return $this->ask(new ConsultColleaguesToTransferToHandler($this->contactsToAttachRetriever, $this->prospectors), $query, $kept) ? $kept->memberIds : null;
+        return $this->ask(new ViewColleaguesToTransferToHandler($this->contactsToAttachRetriever, $this->prospectors), $query, $kept) ? $kept->memberIds : null;
     }
 
-    public function consultContactToAttach(ConsultContactToAttach $query): ?ContactToAttachInList
+    public function viewContactToAttach(ViewContactToAttach $query): ?ContactToAttachInList
     {
         $kept = new KeptContactToAttach();
 
-        return $this->ask(new ConsultContactToAttachHandler($this->contactsToAttachRetriever), $query, $kept) ? $kept->contactToAttach : null;
+        return $this->ask(new ViewContactToAttachHandler($this->contactsToAttachRetriever), $query, $kept) ? $kept->contactToAttach : null;
     }
 
     public function proposeOrganizationToAttach(ProposeOrganizationToAttach $query): ?ProposedOrganization
@@ -1928,28 +1928,28 @@ final class Application
         }
     }
 
-    public function consultTimelineIntents(ConsultTimelineIntents $query): ?TimelineIntentsResponse
+    public function viewTimelineIntents(ViewTimelineIntents $query): ?TimelineIntentsResponse
     {
         $kept = new KeptTimelineIntents();
 
-        return $this->ask(new ConsultTimelineIntentsHandler($this->prospectors, $this->contactOrganizations), $query, $kept) ? $kept->intents : null;
+        return $this->ask(new ViewTimelineIntentsHandler($this->prospectors, $this->contactOrganizations), $query, $kept) ? $kept->intents : null;
     }
 
-    public function consultExchange(ConsultExchange $query): ?ExchangeDetail
+    public function viewExchange(ViewExchange $query): ?ExchangeDetail
     {
         $kept = new KeptExchange();
 
-        return $this->ask(new ConsultExchangeHandler($this->exchangeDetailRetriever, $this->prospectors, $this->campaignNames, $this->organizationSheetRetriever), $query, $kept) ? $kept->exchange : null;
+        return $this->ask(new ViewExchangeHandler($this->exchangeDetailRetriever, $this->prospectors, $this->campaignNames, $this->organizationSheetRetriever), $query, $kept) ? $kept->exchange : null;
     }
 
     /**
      * The organization an exchange without a contact is held with, as the exchange's detail shows it.
      */
-    public function consultExchangeOrganizationItself(ConsultExchange $query): ?OrganizationSheet
+    public function viewExchangeOrganizationItself(ViewExchange $query): ?OrganizationSheet
     {
         $kept = new KeptExchange();
 
-        return $this->ask(new ConsultExchangeHandler($this->exchangeDetailRetriever, $this->prospectors, $this->campaignNames, $this->organizationSheetRetriever), $query, $kept) ? $kept->organizationItself : null;
+        return $this->ask(new ViewExchangeHandler($this->exchangeDetailRetriever, $this->prospectors, $this->campaignNames, $this->organizationSheetRetriever), $query, $kept) ? $kept->organizationItself : null;
     }
 
     public function downloadAttachment(DownloadAttachment $query): ?AttachmentDownloadResponse
@@ -1959,11 +1959,11 @@ final class Application
         return $this->ask(new DownloadAttachmentHandler($this->exchanges, $this->prospectors, $this->privateStorage), $query, $kept) ? $kept->download : null;
     }
 
-    public function consultFigures(ConsultFigures $query): ?FiguresResponse
+    public function viewFigures(ViewFigures $query): ?FiguresResponse
     {
         $kept = new KeptFigures();
 
-        return $this->ask(new ConsultFiguresHandler($this->sourceAccounts, $this->projectionVersions, $this->figuresRetriever), $query, $kept) ? $kept->figures : null;
+        return $this->ask(new ViewFiguresHandler($this->sourceAccounts, $this->projectionVersions, $this->figuresRetriever), $query, $kept) ? $kept->figures : null;
     }
 
     /**
@@ -2015,7 +2015,7 @@ final class Application
     {
         return [
             new NoteImportedEmailHandler($this->exchanges, $this->organizations, $this->prospectors, $this->contactOrganizations, new NotedOnce($this->exchanges), $this->privateStorage, $this->events),
-            new PlanBookedAppointmentHandler($this->exchanges, $this->contactsToAttach, $this->contactOrganizations, new BookingBookedAppointments($this->consultAppointmentsService), $this->prospectors, $this->events),
+            new PlanBookedAppointmentHandler($this->exchanges, $this->contactsToAttach, $this->contactOrganizations, new BookingBookedAppointments($this->viewAppointmentsService), $this->prospectors, $this->events),
             new PushBackErasureOfContactToAttachHandler($this->exchanges, $this->contactsToAttach, $this->events),
             new HandOverContactToAttachHandler($this->contactsToAttach, $this->prospectors, $this->events),
             new KeepToDoOfAttachedContactHandler($this->toDos, $this->events),
@@ -2046,7 +2046,7 @@ final class Application
             new DismissContactSuspicionInReturnHandler($this->persons, $this->events),
             new LiftContactSuspicionInReturnHandler($this->persons, $this->events),
             new SuspectContactDuplicateInReturnHandler($this->persons, $this->events),
-            new IdentifyBookerHandler($this->persons, new BookingBookers($this->consultAppointmentsService), $this->readers, $this->events),
+            new IdentifyBookerHandler($this->persons, new BookingBookers($this->viewAppointmentsService), $this->readers, $this->events),
             new ForgetContactLeftUnattachedHandler($this->persons, $this->readers, $this->events),
             new ForgetContactLeftWithoutOrganizationHandler($this->persons, $this->readers, $this->events),
             new CollectTheMemberProfileHandler($this->persons, new AvailableLoginEmail($this->loginEmails, $this->persons), $this->events),
@@ -2185,12 +2185,12 @@ final class Application
             new CloseTheRemovedHostsBookingHandler($this->bookingPages, $this->events),
             new ChangeBookingLinkHandler($this->hostedPages, $this->bookingPages, $this->events),
             new BookSlotHandler($this->bookingPages, $this->appointments, new LinkAvailability($this->connectedCalendars, $this->hosts), $this->busyPeriods, $this->hostHolidays, $this->events),
-            new OpenOpportunityHandler($this->opportunities, $this->sellers, $this->dealOrganizations, new ProspectingInterlocutors($this->whichOrganizationsNameTheseContactsService), new ProspectingOpeningExchanges($this->consultHeldExchangesService), $this->events),
+            new OpenOpportunityHandler($this->opportunities, $this->sellers, $this->dealOrganizations, new ProspectingInterlocutors($this->whichOrganizationsNameTheseContactsService), new ProspectingOpeningExchanges($this->viewHeldExchangesService), $this->events),
             new MoveOpportunityHandler($this->opportunities, $this->sellers, $this->events),
-            new LinkExchangeToOpportunityHandler($this->opportunities, $this->sellers, new ProspectingLinkableExchanges($this->consultHeldExchangesService), $this->events),
+            new LinkExchangeToOpportunityHandler($this->opportunities, $this->sellers, new ProspectingLinkableExchanges($this->viewHeldExchangesService), $this->events),
             new UnlinkExchangeFromOpportunityHandler($this->opportunities, $this->sellers, $this->events),
             new UnlinkErasedExchangeHandler($this->opportunities, $this->events),
-            new LinkExchangeToItsOnlyOpenOpportunityHandler($this->opportunities, new InMemoryOpportunitySheetRetriever($this->database), new ProspectingLinkableExchanges($this->consultHeldExchangesService), $this->events),
+            new LinkExchangeToItsOnlyOpenOpportunityHandler($this->opportunities, new InMemoryOpportunitySheetRetriever($this->database), new ProspectingLinkableExchanges($this->viewHeldExchangesService), $this->events),
             new WinOpportunityHandler($this->opportunities, $this->sellers, $this->events),
             new LoseOpportunityHandler($this->opportunities, $this->sellers, $this->events),
             new ReviseOpportunityHandler($this->opportunities, $this->sellers, $this->dealOrganizations, new ProspectingInterlocutors($this->whichOrganizationsNameTheseContactsService), $this->events),
@@ -2206,10 +2206,10 @@ final class Application
      *
      * @return array<string, MemberResponse>
      */
-    public function consultMembers(ConsultMembers $query): array
+    public function viewMembers(ViewMembers $query): array
     {
         $kept = new KeptMembers();
-        ($this->consultMembersService)($query, $kept);
+        ($this->viewMembersService)($query, $kept);
 
         return $kept->members;
     }
@@ -2217,10 +2217,10 @@ final class Application
     /**
      * @return list<string>
      */
-    public function consultPublicHolidays(ConsultPublicHolidays $query): array
+    public function viewPublicHolidays(ViewPublicHolidays $query): array
     {
         $kept = new KeptPublicHolidays();
-        (new ConsultPublicHolidaysHandler($this->myAccountRetriever))($query, $kept);
+        (new ViewPublicHolidaysHandler($this->myAccountRetriever))($query, $kept);
 
         return $kept->days;
     }
@@ -2250,10 +2250,10 @@ final class Application
     /**
      * @return list<HeldExchangeResponse>
      */
-    public function consultHeldExchanges(ConsultHeldExchanges $query): array
+    public function viewHeldExchanges(ViewHeldExchanges $query): array
     {
         $kept = new KeptHeldExchanges();
-        ($this->consultHeldExchangesService)($query, $kept);
+        ($this->viewHeldExchangesService)($query, $kept);
 
         return $kept->exchanges;
     }
@@ -2261,10 +2261,10 @@ final class Application
     /**
      * @return list<HeldExchangeResponse>
      */
-    public function consultPlannedExchanges(ConsultPlannedExchanges $query): array
+    public function viewPlannedExchanges(ViewPlannedExchanges $query): array
     {
         $kept = new KeptHeldExchanges();
-        ($this->consultPlannedExchangesService)($query, $kept);
+        ($this->viewPlannedExchangesService)($query, $kept);
 
         return $kept->exchanges;
     }
@@ -2360,33 +2360,33 @@ final class Application
     /**
      * @return list<AppointmentResponse>
      */
-    public function consultAppointments(ConsultAppointments $query): array
+    public function viewAppointments(ViewAppointments $query): array
     {
         $kept = new KeptAppointments();
-        ($this->consultAppointmentsService)($query, $kept);
+        ($this->viewAppointmentsService)($query, $kept);
 
         return $kept->appointments;
     }
 
-    public function consultMyBookingPage(ConsultMyBookingPage $query): ?MyBookingPage
+    public function viewMyBookingPage(ViewMyBookingPage $query): ?MyBookingPage
     {
         $kept = new KeptMyBookingPage();
 
-        return $this->ask(new ConsultMyBookingPageHandler($this->myBookingPageRetriever, $this->connectedCalendars), $query, $kept) ? $kept->page : null;
+        return $this->ask(new ViewMyBookingPageHandler($this->myBookingPageRetriever, $this->connectedCalendars), $query, $kept) ? $kept->page : null;
     }
 
-    public function consultPublicBookingPage(ConsultPublicBookingPage $query): ?PublicBookingPage
+    public function viewPublicBookingPage(ViewPublicBookingPage $query): ?PublicBookingPage
     {
         $kept = new KeptPublicBookingPage();
 
-        return $this->ask(new ConsultPublicBookingPageHandler($this->publicBookingPageRetriever, $this->busyPeriods, new LinkAvailability($this->connectedCalendars, $this->hosts), $this->hostIdentities, $this->hostHolidays), $query, $kept) ? $kept->page : null;
+        return $this->ask(new ViewPublicBookingPageHandler($this->publicBookingPageRetriever, $this->busyPeriods, new LinkAvailability($this->connectedCalendars, $this->hosts), $this->hostIdentities, $this->hostHolidays), $query, $kept) ? $kept->page : null;
     }
 
-    public function consultPublicBookingCard(ConsultPublicBookingCard $query): ?PublicBookingCard
+    public function viewPublicBookingCard(ViewPublicBookingCard $query): ?PublicBookingCard
     {
         $kept = new KeptPublicBookingCard();
 
-        return $this->ask(new ConsultPublicBookingCardHandler($this->publicBookingPageRetriever, new LinkAvailability($this->connectedCalendars, $this->hosts), $this->hostIdentities), $query, $kept) ? $kept->card : null;
+        return $this->ask(new ViewPublicBookingCardHandler($this->publicBookingPageRetriever, new LinkAvailability($this->connectedCalendars, $this->hosts), $this->hostIdentities), $query, $kept) ? $kept->card : null;
     }
 
     /**
@@ -2415,10 +2415,10 @@ final class Application
         return $kept->organizationIds;
     }
 
-    public function consultProspectingStatuses(ConsultProspectingStatuses $query): KeptProspectingStatuses
+    public function viewProspectingStatuses(ViewProspectingStatuses $query): KeptProspectingStatuses
     {
         $kept = new KeptProspectingStatuses();
-        ($this->consultProspectingStatusesService)($query, $kept);
+        ($this->viewProspectingStatusesService)($query, $kept);
 
         return $kept;
     }

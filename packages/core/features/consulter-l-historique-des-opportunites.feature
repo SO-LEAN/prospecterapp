@@ -1,5 +1,5 @@
 # language: fr
-@ConsultOpportunityHistory
+@ViewOpportunityHistory
 Fonctionnalité: L'historique des opportunités
   En tant que prospecteur
   Je veux retrouver les opportunités closes

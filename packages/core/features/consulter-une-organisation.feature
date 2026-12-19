@@ -1,5 +1,5 @@
 # language: fr
-@ConsultOrganization
+@ViewOrganization
 Fonctionnalité: Consulter une organisation
   En tant que prospecteur
   Je veux consulter la fiche d'une organisation

@@ -10,10 +10,10 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Prospecting\Domain\Model\Exchange;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\ConsultOpportunities;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\OpportunityInList;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\StageInSheet;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunities\OpportunityInList;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunities\ViewOpportunities;
 use Tests\Core\Acceptance\Expect;
 use Tests\Core\Acceptance\Vocabulary;
 
@@ -38,28 +38,28 @@ final class OpportunitiesContext implements Context
     private ?array $opportunities = null;
 
     #[When('je consulte les opportunités de l\'organisation :organization')]
-    public function iConsultTheOrganizationsOpportunities(string $organization): void
+    public function iViewTheOrganizationsOpportunities(string $organization): void
     {
-        $this->opportunities = $this->application->consultOpportunities(new ConsultOpportunities($this->scenario->me()->id()->value, organizationId: $this->scenario->idOf($organization)));
+        $this->opportunities = $this->application->viewOpportunities(new ViewOpportunities($this->scenario->me()->id()->value, organizationId: $this->scenario->idOf($organization)));
     }
 
     #[When('je consulte les opportunités du contact :contact')]
-    public function iConsultTheContactsOpportunities(string $contact): void
+    public function iViewTheContactsOpportunities(string $contact): void
     {
-        $this->opportunities = $this->application->consultOpportunities(new ConsultOpportunities($this->scenario->me()->id()->value, contactId: $this->scenario->contactIdOf($contact)->value));
+        $this->opportunities = $this->application->viewOpportunities(new ViewOpportunities($this->scenario->me()->id()->value, contactId: $this->scenario->contactIdOf($contact)->value));
     }
 
     #[When('un prospecteur de :account consulte les opportunités du contact :contact')]
-    public function aProspectorOfConsultsTheContactsOpportunities(string $account, string $contact): void
+    public function aProspectorOfViewsTheContactsOpportunities(string $account, string $contact): void
     {
         $prospector = $this->scenario->aMemberOf('le prospecteur de '.$account, $account, Role::User, Role::Prospector)->id()->value;
-        $this->opportunities = $this->application->consultOpportunities(new ConsultOpportunities($prospector, contactId: $this->scenario->contactIdOf($contact)->value));
+        $this->opportunities = $this->application->viewOpportunities(new ViewOpportunities($prospector, contactId: $this->scenario->contactIdOf($contact)->value));
     }
 
     #[Then('je vois les opportunités :names')]
     public function iSeeTheOpportunities(string $names): void
     {
-        Expect::same(explode(', ', $names), array_map(static fn (OpportunityInList $shown): string => $shown->opportunity->name, $this->consulted()));
+        Expect::same(explode(', ', $names), array_map(static fn (OpportunityInList $shown): string => $shown->opportunity->name, $this->viewed()));
     }
 
     /**
@@ -106,13 +106,13 @@ final class OpportunitiesContext implements Context
 
     private function shown(string $name): OpportunityInList
     {
-        return Expect::present(array_find($this->consulted(), static fn (OpportunityInList $shown): bool => $shown->opportunity->name === $name), sprintf('"%s" is not listed', $name));
+        return Expect::present(array_find($this->viewed(), static fn (OpportunityInList $shown): bool => $shown->opportunity->name === $name), sprintf('"%s" is not listed', $name));
     }
 
     /**
      * @return list<OpportunityInList>
      */
-    private function consulted(): array
+    private function viewed(): array
     {
         return $this->opportunities ?? throw new \LogicException(sprintf('The opportunities were not read: %s', $this->application->refusal()?->getMessage()));
     }

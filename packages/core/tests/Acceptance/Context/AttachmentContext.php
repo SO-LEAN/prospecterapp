@@ -13,10 +13,10 @@ use Prospecter\Core\Prospecting\Application\Attachment\AttachFile\AttachFile;
 use Prospecter\Core\Prospecting\Application\Attachment\DownloadAttachment\AttachmentDownloadResponse;
 use Prospecter\Core\Prospecting\Application\Attachment\DownloadAttachment\DownloadAttachment;
 use Prospecter\Core\Prospecting\Application\Attachment\RemoveAttachment\RemoveAttachment;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\AttachmentDetail;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\ConsultExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\NoteExchange\NoteExchange;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultTimeline\ConsultTimeline;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\AttachmentDetail;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ViewExchange;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewTimeline\ViewTimeline;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\Direction;
 use Tests\Core\Acceptance\Expect;
@@ -98,7 +98,7 @@ final class AttachmentContext implements Context
     #[Then('le détail de l\'échange liste :')]
     public function theDetailLists(TableNode $table): void
     {
-        $detail = $this->application->consultExchange(new ConsultExchange($this->application->signedIn(), $this->scenario->theExchange(), $this->application->now()));
+        $detail = $this->application->viewExchange(new ViewExchange($this->application->signedIn(), $this->scenario->theExchange(), $this->application->now()));
         $detail = Expect::present($detail, sprintf('The exchange was expected, got: %s', $this->application->refusal()?->getMessage()));
         Expect::same($table->getColumn(0), array_map(static fn (AttachmentDetail $attachment): string => $attachment->name, $detail->attachments));
     }
@@ -106,7 +106,7 @@ final class AttachmentContext implements Context
     #[Then('le détail de l\'échange cache :count pièces jointes')]
     public function theDetailHidesTheAttachments(int $count): void
     {
-        $detail = $this->application->consultExchange(new ConsultExchange($this->application->signedIn(), $this->scenario->theExchange(), $this->application->now()));
+        $detail = $this->application->viewExchange(new ViewExchange($this->application->signedIn(), $this->scenario->theExchange(), $this->application->now()));
         $detail = Expect::present($detail, sprintf('The exchange was expected, got: %s', $this->application->refusal()?->getMessage()));
         Expect::same([[], $count], [$detail->attachments, $detail->hiddenAttachments]);
     }
@@ -114,7 +114,7 @@ final class AttachmentContext implements Context
     #[Then(':file est à rendre conforme')]
     public function theFileIsToMakeConform(string $file): void
     {
-        $detail = $this->application->consultExchange(new ConsultExchange($this->application->signedIn(), $this->scenario->theExchange(), $this->application->now()));
+        $detail = $this->application->viewExchange(new ViewExchange($this->application->signedIn(), $this->scenario->theExchange(), $this->application->now()));
         $attachment = array_find($detail->attachments ?? [], static fn (AttachmentDetail $attachment): bool => $attachment->name === $file);
         Expect::that(true === $attachment?->toMakeConform, sprintf('%s was expected to be made conform', $file));
     }
@@ -145,7 +145,7 @@ final class AttachmentContext implements Context
     #[Then('la timeline de :contact montre que l\'échange a :count pièces jointes')]
     public function theTimelineCountsTheAttachments(string $contact, int $count): void
     {
-        $timeline = $this->application->consultTimeline(new ConsultTimeline($this->application->signedIn(), $this->scenario->personIdOf($contact), $this->application->now()));
+        $timeline = $this->application->viewTimeline(new ViewTimeline($this->application->signedIn(), $this->scenario->personIdOf($contact), $this->application->now()));
         Expect::same([$count], array_map(static fn ($exchange): int => $exchange->attachmentCount, $timeline->exchanges ?? []));
     }
 

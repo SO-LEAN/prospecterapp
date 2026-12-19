@@ -49,9 +49,9 @@ final class GoogleClientContext implements Context
     }
 
     #[When('je consulte le client Google de mon compte')]
-    public function iConsultTheClient(): void
+    public function iViewTheClient(): void
     {
-        $this->application->consultMyAccountClients();
+        $this->application->viewMyAccountClients();
     }
 
     #[Then('mon compte n\'a pas de client Google')]
@@ -100,18 +100,18 @@ final class GoogleClientContext implements Context
     #[Then('les notifications de Gmail de :account sont poussées par :pushAccount')]
     public function theNotificationsArePushedBy(string $account, string $pushAccount): void
     {
-        Expect::same($pushAccount, $this->application->consultMailboxPusher($this->scenario->accountIdOf($account)->value)->pushAccount);
+        Expect::same($pushAccount, $this->application->viewMailboxPusher($this->scenario->accountIdOf($account)->value)->pushAccount);
     }
 
     #[Then('les notifications de Gmail de :account ne sont poussées par personne')]
     public function theNotificationsArePushedByNobody(string $account): void
     {
-        Expect::same(null, $this->application->consultMailboxPusher($this->scenario->accountIdOf($account)->value)->pushAccount);
+        Expect::same(null, $this->application->viewMailboxPusher($this->scenario->accountIdOf($account)->value)->pushAccount);
     }
 
     private function myGoogleClient(): ?AccountClient
     {
-        $clients = $this->application->consultMyAccountClients()->clients ?? [];
+        $clients = $this->application->viewMyAccountClients()->clients ?? [];
 
         return array_find($clients, static fn (AccountClient $client): bool => self::GOOGLE === $client->provider);
     }

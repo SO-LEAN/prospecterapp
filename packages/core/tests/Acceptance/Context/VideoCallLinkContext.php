@@ -6,8 +6,8 @@ namespace Tests\Core\Acceptance\Context;
 
 use Behat\Behat\Context\Context;
 use Behat\Step\Then;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\ConsultExchange;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\ExchangeDetail;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ViewExchange;
 use Tests\Core\Acceptance\Expect;
 
 /**
@@ -73,7 +73,7 @@ final class VideoCallLinkContext implements Context
 
     private function theVideoCall(): ExchangeDetail
     {
-        $detail = $this->application->consultExchange(new ConsultExchange($this->application->signedIn(), $this->scenario->theExchange(), $this->application->now()));
+        $detail = $this->application->viewExchange(new ViewExchange($this->application->signedIn(), $this->scenario->theExchange(), $this->application->now()));
 
         return Expect::present($detail, sprintf('The video call was expected, got: %s', $this->application->refusal()?->getMessage()));
     }

@@ -310,7 +310,7 @@ final class SignUpContext implements Context
     private function expectMySignUp(SignUpStatus $status, TableNode $table): void
     {
         $values = Vocabulary::values(Vocabulary::rows($table));
-        $signUp = Expect::present($this->application->consultMySignUp(Expect::present($this->mySignUp, 'I signed nothing up')), 'My sign-up is unknown');
+        $signUp = Expect::present($this->application->viewMySignUp(Expect::present($this->mySignUp, 'I signed nothing up')), 'My sign-up is unknown');
         Expect::same([$values['raison sociale'], $values['forme juridique'], $status->value], [$signUp->organizationCorporateName, $signUp->organizationForm, $signUp->status]);
     }
 }

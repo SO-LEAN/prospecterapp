@@ -8,7 +8,7 @@ use Prospecter\Core\Prospecting\Domain\Model\BookedAppointment;
 
 /**
  * Port: what a booker booked with a host through the host's public link. It is translated from Booking, the context
- * that keeps the appointments, through its published service `ConsultAppointmentsService` (ADR 0089, 0164).
+ * that keeps the appointments, through its published service `ViewAppointmentsService` (ADR 0089, 0164).
  */
 interface BookedAppointments
 {

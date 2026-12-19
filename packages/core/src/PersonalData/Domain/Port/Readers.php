@@ -10,7 +10,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
  * Port: the reader a member is. It translates from the context that knows an account's members (Accounts), through its
- * published service `ConsultMembersService` (ADR 0045, 0089).
+ * published service `ViewMembersService` (ADR 0045, 0089).
  */
 interface Readers
 {

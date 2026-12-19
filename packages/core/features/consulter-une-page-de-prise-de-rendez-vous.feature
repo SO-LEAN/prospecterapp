@@ -1,5 +1,5 @@
 # language: fr
-@ConsultPublicBookingPage
+@ViewPublicBookingPage
 Fonctionnalité: Consulter une page de prise de rendez-vous
   En tant que personne à qui un prospecteur a donné son lien public
   Je veux voir ses créneaux, de la durée qu'il a choisie, à partir de demain et sur deux semaines, sans me connecter

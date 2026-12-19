@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\ToDos;
 
-use Prospecter\Core\Prospecting\Application\ToDo\ConsultToDo\ConsultToDo;
-use Prospecter\Core\Prospecting\Application\ToDo\ConsultToDo\KeptToDo;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewToDo\KeptToDo;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewToDo\ViewToDo;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -18,7 +18,7 @@ use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
  */
 final readonly class ToDoResolver implements ValueResolverInterface
 {
-    public function __construct(#[Target] private QueryHandler $consultToDo)
+    public function __construct(#[Target] private QueryHandler $viewToDo)
     {
     }
 
@@ -40,7 +40,7 @@ final readonly class ToDoResolver implements ValueResolverInterface
     public function read(string $id): ToDoInList
     {
         $kept = new KeptToDo();
-        $this->consultToDo->__invoke(new ConsultToDo($id), $kept);
+        $this->viewToDo->__invoke(new ViewToDo($id), $kept);
 
         return $kept->toDo;
     }

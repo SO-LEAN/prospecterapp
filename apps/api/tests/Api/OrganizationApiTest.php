@@ -40,7 +40,7 @@ class OrganizationApiTest extends ApiTestCase
         $this->login();
     }
 
-    public function testStartProspectingThenConsult(): void
+    public function testStartProspectingThenView(): void
     {
         $started = $this->requestJson('POST', '/api/organizations', self::ACME);
 

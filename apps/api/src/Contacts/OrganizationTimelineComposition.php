@@ -12,12 +12,12 @@ use App\Prospecting\TimelineResourceFactory;
 use App\Security\IntentLinks;
 use App\Shared\Links;
 use App\Shared\Resource\LinkResource;
-use Prospecter\Core\Connectors\Application\MailImport\ConsultMailCatchUpIntents\ConsultMailCatchUpIntents;
+use Prospecter\Core\Connectors\Application\MailImport\ViewMailCatchUpIntents\ViewMailCatchUpIntents;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultExchangesToMakeConform\ConsultExchangesToMakeConform;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultOrganizationTimeline\ConsultOrganizationTimeline;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultOrganizationUpcomingExchanges\ConsultOrganizationUpcomingExchanges;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewExchangesToMakeConform\ViewExchangesToMakeConform;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationTimeline\ViewOrganizationTimeline;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationUpcomingExchanges\ViewOrganizationUpcomingExchanges;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -34,13 +34,13 @@ final readonly class OrganizationTimelineComposition
 {
     public function __construct(
         #[Target]
-        private QueryHandler $consultOrganizationTimeline,
+        private QueryHandler $viewOrganizationTimeline,
         #[Target]
-        private QueryHandler $consultExchangesToMakeConform,
+        private QueryHandler $viewExchangesToMakeConform,
         #[Target]
-        private QueryHandler $consultOrganizationUpcomingExchanges,
+        private QueryHandler $viewOrganizationUpcomingExchanges,
         #[Target]
-        private QueryHandler $consultMailCatchUpIntents,
+        private QueryHandler $viewMailCatchUpIntents,
         private TimelineResourceFactory $timelines,
         private PersonsOfAViewComposition $personsOfAView,
         private Links $links,
@@ -52,9 +52,9 @@ final readonly class OrganizationTimelineComposition
     public function read(string $reader, OrganizationSheet $organization, ?string $after = null): OrganizationTimelineResource
     {
         $presenter = OrganizationTimelinePresenter::ofTheTimeline($this->timelines, $this->links);
-        $this->consultOrganizationTimeline->__invoke(new ConsultOrganizationTimeline(prospectorId: $reader, organizationId: $organization->id, asOf: $this->clock->now(), after: $after), $presenter);
+        $this->viewOrganizationTimeline->__invoke(new ViewOrganizationTimeline(prospectorId: $reader, organizationId: $organization->id, asOf: $this->clock->now(), after: $after), $presenter);
         $mail = new OrganizationMailPresenter($this->links, $this->intentLinks, $organization->id);
-        $this->consultMailCatchUpIntents->__invoke(ConsultMailCatchUpIntents::ofOrganization($reader, $organization->id), $mail);
+        $this->viewMailCatchUpIntents->__invoke(ViewMailCatchUpIntents::ofOrganization($reader, $organization->id), $mail);
 
         return $this->withItsPersons($reader, $presenter, $mail->links->reimportGmail);
     }
@@ -65,7 +65,7 @@ final readonly class OrganizationTimelineComposition
     public function readUpcoming(string $reader, OrganizationSheet $organization, ?string $after = null): OrganizationTimelineResource
     {
         $presenter = OrganizationTimelinePresenter::ofWhatIsToCome($this->timelines, $this->links);
-        $this->consultOrganizationUpcomingExchanges->__invoke(new ConsultOrganizationUpcomingExchanges(prospectorId: $reader, organizationId: $organization->id, asOf: $this->clock->now(), after: $after), $presenter);
+        $this->viewOrganizationUpcomingExchanges->__invoke(new ViewOrganizationUpcomingExchanges(prospectorId: $reader, organizationId: $organization->id, asOf: $this->clock->now(), after: $after), $presenter);
 
         return $this->withItsPersons($reader, $presenter);
     }
@@ -76,7 +76,7 @@ final readonly class OrganizationTimelineComposition
     public function readToMakeConform(string $reader, OrganizationSheet $organization, ?string $after = null): OrganizationTimelineResource
     {
         $presenter = OrganizationTimelinePresenter::ofTheExchangesToMakeConform($this->timelines, $this->links);
-        $this->consultExchangesToMakeConform->__invoke(new ConsultExchangesToMakeConform($reader, $organization->id, $after), $presenter);
+        $this->viewExchangesToMakeConform->__invoke(new ViewExchangesToMakeConform($reader, $organization->id, $after), $presenter);
 
         return $this->withItsPersons($reader, $presenter);
     }

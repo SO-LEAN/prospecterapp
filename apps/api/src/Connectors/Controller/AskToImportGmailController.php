@@ -13,9 +13,9 @@ use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Connectors\Application\AccountClient;
-use Prospecter\Core\Connectors\Application\Connection\ConsultMyConnections\ConsultMyConnections;
-use Prospecter\Core\Connectors\Application\Connection\ConsultMyConnections\KeptConnections;
 use Prospecter\Core\Connectors\Application\Connection\MyConnection;
+use Prospecter\Core\Connectors\Application\Connection\ViewMyConnections\KeptConnections;
+use Prospecter\Core\Connectors\Application\Connection\ViewMyConnections\ViewMyConnections;
 use Prospecter\Core\Connectors\Application\MailImport\AskToImportMail\AskToImportMail;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
@@ -37,7 +37,7 @@ final readonly class AskToImportGmailController
         private ClockInterface $clock,
         private GoogleAuthorization $googleAuthorization,
         #[Target]
-        private QueryHandler $consultMyConnections,
+        private QueryHandler $viewMyConnections,
         private JsonResponses $jsonResponses,
     ) {
     }
@@ -62,7 +62,7 @@ final readonly class AskToImportGmailController
     private function myConnections(User $user): KeptConnections
     {
         $kept = new KeptConnections();
-        $this->consultMyConnections->__invoke(new ConsultMyConnections($user->memberId(), $this->clock->now()), $kept);
+        $this->viewMyConnections->__invoke(new ViewMyConnections($user->memberId(), $this->clock->now()), $kept);
 
         return $kept;
     }

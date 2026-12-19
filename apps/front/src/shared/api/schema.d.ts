@@ -126,40 +126,6 @@ export interface paths {
         patch: operations["patch_api_me_change_reminders"];
         trace?: never;
     };
-    "/api/me/sales-calendar": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get my account's sales calendar over a year or a month: the public holidays of its region, a weekend one included, and the likely bridges. The account's postal code gives the region: Alsace-Moselle adds Good Friday and Saint Stephen's Day */
-        get: operations["get_api_me_sales_calendar"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/me/team": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get my team: the members of my account, in the order they were registered, with their roles. */
-        get: operations["get_api_me_team"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/me/team/members": {
         parameters: {
             query?: never;
@@ -254,6 +220,40 @@ export interface paths {
         };
         /** Read what a member of my account still has in progress, before removing them. */
         get: operations["get_api_me_team_member_removal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/sales-calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my account's sales calendar over a year or a month: the public holidays of its region, a weekend one included, and the likely bridges. The account's postal code gives the region: Alsace-Moselle adds Good Friday and Saint Stephen's Day */
+        get: operations["get_api_me_sales_calendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my team: the members of my account, in the order they were registered, with their roles. */
+        get: operations["get_api_me_team"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1713,40 +1713,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/exchanges/{id}/google-sync": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get the state of an exchange's push into my Google calendar: pending, synced or failed. There is none while the exchange is not pushed into my calendar */
-        get: operations["get_api_exchanges_google_sync"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/me/connections": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get my connections to outside services in the state last seen, without asking the services */
-        get: operations["get_api_me_connections"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/accounts/{account}/gmail-notifications": {
         parameters: {
             query?: never;
@@ -1844,6 +1810,40 @@ export interface paths {
         post?: never;
         /** Stop importing my Gmail e-mails. My mailbox no longer notifies Prospecter. The exchanges already imported stay, and my calendar stays connected (ADR 0154) */
         delete: operations["delete_api_me_connections_google_stop_gmail_import"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exchanges/{id}/google-sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the state of an exchange's push into my Google calendar: pending, synced or failed. There is none while the exchange is not pushed into my calendar */
+        get: operations["get_api_exchanges_google_sync"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my connections to outside services in the state last seen, without asking the services */
+        get: operations["get_api_me_connections"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2403,40 +2403,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/me/booking-page": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get my booking page: my windows, my inactive periods that have not ended on my clock, my channels, whether it is open, its link, and whether my calendar is connected */
-        get: operations["get_api_booking_page"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/booking-pages/{code}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get the booking page that a public link leads to, without signing in: its slots for 14 days from tomorrow, free or taken, and how its host meets bookers. A closed, changed or unknown link, an oversized code, or a host without a connected calendar shows nothing, and the answer does not say why */
-        get: operations["get_api_public_booking_page"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/me/booking-page/channels": {
         parameters: {
             query?: never;
@@ -2486,6 +2452,40 @@ export interface paths {
         head?: never;
         /** Set my weekly windows in my clock's time zone. They replace the former ones. A day may hold several windows that do not overlap. A window starts and ends on a quarter hour and lasts at least 15 minutes */
         patch: operations["patch_api_booking_page_set_windows"];
+        trace?: never;
+    };
+    "/api/me/booking-page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my booking page: my windows, my inactive periods that have not ended on my clock, my channels, whether it is open, its link, and whether my calendar is connected */
+        get: operations["get_api_booking_page"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/booking-pages/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the booking page that a public link leads to, without signing in: its slots for 14 days from tomorrow, free or taken, and how its host meets bookers. A closed, changed or unknown link, an oversized code, or a host without a connected calendar shows nothing, and the answer does not say why */
+        get: operations["get_api_public_booking_page"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/identifications": {
@@ -2562,20 +2562,6 @@ export interface components {
             /** @default null */
             minutesBefore: number | null;
         };
-        SalesCalendarQuery: {
-            /**
-             * @description The year
-             * @default null
-             * @example 2026
-             */
-            year: number | null;
-            /**
-             * @description The month, from 1 to 12. Without it, the whole year
-             * @default null
-             * @example 4
-             */
-            month: number | null;
-        };
         MemberInvitationInput: {
             /**
              * @description The email the member signs in with, unique on the platform
@@ -2609,6 +2595,20 @@ export interface components {
             form: string | null;
             /** @default null */
             type: string | null;
+        };
+        SalesCalendarQuery: {
+            /**
+             * @description The year
+             * @default null
+             * @example 2026
+             */
+            year: number | null;
+            /**
+             * @description The month, from 1 to 12. Without it, the whole year
+             * @default null
+             * @example 4
+             */
+            month: number | null;
         };
         ContactInput: {
             /** @default  */
@@ -3783,6 +3783,12 @@ export interface components {
             minutesBefore: 0 | 5 | 10 | 15 | 30 | 60;
             _links: components["schemas"]["RemindersLinksResource"];
         };
+        MemberRemovalResource: {
+            /** @description The exchanges they still have planned from now on, booked appointments included */
+            upcomingExchanges: number;
+            /** @description The to-dos they have not done yet */
+            openToDos: number;
+        };
         PublicHolidayResource: {
             /**
              * Format: date
@@ -3833,12 +3839,6 @@ export interface components {
             /** @description Every zone's school holidays that overlap the period, from the last synchronization with the National Education */
             schoolHolidays: components["schemas"]["SchoolHolidaysResource"][];
             _links: components["schemas"]["SalesCalendarLinksResource"];
-        };
-        MemberRemovalResource: {
-            /** @description The exchanges they still have planned from now on, booked appointments included */
-            upcomingExchanges: number;
-            /** @description The to-dos they have not done yet */
-            openToDos: number;
         };
         OrganizationContactLinksResource: {
             self: components["schemas"]["LinkResource"];
@@ -5944,98 +5944,6 @@ export interface operations {
             };
         };
     };
-    get_api_me_sales_calendar: {
-        parameters: {
-            query?: {
-                /**
-                 * @description The year
-                 * @example 2026
-                 */
-                year?: number | null;
-                /**
-                 * @description The month, from 1 to 12. Without it, the whole year
-                 * @example 4
-                 */
-                month?: number | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description My sales calendar */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SalesCalendarResource"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The signed-in user is not a user */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemResource"];
-                };
-            };
-            /** @description Invalid period: a missing year, a year outside 2000 to 2100, or a month outside 1 to 12 */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemResource"];
-                };
-            };
-        };
-    };
-    get_api_me_team: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description My team */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TeamResource"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The signed-in user is not a user */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemResource"];
-                };
-            };
-        };
-    };
     post_api_me_team_register_member: {
         parameters: {
             query?: never;
@@ -6317,6 +6225,98 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    get_api_me_sales_calendar: {
+        parameters: {
+            query?: {
+                /**
+                 * @description The year
+                 * @example 2026
+                 */
+                year?: number | null;
+                /**
+                 * @description The month, from 1 to 12. Without it, the whole year
+                 * @example 4
+                 */
+                month?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My sales calendar */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesCalendarResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a user */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid period: a missing year, a year outside 2000 to 2100, or a month outside 1 to 12 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_me_team: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My team */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a user */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
             };
         };
     };
@@ -12205,89 +12205,6 @@ export interface operations {
             };
         };
     };
-    get_api_exchanges_google_sync: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Its push state */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ExchangeSyncResource"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Not a prospector */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemResource"];
-                };
-            };
-            /** @description Unknown exchange, or one of another account */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemResource"];
-                };
-            };
-        };
-    };
-    get_api_me_connections: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description My connections */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConnectionsResource"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The signed-in user is not a user */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemResource"];
-                };
-            };
-        };
-    };
     post_api_gmail_notifications: {
         parameters: {
             query?: never;
@@ -12586,6 +12503,89 @@ export interface operations {
             };
             /** @description No connection to Google */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_exchanges_google_sync: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Its push state */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeSyncResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown exchange, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_me_connections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My connections */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionsResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a user */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -14817,79 +14817,6 @@ export interface operations {
             };
         };
     };
-    get_api_booking_page: {
-        parameters: {
-            query?: {
-                /**
-                 * @description The reader's time zone, by its name in the time zone database. UTC by default.
-                 * @example Europe/Paris
-                 */
-                timeZone?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description My booking page, closed and empty until I set it */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BookingPageResource"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description An unknown time zone */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemResource"];
-                };
-            };
-        };
-    };
-    get_api_public_booking_page: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                code: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The booking page, kept 30 seconds */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PublicBookingPageResource"];
-                };
-            };
-            /** @description This link was opened too often in the last minute: `tooManyRequests`, try again after `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemResource"];
-                };
-            };
-        };
-    };
     patch_api_booking_page_offer_channels: {
         parameters: {
             query?: never;
@@ -14999,6 +14926,79 @@ export interface operations {
             };
             /** @description A window too short or off the quarter hour, two overlapping windows on the same day, or an unknown day or time zone */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_booking_page: {
+        parameters: {
+            query?: {
+                /**
+                 * @description The reader's time zone, by its name in the time zone database. UTC by default.
+                 * @example Europe/Paris
+                 */
+                timeZone?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My booking page, closed and empty until I set it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingPageResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unknown time zone */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_public_booking_page: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The booking page, kept 30 seconds */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicBookingPageResource"];
+                };
+            };
+            /** @description This link was opened too often in the last minute: `tooManyRequests`, try again after `Retry-After` seconds */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

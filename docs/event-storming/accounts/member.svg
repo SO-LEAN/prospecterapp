@@ -14,7 +14,7 @@
 <path class="marker" stroke-width="3.4" d="M973,5797.8 C1007.0,5791.5 1005.0,5807.4 1039,5801.1"/><path class="marker" stroke-width="3.4" d="M1039,5801.1 L1026.6,5797.3 M1039,5801.1 L1028.7,5809.1"/>
 <path class="marker" stroke-width="3.4" d="M973,5797.8 C1007.0,5798.6 1005.0,5987.9 1039,5988.7"/><path class="marker" stroke-width="3.4" d="M1039,5988.7 L1027.6,5982.4 M1039,5988.7 L1027.3,5994.4"/>
 <path class="marker" stroke-width="3.4" d="M973,5797.8 C1007.0,5801.3 1005.0,6172.4 1039,6175.9"/><path class="marker" stroke-width="3.4" d="M1039,6175.9 L1028.2,6168.7 M1039,6175.9 L1026.9,6180.7"/>
-<path class="marker" stroke-width="3.4" d="M455,5154.2 Q480.3,5152.7 505.5,5155.3 Q530.8,5151.8 556.0,5154.4 M556,5154.2 Q556.0,5478.4 556.0,5477.3 Q556.0,5801.7 556.0,5799.2"/><path class="marker" stroke-width="3.4" stroke-dasharray="4 9" d="M556,5157 Q549.0,5155.3 542.0,5156.4 Q535.0,5159.2 528.0,5157.0"/><path class="marker" stroke-width="3.4" d="M528,5157 l-9,-6 M528,5157 l-9,6"/><path class="marker" stroke-width="3.4" stroke-dasharray="4 9" d="M556,5399 Q549.0,5397.3 542.0,5398.4 Q535.0,5401.2 528.0,5399.0"/><path class="marker" stroke-width="3.4" d="M528,5399 l-9,-6 M528,5399 l-9,6"/><path class="marker" stroke-width="3.4" stroke-dasharray="4 9" d="M556,5799 Q549.0,5797.3 542.0,5798.4 Q535.0,5801.2 528.0,5799.0"/><path class="marker" stroke-width="3.4" d="M528,5799 l-9,-6 M528,5799 l-9,6"/>
+<path class="marker" stroke-width="3.4" d="M455,5153.9 Q480.3,5150.9 505.5,5154.3 Q530.8,5154.8 556.0,5153.6 M556,5151.9 Q556.0,5473.0 556.0,5471.5 Q556.0,5793.1 556.0,5794.4"/><path class="marker" stroke-width="3.4" stroke-dasharray="4 9" d="M556,5151.9 Q549.0,5150.2 542.0,5151.3 Q535.0,5154.1 528.0,5151.9"/><path class="marker" stroke-width="3.4" d="M528,5151.9 l-9,-6 M528,5151.9 l-9,6"/><path class="marker" stroke-width="3.4" stroke-dasharray="4 9" d="M556,5393.9 Q549.0,5392.2 542.0,5393.3 Q535.0,5396.1 528.0,5393.9"/><path class="marker" stroke-width="3.4" d="M528,5393.9 l-9,-6 M528,5393.9 l-9,6"/><path class="marker" stroke-width="3.4" stroke-dasharray="4 9" d="M556,5793.9 Q549.0,5792.2 542.0,5793.3 Q535.0,5796.1 528.0,5793.9"/><path class="marker" stroke-width="3.4" d="M528,5793.9 l-9,-6 M528,5793.9 l-9,6"/>
 
 
 
@@ -22,11 +22,11 @@
 
 
 
-<g transform="translate(319 5088.2) rotate(-1.84 66 66)"><rect width="132" height="132" rx="1" fill="#a9e190" stroke="#000" stroke-opacity="0.12"/><text font-family='"Wall Hand", "Patrick Hand", cursive' font-size="21" fill="#1b2030" text-anchor="middle"><tspan x="66" y="70.5">My team</tspan></text></g>
+<g transform="translate(319 5087.9) rotate(-0.66 66 66)"><rect width="132" height="132" rx="1" fill="#a9e190" stroke="#000" stroke-opacity="0.12"/><text font-family='"Wall Hand", "Patrick Hand", cursive' font-size="21" fill="#1b2030" text-anchor="middle"><tspan x="66" y="70.5">My team</tspan></text></g>
 <g transform="translate(250 5083.2) rotate(-0.00 35 35)"><rect width="70" height="70" rx="1" fill="#ffe257" stroke="#000" stroke-opacity="0.12"/><g transform="translate(20 5) scale(1)" fill="none" stroke="#1b2030" stroke-width="1.9" stroke-linecap="round"><circle cx="15" cy="6" r="4"/><path d="M15 10v10M7 14.5h16M15 20l-6 8M15 20l6 8"/></g><text font-family='"Wall Hand", "Patrick Hand", cursive' font-size="12.5" fill="#1b2030" text-anchor="middle"><tspan x="35" y="45">Personal</tspan><tspan x="35" y="57.3">data manager</tspan></text></g>
 <g transform="translate(250 5161) rotate(-0.90 35 35)"><rect width="70" height="70" rx="1" fill="#ffe257" stroke="#000" stroke-opacity="0.12"/><g transform="translate(20 5) scale(1)" fill="none" stroke="#1b2030" stroke-width="1.9" stroke-linecap="round"><circle cx="15" cy="6" r="4"/><path d="M15 10v10M7 14.5h16M15 20l-6 8M15 20l6 8"/></g><text font-family='"Wall Hand", "Patrick Hand", cursive' font-size="12.5" fill="#1b2030" text-anchor="middle"><tspan x="35" y="45">Prospector</tspan></text></g>
 <g transform="translate(250 5233) rotate(2.19 35 35)"><rect width="70" height="70" rx="1" fill="#ffe257" stroke="#000" stroke-opacity="0.12"/><g transform="translate(20 5) scale(1)" fill="none" stroke="#1b2030" stroke-width="1.9" stroke-linecap="round"><circle cx="15" cy="6" r="4"/><path d="M15 10v10M7 14.5h16M15 20l-6 8M15 20l6 8"/></g><text font-family='"Wall Hand", "Patrick Hand", cursive' font-size="12.5" fill="#1b2030" text-anchor="middle"><tspan x="35" y="45">Member</tspan></text></g>
-<g transform="translate(306 5074.9) rotate(-5.19 16 16)"><circle cx="16" cy="16" r="16" fill="#ffe257" stroke="#1b2030" stroke-opacity="0.55" stroke-width="1.5"/><g transform="translate(5 5) scale(0.7333333333333333)" fill="none" stroke="#1b2030" stroke-width="1.9" stroke-linecap="round"><rect x="10" y="3" width="10" height="8" rx="2"/><path d="M15 3V.8M13 7h.1M17 7h.1M15 11v9M7 15h16M15 20l-6 8M15 20l6 8"/></g></g>
+<g transform="translate(306 5070.2) rotate(-1.65 16 16)"><circle cx="16" cy="16" r="16" fill="#ffe257" stroke="#1b2030" stroke-opacity="0.55" stroke-width="1.5"/><g transform="translate(5 5) scale(0.7333333333333333)" fill="none" stroke="#1b2030" stroke-width="1.9" stroke-linecap="round"><rect x="10" y="3" width="10" height="8" rx="2"/><path d="M15 3V.8M13 7h.1M17 7h.1M15 11v9M7 15h16M15 20l-6 8M15 20l6 8"/></g></g>
 
 
 
@@ -44,12 +44,12 @@
 
 
 
-<g transform="translate(319 6305.9) rotate(-1.64 66 66)"><rect width="132" height="132" rx="1" fill="#a9e190" stroke="#000" stroke-opacity="0.12"/><text font-family='"Wall Hand", "Patrick Hand", cursive' font-size="21" fill="#1b2030" text-anchor="middle"><tspan x="66" y="70.5">Members</tspan></text></g>
+
+
+<g transform="translate(319 6310) rotate(0.88 66 66)"><rect width="132" height="132" rx="1" fill="#a9e190" stroke="#000" stroke-opacity="0.12"/><text font-family='"Wall Hand", "Patrick Hand", cursive' font-size="21" fill="#1b2030" text-anchor="middle"><tspan x="66" y="70.5">Members</tspan></text></g>
 <g transform="translate(250 6305.2) rotate(-0.00 35 35)"><rect width="70" height="70" rx="1" fill="#ffe257" stroke="#000" stroke-opacity="0.12"/><g transform="translate(20 5) scale(1)" fill="none" stroke="#1b2030" stroke-width="1.9" stroke-linecap="round"><circle cx="15" cy="6" r="4"/><path d="M15 10v10M7 14.5h16M15 20l-6 8M15 20l6 8"/></g><text font-family='"Wall Hand", "Patrick Hand", cursive' font-size="12.5" fill="#1b2030" text-anchor="middle"><tspan x="35" y="45">Personal</tspan><tspan x="35" y="57.3">data manager</tspan></text></g>
 <g transform="translate(250 6383) rotate(-0.90 35 35)"><rect width="70" height="70" rx="1" fill="#ffe257" stroke="#000" stroke-opacity="0.12"/><g transform="translate(20 5) scale(1)" fill="none" stroke="#1b2030" stroke-width="1.9" stroke-linecap="round"><circle cx="15" cy="6" r="4"/><path d="M15 10v10M7 14.5h16M15 20l-6 8M15 20l6 8"/></g><text font-family='"Wall Hand", "Patrick Hand", cursive' font-size="12.5" fill="#1b2030" text-anchor="middle"><tspan x="35" y="45">Prospector</tspan></text></g>
-<g transform="translate(306 6296.6) rotate(-7.63 16 16)"><circle cx="16" cy="16" r="16" fill="#ffe257" stroke="#1b2030" stroke-opacity="0.55" stroke-width="1.5"/><g transform="translate(5 5) scale(0.7333333333333333)" fill="none" stroke="#1b2030" stroke-width="1.9" stroke-linecap="round"><rect x="10" y="3" width="10" height="8" rx="2"/><path d="M15 3V.8M13 7h.1M17 7h.1M15 11v9M7 15h16M15 20l-6 8M15 20l6 8"/></g></g>
-
-
+<g transform="translate(306 6295.6) rotate(-7.10 16 16)"><circle cx="16" cy="16" r="16" fill="#ffe257" stroke="#1b2030" stroke-opacity="0.55" stroke-width="1.5"/><g transform="translate(5 5) scale(0.7333333333333333)" fill="none" stroke="#1b2030" stroke-width="1.9" stroke-linecap="round"><rect x="10" y="3" width="10" height="8" rx="2"/><path d="M15 3V.8M13 7h.1M17 7h.1M15 11v9M7 15h16M15 20l-6 8M15 20l6 8"/></g></g>
 
 
 

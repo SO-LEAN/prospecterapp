@@ -8,14 +8,14 @@ use App\Contacts\Resource\OrganizationOfContactResource;
 use App\Contacts\Resource\OrganizationsOfContactResource;
 use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\ConsultOrganizationsOfContactsOutput;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\OrganizationOfContact;
+use Prospecter\Core\Prospecting\Application\Contact\ViewOrganizationsOfContacts\OrganizationOfContact;
+use Prospecter\Core\Prospecting\Application\Contact\ViewOrganizationsOfContacts\ViewOrganizationsOfContactsOutput;
 
 /**
  * Presents one contact's organizations, each with its logo and a link to it (ADR 0085). A contact the reader does not reach has
  * none.
  */
-final class OrganizationsOfContactPresenter implements ConsultOrganizationsOfContactsOutput
+final class OrganizationsOfContactPresenter implements ViewOrganizationsOfContactsOutput
 {
     public private(set) OrganizationsOfContactResource $resource;
 

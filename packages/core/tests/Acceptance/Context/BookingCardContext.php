@@ -8,9 +8,9 @@ use Behat\Behat\Context\Context;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Booking\Application\BookingPage\ConsultMyBookingPage\ConsultMyBookingPage;
-use Prospecter\Core\Booking\Application\PublicLink\ConsultPublicBookingCard\ConsultPublicBookingCard;
+use Prospecter\Core\Booking\Application\BookingPage\ViewMyBookingPage\ViewMyBookingPage;
 use Prospecter\Core\Booking\Application\PublicLink\PublicBookingCard;
+use Prospecter\Core\Booking\Application\PublicLink\ViewPublicBookingCard\ViewPublicBookingCard;
 use Tests\Core\Acceptance\Expect;
 
 /**
@@ -34,7 +34,7 @@ final class BookingCardContext implements Context
     #[When('un robot d\'aperçu lit le lien public :code')]
     public function aPreviewRobotReadsThePublicLink(string $code): void
     {
-        $this->card = $this->application->consultPublicBookingCard(new ConsultPublicBookingCard($code));
+        $this->card = $this->application->viewPublicBookingCard(new ViewPublicBookingCard($code));
     }
 
     #[Then('la carte présente :name de :organization, avec la photo :picture')]
@@ -68,7 +68,7 @@ final class BookingCardContext implements Context
 
     private function myCode(): string
     {
-        $page = $this->application->consultMyBookingPage(new ConsultMyBookingPage($this->application->signedIn(), $this->application->readerClock()->getName(), $this->application->now()));
+        $page = $this->application->viewMyBookingPage(new ViewMyBookingPage($this->application->signedIn(), $this->application->readerClock()->getName(), $this->application->now()));
 
         return $page->code ?? '';
     }

@@ -1,5 +1,5 @@
 # language: fr
-@ConsultSleepingOpportunities
+@ViewSleepingOpportunities
 Fonctionnalité: Les opportunités qui dorment
   En tant que prospecteur
   Je veux voir les affaires que je laisse s'endormir

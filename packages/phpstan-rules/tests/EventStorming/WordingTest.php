@@ -31,27 +31,27 @@ final class WordingTest extends TestCase
 
     public function testAReadModelIsNamedAfterWhatItsQueryPresents(): void
     {
-        self::assertSame('My booking page', Wording::ofReadModel('ConsultMyBookingPage', 'MyBookingPage'));
+        self::assertSame('My booking page', Wording::ofReadModel('ViewMyBookingPage', 'MyBookingPage'));
     }
 
     public function testAReadModelPresentingNothingIsNamedAfterWhatItsQueryAsksFor(): void
     {
-        self::assertSame('Appointments', Wording::ofReadModel('ConsultAppointments', null));
+        self::assertSame('Appointments', Wording::ofReadModel('ViewAppointments', null));
     }
 
     public function testAReadModelDropsTheSuffixOfAPresenterNamedAfterTheResponse(): void
     {
-        self::assertSame('Figures', Wording::ofReadModel('ConsultFigures', 'FiguresResponse'));
+        self::assertSame('Figures', Wording::ofReadModel('ViewFigures', 'FiguresResponse'));
     }
 
     public function testAReadModelDropsTheSuffixOfEachPresenterNamedAfterTheResponse(): void
     {
-        self::assertSame('Figures pending recipients', Wording::ofReadModel('ConsultFigures', 'FiguresResponse, PendingRecipientsResponse'));
+        self::assertSame('Figures pending recipients', Wording::ofReadModel('ViewFigures', 'FiguresResponse, PendingRecipientsResponse'));
     }
 
     public function testAPresenterKeepsResponseWhenItDoesNotEndItsName(): void
     {
-        self::assertSame('Response times', Wording::ofReadModel('ConsultResponseTimes', 'ResponseTimes'));
+        self::assertSame('Response times', Wording::ofReadModel('ViewResponseTimes', 'ResponseTimes'));
     }
 
     public function testAMemberIsTheActorOfTheirRole(): void

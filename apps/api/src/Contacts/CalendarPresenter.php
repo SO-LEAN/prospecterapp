@@ -9,8 +9,8 @@ use App\Prospecting\Resource\ExchangeResource;
 use App\Prospecting\TimelineResourceFactory;
 use App\ToDos\Resource\ToDoLinksResource;
 use App\ToDos\ToDoResourceFactory;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultCalendar\Calendar;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultCalendar\ConsultCalendarOutput;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\Calendar;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\ViewCalendarOutput;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 
 /**
@@ -19,7 +19,7 @@ use Prospecter\Core\Prospecting\Application\ToDoInList;
  * to-dos, because their text may hold some. The calendar says what is late among what it shows. One presenter serves
  * one call (ADR 0085, 0217).
  */
-final class CalendarPresenter implements ConsultCalendarOutput
+final class CalendarPresenter implements ViewCalendarOutput
 {
     public private(set) Calendar $calendar;
 

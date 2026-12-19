@@ -10,7 +10,7 @@ use App\Shared\Mcp\ToolResults;
 use App\Tags\SuggestedTagsPresenter;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultSuggestedTags\ConsultSuggestedTags;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewSuggestedTags\ViewSuggestedTags;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
@@ -20,7 +20,7 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 #[Adapts('api_tags')]
 final readonly class ShowSuggestedTagsTool
 {
-    public function __construct(private ToolAccess $access, #[Target] private QueryHandler $consultSuggestedTags, private ToolResults $results)
+    public function __construct(private ToolAccess $access, #[Target] private QueryHandler $viewSuggestedTags, private ToolResults $results)
     {
     }
 
@@ -32,7 +32,7 @@ final readonly class ShowSuggestedTagsTool
     {
         $this->access->denyUnlessGranted('ROLE_PROSPECTOR');
         $presenter = new SuggestedTagsPresenter();
-        $this->consultSuggestedTags->__invoke(new ConsultSuggestedTags($this->access->member()->memberId()), $presenter);
+        $this->viewSuggestedTags->__invoke(new ViewSuggestedTags($this->access->member()->memberId()), $presenter);
 
         return $this->results->of($presenter->resource);
     }

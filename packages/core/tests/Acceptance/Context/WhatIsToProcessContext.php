@@ -9,8 +9,8 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultWhatIsToProcess\ConsultWhatIsToProcess;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultWhatIsToProcess\WhatIsToProcess;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewWhatIsToProcess\ViewWhatIsToProcess;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewWhatIsToProcess\WhatIsToProcess;
 use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
@@ -29,9 +29,9 @@ final class WhatIsToProcessContext implements Context
     private ?WhatIsToProcess $toProcess = null;
 
     #[When('/^je consulte (?:mes échanges|ce que j\'ai) à traiter$/')]
-    public function iConsultMyExchangesToProcess(): void
+    public function iViewMyExchangesToProcess(): void
     {
-        $this->toProcess = $this->application->consultWhatIsToProcess(new ConsultWhatIsToProcess($this->application->signedIn(), $this->application->readingNow()));
+        $this->toProcess = $this->application->viewWhatIsToProcess(new ViewWhatIsToProcess($this->application->signedIn(), $this->application->readingNow()));
     }
 
     #[Then('/^il y a "(?<text>[^"]+)", (?<overdue>pour aujourd\'hui|en retard d\'un jour|en retard de \d+ jours)$/')]
@@ -99,7 +99,7 @@ final class WhatIsToProcessContext implements Context
     public function iHaveNoExchangeToProcess(): void
     {
         Expect::that(null === $this->application->refusal(), sprintf('Refused: %s', $this->application->refusal()?->getMessage()));
-        $this->iConsultMyExchangesToProcess();
+        $this->iViewMyExchangesToProcess();
 
         Expect::same([], $this->toProcess()->exchanges);
     }

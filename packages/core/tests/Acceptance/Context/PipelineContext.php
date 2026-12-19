@@ -10,12 +10,12 @@ use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Accounts\Domain\Model\Role;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\ConsultPipeline;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\OpportunityInPipeline;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\Pipeline;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\PipelineStage;
 use Prospecter\Core\Sales\Application\Opportunity\MoveOpportunity\MoveOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunity\OpenOpportunity;
+use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\OpportunityInPipeline;
+use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\Pipeline;
+use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\PipelineStage;
+use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\ViewPipeline;
 use Tests\Core\Acceptance\Expect;
 
 /**
@@ -53,16 +53,16 @@ final class PipelineContext implements Context
     }
 
     #[When('je consulte mon pipeline')]
-    public function iConsultMyPipeline(): void
+    public function iViewMyPipeline(): void
     {
-        $this->pipeline = $this->application->consultPipeline(new ConsultPipeline($this->scenario->me()->id()->value, $this->application->readingNow()));
+        $this->pipeline = $this->application->viewPipeline(new ViewPipeline($this->scenario->me()->id()->value, $this->application->readingNow()));
     }
 
     #[When('je consulte la suite de l\'étape :stage')]
-    public function iConsultTheRestOfTheStage(string $stage): void
+    public function iViewTheRestOfTheStage(string $stage): void
     {
-        $this->iConsultMyPipeline();
-        $this->pipeline = $this->application->consultPipeline(new ConsultPipeline(
+        $this->iViewMyPipeline();
+        $this->pipeline = $this->application->viewPipeline(new ViewPipeline(
             memberId: $this->scenario->me()->id()->value,
             at: $this->application->readingNow(),
             after: $this->stageNamed($stage)->next,
@@ -76,10 +76,10 @@ final class PipelineContext implements Context
     }
 
     #[When('un prospecteur de :account consulte son pipeline')]
-    public function aProspectorOfConsultsTheirPipeline(string $account): void
+    public function aProspectorOfViewsTheirPipeline(string $account): void
     {
         $prospector = $this->scenario->aMemberOf('le prospecteur de '.$account, $account, Role::User, Role::Prospector)->id()->value;
-        $this->pipeline = $this->application->consultPipeline(new ConsultPipeline($prospector, $this->application->readingNow()));
+        $this->pipeline = $this->application->viewPipeline(new ViewPipeline($prospector, $this->application->readingNow()));
     }
 
     #[Then('il montre les étapes :')]
@@ -90,7 +90,7 @@ final class PipelineContext implements Context
             'nombre' => (string) $stage->count,
             'montant estimé' => ($stage->estimatedAmount / self::CENTS).' €',
             'opportunités' => implode(', ', array_map(static fn (OpportunityInPipeline $opportunity): string => $opportunity->name, $stage->opportunities)),
-        ], $this->consultedPipeline()->stages);
+        ], $this->viewedPipeline()->stages);
 
         Expect::same($table->getColumnsHash(), $shown);
     }
@@ -114,7 +114,7 @@ final class PipelineContext implements Context
     #[Then('dans mon pipeline, :opportunity permet :intents')]
     public function inMyPipelineItAllows(string $opportunity, string $intents): void
     {
-        $opportunities = array_merge(...array_map(static fn (PipelineStage $stage): array => $stage->opportunities, $this->consultedPipeline()->stages));
+        $opportunities = array_merge(...array_map(static fn (PipelineStage $stage): array => $stage->opportunities, $this->viewedPipeline()->stages));
         $shown = Expect::present(array_find($opportunities, static fn (OpportunityInPipeline $shown): bool => $shown->name === $opportunity), sprintf('No opportunity "%s"', $opportunity));
 
         Expect::same(explode(', ', $intents), $shown->possibleIntents);
@@ -132,10 +132,10 @@ final class PipelineContext implements Context
     {
         $stage = array_search($label, self::STAGES, true);
 
-        return Expect::present(array_find($this->consultedPipeline()->stages, static fn (PipelineStage $shown): bool => $shown->stage === $stage), sprintf('No stage "%s"', $label));
+        return Expect::present(array_find($this->viewedPipeline()->stages, static fn (PipelineStage $shown): bool => $shown->stage === $stage), sprintf('No stage "%s"', $label));
     }
 
-    private function consultedPipeline(): Pipeline
+    private function viewedPipeline(): Pipeline
     {
         return $this->pipeline ?? throw new \LogicException(sprintf('The pipeline was not read: %s', $this->application->refusal()?->getMessage()));
     }

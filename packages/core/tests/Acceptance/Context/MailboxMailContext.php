@@ -15,8 +15,8 @@ use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Connectors\Application\Connection\Connect\Connect;
 use Prospecter\Core\Connectors\Application\MailImport\AskToImportMail\AskToImportMail;
 use Prospecter\Core\Connectors\Application\MailImport\CatchUpMailHistory\CatchUpMailHistory;
-use Prospecter\Core\Connectors\Application\MailImport\ConsultMailCatchUpIntents\ConsultMailCatchUpIntents;
 use Prospecter\Core\Connectors\Application\MailImport\NoteMailboxNotification\NoteMailboxNotification;
+use Prospecter\Core\Connectors\Application\MailImport\ViewMailCatchUpIntents\ViewMailCatchUpIntents;
 use Prospecter\Core\Connectors\Contract\Event\EmailExchanged;
 use Prospecter\Core\Connectors\Domain\Event\ConnectionEvent;
 use Prospecter\Core\Connectors\Domain\Model\MailboxAttachment;
@@ -27,8 +27,8 @@ use Prospecter\Core\PersonalData\Domain\Model\ContactCard;
 use Prospecter\Core\PersonalData\Domain\Model\Person;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\PersonName;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\ConsultExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\EraseExchange\EraseExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ViewExchange;
 use Prospecter\Core\Prospecting\Domain\Event\AttachmentImported;
 use Prospecter\Core\Prospecting\Domain\Model\Attachment;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
@@ -318,9 +318,9 @@ final class MailboxMailContext implements Context
      */
     private function catchUpIntentsOf(string $name): ?array
     {
-        return $this->application->consultMailCatchUpIntents($this->scenario->isAnOrganization($name)
-            ? ConsultMailCatchUpIntents::ofOrganization($this->application->signedIn(), $this->scenario->idOf($name))
-            : ConsultMailCatchUpIntents::ofContact($this->application->signedIn(), $this->scenario->personIdOf($name)));
+        return $this->application->viewMailCatchUpIntents($this->scenario->isAnOrganization($name)
+            ? ViewMailCatchUpIntents::ofOrganization($this->application->signedIn(), $this->scenario->idOf($name))
+            : ViewMailCatchUpIntents::ofContact($this->application->signedIn(), $this->scenario->personIdOf($name)));
     }
 
     #[Given('Gmail a oublié l\'historique de :mailbox')]
@@ -417,7 +417,7 @@ final class MailboxMailContext implements Context
     #[Then('il m\'est proposé d\'ouvrir l\'e-mail d\'origine dans ma boîte Gmail')]
     public function iMayOpenTheOriginalEMail(): void
     {
-        $detail = $this->application->consultExchange(new ConsultExchange($this->application->signedIn(), $this->scenario->theExchange(), $this->application->now()));
+        $detail = $this->application->viewExchange(new ViewExchange($this->application->signedIn(), $this->scenario->theExchange(), $this->application->now()));
 
         Expect::same($this->lastReceived[self::MY_MAILBOX]->providerId, $detail?->providerMessageId);
     }

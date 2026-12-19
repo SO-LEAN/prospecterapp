@@ -6,10 +6,10 @@ namespace App\Contacts;
 
 use App\Contacts\Resource\TagsOfContactResource;
 use App\Tags\Resource\InheritedTagResource;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultTagsOfContacts\ConsultTagsOfContacts;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultTagsOfContacts\KeptTagsOfContacts;
 use Prospecter\Core\Campaigns\Application\Tagging\ContactTagsResponse;
 use Prospecter\Core\Campaigns\Application\Tagging\InheritedTagResponse;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewTagsOfContacts\KeptTagsOfContacts;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewTagsOfContacts\ViewTagsOfContacts;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
@@ -19,7 +19,7 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
  */
 final readonly class TagsOfContacts
 {
-    public function __construct(#[Target] private QueryHandler $consultTagsOfContacts)
+    public function __construct(#[Target] private QueryHandler $viewTagsOfContacts)
     {
     }
 
@@ -31,7 +31,7 @@ final readonly class TagsOfContacts
     public function read(string $reader, array $contactIds): array
     {
         $kept = new KeptTagsOfContacts();
-        $this->consultTagsOfContacts->__invoke(new ConsultTagsOfContacts($reader, $contactIds), $kept);
+        $this->viewTagsOfContacts->__invoke(new ViewTagsOfContacts($reader, $contactIds), $kept);
 
         return array_column(array_map(static fn (ContactTagsResponse $contact): array => [$contact->contactId, self::resourceOf($contact)], $kept->contacts), 1, 0);
     }

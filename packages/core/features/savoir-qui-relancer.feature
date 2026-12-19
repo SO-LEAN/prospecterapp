@@ -1,5 +1,5 @@
 # language: fr
-@ConsultWhoToFollowUp
+@ViewWhoToFollowUp
 Fonctionnalité: Savoir qui relancer
   En tant que prospecteur
   Je veux voir les organisations que je laisse refroidir : sans prochaine étape et silencieuses depuis 14 jours,

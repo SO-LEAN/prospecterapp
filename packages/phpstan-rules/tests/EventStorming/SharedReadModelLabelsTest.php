@@ -12,8 +12,8 @@ final class SharedReadModelLabelsTest extends TestCase
     public function testTheRefusalNamesEveryGroupOfQueries(): void
     {
         self::assertSame(
-            "These queries give their views the same label:\nShop: ConsultCart, ConsultTill\nTill: ConsultHistory, ConsultTimeline",
-            SharedReadModelLabels::named(['Shop: ConsultCart, ConsultTill', 'Till: ConsultHistory, ConsultTimeline'])->getMessage(),
+            "These queries give their views the same label:\nShop: ViewCart, ViewTill\nTill: ViewHistory, ViewTimeline",
+            SharedReadModelLabels::named(['Shop: ViewCart, ViewTill', 'Till: ViewHistory, ViewTimeline'])->getMessage(),
         );
     }
 }

@@ -1,5 +1,5 @@
 # language: fr
-@ConsultMySalesCalendar
+@ViewMySalesCalendar
 Fonctionnalité: Mon calendrier de vente
   En tant que membre
   Je veux connaître les jours fériés et les ponts probables de la région de mon compte

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\SignIn;
 
-use Prospecter\Core\Accounts\Application\Account\ConsultMyAccount\ConsultMyAccount;
-use Prospecter\Core\Accounts\Application\Account\ConsultMyAccount\KeptAccount;
+use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\KeptAccount;
+use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\ViewMyAccount;
 use Prospecter\Core\SharedKernel\Application\Exception\ErrorType;
 use Prospecter\Core\SharedKernel\Application\Exception\UseCaseRefused;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
@@ -20,7 +20,7 @@ final readonly class Members
     public function __construct(
         private Credentials $credentials,
         #[Target]
-        private QueryHandler $consultMyAccount,
+        private QueryHandler $viewMyAccount,
     ) {
     }
 
@@ -37,7 +37,7 @@ final readonly class Members
     private function isAMember(string $user): bool
     {
         try {
-            $this->consultMyAccount->__invoke(new ConsultMyAccount($user), new KeptAccount());
+            $this->viewMyAccount->__invoke(new ViewMyAccount($user), new KeptAccount());
         } catch (UseCaseRefused $refusal) {
             return ErrorType::NotFound === $refusal->type ? false : throw $refusal;
         }

@@ -1,5 +1,5 @@
 # language: fr
-@ConsultFigures @RebuildFigures @Reporting/RecordOpportunityFacts
+@ViewFigures @RebuildFigures @Reporting/RecordOpportunityFacts
 Fonctionnalité: Les chiffres des opportunités
   En tant que prospecteur
   Je veux savoir ce que mes opportunités m'apprennent

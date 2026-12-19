@@ -18,7 +18,6 @@ use Prospecter\Core\Prospecting\Application\Duplicate\DismissPossibleDuplicate\D
 use Prospecter\Core\Prospecting\Application\Organization\AttachToHolding\AttachToHolding;
 use Prospecter\Core\Prospecting\Application\Organization\ChangeContactDetails\ChangeContactDetails;
 use Prospecter\Core\Prospecting\Application\Organization\ChangeLogo\ChangeLogo;
-use Prospecter\Core\Prospecting\Application\Organization\ConsultOrganization\ConsultOrganization;
 use Prospecter\Core\Prospecting\Application\Organization\DetachFromHolding\DetachFromHolding;
 use Prospecter\Core\Prospecting\Application\Organization\DetachFromHoldingNoLongerProspected\DetachFromHoldingNoLongerProspected;
 use Prospecter\Core\Prospecting\Application\Organization\ListOrganizationsToLocate\ListOrganizationsToLocate;
@@ -31,6 +30,7 @@ use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganiz
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\SearchProspectedOrganizations;
 use Prospecter\Core\Prospecting\Application\Organization\StartProspecting\StartProspecting;
 use Prospecter\Core\Prospecting\Application\Organization\StopProspecting\StopProspecting;
+use Prospecter\Core\Prospecting\Application\Organization\ViewOrganization\ViewOrganization;
 use Prospecter\Core\Prospecting\Application\Organization\WriteObservations\WriteObservations;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\Prospecting\Application\PossibleDuplicate;
@@ -60,7 +60,7 @@ final class OrganizationContext implements Context
 {
     use SharesTheScenario;
 
-    private ?OrganizationSheet $consulted = null;
+    private ?OrganizationSheet $viewed = null;
     private ?FoundOrganizationPage $found = null;
     private ?SearchProspectedOrganizations $searchedByTags = null;
     private int $max = 20;
@@ -396,9 +396,9 @@ final class OrganizationContext implements Context
     }
 
     #[When('je consulte l\'organisation :name')]
-    public function iConsultTheOrganization(string $name): void
+    public function iViewTheOrganization(string $name): void
     {
-        $this->consulted = $this->application->consultOrganization(new ConsultOrganization($this->scenario->idOf($name), $this->application->now()));
+        $this->viewed = $this->application->viewOrganization(new ViewOrganization($this->scenario->idOf($name), $this->application->now()));
     }
 
     #[Given('l\'historique des organisations est en retard sur leurs échanges')]
@@ -606,8 +606,8 @@ final class OrganizationContext implements Context
     #[Then('je vois l\'organisation :')]
     public function iSeeTheOrganization(TableNode $table): void
     {
-        $consulted = Expect::present($this->consulted, sprintf('The organization was expected, got: %s', $this->application->refusal()?->getMessage()));
-        $organization = $consulted;
+        $viewed = Expect::present($this->viewed, sprintf('The organization was expected, got: %s', $this->application->refusal()?->getMessage()));
+        $organization = $viewed;
 
         Expect::describes(Vocabulary::rows($table), [
             'raison sociale' => (string) $organization->corporateName,
@@ -628,8 +628,8 @@ final class OrganizationContext implements Context
     #[Then('je peux :')]
     public function iMay(TableNode $table): void
     {
-        $consulted = Expect::present($this->consulted, sprintf('The organization was expected, got: %s', $this->application->refusal()?->getMessage()));
-        Expect::same($table->getColumn(0), Vocabulary::describeIntents($consulted->possibleIntents));
+        $viewed = Expect::present($this->viewed, sprintf('The organization was expected, got: %s', $this->application->refusal()?->getMessage()));
+        Expect::same($table->getColumn(0), Vocabulary::describeIntents($viewed->possibleIntents));
     }
 
     #[Given(':name a été signalée comme doublon possible de :other')]
@@ -679,7 +679,7 @@ final class OrganizationContext implements Context
      */
     private function possibleDuplicatesOf(string $name): array
     {
-        $sheet = $this->application->consultOrganization(new ConsultOrganization($this->scenario->idOf($name), $this->application->now()));
+        $sheet = $this->application->viewOrganization(new ViewOrganization($this->scenario->idOf($name), $this->application->now()));
         $sheet = Expect::present($sheet, sprintf('The organization was expected, got: %s', $this->application->refusal()?->getMessage()));
 
         return array_map(static fn (PossibleDuplicate $duplicate): string => $duplicate->fullName, $sheet->possibleDuplicates);

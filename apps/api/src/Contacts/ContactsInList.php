@@ -6,8 +6,8 @@ namespace App\Contacts;
 
 use App\Contacts\Resource\ContactInListResource;
 use App\Contacts\Resource\TagsOfContactResource;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\ConsultPersons;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\KeptPersons;
+use Prospecter\Core\PersonalData\Application\Person\ViewPersons\KeptPersons;
+use Prospecter\Core\PersonalData\Application\Person\ViewPersons\ViewPersons;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -23,7 +23,7 @@ final readonly class ContactsInList
 {
     public function __construct(
         #[Target]
-        private QueryHandler $consultPersons,
+        private QueryHandler $viewPersons,
         private OrganizationsOfContacts $organizationsOfContacts,
         private TagsOfContacts $tagsOfContacts,
         private HoldersOfContacts $holdersOfContacts,
@@ -42,7 +42,7 @@ final readonly class ContactsInList
     public function of(string $reader, array $contactIds): array
     {
         $kept = new KeptPersons();
-        $this->consultPersons->__invoke(new ConsultPersons($reader, $contactIds), $kept);
+        $this->viewPersons->__invoke(new ViewPersons($reader, $contactIds), $kept);
 
         return $this->ofCards($reader, array_values($kept->persons));
     }

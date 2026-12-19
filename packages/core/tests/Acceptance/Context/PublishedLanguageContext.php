@@ -10,11 +10,11 @@ use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Accounts\Application\Reminders\ChangeMyReminders\ChangeMyReminders;
-use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembers;
-use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\MemberResponse;
-use Prospecter\Core\Accounts\Contract\Service\ConsultPublicHolidays\ConsultPublicHolidays;
 use Prospecter\Core\Accounts\Contract\Service\ListAccounts\KeptAccounts;
 use Prospecter\Core\Accounts\Contract\Service\ListAccounts\ListAccounts;
+use Prospecter\Core\Accounts\Contract\Service\ViewMembers\MemberResponse;
+use Prospecter\Core\Accounts\Contract\Service\ViewMembers\ViewMembers;
+use Prospecter\Core\Accounts\Contract\Service\ViewPublicHolidays\ViewPublicHolidays;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Connectors\Contract\Service\WhichHaveAConnectedCalendar\WhichHaveAConnectedCalendar;
 use Prospecter\Core\PersonalData\Contract\Service\ListContactFacts\ContactFactsResponse;
@@ -29,11 +29,6 @@ use Prospecter\Core\PersonalData\Contract\Service\WhichContactsAreFoundBy\WhichC
 use Prospecter\Core\PersonalData\Contract\Service\WhichContactsHaveTheseEmails\WhichContactsHaveTheseEmails;
 use Prospecter\Core\PersonalData\Contract\Service\WhichEmailsHaveTheseContacts\WhichEmailsHaveTheseContacts;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
-use Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\ConsultHeldExchanges;
-use Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\ConsultPlannedExchanges;
-use Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\HeldExchangeResponse;
-use Prospecter\Core\Prospecting\Contract\Service\ConsultProspectingStatuses\ConsultProspectingStatuses;
-use Prospecter\Core\Prospecting\Contract\Service\ConsultProspectingStatuses\KeptProspectingStatuses;
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\CandidateResponse;
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\IdentificationResponse;
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\IdentifyOrganizations;
@@ -49,6 +44,11 @@ use Prospecter\Core\Prospecting\Contract\Service\NameOrganizations\OrganizationN
 use Prospecter\Core\Prospecting\Contract\Service\NameOrganizationsOfContacts\NameOrganizationsOfContacts;
 use Prospecter\Core\Prospecting\Contract\Service\NameOrganizationsOfContacts\OrganizationOfContactResponse;
 use Prospecter\Core\Prospecting\Contract\Service\NameOrganizationsOfContacts\OrganizationsOfContactResponse;
+use Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\HeldExchangeResponse;
+use Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\ViewHeldExchanges;
+use Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\ViewPlannedExchanges;
+use Prospecter\Core\Prospecting\Contract\Service\ViewProspectingStatuses\KeptProspectingStatuses;
+use Prospecter\Core\Prospecting\Contract\Service\ViewProspectingStatuses\ViewProspectingStatuses;
 use Prospecter\Core\Prospecting\Contract\Service\WhichAreProspected\WhichAreProspected;
 use Prospecter\Core\Prospecting\Contract\Service\WhichEmailsHaveTheseOrganizations\WhichEmailsHaveTheseOrganizations;
 use Prospecter\Core\Prospecting\Contract\Service\WhichOrganizationsHaveTheseEmails\WhichOrganizationsHaveTheseEmails;
@@ -83,7 +83,7 @@ final class PublishedLanguageContext implements Context
     /**
      * @var array<string, MemberResponse>
      */
-    private array $consulted = [];
+    private array $viewed = [];
     /**
      * @var list<string>
      */
@@ -157,16 +157,16 @@ final class PublishedLanguageContext implements Context
     }
 
     #[When('un autre contexte demande à Accounts qui sont les membres :')]
-    public function anotherContextConsultsTheMembers(TableNode $names): void
+    public function anotherContextViewsTheMembers(TableNode $names): void
     {
         $this->asked = array_combine(array_map($this->memberIdOf(...), $names->getColumn(0)), $names->getColumn(0));
-        $this->consulted = $this->application->consultMembers(new ConsultMembers(array_keys($this->asked)));
+        $this->viewed = $this->application->viewMembers(new ViewMembers(array_keys($this->asked)));
     }
 
     #[When('un autre contexte demande à Accounts les jours fériés de :name en :year')]
-    public function anotherContextConsultsThePublicHolidays(string $name, int $year): void
+    public function anotherContextViewsThePublicHolidays(string $name, int $year): void
     {
-        $this->publicHolidays = $this->application->consultPublicHolidays(new ConsultPublicHolidays($this->memberIdOf($name), $year));
+        $this->publicHolidays = $this->application->viewPublicHolidays(new ViewPublicHolidays($this->memberIdOf($name), $year));
     }
 
     #[Then('Accounts ne répond aucun jour férié')]
@@ -202,25 +202,25 @@ final class PublishedLanguageContext implements Context
     #[Then('Accounts répond que :name est membre du compte nommé :account')]
     public function accountsAnswersTheNameOfTheAccount(string $name, string $account): void
     {
-        Expect::same($account, ($this->consulted[$this->memberIdOf($name)] ?? null)?->accountName);
+        Expect::same($account, ($this->viewed[$this->memberIdOf($name)] ?? null)?->accountName);
     }
 
     #[Then('Accounts répond que :name administre son compte')]
     public function accountsAnswersAnAdministrator(string $name): void
     {
-        Expect::same(true, $this->consulted[$this->memberIdOf($name)]->administers ?? null);
+        Expect::same(true, $this->viewed[$this->memberIdOf($name)]->administers ?? null);
     }
 
     #[Then('Accounts répond que :name n\'administre pas son compte')]
     public function accountsAnswersAMemberNotAdministering(string $name): void
     {
-        Expect::same(false, $this->consulted[$this->memberIdOf($name)]->administers ?? null);
+        Expect::same(false, $this->viewed[$this->memberIdOf($name)]->administers ?? null);
     }
 
     #[Then('Accounts ne répond rien de :name')]
     public function accountsAnswersNothingOf(string $name): void
     {
-        Expect::that(!isset($this->consulted[(string) array_search($name, $this->asked, true)]), sprintf('Accounts answered about "%s"', $name));
+        Expect::that(!isset($this->viewed[(string) array_search($name, $this->asked, true)]), sprintf('Accounts answered about "%s"', $name));
     }
 
     #[When('un autre contexte demande à PersonalData lesquelles sont des contacts de :account :')]
@@ -343,7 +343,7 @@ final class PublishedLanguageContext implements Context
     #[When('/^un autre contexte demande à Prospecting où en est "(?<account>[^"]+)" avec "(?<organization>[^"]+)", "(?<contact>[^"]+)" et "(?<other>[^"]+)"$/')]
     public function anotherContextAsksTheStatuses(string $account, string $organization, string $contact, string $other): void
     {
-        $this->statuses = $this->application->consultProspectingStatuses(new ConsultProspectingStatuses(
+        $this->statuses = $this->application->viewProspectingStatuses(new ViewProspectingStatuses(
             $this->scenario->accountIdOf($account)->value,
             [$this->scenario->idOf($organization)],
             [$this->scenario->personIdOf($contact), $this->scenario->personIdOf($other)],
@@ -571,7 +571,7 @@ final class PublishedLanguageContext implements Context
 
     private function expectTheMember(string $name, string $account, bool $readsPersonalData): void
     {
-        $member = $this->consulted[$this->memberIdOf($name)] ?? null;
+        $member = $this->viewed[$this->memberIdOf($name)] ?? null;
 
         Expect::same(
             ['accountId' => $this->scenario->accountIdOf($account)->value, 'personId' => $this->scenario->personIdOf($name), 'readsPersonalData' => $readsPersonalData],
@@ -606,14 +606,14 @@ final class PublishedLanguageContext implements Context
     #[Then('Accounts répond que :name veut être rappelé :minutes minutes avant')]
     public function accountsAnswersTheReminderOf(string $name, int $minutes): void
     {
-        Expect::same($minutes, $this->consulted[$this->memberIdOf($name)]->reminderMinutesBefore ?? null);
+        Expect::same($minutes, $this->viewed[$this->memberIdOf($name)]->reminderMinutesBefore ?? null);
     }
 
     #[Then('Accounts répond que :name ne veut pas être rappelé')]
     #[Then('Accounts répond que :name ne veut pas être rappelée')]
     public function accountsAnswersNoReminderOf(string $name): void
     {
-        $member = $this->consulted[$this->memberIdOf($name)] ?? null;
+        $member = $this->viewed[$this->memberIdOf($name)] ?? null;
         $member = Expect::present($member, sprintf('Accounts did not answer about "%s"', $name));
         Expect::same(null, $member->reminderMinutesBefore);
     }
@@ -747,13 +747,13 @@ final class PublishedLanguageContext implements Context
     #[When('un autre contexte demande à Prospecting, de :account, cet échange et un échange inconnu')]
     public function anotherContextAsksTheHeldExchanges(string $account): void
     {
-        $this->heldExchanges = $this->application->consultHeldExchanges(new ConsultHeldExchanges($this->scenario->accountIdOf($account)->value, [$this->scenario->theExchange(), $this->application->newIdentity()]));
+        $this->heldExchanges = $this->application->viewHeldExchanges(new ViewHeldExchanges($this->scenario->accountIdOf($account)->value, [$this->scenario->theExchange(), $this->application->newIdentity()]));
     }
 
     #[When('un autre contexte demande à Prospecting, de :account, les échanges que je tiens à venir')]
     public function anotherContextAsksMyUpcomingExchanges(string $account): void
     {
-        $this->heldExchanges = $this->application->consultPlannedExchanges(new ConsultPlannedExchanges($this->scenario->accountIdOf($account)->value, $this->application->signedIn(), $this->application->now()));
+        $this->heldExchanges = $this->application->viewPlannedExchanges(new ViewPlannedExchanges($this->scenario->accountIdOf($account)->value, $this->application->signedIn(), $this->application->now()));
     }
 
     #[Then('Prospecting répond l\'échange :')]

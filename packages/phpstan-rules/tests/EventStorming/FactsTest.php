@@ -65,7 +65,7 @@ final class FactsTest extends TestCase
     {
         $facts = new Facts([
             new ClassFacts('Prospecter\Core\Till\Application\Pay\PayHandler', [CommandHandler::class]),
-            new ClassFacts('Prospecter\Core\Shop\Application\ConsultCart\ConsultCartHandler', [QueryHandler::class]),
+            new ClassFacts('Prospecter\Core\Shop\Application\ViewCart\ViewCartHandler', [QueryHandler::class]),
             new ClassFacts('Prospecter\Core\Stock\Application\Policy\RefillPolicy', [Policy::class]),
             new ClassFacts('Prospecter\Core\Mail\Application\Send\SendHandler', [EventHandler::class]),
             new ClassFacts('Prospecter\Core\Gift\Domain\Model\Gift'),

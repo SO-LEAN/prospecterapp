@@ -7,8 +7,8 @@ namespace App\Security;
 use App\Shared\Typed;
 use App\SignIn\RefusedSignUps;
 use App\SignIn\UserPool;
-use Prospecter\Core\Accounts\Application\Account\ConsultMyAccount\ConsultMyAccount;
-use Prospecter\Core\Accounts\Application\Account\ConsultMyAccount\KeptAccount;
+use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\KeptAccount;
+use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\ViewMyAccount;
 use Prospecter\Core\SharedKernel\Application\Exception\ErrorType;
 use Prospecter\Core\SharedKernel\Application\Exception\UseCaseRefused;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
@@ -34,7 +34,7 @@ final readonly class MemberProvider implements AttributesBasedUserProviderInterf
 
     public function __construct(
         #[Target]
-        private QueryHandler $consultMyAccount,
+        private QueryHandler $viewMyAccount,
         private RefusedSignUps $refusedSignUps,
     ) {
     }
@@ -51,7 +51,7 @@ final readonly class MemberProvider implements AttributesBasedUserProviderInterf
         $kept = new KeptAccount();
 
         try {
-            $this->consultMyAccount->__invoke(new ConsultMyAccount($identifier), $kept);
+            $this->viewMyAccount->__invoke(new ViewMyAccount($identifier), $kept);
         } catch (UseCaseRefused $refusal) {
             throw ErrorType::NotFound === $refusal->type ? $this->noMember($identifier, $refusal) : $refusal;
         }

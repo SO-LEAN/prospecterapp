@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Core\Application\Reporting;
 
 use PHPUnit\Framework\TestCase;
-use Prospecter\Core\Reporting\Application\ConsultFigures\LossReasonFigure;
-use Prospecter\Core\Reporting\Application\ConsultFigures\OpportunityFigures;
-use Prospecter\Core\Reporting\Application\ConsultFigures\StageFigure;
+use Prospecter\Core\Reporting\Application\ViewFigures\LossReasonFigure;
+use Prospecter\Core\Reporting\Application\ViewFigures\OpportunityFigures;
+use Prospecter\Core\Reporting\Application\ViewFigures\StageFigure;
 
 /**
  * What an account's opportunities teach, worked out from the figures Reporting keeps: the rate and the averages

@@ -9,13 +9,13 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ConsultContactTags;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\ConsultOrganizationTags;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\OrganizationTagsResponse;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultSuggestedTags\ConsultSuggestedTags;
 use Prospecter\Core\Campaigns\Application\Tagging\PutTags\PutTags;
 use Prospecter\Core\Campaigns\Application\Tagging\SuggestedTags;
 use Prospecter\Core\Campaigns\Application\Tagging\TakeOffTag\TakeOffTag;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewContactTags\ViewContactTags;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewOrganizationTags\OrganizationTagsResponse;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewOrganizationTags\ViewOrganizationTags;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewSuggestedTags\ViewSuggestedTags;
 use Prospecter\Core\Campaigns\Domain\Model\ContactId as CampaignsContactId;
 use Prospecter\Core\Campaigns\Domain\Model\Holder;
 use Prospecter\Core\Campaigns\Domain\Model\OrganizationId as CampaignsOrganizationId;
@@ -90,10 +90,10 @@ final class TagContext implements Context
     }
 
     #[When('/^je consulte les tags de (?<organizations>"[^"]+"(?: et "[^"]+")+)$/')]
-    public function iConsultTheTagsOfTheOrganizations(string $organizations): void
+    public function iViewTheTagsOfTheOrganizations(string $organizations): void
     {
         $ids = array_map($this->scenario->idOf(...), self::listed($organizations));
-        $this->read = $this->application->consultOrganizationTags(new ConsultOrganizationTags($this->application->signedIn(), $ids))->organizations ?? [];
+        $this->read = $this->application->viewOrganizationTags(new ViewOrganizationTags($this->application->signedIn(), $ids))->organizations ?? [];
     }
 
     #[Then('les tags lus sont :')]
@@ -196,10 +196,10 @@ final class TagContext implements Context
     private function tagsOf(string $holder): array
     {
         if ($this->scenario->isAnOrganization($holder)) {
-            return $this->application->consultOrganizationTags(new ConsultOrganizationTags($this->application->signedIn(), [$this->scenario->idOf($holder)]))?->organizations[0]->tags ?? [];
+            return $this->application->viewOrganizationTags(new ViewOrganizationTags($this->application->signedIn(), [$this->scenario->idOf($holder)]))?->organizations[0]->tags ?? [];
         }
 
-        return $this->application->consultContactTags(new ConsultContactTags($this->application->signedIn(), $this->scenario->personIdOf($holder)))?->contact->own ?? [];
+        return $this->application->viewContactTags(new ViewContactTags($this->application->signedIn(), $this->scenario->personIdOf($holder)))?->contact->own ?? [];
     }
 
     /**
@@ -214,7 +214,7 @@ final class TagContext implements Context
 
     private function suggested(): SuggestedTags
     {
-        return $this->application->consultSuggestedTags(new ConsultSuggestedTags($this->application->signedIn())) ?? throw new \LogicException(sprintf('The tags proposed were refused: %s', $this->application->refusal()?->getMessage()));
+        return $this->application->viewSuggestedTags(new ViewSuggestedTags($this->application->signedIn())) ?? throw new \LogicException(sprintf('The tags proposed were refused: %s', $this->application->refusal()?->getMessage()));
     }
 
     /**

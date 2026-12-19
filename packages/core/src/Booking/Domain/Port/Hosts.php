@@ -11,7 +11,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
  * Port: the members who host a booking page, as Accounts knows them. The adapter translates them from Accounts'
- * published service `ConsultMembersService` (ADR 0045, 0089, 0153, 0223).
+ * published service `ViewMembersService` (ADR 0045, 0089, 0153, 0223).
  */
 interface Hosts
 {

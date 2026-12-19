@@ -11,12 +11,12 @@ use Prospecter\Core\Connectors\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Connectors\Domain\Model\HeldExchange;
 use Prospecter\Core\Connectors\Domain\Model\OrganizationId;
 use Prospecter\Core\Connectors\Domain\Port\HeldExchanges;
-use Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\ConsultHeldExchanges;
-use Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\ConsultHeldExchangesService;
-use Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\ConsultPlannedExchanges;
-use Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\ConsultPlannedExchangesService;
-use Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\HeldExchangeResponse;
-use Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\KeptHeldExchanges;
+use Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\HeldExchangeResponse;
+use Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\KeptHeldExchanges;
+use Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\ViewHeldExchanges;
+use Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\ViewHeldExchangesService;
+use Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\ViewPlannedExchanges;
+use Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\ViewPlannedExchangesService;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
@@ -27,15 +27,15 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 final readonly class ProspectingHeldExchanges implements HeldExchanges
 {
     public function __construct(
-        private ConsultHeldExchangesService $consultHeldExchangesService,
-        private ConsultPlannedExchangesService $consultPlannedExchangesService,
+        private ViewHeldExchangesService $viewHeldExchangesService,
+        private ViewPlannedExchangesService $viewPlannedExchangesService,
     ) {
     }
 
     public function find(AccountId $accountId, ExchangeId $id): ?HeldExchange
     {
         $kept = new KeptHeldExchanges();
-        ($this->consultHeldExchangesService)(new ConsultHeldExchanges($accountId->value, [$id->value]), $kept);
+        ($this->viewHeldExchangesService)(new ViewHeldExchanges($accountId->value, [$id->value]), $kept);
         $held = $kept->exchanges[0] ?? null;
 
         return null === $held ? null : self::heldExchangeOf($held, $accountId);
@@ -44,7 +44,7 @@ final readonly class ProspectingHeldExchanges implements HeldExchanges
     public function plannedBy(AccountId $accountId, MemberId $holder, \DateTimeImmutable $from): array
     {
         $kept = new KeptHeldExchanges();
-        ($this->consultPlannedExchangesService)(new ConsultPlannedExchanges($accountId->value, $holder->value, $from), $kept);
+        ($this->viewPlannedExchangesService)(new ViewPlannedExchanges($accountId->value, $holder->value, $from), $kept);
 
         return array_map(static fn (HeldExchangeResponse $held): HeldExchange => self::heldExchangeOf($held, $accountId), $kept->exchanges);
     }

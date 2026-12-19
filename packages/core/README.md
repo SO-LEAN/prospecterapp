@@ -8,9 +8,9 @@
 
 Three bounded contexts and a small shared kernel (ADR 0030):
 
-- **Accounts**: the organizations using Prospecter and their members; consult my account, revise the identity of my organization, change its logo.
-- **PersonalData**: the personal data of natural persons, read in clear or masked depending on who reads (ADR 0031); consult one person or many, rename, change the contact details or the picture; the contacts an account prospects: collect a contact for its organizations, change its job title, search them, forget one (ADR 0041, 0042).
-- **Prospecting**: the organizations an account prospects, shared by its team; start prospecting, consult, search, revise the identity, change the contact details, relocate (geocoded), write observations, attach to or detach from a holding, change or remove the logo, add or remove a contact, stop prospecting.
+- **Accounts**: the organizations using Prospecter and their members; view my account, revise the identity of my organization, change its logo.
+- **PersonalData**: the personal data of natural persons, read in clear or masked depending on who reads (ADR 0031); view one person or many, rename, change the contact details or the picture; the contacts an account prospects: collect a contact for its organizations, change its job title, search them, forget one (ADR 0041, 0042).
+- **Prospecting**: the organizations an account prospects, shared by its team; start prospecting, view, search, revise the identity, change the contact details, relocate (geocoded), write observations, attach to or detach from a holding, change or remove the logo, add or remove a contact, stop prospecting.
 
 Every use case is described by a French Gherkin feature in `features/` (`demenager.feature` for `Relocate`).
 
@@ -36,8 +36,8 @@ $relocate(new Relocate(
     executedAt: $clock->now(),
 ));
 
-$organization = new RefusalTranslatingHandler(new ConsultOrganizationHandler($organizations, $prospectors))(
-    new ConsultOrganization($organizationId, $clock->now()),
+$organization = new RefusalTranslatingHandler(new ViewOrganizationHandler($organizations, $prospectors))(
+    new ViewOrganization($organizationId, $clock->now()),
 );
 ```
 

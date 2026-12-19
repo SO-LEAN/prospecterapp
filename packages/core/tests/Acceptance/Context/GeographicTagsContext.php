@@ -9,10 +9,10 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ConsultContactTags;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\ConsultOrganizationTags;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultSuggestedTags\ConsultSuggestedTags;
 use Prospecter\Core\Campaigns\Application\Tagging\InheritedTagResponse;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewContactTags\ViewContactTags;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewOrganizationTags\ViewOrganizationTags;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewSuggestedTags\ViewSuggestedTags;
 use Prospecter\Core\Campaigns\Domain\Model\Locality;
 use Prospecter\Core\Campaigns\Domain\Model\OrganizationFact;
 use Prospecter\Core\Campaigns\Domain\Model\OrganizationId as CampaignsOrganizationId;
@@ -154,7 +154,7 @@ final class GeographicTagsContext implements Context
     #[Then('les tags automatiques de mon compte sont :tags')]
     public function theAutomaticTagsOfMyAccountAre(string $tags): void
     {
-        $suggested = $this->application->consultSuggestedTags(new ConsultSuggestedTags($this->application->signedIn()));
+        $suggested = $this->application->viewSuggestedTags(new ViewSuggestedTags($this->application->signedIn()));
 
         Expect::same($tags, implode(' ', $suggested->automatic ?? []));
     }
@@ -162,7 +162,7 @@ final class GeographicTagsContext implements Context
     #[Then('les tags géographiques de mon compte sont :tags')]
     public function theGeographicTagsOfMyAccountAre(string $tags): void
     {
-        $suggested = $this->application->consultSuggestedTags(new ConsultSuggestedTags($this->application->signedIn()));
+        $suggested = $this->application->viewSuggestedTags(new ViewSuggestedTags($this->application->signedIn()));
 
         Expect::same($tags, implode(' ', $suggested->geographic ?? []));
     }
@@ -188,7 +188,7 @@ final class GeographicTagsContext implements Context
     #[Then('/^"(?<contact>[^"]+)" porte (?<tags>"#[^"]+"(?: et "[^"]+")*)$/')]
     public function carries(string $contact, string $tags): void
     {
-        $kept = $this->application->consultContactTags(new ConsultContactTags($this->application->signedIn(), $this->scenario->personIdOf($contact)));
+        $kept = $this->application->viewContactTags(new ViewContactTags($this->application->signedIn(), $this->scenario->personIdOf($contact)));
         $response = $kept->contact ?? throw new \LogicException(sprintf('The tags of %s were refused', $contact));
         $carried = [...$response->own, ...array_map(static fn (InheritedTagResponse $tag): string => $tag->name, $response->inherited), ...$response->automatic];
         preg_match_all('/#\w+/', $tags, $expected);
@@ -211,7 +211,7 @@ final class GeographicTagsContext implements Context
      */
     private function automaticTagsOf(string $name): array
     {
-        $kept = $this->application->consultOrganizationTags(new ConsultOrganizationTags($this->application->signedIn(), [$this->scenario->idOf($name)]));
+        $kept = $this->application->viewOrganizationTags(new ViewOrganizationTags($this->application->signedIn(), [$this->scenario->idOf($name)]));
 
         return $kept?->organizations[0]->automatic ?? throw new \LogicException(sprintf('The tags of %s were refused: %s', $name, $this->application->refusal()?->getMessage()));
     }

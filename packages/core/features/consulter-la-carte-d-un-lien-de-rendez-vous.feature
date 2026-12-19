@@ -1,5 +1,5 @@
 # language: fr
-@ConsultPublicBookingCard
+@ViewPublicBookingCard
 Fonctionnalité: Consulter la carte d'aperçu d'un lien de rendez-vous
   En tant que membre qui partage son lien de rendez-vous
   Je veux que l'aperçu me présente

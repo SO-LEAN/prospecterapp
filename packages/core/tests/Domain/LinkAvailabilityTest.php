@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Core\Domain;
 
 use PHPUnit\Framework\TestCase;
-use Prospecter\Core\Accounts\Application\Member\ConsultMembers\ConsultMembersHandler;
+use Prospecter\Core\Accounts\Application\Member\ViewMembers\ViewMembersHandler;
 use Prospecter\Core\Booking\Domain\Service\LinkAvailability;
 use Prospecter\Core\Connectors\Application\Connection\WhichHaveAConnectedCalendar\WhichHaveAConnectedCalendarHandler;
 use Prospecter\Core\Connectors\Domain\Model\ClientCredentials;
@@ -40,7 +40,7 @@ final class LinkAvailabilityTest extends TestCase
         self::connectTheCalendarOfTheHost($database);
         $links = new LinkAvailability(
             new ConnectorsConnectedCalendars(new WhichHaveAConnectedCalendarHandler(new InMemoryConnectionRepository($database))),
-            new AccountsHosts(new ConsultMembersHandler(new InMemoryMemberRetriever($database))),
+            new AccountsHosts(new ViewMembersHandler(new InMemoryMemberRetriever($database))),
         );
 
         $this->assertFalse($links->offersSlots(true, new MemberId(self::HOST)));

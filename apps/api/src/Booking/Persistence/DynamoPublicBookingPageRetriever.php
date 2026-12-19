@@ -7,7 +7,7 @@ namespace App\Booking\Persistence;
 use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Prospecter\Core\Booking\Application\Port\PublicBookingPageRetriever;
-use Prospecter\Core\Booking\Application\PublicLink\ConsultPublicBookingPage\BookingSchedule;
+use Prospecter\Core\Booking\Application\PublicLink\ViewPublicBookingPage\BookingSchedule;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**

@@ -9,10 +9,10 @@ use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Prospecting\Contract\Event\ExchangeFactsChanged;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\ConsultOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\LinkExchangeToOpportunity\LinkExchangeToOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\UnlinkErasedExchange\UnlinkErasedExchange;
 use Prospecter\Core\Sales\Application\Opportunity\UnlinkExchangeFromOpportunity\UnlinkExchangeFromOpportunity;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunity\ViewOpportunity;
 use Prospecter\Core\Sales\Domain\Event\ExchangeLinked;
 use Prospecter\Core\Sales\Domain\Event\ExchangeUnlinked;
 use Prospecter\Core\Sales\Domain\Model\Deal;
@@ -189,7 +189,7 @@ final class OpportunityExchangesContext implements Context
      */
     private function exchangesInTheTimelineOf(string $name): array
     {
-        $sheet = $this->application->consultOpportunity(new ConsultOpportunity($this->scenario->me()->id()->value, $this->idOf($name)));
+        $sheet = $this->application->viewOpportunity(new ViewOpportunity($this->scenario->me()->id()->value, $this->idOf($name)));
 
         return Expect::present($sheet, sprintf('"%s" was not read', $name))->exchangeIds;
     }

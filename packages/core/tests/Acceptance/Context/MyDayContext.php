@@ -9,8 +9,8 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultMyDay\ConsultMyDay;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultMyDay\MyDay;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewMyDay\MyDay;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewMyDay\ViewMyDay;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanExchange\PlanExchange;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Tests\Core\Acceptance\Expect;
@@ -54,10 +54,10 @@ final class MyDayContext implements Context
     }
 
     #[When('je consulte le tableau de bord')]
-    public function iConsultMyDashboard(): void
+    public function iViewMyDashboard(): void
     {
         $today = $this->application->now()->setTime(0, 0);
-        $this->myDay = $this->application->consultMyDay(new ConsultMyDay($this->application->signedIn(), $today, $today->modify('+1 day'), $this->application->now()));
+        $this->myDay = $this->application->viewMyDay(new ViewMyDay($this->application->signedIn(), $today, $today->modify('+1 day'), $this->application->now()));
     }
 
     #[Then('/^il montre aujourd\'hui (?<exchanges>.+)$/')]

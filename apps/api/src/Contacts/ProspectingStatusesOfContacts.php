@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Contacts;
 
-use Prospecter\Core\Prospecting\Application\Contact\ConsultProspectingStatusesOfContacts\ConsultProspectingStatusesOfContacts;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultProspectingStatusesOfContacts\KeptProspectingStatusesOfContacts;
+use Prospecter\Core\Prospecting\Application\Contact\ViewProspectingStatusesOfContacts\KeptProspectingStatusesOfContacts;
+use Prospecter\Core\Prospecting\Application\Contact\ViewProspectingStatusesOfContacts\ViewProspectingStatusesOfContacts;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
@@ -14,7 +14,7 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
  */
 final readonly class ProspectingStatusesOfContacts
 {
-    public function __construct(#[Target] private QueryHandler $consultProspectingStatusesOfContacts)
+    public function __construct(#[Target] private QueryHandler $viewProspectingStatusesOfContacts)
     {
     }
 
@@ -26,7 +26,7 @@ final readonly class ProspectingStatusesOfContacts
     public function read(string $reader, array $contactIds): array
     {
         $kept = new KeptProspectingStatusesOfContacts();
-        $this->consultProspectingStatusesOfContacts->__invoke(new ConsultProspectingStatusesOfContacts($reader, $contactIds), $kept);
+        $this->viewProspectingStatusesOfContacts->__invoke(new ViewProspectingStatusesOfContacts($reader, $contactIds), $kept);
 
         return $kept->statuses;
     }

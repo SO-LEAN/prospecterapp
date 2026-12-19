@@ -71,7 +71,7 @@ final readonly class ContactOrganizations
             return [];
         }
 
-        return $this->isToAttachByAnother($contact, $prospector) ? [TimelineIntent::ConsultTimeline] : TimelineIntent::cases();
+        return $this->isToAttachByAnother($contact, $prospector) ? [TimelineIntent::ViewTimeline] : TimelineIntent::cases();
     }
 
     private function isToAttachByAnother(ContactId $contact, Prospector $prospector): bool

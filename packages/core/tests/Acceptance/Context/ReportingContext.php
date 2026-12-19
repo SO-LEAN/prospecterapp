@@ -12,11 +12,11 @@ use Behat\Step\When;
 use Prospecter\Core\Prospecting\Application\Exchange\NoteOrganizationExchange\NoteOrganizationExchange;
 use Prospecter\Core\Prospecting\Application\Organization\StartProspecting\StartProspecting;
 use Prospecter\Core\Prospecting\Contract\Event\OrganizationFactsChanged;
-use Prospecter\Core\Reporting\Application\ConsultFigures\ConsultFigures;
-use Prospecter\Core\Reporting\Application\ConsultFigures\FiguresResponse;
-use Prospecter\Core\Reporting\Application\ConsultFigures\MonthFigure;
-use Prospecter\Core\Reporting\Application\ConsultFigures\RegionFigure;
 use Prospecter\Core\Reporting\Application\RebuildFigures\RebuildFigures;
+use Prospecter\Core\Reporting\Application\ViewFigures\FiguresResponse;
+use Prospecter\Core\Reporting\Application\ViewFigures\MonthFigure;
+use Prospecter\Core\Reporting\Application\ViewFigures\RegionFigure;
+use Prospecter\Core\Reporting\Application\ViewFigures\ViewFigures;
 use Prospecter\Core\Reporting\Domain\Model\OrganizationFact;
 use Prospecter\Core\Reporting\Domain\Model\OrganizationId;
 use Tests\Core\Acceptance\Expect;
@@ -179,7 +179,7 @@ final class ReportingContext implements Context
 
     private function myFigures(): FiguresResponse
     {
-        $figures = $this->application->consultFigures(new ConsultFigures($this->application->signedIn(), $this->application->now()));
+        $figures = $this->application->viewFigures(new ViewFigures($this->application->signedIn(), $this->application->now()));
 
         return Expect::present($figures, sprintf('The figures were expected, got: %s', $this->application->refusal()?->getMessage()));
     }
