@@ -23,6 +23,7 @@ final readonly class GmailMessage
     private const string PLAIN_TEXT = 'text/plain';
     private const string HTML = 'text/html';
     private const string UTF8 = 'UTF-8';
+    private const string ASCII = 'ASCII';
     private const string ATTACHMENT = 'attachment';
 
     /**
@@ -175,21 +176,29 @@ final readonly class GmailMessage
     }
 
     /**
-     * The charset to read the body in. A body in valid UTF-8 is read in UTF-8 whatever the header says, as Gmail shows
-     * it. Any other body is read in the charset that its `Content-Type` header names, or in UTF-8 when the header names
-     * none, or one that PHP does not know.
+     * The charset to read the body in. A body written in UTF-8 is read in UTF-8 whatever the header says, as Gmail
+     * shows it. Any other body is read in the charset that its `Content-Type` header names, or in UTF-8 when the header
+     * names none, or one that PHP does not know.
      *
      * @param array<string, mixed> $part
      */
     private static function charsetOf(array $part, string $body): string
     {
-        if (mb_check_encoding($body, self::UTF8)) {
+        if (self::isWrittenInUtf8($body)) {
             return self::UTF8;
         }
 
         $named = preg_match('/charset="?([\w.:-]+)"?/i', self::headersOf($part)['content-type'] ?? '', $charset) ? $charset[1] : self::UTF8;
 
         return in_array(mb_strtoupper($named), array_map(mb_strtoupper(...), mb_list_encodings()), true) ? $named : self::UTF8;
+    }
+
+    /**
+     * A body in pure ASCII may be written in a 7-bit charset, such as UTF-7 or ISO-2022-JP, that only its part names.
+     */
+    private static function isWrittenInUtf8(string $body): bool
+    {
+        return !mb_check_encoding($body, self::ASCII) && mb_check_encoding($body, self::UTF8);
     }
 
     /**
