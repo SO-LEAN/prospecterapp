@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { LogOut } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useSignTheMemberOutEverywhere } from '@/features/account/mutations'
 import { useImpersonation } from '@/shared/auth/impersonation'
 import { session } from '@/shared/auth/session'
 import { Button } from '@/shared/ui/button'
@@ -30,6 +31,15 @@ export function useSignOut(scope: SignOutScope = 'thisApp') {
     forgetTheCardsViewed()
     await navigate({ to: '/auth/sign-in', search: { returnTo: '/' } })
   }
+}
+
+/** Signs me out everywhere, or else, in a member's place, signs the member out everywhere and keeps me in their place. */
+export function useSignOutEverywhere() {
+  const signMeOut = useSignOut('everywhere')
+  const signTheMemberOut = useSignTheMemberOutEverywhere()
+  const inAMembersPlace = useImpersonation((state) => state.member !== null)
+
+  return inAMembersPlace ? () => signTheMemberOut.mutate() : signMeOut
 }
 
 /** Signs out from a page outside the shell, which has no user menu. */

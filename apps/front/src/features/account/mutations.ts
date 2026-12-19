@@ -161,6 +161,24 @@ export function useTurnTheMembersAuthenticatorAppOff(link: Link | undefined) {
   })
 }
 
+/**
+ * Signs out everywhere the member whose place the super administrator takes, through the API. The super administrator
+ * stays signed in, in the member's place (ADR 0232, 0262).
+ */
+export function useSignTheMemberOutEverywhere() {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async () => {
+      const signIn = await queryClient.ensureQueryData(signInQuery())
+      await perform('signMeOutEverywhere', { link: signIn._links.signMeOutEverywhere })
+      return signIn.loginEmail
+    },
+    onSuccess: (loginEmail) => toast.success(t('impersonation.signedOutEverywhere', { loginEmail })),
+  })
+}
+
 /** Changes the member's password on the user pool, which checks the current one. The form shows every failure. */
 export function useChangeMyPassword() {
   const { t } = useTranslation()

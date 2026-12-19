@@ -1855,6 +1855,7 @@ export const fr = {
     banner: 'À la place d’un membre',
     inThePlaceOf: 'Vous êtes à la place de {{loginEmail}}',
     leave: 'Quitter sa place',
+    signedOutEverywhere: '{{loginEmail}} est déconnecté partout.',
   },
   superAdministrator: {
     enter: 'Super administrateur',

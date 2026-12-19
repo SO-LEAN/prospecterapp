@@ -191,4 +191,18 @@ describe('the sign-in in a member’s place', () => {
     expect(section).toHaveTextContent('Désactivée : la connexion ne demande que votre mot de passe.')
     expect(within(section).queryByRole('button')).not.toBeInTheDocument()
   })
+
+  it('signs the member out everywhere through the API, and keeps me in their place', async () => {
+    const sent = theApiAnswers()
+    const router = await renderTheSpaAt('/settings/sign-in')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Julie Martin, menu du compte' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Se déconnecter partout' }))
+
+    expect(await screen.findByText('julie@example.com est déconnecté partout.')).toBeInTheDocument()
+    expect(sent).toEqual([{ method: 'POST', path: '/api/me/sign-in/global-sign-out', body: null }])
+    expect(theUserPool.signOutEverywhere).not.toHaveBeenCalled()
+    expect(router.state.location.pathname).toBe('/settings/sign-in')
+    expect(useImpersonation.getState().member).not.toBeNull()
+  })
 })

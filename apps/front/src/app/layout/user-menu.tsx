@@ -20,7 +20,7 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu'
 import { Skeleton } from '@/shared/ui/skeleton'
-import { useSignOut } from './sign-out'
+import { useSignOut, useSignOutEverywhere } from './sign-out'
 
 const themes = [
   { value: 'light', icon: Sun },
@@ -33,7 +33,7 @@ export function UserMenu({ collapsed }: { collapsed: boolean }) {
   const { t } = useTranslation()
   const { data: account, isPending } = useQuery(accountQuery())
   const signOut = useSignOut()
-  const signOutEverywhere = useSignOut('everywhere')
+  const signOutEverywhere = useSignOutEverywhere()
   const theme = usePreferences((state) => state.theme)
   const setTheme = usePreferences((state) => state.setTheme)
   const { data: theDocumentsAreServed } = useQuery(servedDocumentsQuery())

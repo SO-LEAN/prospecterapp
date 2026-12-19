@@ -101,6 +101,7 @@ type Commands = Table<{
   reviseToDo: ['patch', '/api/to-dos/{id}']
   setDailyCap: ['patch', '/api/campaigns/{id}/daily-cap']
   setMyPassword: ['put', '/api/me/sign-in/password']
+  signMeOutEverywhere: ['post', '/api/me/sign-in/global-sign-out']
   setWindows: ['patch', '/api/me/booking-page/windows']
   startCampaign: ['post', '/api/campaigns/{id}/start']
   startProspecting: ['post', '/api/organizations']
