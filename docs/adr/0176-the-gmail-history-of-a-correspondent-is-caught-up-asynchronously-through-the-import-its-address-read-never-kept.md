@@ -3,7 +3,7 @@
 - Date: 2026-11-21
 - Type: architecture
 - Status: Accepted
-- Implemented by: `packages/core/src/Connectors/Application/{CatchUpMailHistory,ConsultMailCatchUpIntents}`, `packages/core/src/Connectors/Domain/Model/Connection.php` (`catchUpMailWith()`), `packages/core/src/Connectors/Domain/Port/{CorrespondentAddresses,ProviderMailbox}.php`, `packages/core/src/PersonalData/Application/WhichEmailsHaveTheseContacts`, `packages/core/src/Prospecting/Application/WhichEmailsHaveTheseOrganizations`, `packages/core/features/rattraper-l-historique-gmail.feature`, `apps/api/src/Connectors/Controller/{CatchUpContactGmailController,CatchUpOrganizationGmailController}.php`, `apps/api/src/Connectors/AntiCorruption/PersonalDataAndProspectingCorrespondentAddresses.php`, `apps/api/src/Connectors/Google/GoogleMailbox.php`, `apps/front/src/features/exchanges/components/catch-up-gmail.tsx`
+- Implemented by: `packages/core/src/Connectors/Application/{CatchUpMailHistory,ConsultMailCatchUpIntents}`, `packages/core/src/Connectors/Domain/Model/Connection.php` (`catchUpMailWith()`), `packages/core/src/Connectors/Domain/Port/{CorrespondentAddresses,ProviderMailbox}.php`, `packages/core/src/PersonalData/Application/WhichEmailsHaveTheseContacts`, `packages/core/src/Prospecting/Application/WhichEmailsHaveTheseOrganizations`, `packages/core/features/rattraper-l-historique-gmail.feature`, `apps/api/src/Connectors/Controller/{CatchUpContactGmailController,CatchUpOrganizationGmailController}.php`, `apps/api/src/Connectors/AntiCorruption/PersonalDataAndProspectingCorrespondentAddresses.php`, `apps/api/src/Connectors/Google/GoogleMailbox.php`, `apps/front/src/features/exchanges/components/catch-up-gmail.tsx`; amended by `packages/core/src/Connectors/Domain/Model/{MailCatchUpPeriod,MailHistory}.php`, `packages/core/src/Connectors/Domain/Exception/InvalidCatchUpPeriod.php`, `Connection::catchUpMailHistory()`, `apps/api/src/Connectors/Input/MailCatchUpInput.php`, `apps/api/src/Connectors/Controller/{ReimportContactGmailController,ReimportOrganizationGmailController}.php`, `apps/api/src/Connectors/Mcp/{CatchUpContactGmailTool,CatchUpOrganizationGmailTool}.php`
 
 ## Context
 
@@ -30,6 +30,14 @@ Weighed in the plan of the ticket, and decided by the maintainer:
 - The command counting what it gives the import (reading each message in the request, asking Prospecting which are noted): the toast says how many, but a command answering data goes against 0029, the request lasts seconds, and the count is a forecast.
 - A catch-up tracked, its id carried through the import to a read model of Prospecting counting the exchanges noted, the screen polling it: an exact count, but a read model, a change of the contract of `EmailExchanged` and polling for a number.
 
+## Amendment, 2026-12-19: the member chooses the period
+
+This accepted record is amended by the maintainer's decision, as an exception to the immutable journal of ADR 0090, rather than superseded by a new record.
+
+- An e-mail older than 12 months never came, and the member was not told why. The member now chooses the period when catching up (the maintainer, 2026-12-19): the last 12, 24 or 36 months, or the whole mailbox. The search keeps the 200 newest e-mails of that period. Over the whole mailbox, it has no `after:` term.
+- The period is one of four named values, `last12Months`, `last24Months`, `last36Months` and `wholeMailbox` (`MailCatchUpPeriod`), not a number of months with `null` for no limit. The maintainer decided four fixed options, and the core names such choices as enums (Campaigns' `Channel`, `MessageMode`). The screen and an AI pick among four names, and the core alone decides which periods exist. Another value is refused (`InvalidCatchUpPeriod`, 422), after the right to manage personal data is checked.
+- Both endpoints take a `{ period }` body, and both MCP tools take a `period` argument. The screen's « Rattraper Gmail » button opens a menu of the four periods, headed by « Les 200 e-mails les plus récents de : », and its toast names the period it reads.
+
 ## Revisit when
 
-The members ask how many e-mails a catch-up imported, or want another period than the 12 months, or a catch-up of the whole mailbox.
+The members ask how many e-mails a catch-up imported.
