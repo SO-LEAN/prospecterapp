@@ -9,6 +9,7 @@ import { calendarQuery } from './calendar/queries'
 import {
   useAttachFiles,
   useCancelExchange,
+  useCatchUpGmail,
   useCorrectExchange,
   useEraseExchange,
   useMarkExchangeDone,
@@ -153,6 +154,12 @@ describe('the gestures on the exchanges', () => {
       useCorrectExchange,
       () => Response.json({ id: A_CALL }),
       { link: { href: `/api/exchanges/${A_CALL}`, method: 'PATCH' }, body: A_HELD_CALL },
+    ],
+    [
+      'imported from Gmail',
+      useCatchUpGmail,
+      () => new Response(null, { status: 202 }),
+      { contactId: GRACE, reimportGmail: { href: `/api/contacts/${GRACE}/gmail-imports`, method: 'POST' } },
     ],
     [
       'erased',
