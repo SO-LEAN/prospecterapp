@@ -7,7 +7,7 @@ FROM bref/php-85:3.0.10 AS php
 FROM bref/extra-imagick-php-85:3@sha256:b6ea36cf9e6bdd8e9a73b20dcf2b578eee27a914785ddf28da07624fb48c303d AS imagick
 FROM bref/extra-gd-php-85@sha256:f2ef519e9e5b6fe61008e2290f9fa3ba4e7378e6594be2616eeb402a7452803f AS gd
 
-FROM amazon/aws-cli:2.37.2
+FROM amazon/aws-cli:2.44.1
 RUN yum install -y -q zip jq && yum clean all
 # the layers of the images above, named after their version
 ENV PHP_LAYER=bref-php-85-3-0-10 \
