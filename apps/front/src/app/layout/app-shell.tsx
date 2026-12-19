@@ -4,6 +4,7 @@ import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { accountQuery } from '@/features/account/queries'
 import { ImpersonationBanner } from '@/features/impersonation/components/impersonation-banner'
+import { useImpersonation } from '@/shared/auth/impersonation'
 import { formatDayAndWeek } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 import { usePreferences } from '@/shared/stores/preferences'
@@ -27,14 +28,20 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [newOpen, setNewOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   useGlobalShortcuts({ onNew: () => setNewOpen(true), onHelp: () => setHelpOpen(true) })
+  const inAMembersPlace = useImpersonation((state) => state.member !== null)
 
   return (
     <>
       <ImpersonationBanner />
-      <div className="flex min-h-dvh pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
+      <div
+        className={cn(
+          'flex min-h-[calc(100dvh-var(--impersonation-banner))] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]',
+          inAMembersPlace ? '[--impersonation-banner:--spacing(11)]' : '[--impersonation-banner:0px]',
+        )}
+      >
         <aside
           className={cn(
-            'sticky top-0 hidden h-dvh shrink-0 border-sidebar-border border-r bg-sidebar transition-[width] duration-200 md:block',
+            'sticky top-(--impersonation-banner) hidden h-[calc(100dvh-var(--impersonation-banner))] shrink-0 border-sidebar-border border-r bg-sidebar transition-[width] duration-200 md:block',
             collapsed ? 'w-16' : 'w-58',
           )}
         >
@@ -42,7 +49,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-13 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 md:px-8">
+          <header className="sticky top-(--impersonation-banner) z-30 flex h-13 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 md:px-8">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="md:hidden" aria-label={t('nav.expand')}>
