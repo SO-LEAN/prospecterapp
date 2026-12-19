@@ -1206,7 +1206,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Change the email I sign in with, unique on the platform */
+        /** Change, without a code, the email that the member whose place the super administrator takes signs in with, and their profile's */
         patch: operations["patch_api_me_change_login_email"];
         trace?: never;
     };
@@ -4748,9 +4748,9 @@ export interface components {
         };
         SignInLinksResource: {
             self: components["schemas"]["LinkResource"];
-            changeMyLoginEmail: components["schemas"]["LinkResource"];
             requestMyEmailChange: components["schemas"]["LinkResource"];
             confirmMyEmailChange: components["schemas"]["LinkResource"];
+            changeMyLoginEmail?: components["schemas"]["LinkResource"];
             setMyPassword?: components["schemas"]["LinkResource"];
             turnMyAuthenticatorAppOff?: components["schemas"]["LinkResource"];
             signMeOutEverywhere?: components["schemas"]["LinkResource"];
@@ -10258,7 +10258,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description What I sign in with */
+            /** @description What the member signs in with */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -10273,6 +10273,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Not the super administrator in a member's place: a member changes their email with a code */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
             };
             /** @description Missing or invalid email, or an email that another member signs in with */
             422: {

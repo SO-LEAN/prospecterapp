@@ -26,9 +26,9 @@ final readonly class SignInReader
 
         return new SignInResource($this->credentials->loginEmailOf($memberId), $authenticatorAppIsOn, new SignInLinksResource(
             $this->links->to('api_me_sign_in'),
-            $this->links->to('api_me_change_login_email'),
             $this->links->to('api_me_request_email_change'),
             $this->links->to('api_me_confirm_email_change'),
+            changeMyLoginEmail: $this->recoveryLinkTo('api_me_change_login_email'),
             setMyPassword: $this->recoveryLinkTo('api_me_set_password'),
             turnMyAuthenticatorAppOff: $authenticatorAppIsOn ? $this->recoveryLinkTo('api_me_turn_authenticator_app_off') : null,
             signMeOutEverywhere: $this->recoveryLinkTo('api_me_sign_out_everywhere'),
