@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\App\SignIn;
 
+use App\SignIn\CodeRefused;
 use App\SignIn\EmailTakenMeanwhile;
 use App\SignIn\OAuth\AuthorizationServer;
 use App\SignIn\OAuth\ProtectedResource;
-use App\SignIn\SignUpCodeRefused;
 use App\SignIn\SignUps;
 use App\SignIn\UserPool;
 use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
@@ -152,7 +152,7 @@ class SignUpsTest extends TestCase
     {
         try {
             $this->signUps->confirm(self::THE_SIGN_UP, '123456');
-        } catch (SignUpCodeRefused $refusal) {
+        } catch (CodeRefused $refusal) {
             return [$refusal->reason, $refusal->getMessage()];
         }
         $this->fail('The code was expected to be refused');

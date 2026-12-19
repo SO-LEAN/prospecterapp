@@ -13,11 +13,11 @@ use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
 /**
- * Refuses a sign-up's code like an invalid field: a problem+json 422, named the way a domain refusal would be
+ * Refuses a code Cognito emailed like an invalid field: a problem+json 422, named the way a domain refusal would be
  * (ADR 0073).
  */
 #[AsEventListener]
-final readonly class SignUpCodeRefusedListener
+final readonly class CodeRefusedListener
 {
     public function __construct(private NormalizerInterface $normalizer)
     {
@@ -26,7 +26,7 @@ final readonly class SignUpCodeRefusedListener
     public function __invoke(ExceptionEvent $event): void
     {
         $refusal = $event->getThrowable();
-        if (!$refusal instanceof SignUpCodeRefused) {
+        if (!$refusal instanceof CodeRefused) {
             return;
         }
 
