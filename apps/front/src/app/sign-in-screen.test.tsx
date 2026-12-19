@@ -9,6 +9,7 @@ const theUserPool = vi.hoisted(() => ({
   signInWithCode: vi.fn<(code: string) => Promise<void>>(),
   signOut: vi.fn<() => Promise<void>>(),
   accessToken: vi.fn<() => Promise<string | null>>(),
+  renewedAccessToken: vi.fn<() => Promise<string | null>>(),
 }))
 
 const theApi = vi.hoisted(() => {
@@ -29,6 +30,8 @@ afterEach(() => {
 const CODE_REQUIRED = { code: 'CodeRequired', message: "An authenticator app's code is required" }
 /** What my account answers once I signed in, when my sign-up was refused (ADR 0262). */
 const SIGN_UP_REFUSED = { type: 'about:blank', title: 'Forbidden', status: 403, reason: 'signUpRefused' }
+/** What my account answers once I signed in, when an administrator removed me from it (ADR 0075). */
+const ACCESS_REMOVED = { type: 'about:blank', title: 'Unauthorized', status: 401, reason: 'removedMember' }
 const THE_CODE_FIELD = 'Code de l’application d’authentification'
 
 async function signInWithMyPassword() {
@@ -115,6 +118,21 @@ describe('the sign-in screen', () => {
     expect(theApi.mock.calls.map(([request]) => new URL((request as Request).url).pathname)).toEqual([
       '/api/me',
     ])
+  })
+
+  it('tells a member removed from their account that their access was removed, then signs them out', async () => {
+    theUserPool.signIn.mockResolvedValue()
+    theUserPool.renewedAccessToken.mockResolvedValue('a renewed token')
+    theApi.mockImplementation(async () => Response.json(ACCESS_REMOVED, { status: 401 }))
+    const router = await renderTheSpaAt('/auth/sign-in')
+
+    await signInWithMyPassword()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Votre accès à ce compte a été retiré : demandez à son administrateur de vous inviter à nouveau.',
+    )
+    expect(theUserPool.signOut).toHaveBeenCalled()
+    expect(router.state.location.pathname).toBe('/auth/sign-in')
   })
 
   it.each([

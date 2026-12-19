@@ -6174,12 +6174,14 @@ export interface operations {
                     "application/json": components["schemas"]["AccountResource"];
                 };
             };
-            /** @description Missing or invalid access token */
+            /** @description Missing or invalid access token, or a member removed from their account (reason removedMember) */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
             };
             /** @description The signed-in user is not a user, or a person whose sign-up is refused (reason signUpRefused) */
             403: {
