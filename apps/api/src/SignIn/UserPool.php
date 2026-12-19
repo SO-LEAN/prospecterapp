@@ -126,6 +126,8 @@ final readonly class UserPool
             // A person signs up alone through the API: Cognito emails them a code, which verifies their email
             'AdminCreateUserConfig' => ['AllowAdminCreateUserOnly' => false],
             'AutoVerifiedAttributes' => ['email'],
+            // A member signs in with their current email until they verify the new one with the code emailed to it
+            'UserAttributeUpdateSettings' => ['AttributesRequireVerificationBeforeUpdate' => ['email']],
             'AccountRecoverySetting' => ['RecoveryMechanisms' => [['Priority' => 1, 'Name' => 'verified_email']]],
             'VerificationMessageTemplate' => [
                 'DefaultEmailOption' => 'CONFIRM_WITH_CODE',
