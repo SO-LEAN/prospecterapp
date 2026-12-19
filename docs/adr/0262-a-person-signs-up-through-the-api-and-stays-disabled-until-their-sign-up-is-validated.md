@@ -3,7 +3,7 @@
 - Date: 2026-12-08
 - Type: architecture
 - Status: Accepted
-- Implemented by: `packages/core/src/Accounts/Domain/Model/SignUp.php`, `packages/core/src/Accounts/Application/SignUp`, `packages/core/features/s-inscrire-en-autonomie.feature`, `apps/api/src/Accounts/Persistence/DynamoSignUpRepository.php`, `apps/api/src/SignIn/{SignUps,UserPool,SignUpCodeRefused}.php`, `apps/api/src/SignIn/Controller/{SignUpMyOrganization,ConfirmMySignUp}Controller.php`, `apps/api/config/packages/security.yaml`, `apps/api/infra/cognito.tf`, `apps/api/infra/lambda.tf`, `apps/front/src/routes/auth/sign-up.tsx`, `apps/front/src/features/sign-up`, `packages/core/src/Accounts/Application/Policy/OpenTheAcceptedAccountPolicy.php`, `apps/api/src/Accounts`, `apps/api/src/SignIn/{SuperAdministrators,RefusedSignUps}.php`, `apps/api/src/SignIn/Command/AppointSuperAdministratorCommand.php`, `apps/api/src/Security/{AccessTokenHandler,MemberProvider,SignUpRefused}.php`, `apps/front/src/routes/super-admin`, `apps/front/src/features/sign-ups`, `apps/front/src/app/layout/super-administrator-shell.tsx`
+- Implemented by: `packages/core/src/Accounts/Domain/Model/SignUp.php`, `packages/core/src/Accounts/Application/SignUp`, `packages/core/features/s-inscrire-en-autonomie.feature`, `apps/api/src/Accounts/Persistence/DynamoSignUpRepository.php`, `apps/api/src/SignIn/{SignUps,UserPool,SignUpCodeRefused}.php`, `apps/api/src/SignIn/Controller/{SignUpMyOrganization,ConfirmMySignUp}Controller.php`, `apps/api/config/packages/security.yaml`, `apps/api/infra/cognito.tf`, `apps/api/infra/lambda.tf`, `apps/front/src/routes/auth/sign-up.tsx`, `apps/front/src/features/sign-up`, `packages/core/src/Accounts/Application/Policy/OpenTheAcceptedAccountPolicy.php`, `apps/api/src/Accounts`, `apps/api/src/SignIn/{SuperAdministrators,RefusedSignUps}.php`, `apps/api/src/SignIn/Command/AppointSuperAdministratorCommand.php`, `apps/api/src/Security/{AccessTokenHandler,MemberProvider,SignUpRefused}.php`, `apps/front/src/routes/super-admin`, `apps/front/src/features/sign-ups`, `apps/front/src/app/layout/super-administrator-shell.tsx`, `apps/api/src/SignIn/Controller/FindAMemberByLoginEmailController.php`, `apps/front/src/shared/auth/impersonation.ts`, `apps/front/src/features/impersonation`
 
 ## Context
 
@@ -28,6 +28,13 @@ Amended on 2026-12-14: the super administrator validates the sign-ups. This amen
 - **A refused person signs up again with the same email.** The API deletes their Cognito user and signs it up again under the same id. The core restarts the same sign-up, with one more attempt, and Cognito sends a new code. So `POST /api/sign-ups` dispatches `SignUpMyOrganization` or `SignUpAgain` by what it finds for the email: an exception to [0025](0025-one-business-intent-per-use-case-and-endpoint.md), since the person means one thing, signing up, and cannot know their earlier sign-up was refused.
 - **The email shown is read in Cognito**, where the login emails stay.
 - **The super administrator's mode sits apart from Prospecter's shell**: its pink banner, its own menu, and a way back. A button beside « Nouveau » opens it, shown only while my account links `signUps`.
+
+Amended on 2026-12-19: the super administrator takes a member's place. This amendment is a deliberate exception to ADR 0090, which keeps the records immutable: it was chosen over a new record.
+
+- **It is a real impersonation**, to recover an account as a last resort. The super administrator does all that the member can do, and reads the personal data as they do. Nothing is logged, no reason is asked, and the member is not told, for now.
+- **The `api` firewall's stateless `switch_user`** does it. Each call whose `X-Switch-User` header names a member's id runs as that member, and only for a caller holding `ROLE_SUPER_ADMIN`. Anyone else, and an unknown member, gets a 403. The `mcp` firewall ignores the header: an AI acts as its own member only.
+- **The super administrator finds the member by their login email**, read in Cognito: `GET /api/members?loginEmail=`, linked as `members` from my account for the super administrator alone. A sign-up's email that opened no account finds no one.
+- **The SPA keeps the member for the tab**, like the tokens, and sends the header on each call. A pink banner above Prospecter names the member, and its button leaves their place, back to the super administrator's mode. Signing out leaves it too.
 
 ## Consequences
 

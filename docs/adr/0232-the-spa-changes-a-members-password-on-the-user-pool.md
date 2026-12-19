@@ -4,7 +4,7 @@
 - Type: architecture
 - Status: Accepted
 - Supersedes: for the password change through the API (`PATCH /api/me/sign-in/password`), [0052](0052-cognito-signs-the-members-in.md)
-- Implemented by: `apps/front/src/shared/auth/session.ts` (`changePassword`), `apps/front/src/features/account/components/account-sections.tsx` (`PasswordSection`), the removal of `apps/api/src/SignIn/Controller/ChangeMyPasswordController.php`
+- Implemented by: `apps/front/src/shared/auth/session.ts` (`changePassword`), `apps/front/src/features/account/components/account-sections.tsx` (`PasswordSection`), the removal of `apps/api/src/SignIn/Controller/ChangeMyPasswordController.php`, `apps/api/src/SignIn/Controller/{SetMyPassword,TurnMyAuthenticatorAppOff,SignMeOutEverywhere}Controller.php`, `apps/api/src/SignIn/Credentials.php`, `apps/front/src/features/account/components/{account-sections,authenticator-app-section}.tsx`, `apps/front/src/app/layout/sign-out.tsx`
 
 ## Context
 
@@ -16,6 +16,12 @@ ADR 0052 moved what a member signs in with to the API, through Cognito's admin c
 - The API no longer offers a password change. `GET /api/me/sign-in` keeps no `changeMyPassword` link: every signed-in member may change their password.
 - The login email still changes through the API (0052), which checks that it is unique on the platform.
 - The console commands and the demonstration keep setting passwords through the admin calls (`Credentials::changePassword`).
+
+Amended on 2026-12-19: the super administrator recovers a member's sign-in in their place (ADR 0262). This amendment is a deliberate exception to ADR 0090, which keeps the records immutable: it was chosen over a new record.
+
+- **In a member's place, the user pool's gestures would act on the super administrator**, whose token the SPA holds. So setting the password, turning the authenticator app off and signing out everywhere go through the API, which acts on the member's user with Cognito's admin calls: `PUT /api/me/sign-in/password` (`AdminSetUserPassword`, no current password), `DELETE /api/me/sign-in/authenticator-app` (`AdminSetUserMFAPreference`) and `POST /api/me/sign-in/global-sign-out` (`AdminUserGlobalSignOut`). The login email already goes through the API.
+- **Only the super administrator in the member's place calls them** (`IS_IMPERSONATOR`). The member themselves keeps the user pool's gestures, which check the current password: they get a 403 from these routes, like any other caller. `GET /api/me/sign-in` links them only in a member's place, and says whether the member's authenticator app is on. Turning it on needs the member's phone, so no route does it.
+- No AI reaches these routes.
 
 ## Consequences
 
