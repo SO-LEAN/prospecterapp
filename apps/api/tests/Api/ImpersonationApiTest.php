@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\App\Api;
 
+use App\Shared\Typed;
 use PHPUnit\Framework\Attributes\Group;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Tests\App\Base\ApiTestCase;
@@ -77,6 +78,65 @@ class ImpersonationApiTest extends ApiTestCase
         $result = $this->callWithoutHandshake('get-me');
 
         $this->assertSame('SOLEAN IT', self::valueAt($result, 'structuredContent', 'account'));
+    }
+
+    public function testTheSuperAdministratorFindsAMemberByTheirLoginEmail(): void
+    {
+        $member = $this->memberIdOf($this->aMemberOfAnotherAccount('member'));
+        $this->login($this->aSuperAdministrator('super-administrator'));
+
+        $found = $this->requestJson('GET', '/api/members?loginEmail='.$member.'@another.test');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(['id' => $member, '_links' => ['self' => ['href' => '/api/members?loginEmail='.$member.'@another.test', 'method' => 'GET']]], $found);
+    }
+
+    public function testNoMemberSignsInWithAnUnknownEmail(): void
+    {
+        $this->login($this->aSuperAdministrator('super-administrator'));
+
+        $problem = $this->requestJson('GET', '/api/members?loginEmail=nobody@another.test');
+
+        $this->assertResponseStatusCodeSame(404);
+        $this->assertSame([404, 'unknownLoginEmail', 'No member signs in with this email.'], [$problem['status'], $problem['reason'], $problem['detail']]);
+    }
+
+    public function testAPersonWhoSignedUpIsNoMemberToFind(): void
+    {
+        $this->signUpAndConfirm('julie@exemple.fr');
+        $this->login($this->aSuperAdministrator('super-administrator'));
+
+        $problem = $this->requestJson('GET', '/api/members?loginEmail=julie@exemple.fr');
+
+        $this->assertResponseStatusCodeSame(404);
+        $this->assertSame('unknownLoginEmail', $problem['reason']);
+    }
+
+    public function testFindingAMemberNeedsAnEmail(): void
+    {
+        $this->login($this->aSuperAdministrator('super-administrator'));
+
+        $problem = $this->requestJson('GET', '/api/members?loginEmail=julie');
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(['loginEmail'], $this->violatedFields($problem));
+    }
+
+    public function testOnlyTheSuperAdministratorFindsAMember(): void
+    {
+        $member = $this->memberIdOf($this->aMemberOfAnotherAccount('member'));
+        $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
+
+        $problem = $this->requestJson('GET', '/api/members?loginEmail='.$member.'@another.test');
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSame('roleNotAllowed', $problem['reason']);
+    }
+
+    private function signUpAndConfirm(string $email): void
+    {
+        $id = Typed::string($this->requestJson('POST', '/api/sign-ups', ['corporateName' => 'Atelier Martin', 'form' => 'SARL', 'email' => $email, 'password' => 'a long password'])['id'] ?? null);
+        $this->requestJson('POST', sprintf('/api/sign-ups/%s/confirmation', $id), ['code' => '123456']);
     }
 
     /**

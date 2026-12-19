@@ -27,7 +27,7 @@ class EveryEndpointHasItsToolTest extends KernelTestCase
      * without that consent; the client of Google of the account and its notifications of Gmail, its credentials; the
      * identity, address and logo of the account's organization (ADR 0183); the form of an upload, the tool
      * joining a file preparing its own (ADR 0172); the super administrator's sign-up review and school holiday
-     * synchronization, which belong to no account an AI acts for (ADR 0262, 0248); and the members of the account,
+     * synchronization, and the member whose place they take, which belong to no account an AI acts for (ADR 0262, 0248); and the members of the account,
      * whom an administrator invites.
      */
     private const array NEVER = [
@@ -61,6 +61,7 @@ class EveryEndpointHasItsToolTest extends KernelTestCase
         'api_me_team_remove_member',
         'api_me_team_member_removal',
         'api_accounts_list',
+        'api_members_find',
     ];
 
     /**
