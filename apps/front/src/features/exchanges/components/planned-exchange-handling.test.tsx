@@ -737,7 +737,7 @@ describe('handling a planned exchange', () => {
 
     await user.click(screen.getByRole('button', { name: 'Annuler l’échange' }))
     const dialog = await screen.findByRole('dialog', { name: /Annuler cet échange/ })
-    expect(dialog).toHaveAccessibleDescription('Il restera barré dans la timeline.')
+    expect(dialog).toHaveAccessibleDescription('Il restera barré dans le fil.')
     expect(
       within(within(dialog).getByRole('group', { name: /^Qui annule/ }))
         .getAllByRole('radio')

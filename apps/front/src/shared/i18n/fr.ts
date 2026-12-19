@@ -1421,7 +1421,7 @@ export const fr = {
       moved: 'Échange déplacé',
       cancelled: 'Échange annulé',
       cancelTitle: 'Annuler cet échange ?',
-      cancelDescription: 'Il restera barré dans la timeline.',
+      cancelDescription: 'Il restera barré dans le fil.',
       canceller: 'Qui annule ?',
       notSaid: 'Ne pas préciser',
       cancellers: { prospector: 'Moi', contact: 'Le contact' },
