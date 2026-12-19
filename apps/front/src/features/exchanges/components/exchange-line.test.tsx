@@ -334,7 +334,7 @@ describe('ExchangeLine', () => {
     it.each<[string, Partial<Exchange>, string]>([
       ['may hold personal data', { textFlagged: true }, 'Peut contenir des données personnelles'],
       [
-        'is to make conform',
+        'is to redact',
         { textToRedact: true, toRedact: true },
         'Ce contact a été effacé (RGPD) : retouchez ce contenu pour le rendre conforme.',
       ],
@@ -561,7 +561,7 @@ describe('ExchangeLine', () => {
     expect(theTitle()?.closest('.rounded-row')).not.toHaveClass('missed-hatching')
   })
 
-  it('warns that its files are still to make conform once its contact is forgotten', async () => {
+  it('warns that its files are still to redact once its contact is forgotten', async () => {
     await renderInARouter(<ExchangeLine exchange={anExchange({ toRedact: true, attachmentCount: 1 })} />)
 
     expect(
@@ -569,7 +569,7 @@ describe('ExchangeLine', () => {
     ).toBeInTheDocument()
   })
 
-  it('warns once only when its text is the one to make conform', async () => {
+  it('warns once only when its text is the one to redact', async () => {
     await renderInARouter(
       <ExchangeLine exchange={anExchange({ toRedact: true, textToRedact: true, text: 'Rappeler Paul' })} />,
     )

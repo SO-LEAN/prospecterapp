@@ -35,7 +35,7 @@ export function ExchangeAttachments({ exchange }: { exchange: ExchangeDetail }) 
         </p>
       )}
       {exchange.attachments.some((attachment) => attachment.toRedact) && (
-        <PersonalDataWarning warning={t('exchanges.toMakeConform')} />
+        <PersonalDataWarning warning={t('exchanges.toRedact')} />
       )}
       {exchange.attachments.length > 0 && (
         <ul className="space-y-1">

@@ -206,7 +206,7 @@ class ReadingToolsApiTest extends ApiTestCase
         $this->assertTheToolAnswersAsItsEndpoint('list-organization-upcoming-exchanges', ['id' => $babbage], '/api/organizations/'.$babbage.'/upcoming-exchanges');
     }
 
-    public function testTheAiReadsTheExchangesToMakeConformOfAnOrganization(): void
+    public function testTheAiReadsTheExchangesToRedactOfAnOrganization(): void
     {
         $babbage = $this->babbage();
 

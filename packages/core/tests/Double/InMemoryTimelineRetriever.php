@@ -45,7 +45,7 @@ final readonly class InMemoryTimelineRetriever implements TimelineRetriever
 
     public function ofOrganization(OrganizationSheet $organization, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
     {
-        return self::timelineOf(self::until($asOf, $this->keptFor($organization)), $after, $max, count($this->keptAndToMakeConform($organization)), self::inTheTimelineOf($organization, $reader));
+        return self::timelineOf(self::until($asOf, $this->keptFor($organization)), $after, $max, count($this->keptAndToRedact($organization)), self::inTheTimelineOf($organization, $reader));
     }
 
     public function upcomingWithContact(ContactId $contact, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
@@ -55,14 +55,14 @@ final readonly class InMemoryTimelineRetriever implements TimelineRetriever
 
     public function upcomingInOrganization(OrganizationSheet $organization, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
     {
-        return self::upcomingOf(self::after($asOf, $this->keptFor($organization)), $after, $max, count($this->keptAndToMakeConform($organization)), self::inTheTimelineOf($organization, $reader));
+        return self::upcomingOf(self::after($asOf, $this->keptFor($organization)), $after, $max, count($this->keptAndToRedact($organization)), self::inTheTimelineOf($organization, $reader));
     }
 
-    public function toMakeConformIn(OrganizationSheet $organization, Prospector $reader, ?string $after, int $max): Timeline
+    public function toRedactIn(OrganizationSheet $organization, Prospector $reader, ?string $after, int $max): Timeline
     {
-        $toMakeConform = $this->keptAndToMakeConform($organization);
+        $toRedact = $this->keptAndToRedact($organization);
 
-        return self::timelineOf($toMakeConform, $after, $max, count($toMakeConform), self::inTheTimelineOf($organization, $reader));
+        return self::timelineOf($toRedact, $after, $max, count($toRedact), self::inTheTimelineOf($organization, $reader));
     }
 
     /**
@@ -112,9 +112,9 @@ final readonly class InMemoryTimelineRetriever implements TimelineRetriever
     /**
      * @return list<Exchange>
      */
-    private function keptAndToMakeConform(OrganizationSheet $organization): array
+    private function keptAndToRedact(OrganizationSheet $organization): array
     {
-        return array_values(array_filter($this->keptFor($organization), static fn (Exchange $exchange): bool => $exchange->isToMakeConform()));
+        return array_values(array_filter($this->keptFor($organization), static fn (Exchange $exchange): bool => $exchange->isToRedact()));
     }
 
     /**
@@ -135,7 +135,7 @@ final readonly class InMemoryTimelineRetriever implements TimelineRetriever
      * @param array<Exchange>                        $exchanges
      * @param \Closure(Exchange): ExchangeInTimeline $read
      */
-    private static function timelineOf(array $exchanges, ?string $after, int $max, int $toMakeConform, \Closure $read): Timeline
+    private static function timelineOf(array $exchanges, ?string $after, int $max, int $toRedact, \Closure $read): Timeline
     {
         $timeline = array_values(array_filter($exchanges, static fn (Exchange $exchange): bool => null === $after || strcmp(self::positionOf($exchange), $after) < 0));
         usort($timeline, static fn (Exchange $a, Exchange $b): int => strcmp(self::positionOf($b), self::positionOf($a)));
@@ -145,7 +145,7 @@ final readonly class InMemoryTimelineRetriever implements TimelineRetriever
             array_map($read, $slice),
             count($timeline) > $max ? self::positionOf(self::lastOf($slice)) : null,
             array_map(static fn (TimelineIntent $intent): string => $intent->name, TimelineIntent::cases()),
-            $toMakeConform,
+            $toRedact,
         );
     }
 
@@ -155,7 +155,7 @@ final readonly class InMemoryTimelineRetriever implements TimelineRetriever
      * @param array<Exchange>                        $exchanges
      * @param \Closure(Exchange): ExchangeInTimeline $read
      */
-    private static function upcomingOf(array $exchanges, ?string $after, int $max, int $toMakeConform, \Closure $read): Timeline
+    private static function upcomingOf(array $exchanges, ?string $after, int $max, int $toRedact, \Closure $read): Timeline
     {
         $upcoming = array_values(array_filter($exchanges, static fn (Exchange $exchange): bool => null === $after || strcmp(self::positionOf($exchange), $after) > 0));
         usort($upcoming, static fn (Exchange $a, Exchange $b): int => strcmp(self::positionOf($a), self::positionOf($b)));
@@ -165,7 +165,7 @@ final readonly class InMemoryTimelineRetriever implements TimelineRetriever
             array_map($read, $slice),
             count($upcoming) > $max ? self::positionOf(self::lastOf($slice)) : null,
             array_map(static fn (TimelineIntent $intent): string => $intent->name, TimelineIntent::cases()),
-            $toMakeConform,
+            $toRedact,
         );
     }
 
@@ -174,7 +174,7 @@ final readonly class InMemoryTimelineRetriever implements TimelineRetriever
         $state = StateOf::the($exchange);
         $facts = $state->object('facts', ExchangeFacts::class);
         $contactForgotten = $state->bool('contactForgotten');
-        $declaredConform = null !== $state->objectOrNull('madeConform', Correction::class);
+        $declaredConform = null !== $state->objectOrNull('redacted', Correction::class);
 
         return new ExchangeInTimeline(
             id: $exchange->id()->value,
@@ -190,8 +190,8 @@ final readonly class InMemoryTimelineRetriever implements TimelineRetriever
             place: $facts->place,
             link: $facts->link?->url,
             textFlagged: ExchangeReading::isTextFlagged(null !== $facts->text, $reader),
-            textToMakeConform: ExchangeConformity::isTextToMakeConform(null !== $facts->text, $contactForgotten, $declaredConform),
-            toMakeConform: ExchangeConformity::isToMakeConform($contactForgotten, $declaredConform, [] !== $exchange->attachments()),
+            textToRedact: ExchangeConformity::isTextToRedact(null !== $facts->text, $contactForgotten, $declaredConform),
+            toRedact: ExchangeConformity::isToRedact($contactForgotten, $declaredConform, [] !== $exchange->attachments()),
             organizationIds: array_map(static fn (OrganizationId $organization): string => $organization->value, $state->listOf('keptFor', OrganizationId::class)),
             attachmentCount: count($exchange->attachments()),
             campaignId: $state->objectOrNull('campaign', CampaignId::class)?->value,

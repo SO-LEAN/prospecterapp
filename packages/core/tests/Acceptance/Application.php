@@ -555,8 +555,8 @@ use Prospecter\Core\Prospecting\Application\Timeline\KeptOrganizationTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\KeptTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\OrganizationTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\Timeline;
-use Prospecter\Core\Prospecting\Application\Timeline\ViewExchangesToMakeConform\ViewExchangesToMakeConform;
-use Prospecter\Core\Prospecting\Application\Timeline\ViewExchangesToMakeConform\ViewExchangesToMakeConformHandler;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewExchangesToRedact\ViewExchangesToRedact;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewExchangesToRedact\ViewExchangesToRedactHandler;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationTimeline\ViewOrganizationTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationTimeline\ViewOrganizationTimelineHandler;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationUpcomingExchanges\ViewOrganizationUpcomingExchanges;
@@ -1731,11 +1731,11 @@ final class Application
         return $this->ask(new ViewOrganizationTimelineHandler($this->timelineRetriever, $this->organizationSheetRetriever, $this->prospectors, $this->campaignsOfTimeline), $query, $kept) ? $kept->timeline : null;
     }
 
-    public function viewExchangesToMakeConform(ViewExchangesToMakeConform $query): ?OrganizationTimeline
+    public function viewExchangesToRedact(ViewExchangesToRedact $query): ?OrganizationTimeline
     {
         $kept = new KeptOrganizationTimeline();
 
-        return $this->ask(new ViewExchangesToMakeConformHandler($this->timelineRetriever, $this->organizationSheetRetriever, $this->prospectors), $query, $kept) ? $kept->timeline : null;
+        return $this->ask(new ViewExchangesToRedactHandler($this->timelineRetriever, $this->organizationSheetRetriever, $this->prospectors), $query, $kept) ? $kept->timeline : null;
     }
 
     public function viewUpcomingExchanges(ViewUpcomingExchanges $query): ?Timeline

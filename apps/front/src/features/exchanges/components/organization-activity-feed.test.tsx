@@ -7,7 +7,7 @@ import { mySalesCalendarIs, THE_SALES_CALENDAR_IN_PARIS, withMySalesCalendar } f
 import { scrollingTheListsByHand, theEndIsInView } from '@/test/the-end-of-a-list'
 import {
   type Exchange,
-  exchangesToMakeConformQuery,
+  exchangesToRedactQuery,
   type OrganizationTimeline,
   organizationTimelineQuery,
   organizationUpcomingQuery,
@@ -65,7 +65,7 @@ type Besides = {
 
 function renderTheSection(
   timeline: OrganizationTimeline,
-  toMakeConform?: OrganizationTimeline,
+  toRedact?: OrganizationTimeline,
   { upcoming = [], upcomingNext, toDos, stillReading }: Besides = {},
 ) {
   const queryClient = new QueryClient({
@@ -89,9 +89,9 @@ function renderTheSection(
     ],
     pageParams: [undefined],
   })
-  if (toMakeConform) {
-    queryClient.setQueryData(exchangesToMakeConformQuery(ACME).queryKey, {
-      pages: [toMakeConform],
+  if (toRedact) {
+    queryClient.setQueryData(exchangesToRedactQuery(ACME).queryKey, {
+      pages: [toRedact],
       pageParams: [undefined],
     })
   }
@@ -358,9 +358,9 @@ describe('OrganizationActivityFeed', () => {
 
   it('leaves out what is to come and what is to do while it shows only the exchanges to redact', async () => {
     const forgotten = { kind: 'person', id: ROBERT, name: null, presence: 'forgotten' } as const
-    const toMakeConform = anExchange({ toRedact: true })
+    const toRedact = anExchange({ toRedact: true })
     const slice = {
-      items: [{ exchange: toMakeConform, interlocutor: forgotten }],
+      items: [{ exchange: toRedact, interlocutor: forgotten }],
       toRedact: 1,
       _links: { self: timelineLink },
     }
@@ -484,7 +484,7 @@ describe('OrganizationActivityFeed', () => {
 
   it('counts the exchanges to redact, and shows only them once the count is pressed', async () => {
     const forgotten = { kind: 'person', id: ROBERT, name: null, presence: 'forgotten' } as const
-    const toMakeConform = anExchange({
+    const toRedact = anExchange({
       text: 'Robert, 06 12 34 56 78',
       textToRedact: true,
       toRedact: true,
@@ -493,13 +493,13 @@ describe('OrganizationActivityFeed', () => {
       {
         items: [
           { exchange: anExchange({ id: '0190a1c0-0000-7000-8000-000000000012' }), interlocutor: forgotten },
-          { exchange: toMakeConform, interlocutor: forgotten },
+          { exchange: toRedact, interlocutor: forgotten },
         ],
         toRedact: 1,
         _links: { self: timelineLink },
       },
       {
-        items: [{ exchange: toMakeConform, interlocutor: forgotten }],
+        items: [{ exchange: toRedact, interlocutor: forgotten }],
         toRedact: 1,
         _links: { self: timelineLink },
       },

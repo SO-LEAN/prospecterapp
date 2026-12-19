@@ -8,22 +8,20 @@ type Props = {
   /** The reader has no right to manage the personal data that the text may hold. */
   flagged: boolean
   /** Once its contact is forgotten, the text may still hold their personal data until it is redacted (ADR 0079). */
-  toMakeConform: boolean
+  toRedact: boolean
   className?: string
 }
 
 /** What was said. It shows on a yellow ground when it may hold personal data that the reader should know about. */
-export function ExchangeText({ text, flagged, toMakeConform, className }: Props) {
+export function ExchangeText({ text, flagged, toRedact, className }: Props) {
   const { t } = useTranslation()
 
-  if (!flagged && !toMakeConform) {
+  if (!flagged && !toRedact) {
     return <p className={className}>{text}</p>
   }
 
   return (
-    <PersonalDataWarning
-      warning={toMakeConform ? t('exchanges.toMakeConform') : t('exchanges.mayHoldPersonalData')}
-    >
+    <PersonalDataWarning warning={toRedact ? t('exchanges.toRedact') : t('exchanges.mayHoldPersonalData')}>
       <p className={cn('text-foreground', className)}>{text}</p>
     </PersonalDataWarning>
   )

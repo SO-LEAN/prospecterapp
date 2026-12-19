@@ -112,11 +112,11 @@ final class AttachmentContext implements Context
     }
 
     #[Then(':file est à rendre conforme')]
-    public function theFileIsToMakeConform(string $file): void
+    public function theFileIsToRedact(string $file): void
     {
         $detail = $this->application->viewExchange(new ViewExchange($this->application->signedIn(), $this->scenario->theExchange(), $this->application->now()));
         $attachment = array_find($detail->attachments ?? [], static fn (AttachmentDetail $attachment): bool => $attachment->name === $file);
-        Expect::that(true === $attachment?->toMakeConform, sprintf('%s was expected to be made conform', $file));
+        Expect::that(true === $attachment?->toRedact, sprintf('%s was expected to be redacted', $file));
     }
 
     #[Then('je télécharge :file tel que je l\'ai joint')]

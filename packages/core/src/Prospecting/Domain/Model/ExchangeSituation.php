@@ -14,7 +14,7 @@ final readonly class ExchangeSituation
 {
     public function __construct(
         public int $attachments,
-        public bool $awaitsBeingMadeConform,
+        public bool $awaitsRedaction,
         public ExchangeStatus $status,
         public bool $due,
         public bool $heldByTheMember,

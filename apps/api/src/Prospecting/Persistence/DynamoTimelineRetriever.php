@@ -44,7 +44,7 @@ final readonly class DynamoTimelineRetriever implements TimelineRetriever
     {
         $links = $this->prospectingTable->query(ExchangeKeys::organizationTimeline($organization->id), Table::BY_GSI1, $after ?? ExchangeKeys::positionAfter($asOf), $max + 1);
 
-        return $this->timelineOf($this->itemsListedBy($links), $max, $this->countToMakeConform($organization), self::inTheTimelineOf($organization, $reader));
+        return $this->timelineOf($this->itemsListedBy($links), $max, $this->countToRedact($organization), self::inTheTimelineOf($organization, $reader));
     }
 
     public function upcomingWithContact(ContactId $contact, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
@@ -58,17 +58,17 @@ final readonly class DynamoTimelineRetriever implements TimelineRetriever
     {
         $links = $this->prospectingTable->queryAfter(ExchangeKeys::organizationTimeline($organization->id), Table::BY_GSI1, $after ?? ExchangeKeys::positionAfter($asOf), $max + 1);
 
-        return $this->timelineOf($this->itemsListedBy($links), $max, $this->countToMakeConform($organization), self::inTheTimelineOf($organization, $reader));
+        return $this->timelineOf($this->itemsListedBy($links), $max, $this->countToRedact($organization), self::inTheTimelineOf($organization, $reader));
     }
 
-    public function toMakeConformIn(OrganizationSheet $organization, Prospector $reader, ?string $after, int $max): Timeline
+    public function toRedactIn(OrganizationSheet $organization, Prospector $reader, ?string $after, int $max): Timeline
     {
         $links = $this->prospectingTable->query(ExchangeKeys::toRedact($organization->id), Table::BY_GSI2, $after, $max + 1);
 
-        return $this->timelineOf($this->itemsListedBy($links), $max, $this->countToMakeConform($organization), self::inTheTimelineOf($organization, $reader));
+        return $this->timelineOf($this->itemsListedBy($links), $max, $this->countToRedact($organization), self::inTheTimelineOf($organization, $reader));
     }
 
-    private function countToMakeConform(OrganizationSheet $organization): int
+    private function countToRedact(OrganizationSheet $organization): int
     {
         return $this->prospectingTable->count(ExchangeKeys::toRedact($organization->id), Table::BY_GSI2);
     }
@@ -89,7 +89,7 @@ final readonly class DynamoTimelineRetriever implements TimelineRetriever
      * @param list<array<string, mixed>>                         $items a slice and one more item, which tells whether another slice follows
      * @param \Closure(array<string, mixed>): ExchangeInTimeline $read
      */
-    private function timelineOf(array $items, int $max, int $toMakeConform, \Closure $read): Timeline
+    private function timelineOf(array $items, int $max, int $toRedact, \Closure $read): Timeline
     {
         $slice = Documents::slice(Typed::documents(array_column($items, 'exchange')), $max, ExchangeKeys::positionOf(...));
 
@@ -97,7 +97,7 @@ final readonly class DynamoTimelineRetriever implements TimelineRetriever
             array_map($read, $slice->content),
             $slice->next,
             array_map(static fn (TimelineIntent $intent): string => $intent->name, TimelineIntent::cases()),
-            $toMakeConform,
+            $toRedact,
         );
     }
 
@@ -155,8 +155,8 @@ final readonly class DynamoTimelineRetriever implements TimelineRetriever
             place: Typed::stringOrNull($facts['place'] ?? null),
             link: Typed::stringOrNull($facts['link'] ?? null),
             textFlagged: ExchangeReading::isTextFlagged(null !== $text, $reader),
-            textToMakeConform: ExchangeConformity::isTextToMakeConform(null !== $text, $contactForgotten, $declaredConform),
-            toMakeConform: ExchangeConformity::isToMakeConform($contactForgotten, $declaredConform, [] !== $attachments),
+            textToRedact: ExchangeConformity::isTextToRedact(null !== $text, $contactForgotten, $declaredConform),
+            toRedact: ExchangeConformity::isToRedact($contactForgotten, $declaredConform, [] !== $attachments),
             organizationIds: $keptFor,
             attachmentCount: count($attachments),
             campaignId: Typed::stringOrNull($document['campaignId'] ?? null),

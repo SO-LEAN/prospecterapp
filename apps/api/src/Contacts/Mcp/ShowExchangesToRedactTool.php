@@ -19,7 +19,7 @@ use Mcp\Server\Capability\Attribute\McpTool;
  * `GET /api/organizations/{id}/exchanges-to-redact`, for an AI (ADR 0163).
  */
 #[Adapts('api_organizations_exchanges_to_redact')]
-final readonly class ShowExchangesToMakeConformTool
+final readonly class ShowExchangesToRedactTool
 {
     public function __construct(
         private ToolAccess $access,
@@ -44,6 +44,6 @@ final readonly class ShowExchangesToMakeConformTool
         $this->access->denyUnlessGranted(OrganizationVoter::ACCESS, $organization);
         $query = $this->inputs->valid(new TimelineQuery($after));
 
-        return $this->results->of($this->organizationTimeline->readToMakeConform($this->access->member()->memberId(), $organization, $query->after));
+        return $this->results->of($this->organizationTimeline->readToRedact($this->access->member()->memberId(), $organization, $query->after));
     }
 }

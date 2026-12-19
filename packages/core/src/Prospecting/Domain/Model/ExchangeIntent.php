@@ -17,7 +17,7 @@ enum ExchangeIntent
     /** Correct where a meeting is held, or a video call's link, planned or done. */
     case CorrectVenue;
     /** Declare an exchange's text redacted once its contact was forgotten, while it is not redacted yet. */
-    case MakeConform;
+    case Redact;
     /** Erase it from every timeline. */
     case EraseExchange;
     /** Attach a file to it, while it has room for one. */

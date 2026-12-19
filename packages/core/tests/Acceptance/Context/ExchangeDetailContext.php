@@ -84,13 +84,13 @@ final class ExchangeDetailContext implements Context
     }
 
     #[When('je corrige le texte de cet échange en :text et le déclare rendu conforme')]
-    public function iMakeTheTextConform(string $text): void
+    public function iRedactTheText(string $text): void
     {
-        $this->application->dispatch(new CorrectExchangeText($this->application->signedIn(), $this->scenario->theExchange(), $text, $this->application->now(), madeConform: true));
+        $this->application->dispatch(new CorrectExchangeText($this->application->signedIn(), $this->scenario->theExchange(), $text, $this->application->now(), redacted: true));
     }
 
     #[When('je corrige cet échange et le déclare rendu conforme :')]
-    public function iMakeTheExchangeConform(TableNode $table): void
+    public function iRedactTheExchange(TableNode $table): void
     {
         $facts = StateOf::the($this->application->exchanges->get(new ExchangeId($this->scenario->theExchange())))->object('facts', ExchangeFacts::class);
         $this->application->dispatch(new CorrectExchange(
@@ -102,7 +102,7 @@ final class ExchangeDetailContext implements Context
             text: Vocabulary::rows($table)['texte'],
             missed: ExchangeStatus::Missed === $this->storedStatus(),
             executedAt: $this->application->now(),
-            madeConform: true,
+            redacted: true,
         ));
     }
 
@@ -195,11 +195,11 @@ final class ExchangeDetailContext implements Context
             'modifié' => null === $exchange->correctedAt || null === $exchange->correctedBy ? '' : Vocabulary::describeDoneBy($exchange->correctedAt, $this->scenario->nameOfMember(new MemberId($exchange->correctedBy))),
             'signalé' => Vocabulary::describeYesOrNo($exchange->textFlagged),
             'contact' => Vocabulary::describeContactPresence($exchange->contactPresence),
-            'texte à rendre conforme' => Vocabulary::describeYesOrNo($exchange->textToMakeConform),
-            'à rendre conforme' => Vocabulary::describeYesOrNo($exchange->toMakeConform),
+            'texte à rendre conforme' => Vocabulary::describeYesOrNo($exchange->textToRedact),
+            'à rendre conforme' => Vocabulary::describeYesOrNo($exchange->toRedact),
             'provenance' => Vocabulary::describeProvenance($exchange->importedFrom),
             'badge' => Vocabulary::describeBadge($exchange->createdByAnAI),
-            'rendu conforme' => null === $exchange->madeConformAt || null === $exchange->madeConformBy ? '' : Vocabulary::describeDoneBy($exchange->madeConformAt, $this->scenario->nameOfMember(new MemberId($exchange->madeConformBy))),
+            'rendu conforme' => null === $exchange->redactedAt || null === $exchange->redactedBy ? '' : Vocabulary::describeDoneBy($exchange->redactedAt, $this->scenario->nameOfMember(new MemberId($exchange->redactedBy))),
         ];
     }
 

@@ -14,7 +14,7 @@ import {
   usePlanOrganizationExchange,
 } from '../mutations'
 import {
-  exchangesToMakeConformQuery,
+  exchangesToRedactQuery,
   type OrganizationTimeline,
   organizationTimelineQuery,
   organizationUpcomingQuery,
@@ -126,13 +126,13 @@ export function OrganizationActivityFeed({
   const { t } = useTranslation()
   const all = useInfiniteQuery(organizationTimelineQuery(organizationId))
   const [narrowed, setNarrowed] = useState(false)
-  const toMakeConform = all.data?.pages[0]?.toRedact ?? 0
-  const onlyToMakeConform = narrowed && toMakeConform > 0
+  const toRedact = all.data?.pages[0]?.toRedact ?? 0
+  const onlyToRedact = narrowed && toRedact > 0
   const narrowedTimeline = useInfiniteQuery({
-    ...exchangesToMakeConformQuery(organizationId),
-    enabled: onlyToMakeConform,
+    ...exchangesToRedactQuery(organizationId),
+    enabled: onlyToRedact,
   })
-  const timeline = onlyToMakeConform && narrowedTimeline.data ? narrowedTimeline : all
+  const timeline = onlyToRedact && narrowedTimeline.data ? narrowedTimeline : all
   const upcoming = useInfiniteQuery(organizationUpcomingQuery(organizationId))
 
   if (stillReading || !timeline.data || !upcoming.data) {
@@ -142,16 +142,14 @@ export function OrganizationActivityFeed({
     timeline.data.pages.flatMap((slice) => slice.items),
     (item) => item.exchange,
   )
-  const toCome = onlyToMakeConform ? [] : upcoming.data.pages.flatMap((slice) => slice.items)
+  const toCome = onlyToRedact ? [] : upcoming.data.pages.flatMap((slice) => slice.items)
 
   return (
     <ActivityFeedCard
       className={className}
       actions={
         <>
-          {toMakeConform > 0 && (
-            <ToMakeConformBadge count={toMakeConform} pressed={onlyToMakeConform} onPress={setNarrowed} />
-          )}
+          {toRedact > 0 && <ToRedactBadge count={toRedact} pressed={onlyToRedact} onPress={setNarrowed} />}
           {all.data?.pages[0]?._links.reimportGmail && (
             <CatchUpGmail
               organizationId={organizationId}
@@ -179,7 +177,7 @@ export function OrganizationActivityFeed({
           <Lines label={t('exchanges.toHandle')} items={toHandle} />
         </FeedSection>
       )}
-      {!onlyToMakeConform && toDos}
+      {!onlyToRedact && toDos}
       <FeedSection title={t('exchanges.past')}>
         {past.length === 0 && (
           <p className={cn('text-muted-foreground', ON_THE_RULE)}>{t('exchanges.none')}</p>
@@ -322,7 +320,7 @@ export function LogAnExchangeWithTheOrganization({
 type BadgeProps = { count: number; pressed: boolean; onPress: (pressed: boolean) => void }
 
 /** How many exchanges are to redact. When it is pressed, the feed shows only them. */
-function ToMakeConformBadge({ count, pressed, onPress }: BadgeProps) {
+function ToRedactBadge({ count, pressed, onPress }: BadgeProps) {
   const { t } = useTranslation()
 
   return (
@@ -330,11 +328,11 @@ function ToMakeConformBadge({ count, pressed, onPress }: BadgeProps) {
       size="sm"
       variant={pressed ? 'secondary' : 'outline'}
       aria-pressed={pressed}
-      title={t('exchanges.onlyToMakeConform')}
+      title={t('exchanges.onlyToRedact')}
       onClick={() => onPress(!pressed)}
     >
       <ShieldAlert aria-hidden className="text-warning" />
-      {t('exchanges.toMakeConformCount', { count })}
+      {t('exchanges.toRedactCount', { count })}
     </Button>
   )
 }

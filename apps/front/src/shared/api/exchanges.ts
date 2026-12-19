@@ -13,7 +13,7 @@ export function readTheExchangesAgain(queryClient: QueryClient) {
     queryClient,
     queryKeys.organizationTimelines,
     queryKeys.organizationUpcomingExchanges,
-    queryKeys.exchangesToMakeConform,
+    queryKeys.exchangesToRedact,
     queryKeys.exchange,
     queryKeys.myCalendar,
     queryKeys.myDay,

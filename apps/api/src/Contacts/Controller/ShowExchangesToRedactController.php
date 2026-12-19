@@ -42,6 +42,6 @@ final readonly class ShowExchangesToRedactController
     #[OA\Response(response: 422, description: 'An unknown query parameter, or an invalid value', content: new ProblemContent())]
     public function __invoke(OrganizationSheet $organization, #[CurrentUser] User $user, #[MapQueryString(validationFailedStatusCode: Response::HTTP_UNPROCESSABLE_ENTITY)] TimelineQuery $query = new TimelineQuery()): JsonResponse
     {
-        return $this->jsonResponses->of($this->organizationTimeline->readToMakeConform($user->memberId(), $organization, $query->after));
+        return $this->jsonResponses->of($this->organizationTimeline->readToRedact($user->memberId(), $organization, $query->after));
     }
 }

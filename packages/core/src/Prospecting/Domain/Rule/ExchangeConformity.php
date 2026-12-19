@@ -12,29 +12,29 @@ namespace Prospecter\Core\Prospecting\Domain\Rule;
 final class ExchangeConformity
 {
     #[\NoDiscard]
-    public static function awaitsBeingMadeConform(bool $contactForgotten, bool $declaredConform): bool
+    public static function awaitsRedaction(bool $contactForgotten, bool $declaredConform): bool
     {
         return $contactForgotten && !$declaredConform;
     }
 
     #[\NoDiscard]
-    public static function isTextToMakeConform(bool $hasText, bool $contactForgotten, bool $declaredConform): bool
+    public static function isTextToRedact(bool $hasText, bool $contactForgotten, bool $declaredConform): bool
     {
-        return $hasText && self::awaitsBeingMadeConform($contactForgotten, $declaredConform);
+        return $hasText && self::awaitsRedaction($contactForgotten, $declaredConform);
     }
 
     /**
      * A member redacts a file by removing it.
      */
     #[\NoDiscard]
-    public static function areAttachmentsToMakeConform(bool $contactForgotten): bool
+    public static function areAttachmentsToRedact(bool $contactForgotten): bool
     {
         return $contactForgotten;
     }
 
     #[\NoDiscard]
-    public static function isToMakeConform(bool $contactForgotten, bool $declaredConform, bool $hasAttachments): bool
+    public static function isToRedact(bool $contactForgotten, bool $declaredConform, bool $hasAttachments): bool
     {
-        return self::awaitsBeingMadeConform($contactForgotten, $declaredConform) || (self::areAttachmentsToMakeConform($contactForgotten) && $hasAttachments);
+        return self::awaitsRedaction($contactForgotten, $declaredConform) || (self::areAttachmentsToRedact($contactForgotten) && $hasAttachments);
     }
 }

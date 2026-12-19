@@ -315,7 +315,7 @@ function Exchange({
             <ExchangeText
               text={exchange.text}
               flagged={exchange.textFlagged}
-              toMakeConform={exchange.textToRedact}
+              toRedact={exchange.textToRedact}
               className="whitespace-pre-wrap break-words"
             />
           </div>
@@ -338,7 +338,7 @@ function Exchange({
         )}
         {exchange.redacted && (
           <p>
-            {t('exchanges.detail.madeConform', {
+            {t('exchanges.detail.redacted', {
               moment: formatMoment(exchange.redacted.at),
               author: memberName(exchange.redacted.by),
             })}

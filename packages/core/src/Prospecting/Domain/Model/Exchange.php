@@ -72,7 +72,7 @@ final class Exchange implements ReleasesEvents
     private \DateTimeImmutable $modifiedAt;
     private ?Correction $lastCorrection = null;
     private bool $contactForgotten = false;
-    private ?Correction $madeConform = null;
+    private ?Correction $redacted = null;
     private ?Cancellation $cancellation = null;
     private ?CampaignId $campaign = null;
     private ?ImportedEmail $importedFrom = null;
@@ -222,14 +222,14 @@ final class Exchange implements ReleasesEvents
      * When its contact is forgotten, the exchange may still hold their personal data. Its text holds them until a
      * member declares it redacted. Its files hold them until a member removes them.
      */
-    public function isToMakeConform(): bool
+    public function isToRedact(): bool
     {
-        return ExchangeConformity::isToMakeConform($this->contactForgotten, null !== $this->madeConform, [] !== $this->attachments);
+        return ExchangeConformity::isToRedact($this->contactForgotten, null !== $this->redacted, [] !== $this->attachments);
     }
 
-    private function awaitsBeingMadeConform(): bool
+    private function awaitsRedaction(): bool
     {
-        return ExchangeConformity::awaitsBeingMadeConform($this->contactForgotten, null !== $this->madeConform);
+        return ExchangeConformity::awaitsRedaction($this->contactForgotten, null !== $this->redacted);
     }
 
     /**
@@ -396,9 +396,9 @@ final class Exchange implements ReleasesEvents
      */
     public function declareConform(MemberId $by, \DateTimeImmutable $at): void
     {
-        $this->ensurePossible(ExchangeIntent::MakeConform, $by, $at);
+        $this->ensurePossible(ExchangeIntent::Redact, $by, $at);
         $this->modifiedAt = $at;
-        $this->madeConform = new Correction($by, $at);
+        $this->redacted = new Correction($by, $at);
         $this->recordThat(new ExchangeRedacted($this->accountId, $by, $this->id, $at));
     }
 
@@ -635,7 +635,7 @@ final class Exchange implements ReleasesEvents
      */
     private function ensurePossible(ExchangeIntent $intent, MemberId $by, \DateTimeImmutable $at): void
     {
-        $situation = new ExchangeSituation(count($this->attachments), $this->awaitsBeingMadeConform(), $this->status, $this->facts->occurredAt <= $at, $this->createdBy->equals($by), $this->facts->channel);
+        $situation = new ExchangeSituation(count($this->attachments), $this->awaitsRedaction(), $this->status, $this->facts->occurredAt <= $at, $this->createdBy->equals($by), $this->facts->channel);
 
         if (in_array($intent, ExchangePossibilities::given($situation), true)) {
             return;
@@ -644,7 +644,7 @@ final class Exchange implements ReleasesEvents
         throw match ($intent) {
             ExchangeIntent::CorrectVenue => NotPossibleInItsState::because('Only a meeting or a video call can have a venue'),
             ExchangeIntent::AttachFile => NoRoomForAnAttachment::because(sprintf('An exchange can hold at most %d attachments', self::MOST_ATTACHMENTS)),
-            ExchangeIntent::MakeConform => NothingToRedact::because('Only an exchange with a forgotten contact can be redacted'),
+            ExchangeIntent::Redact => NothingToRedact::because('Only an exchange with a forgotten contact can be redacted'),
             ExchangeIntent::MarkExchangeDone, ExchangeIntent::MarkExchangeMissed, ExchangeIntent::MoveExchange, ExchangeIntent::CancelExchange => $this->whyNotHandledBy($by),
             ExchangeIntent::CorrectExchange => NotPossibleInItsState::because('Only an exchange that took place can be corrected'),
             default => NotPossibleInItsState::because(sprintf('%s is not possible now', $intent->name)),

@@ -132,7 +132,7 @@ export function ExchangeLine({
           <ExchangeText
             text={exchange.text}
             flagged={exchange.textFlagged}
-            toMakeConform={exchange.textToRedact}
+            toRedact={exchange.textToRedact}
             className={cn(
               'break-words',
               wholeText ? WHOLE_TEXT : 'line-clamp-2',
@@ -140,7 +140,7 @@ export function ExchangeLine({
             )}
           />
         )}
-        {exchange.toRedact && !exchange.textToRedact && <ToMakeConform />}
+        {exchange.toRedact && !exchange.textToRedact && <ToRedact />}
       </div>
       {actions && (
         <div data-slot="line-gestures" className={cn(GESTURES_COLUMN, gesturesOnHover && SHOWN_ON_HOVER)}>
@@ -562,13 +562,13 @@ function TextTip({
 
 /** What the reader should know about a text before reading it: it is still to redact, or it may hold personal data. */
 function warningOf(exchange: Pick<Exchange, 'textFlagged' | 'textToRedact'>, t: TFunction) {
-  if (exchange.textToRedact) return t('exchanges.toMakeConform')
+  if (exchange.textToRedact) return t('exchanges.toRedact')
   return exchange.textFlagged ? t('exchanges.mayHoldPersonalData') : null
 }
 
 /** The exchange's files are still to redact, while its text is redacted or empty. */
-function ToMakeConform() {
+function ToRedact() {
   const { t } = useTranslation()
 
-  return <PersonalDataWarning warning={t('exchanges.toMakeConform')} />
+  return <PersonalDataWarning warning={t('exchanges.toRedact')} />
 }

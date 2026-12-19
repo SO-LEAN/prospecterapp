@@ -10,7 +10,7 @@ import { Button } from '@/shared/ui/button'
 import { Textarea } from '@/shared/ui/textarea'
 import type { TextCorrection } from '../queries'
 import { type TextValues, textFields, textSchema, toTextCorrection } from '../schema'
-import { MadeConformField } from './made-conform-field'
+import { RedactedField } from './redacted-field'
 
 type Props = {
   text: string | null | undefined
@@ -49,7 +49,7 @@ export function TextCorrectionForm({ text, mayDeclareConform, onSubmit, onCancel
       <FormField form={form} name="text" label={t('exchanges.text')} optional={t('common.optional')}>
         <Textarea rows={5} {...form.register('text')} />
       </FormField>
-      {mayDeclareConform && <MadeConformField {...form.register('redacted')} />}
+      {mayDeclareConform && <RedactedField {...form.register('redacted')} />}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={onCancel}>
           {t('common.cancel')}

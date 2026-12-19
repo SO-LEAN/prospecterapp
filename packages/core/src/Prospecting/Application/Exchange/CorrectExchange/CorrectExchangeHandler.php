@@ -36,7 +36,7 @@ final readonly class CorrectExchangeHandler implements CommandHandler
             at: $command->executedAt,
         );
 
-        if ($command->madeConform) {
+        if ($command->redacted) {
             $exchange->declareConform(by: $author, at: $command->executedAt);
         }
 

@@ -44,11 +44,11 @@ final readonly class InMemoryExchangeDetailRetriever implements ExchangeDetailRe
         $state = StateOf::the($exchange);
         $facts = $state->object('facts', ExchangeFacts::class);
         $correction = $state->objectOrNull('lastCorrection', Correction::class);
-        $madeConform = $state->objectOrNull('madeConform', Correction::class);
+        $redacted = $state->objectOrNull('redacted', Correction::class);
         $contactForgotten = $state->bool('contactForgotten');
         $attachments = $exchange->attachments();
         $read = ExchangeReading::readsTheAttachments($reader) ? $attachments : [];
-        $attachmentsToMakeConform = ExchangeConformity::areAttachmentsToMakeConform($contactForgotten);
+        $attachmentsToRedact = ExchangeConformity::areAttachmentsToRedact($contactForgotten);
 
         return new ExchangeDetail(
             id: $exchange->id()->value,
@@ -66,18 +66,18 @@ final readonly class InMemoryExchangeDetailRetriever implements ExchangeDetailRe
             link: $facts->link?->url,
             linkAwaited: Exchange::awaitsALink($facts->linkRequested, $state->object('status', ExchangeStatus::class)),
             textFlagged: ExchangeReading::isTextFlagged(null !== $facts->text, $reader),
-            textToMakeConform: ExchangeConformity::isTextToMakeConform(null !== $facts->text, $contactForgotten, null !== $madeConform),
-            toMakeConform: ExchangeConformity::isToMakeConform($contactForgotten, null !== $madeConform, [] !== $attachments),
+            textToRedact: ExchangeConformity::isTextToRedact(null !== $facts->text, $contactForgotten, null !== $redacted),
+            toRedact: ExchangeConformity::isToRedact($contactForgotten, null !== $redacted, [] !== $attachments),
             organizationIds: array_map(static fn (OrganizationId $organization): string => $organization->value, $state->listOf('keptFor', OrganizationId::class)),
             createdBy: $state->object('createdBy', MemberId::class)->value,
             createdAt: $state->object('createdAt', \DateTimeImmutable::class),
             correctedBy: $correction?->by->value,
             correctedAt: $correction?->at,
-            madeConformBy: $madeConform?->by->value,
-            madeConformAt: $madeConform?->at,
-            attachments: array_map(static fn (Attachment $attachment): AttachmentDetail => new AttachmentDetail($attachment->id->value, $attachment->name, $attachment->size, $attachment->mediaType, $attachmentsToMakeConform), $read),
+            redactedBy: $redacted?->by->value,
+            redactedAt: $redacted?->at,
+            attachments: array_map(static fn (Attachment $attachment): AttachmentDetail => new AttachmentDetail($attachment->id->value, $attachment->name, $attachment->size, $attachment->mediaType, $attachmentsToRedact), $read),
             hiddenAttachments: count($attachments) - count($read),
-            possibleIntents: array_map(static fn (ExchangeIntent $intent): string => $intent->name, ExchangePossibilities::given(new ExchangeSituation(count($attachments), ExchangeConformity::awaitsBeingMadeConform($contactForgotten, null !== $madeConform), $state->object('status', ExchangeStatus::class), $facts->occurredAt <= $asOf, $state->object('createdBy', MemberId::class)->equals($reader->id), $facts->channel, null !== $movedFrom && Exchange::isAMomentToCome($movedFrom, $asOf)))),
+            possibleIntents: array_map(static fn (ExchangeIntent $intent): string => $intent->name, ExchangePossibilities::given(new ExchangeSituation(count($attachments), ExchangeConformity::awaitsRedaction($contactForgotten, null !== $redacted), $state->object('status', ExchangeStatus::class), $facts->occurredAt <= $asOf, $state->object('createdBy', MemberId::class)->equals($reader->id), $facts->channel, null !== $movedFrom && Exchange::isAMomentToCome($movedFrom, $asOf)))),
             campaignId: $state->objectOrNull('campaign', CampaignId::class)?->value,
             bookedByLink: $state->bool('bookedByLink'),
             importedFrom: $state->objectOrNull('importedFrom', ImportedEmail::class)?->provider,

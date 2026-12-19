@@ -67,7 +67,7 @@ final readonly class ExchangeComposition
     private function resourceOf(string $reader, ExchangeDetailPresenter $presenter): ExchangeDetailResource
     {
         $exchange = $presenter->exchange;
-        $persons = $this->personsOfAView->shownTo($reader, array_filter([$exchange->personId]), array_values(array_filter([$exchange->createdBy, $exchange->correctedBy, $exchange->madeConformBy])));
+        $persons = $this->personsOfAView->shownTo($reader, array_filter([$exchange->personId]), array_values(array_filter([$exchange->createdBy, $exchange->correctedBy, $exchange->redactedBy])));
 
         return new ExchangeDetailResource(
             id: $exchange->id,
@@ -84,12 +84,12 @@ final readonly class ExchangeComposition
             linkAwaited: $exchange->linkAwaited,
             phoneNumber: self::numberToCall($exchange, $presenter->organizationItself, $persons),
             textFlagged: $exchange->textFlagged,
-            textToRedact: $exchange->textToMakeConform,
-            toRedact: $exchange->toMakeConform,
+            textToRedact: $exchange->textToRedact,
+            toRedact: $exchange->toRedact,
             organizationIds: $exchange->organizationIds,
             noted: new StampResource($exchange->createdAt->format(\DateTimeInterface::ATOM), $persons->author($exchange->createdBy)),
             corrected: null === $exchange->correctedAt || null === $exchange->correctedBy ? null : new StampResource($exchange->correctedAt->format(\DateTimeInterface::ATOM), $persons->author($exchange->correctedBy)),
-            redacted: null === $exchange->madeConformAt || null === $exchange->madeConformBy ? null : new StampResource($exchange->madeConformAt->format(\DateTimeInterface::ATOM), $persons->author($exchange->madeConformBy)),
+            redacted: null === $exchange->redactedAt || null === $exchange->redactedBy ? null : new StampResource($exchange->redactedAt->format(\DateTimeInterface::ATOM), $persons->author($exchange->redactedBy)),
             attachments: $presenter->attachments,
             hiddenAttachments: $exchange->hiddenAttachments,
             campaign: null === $exchange->campaignId ? null : new CampaignOfExchangeResource($exchange->campaignId, $exchange->campaignName),

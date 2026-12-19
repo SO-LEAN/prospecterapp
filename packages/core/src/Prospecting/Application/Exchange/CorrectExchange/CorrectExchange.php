@@ -20,7 +20,7 @@ final readonly class CorrectExchange
         public ?string $text,
         public bool $missed,
         public \DateTimeImmutable $executedAt,
-        public bool $madeConform = false,
+        public bool $redacted = false,
     ) {
     }
 }

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Prospecter\Core\Prospecting\Application\Timeline\ViewExchangesToMakeConform;
+namespace Prospecter\Core\Prospecting\Application\Timeline\ViewExchangesToRedact;
 
 /**
  * Reads the exchanges in an organization's timeline that must be redacted because their contact is forgotten. The most
  * recent come first, one slice at a time.
  */
-final readonly class ViewExchangesToMakeConform
+final readonly class ViewExchangesToRedact
 {
     public function __construct(
         public string $prospectorId,
