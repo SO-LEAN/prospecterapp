@@ -1654,7 +1654,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Reimport the e-mails that my Gmail mailbox exchanged with the contact over the past 12 months, the 200 newest. They are imported asynchronously, by the same rules as my e-mail import */
+        /** Reimport the e-mails that my Gmail mailbox exchanged with the contact over the period I choose, the last 12, 24 or 36 months or the whole mailbox. It takes the 200 newest of that period. They are imported asynchronously, by the same rules as my e-mail import */
         post: operations["post_api_contacts_reimport_gmail"];
         delete?: never;
         options?: never;
@@ -1671,7 +1671,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Reimport the e-mails that my Gmail mailbox exchanged with the organization's own address over the past 12 months, the 200 newest. They are imported asynchronously, by the same rules as my e-mail import */
+        /** Reimport the e-mails that my Gmail mailbox exchanged with the organization's own address over the period I choose, the last 12, 24 or 36 months or the whole mailbox. It takes the 200 newest of that period. They are imported asynchronously, by the same rules as my e-mail import */
         post: operations["post_api_organizations_reimport_gmail"];
         delete?: never;
         options?: never;
@@ -3040,6 +3040,14 @@ export interface components {
             };
             /** @default null */
             subscription: string | null;
+        };
+        MailCatchUpInput: {
+            /**
+             * @description The last 12, 24 or 36 months, or the whole mailbox
+             * @default null
+             * @enum {string|null}
+             */
+            period: "last12Months" | "last24Months" | "last36Months" | "wholeMailbox" | null;
         };
         TagsInput: {
             /**
@@ -11805,7 +11813,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MailCatchUpInput"];
+            };
+        };
         responses: {
             /** @description The reimport started. The e-mails reach the contact's timeline */
             202: {
@@ -11848,6 +11860,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
+            /** @description No period, or an unknown one (`invalidCatchUpPeriod`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
         };
     };
     post_api_organizations_reimport_gmail: {
@@ -11859,7 +11880,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MailCatchUpInput"];
+            };
+        };
         responses: {
             /** @description The reimport started. The e-mails reach the organization's timeline */
             202: {
@@ -11895,6 +11920,15 @@ export interface operations {
             };
             /** @description My e-mail import is not active, or the organization has no e-mail */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No period, or an unknown one (`invalidCatchUpPeriod`) */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

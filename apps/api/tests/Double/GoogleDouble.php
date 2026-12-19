@@ -45,6 +45,8 @@ final class GoogleDouble
     private bool $failsTheNextWatch = false;
     /** @var list<array{id: string, from: string, subject: string, text: string}> the messages the mailbox received, the oldest first */
     private array $messages = [];
+    /** @var list<string> each search of the mailbox's messages, as Gmail received it */
+    private array $searches = [];
     /** @var list<array{kid: string, n: string, e: string}> the keys Google publishes, its tokens signed by one of them */
     private array $keys = [];
 
@@ -190,6 +192,14 @@ final class GoogleDouble
         $this->messages[] = ['id' => $id, 'from' => $from, 'subject' => $subject, 'text' => $text];
     }
 
+    /**
+     * @return list<string>
+     */
+    public function searches(): array
+    {
+        return $this->searches;
+    }
+
     public function stops(): int
     {
         return $this->stops;
@@ -235,10 +245,22 @@ final class GoogleDouble
         return match (true) {
             '/users/me/history' === $path => new JsonMockResponse(['history' => array_values(array_filter(array_map(static fn (int $position, array $message): array => ['id' => (string) (1001 + $position), 'messagesAdded' => [['message' => ['id' => $message['id']]]]], array_keys($this->messages), $this->messages), static fn (array $record): bool => (int) $record['id'] > (int) ($parameters['startHistoryId'] ?? 0))), 'historyId' => $historyId]),
             '/users/me/profile' === $path => new JsonMockResponse(['historyId' => $historyId]),
-            '/users/me/messages' === $path => new JsonMockResponse(['messages' => array_map(static fn (array $message): array => ['id' => $message['id']], array_reverse($this->messages))]),
+            '/users/me/messages' === $path => $this->listMessages(Typed::string($parameters['q'] ?? '')),
             str_starts_with($path, '/users/me/messages/') => $this->message(substr($path, strlen('/users/me/messages/'))),
             default => null,
         };
+    }
+
+    /**
+     * Lists every message the newest first, whatever the search, and keeps the search.
+     */
+    private function listMessages(string $search): ResponseInterface
+    {
+        if ('' !== $search) {
+            $this->searches[] = $search;
+        }
+
+        return new JsonMockResponse(['messages' => array_map(static fn (array $message): array => ['id' => $message['id']], array_reverse($this->messages))]);
     }
 
     private function message(string $id): ResponseInterface

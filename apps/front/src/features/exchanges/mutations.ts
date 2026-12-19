@@ -311,9 +311,10 @@ export function useCatchUpGmail() {
   return useMutation({
     mutationFn: async (correspondent: CatchUpCorrespondent) => {
       const link = correspondent.reimportGmail
+      const body = { period: 'last12Months' } as const
       await ('contactId' in correspondent
-        ? perform('reimportContactGmail', { link })
-        : perform('reimportOrganizationGmail', { link }))
+        ? perform('reimportContactGmail', { link, body })
+        : perform('reimportOrganizationGmail', { link, body }))
     },
     onSuccess: (_nothing, correspondent) => {
       readAgainAfterTheReactions(
