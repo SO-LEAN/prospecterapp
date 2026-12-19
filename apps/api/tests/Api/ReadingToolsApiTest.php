@@ -152,6 +152,13 @@ class ReadingToolsApiTest extends ApiTestCase
         $this->assertTheToolAnswersAsItsEndpoint('search-contacts', ['q' => 'Love'], '/api/contacts?q=Love');
     }
 
+    public function testTheAiListsTheContactsOfSomeTemperaturesFromTheColdestAsTheScreen(): void
+    {
+        $this->ada();
+
+        $this->assertTheToolAnswersAsItsEndpoint('search-contacts', ['order' => 'coldest', 'temperature' => 'cold,none'], '/api/contacts?order=coldest&temperature=cold,none');
+    }
+
     public function testTheAiSearchesTheContactsByTheirTags(): void
     {
         $this->requestJson('POST', '/api/contacts/'.$this->ada().'/tags', ['tags' => ['#CLIENT']]);
