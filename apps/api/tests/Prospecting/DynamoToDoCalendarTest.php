@@ -67,6 +67,18 @@ class DynamoToDoCalendarTest extends ApiTestCase
         $this->assertSame(['Envoyer mon CV'], self::texts($this->calendarOf($this->holder, self::THE_WEEK_AFTER_IN_NEW_YORK, '2026-11-23T00:00:00-05:00')));
     }
 
+    public function testAToDoReadAgainStaysInTheCalendarOfItsHolder(): void
+    {
+        $toDo = $this->noted('Envoyer mon CV', new Due('2026-11-14'));
+        $this->toDos()->save($toDo);
+
+        $readAgain = $this->toDos()->get($toDo->id());
+        $readAgain->revise('Envoyer mon CV', new Due('2026-11-18', '09:00'), $this->holder, new \DateTimeImmutable(self::NOW));
+        $this->toDos()->save($readAgain);
+
+        $this->assertSame(['Envoyer mon CV'], self::texts($this->calendarOf($this->holder, self::THE_WEEK_AFTER_IN_NEW_YORK, '2026-11-23T00:00:00-05:00')));
+    }
+
     public function testAnErasedToDoLeavesTheCalendar(): void
     {
         $toDo = $this->noted('Envoyer mon CV', new Due('2026-11-14'));
