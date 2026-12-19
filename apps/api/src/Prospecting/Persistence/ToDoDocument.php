@@ -35,7 +35,7 @@ final class ToDoDocument
         return [
             'id' => Typed::object($state['id'], ToDoId::class)->value,
             'accountId' => Typed::object($state['accountId'], AccountId::class)->value,
-            'createdBy' => Typed::object($state['createdBy'], MemberId::class)->value,
+            'createdBy' => Typed::object($state['holder'], MemberId::class)->value,
             'contact' => Typed::objectOrNull($state['contact'], ContactId::class)?->value,
             'keptFor' => array_map(static fn (OrganizationId $organization): string => $organization->value, Typed::objects($state['keptFor'], OrganizationId::class)),
             'text' => Typed::string($state['text']),
@@ -58,7 +58,7 @@ final class ToDoDocument
         return Hydrator::restore(ToDo::class, [
             'id' => new ToDoId(Typed::string($document['id'])),
             'accountId' => new AccountId(Typed::string($document['accountId'])),
-            'createdBy' => new MemberId(Typed::string($document['createdBy'])),
+            'holder' => new MemberId(Typed::string($document['createdBy'])),
             'contact' => null === $contact ? null : new ContactId($contact),
             'keptFor' => array_map(static fn (string $organization): OrganizationId => new OrganizationId($organization), Typed::strings($document['keptFor'])),
             'text' => Typed::string($document['text']),
