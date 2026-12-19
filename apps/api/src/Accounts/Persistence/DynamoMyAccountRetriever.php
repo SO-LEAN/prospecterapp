@@ -9,6 +9,7 @@ use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Prospecter\Core\Accounts\Application\Account\MyAccount;
 use Prospecter\Core\Accounts\Application\Port\MyAccountRetriever;
+use Prospecter\Core\Accounts\Domain\Exception\RemovedMember;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownAccount;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\Accounts\Domain\Model\AccountIntent;
@@ -72,6 +73,6 @@ final readonly class DynamoMyAccountRetriever implements MyAccountRetriever
     {
         $member = Typed::document(($this->accountsTable->item(AccountsKeys::member($me->value), AccountsKeys::MEMBER) ?? throw UnknownMember::identifiedBy($me))['member']);
 
-        return null === ($member['removedAt'] ?? null) ? $member : throw UnknownMember::identifiedBy($me);
+        return null === ($member['removedAt'] ?? null) ? $member : throw RemovedMember::identifiedBy($me);
     }
 }

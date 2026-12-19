@@ -16,6 +16,7 @@ use Prospecter\Core\Accounts\Application\Port\MyAccountRetriever;
 use Prospecter\Core\Accounts\Application\Port\MyPlatformsRetriever;
 use Prospecter\Core\Accounts\Application\Port\MyRemindersRetriever;
 use Prospecter\Core\Accounts\Application\Port\MyTeamRetriever;
+use Prospecter\Core\Accounts\Domain\Exception\RemovedMember;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\Accounts\Domain\Model\Account;
 use Prospecter\Core\Accounts\Domain\Model\Member;
@@ -68,14 +69,17 @@ class DynamoAccountsRetrieversTest extends ApiTestCase
         self::service(MyAccountRetriever::class)->of(new MemberId(self::newIdentity()));
     }
 
-    public function testARemovedMemberHasNoAccountAnyMore(): void
+    public function testARemovedMemberIsRefusedAsRemoved(): void
     {
         $account = $this->anAccount();
         $removed = $this->removedFrom($account);
 
-        $this->expectException(UnknownMember::class);
-
-        self::service(MyAccountRetriever::class)->of($removed->id());
+        try {
+            self::service(MyAccountRetriever::class)->of($removed->id());
+            $this->fail('A removed member was given their account');
+        } catch (RemovedMember $refusal) {
+            $this->assertSame(['The member was removed from the account', ['member' => $removed->id()->value]], [$refusal->getMessage(), $refusal->context]);
+        }
     }
 
     /**

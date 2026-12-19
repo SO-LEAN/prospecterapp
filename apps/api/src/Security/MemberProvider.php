@@ -23,7 +23,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Loads the member that an access token names (its subject is the member id), as Symfony security sees them. A member
  * of the user pool's group `super_administrators` also holds the super administrator's role. When a token names a
- * refused sign-up instead of a member, the API says so (ADR 0262).
+ * refused sign-up instead of a member, or a removed member, the API says so (ADR 0262, 0075).
  *
  * @implements AttributesBasedUserProviderInterface<User>
  */
@@ -53,7 +53,11 @@ final readonly class MemberProvider implements AttributesBasedUserProviderInterf
         try {
             $this->viewMyAccount->__invoke(new ViewMyAccount($identifier), $kept);
         } catch (UseCaseRefused $refusal) {
-            throw ErrorType::NotFound === $refusal->type ? $this->noMember($identifier, $refusal) : $refusal;
+            throw match (true) {
+                ErrorType::NotFound === $refusal->type => $this->noMember($identifier, $refusal),
+                AccessRemoved::REASON === $refusal->reason => new AccessRemoved(previous: $refusal),
+                default => $refusal,
+            };
         }
 
         return User::from($kept->account, superAdministrator: in_array(UserPool::SUPER_ADMINISTRATORS, Typed::strings($attributes[self::GROUPS] ?? []), true));
