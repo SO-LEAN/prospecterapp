@@ -37,3 +37,13 @@ This accepted record is amended by the maintainer's decision, as an exception to
 - `GiveTheProfileItsLoginEmail` gives a profile without an email the login email. A profile that has an email keeps it. `app:profiles:give-login-emails` runs it for every member, once, for the profiles collected before.
 - The consequence "Two emails per member" still holds: the member may give their profile another email. The team (« Réglages › Équipe ») shows the profile's email, so it can tell apart two members who have not completed their profiles.
 - Implemented by: `packages/core/src/PersonalData/Domain/Port/LoginEmails.php`, `Person::receiveTheLoginEmail()`, `PersonalData/Application/Profile/{CollectTheMemberProfile,GiveTheProfileItsLoginEmail}`, `features/inscrire-un-membre.feature`, `features/rattacher-une-inscription.feature`, `features/donner-au-profil-d-un-membre-son-e-mail-de-connexion.feature`, `apps/api/src/SignIn/{CognitoLoginEmails,Credentials}.php`, `RegisterAMemberController`, `SignIn\Command\{RegisterMemberCommand,GiveProfilesTheirLoginEmailsCommand}`.
+
+## Amendment of 2026-12-19
+
+The maintainer amends this record again, under the exception ADR 0090 allows, rather than superseding it.
+
+- A member has one email: the one they sign in with is the one their colleagues see. The consequence "Two emails per member" no longer holds.
+- Authentication still keeps the login email, and the member's profile holds the same one. A member's contact details keep their email: another one is refused (`MemberEmailVerifiedFirst`).
+- A member asks to sign in with another email (`RequestMyEmailChange`, in Accounts). Accounts refuses an email another member signs in with, by the invitation's rule (ADR 0075), then has authentication send a code to the new email (the port `LoginEmailVerifications`). The user pool keeps the old email until the code is given (`AttributesRequireVerificationBeforeUpdate`). `PATCH /api/me/sign-in/login-email` gives way to `POST /api/me/sign-in/email-change` and its `confirmation`.
+- Once the code is given, `GiveTheProfileItsLoginEmail` gives the profile the new email, in place of any other one. `app:profiles:give-login-emails` does the same for every member, once.
+- Implemented by: `packages/core/src/Accounts/Application/Member/RequestMyEmailChange`, `Accounts/Domain/Port/LoginEmailVerifications.php`, `Person::{receiveTheLoginEmail,changeContactDetails}()`, `features/demander-a-changer-mon-e-mail.feature`, `apps/api/src/SignIn/{CognitoLoginEmailVerifications,Credentials,UserPool}.php`, `apps/api/infra/cognito.tf`, `RequestMyEmailChangeController`, `ConfirmMyEmailChangeController`, `apps/front/src/features/account/components/account-sections.tsx` (`EmailSection`).
