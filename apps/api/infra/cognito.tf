@@ -2,7 +2,7 @@
 # MiniStack: a member is a user named by its member id, signing in with the email of its alias. The api creates the
 # members (without a message), and signs a person up under their sign-up's id. The code that Cognito emails verifies the
 # person's email. Three clients: the SPA signing in by SRP, the AIs signing their member in on the sign-in page of the
-# pool through the facade of the api (ADR 0157), and the api signing a person up. The api finds them by their name. The
+# pool through the facade of the api (ADR 0157), and the api signing a person up. The api is given their ids. The
 # tier Lite holds all of it (free up to 10 000 monthly users); the members are never deleted with it. A member who
 # forgot their password gets a code at their login email, which the api verified when it wrote it. A member who
 # changes their email verifies the new one with a code before signing in with it.
@@ -110,4 +110,9 @@ resource "aws_cognito_user_pool_domain" "sign_in" {
 
 locals {
   cognito_domain_url = "https://${aws_cognito_user_pool_domain.sign_in.domain}.auth.${var.region}.amazoncognito.com"
+  # the clients' ids by name: the api is given them with the pool's id, so that a new instance does not look for them
+  cognito_client_ids = {
+    for client in [aws_cognito_user_pool_client.front, aws_cognito_user_pool_client.mcp, aws_cognito_user_pool_client.sign_up] :
+    client.name => client.id
+  }
 }

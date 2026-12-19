@@ -45,12 +45,6 @@ locals {
       Resource = concat(local.table_arns, [for arn in local.table_arns : "${arn}/index/*"])
     },
     {
-      Sid      = "FindItsUserPool"
-      Effect   = "Allow"
-      Action   = "cognito-idp:ListUserPools"
-      Resource = "*"
-    },
-    {
       Sid    = "AdministerItsMembers"
       Effect = "Allow"
       Action = [
@@ -155,6 +149,8 @@ locals {
     DYNAMODB_TABLE_PREFIX   = local.name
     COGNITO_ENDPOINT        = ""
     COGNITO_USER_POOL_NAME  = aws_cognito_user_pool.members.name
+    COGNITO_USER_POOL_ID    = aws_cognito_user_pool.members.id
+    COGNITO_CLIENT_IDS      = jsonencode(local.cognito_client_ids)
     COGNITO_KEYS_URL        = "https://cognito-idp.${var.region}.amazonaws.com/%s/.well-known/jwks.json"
     COGNITO_PUBLIC_ENDPOINT = ""
     # the facade signing the AIs in (ADR 0157): the sign-in page and the token endpoint of the domain of the pool, and
