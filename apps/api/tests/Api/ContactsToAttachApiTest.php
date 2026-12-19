@@ -31,6 +31,7 @@ use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
+use Tests\App\Base\ActsAsItsEndpoint;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\ReadsResources;
 
@@ -42,6 +43,7 @@ use Tests\App\Base\ReadsResources;
 #[Group('api')]
 class ContactsToAttachApiTest extends ApiTestCase
 {
+    use ActsAsItsEndpoint;
     use ReadsResources;
 
     private const string TO_PROCESS = '/api/me/exchanges-to-process';
@@ -327,6 +329,99 @@ class ContactsToAttachApiTest extends ApiTestCase
         $this->assertSame([$this->bob], array_column($this->mine(self::recordsAt($this->requestJson('GET', self::TO_PROCESS), 'contactsToAttach')), 'id'));
         $upcoming = self::recordsAt($this->requestJson('GET', '/api/contacts/'.$this->grace.'/upcoming-exchanges'), 'items');
         $this->assertSame([[[$acme], false]], array_map(static fn (array $exchange): array => [$exchange['organizationIds'], $exchange['contactToAttach']], $upcoming));
+    }
+
+    public function testThePageOfAContactToAttachOffersTheTransferToTheirHolderOnly(): void
+    {
+        $this->login('assistant-user');
+        $louise = $this->aContactToAttachOf('assistant-user', 'Louise', 'Michel', 'louise@acme.test', '2026-10-20 14:00 Europe/Paris');
+        $this->assertSame(['href' => '/api/contacts/'.$louise.'/transfers', 'method' => 'POST'], self::valueAt($this->requestJson('GET', '/api/contacts/'.$louise), '_links', 'transfer'));
+
+        $this->login();
+        $this->assertArrayNotHasKey('transfer', self::recordAt($this->requestJson('GET', '/api/contacts/'.$louise), '_links'));
+    }
+
+    public function testTheirHolderTransfersThemToAColleagueWhoHoldsThemFromThen(): void
+    {
+        $colleague = $this->aMemberOfTheFixtures('administrator', Role::User, Role::Prospector, Role::PersonalData, Role::Admin);
+        $this->login();
+
+        $this->requestJson('POST', '/api/contacts/'.$this->grace.'/transfers', ['colleagueId' => $this->memberIdOf($colleague)]);
+
+        $this->assertResponseStatusCodeSame(204);
+        $this->assertSame([$this->bob], array_column($this->mine(self::recordsAt($this->requestJson('GET', self::TO_PROCESS), 'contactsToAttach')), 'id'));
+        $this->login($colleague);
+        $this->assertSame([$this->grace], array_column($this->mine(self::recordsAt($this->requestJson('GET', self::TO_PROCESS), 'contactsToAttach')), 'id'));
+    }
+
+    public function testTheAiTransfersAContactToAttachToAColleague(): void
+    {
+        $colleague = $this->aMemberOfTheFixtures('administrator', Role::User, Role::Prospector, Role::PersonalData, Role::Admin);
+
+        $transferred = $this->assertTheToolActsAsItsEndpoint('transfer-contact', ['id' => $this->grace, 'colleagueId' => $this->memberIdOf($colleague)]);
+
+        $this->assertSame([$this->grace, false], [$transferred['id'], isset($transferred['toAttach'])]);
+    }
+
+    public function testTheirHolderWithoutTheRightTransfersThemToo(): void
+    {
+        $louise = $this->aContactToAttachOf('assistant-user', 'Louise', 'Michel', 'louise@acme.test', '2026-10-20 14:00 Europe/Paris');
+        $this->login('assistant-user');
+
+        $this->requestJson('POST', '/api/contacts/'.$louise.'/transfers', ['colleagueId' => $this->memberIdOf('prospector-user')]);
+
+        $this->assertResponseStatusCodeSame(204);
+    }
+
+    public function testAMemberWhoDoesNotProspectTransfersNothing(): void
+    {
+        $this->login($this->aMemberOfTheFixtures('member', Role::User));
+
+        $refused = $this->requestJson('POST', '/api/contacts/'.$this->grace.'/transfers', ['colleagueId' => $this->memberIdOf('prospector-user')]);
+
+        $this->assertSame([403, 'roleNotAllowed'], [$this->client->getResponse()->getStatusCode(), $refused['reason']]);
+    }
+
+    public function testAColleagueDoesNotTransferThem(): void
+    {
+        $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Prospector, Role::PersonalData, Role::Admin));
+
+        $refused = $this->requestJson('POST', '/api/contacts/'.$this->grace.'/transfers', ['colleagueId' => $this->memberIdOf('administrator')]);
+
+        $this->assertSame([403, 'contactToAttachOfAnother'], [$this->client->getResponse()->getStatusCode(), $refused['reason']]);
+    }
+
+    public function testAnAttachedContactIsNotTransferred(): void
+    {
+        $colleague = $this->aMemberOfTheFixtures('administrator', Role::User, Role::Prospector, Role::PersonalData, Role::Admin);
+        $this->login();
+        $acme = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'ACME']]), 'id');
+        $this->requestJson('POST', '/api/organizations/'.$acme.'/contacts', ['personId' => $this->grace]);
+
+        $refused = $this->requestJson('POST', '/api/contacts/'.$this->grace.'/transfers', ['colleagueId' => $this->memberIdOf($colleague)]);
+
+        $this->assertSame(
+            [409, 'notAContactToAttach', ['contactId' => $this->grace]],
+            [$this->client->getResponse()->getStatusCode(), $refused['reason'], self::valueAt($refused, 'violations', 0, 'context')],
+        );
+    }
+
+    public function testAnUnknownColleagueIsNotFound(): void
+    {
+        $this->login();
+
+        $refused = $this->requestJson('POST', '/api/contacts/'.$this->grace.'/transfers', ['colleagueId' => self::newIdentity()]);
+
+        $this->assertSame([404, 'unknownProspector'], [$this->client->getResponse()->getStatusCode(), $refused['reason']]);
+    }
+
+    public function testATransferNamesItsColleague(): void
+    {
+        $this->login();
+
+        $refused = $this->requestJson('POST', '/api/contacts/'.$this->grace.'/transfers', []);
+
+        $this->assertSame([422, 'colleagueId'], [$this->client->getResponse()->getStatusCode(), self::valueAt($refused, 'violations', 0, 'propertyPath')]);
     }
 
     /**

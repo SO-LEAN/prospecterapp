@@ -14,14 +14,16 @@ use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
 
 /**
  * Presents what Prospecting says of a contact who waits for the reader to attach them: until when they wait (ADR 0146),
- * and the organization proposed to attach them to. The proposal needs the right to manage personal data, as attaching
- * the contact does. One presenter serves one call (ADR 0085).
+ * the organization proposed to attach them to, and their transfer to a colleague. The proposal needs the right to
+ * manage personal data, as attaching the contact does. One presenter serves one call (ADR 0085).
  */
 final class ContactToAttachPresenter implements ConsultContactToAttachOutput
 {
     public private(set) ?ToAttachResource $toAttach = null;
 
     public private(set) ?LinkResource $proposedOrganization = null;
+
+    public private(set) ?LinkResource $transfer = null;
 
     public function __construct(private readonly Links $routes, private readonly IntentLinks $intentLinks, private readonly string $contactId)
     {
@@ -35,5 +37,6 @@ final class ContactToAttachPresenter implements ConsultContactToAttachOutput
 
         $this->toAttach = new ToAttachResource($contactToAttach->lastMeetingAt, $contactToAttach->erasableFrom);
         $this->proposedOrganization = $this->intentLinks->holds(User::PERSONAL_DATA) ? $this->routes->to('api_contacts_proposed_organization', ['id' => $this->contactId]) : null;
+        $this->transfer = $this->routes->to('api_contacts_transfer', ['id' => $this->contactId]);
     }
 }

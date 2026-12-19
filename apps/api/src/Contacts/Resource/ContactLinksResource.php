@@ -38,6 +38,9 @@ final readonly class ContactLinksResource
         public ?LinkResource $tags = null,
         #[OA\Property(description: 'The organization proposed to attach the contact to, while they wait for the reader to attach them. It needs the right to manage personal data (ADR 0146)', nullable: false)]
         public ?LinkResource $proposedOrganization = null,
+        #[OA\Property(description: 'Transfer the contact to a colleague of the account. Only the member who holds a contact to attach gets it (ADR 0146)', nullable: false)]
+        #[Offers('api_contacts_transfer')]
+        public ?LinkResource $transfer = null,
         #[OA\Property(description: 'Reimport the e-mails that the reader\'s Gmail mailbox exchanged with the contact. It is there while the import is active and the contact has an e-mail, with the right to manage personal data', nullable: false)]
         #[Offers('api_contacts_reimport_gmail')]
         public ?LinkResource $reimportGmail = null,
