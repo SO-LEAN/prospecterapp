@@ -301,7 +301,8 @@ export type CatchUpCorrespondent = { reimportGmail: Link } & (
 
 /**
  * The Gmail catch-up answers at once, and the import logs the e-mails a moment later. Once the reactions have run,
- * the timelines that show the e-mails are read again, including those of a contact's organizations.
+ * the timelines that show the e-mails are read again, including those of a contact's organizations. A received e-mail
+ * is a held exchange, so the temperatures are read again too.
  */
 export function useCatchUpGmail() {
   const queryClient = useQueryClient()
@@ -322,6 +323,7 @@ export function useCatchUpGmail() {
           : [organizationTimelineQuery(correspondent.organizationId).queryKey]),
       )
       readTheFiguresAgain(queryClient)
+      readTheTemperaturesAgain(queryClient)
       toast.success(t('exchanges.catchUpGmail.started'))
     },
   })
