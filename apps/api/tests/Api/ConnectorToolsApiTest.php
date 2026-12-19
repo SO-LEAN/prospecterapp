@@ -69,9 +69,10 @@ class ConnectorToolsApiTest extends ApiTestCase
         $this->google()->receives('m1', 'Ada Lovelace <ada@acme.test>', 'Votre devis', 'Bonjour Michel.');
         $this->login();
 
-        $this->assertNotTrue($this->callWithoutHandshake('catch-up-contact-emails', ['id' => $ada])['isError'] ?? false);
+        $this->assertNotTrue($this->callWithoutHandshake('catch-up-contact-emails', ['id' => $ada, 'period' => 'last24Months'])['isError'] ?? false);
 
         $this->assertSame(["Votre devis\n\nBonjour Michel."], array_column(self::recordsAt($this->requestJson('GET', '/api/contacts/'.$ada.'/exchanges'), 'items'), 'text'));
+        $this->assertSame(['{from:ada@acme.test to:ada@acme.test} after:1728982800 -in:draft -in:spam -in:trash'], $this->google()->searches());
     }
 
     public function testTheAiCatchesUpTheEMailsExchangedWithAnOrganizationItself(): void
@@ -81,9 +82,10 @@ class ConnectorToolsApiTest extends ApiTestCase
         $this->google()->receives('m1', 'ACME <contact@acme.test>', 'Appel d’offres', 'Bonjour Michel.');
         $this->login();
 
-        $this->assertNotTrue($this->callWithoutHandshake('catch-up-organization-emails', ['id' => $acme])['isError'] ?? false);
+        $this->assertNotTrue($this->callWithoutHandshake('catch-up-organization-emails', ['id' => $acme, 'period' => 'wholeMailbox'])['isError'] ?? false);
 
         $this->assertSame(["Appel d’offres\n\nBonjour Michel."], array_map(static fn (array $item): string => self::stringAt($item, 'exchange', 'text'), self::recordsAt($this->requestJson('GET', '/api/organizations/'.$acme.'/exchanges'), 'items')));
+        $this->assertSame(['{from:contact@acme.test to:contact@acme.test} -in:draft -in:spam -in:trash'], $this->google()->searches());
     }
 
     /**
