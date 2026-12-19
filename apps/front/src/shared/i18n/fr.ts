@@ -1501,10 +1501,10 @@ export const fr = {
         wholeMailbox: 'Toute la boîte',
       },
       started: {
-        last12Months: 'Rattrapage des 12 derniers mois lancé : les e-mails arrivent dans la timeline.',
-        last24Months: 'Rattrapage des 24 derniers mois lancé : les e-mails arrivent dans la timeline.',
-        last36Months: 'Rattrapage des 36 derniers mois lancé : les e-mails arrivent dans la timeline.',
-        wholeMailbox: 'Rattrapage de toute la boîte lancé : les e-mails arrivent dans la timeline.',
+        last12Months: 'Rattrapage des 12 derniers mois lancé : les e-mails arrivent dans le fil.',
+        last24Months: 'Rattrapage des 24 derniers mois lancé : les e-mails arrivent dans le fil.',
+        last36Months: 'Rattrapage des 36 derniers mois lancé : les e-mails arrivent dans le fil.',
+        wholeMailbox: 'Rattrapage de toute la boîte lancé : les e-mails arrivent dans le fil.',
       },
     },
     detail: {
