@@ -20,7 +20,8 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
  * Turns a to-do into a plain document for its DynamoDB item, and back (ADR 0048). Its recorded events are never
- * stored.
+ * stored. The document's `createdBy` keeps the to-do's holder: the member who logged it, or the colleague its contact
+ * was transferred to.
  */
 final class ToDoDocument
 {

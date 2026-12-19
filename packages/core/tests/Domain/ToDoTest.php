@@ -13,6 +13,7 @@ use Prospecter\Core\Prospecting\Domain\Event\ToDoNoLongerKeptFor;
 use Prospecter\Core\Prospecting\Domain\Event\ToDoNoted;
 use Prospecter\Core\Prospecting\Domain\Event\ToDoRevised;
 use Prospecter\Core\Prospecting\Domain\Event\ToDoTickedOff;
+use Prospecter\Core\Prospecting\Domain\Event\ToDoTransferred;
 use Prospecter\Core\Prospecting\Domain\Event\ToDoUnticked;
 use Prospecter\Core\Prospecting\Domain\Exception\ToDoWithoutText;
 use Prospecter\Core\Prospecting\Domain\Model\ContactCorrespondent;
@@ -41,6 +42,7 @@ final class ToDoTest extends TestCase
     private const string CONTACT = '0190a1c0-0000-7000-8000-000000000004';
     private const string ACME = '0190a1c0-0000-7000-8000-000000000005';
     private const string GROUP = '0190a1c0-0000-7000-8000-000000000006';
+    private const string COLLEAGUE = '0190a1c0-0000-7000-8000-000000000007';
     private const string NOW = '2026-11-13 10:00';
 
     public function testNotingRecordsIt(): void
@@ -168,6 +170,39 @@ final class ToDoTest extends TestCase
         $toDo->erase(new MemberId(self::ME), $this->now());
 
         $this->assertEquals([new ToDoErased(new AccountId(self::ACCOUNT), new MemberId(self::ME), new ToDoId(self::TO_DO), $this->now(), [new OrganizationId(self::ACME), new OrganizationId(self::GROUP)])], $toDo->releaseEvents());
+    }
+
+    public function testStillToDoItPassesToTheColleagueItsContactIsTransferredTo(): void
+    {
+        $toDo = $this->noted();
+        $toDo->releaseEvents();
+
+        $toDo->transferTo(new MemberId(self::COLLEAGUE), new MemberId(self::ME), $this->now());
+
+        $this->assertEquals([new ToDoTransferred(new AccountId(self::ACCOUNT), new MemberId(self::ME), new ToDoId(self::TO_DO), new MemberId(self::COLLEAGUE), $this->now())], $toDo->releaseEvents());
+        $this->assertSame(self::COLLEAGUE, StateOf::the($toDo)->object('holder', MemberId::class)->value);
+    }
+
+    public function testDoneItStaysWithItsHolder(): void
+    {
+        $toDo = $this->done();
+        $toDo->releaseEvents();
+
+        $toDo->transferTo(new MemberId(self::COLLEAGUE), new MemberId(self::ME), $this->now());
+
+        $this->assertSame([], $toDo->releaseEvents());
+        $this->assertSame(self::ME, StateOf::the($toDo)->object('holder', MemberId::class)->value);
+    }
+
+    public function testHeldByAnotherMemberItStaysTheirs(): void
+    {
+        $toDo = $this->noted();
+        $toDo->releaseEvents();
+
+        $toDo->transferTo(new MemberId(self::COLLEAGUE), new MemberId(self::COLLEAGUE), $this->now());
+
+        $this->assertSame([], $toDo->releaseEvents());
+        $this->assertSame(self::ME, StateOf::the($toDo)->object('holder', MemberId::class)->value);
     }
 
     private function carryOut(ToDoIntent $intent, ToDo $toDo): void
