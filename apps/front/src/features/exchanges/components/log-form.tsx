@@ -59,7 +59,7 @@ const proposedPersonOf = (interlocutors: Interlocutors | undefined) =>
  * Logs an exchange in one sentence, everything proposed: the channel and the direction of the last exchange logged,
  * the organization's only contact, and now. A call asks whether it was answered. ⌘ Entrée saves.
  */
-export function NoteForm({ onSubmit, onCancel, name, interlocutors, personId }: Props) {
+export function LogForm({ onSubmit, onCancel, name, interlocutors, personId }: Props) {
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
   const [files, setFiles] = useState<ChosenFile[]>([])

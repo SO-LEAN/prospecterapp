@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Prospecter\Core\Prospecting\Application\Exchange\NoteExchange;
+namespace Prospecter\Core\Prospecting\Application\Exchange\LogExchange;
 
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\ContactCorrespondent;
@@ -25,7 +25,7 @@ use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Origin;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-final readonly class NoteExchangeHandler implements CommandHandler
+final readonly class LogExchangeHandler implements CommandHandler
 {
     use PublishesEvents;
 
@@ -38,7 +38,7 @@ final readonly class NoteExchangeHandler implements CommandHandler
     ) {
     }
 
-    public function __invoke(NoteExchange $command): void
+    public function __invoke(LogExchange $command): void
     {
         $prospector = $this->prospectors->prospectorFrom(new MemberId($command->prospectorId));
         $contact = new ContactId($command->personId);

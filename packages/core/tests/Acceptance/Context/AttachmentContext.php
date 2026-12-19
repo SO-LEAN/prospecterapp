@@ -13,7 +13,7 @@ use Prospecter\Core\Prospecting\Application\Attachment\AttachFile\AttachFile;
 use Prospecter\Core\Prospecting\Application\Attachment\DownloadAttachment\AttachmentDownloadResponse;
 use Prospecter\Core\Prospecting\Application\Attachment\DownloadAttachment\DownloadAttachment;
 use Prospecter\Core\Prospecting\Application\Attachment\RemoveAttachment\RemoveAttachment;
-use Prospecter\Core\Prospecting\Application\Exchange\NoteExchange\NoteExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\LogExchange\LogExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\AttachmentDetail;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ViewExchange;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewTimeline\ViewTimeline;
@@ -78,7 +78,7 @@ final class AttachmentContext implements Context
     public function iNoteAnEmailWith(string $contact, string $file): void
     {
         $this->scenario->rememberTheExchange($this->application->newIdentity());
-        $this->application->dispatch(new NoteExchange($this->application->signedIn(), $this->scenario->theExchange(), $this->scenario->personIdOf($contact), Channel::Email->value, Direction::Inbound->value, $this->application->now(), null, false, $this->application->now()));
+        $this->application->dispatch(new LogExchange($this->application->signedIn(), $this->scenario->theExchange(), $this->scenario->personIdOf($contact), Channel::Email->value, Direction::Inbound->value, $this->application->now(), null, false, $this->application->now()));
         $this->expectAccepted();
         $this->aFileIsAttached($file);
     }

@@ -28,7 +28,7 @@ import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Input } from '@/shared/ui/input'
 import { Textarea } from '@/shared/ui/textarea'
-import { useDismissRecipient, useNoteCampaignExchange } from '../mutations'
+import { useDismissRecipient, useLogCampaignExchange } from '../mutations'
 import {
   type Campaign,
   type CampaignMessage,
@@ -343,7 +343,7 @@ function RecipientForm({
   onHandled: (how: Handled) => void
 }) {
   const { t } = useTranslation()
-  const note = useNoteCampaignExchange(campaign.id)
+  const note = useLogCampaignExchange(campaign.id)
   const dismiss = useDismissRecipient(campaign.id)
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
   const form = useGuardedForm<RecipientValues>({

@@ -71,7 +71,7 @@ This document states the rules in force. The decision records (`docs/adr`) expla
       - A started campaign refuses any other gesture (`startedCampaign`, `startedCampaignNotDiscarded`, 409).
       - It shows a recipient that PersonalData erased without its `contact`, with its status. The status is `erased` when the recipient was still to handle. Otherwise the campaign keeps its `processed`, `missed` or `dismissed`, without its `reason`.
     - A recipient still to handle in a started campaign links `noteExchange`, `POST /api/campaigns/{id}/recipients/{contactId}/exchanges`.
-      - That route is Prospecting's controller, `src/Prospecting/Controller/NoteCampaignExchangeController`, without the campaigns' voter. The core refuses another account's campaign (`unknownCampaign`). The controller returns 201, the contact's timeline and the exchange's `Location`.
+      - That route is Prospecting's controller, `src/Prospecting/Controller/LogCampaignExchangeController`, without the campaigns' voter. The core refuses another account's campaign (`unknownCampaign`). The controller returns 201, the contact's timeline and the exchange's `Location`.
       - The recipient also links `dismiss`, `POST /api/campaigns/{id}/recipients/{contactId}/dismissal` (204).
       - Both are refused once the campaign no longer runs (`campaignNotRunning`) or once the recipient is handled (`recipientAlreadyProcessed`, 409), ADR 0145.
     - A processed recipient links the exchange logged for them, `exchange` (`GET /api/exchanges/{id}`), ADR 0152.

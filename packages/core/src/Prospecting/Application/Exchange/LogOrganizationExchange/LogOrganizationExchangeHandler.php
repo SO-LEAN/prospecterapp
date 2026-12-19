@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Prospecter\Core\Prospecting\Application\Exchange\NoteOrganizationExchange;
+namespace Prospecter\Core\Prospecting\Application\Exchange\LogOrganizationExchange;
 
 use Prospecter\Core\Prospecting\Domain\Exception\ReferenceNotOfTheChannel;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
@@ -29,7 +29,7 @@ use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Origin;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-final readonly class NoteOrganizationExchangeHandler implements CommandHandler
+final readonly class LogOrganizationExchangeHandler implements CommandHandler
 {
     use PublishesEvents;
 
@@ -42,7 +42,7 @@ final readonly class NoteOrganizationExchangeHandler implements CommandHandler
     ) {
     }
 
-    public function __invoke(NoteOrganizationExchange $command): void
+    public function __invoke(LogOrganizationExchange $command): void
     {
         $author = new MemberId($command->prospectorId);
         $organization = $this->organizations->get(new OrganizationId($command->organizationId));
@@ -61,14 +61,14 @@ final readonly class NoteOrganizationExchangeHandler implements CommandHandler
     /**
      * Like any other exchange with a contact, the exchange is kept for every organization the contact is part of.
      */
-    private function notedWithAContact(Organization $organization, MemberId $author, ContactId $contact, NoteOrganizationExchange $command): Exchange
+    private function notedWithAContact(Organization $organization, MemberId $author, ContactId $contact, LogOrganizationExchange $command): Exchange
     {
         $organization->ensureHasContact($contact);
 
         return Exchange::noted(self::gestureOf($organization, $author, $command), new ExchangeId($command->id), new ContactCorrespondent($contact, $this->contactOrganizations->of($contact, $organization->accountId())), self::notingOf($command));
     }
 
-    private static function gestureOf(Organization $organization, MemberId $author, NoteOrganizationExchange $command): Gesture
+    private static function gestureOf(Organization $organization, MemberId $author, LogOrganizationExchange $command): Gesture
     {
         return new Gesture($organization->accountId(), $author, $command->executedAt, Origin::byAnAI($command->byAnAI));
     }
@@ -76,7 +76,7 @@ final readonly class NoteOrganizationExchangeHandler implements CommandHandler
     /**
      * @throws ReferenceNotOfTheChannel
      */
-    private static function notingOf(NoteOrganizationExchange $command): Noting
+    private static function notingOf(LogOrganizationExchange $command): Noting
     {
         return Noting::of(self::factsOf($command), ExchangeStatus::outcome($command->missed), self::referenceOf($command));
     }
@@ -84,12 +84,12 @@ final readonly class NoteOrganizationExchangeHandler implements CommandHandler
     /**
      * @throws ReferenceNotOfTheChannel
      */
-    private static function referenceOf(NoteOrganizationExchange $command): MessageReference
+    private static function referenceOf(LogOrganizationExchange $command): MessageReference
     {
         return MessageReference::of(Channel::from($command->channel), $command->messageId, $command->linkedInConversation);
     }
 
-    private static function factsOf(NoteOrganizationExchange $command): ExchangeFacts
+    private static function factsOf(LogOrganizationExchange $command): ExchangeFacts
     {
         return new ExchangeFacts(Channel::from($command->channel), Direction::from($command->direction), $command->occurredAt, $command->text);
     }

@@ -139,7 +139,7 @@ export function useStopCampaign() {
  * exchange's facts have run (ADR 0145), so the page moves on at once. The campaign, its recipients, the list
  * and the figures are read now, and again once the reactions have run. The timelines are read now.
  */
-export function useNoteCampaignExchange(campaignId: string) {
+export function useLogCampaignExchange(campaignId: string) {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 

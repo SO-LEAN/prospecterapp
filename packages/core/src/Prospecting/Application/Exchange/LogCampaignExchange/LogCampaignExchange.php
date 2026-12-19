@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Prospecter\Core\Prospecting\Application\Exchange\NoteCampaignExchange;
+namespace Prospecter\Core\Prospecting\Application\Exchange\LogCampaignExchange;
 
 /**
  * Logs the exchange a prospector had with a recipient of a started campaign, through the campaign's channel.
@@ -11,7 +11,7 @@ namespace Prospecter\Core\Prospecting\Application\Exchange\NoteCampaignExchange;
  * only once (ADR 0166). `byAnAI` is set when an AI that leads the campaign logs it, acting as the prospector
  * (ADR 0185).
  */
-final readonly class NoteCampaignExchange
+final readonly class LogCampaignExchange
 {
     public function __construct(
         public string $prospectorId,

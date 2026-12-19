@@ -57,7 +57,7 @@ final class Vocabulary
         'Collect' => 'enregistrer un contact',
         'RecognizeCaller' => 'reconnaître un appelant',
         'ViewTimeline' => 'consulter la timeline',
-        'NoteExchange' => 'noter un échange',
+        'LogExchange' => 'noter un échange',
         'PlanExchange' => 'planifier un échange',
         'CorrectExchange' => 'corriger l\'échange',
         'CorrectText' => 'corriger le texte',

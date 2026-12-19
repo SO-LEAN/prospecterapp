@@ -42,7 +42,7 @@ import {
 } from '../queries'
 import { ITSELF } from '../schema'
 import { INTERLOCUTOR_ICONS } from './exchange-line'
-import type { Interlocutors } from './note-form'
+import type { Interlocutors } from './log-form'
 import { ProspectOnHoliday } from './prospect-on-holiday'
 import { QuickDurations } from './quick-durations'
 import { VideoCallLinkInput } from './video-call-link-input'

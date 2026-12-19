@@ -18,14 +18,14 @@ use App\Shared\Mcp\ToolInputs;
 use App\Shared\Mcp\ToolResults;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
-use Prospecter\Core\Prospecting\Application\Exchange\NoteOrganizationExchange\NoteOrganizationExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\LogOrganizationExchange\LogOrganizationExchange;
 use Symfony\Component\Clock\ClockInterface;
 
 /**
  * `POST /api/organizations/{id}/exchanges`, for an AI. The AI logs what it reads once (ADR 0163, 0166).
  */
 #[Adapts('api_organizations_note_exchange')]
-final readonly class NoteOrganizationExchangeTool
+final readonly class LogOrganizationExchangeTool
 {
     public function __construct(
         private ToolAccess $access,
@@ -68,7 +68,7 @@ final readonly class NoteOrganizationExchangeTool
         $input = $this->inputs->valid(new OrganizationExchangeInput($exchangeInput, $personId));
         $exchange = $this->identities->next();
 
-        return $this->results->of($this->answers->of($member->memberId(), $exchange, fn () => $this->commandBus->dispatch(new NoteOrganizationExchange(
+        return $this->results->of($this->answers->of($member->memberId(), $exchange, fn () => $this->commandBus->dispatch(new LogOrganizationExchange(
             prospectorId: $member->memberId(),
             id: $exchange,
             organizationId: $organization->id,

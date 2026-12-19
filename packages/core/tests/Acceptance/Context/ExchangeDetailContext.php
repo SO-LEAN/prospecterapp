@@ -14,8 +14,8 @@ use Prospecter\Core\Prospecting\Application\Exchange\CorrectExchange\CorrectExch
 use Prospecter\Core\Prospecting\Application\Exchange\CorrectExchangeText\CorrectExchangeText;
 use Prospecter\Core\Prospecting\Application\Exchange\CorrectExchangeVenue\CorrectExchangeVenue;
 use Prospecter\Core\Prospecting\Application\Exchange\EraseExchange\EraseExchange;
-use Prospecter\Core\Prospecting\Application\Exchange\NoteExchange\NoteExchange;
-use Prospecter\Core\Prospecting\Application\Exchange\NoteOrganizationExchange\NoteOrganizationExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\LogExchange\LogExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\LogOrganizationExchange\LogOrganizationExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ViewExchange;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeFacts;
@@ -45,8 +45,8 @@ final class ExchangeDetailContext implements Context
         $channel = Vocabulary::channelOfAnExchange($exchange);
         $occurredAt = Vocabulary::frenchMoment(sprintf('%s à %s', $day, $occurredTime));
         $this->application->dispatch('' === $itself
-            ? new NoteExchange($prospectorId, $this->scenario->theExchange(), $this->scenario->personIdOf($interlocutor), $channel, Vocabulary::direction($direction), $occurredAt, $text, false, $this->application->now())
-            : new NoteOrganizationExchange($prospectorId, $this->scenario->theExchange(), $this->scenario->idOf($interlocutor), null, $channel, Vocabulary::direction($direction), $occurredAt, $text, false, $this->application->now()));
+            ? new LogExchange($prospectorId, $this->scenario->theExchange(), $this->scenario->personIdOf($interlocutor), $channel, Vocabulary::direction($direction), $occurredAt, $text, false, $this->application->now())
+            : new LogOrganizationExchange($prospectorId, $this->scenario->theExchange(), $this->scenario->idOf($interlocutor), null, $channel, Vocabulary::direction($direction), $occurredAt, $text, false, $this->application->now()));
         Expect::that(null === $this->application->refusal(), sprintf('The exchange was expected to be noted, got: %s', $this->application->refusal()?->getMessage()));
     }
 

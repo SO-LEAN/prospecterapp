@@ -12,11 +12,11 @@ import {
   useCatchUpGmail,
   useCorrectExchange,
   useEraseExchange,
+  useLogExchange,
+  useLogOrganizationExchange,
   useMarkExchangeDone,
   useMarkExchangeMissed,
   useMoveExchange,
-  useNoteExchange,
-  useNoteOrganizationExchange,
   usePlanExchange,
   usePlanOrganizationExchange,
 } from './mutations'
@@ -72,7 +72,7 @@ describe('the gestures on the exchanges', () => {
     const queryClient = new QueryClient()
     const dashboard = theDashboardInTheCacheOf(queryClient)
     const calendar = myCalendarInTheCacheOf(queryClient)
-    const { result } = renderHook(useNoteExchange, { wrapper: withTheCache(queryClient) })
+    const { result } = renderHook(useLogExchange, { wrapper: withTheCache(queryClient) })
 
     await act(() =>
       result.current.mutateAsync({
@@ -122,7 +122,7 @@ describe('the gestures on the exchanges', () => {
   it.each([
     [
       'noted with a contact',
-      useNoteExchange,
+      useLogExchange,
       aTimeline,
       {
         contactId: GRACE,
@@ -132,7 +132,7 @@ describe('the gestures on the exchanges', () => {
     ],
     [
       'noted from the card of an organization',
-      useNoteOrganizationExchange,
+      useLogOrganizationExchange,
       aTimeline,
       {
         organizationId: ACME,

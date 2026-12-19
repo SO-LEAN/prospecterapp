@@ -5,8 +5,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { myAccountIs } from '@/test/my-account'
 import { mySalesCalendarIs } from '@/test/my-sales-calendar'
 import { chooseInTheSentence } from '@/test/sentence'
-import type { Interlocutors } from './note-form'
-import { NoteForm } from './note-form'
+import type { Interlocutors } from './log-form'
+import { LogForm } from './log-form'
 
 const JULIE = '0190a1c0-0000-7000-8000-000000000003'
 const ROBERT = '0190a1c0-0000-7000-8000-000000000004'
@@ -20,7 +20,7 @@ function renderTheSentence(onSubmit = vi.fn().mockResolvedValue(undefined), opti
   mySalesCalendarIs(queryClient)
   render(
     <QueryClientProvider client={queryClient}>
-      <NoteForm onSubmit={onSubmit} onCancel={onCancel} name="Atelier Neuf" {...options} />
+      <LogForm onSubmit={onSubmit} onCancel={onCancel} name="Atelier Neuf" {...options} />
     </QueryClientProvider>,
   )
   return { onSubmit, onCancel, user: userEvent.setup() }
@@ -28,7 +28,7 @@ function renderTheSentence(onSubmit = vi.fn().mockResolvedValue(undefined), opti
 
 const save = () => screen.getByRole('button', { name: /^Enregistrer/ })
 
-describe('NoteForm', () => {
+describe('LogForm', () => {
   it('proposes the organization’s only contact', () => {
     renderTheSentence(undefined, {
       interlocutors: { organization: 'Atelier Neuf', contacts: [{ id: JULIE, name: 'Julie Martin' }] },

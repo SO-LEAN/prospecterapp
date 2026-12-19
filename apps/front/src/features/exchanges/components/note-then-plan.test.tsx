@@ -15,10 +15,10 @@ import {
   timelineQuery,
   upcomingQuery,
 } from '../queries'
-import { NoteAnExchangeWithTheContact, PlanAnExchangeWithTheContact } from './contact-activity-feed'
+import { LogAnExchangeWithTheContact, PlanAnExchangeWithTheContact } from './contact-activity-feed'
 import {
-  NoteAnExchangeWithTheOrganization,
-  NoteTheExchangeWithTheOrganization,
+  LogAnExchangeWithTheOrganization,
+  LogTheExchangeWithTheOrganization,
   PlanAnExchangeWithTheOrganization,
 } from './organization-activity-feed'
 
@@ -128,7 +128,7 @@ function TheContactCardsGestures() {
       <button type="button" onClick={() => setStarted('plan')}>
         Planifier
       </button>
-      <NoteAnExchangeWithTheContact
+      <LogAnExchangeWithTheContact
         contactId={ADA}
         contactName="Ada Lovelace"
         mayPlan
@@ -179,7 +179,7 @@ function TheOrganizationCardsGestures() {
       <button type="button" onClick={() => setStarted('plan')}>
         Planifier
       </button>
-      <NoteAnExchangeWithTheOrganization
+      <LogAnExchangeWithTheOrganization
         organizationId={ACME}
         interlocutors={interlocutors}
         mayPlan
@@ -361,7 +361,7 @@ describe('the exchange a gesture on an organization’s card led to', () => {
   async function propose(personId: string | null, onClose = vi.fn()) {
     theApiAnswers()
     const user = await renderWith(
-      <NoteTheExchangeWithTheOrganization
+      <LogTheExchangeWithTheOrganization
         organizationId={ACME}
         interlocutors={{ organization: 'ACME', contacts: [{ id: ADA, name: 'Ada Lovelace' }] }}
         personId={personId}

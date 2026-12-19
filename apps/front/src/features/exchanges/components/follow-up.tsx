@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/ui/button'
 import type { ProspectPlace } from '../prospect-holidays'
 import { type Channel, type ExchangeFacts, isAgreedUpon, type PlannedExchangeInput } from '../queries'
-import type { Interlocutors } from './note-form'
-import { NoteForm } from './note-form'
+import type { Interlocutors } from './log-form'
+import { LogForm } from './log-form'
 import { PlanForm } from './plan-form'
 
 type Props = {
@@ -128,7 +128,7 @@ export function NoteThenFollowUp({
   }
 
   return (
-    <NoteForm
+    <LogForm
       name={name}
       interlocutors={interlocutors}
       personId={personId}

@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { toast } from 'sonner'
 import { describe, expect, it, vi } from 'vitest'
-import { useNoteTheExchangeProposal } from './note-the-exchange'
+import { useLogTheExchangeProposal } from './note-the-exchange'
 import type { ToDo } from './queries'
 
 vi.mock('sonner', () => ({ toast: vi.fn() }))
@@ -19,7 +19,7 @@ const sent: ToDo = {
 
 describe('the proposal to note the exchange a to-do led to', () => {
   it('is ignored: nothing is opened', () => {
-    const { result } = renderHook(useNoteTheExchangeProposal)
+    const { result } = renderHook(useLogTheExchangeProposal)
 
     act(() => result.current.propose(sent))
 
@@ -31,7 +31,7 @@ describe('the proposal to note the exchange a to-do led to', () => {
   })
 
   it('is accepted: the quick entry of an exchange opens for the to-do, until closed', () => {
-    const { result } = renderHook(useNoteTheExchangeProposal)
+    const { result } = renderHook(useLogTheExchangeProposal)
     act(() => result.current.propose(sent))
     const action = vi.mocked(toast).mock.lastCall?.[1]?.action as unknown as { onClick: () => void }
 

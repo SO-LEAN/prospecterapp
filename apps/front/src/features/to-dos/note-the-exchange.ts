@@ -8,7 +8,7 @@ import type { ToDo } from './queries'
  * only while the timeline offers to log an exchange. So the timeline stays complete. When the member ignores it,
  * nothing happens. When they accept it, the page opens an exchange's quick entry with the to-do it was proposed for.
  */
-export function useNoteTheExchangeProposal() {
+export function useLogTheExchangeProposal() {
   const { t } = useTranslation()
   const [accepted, setAccepted] = useState<ToDo | null>(null)
 

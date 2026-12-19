@@ -22,7 +22,7 @@ type NoteDialogProps = {
  * The quick entry of an exchange with this name, which the page opens. The dialog closes once the exchange is logged,
  * or is retitled when the member then plans what follows or adds a to-do.
  */
-export function NoteExchangeDialog({ name, openedByThePage, children }: NoteDialogProps) {
+export function LogExchangeDialog({ name, openedByThePage, children }: NoteDialogProps) {
   const { t } = useTranslation()
 
   return (
