@@ -456,6 +456,8 @@ services:
             $name: '%env(COGNITO_USER_POOL_NAME)%'
             $region: '%env(AWS_REGION)%'
             $keysUrl: '%env(COGNITO_KEYS_URL)%'
+            $configuredId: '%env(COGNITO_USER_POOL_ID)%'
+            $configuredClientIds: '%env(json:COGNITO_CLIENT_IDS)%'
     # the keys of the user pool are read for real, in the tests too (they run on MiniStack)
     app.signing_keys_client:
         class: Symfony\Contracts\HttpClient\HttpClientInterface

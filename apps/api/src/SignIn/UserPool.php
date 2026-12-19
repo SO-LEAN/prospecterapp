@@ -12,10 +12,11 @@ use Symfony\Contracts\Cache\CacheInterface;
 /**
  * The Cognito user pool that the members sign in with (ADR 0052), and its clients. One client is the SPA. Another one
  * is for the AIs, which sign their member in through the API's facade (ADR 0157). The last one signs a person up, and
- * nobody signs in through it. Only the API knows these two clients' secrets. The API finds the pool and its clients by
- * name. Cognito makes their ids and secrets when it creates them, and the API caches them. A member is a user named
- * after their member id, who signs in with their alias's email. The group `super_administrators` holds the members who
- * validate the sign-ups (ADR 0262).
+ * nobody signs in through it. Only the API knows these two clients' secrets. On AWS, the API is given the pool's id and
+ * its clients' ids, so a new instance does not look for them. Locally, MiniStack makes random ids: the API finds the
+ * pool and its clients by name, and caches their ids. The API reads the secrets from Cognito and caches them. A member
+ * is a user named after their member id, who signs in with their alias's email. The group `super_administrators` holds
+ * the members who validate the sign-ups (ADR 0262).
  */
 final readonly class UserPool
 {
@@ -30,6 +31,9 @@ final readonly class UserPool
     private const string CODE_EMAIL_MESSAGE = 'Votre code Prospecter : {####}';
     private const int LIST_SIZE = 60;
 
+    /**
+     * @param array<string, string> $configuredClientIds the clients' ids by name
+     */
     public function __construct(
         private CognitoIdentityProviderClient $cognito,
         private CacheInterface $cache,
@@ -37,11 +41,17 @@ final readonly class UserPool
         public string $region,
         private string $keysUrl,
         private AuthorizationServer $authorizationServer,
+        private string $configuredId = '',
+        private array $configuredClientIds = [],
     ) {
     }
 
     public function id(): string
     {
+        if ('' !== $this->configuredId) {
+            return $this->configuredId;
+        }
+
         return $this->cache->get($this->cacheKey('id'), fn (): string => $this->foundId() ?? throw new \LogicException(sprintf('No user pool "%s": run app:user-pool:recreate', $this->name)));
     }
 
@@ -67,7 +77,7 @@ final readonly class UserPool
 
     public function clientIdNamed(string $name): string
     {
-        return $this->cache->get($this->cacheKey('client.'.$name), fn (): string => $this->clientNamed($name, $this->id()));
+        return $this->configuredClientIds[$name] ?? $this->cache->get($this->cacheKey('client.'.$name), fn (): string => $this->clientNamed($name, $this->id()));
     }
 
     public function mcpClientSecret(): string
