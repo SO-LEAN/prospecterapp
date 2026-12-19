@@ -17,6 +17,9 @@ final readonly class Credentials
 {
     private const string USER_NOT_FOUND = 'UserNotFoundException';
 
+    /** The factor an authenticator app gives, as the user pool names it. */
+    private const string AUTHENTICATOR_APP = 'SOFTWARE_TOKEN_MFA';
+
     public function __construct(private CognitoIdentityProviderClient $cognito, private UserPool $pool)
     {
     }
@@ -83,6 +86,13 @@ final readonly class Credentials
         $attributes = $this->cognito->adminGetUser(['UserPoolId' => $this->pool->id(), 'Username' => $memberId])['UserAttributes'] ?? [];
 
         return Typed::string(array_column(Typed::array($attributes), 'Value', 'Name')['email']);
+    }
+
+    public function authenticatorAppIsOn(string $memberId): bool
+    {
+        $factors = $this->cognito->adminGetUser(['UserPoolId' => $this->pool->id(), 'Username' => $memberId])['UserMFASettingList'] ?? [];
+
+        return in_array(self::AUTHENTICATOR_APP, Typed::strings($factors), true);
     }
 
     /**

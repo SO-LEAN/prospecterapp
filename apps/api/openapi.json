@@ -16857,6 +16857,15 @@
                     },
                     "changeMyLoginEmail": {
                         "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "setMyPassword": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "turnMyAuthenticatorAppOff": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "signMeOutEverywhere": {
+                        "$ref": "#/components/schemas/LinkResource"
                     }
                 },
                 "type": "object"
@@ -16864,11 +16873,15 @@
             "SignInResource": {
                 "required": [
                     "loginEmail",
+                    "authenticatorAppIsOn",
                     "_links"
                 ],
                 "properties": {
                     "loginEmail": {
                         "type": "string"
+                    },
+                    "authenticatorAppIsOn": {
+                        "type": "boolean"
                     },
                     "_links": {
                         "$ref": "#/components/schemas/SignInLinksResource"
