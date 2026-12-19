@@ -4748,8 +4748,8 @@ export interface components {
         };
         SignInLinksResource: {
             self: components["schemas"]["LinkResource"];
-            requestMyEmailChange: components["schemas"]["LinkResource"];
-            confirmMyEmailChange: components["schemas"]["LinkResource"];
+            requestMyEmailChange?: components["schemas"]["LinkResource"];
+            confirmMyEmailChange?: components["schemas"]["LinkResource"];
             changeMyLoginEmail?: components["schemas"]["LinkResource"];
             setMyPassword?: components["schemas"]["LinkResource"];
             turnMyAuthenticatorAppOff?: components["schemas"]["LinkResource"];
@@ -10323,6 +10323,15 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description The super administrator in a member's place: Cognito would check the code on the super administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
             /** @description A missing code, a wrong one (`codeMismatch`), or one that expired or that nobody asked for (`emailCodeExpired`) */
             422: {
                 headers: {
@@ -10451,6 +10460,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description The super administrator in a member's place: the code could not be given there */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
             };
             /** @description A missing or invalid email, one that another member signs in with (`loginEmailTaken`), or the one I sign in with (`sameLoginEmail`) */
             422: {

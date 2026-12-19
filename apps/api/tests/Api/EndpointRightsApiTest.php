@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\App\Api;
 
 use App\Security\AccessProblems;
+use App\Security\MemberThemselvesVoter;
 use App\Security\User;
 use App\Shared\Typed;
 use App\SignIn\SuperAdministrators;
@@ -233,11 +234,12 @@ class EndpointRightsApiTest extends ApiTestCase
     }
 
     /**
-     * @return list<string> the voters that the controller's `#[IsGranted]` ask about its resource
+     * @return list<string> the voters that the controller's `#[IsGranted]` ask about its resource. Whether the member
+     *                      acts as themselves asks about none, and every profile does (`SignInInAMembersPlaceApiTest`)
      */
     private static function votersOf(Route $route): array
     {
-        return array_values(array_diff(self::isGrantedOf($route), self::rolesOf($route)));
+        return array_values(array_diff(self::isGrantedOf($route), self::rolesOf($route), [MemberThemselvesVoter::THEMSELVES]));
     }
 
     /**

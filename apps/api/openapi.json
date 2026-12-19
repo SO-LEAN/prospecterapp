@@ -6099,6 +6099,16 @@
                     "401": {
                         "description": "Missing or invalid access token"
                     },
+                    "403": {
+                        "description": "The super administrator in a member's place: Cognito would check the code on the super administrator",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "description": "A missing code, a wrong one (`codeMismatch`), or one that expired or that nobody asked for (`emailCodeExpired`)",
                         "content": {
@@ -6253,6 +6263,16 @@
                     },
                     "401": {
                         "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "The super administrator in a member's place: the code could not be given there",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
                     },
                     "422": {
                         "description": "A missing or invalid email, one that another member signs in with (`loginEmailTaken`), or the one I sign in with (`sameLoginEmail`)",
@@ -17076,9 +17096,7 @@
             },
             "SignInLinksResource": {
                 "required": [
-                    "self",
-                    "requestMyEmailChange",
-                    "confirmMyEmailChange"
+                    "self"
                 ],
                 "properties": {
                     "self": {

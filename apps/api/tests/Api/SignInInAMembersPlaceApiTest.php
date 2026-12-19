@@ -67,6 +67,34 @@ class SignInInAMembersPlaceApiTest extends ApiTestCase
         $this->assertSame(['email'], $this->violatedFields($problem));
     }
 
+    public function testInAMembersPlaceNoCodeIsSentToTheMember(): void
+    {
+        $member = $this->memberIdOf($this->aMemberOfAnotherAccount('member'));
+        $this->login($this->aSuperAdministrator('super-administrator'));
+        $this->inThePlaceOf('member');
+
+        $problem = $this->requestJson('POST', '/api/me/sign-in/email-change', ['email' => 'julie@exemple.fr']);
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSame('roleNotAllowed', $problem['reason']);
+        $this->assertSame($member, self::service(Credentials::class)->memberSigningInWith($member.'@another.test'));
+    }
+
+    /**
+     * Cognito would verify the code with the super administrator's own token, so on the super administrator.
+     */
+    public function testInAMembersPlaceNoCodeIsGiven(): void
+    {
+        $this->aMemberOfAnotherAccount('member');
+        $this->login($this->aSuperAdministrator('super-administrator'));
+        $this->inThePlaceOf('member');
+
+        $problem = $this->requestJson('POST', '/api/me/sign-in/email-change/confirmation', ['code' => '123456']);
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSame('roleNotAllowed', $problem['reason']);
+    }
+
     public function testTheSuperAdministratorSetsANewPasswordInAMembersPlace(): void
     {
         $member = $this->memberIdOf($this->aMemberOfAnotherAccount('member'));
@@ -178,8 +206,6 @@ class SignInInAMembersPlaceApiTest extends ApiTestCase
             'authenticatorAppIsOn' => false,
             '_links' => [
                 'self' => ['href' => '/api/me/sign-in', 'method' => 'GET'],
-                'requestMyEmailChange' => ['href' => '/api/me/sign-in/email-change', 'method' => 'POST'],
-                'confirmMyEmailChange' => ['href' => '/api/me/sign-in/email-change/confirmation', 'method' => 'POST'],
                 'changeMyLoginEmail' => ['href' => '/api/me/sign-in/login-email', 'method' => 'PATCH'],
                 'setMyPassword' => ['href' => '/api/me/sign-in/password', 'method' => 'PUT'],
                 'signMeOutEverywhere' => ['href' => '/api/me/sign-in/global-sign-out', 'method' => 'POST'],
