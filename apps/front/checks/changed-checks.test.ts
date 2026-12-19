@@ -43,6 +43,7 @@ describe('the checks a change of a file that the SPA and the generator both read
   it.each([
     'apps/front/package.json',
     'apps/front/pnpm-lock.yaml',
+    'apps/front/pnpm-workspace.yaml',
     'apps/front/vite.config.ts',
     'apps/front/tsconfig.json',
     'apps/front/biome.json',
