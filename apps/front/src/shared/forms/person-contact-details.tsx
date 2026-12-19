@@ -3,13 +3,14 @@ import type { z } from 'zod'
 import type { components } from '@/shared/api/schema'
 import {
   ContactDetailsFields,
+  type ContactDetailsFieldsProps,
   contactDetailsFields,
   contactDetailsSchema,
   toContactDetails,
   toContactDetailsValues,
 } from './contact-details'
 import { LinksField, linksSchema } from './links-field'
-import { atRoot, type FieldsProps } from './section-form'
+import { atRoot } from './section-form'
 
 type PersonContactDetailsResource = components['schemas']['PersonContactDetailsResource']
 type PersonContactDetailsInput = components['schemas']['PersonContactDetailsInput']
@@ -36,10 +37,11 @@ export const toPersonContactDetails = (values: PersonContactDetailsValues): Pers
 export function PersonContactDetailsFields<Values extends FieldValues>({
   form,
   path = atRoot,
-}: FieldsProps<Values>) {
+  withEmail = true,
+}: ContactDetailsFieldsProps<Values>) {
   return (
     <>
-      <ContactDetailsFields form={form} path={path} />
+      <ContactDetailsFields form={form} path={path} withEmail={withEmail} />
       <LinksField form={form} name={path('links')} />
     </>
   )

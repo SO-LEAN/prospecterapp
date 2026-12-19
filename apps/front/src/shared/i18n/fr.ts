@@ -946,8 +946,7 @@ export const fr = {
   },
   completeMyProfile: {
     title: 'Complétez votre profil',
-    subtitle: 'Votre nom et votre e-mail, tels que vos collègues les verront.',
-    emailHint: 'Votre e-mail de connexion vous est proposé : vous pouvez en donner un autre.',
+    subtitle: 'Votre nom, tel que vos collègues le verront.',
     submit: 'Continuer',
     submitting: 'Enregistrement…',
   },

@@ -10,7 +10,6 @@ import { accountQuery, authenticatorAppQuery, signInQuery } from './queries'
 
 export type Account = components['schemas']['AccountResource']
 type PersonNameInput = components['schemas']['PersonNameInput']
-type PersonContactDetailsInput = components['schemas']['PersonContactDetailsInput']
 
 const refreshTheDashboardShowingMyOrganization = (queryClient: QueryClient) =>
   queryClient.invalidateQueries({ queryKey: queryKeys.dashboard })
@@ -35,26 +34,17 @@ export function useChangeMyName() {
   return useCommand('changeMyName', { ...formIntention, onSuccess: useStoreAccount() })
 }
 
-/** What a member gives to complete their profile, on their account: their name and their profile's email. */
-export type MyProfile = { account: Account; name: PersonNameInput; contactDetails: PersonContactDetailsInput }
+/** What a member gives to complete their profile, on their account: their name. */
+export type MyProfile = { account: Account; name: PersonNameInput }
 
-/**
- * Completes the signed-in member's profile through their account's intents, each one its own use case. The email
- * comes first, because the API may refuse it (another member already has it). The name comes next, by the link the
- * account answers: once it is stored, the application shows.
- */
+/** Completes the signed-in member's profile with their name, by their account's link: once it is stored, the application shows. */
 export function useCompleteMyProfile() {
   const queryClient = useQueryClient()
 
   return useMutation({
     ...formIntention,
-    mutationFn: async ({ account, name, contactDetails }: MyProfile) => {
-      const withMyContactDetails = await perform('changeMyContactDetails', {
-        link: account._links.changeMyContactDetails,
-        body: contactDetails,
-      })
-      return perform('changeMyName', { link: withMyContactDetails._links.changeMyName, body: name })
-    },
+    mutationFn: ({ account, name }: MyProfile) =>
+      perform('changeMyName', { link: account._links.changeMyName, body: name }),
     onSuccess: (account) => queryClient.setQueryData(accountQuery().queryKey, account),
   })
 }

@@ -60,7 +60,6 @@ describe('my account’s sections', () => {
     const user = renderTheSection(<ContactDetailsSection account={myNewAccount} />)
 
     expectEachLabelBesideItsInvitation([
-      ['E-mail', 'Ajouter un e-mail'],
       ['Téléphone', 'Ajouter un téléphone'],
       ['Pays de la langue', 'Choisir le pays de la langue'],
       ['Liens', 'Ajouter un lien'],
@@ -103,7 +102,6 @@ describe('my account’s sections', () => {
   })
 
   it.each([
-    ['Ajouter un e-mail', /^E-mail/, <ContactDetailsSection key="details" account={myNewAccount} />],
     ['Ajouter un téléphone', /^Téléphone/, <ContactDetailsSection key="details" account={myNewAccount} />],
     [
       'Choisir le pays de la langue',
@@ -131,6 +129,12 @@ describe('my account’s sections', () => {
     await waitFor(() => expect(screen.getByLabelText(field)).toHaveFocus())
   })
 })
+
+/** My account, with the email I sign in with. */
+const myAccountWithMyEmail: Account = {
+  ...myNewAccount,
+  contactDetails: { ...myNewAccount.contactDetails, email: 'ada@solean-it.test' },
+}
 
 const myAccountToChange: Account = {
   ...myNewAccount,
@@ -230,19 +234,20 @@ describe('my account’s changes', () => {
     await waitFor(() => expect(myAccountKept()).toEqual(myAccountToChange))
   })
 
-  it('change my contact details where my account’s link points', async () => {
+  it('change my contact details where my account’s link points, my email as it is', async () => {
     theApi.mockResolvedValue(Response.json(myAccountToChange))
-    const user = renderTheSection(<ContactDetailsSection account={myAccountToChange} />)
+    const user = renderTheSection(<ContactDetailsSection account={myAccountWithMyEmail} />)
 
-    await user.click(screen.getByRole('button', { name: 'Ajouter un e-mail' }))
-    await user.type(screen.getByLabelText(/^E-mail/), 'ada@solean-it.test')
+    await user.click(screen.getByRole('button', { name: 'Ajouter un téléphone' }))
+    expect(screen.queryByLabelText(/^E-mail/)).not.toBeInTheDocument()
+    await user.type(screen.getByLabelText(/^Téléphone/), '0388000042')
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
     await vi.waitFor(() => expect(theApi).toHaveBeenCalled())
     expect(await sent()).toEqual({
       path: '/api/me/contact-details',
       method: 'PATCH',
-      body: { email: 'ada@solean-it.test', phoneNumber: null, language: null, links: [] },
+      body: { email: 'ada@solean-it.test', phoneNumber: '0388000042', language: null, links: [] },
     })
     await waitFor(() => expect(myAccountKept()).toEqual(myAccountToChange))
   })

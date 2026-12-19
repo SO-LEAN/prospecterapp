@@ -1,4 +1,4 @@
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Outlet, redirect, useNavigate } from '@tanstack/react-router'
 import { zodValidator } from '@tanstack/zod-adapter'
 import { useTranslation } from 'react-i18next'
@@ -10,7 +10,7 @@ import { CompleteMyProfileForm } from '@/features/account/components/complete-my
 import { MyProfileBeingPrepared } from '@/features/account/components/my-profile-being-prepared'
 import { hasAProfileToComplete, isMyProfileBeingPrepared } from '@/features/account/me'
 import type { Account } from '@/features/account/mutations'
-import { accountQuery, myAccountBeingPreparedQuery, signInQuery } from '@/features/account/queries'
+import { accountQuery, myAccountBeingPreparedQuery } from '@/features/account/queries'
 import { BookingSuspendedBanner } from '@/features/booking/components/booking-suspended-banner'
 import { ReconnectBanner } from '@/features/connectors/components/reconnect-banner'
 import { ContactSummary } from '@/features/contacts/components/contact-summary'
@@ -54,15 +54,12 @@ export const Route = createFileRoute('/_app')({
     }
   },
   loader: async ({ context: { queryClient } }) => {
-    const [account] = await Promise.all([
+    await Promise.all([
       ensureSharedQueryData(queryClient, accountQuery()).catch(noAccountWhileMyProfileIsPrepared),
       theBannersReads(queryClient),
       ensureSharedQueryData(queryClient, { ...myPlatformsQuery(), retry: false }).catch(noPlatformToShow),
       readMySalesCalendarAround(queryClient, new Date()),
     ])
-    if (account && hasAProfileToComplete(account)) {
-      await queryClient.ensureQueryData(signInQuery())
-    }
   },
   component: SignedIn,
   errorComponent: ({ error }) => (
@@ -125,14 +122,12 @@ function MyReminders() {
 
 function CompleteMyProfile({ account }: { account: Account }) {
   const { t } = useTranslation()
-  const { data: signIn } = useSuspenseQuery(signInQuery())
   const navigate = useNavigate()
 
   return (
     <CardPage title={t('completeMyProfile.title')} description={t('completeMyProfile.subtitle')}>
       <CompleteMyProfileForm
         account={account}
-        loginEmail={signIn.loginEmail}
         onCompleted={() => void navigate({ to: '/', replace: true })}
       />
     </CardPage>
