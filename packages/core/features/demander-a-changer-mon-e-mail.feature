@@ -25,6 +25,26 @@ Fonctionnalité: Demander à changer mon e-mail
     Et le refus porte sur le champ "email", pour la raison "loginEmailTaken"
     Et aucun code de vérification n'est envoyé
 
+  Scénario: L'adresse est celle d'un membre d'un autre compte
+    Soit l'organisation "ACME" qui utilise Prospecter
+    Et "Grace" est administrateur de "ACME"
+    Et "Grace" se connecte avec "grace@exemple.test"
+    Et je suis connecté en tant que "Claire"
+    Quand je demande à changer mon e-mail pour "grace@exemple.test"
+    Alors c'est refusé : "A member already signs in with this email"
+    Et le refus porte sur le champ "email", pour la raison "loginEmailTaken"
+    Et aucun code de vérification n'est envoyé
+
+  Scénario: L'adresse est celle d'un membre retiré du compte
+    Soit "Alan" est membre de "SOLEAN IT" sans le droit aux données personnelles
+    Et "Alan" se connecte avec "alan@exemple.test"
+    Et je suis connecté en tant que "Claire"
+    Et j'ai retiré "Alan" du compte
+    Quand je demande à changer mon e-mail pour "alan@exemple.test"
+    Alors c'est refusé : "A member already signs in with this email"
+    Et le refus porte sur le champ "email", pour la raison "loginEmailTaken"
+    Et aucun code de vérification n'est envoyé
+
   Scénario: L'adresse est celle avec laquelle le membre se connecte déjà
     Soit je suis connecté en tant que "Claire"
     Quand je demande à changer mon e-mail pour "claire@exemple.test"
