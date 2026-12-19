@@ -27,7 +27,7 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
   While it is planned, it is in the holder's **agenda**. The agenda tells when a `Slot` overlaps it (ADR 0111).
 - **Work in progress**: what a member still has in progress in their account: the exchanges they still have planned, booked appointments included, and their to-dos not done yet. An administrator reads it before removing the member (`ViewWorkInProgress`, `WorkInProgress`; ADR 0075).
 - **My day**: the exchanges a member still has planned on the reader's day, shown on their « Aujourd’hui » page (`ViewMyDay`). Those whose time has come come first, to handle. The first five planned after that moment follow. My day also counts every exchange still to come after the reading moment, beyond those five. A cancelled, done or missed exchange leaves the day's programme.
-- **What is to process**: two lists, which a member's « Aujourd’hui » page shows in one queue with the contacts they hold to attach:
+- **What needs handling**: two lists, which a member's « Aujourd’hui » page shows in one queue with the contacts they hold to attach:
   - the exchanges they planned whose end has passed and that they have not marked done, missed or cancelled (`ViewWhatIsToProcess`). They come oldest first, whatever their day, and the member handles each one from there. An exchange still in progress is not to process yet;
   - the to-dos they still have to do, due on the reading day at any hour, or on earlier days. The most overdue comes first. Each shows the number of days since its day, read on the member's clock (ADR 0134).
 - **Calendar**: a member reads it one period at a time, six weeks at most (`CalendarPeriod`, ADR 0115). It shows:
