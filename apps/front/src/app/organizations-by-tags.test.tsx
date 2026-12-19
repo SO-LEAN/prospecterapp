@@ -341,6 +341,27 @@ describe('my organizations by their tags', () => {
     expect(await screen.findByText('Aucune organisation ne porte tous les tags choisis.')).toBeInTheDocument()
   })
 
+  it('says the filters empty the list when they leave out every organization carrying the chosen tags', async () => {
+    theApiAnswers()
+
+    await renderTheSpaAt('/organizations?tags=ESN&status=client')
+
+    expect(await screen.findByRole('heading', { name: 'Aucun résultat' })).toBeInTheDocument()
+    expect(screen.getByText('Aucune organisation ne correspond aux filtres choisis.')).toBeInTheDocument()
+    expect(screen.queryByText('Aucune organisation ne porte tous les tags choisis.')).not.toBeInTheDocument()
+  })
+
+  it('removes the filters and keeps the chosen tags, which lists the organizations carrying them again', async () => {
+    theApiAnswers()
+    const router = await renderTheSpaAt('/organizations?tags=ESN&status=client')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Retirer les filtres' }))
+
+    await waitFor(() => expect(namesListed()).toEqual(['ACME', 'Safran SA']))
+    expect(router.state.location.search).toMatchObject({ tags: 'ESN' })
+    expect(router.state.location.href).not.toContain('status')
+  })
+
   it('widens the list as a tag is taken off, to the whole list once none is left', async () => {
     theApiAnswers()
     const router = await renderTheSpaAt('/organizations?tags=ESN')
