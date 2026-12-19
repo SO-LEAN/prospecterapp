@@ -116,6 +116,19 @@ class RecordContactToolApiTest extends ApiTestCase
         $this->assertSame(['Directrice commerciale', ['https://www.linkedin.com/in/ada-lovelace', 'https://www.malt.fr/profile/adalovelace']], [$read['jobTitle'], self::addressesOf($read)]);
     }
 
+    public function testAContactFoundWithAnotherTitleListsItAmongTheDifferingFieldsByItsPublishedName(): void
+    {
+        $this->login();
+
+        $recorded = $this->answerOf($this->callWithoutHandshake('record-contact', [
+            'person' => ['firstName' => 'Ada', 'lastName' => 'Lovelace', 'email' => 'ada@babbage.test', 'title' => 'mr'],
+            'organization' => ['email' => 'contact@babbage.test'],
+        ]));
+
+        $contact = self::recordAt($recorded, 'contact');
+        $this->assertSame(['known', [], ['civility']], [$contact['status'], $contact['completed'], $contact['differing']]);
+    }
+
     public function testTheSameCallTwiceCreatesNothingMore(): void
     {
         $this->login();
