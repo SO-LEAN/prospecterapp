@@ -1,7 +1,7 @@
 import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { perform, useCommand } from '@/shared/api/commands'
+import { type Link, perform, useCommand } from '@/shared/api/commands'
 import { queryKeys } from '@/shared/api/keys'
 import type { components } from '@/shared/api/schema'
 import { session } from '@/shared/auth/session'
@@ -141,6 +141,24 @@ export function useSetTheMembersPassword() {
   const { t } = useTranslation()
 
   return useCommand('setMyPassword', { ...formIntention, onSuccess: () => toast.success(t('common.saved')) })
+}
+
+/**
+ * Turns off the authenticator app of the member whose place the super administrator takes, through the API, then reads
+ * their sign-in again (ADR 0232, 0262).
+ */
+export function useTurnTheMembersAuthenticatorAppOff(link: Link | undefined) {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => perform('turnMyAuthenticatorAppOff', { link }),
+    meta: { silentErrors: true },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: signInQuery().queryKey })
+      toast.success(t('account.authenticatorApp.turnedOff'))
+    },
+  })
 }
 
 /** Changes the member's password on the user pool, which checks the current one. The form shows every failure. */

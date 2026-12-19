@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -163,5 +163,32 @@ describe('the sign-in in a member’s place', () => {
       'Ce mot de passe est trop court.',
     )
     expect(screen.queryByText('Modification enregistrée')).not.toBeInTheDocument()
+  })
+
+  it('reads the member’s authenticator app from the API, and turns it off there', async () => {
+    const sent = theApiAnswers({ authenticatorAppIsOn: true })
+    await renderTheSpaAt('/settings/sign-in')
+
+    const section = await screen.findByRole('region', { name: 'Double authentification' })
+    expect(section).toHaveTextContent('Activée : la connexion demande aussi le code de votre application.')
+    await userEvent.click(within(section).getByRole('button', { name: 'Désactiver' }))
+    await userEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Désactiver' }),
+    )
+
+    expect(await screen.findByText('Double authentification désactivée')).toBeInTheDocument()
+    expect(sent).toEqual([{ method: 'DELETE', path: '/api/me/sign-in/authenticator-app', body: null }])
+    expect(theUserPool.authenticatorAppIsOn).not.toHaveBeenCalled()
+    expect(theUserPool.turnAuthenticatorAppOff).not.toHaveBeenCalled()
+  })
+
+  it('offers no way to turn the member’s app on, which needs their own phone', async () => {
+    theApiAnswers({ authenticatorAppIsOn: false })
+    await renderTheSpaAt('/settings/sign-in')
+
+    const section = await screen.findByRole('region', { name: 'Double authentification' })
+
+    expect(section).toHaveTextContent('Désactivée : la connexion ne demande que votre mot de passe.')
+    expect(within(section).queryByRole('button')).not.toBeInTheDocument()
   })
 })
