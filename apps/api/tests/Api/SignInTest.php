@@ -77,9 +77,9 @@ class SignInTest extends ApiTestCase
     {
         $this->login();
 
-        $this->requestJson('PATCH', '/api/me/sign-in/password', ['password' => 'a long new password']);
+        $this->requestJson('PUT', '/api/me/sign-in/password', ['password' => 'a long new password']);
 
-        $this->assertResponseStatusCodeSame(404);
+        $this->assertResponseStatusCodeSame(403);
         $this->assertTrue($this->signsInWith('password'));
     }
 
