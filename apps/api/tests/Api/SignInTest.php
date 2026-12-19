@@ -23,6 +23,8 @@ class SignInTest extends ApiTestCase
 {
     use ReadsResources;
 
+    private const string THE_CODE_EMAILED = '123456';
+
     public function testTheSpaFindsWhereToSignInBeforeAnyoneIs(): void
     {
         $userPool = $this->requestJson('GET', '/api/user-pool');
@@ -42,6 +44,7 @@ class SignInTest extends ApiTestCase
         $this->assertSame('prospector@solean-it.io', $signIn['loginEmail']);
         $this->assertSame(['href' => '/api/me/sign-in/login-email', 'method' => 'PATCH'], self::valueAt($signIn, '_links', 'changeMyLoginEmail'));
         $this->assertSame(['href' => '/api/me/sign-in/email-change', 'method' => 'POST'], self::valueAt($signIn, '_links', 'requestMyEmailChange'));
+        $this->assertSame(['href' => '/api/me/sign-in/email-change/confirmation', 'method' => 'POST'], self::valueAt($signIn, '_links', 'confirmMyEmailChange'));
         $this->assertArrayNotHasKey('changeMyPassword', self::recordAt($signIn, '_links'));
     }
 
@@ -64,6 +67,57 @@ class SignInTest extends ApiTestCase
         $this->assertSame('prospector@solean-it.io', $signIn['loginEmail']);
         $this->assertSame(DemoData::PROSPECTOR, self::service(Credentials::class)->memberSigningInWith('prospector@solean-it.io'));
         $this->assertNull(self::service(Credentials::class)->memberSigningInWith('ada@solean-it.io'));
+    }
+
+    public function testISignInWithMyNewEmailOnceIGiveTheCodeAndMyColleaguesSeeIt(): void
+    {
+        $this->login();
+        $this->requestJson('POST', '/api/me/sign-in/email-change', ['email' => 'ada@solean-it.io']);
+
+        $signIn = $this->requestJson('POST', '/api/me/sign-in/email-change/confirmation', ['code' => self::THE_CODE_EMAILED]);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('ada@solean-it.io', $signIn['loginEmail']);
+        $this->assertSame(DemoData::PROSPECTOR, self::service(Credentials::class)->memberSigningInWith('ada@solean-it.io'));
+        $this->assertNull(self::service(Credentials::class)->memberSigningInWith('prospector@solean-it.io'));
+        $this->login('assistant-user');
+        $this->assertSame('ada@solean-it.io', self::valueAt($this->requestJson('GET', '/api/me/team'), 'members', 0, 'email'));
+    }
+
+    public function testAWrongCodeLeavesMyEmailAsItIs(): void
+    {
+        $this->login();
+        $this->requestJson('POST', '/api/me/sign-in/email-change', ['email' => 'ada@solean-it.io']);
+
+        $problem = $this->requestJson('POST', '/api/me/sign-in/email-change/confirmation', ['code' => '000000']);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(['code', 'codeMismatch'], [self::valueAt($problem, 'violations', 0, 'propertyPath'), self::valueAt($problem, 'reason')]);
+        $this->assertSame(DemoData::PROSPECTOR, self::service(Credentials::class)->memberSigningInWith('prospector@solean-it.io'));
+    }
+
+    /**
+     * As the assistant, whom no test asks a change for: a change asked by an earlier test stays pending on the pool,
+     * which the demonstration's members get back without it.
+     */
+    public function testACodeNobodyAskedForIsToldAsExpired(): void
+    {
+        $this->login('assistant-user');
+
+        $problem = $this->requestJson('POST', '/api/me/sign-in/email-change/confirmation', ['code' => self::THE_CODE_EMAILED]);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(['code', 'emailCodeExpired'], [self::valueAt($problem, 'violations', 0, 'propertyPath'), self::valueAt($problem, 'reason')]);
+    }
+
+    public function testACodeIsGiven(): void
+    {
+        $this->login();
+
+        $problem = $this->requestJson('POST', '/api/me/sign-in/email-change/confirmation', ['code' => '']);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame('code', self::valueAt($problem, 'violations', 0, 'propertyPath'));
     }
 
     public function testANewEmailIsNotOneAnotherMemberSignsInWith(): void

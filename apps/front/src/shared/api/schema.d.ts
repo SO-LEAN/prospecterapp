@@ -1210,6 +1210,23 @@ export interface paths {
         patch: operations["patch_api_me_change_login_email"];
         trace?: never;
     };
+    "/api/me/sign-in/email-change/confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give the code Cognito emailed to my new email: I sign in with it from now on, and my profile shows it */
+        post: operations["post_api_me_confirm_email_change"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sign-ups/{id}/confirmation": {
         parameters: {
             query?: never;
@@ -3072,6 +3089,10 @@ export interface components {
             /** @default  */
             email: string;
         };
+        EmailCodeInput: {
+            /** @default  */
+            code: string;
+        };
         SignUpCodeInput: {
             /** @default  */
             code: string;
@@ -4729,6 +4750,7 @@ export interface components {
             self: components["schemas"]["LinkResource"];
             changeMyLoginEmail: components["schemas"]["LinkResource"];
             requestMyEmailChange: components["schemas"]["LinkResource"];
+            confirmMyEmailChange: components["schemas"]["LinkResource"];
             setMyPassword?: components["schemas"]["LinkResource"];
             turnMyAuthenticatorAppOff?: components["schemas"]["LinkResource"];
             signMeOutEverywhere?: components["schemas"]["LinkResource"];
@@ -10253,6 +10275,46 @@ export interface operations {
                 content?: never;
             };
             /** @description Missing or invalid email, or an email that another member signs in with */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_me_confirm_email_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailCodeInput"];
+            };
+        };
+        responses: {
+            /** @description What I sign in with */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A missing code, a wrong one (`codeMismatch`), or one that expired or that nobody asked for (`emailCodeExpired`) */
             422: {
                 headers: {
                     [name: string]: unknown;

@@ -130,6 +130,25 @@ final readonly class Credentials
         $this->cognito->adminUpdateUserAttributes(['UserPoolId' => $this->pool->id(), 'Username' => $memberId, 'UserAttributes' => [['Name' => 'email', 'Value' => $newEmail]]]);
     }
 
+    /**
+     * Cognito checks the code it emailed to the new email, with the member's own access token, then the member signs in
+     * with the new email.
+     *
+     * @throws CodeRefused for a wrong code, or one that expired or that nobody asked for
+     */
+    public function confirmEmailChange(string $accessToken, string $code): void
+    {
+        try {
+            $this->cognito->verifyUserAttribute(['AccessToken' => $accessToken, 'AttributeName' => 'email', 'Code' => $code]);
+        } catch (CognitoIdentityProviderException $refusal) {
+            throw match ($refusal->getAwsErrorCode()) {
+                'CodeMismatchException' => CodeRefused::mismatch(),
+                'ExpiredCodeException' => CodeRefused::expiredEmailCode(),
+                default => $refusal,
+            };
+        }
+    }
+
     public function changePassword(string $memberId, string $password): void
     {
         $this->cognito->adminSetUserPassword(['UserPoolId' => $this->pool->id(), 'Username' => $memberId, 'Password' => $password, 'Permanent' => true]);
