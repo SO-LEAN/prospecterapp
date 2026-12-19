@@ -119,6 +119,12 @@ const auditItself: Opportunity = {
   },
 }
 
+/** « Audit SI 2027 », which its resource lets me erase. */
+const erasableAudit: Opportunity = {
+  ...auditItself,
+  _links: { ...auditItself._links, erase: { href: `/api/opportunities/${AUDIT}`, method: 'DELETE' } },
+}
+
 type Call = { method: string; url: URL; body: unknown }
 
 /** The commands the SPA sent: what it did not only read. */
@@ -1106,6 +1112,77 @@ describe('my pipeline', () => {
 
     expect(within(sheet).getByText('Montant estimé')).toBeInTheDocument()
     expect(within(sheet).queryByRole('button', { name: 'Corriger' })).not.toBeInTheDocument()
+  })
+
+  it('erases the opportunity of a card once confirmed, and takes the card off the board', async () => {
+    const calls = theApiAnswers(auditInQualification, {
+      opportunity: erasableAudit,
+      afterACommand: pipelineWith(),
+    })
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Supprimer' }))
+    const confirmation = await screen.findByRole('dialog', {
+      name: 'Supprimer «\u00a0Audit SI 2027\u00a0»\u202f?',
+    })
+    await userEvent.click(within(confirmation).getByRole('button', { name: 'Supprimer l’opportunité' }))
+
+    expect(await screen.findByText('Opportunité supprimée.')).toBeInTheDocument()
+    expect(commandsIn(calls)).toEqual([{ method: 'DELETE', path: `/api/opportunities/${AUDIT}`, body: null }])
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.queryByRole('button', { name: /^Audit SI 2027/ })).not.toBeInTheDocument()
+  })
+
+  it('says why the API refuses an erasure, and keeps the sheet open without an unhandled rejection', async () => {
+    theApiAnswers(auditInQualification, {
+      opportunity: erasableAudit,
+      refusal: {
+        status: 404,
+        problem: { type: 'about:blank', title: 'Not Found', status: 404, reason: 'unknownOpportunity' },
+      },
+    })
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Supprimer' }))
+    const confirmation = await screen.findByRole('dialog', { name: 'Supprimer « Audit SI 2027 » ?' })
+    await userEvent.click(within(confirmation).getByRole('button', { name: 'Supprimer l’opportunité' }))
+
+    expect(await screen.findByText('Opportunité introuvable.')).toBeInTheDocument()
+    await theRequestsSent()
+    expect(screen.queryByRole('dialog', { name: 'Supprimer « Audit SI 2027 » ?' })).not.toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Audit SI 2027' })).toBeInTheDocument()
+  })
+
+  it('sends nothing when the erasure is cancelled', async () => {
+    const calls = theApiAnswers(auditInQualification, { opportunity: erasableAudit })
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Supprimer' }))
+    const confirmation = await screen.findByRole('dialog', {
+      name: 'Supprimer «\u00a0Audit SI 2027\u00a0»\u202f?',
+    })
+    await userEvent.click(within(confirmation).getByRole('button', { name: 'Annuler' }))
+    await theRequestsSent()
+
+    expect(commandsIn(calls)).toEqual([])
+    expect(screen.getByRole('dialog', { name: 'Audit SI 2027' })).toBeInTheDocument()
+  })
+
+  it('offers no erasure while the opportunity does not link one', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+
+    expect(within(sheet).getByText('Montant estimé')).toBeInTheDocument()
+    expect(within(sheet).queryByRole('button', { name: 'Supprimer' })).not.toBeInTheDocument()
   })
 
   it('explains how to open an opportunity while none is open', async () => {

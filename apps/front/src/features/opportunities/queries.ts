@@ -50,6 +50,9 @@ export const OPPORTUNITY_LISTS = [
   ['get', '/api/contacts/{id}/opportunities'],
 ] as const
 
+/** The prefix of the history's queries, whatever their filters. */
+export const OPPORTUNITY_HISTORY = ['get', '/api/opportunities/closed'] as const
+
 export type OpportunityHistory = components['schemas']['OpportunityHistoryResource']
 export type Outcome = NonNullable<Opportunity['outcome']>
 

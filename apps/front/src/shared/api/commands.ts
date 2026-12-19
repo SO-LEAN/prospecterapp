@@ -54,6 +54,7 @@ type Commands = Table<{
   dismissPossibleDuplicateOfContact: ['delete', '/api/contacts/{id}/possible-duplicates/{duplicateId}']
   dismissRecipient: ['post', '/api/campaigns/{id}/recipients/{contactId}/dismissal']
   eraseExchange: ['delete', '/api/exchanges/{id}']
+  eraseOpportunity: ['delete', '/api/opportunities/{id}']
   eraseToDo: ['delete', '/api/to-dos/{id}']
   forgetContact: ['delete', '/api/contacts/{id}']
   freezeCampaign: ['post', '/api/campaigns/{id}/freeze']
