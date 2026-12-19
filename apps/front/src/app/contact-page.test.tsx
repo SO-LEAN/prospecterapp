@@ -261,6 +261,43 @@ describe('the card of a contact', () => {
     expect(await screen.findByRole('button', { name: 'Rattraper Gmail' })).toBeInTheDocument()
   })
 
+  it('offers to transfer a contact to attach to a colleague when the page links it', async () => {
+    theApiAnswers(
+      theContact({
+        toAttach: {
+          lastMeetingAt: NOW.toISOString(),
+          erasableFrom: new Date('2026-12-20T00:00:00').toISOString(),
+        },
+        _links: {
+          self: { href: `/api/contacts/${ADA}`, method: 'GET' },
+          transfer: { href: `/api/contacts/${ADA}/transfers`, method: 'POST' },
+        },
+      }),
+      [],
+    )
+
+    await renderTheSpaAt(`/contacts/${ADA}`)
+
+    expect(await screen.findByRole('button', { name: 'Transférer à un collègue' })).toBeInTheDocument()
+  })
+
+  it('offers no transfer of a contact to attach that a colleague holds', async () => {
+    theApiAnswers(
+      theContact({
+        toAttach: {
+          lastMeetingAt: NOW.toISOString(),
+          erasableFrom: new Date('2026-12-20T00:00:00').toISOString(),
+        },
+      }),
+      [],
+    )
+
+    await renderTheSpaAt(`/contacts/${ADA}`)
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Contact à rattacher')
+    expect(screen.queryByRole('button', { name: 'Transférer à un collègue' })).not.toBeInTheDocument()
+  })
+
   it('flags the contact as a possible duplicate of another of their organization', async () => {
     const other = '0190a1c0-0000-7000-8000-000000000030'
     theApiAnswers(

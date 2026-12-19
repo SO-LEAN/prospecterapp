@@ -128,6 +128,7 @@ function ContactPage() {
               ? { name, email: contact.contactDetails.email ?? null }
               : undefined
           }
+          transferring={contact._links.transfer ? { name, transfer: contact._links.transfer } : undefined}
         />
       )}
       <PossibleDuplicatesOfContact contact={contact} />

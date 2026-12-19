@@ -463,6 +463,84 @@ describe('the banner of the page of a contact to attach', () => {
   })
 })
 
+describe('the transfer of a contact to attach to a colleague', () => {
+  const GRACE = '0190a1c0-0000-7000-8000-00000000b000'
+  const NEWCOMER = '0190a1c0-0000-7000-8000-00000000d000'
+  const transfer = { href: `/api/contacts/${ADA}/transfers`, method: 'POST' }
+  const teammate = (id: string, firstName: string, lastName: string, me = false) => ({
+    id,
+    me,
+    name: { firstName, lastName },
+    email: `${firstName.toLowerCase()}@solean-it.io`,
+    picture: null,
+    roles: ['prospector'],
+    _links: {},
+  })
+
+  /** My team: me, Grace Hopper, then a newcomer who has not completed their profile yet. */
+  function theTeamIs() {
+    theApi.mockImplementation(async (input) => {
+      const request = input as Request
+      if (new URL(request.url).pathname === '/api/me/team')
+        return Response.json({
+          members: [
+            teammate('0190-me', 'Camille', 'Martin', true),
+            teammate(GRACE, 'Grace', 'Hopper'),
+            {
+              ...teammate(NEWCOMER, '', ''),
+              name: { firstName: null, lastName: null },
+              email: 'newcomer@solean-it.io',
+            },
+          ],
+          _links: { self: { href: '/api/me/team', method: 'GET' } },
+        })
+      return new Response(null, { status: 204 })
+    })
+  }
+
+  const showTheBanner = (transferring?: { name: string; transfer: typeof transfer }) =>
+    show(
+      <ToAttachBanner
+        contactId={ADA}
+        toAttach={{ lastMeetingAt: NOW.toISOString(), erasableFrom: new Date(2026, 11, 20).toISOString() }}
+        transferring={transferring}
+      />,
+    )
+
+  it('offers no transfer when the page does not link it', async () => {
+    await showTheBanner()
+
+    expect(screen.queryByRole('button', { name: 'Transférer à un collègue' })).not.toBeInTheDocument()
+  })
+
+  it('offers to transfer to each colleague, named by their e-mail until they complete their profile, but not to me', async () => {
+    theTeamIs()
+    await showTheBanner({ name: 'Ada Lovelace', transfer })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Transférer à un collègue' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Transférer Ada Lovelace à un collègue' })
+
+    expect(
+      (await within(dialog).findAllByRole('button', { name: /^Transférer à / })).map(
+        (button) => button.textContent,
+      ),
+    ).toEqual(['Transférer à Grace Hopper', 'Transférer à newcomer@solean-it.io'])
+  })
+
+  it('transfers the contact to the colleague chosen', async () => {
+    theTeamIs()
+    await showTheBanner({ name: 'Ada Lovelace', transfer })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Transférer à un collègue' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Transférer à Grace Hopper' }))
+
+    await waitFor(async () =>
+      expect(await Promise.all(sent())).toEqual([[`/api/contacts/${ADA}/transfers`, { colleagueId: GRACE }]]),
+    )
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+})
+
 describe('the reminders before the erasure', () => {
   it('reminds a week before the erasure', async () => {
     await show(<ErasureReminders contacts={[ada(new Date(2026, 10, 25))]} />)
