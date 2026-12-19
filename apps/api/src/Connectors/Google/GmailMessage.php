@@ -149,7 +149,9 @@ final readonly class GmailMessage
      */
     private static function bodyOf(array $part): string
     {
-        return (string) mb_convert_encoding(self::decoded(Typed::string(self::bodyIn($part)['data'] ?? '')), self::UTF8, self::charsetOf($part));
+        $body = self::decoded(Typed::string(self::bodyIn($part)['data'] ?? ''));
+
+        return (string) mb_convert_encoding($body, self::UTF8, self::charsetOf($part, $body));
     }
 
     /**
@@ -173,13 +175,18 @@ final readonly class GmailMessage
     }
 
     /**
-     * The charset that its `Content-Type` header names. It is UTF-8 when the header names none, or one that PHP
-     * does not know.
+     * The charset to read the body in. A body in valid UTF-8 is read in UTF-8 whatever the header says, as Gmail shows
+     * it. Any other body is read in the charset that its `Content-Type` header names, or in UTF-8 when the header names
+     * none, or one that PHP does not know.
      *
      * @param array<string, mixed> $part
      */
-    private static function charsetOf(array $part): string
+    private static function charsetOf(array $part, string $body): string
     {
+        if (mb_check_encoding($body, self::UTF8)) {
+            return self::UTF8;
+        }
+
         $named = preg_match('/charset="?([\w.:-]+)"?/i', self::headersOf($part)['content-type'] ?? '', $charset) ? $charset[1] : self::UTF8;
 
         return in_array(mb_strtoupper($named), array_map(mb_strtoupper(...), mb_list_encodings()), true) ? $named : self::UTF8;
