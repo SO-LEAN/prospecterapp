@@ -37,17 +37,25 @@ export const toContactDetails = (values: ContactDetailsValues): ContactDetails =
   language: values.language,
 })
 
+/** A member's own details leave the email out: it is the one they sign in with, which they change apart. */
+export type ContactDetailsFieldsProps<Values extends FieldValues> = FieldsProps<Values> & {
+  withEmail?: boolean
+}
+
 export function ContactDetailsFields<Values extends FieldValues>({
   form,
   path = atRoot,
-}: FieldsProps<Values>) {
+  withEmail = true,
+}: ContactDetailsFieldsProps<Values>) {
   const { t } = useTranslation()
 
   return (
     <>
-      <FormField form={form} name={path('email')} label={t('fields.email')}>
-        <Input type="email" autoComplete="email" {...form.register(path('email'))} />
-      </FormField>
+      {withEmail && (
+        <FormField form={form} name={path('email')} label={t('fields.email')}>
+          <Input type="email" autoComplete="email" {...form.register(path('email'))} />
+        </FormField>
+      )}
       <FormField
         form={form}
         name={path('phoneNumber')}

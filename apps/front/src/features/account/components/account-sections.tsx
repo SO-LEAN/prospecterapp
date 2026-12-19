@@ -24,7 +24,6 @@ import {
 } from '@/shared/forms/legal-identity'
 import {
   PersonContactDetailsFields,
-  personContactDetailsFields,
   personContactDetailsSchema,
   toPersonContactDetails,
   toPersonContactDetailsValues,
@@ -67,6 +66,7 @@ import {
 } from '../mutations'
 import { signInQuery } from '../queries'
 
+const myContactDetailsFields = ['phoneNumber', 'language', 'links'] as const
 const loginEmailSchema = z.object({ email: z.email({ error: () => i18n.t('validation.email') }) })
 const passwordChangeSchema = confirmedTwice(
   z.object({
@@ -197,6 +197,7 @@ export function LoginEmailSection() {
   )
 }
 
+/** My contact details but my email: it is the one I sign in with, changed from « Connexion », and is sent back as it is. */
 export function ContactDetailsSection({ account }: { account: Account }) {
   const { t } = useTranslation()
   const change = useChangeMyContactDetails()
@@ -210,7 +211,7 @@ export function ContactDetailsSection({ account }: { account: Account }) {
         <SectionForm
           schema={personContactDetailsSchema}
           defaultValues={toPersonContactDetailsValues(contact)}
-          fields={personContactDetailsFields}
+          fields={myContactDetailsFields}
           save={(values) =>
             change.mutateAsync({
               link: account._links.changeMyContactDetails,
@@ -219,13 +220,10 @@ export function ContactDetailsSection({ account }: { account: Account }) {
           }
           onDone={close}
         >
-          {(form) => <PersonContactDetailsFields form={form} />}
+          {(form) => <PersonContactDetailsFields form={form} withEmail={false} />}
         </SectionForm>
       )}
     >
-      <Detail label={t('fields.email')} invitation={t('fields.invitations.email')} field="email">
-        {contact.email}
-      </Detail>
       <Detail
         label={t('fields.phoneNumber')}
         invitation={t('fields.invitations.phoneNumber')}

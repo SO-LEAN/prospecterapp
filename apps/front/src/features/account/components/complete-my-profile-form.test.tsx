@@ -29,28 +29,18 @@ const anEmptyProfile: Account = {
   },
 }
 
-const completed = (firstName: string, lastName: string, email: string): Account => ({
+const completed = (firstName: string, lastName: string): Account => ({
   ...anEmptyProfile,
   name: { firstName, lastName },
-  contactDetails: { ...anEmptyProfile.contactDetails, email },
+  contactDetails: { ...anEmptyProfile.contactDetails, email: LOGIN_EMAIL },
 })
-
-const emailAlreadyUsed = {
-  type: 'about:blank',
-  title: 'This e-mail address is already in use',
-  status: 409,
-  reason: 'emailAlreadyUsed',
-  violations: [
-    { propertyPath: 'email', title: 'This e-mail address is already in use', reason: 'emailAlreadyUsed' },
-  ],
-}
 
 function renderTheForm(account = anEmptyProfile) {
   const queryClient = new QueryClient()
   const onCompleted = vi.fn()
   render(
     <QueryClientProvider client={queryClient}>
-      <CompleteMyProfileForm account={account} loginEmail={LOGIN_EMAIL} onCompleted={onCompleted} />
+      <CompleteMyProfileForm account={account} onCompleted={onCompleted} />
     </QueryClientProvider>,
   )
 
@@ -73,12 +63,12 @@ afterEach(() => {
 })
 
 describe('CompleteMyProfileForm', () => {
-  it('proposes the email the member signs in with for their profile', () => {
+  it('asks only for the name: the profile already has the email the member signs in with', () => {
     renderTheForm()
 
-    expect(screen.getByLabelText('E-mail')).toHaveValue(LOGIN_EMAIL)
     expect(screen.getByLabelText('Prénom')).toHaveValue('')
     expect(screen.getByLabelText('Nom')).toHaveValue('')
+    expect(screen.queryByLabelText('E-mail')).not.toBeInTheDocument()
   })
 
   it('asks for the first name and the name', async () => {
@@ -91,74 +81,20 @@ describe('CompleteMyProfileForm', () => {
     expect(theApi).not.toHaveBeenCalled()
   })
 
-  it('gives the profile the email proposed, then the name, and goes on', async () => {
-    theApi
-      .mockResolvedValueOnce(Response.json(completed('', '', LOGIN_EMAIL)))
-      .mockResolvedValueOnce(Response.json(completed('Ada', 'Lovelace', LOGIN_EMAIL)))
+  it('gives the profile the name by the account’s link, and goes on', async () => {
+    theApi.mockResolvedValueOnce(Response.json(completed('Ada', 'Lovelace')))
     const { user, queryClient, onCompleted } = renderTheForm()
 
     await fillInMyName(user)
     await user.click(screen.getByRole('button', { name: 'Continuer' }))
 
     await waitFor(() => expect(onCompleted).toHaveBeenCalled())
-    expect(sent(0)).toMatchObject({ path: '/api/me/contact-details', method: 'PATCH' })
-    await expect(sent(0).body).resolves.toEqual({
-      email: LOGIN_EMAIL,
-      phoneNumber: null,
-      language: null,
-      links: [],
-    })
-    expect(sent(1)).toMatchObject({ path: '/api/me/name', method: 'PATCH' })
-    await expect(sent(1).body).resolves.toEqual({ firstName: 'Ada', lastName: 'Lovelace' })
+    expect(theApi).toHaveBeenCalledTimes(1)
+    expect(sent(0)).toMatchObject({ path: '/api/me/name', method: 'PATCH' })
+    await expect(sent(0).body).resolves.toEqual({ firstName: 'Ada', lastName: 'Lovelace' })
     expect(queryClient.getQueryData<Account>(accountQuery().queryKey)?.name).toEqual({
       firstName: 'Ada',
       lastName: 'Lovelace',
     })
-  })
-
-  it('gives the name by the link the account answers once the email is saved', async () => {
-    theApi
-      .mockResolvedValueOnce(Response.json(completed('', '', LOGIN_EMAIL)))
-      .mockResolvedValueOnce(Response.json(completed('Ada', 'Lovelace', LOGIN_EMAIL)))
-    const { changeMyName: _, ...onlyTheEmail } = anEmptyProfile._links
-    const { user, onCompleted } = renderTheForm({ ...anEmptyProfile, _links: onlyTheEmail })
-
-    await fillInMyName(user)
-    await user.click(screen.getByRole('button', { name: 'Continuer' }))
-
-    await waitFor(() => expect(onCompleted).toHaveBeenCalled())
-    expect(sent(1)).toMatchObject({ path: '/api/me/name', method: 'PATCH' })
-  })
-
-  it('gives the profile another email when the member changes it', async () => {
-    theApi
-      .mockResolvedValueOnce(Response.json(completed('', '', 'ada.lovelace@babbage.test')))
-      .mockResolvedValueOnce(Response.json(completed('Ada', 'Lovelace', 'ada.lovelace@babbage.test')))
-    const { user, onCompleted } = renderTheForm()
-
-    await fillInMyName(user)
-    await user.clear(screen.getByLabelText('E-mail'))
-    await user.type(screen.getByLabelText('E-mail'), 'ada.lovelace@babbage.test')
-    await user.click(screen.getByRole('button', { name: 'Continuer' }))
-
-    await waitFor(() => expect(onCompleted).toHaveBeenCalled())
-    await expect(sent(0).body).resolves.toMatchObject({ email: 'ada.lovelace@babbage.test' })
-  })
-
-  it('shows on the email that it is another member’s, and gives no name', async () => {
-    theApi.mockResolvedValueOnce(Response.json(emailAlreadyUsed, { status: 409 }))
-    const { user, onCompleted } = renderTheForm()
-
-    await fillInMyName(user)
-    await user.click(screen.getByRole('button', { name: 'Continuer' }))
-
-    await waitFor(() =>
-      expect(screen.getByLabelText('E-mail')).toHaveAccessibleDescription(
-        'Cette adresse e-mail est déjà utilisée.',
-      ),
-    )
-    expect(theApi).toHaveBeenCalledTimes(1)
-    expect(sent(0).path).toBe('/api/me/contact-details')
-    expect(onCompleted).not.toHaveBeenCalled()
   })
 })
