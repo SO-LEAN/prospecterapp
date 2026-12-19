@@ -14,6 +14,24 @@ function brandOf(page: Page) {
   return { name, logo: name.locator('xpath=preceding-sibling::*[local-name()="svg"][1]') }
 }
 
+/**
+ * The screen centres the brand and the card on the page's height. The form's code and the brand's font both load after
+ * the page. Each one moves every box when it arrives. The boxes are measured once both have arrived, so that they all
+ * come from the same layout.
+ */
+async function boxesOnceTheLayoutIsStill(page: Page) {
+  await expect(page.getByRole('button', { name: 'Se connecter' }), 'the form shown').toBeVisible()
+  await page.evaluate(async () => {
+    await document.fonts.ready
+  })
+  const { name, logo } = brandOf(page)
+  const [logoBox, nameBox, cardBox] = await Promise.all(
+    [logo, name, page.locator('[data-slot="card"]')].map(boxOf),
+  )
+  if (!logoBox || !nameBox || !cardBox) throw new Error('The brand or the card is not displayed.')
+  return { logoBox, nameBox, cardBox }
+}
+
 async function boxOf(locator: Locator) {
   const box = await locator.boundingBox()
   if (box === null) {
@@ -34,10 +52,8 @@ test('the sign-in screen shows the logo large, centered, the name of the brand b
   page,
 }) => {
   await page.goto('/auth/sign-in')
-  const { name, logo } = brandOf(page)
-  const logoBox = await boxOf(logo)
-  const nameBox = await boxOf(name)
-  const cardBox = await boxOf(page.locator('[data-slot="card"]'))
+  const { logoBox, nameBox, cardBox } = await boxesOnceTheLayoutIsStill(page)
+  const { name } = brandOf(page)
 
   expect(logoBox.width).toBeCloseTo(LOGO_SIDE, 0)
   expect(logoBox.height).toBeCloseTo(LOGO_SIDE, 0)
