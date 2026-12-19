@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { LogOut } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useImpersonation } from '@/shared/auth/impersonation'
 import { session } from '@/shared/auth/session'
 import { Button } from '@/shared/ui/button'
 import { forgetTheCardsViewed } from './recently-viewed'
@@ -14,13 +15,17 @@ const signOutOf: Record<SignOutScope, () => Promise<void>> = {
   everywhere: () => session.signOutEverywhere(),
 }
 
-/** Signs the member out, forgets what the tab read and the cards it viewed, and opens the sign-in screen. */
+/**
+ * Signs the member out, forgets what the tab read, the cards it viewed and the member whose place it took, and opens
+ * the sign-in screen.
+ */
 export function useSignOut(scope: SignOutScope = 'thisApp') {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
   return async () => {
     await signOutOf[scope]()
+    useImpersonation.getState().stop()
     queryClient.clear()
     forgetTheCardsViewed()
     await navigate({ to: '/auth/sign-in', search: { returnTo: '/' } })

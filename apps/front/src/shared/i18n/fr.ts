@@ -1863,6 +1863,11 @@ export const fr = {
     noteTheExchange: 'Noter l’échange ?',
     noteTheExchangeAction: 'Noter l’échange',
   },
+  impersonation: {
+    banner: 'À la place d’un membre',
+    inThePlaceOf: 'Vous êtes à la place de {{loginEmail}}',
+    leave: 'Quitter sa place',
+  },
   superAdministrator: {
     enter: 'Super administrateur',
     enterAwaiting_one: 'Super administrateur, {{count}} inscription en attente',
