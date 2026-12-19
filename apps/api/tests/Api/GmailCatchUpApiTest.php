@@ -41,11 +41,45 @@ class GmailCatchUpApiTest extends ApiTestCase
         $this->importTheMailOf('prospector-user');
         $this->google()->receives('m1', 'Ada Lovelace <ada@acme.test>', 'Votre devis', 'Bonjour Michel.');
 
-        $this->client->request('POST', '/api/contacts/'.$ada.'/gmail-reimports');
+        $this->requestJson('POST', '/api/contacts/'.$ada.'/gmail-reimports', ['period' => 'last36Months']);
 
         $this->assertResponseStatusCodeSame(202);
         $timeline = $this->requestJson('GET', '/api/contacts/'.$ada.'/exchanges');
         $this->assertSame([['email', 'inbound', "Votre devis\n\nBonjour Michel."]], array_map(static fn (array $exchange): array => [$exchange['channel'], $exchange['direction'], $exchange['text']], self::recordsAt($timeline, 'items')));
+    }
+
+    public function testTheCatchUpOfAContactSearchesGmailOverThePeriodChosen(): void
+    {
+        $this->login();
+        $ada = $this->aContactOfAcme('ada@acme.test');
+        $this->importTheMailOf('prospector-user');
+
+        $this->requestJson('POST', '/api/contacts/'.$ada.'/gmail-reimports', ['period' => 'last36Months']);
+
+        $this->assertSame(['{from:ada@acme.test to:ada@acme.test} after:1697360400 -in:draft -in:spam -in:trash'], $this->google()->searches());
+    }
+
+    public function testTheCatchUpOfAnOrganizationSearchesTheWholeMailboxWhenChosen(): void
+    {
+        $this->login();
+        $globex = $this->anOrganization('contact@globex.test');
+        $this->importTheMailOf('prospector-user');
+
+        $this->requestJson('POST', '/api/organizations/'.$globex.'/gmail-reimports', ['period' => 'wholeMailbox']);
+
+        $this->assertSame(['{from:contact@globex.test to:contact@globex.test} -in:draft -in:spam -in:trash'], $this->google()->searches());
+    }
+
+    public function testACatchUpWithoutItsPeriodIsUnprocessable(): void
+    {
+        $this->login();
+        $ada = $this->aContactOfAcme('ada@acme.test');
+        $this->importTheMailOf('prospector-user');
+
+        $problem = $this->requestJson('POST', '/api/contacts/'.$ada.'/gmail-reimports', []);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame([['propertyPath' => 'period', 'title' => 'This value should not be blank.']], array_map(static fn (array $violation): array => ['propertyPath' => $violation['propertyPath'], 'title' => $violation['title']], self::recordsAt($problem, 'violations')));
     }
 
     public function testAnEMailCaughtUpOpensInGmailByTheIdOfItsMessageInTheMailbox(): void
@@ -55,7 +89,7 @@ class GmailCatchUpApiTest extends ApiTestCase
         $this->importTheMailOf('prospector-user');
         $this->google()->receives('m1', 'ada@acme.test', 'Votre devis', 'Bonjour Michel.');
 
-        $this->client->request('POST', '/api/contacts/'.$ada.'/gmail-reimports');
+        $this->requestJson('POST', '/api/contacts/'.$ada.'/gmail-reimports', ['period' => 'last12Months']);
 
         $imported = self::stringAt($this->requestJson('GET', '/api/contacts/'.$ada.'/exchanges'), 'items', 0, 'id');
         $this->assertSame('https://mail.google.com/mail/#all/m1', self::valueAt($this->requestJson('GET', '/api/exchanges/'.$imported), '_links', 'openInMailbox', 'href'));
@@ -100,7 +134,7 @@ class GmailCatchUpApiTest extends ApiTestCase
         $ada = $this->aContactOfAcme('ada@acme.test');
         $this->signInAnotherMember($this->aMemberOfAnotherAccount('stranger'));
 
-        $problem = $this->requestJson('POST', '/api/contacts/'.$ada.'/gmail-reimports');
+        $problem = $this->requestJson('POST', '/api/contacts/'.$ada.'/gmail-reimports', ['period' => 'last12Months']);
 
         $this->assertResponseStatusCodeSame(404);
         $this->assertSame('unknownContact', $problem['reason']);
@@ -113,7 +147,7 @@ class GmailCatchUpApiTest extends ApiTestCase
         $this->importTheMailOf('prospector-user');
         self::service(CommandBus::class)->dispatch(new StopMailImport($this->memberIdOf('prospector-user'), 'google', new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS)));
 
-        $problem = $this->requestJson('POST', '/api/contacts/'.$ada.'/gmail-reimports');
+        $problem = $this->requestJson('POST', '/api/contacts/'.$ada.'/gmail-reimports', ['period' => 'last12Months']);
 
         $this->assertResponseStatusCodeSame(409);
         $this->assertSame('mailImportNotActive', $problem['reason']);
@@ -126,7 +160,7 @@ class GmailCatchUpApiTest extends ApiTestCase
         $ada = $this->aContactOfAcme(null);
         $this->importTheMailOf('prospector-user');
 
-        $problem = $this->requestJson('POST', '/api/contacts/'.$ada.'/gmail-reimports');
+        $problem = $this->requestJson('POST', '/api/contacts/'.$ada.'/gmail-reimports', ['period' => 'last12Months']);
 
         $this->assertResponseStatusCodeSame(409);
         $this->assertSame('noAddressToReimport', $problem['reason']);
@@ -139,7 +173,7 @@ class GmailCatchUpApiTest extends ApiTestCase
         $this->importTheMailOf('prospector-user');
         $this->google()->receives('m1', 'contact@globex.test', 'Votre devis', 'Bonjour Michel.');
 
-        $this->client->request('POST', '/api/organizations/'.$globex.'/gmail-reimports');
+        $this->requestJson('POST', '/api/organizations/'.$globex.'/gmail-reimports', ['period' => 'wholeMailbox']);
 
         $this->assertResponseStatusCodeSame(202);
         $timeline = $this->requestJson('GET', '/api/organizations/'.$globex.'/exchanges');
@@ -191,7 +225,7 @@ class GmailCatchUpApiTest extends ApiTestCase
         $globex = $this->anOrganization(null);
         $this->importTheMailOf('prospector-user');
 
-        $problem = $this->requestJson('POST', '/api/organizations/'.$globex.'/gmail-reimports');
+        $problem = $this->requestJson('POST', '/api/organizations/'.$globex.'/gmail-reimports', ['period' => 'last12Months']);
 
         $this->assertResponseStatusCodeSame(409);
         $this->assertSame('noAddressToReimport', $problem['reason']);

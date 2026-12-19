@@ -7933,7 +7933,7 @@
                 "tags": [
                     "Connectors"
                 ],
-                "summary": "Reimport the e-mails that my Gmail mailbox exchanged with the contact over the past 12 months, the 200 newest. They are imported asynchronously, by the same rules as my e-mail import",
+                "summary": "Reimport the e-mails that my Gmail mailbox exchanged with the contact over the period I choose, the last 12, 24 or 36 months or the whole mailbox. It takes the 200 newest of that period. They are imported asynchronously, by the same rules as my e-mail import",
                 "operationId": "post_api_contacts_reimport_gmail",
                 "parameters": [
                     {
@@ -7946,6 +7946,16 @@
                         }
                     }
                 ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MailCatchUpInput"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "202": {
                         "description": "The reimport started. The e-mails reach the contact's timeline"
@@ -7982,6 +7992,16 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "No period, or an unknown one (`invalidCatchUpPeriod`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -7991,7 +8011,7 @@
                 "tags": [
                     "Connectors"
                 ],
-                "summary": "Reimport the e-mails that my Gmail mailbox exchanged with the organization's own address over the past 12 months, the 200 newest. They are imported asynchronously, by the same rules as my e-mail import",
+                "summary": "Reimport the e-mails that my Gmail mailbox exchanged with the organization's own address over the period I choose, the last 12, 24 or 36 months or the whole mailbox. It takes the 200 newest of that period. They are imported asynchronously, by the same rules as my e-mail import",
                 "operationId": "post_api_organizations_reimport_gmail",
                 "parameters": [
                     {
@@ -8004,6 +8024,16 @@
                         }
                     }
                 ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MailCatchUpInput"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "202": {
                         "description": "The reimport started. The e-mails reach the organization's timeline"
@@ -8033,6 +8063,16 @@
                     },
                     "409": {
                         "description": "My e-mail import is not active, or the organization has no e-mail",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "No period, or an unknown one (`invalidCatchUpPeriod`)",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -12371,6 +12411,23 @@
                         "type": "string",
                         "nullable": true,
                         "default": null
+                    }
+                },
+                "type": "object"
+            },
+            "MailCatchUpInput": {
+                "properties": {
+                    "period": {
+                        "description": "The last 12, 24 or 36 months, or the whole mailbox",
+                        "type": "string",
+                        "nullable": true,
+                        "default": null,
+                        "enum": [
+                            "last12Months",
+                            "last24Months",
+                            "last36Months",
+                            "wholeMailbox"
+                        ]
                     }
                 },
                 "type": "object"
