@@ -14,7 +14,8 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Keeps the contacts with the temperatures asked.
+ * Keeps the contacts with the temperatures asked, and ranks them: the warmest or the coldest first. A tie keeps the
+ * given order.
  */
 final readonly class RankContactsByTemperatureHandler implements QueryHandler, RankContactsByTemperatureService
 {
