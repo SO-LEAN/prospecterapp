@@ -14,6 +14,11 @@ const SIGN_UPS = [
   { to: '/super-admin/sign-ups/refused', label: 'superAdministrator.signUps.refused' },
 ] as const
 
+const MEMBERS = {
+  to: '/super-admin/members',
+  label: 'superAdministrator.members.title',
+} as const
+
 const SCHOOL_HOLIDAYS = {
   to: '/super-admin/school-holidays',
   label: 'superAdministrator.schoolHolidays.title',
@@ -31,14 +36,20 @@ const ENTRY = cn(
  * an account's screens, its own menu, and the way back to Prospecter.
  */
 export function SuperAdministratorShell({
+  offersMembers,
   offersSchoolHolidays,
   children,
 }: {
+  offersMembers: boolean
   offersSchoolHolidays: boolean
   children: ReactNode
 }) {
   const { t } = useTranslation()
-  const entries = offersSchoolHolidays ? [...SIGN_UPS, SCHOOL_HOLIDAYS] : SIGN_UPS
+  const entries = [
+    ...SIGN_UPS,
+    ...(offersMembers ? [MEMBERS] : []),
+    ...(offersSchoolHolidays ? [SCHOOL_HOLIDAYS] : []),
+  ]
 
   return (
     <div className="flex min-h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">

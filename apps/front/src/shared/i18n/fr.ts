@@ -1858,6 +1858,13 @@ export const fr = {
     banner: 'Mode super administrateur',
     menu: 'Menu du super administrateur',
     back: 'Revenir à Prospecter',
+    members: {
+      title: 'Prendre la place d’un membre',
+      description:
+        'En dernier recours, pour récupérer un compte : vous voyez Prospecter comme ce membre et agissez en son nom, jusqu’à ce que vous quittiez sa place.',
+      loginEmail: 'E-mail de connexion du membre',
+      takeTheirPlace: 'Prendre sa place',
+    },
     schoolHolidays: {
       title: 'Vacances scolaires',
       description:
@@ -1947,6 +1954,7 @@ export const fr = {
     invalidTitle: 'La civilité « {{title}} » n’est ni Madame ni Monsieur.',
     emailAlreadyUsed: 'Cette adresse e-mail est déjà utilisée.',
     loginEmailTaken: 'Cette adresse e-mail de connexion est déjà utilisée.',
+    unknownLoginEmail: 'Aucun membre ne se connecte avec cet e-mail.',
     codeMismatch: 'Ce code n’est pas celui reçu par e-mail.',
     codeExpired: 'Ce code a expiré : inscrivez-vous de nouveau pour en recevoir un autre.',
     roleNotAllowed: 'Votre rôle ne vous permet pas cette action.',

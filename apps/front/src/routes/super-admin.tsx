@@ -9,7 +9,7 @@ import { PageError } from '@/shared/ui/feedback/page-error'
 /**
  * The super administrator's mode (ADR 0262), outside Prospecter's shell. Anonymous visitors sign in, then come back.
  * Only a member whose account leads to the sign-ups reaches it. Any other member finds no page there, and the mode reads
- * nothing more. The menu offers the school holidays when my account does.
+ * nothing more. The menu offers the members whose place they take and the school holidays when my account does.
  */
 export const Route = createFileRoute('/super-admin')({
   beforeLoad: async ({ location }) => {
@@ -22,7 +22,10 @@ export const Route = createFileRoute('/super-admin')({
     if (!account._links.signUps) {
       throw notFound()
     }
-    return { offersSchoolHolidays: account._links.synchronizeSchoolHolidays !== undefined }
+    return {
+      offersMembers: account._links.members !== undefined,
+      offersSchoolHolidays: account._links.synchronizeSchoolHolidays !== undefined,
+    }
   },
   component: SuperAdministratorMode,
   errorComponent: ({ error }) => (
@@ -33,10 +36,10 @@ export const Route = createFileRoute('/super-admin')({
 })
 
 function SuperAdministratorMode() {
-  const { offersSchoolHolidays } = Route.useLoaderData()
+  const { offersMembers, offersSchoolHolidays } = Route.useLoaderData()
 
   return (
-    <SuperAdministratorShell offersSchoolHolidays={offersSchoolHolidays}>
+    <SuperAdministratorShell offersMembers={offersMembers} offersSchoolHolidays={offersSchoolHolidays}>
       <Outlet />
     </SuperAdministratorShell>
   )
