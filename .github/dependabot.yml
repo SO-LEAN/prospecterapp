@@ -1,34 +1,79 @@
-# Dependabot opens security updates only: open-pull-requests-limit 0 turns off its version updates, and the security
-# updates still follow these settings (docs/architecture/workflow.md). The prefix gives its commits the type that
-# make commit-subjects accepts ("chore: bump vite from 8.3.4 to 8.3.7 in /apps/front"): by default it writes a scope
-# between parentheses, which the repository refuses. A subject over 72 characters still fails the rule: Dependabot
-# cannot shorten it. The file lists each of the repository's ecosystems that GitHub's advisories cover: an ecosystem
-# left out keeps the default subject
+# Dependabot keeps the dependencies up to date (docs/architecture/workflow.md, "Dependencies and security").
+# Each ecosystem opens one grouped pull request a week for its version updates. Composer and the front also group
+# their security fixes in one pull request. The prefix chore gives the subjects "chore: bump ...", which
+# make commit-subjects accepts: by default Dependabot writes a scope between parentheses, which the repository refuses.
+# A subject over 72 characters still fails the rule, since Dependabot cannot shorten it: the group names stay short for
+# that reason.
 version: 2
+
 updates:
+  - package-ecosystem: composer
+    directories:
+      - /packages/core
+      - /apps/api
+      - /apps/storage
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    groups:
+      php:
+        patterns: ["*"]
+      php-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
   - package-ecosystem: npm
     directory: /apps/front
     schedule:
       interval: weekly
-    open-pull-requests-limit: 0
     commit-message:
       prefix: chore
+    groups:
+      front:
+        patterns: ["*"]
+      front-security:
+        applies-to: security-updates
+        patterns: ["*"]
 
-  - package-ecosystem: composer
+  # The Bref images follow the layers that Terraform pins (apps/*/infra/lambda.tf): a new Bref version changes
+  # docker/php, docker/lambda and the layers together, by hand.
+  - package-ecosystem: docker
     directories:
-      - /apps/api
-      - /apps/storage
-      - /packages/core
+      - /docker/lambda
+      - /docker/nginx
+      - /docker/node
     schedule:
       interval: weekly
-    open-pull-requests-limit: 0
     commit-message:
       prefix: chore
+    ignore:
+      - dependency-name: "bref/*"
+    groups:
+      docker:
+        patterns: ["*"]
+
+  - package-ecosystem: terraform
+    directories:
+      - /apps/api/infra
+      - /apps/front/infra
+      - /apps/storage/infra
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    groups:
+      terraform:
+        patterns: ["*"]
 
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /.github/actions/infra-instance
     schedule:
       interval: weekly
-    open-pull-requests-limit: 0
     commit-message:
       prefix: chore
+    groups:
+      actions:
+        patterns: ["*"]
