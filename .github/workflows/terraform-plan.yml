@@ -24,8 +24,11 @@ permissions:
 
 jobs:
   apps:
-    # A pull request from a fork gets neither the secrets nor an OIDC token
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # A pull request from a fork gets neither the secrets nor an OIDC token. A pull request that Dependabot opens gets
+    # only the Dependabot secrets. The job tests its author, not github.actor, which is a maintainer when they push to it
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
