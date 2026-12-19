@@ -20,8 +20,8 @@ checks_of() {
 	apps/storage/*) echo storage e2e ;;
 	apps/front/event-storming/*) echo event-storming ;;
 	# what the SPA and the generator both read
-	apps/front/package.json | apps/front/pnpm-lock.yaml | apps/front/vite.config.ts | apps/front/tsconfig.json | \
-		apps/front/biome.json | apps/front/Makefile) echo front contract e2e event-storming ;;
+	apps/front/package.json | apps/front/pnpm-lock.yaml | apps/front/pnpm-workspace.yaml | apps/front/vite.config.ts | \
+		apps/front/tsconfig.json | apps/front/biome.json | apps/front/Makefile) echo front contract e2e event-storming ;;
 	apps/front/*) echo front contract e2e ;;
 	docker/php/*) echo core api storage contract event-storming e2e ;;
 	docker/node/*) echo front contract event-storming e2e ;;
