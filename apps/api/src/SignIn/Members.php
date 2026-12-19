@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\SignIn;
 
+use App\Security\AccessRemoved;
 use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\KeptAccount;
 use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\ViewMyAccount;
 use Prospecter\Core\SharedKernel\Application\Exception\ErrorType;
@@ -13,7 +14,7 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Finds the member who signs in with a login email. The user pool knows who signs in with it, and Accounts whether
- * that user is a member: a sign-up's user is none.
+ * that user is a member: a sign-up's user is none, nor is a removed member's.
  */
 final readonly class Members
 {
@@ -39,7 +40,7 @@ final readonly class Members
         try {
             $this->viewMyAccount->__invoke(new ViewMyAccount($user), new KeptAccount());
         } catch (UseCaseRefused $refusal) {
-            return ErrorType::NotFound === $refusal->type ? false : throw $refusal;
+            return ErrorType::NotFound === $refusal->type || AccessRemoved::REASON === $refusal->reason ? false : throw $refusal;
         }
 
         return true;
