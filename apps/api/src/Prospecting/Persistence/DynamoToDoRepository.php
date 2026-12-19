@@ -20,7 +20,8 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
  *   (`STILL_TO_DO#<member>`).
  * - `TODOS#<organization>` / `TODO#<id>`: a to-do kept for an organization, written with the to-do.
  * - `TODO_CALENDAR#<member>` / `TODO#<id>`: the to-do in its holder's calendar, done or not. `GSI1` lists it
- *   (`TODO_CALENDAR#<member>`) under its due date as written: its day, then its hour, then its id (ADR 0134).
+ *   (`TODO_CALENDAR#<member>`) under its due date as written: its day, then its hour, then its id (ADR 0134). A
+ *   transfer to a colleague moves it to the colleague's calendar.
  * A list of to-dos is read whole, because each list holds only a handful.
  */
 final readonly class DynamoToDoRepository implements ToDoRepository
@@ -45,7 +46,24 @@ final readonly class DynamoToDoRepository implements ToDoRepository
             $this->prospectingTable->putting($this->itemOf($document)),
             ...$this->linksToItsOrganizations($toDo->id()->value, Typed::strings($document['keptFor']), self::storedKeptFor($stored)),
             $this->prospectingTable->putting(self::linkInTheCalendarOfItsHolder($document)),
+            ...$this->linkInTheCalendarOfItsFormerHolder($document, $stored),
         ]);
+    }
+
+    /**
+     * A to-do whose contact was transferred leaves its former holder's calendar.
+     *
+     * @param array<string, mixed>      $document
+     * @param array<string, mixed>|null $stored   the to-do's item as stored, null for a new to-do
+     *
+     * @return list<Write>
+     */
+    private function linkInTheCalendarOfItsFormerHolder(array $document, ?array $stored): array
+    {
+        $holder = Typed::string($document['createdBy']);
+        $formerHolder = null === $stored ? $holder : Typed::string(Typed::document($stored['toDo'])['createdBy']);
+
+        return $formerHolder === $holder ? [] : [$this->prospectingTable->deleting(ToDoKeys::calendar($formerHolder), ToDoKeys::toDo(Typed::string($document['id'])))];
     }
 
     public function remove(ToDo $toDo): void
