@@ -25,6 +25,7 @@ use Prospecter\Core\Prospecting\Application\ToDo\TransferToDo\TransferToDo;
 use Prospecter\Core\Prospecting\Application\ToDo\UntickToDo\UntickToDo;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 use Prospecter\Core\Prospecting\Domain\Event\ToDoLeftWithoutOrganization;
+use Prospecter\Core\Prospecting\Domain\Event\ToDoTransferred;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\Core\Acceptance\Expect;
 use Tests\Core\Acceptance\Vocabulary;
@@ -161,6 +162,15 @@ final class ToDoContext implements Context
     public function theReactionToTheTransferTransfersAToDoErasedSince(string $colleague): void
     {
         $this->application->dispatch(new TransferToDo($this->scenario->meAsProspector()->accountId->value, $this->application->signedIn(), $this->scenario->memberIdOf($colleague)->value, $this->application->newIdentity(), $this->application->now()));
+    }
+
+    #[Then('le passage de :text à :colleague est publié')]
+    public function itsTransferIsPublished(string $text, string $colleague): void
+    {
+        $toDo = $this->notedAs($text);
+        $transferred = array_filter($this->application->events->published(ToDoTransferred::class), static fn (ToDoTransferred $event): bool => $event->toDo->value === $toDo);
+
+        Expect::same([$this->scenario->memberIdOf($colleague)->value], array_values(array_map(static fn (ToDoTransferred $event): string => $event->colleague->value, $transferred)));
     }
 
     private function keepAttachedContactsToDo(string $organization, string $toDo): void

@@ -72,6 +72,7 @@ Fonctionnalité: Transférer un contact à un collègue
       | texte                   | détenteur    |
       | Envoyer la proposition  | Grace Hopper |
       | Préparer le rendez-vous | moi          |
+    Et le passage de "Envoyer la proposition" à "Grace Hopper" est publié
 
   Scénario: La réaction au transfert ne fait rien pour une action à faire effacée depuis
     Quand la réaction au transfert à "Grace Hopper" transfère une action à faire effacée depuis
