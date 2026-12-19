@@ -10,7 +10,3 @@ export const myTeamQuery = () => api.queryOptions('get', '/api/me/team')
 /** What a member of my account still has in progress, which I read before removing them. */
 export const memberRemovalQuery = (member: string) =>
   api.queryOptions('get', '/api/me/team/members/{member}/removal', { params: { path: { member } } })
-
-/** A member's name as their profile gives it, or nothing while they have not completed it. */
-export const nameOfTeammate = (member: Teammate) =>
-  [member.name.firstName, member.name.lastName].filter(Boolean).join(' ')

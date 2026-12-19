@@ -13421,7 +13421,6 @@
             "TeammateResource": {
                 "required": [
                     "id",
-                    "me",
                     "name",
                     "roles",
                     "_links"
@@ -13430,10 +13429,6 @@
                     "id": {
                         "description": "Their member id, which names them in my team's paths",
                         "type": "string"
-                    },
-                    "me": {
-                        "description": "Whether they are me",
-                        "type": "boolean"
                     },
                     "name": {
                         "$ref": "#/components/schemas/PersonNameResource"

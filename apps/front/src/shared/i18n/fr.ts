@@ -519,6 +519,8 @@ export const fr = {
     transferTitle: 'Transférer {{name}} à un collègue',
     transferTo: 'Transférer à {{name}}',
     transferred: 'Contact transféré',
+    noColleague:
+      'Aucun collègue ne peut recevoir ce contact : il faut le droit de gérer les données personnelles.',
   },
   fields: {
     civility: 'Civilité',
