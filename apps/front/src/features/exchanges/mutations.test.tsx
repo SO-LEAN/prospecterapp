@@ -3,16 +3,19 @@ import { act, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { theDashboardInTheCacheOf } from '@/test/the-dashboard'
+import { theTemperaturesInTheCacheOf } from '@/test/the-temperatures'
 import { parseDay, periodOf } from './calendar/dates'
 import { calendarQuery } from './calendar/queries'
 import {
   useAttachFiles,
   useCancelExchange,
+  useCorrectExchange,
   useEraseExchange,
   useMarkExchangeDone,
   useMarkExchangeMissed,
   useMoveExchange,
   useNoteExchange,
+  useNoteOrganizationExchange,
   usePlanExchange,
   usePlanOrganizationExchange,
 } from './mutations'
@@ -101,6 +104,78 @@ describe('the gestures on the exchanges', () => {
 
     expect(await dashboard.isReadAgainAfterTheReactions()).toBe(true)
   })
+
+  const A_HELD_CALL = {
+    channel: 'call',
+    direction: 'inbound',
+    occurredAt: '2026-10-18T09:00:00+00:00',
+    text: null,
+    missed: false,
+  } as const
+  const aTimeline = () =>
+    Response.json(
+      { items: [], _links: { self: { href: '/', method: 'GET' } } },
+      { status: 201, headers: { Location: `/api/exchanges/${A_CALL}` } },
+    )
+
+  it.each([
+    [
+      'noted with a contact',
+      useNoteExchange,
+      aTimeline,
+      {
+        contactId: GRACE,
+        link: { href: `/api/contacts/${GRACE}/exchanges`, method: 'POST' },
+        body: A_HELD_CALL,
+      },
+    ],
+    [
+      'noted from the card of an organization',
+      useNoteOrganizationExchange,
+      aTimeline,
+      {
+        organizationId: ACME,
+        link: { href: `/api/organizations/${ACME}/exchanges`, method: 'POST' },
+        body: { exchange: A_HELD_CALL },
+      },
+    ],
+    [
+      'marked done',
+      useMarkExchangeDone,
+      () => Response.json({ id: A_CALL }),
+      {
+        link: { href: `/api/exchanges/${A_CALL}/done`, method: 'POST' },
+        body: { occurredAt: '2026-10-18T09:00:00+00:00', text: null },
+      },
+    ],
+    [
+      'corrected',
+      useCorrectExchange,
+      () => Response.json({ id: A_CALL }),
+      { link: { href: `/api/exchanges/${A_CALL}`, method: 'PATCH' }, body: A_HELD_CALL },
+    ],
+    [
+      'erased',
+      () => useEraseExchange(A_CALL),
+      () => new Response(null, { status: 204 }),
+      { link: { href: `/api/exchanges/${A_CALL}`, method: 'DELETE' } },
+    ],
+  ] as const)(
+    'have the temperatures read again once the reactions to an exchange %s computed them',
+    async (_gesture, useGesture, answer, gesture) => {
+      vi.useFakeTimers({ shouldAdvanceTime: true })
+      theApi.mockResolvedValue(answer())
+      const queryClient = new QueryClient()
+      const temperatures = theTemperaturesInTheCacheOf(queryClient)
+      const { result } = renderHook(useGesture as typeof useEraseExchange, {
+        wrapper: withTheCache(queryClient),
+      })
+
+      await act(() => result.current.mutateAsync(gesture as Parameters<typeof result.current.mutateAsync>[0]))
+
+      expect(await temperatures.areReadAgainAfterTheReactions()).toBe(true)
+    },
+  )
 
   it.each([
     ['marked done', useMarkExchangeDone, { occurredAt: '2026-11-10T13:00:00+00:00', text: null }, true],

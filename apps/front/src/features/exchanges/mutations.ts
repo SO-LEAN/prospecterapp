@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { type Link, perform, performWithItsResponse, useCommand } from '@/shared/api/commands'
 import { queryKeys } from '@/shared/api/keys'
 import { readAgainAfterTheReactions } from '@/shared/api/reactions'
+import { readTheTemperaturesAgain } from '@/shared/api/temperatures'
 import { attachFile } from './attachments'
 import {
   type ExchangeDetail,
@@ -57,6 +58,7 @@ export function useNoteExchange() {
       void queryClient.invalidateQueries({ queryKey: timelineKeys.myCalendar })
       void queryClient.invalidateQueries({ queryKey: timelineKeys.myDay })
       readTheFiguresAgain(queryClient)
+      readTheTemperaturesAgain(queryClient)
       toast.success(t('exchanges.noted'))
     },
   })
@@ -96,6 +98,7 @@ export function useNoteOrganizationExchange() {
         pageParams: [undefined],
       })
       readTheFiguresAgain(queryClient)
+      readTheTemperaturesAgain(queryClient)
       toast.success(t('exchanges.noted'))
     },
   })
@@ -191,6 +194,7 @@ function useShowTheCorrection() {
     queryClient.setQueryData(exchangeQuery(exchange.id).queryKey, exchange)
     readTheTimelinesAgain(queryClient)
     readTheFiguresAgain(queryClient)
+    readTheTemperaturesAgain(queryClient)
     toast.success(t('exchanges.detail.correctionSaved'))
   }
 }
@@ -232,6 +236,7 @@ export function useEraseExchange(exchangeId: string) {
       readTheTimelinesAgain(queryClient)
       readTheFiguresAgain(queryClient)
       readTheCampaignsAgain(queryClient)
+      readTheTemperaturesAgain(queryClient)
       toast.success(t('exchanges.detail.erased'))
     },
   })
@@ -331,7 +336,10 @@ export function useRetryGooglePush(exchangeId: string) {
   })
 }
 
-/** A planned exchange marked done goes straight into its detail. Its timelines and the figures are read again. */
+/**
+ * A planned exchange marked done goes straight into its detail. Its timelines, the figures and the temperatures are
+ * read again.
+ */
 export function useMarkExchangeDone() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
@@ -342,6 +350,7 @@ export function useMarkExchangeDone() {
       queryClient.setQueryData(exchangeQuery(exchange.id).queryKey, exchange)
       readTheTimelinesAgain(queryClient)
       readTheFiguresAgain(queryClient)
+      readTheTemperaturesAgain(queryClient)
       toast.success(t('exchanges.handling.markedDone'))
     },
   })
