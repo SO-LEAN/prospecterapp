@@ -46,6 +46,19 @@ class TeamRemovalApiTest extends ApiTestCase
         $this->assertResponseStatusCodeSame(401);
     }
 
+    public function testARemovedMemberSignsInToReadThatTheirAccessWasRemoved(): void
+    {
+        $leaving = $this->memberIdOf($this->aMemberOfTheFixtures('leaving', Role::User, Role::Prospector));
+        $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
+        $this->requestJson('DELETE', sprintf('/api/me/team/members/%s', $leaving));
+
+        $this->client->setServerParameter('HTTP_AUTHORIZATION', 'Bearer '.$this->tokensOf($leaving)['AccessToken']);
+        $problem = $this->requestJson('GET', '/api/me');
+
+        $this->assertResponseStatusCodeSame(401);
+        $this->assertSame(['Unauthorized', 'The member was removed from the account.', 'removedMember'], [$problem['title'], $problem['detail'], $problem['reason']]);
+    }
+
     public function testARemovedMembersUserStaysEnabledSoThatTheyLearnWhyAtSignIn(): void
     {
         $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
