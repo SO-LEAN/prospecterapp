@@ -48,6 +48,7 @@ class ContactsToAttachApiTest extends ApiTestCase
 
     private const string TO_PROCESS = '/api/me/exchanges-to-process';
     private const string CAMPAIGN_TAG = '#CAMPAIGN_447';
+    private const string DAY_OF_THE_TO_DO = '/api/me/calendar?from=2026-10-16T00:00:00%2B02:00&to=2026-10-17T00:00:00%2B02:00';
 
     private string $grace;
     private string $bob;
@@ -354,6 +355,19 @@ class ContactsToAttachApiTest extends ApiTestCase
         $this->assertSame([$this->grace], array_column($this->mine(self::recordsAt($this->requestJson('GET', self::TO_PROCESS), 'contactsToAttach')), 'id'));
     }
 
+    public function testTheirToDoStillToDoGoesToTheColleagueTheyAreTransferredTo(): void
+    {
+        $colleague = $this->aMemberOfTheFixtures('administrator', Role::User, Role::Prospector, Role::PersonalData, Role::Admin);
+        $this->login();
+        $toDo = self::stringAt($this->requestJson('POST', '/api/contacts/'.$this->grace.'/to-dos', ['text' => 'Envoyer la proposition', 'dueOn' => '2026-10-16']), 'id');
+
+        $this->requestJson('POST', '/api/contacts/'.$this->grace.'/transfers', ['colleagueId' => $this->memberIdOf($colleague)]);
+
+        $this->assertSame([false, false], [$this->isAmongMyToDos($toDo), $this->isInMyCalendar($toDo)]);
+        $this->login($colleague);
+        $this->assertSame([true, true], [$this->isAmongMyToDos($toDo), $this->isInMyCalendar($toDo)]);
+    }
+
     public function testTheAiTransfersAContactToAttachToAColleague(): void
     {
         $colleague = $this->aMemberOfTheFixtures('administrator', Role::User, Role::Prospector, Role::PersonalData, Role::Admin);
@@ -422,6 +436,16 @@ class ContactsToAttachApiTest extends ApiTestCase
         $refused = $this->requestJson('POST', '/api/contacts/'.$this->grace.'/transfers', []);
 
         $this->assertSame([422, 'colleagueId'], [$this->client->getResponse()->getStatusCode(), self::valueAt($refused, 'violations', 0, 'propertyPath')]);
+    }
+
+    private function isAmongMyToDos(string $toDo): bool
+    {
+        return in_array($toDo, array_column(self::recordsAt($this->requestJson('GET', '/api/me/to-dos'), 'toDos'), 'id'), true);
+    }
+
+    private function isInMyCalendar(string $toDo): bool
+    {
+        return in_array($toDo, array_column(self::recordsAt($this->requestJson('GET', self::DAY_OF_THE_TO_DO), 'toDos'), 'id'), true);
     }
 
     /**
