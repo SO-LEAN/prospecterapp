@@ -67,9 +67,9 @@
 
   /* How warm a relation is, as a dot beside its label: red while an opportunity is open, then orange, yellow, light blue and dark blue as the last exchange held ages, grey without one. */
   --temperature-hot: oklch(0.577 0.2 29);
-  --temperature-warm: oklch(0.646 0.17 50);
-  --temperature-mild: oklch(0.66 0.14 85);
-  --temperature-cool: oklch(0.63 0.11 230);
+  --temperature-warm: oklch(0.625 0.17 50);
+  --temperature-mild: oklch(0.615 0.13 80);
+  --temperature-cool: oklch(0.61 0.11 230);
   --temperature-cold: oklch(0.42 0.1 240);
   --temperature-none: oklch(0.6 0.02 240);
 
