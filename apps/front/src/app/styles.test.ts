@@ -317,6 +317,20 @@ describe('the « Le Filon » temperatures', () => {
     },
   )
 
+  it.each(
+    Object.keys(THEMES).flatMap((theme) =>
+      TEMPERATURE_TOKENS.flatMap((token) => [
+        [theme, token, '--accent'],
+        [theme, token, '--background'],
+      ]),
+    ),
+  )('keeps the %s theme’s dot of %s visible on a temperature filter’s ground, %s', (theme, token, ground) => {
+    const colors = THEMES[theme] as Theme
+    expect(contrastBetween(channelsOf(colors, token), channelsOf(colors, ground))).toBeGreaterThanOrEqual(
+      READABLE_GRAPHIC_CONTRAST,
+    )
+  })
+
   it.each(Object.keys(THEMES))('keeps the cold blue darker than the cool blue in the %s theme', (theme) => {
     const colors = THEMES[theme] as Theme
     expect(luminanceOf(channelsOf(colors, '--temperature-cold'))).toBeLessThan(
