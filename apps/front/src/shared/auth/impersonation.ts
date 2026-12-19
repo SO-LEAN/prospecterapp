@@ -8,6 +8,8 @@ type ImpersonationState = {
   member: ImpersonatedMember | null
   start: (member: ImpersonatedMember) => void
   stop: () => void
+  /** Names the member by the login email they now sign in with. Without a member, nothing changes. */
+  loginEmailChanged: (loginEmail: string) => void
 }
 
 /**
@@ -20,6 +22,8 @@ export const useImpersonation = create<ImpersonationState>()(
       member: null,
       start: (member) => set({ member }),
       stop: () => set({ member: null }),
+      loginEmailChanged: (loginEmail) =>
+        set(({ member }) => ({ member: member && { ...member, loginEmail } })),
     }),
     { name: 'prospecter-impersonation', storage: createJSONStorage(() => sessionStorage) },
   ),

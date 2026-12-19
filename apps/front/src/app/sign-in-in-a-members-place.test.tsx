@@ -64,7 +64,7 @@ type Sent = { method: string; path: string; body: unknown }
 /** The API serves Julie's account and sign-in, and records each command sent. */
 function theApiAnswers({
   authenticatorAppIsOn = false,
-  refusing = {} as Record<string, () => Response>,
+  answering = {} as Record<string, () => Response>,
 } = {}) {
   const sent: Sent[] = []
   theApi.mockImplementation(async (input) => {
@@ -73,7 +73,7 @@ function theApiAnswers({
     if (request.method !== 'GET') {
       const body = await request.text()
       sent.push({ method: request.method, path: pathname, body: body ? JSON.parse(body) : null })
-      return refusing[pathname]?.() ?? new Response(null, { status: 204 })
+      return answering[pathname]?.() ?? new Response(null, { status: 204 })
     }
     const answers: Record<string, unknown> = {
       '/api/me': julie,
@@ -136,7 +136,7 @@ describe('the sign-in in a member’s place', () => {
 
   it('tells a password the API refuses on its field, the form still open', async () => {
     theApiAnswers({
-      refusing: {
+      answering: {
         '/api/me/sign-in/password': () =>
           Response.json(
             {
@@ -204,5 +204,27 @@ describe('the sign-in in a member’s place', () => {
     expect(theUserPool.signOutEverywhere).not.toHaveBeenCalled()
     expect(router.state.location.pathname).toBe('/settings/sign-in')
     expect(useImpersonation.getState().member).not.toBeNull()
+  })
+
+  it('names the member by their new login email once it is changed in their place', async () => {
+    theApiAnswers({
+      answering: {
+        '/api/me/sign-in/login-email': () =>
+          Response.json({ ...julieSignIn(false), loginEmail: 'julie.martin@example.com' }),
+      },
+    })
+    await renderTheSpaAt('/settings/sign-in')
+    await screen.findByText('julie@example.com')
+
+    await userEvent.click(screen.getByRole('button', { name: /^Modifier\s:\sE-mail de connexion$/ }))
+    const field = screen.getByLabelText('E-mail de connexion')
+    await userEvent.clear(field)
+    await userEvent.type(field, 'julie.martin@example.com')
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    expect(await screen.findByRole('region', { name: 'À la place d’un membre' })).toHaveTextContent(
+      'Vous êtes à la place de julie.martin@example.com',
+    )
+    expect(useImpersonation.getState().member).toEqual({ id: JULIE, loginEmail: 'julie.martin@example.com' })
   })
 })
