@@ -141,18 +141,22 @@ The repository is public and written in English (ADR 0017). Agents write like wh
 - **Commits**: conventional format, an imperative subject (`add`, `fix`, `remove`) of 72 characters at most, the why in the body. `feat: flag exchanges logged by an AI`, not `feat: the exchange an AI notes keeps that an AI created it`.
 - **Names in code**: the words an English-speaking developer would use, in English word order.
 - **What stays in French**: the backlog's tickets, the Gherkin scenarios (`packages/core/features`) and the interface's labels (`apps/front/src/shared/i18n/fr.ts`).
-- **Leave it cleaner**: the boy scout rule covers text too. A branch that touches a doc, a docblock or a name moves it to this style. Rename code only when a branch touches it, never in a global pass.
-- **False friends**: the list grows with the reviews.
+- **Leave it cleaner**: the boy scout rule covers text too. A branch that touches a doc, a docblock or a name moves it to this style. Rename code only when a branch touches it, never in a global pass. The exception is `consult`, `civility`, `make conform` and `note` for an exchange: no name in the core, the API or the front holds them (ADR 0188).
+- **False friends**: the list grows with the reviews. The `NoFalseFriendTest`s of the core and the API, and the front's `lint/no-false-friend.test.ts`, refuse a file, class, method, enum case or constant named with one of these four. A false friend added to the table that a name can hold gets its pattern in these three tests, and its names are renamed in the same change.
 
 | Avoid | Write |
 |---|---|
-| `consult` | `view`, `get` |
+| `consult` | `view` (`View…` for a query; `List…` names stay) |
 | `civility` | `title`, `salutation` |
 | `make conform` | `comply`, `redact`, `erase`, by meaning (the exchanges of a forgotten contact are redacted, ADR 0079) |
 | `actual`, `actually` meaning "current" | `current`, `currently` |
 | `eventually` meaning "possibly" | `possibly`, `optionally` |
 | `X of Y of Z` | `Z's Y X`, or a compound noun |
-| `note` (an exchange), in prose | `log`; code names keep `Note…` until a branch touches them |
+| `note` (an exchange) | `log` (`Log…`); a to-do keeps `Note…` |
+| what is to process | what needs handling |
+| take X's place (sign in as them) | act as X |
+| `moment` for a date or a time | `date`, `time` |
+| to attach (a contact without an organization) | to link to an organization |
 
 ## PHP and TypeScript specifics
 
