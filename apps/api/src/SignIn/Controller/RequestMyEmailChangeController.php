@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\SignIn\Controller;
 
+use App\Security\MemberThemselvesVoter;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
@@ -27,6 +28,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  */
 #[OA\Tag('Sign-in')]
 #[IsGranted('ROLE_USER')]
+#[IsGranted(MemberThemselvesVoter::THEMSELVES)]
 final readonly class RequestMyEmailChangeController
 {
     public function __construct(private CommandBus $commandBus, private SignInReader $signInReader, private JsonResponses $jsonResponses)
@@ -37,6 +39,7 @@ final readonly class RequestMyEmailChangeController
     #[OA\Post(summary: 'Ask to sign in with another email: Cognito emails a code to it, and I sign in with my current email until I give the code')]
     #[OA\Response(response: 202, description: 'What I sign in with, unchanged until I give the code', content: new Model(type: SignInResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
+    #[OA\Response(response: 403, description: 'The super administrator in a member\'s place: the code could not be given there', content: new ProblemContent())]
     #[OA\Response(response: 422, description: 'A missing or invalid email, one that another member signs in with (`loginEmailTaken`), or the one I sign in with (`sameLoginEmail`)', content: new ProblemContent())]
     public function __invoke(#[MapRequestPayload] LoginEmailInput $input, #[CurrentUser] User $user): JsonResponse
     {

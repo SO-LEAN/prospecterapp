@@ -13,9 +13,11 @@ final readonly class SignInLinksResource
     public function __construct(
         public LinkResource $self,
         #[Offers('api_me_request_email_change')]
-        public LinkResource $requestMyEmailChange,
+        #[OA\Property(description: 'Ask for a code sent to a new email. Offered only to the member themselves', nullable: false)]
+        public ?LinkResource $requestMyEmailChange = null,
         #[Offers('api_me_confirm_email_change')]
-        public LinkResource $confirmMyEmailChange,
+        #[OA\Property(description: 'Give that code, to sign in with the new email. Offered only to the member themselves', nullable: false)]
+        public ?LinkResource $confirmMyEmailChange = null,
         #[Offers('api_me_change_login_email')]
         #[OA\Property(description: 'Change the email the member signs in with, without a code. Offered only to the super administrator in a member\'s place', nullable: false)]
         public ?LinkResource $changeMyLoginEmail = null,
