@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -84,6 +84,14 @@ function theApiAnswers({
     return Response.json(answers[pathname] ?? { items: [], _links: {} })
   })
   return sent
+}
+
+/** How many times the SPA read the member's account. */
+function readsOfTheAccount() {
+  return theApi.mock.calls.filter(([input]) => {
+    const request = input as Request
+    return request.method === 'GET' && new URL(request.url).pathname === '/api/me'
+  }).length
 }
 
 async function setTheNewPassword(password: string, confirmation = password) {
@@ -204,6 +212,24 @@ describe('the sign-in in a member’s place', () => {
     expect(theUserPool.signOutEverywhere).not.toHaveBeenCalled()
     expect(router.state.location.pathname).toBe('/settings/sign-in')
     expect(useImpersonation.getState().member).not.toBeNull()
+  })
+
+  it('reads the member’s account again once their email is changed in their place, since « Profil » shows it', async () => {
+    theApiAnswers({
+      answering: {
+        '/api/me/sign-in/login-email': () =>
+          Response.json({ ...julieSignIn(false), loginEmail: 'julie.martin@example.com' }),
+      },
+    })
+    await renderTheSpaAt('/settings/sign-in')
+    await screen.findByText('julie@example.com')
+    const readsBefore = readsOfTheAccount()
+
+    await userEvent.click(screen.getByRole('button', { name: /^Modifier\s:\sE-mail$/ }))
+    await userEvent.type(screen.getByLabelText('Nouvel e-mail'), 'julie.martin@example.com')
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    await waitFor(() => expect(readsOfTheAccount()).toBeGreaterThan(readsBefore))
   })
 
   it('changes the member’s email without a code, then names the member by it', async () => {
