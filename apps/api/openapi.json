@@ -6294,6 +6294,33 @@
                 "security": []
             }
         },
+        "/api/me/sign-in/authenticator-app": {
+            "delete": {
+                "tags": [
+                    "Sign-in"
+                ],
+                "summary": "Stop asking a code from an authenticator app, for the member whose place the super administrator takes",
+                "operationId": "delete_api_me_turn_authenticator_app_off",
+                "responses": {
+                    "204": {
+                        "description": "The member signs in with their password alone"
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not the super administrator in a member's place: a member turns their app off on the user pool",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/sign-ups/{id}/acceptance": {
             "post": {
                 "tags": [
