@@ -5,29 +5,33 @@ import { session } from '@/shared/auth/session'
 import { isUserPoolRefusal } from '@/shared/auth/user-pool-refusal'
 import type { CodeRequestValues, NewPasswordValues, SignInCodeValues, SignInValues } from './schema'
 
-const isASignUpRefused = (problem: unknown) => isProblem(problem) && problem.reason === 'signUpRefused'
+/** Why my account refuses me once the pool signed me in: my sign-up was refused (ADR 0262), or I was removed from it (ADR 0075). */
+const REFUSALS_AT_SIGN_IN = ['signUpRefused', 'removedMember']
+
+const isARefusalAtSignIn = (problem: unknown) =>
+  isProblem(problem) && REFUSALS_AT_SIGN_IN.includes(problem.reason ?? '')
 
 /**
- * A person whose sign-up was refused signs in, and their account answers the refusal (ADR 0262). They are signed out
- * and the form tells them. Any other failure to read the account is the signed-in pages' to tell.
+ * A person whose sign-up was refused, or a member removed from their account, signs in, and their account answers why.
+ * They are signed out and the form tells them. Any other failure to read the account is the signed-in pages' to tell.
  */
-async function unlessMySignUpWasRefused() {
+async function unlessMyAccountRefusesMe() {
   const refusal = await fetchClient.GET('/api/me').then(
     ({ error }) => error,
     (error: unknown) => error,
   )
-  if (isASignUpRefused(refusal)) {
+  if (isARefusalAtSignIn(refusal)) {
     await session.signOut()
     throw refusal
   }
 }
 
-/** Sends the credentials to the user pool. The form shows every failure: a refusal (wrong password, too many attempts, a refused sign-up), or the user pool out of reach. */
+/** Sends the credentials to the user pool. The form shows every failure: a refusal (wrong password, too many attempts, a refused sign-up, a removed member), or the user pool out of reach. */
 export function useSignIn() {
   return useMutation({
     mutationFn: async ({ email, password }: SignInValues) => {
       await session.signIn(email, password)
-      await unlessMySignUpWasRefused()
+      await unlessMyAccountRefusesMe()
     },
     meta: { silentErrors: true },
   })
@@ -38,7 +42,7 @@ export function useSignInWithCode() {
   return useMutation({
     mutationFn: async ({ code }: SignInCodeValues) => {
       await session.signInWithCode(code)
-      await unlessMySignUpWasRefused()
+      await unlessMyAccountRefusesMe()
     },
     meta: { silentErrors: true },
   })
