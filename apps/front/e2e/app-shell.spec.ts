@@ -163,7 +163,16 @@ async function untilEachRowToFollowUpShowsItsFlag(table: Locator, whoToFollowUp:
 
 const openSignedIn = signInOncePerFile()
 
-test('signed in, the shell keeps my account’s logo and spreads the organizations to the screen’s width', async ({
+/** A test may end while a route still rewrites an answer the page asked for: the route finishes first. */
+test.afterEach(async ({ page }) => {
+  await page.unrouteAll({ behavior: 'wait' })
+})
+
+/**
+ * Each screen of the organizations has its own test, and so its own time. On the merge queue's stack, a page loads in
+ * four to five seconds: one test cannot measure every screen within its time.
+ */
+test('signed in on a large screen, the shell keeps my account’s logo and spreads the organizations’ table and its reading pane to the widest content', async ({
   page,
 }) => {
   await page.setViewportSize(A_LARGE_SCREEN)
@@ -173,81 +182,88 @@ test('signed in, the shell keeps my account’s logo and spreads the organizatio
   const sidebarLogo = page.getByRole('complementary').locator('a[href="/"]').first().locator(':scope > *')
   await expect(sidebarLogo).toHaveCSS('height', `${ACCOUNT_LOGO_HEIGHT}px`)
   await expect(page.getByRole('navigation', { name: 'Onglets' })).toBeHidden()
+  const table = page.getByRole('table')
+  const readingPane = page.getByRole('complementary', { name: /^Aperçu/ })
+  await expect(table).toBeVisible()
+  await expect(readingPane).toBeVisible()
+  const fromTheListToThePane = async () => {
+    const [list, pane] = [await table.boundingBox(), await readingPane.boundingBox()]
+    return list && pane ? pane.x + pane.width - list.x : undefined
+  }
+  await expect.poll(fromTheListToThePane, 'from the list to the pane').toBe(WIDEST_CONTENT)
+})
+
+test('on a computer, the organizations’ table fits beside its reading pane, its order and filter on one line', async ({
+  page,
+}) => {
+  await page.setViewportSize(A_COMPUTER_BESIDE_THE_PANE)
+  await organizationsWithANameTooLong(page)
+  const theOrganizationsToFollowUp = page.waitForResponse(WHO_TO_FOLLOW_UP)
+  await openSignedIn(page, `/organizations?order=${THE_LONGEST_ORDERS_NAME}`)
+  const table = page.getByRole('table')
+  const readingPane = page.getByRole('complementary', { name: /^Aperçu/ })
+  await expect(readingPane).toBeVisible()
+  await untilEachRowToFollowUpShowsItsFlag(table, await theOrganizationsToFollowUp)
+  const firstRow = table.getByRole('row').nth(1)
+  const [frame, pane, row, preview] = await Promise.all([
+    table.boundingBox(),
+    readingPane.boundingBox(),
+    firstRow.boundingBox(),
+    firstRow.getByRole('button', { name: /^Aperçu/ }).boundingBox(),
+  ])
+  if (!frame || !pane || !row || !preview)
+    throw new Error('The table, its first row or the pane is not on the screen.')
+  expect(frame.x + frame.width, 'the table left of the pane').toBeLessThanOrEqual(pane.x)
+  expect(preview.x + preview.width, 'the preview button inside the table').toBeLessThanOrEqual(
+    frame.x + frame.width,
+  )
+  expect(row.height, 'a row of 44 px').toBeLessThanOrEqual(A_THUMB + ONE_PIXEL)
+
+  const [order, filter] = await Promise.all([
+    page.getByRole('combobox', { name: 'Trier' }).boundingBox(),
+    page.getByRole('button', { name: 'Sans prochaine étape' }).boundingBox(),
+  ])
+  if (!order || !filter) throw new Error('The order or the filter is not on the screen.')
+  expect(Math.abs(order.y - filter.y), 'the order and the filter on one line').toBeLessThanOrEqual(ONE_PIXEL)
+})
+
+test('on a computer, an organization without an exchange or a tag keeps each value under its column', async ({
+  page,
+}) => {
+  await page.setViewportSize(A_COMPUTER_BESIDE_THE_PANE)
+  await organizationsWithANameTooLong(page)
+  await organizationsWithoutAnExchangeOrATag(page)
+  await openSignedIn(page, '/organizations')
+  const table = page.getByRole('table')
+  await expect(table.getByRole('row').nth(1)).toBeVisible()
+  const cellsAwayFromTheirHeader = await table.evaluate((element, onePixel) => {
+    const leftOf = (cell: Element) => cell.getBoundingClientRect().left
+    const shown = (cells: Element[]) => cells.filter((cell) => cell.checkVisibility())
+    const [header, ...rows] = [...element.querySelectorAll('tr')]
+    const headers = shown([...(header?.children ?? [])]).map(leftOf)
+    return rows.flatMap((row, index) => {
+      const cells = shown([...row.children]).map(leftOf)
+      const away =
+        cells.length !== headers.length ||
+        cells.some((left, column) => Math.abs(left - (headers[column] ?? Number.NaN)) > onePixel)
+      return away ? [`row ${index + 1}`] : []
+    })
+  }, ONE_PIXEL)
+  expect(cellsAwayFromTheirHeader, 'the rows whose cells stray from their headers').toEqual([])
+})
+
+test('an organization’s card stops at the widest content, and its top bar keeps a long name on the list’s line, then « ‹ Organisations » on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 2560, height: 1440 })
+  await organizationsWithANameTooLong(page)
+  await openSignedIn(page, '/organizations')
   const content = page.getByRole('main').locator(':scope > *')
   const breadcrumb = page.getByRole('navigation', { name: "Fil d'Ariane" })
   const theListInTheBreadcrumb = breadcrumb.getByRole('link', { name: 'Organisations' })
   const theCardsLongName = breadcrumb.getByText(A_NAME_TOO_LONG_FOR_THE_TOP_BAR)
 
-  await test.step('on a large screen, the organizations’ table and its reading pane spread to the widest content', async () => {
-    const table = page.getByRole('table')
-    const readingPane = page.getByRole('complementary', { name: /^Aperçu/ })
-    await expect(table).toBeVisible()
-    await expect(readingPane).toBeVisible()
-    const fromTheListToThePane = async () => {
-      const [list, pane] = [await table.boundingBox(), await readingPane.boundingBox()]
-      return list && pane ? pane.x + pane.width - list.x : undefined
-    }
-    await expect.poll(fromTheListToThePane, 'from the list to the pane').toBe(WIDEST_CONTENT)
-  })
-
-  await test.step('on a computer, the organizations’ table fits beside its reading pane, its order and filter on one line', async () => {
-    await page.setViewportSize(A_COMPUTER_BESIDE_THE_PANE)
-    const theOrganizationsToFollowUp = page
-      .waitForURL(/order=/, { waitUntil: 'commit' })
-      .then(() => page.waitForResponse(WHO_TO_FOLLOW_UP))
-    await page.goto(`/organizations?order=${THE_LONGEST_ORDERS_NAME}`)
-    const table = page.getByRole('table')
-    const readingPane = page.getByRole('complementary', { name: /^Aperçu/ })
-    await expect(readingPane).toBeVisible()
-    await untilEachRowToFollowUpShowsItsFlag(table, await theOrganizationsToFollowUp)
-    const firstRow = table.getByRole('row').nth(1)
-    const [frame, pane, row, preview] = await Promise.all([
-      table.boundingBox(),
-      readingPane.boundingBox(),
-      firstRow.boundingBox(),
-      firstRow.getByRole('button', { name: /^Aperçu/ }).boundingBox(),
-    ])
-    if (!frame || !pane || !row || !preview)
-      throw new Error('The table, its first row or the pane is not on the screen.')
-    expect(frame.x + frame.width, 'the table left of the pane').toBeLessThanOrEqual(pane.x)
-    expect(preview.x + preview.width, 'the preview button inside the table').toBeLessThanOrEqual(
-      frame.x + frame.width,
-    )
-    expect(row.height, 'a row of 44 px').toBeLessThanOrEqual(A_THUMB + ONE_PIXEL)
-
-    const [order, filter] = await Promise.all([
-      page.getByRole('combobox', { name: 'Trier' }).boundingBox(),
-      page.getByRole('button', { name: 'Sans prochaine étape' }).boundingBox(),
-    ])
-    if (!order || !filter) throw new Error('The order or the filter is not on the screen.')
-    expect(Math.abs(order.y - filter.y), 'the order and the filter on one line').toBeLessThanOrEqual(
-      ONE_PIXEL,
-    )
-  })
-
-  await test.step('on a computer, an organization without an exchange or a tag keeps each value under its column', async () => {
-    await organizationsWithoutAnExchangeOrATag(page)
-    await page.goto('/organizations')
-    const table = page.getByRole('table')
-    await expect(table.getByRole('row').nth(1)).toBeVisible()
-    const cellsAwayFromTheirHeader = await table.evaluate((element, onePixel) => {
-      const leftOf = (cell: Element) => cell.getBoundingClientRect().left
-      const shown = (cells: Element[]) => cells.filter((cell) => cell.checkVisibility())
-      const [header, ...rows] = [...element.querySelectorAll('tr')]
-      const headers = shown([...(header?.children ?? [])]).map(leftOf)
-      return rows.flatMap((row, index) => {
-        const cells = shown([...row.children]).map(leftOf)
-        const away =
-          cells.length !== headers.length ||
-          cells.some((left, column) => Math.abs(left - (headers[column] ?? Number.NaN)) > onePixel)
-        return away ? [`row ${index + 1}`] : []
-      })
-    }, ONE_PIXEL)
-    expect(cellsAwayFromTheirHeader, 'the rows whose cells stray from their headers').toEqual([])
-  })
-
   await test.step('on a very large screen, an organization’s card stops at the widest content, centred', async () => {
-    await page.setViewportSize({ width: 2560, height: 1440 })
     await page.getByRole('table').getByRole('link').first().click()
     await expect(page).toHaveURL(/\/organizations\/[^/]+$/)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
@@ -277,16 +293,16 @@ test('signed in, the shell keeps my account’s logo and spreads the organizatio
     await expect(theCardsLongName, 'the card’s header names it').toBeHidden()
     await theListInTheBreadcrumb.click()
     await expect(page).toHaveURL(/\/organizations(\?.*)?$/)
-    await page.unroute(AN_ORGANIZATION)
   })
+})
 
-  await test.step('« Nouvelle organisation » keeps its reading width', async () => {
-    await page.setViewportSize({ width: 1280, height: 720 })
-    await page.getByRole('link', { name: 'Nouvelle organisation' }).click()
-    const form = page.getByRole('main').locator('form').first()
-    await expect(form).toBeVisible()
-    await expect.poll(() => widthOf(form), 'the form').toBe(READING_WIDTH)
-  })
+test('« Nouvelle organisation » keeps its reading width', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openSignedIn(page, '/organizations')
+  await page.getByRole('link', { name: 'Nouvelle organisation' }).click()
+  const form = page.getByRole('main').locator('form').first()
+  await expect(form).toBeVisible()
+  await expect.poll(() => widthOf(form), 'the form').toBe(READING_WIDTH)
 })
 
 test('signed in on a phone, the shell keeps my account’s logo, each tab under a thumb and the phone’s margins', async ({
