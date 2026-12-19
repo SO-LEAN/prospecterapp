@@ -144,7 +144,8 @@ Each lane alone: [Calendar](../event-storming/connectors/calendar.svg), [Client]
   - A message gone in the meantime imports nothing. Neither does an import that is no longer active.
 - A member reimports the e-mails that their mailbox already exchanged with a contact or an organization. They do it from the contact's or the organization's card (`CatchUpMailHistory`, ADR 0176).
   - The correspondent's address comes from PersonalData, as the member reads it unmasked. For an organization that the account prospects, it comes from Prospecting (`ContactAddresses`, `OrganizationAddresses`). The address is passed to the provider in its search and is never kept.
-  - The search covers the messages exchanged with the address over the previous 12 months. It takes the 200 newest and leaves out the spam, the trash and the drafts. Each message goes to the import as an added message, asynchronously (`Connection::catchUpMailWith()`, `MailboxMessageAdded`).
+  - The member chooses the period to search: the last 12, 24 or 36 months, or the whole mailbox (`MailCatchUpPeriod`). Another period is refused (`InvalidCatchUpPeriod`), after the right to manage personal data is checked.
+  - The search covers the messages exchanged with the address over that period. It takes the 200 newest of the period and leaves out the spam, the trash and the drafts. Each message goes to the import as an added message, asynchronously (`Connection::catchUpMailHistory()`, `MailHistory`, `MailboxMessageAdded`).
   - The `ImportMail` rules keep only the sender and the recipients in « To ».
   - An e-mail is logged once in the account. It is never logged again once erased (ADR 0166). So a second reimport logs nothing more.
   - A correspondent that the member does not read is unknown (`UnknownContact`, `UnknownOrganization`). So is a correspondent of another account. This is checked before any connection is looked at.
@@ -184,7 +185,7 @@ It reacts to the exchanges' facts (`ExchangeFactsChanged`), to forgotten contact
 ## In the code
 
 - `src/Connectors/Domain`:
-  - `Connection` (its `push()`, `withdraw()` and `cancel()`, its `importMail()`, `renewMailWatch()`, `noteMailboxChange()`, `readMailboxHistory()`, `catchUpMailWith()`, `mailOf()` and `stopMailImport()`), `MailboxMail`, `MailboxChanges`, `Correspondent`, `ProviderClient`, `ClientCredentials`, `MailboxNotifications`, `MailImport`, `MailboxWatch`, `Scope`, `Member`, `PendingAuthorization`, `Grant`, `RefreshToken`, `Provider`, `ConnectionState`, `HeldExchange`, `CalendarEvent`, `Guest`, `CalendarEntry`, `ExchangeId`, `ContactId`, `OrganizationId`, `MessageId`, `ExchangeStatus`, `Channel`, `SyncState`;
+  - `Connection` (its `push()`, `withdraw()` and `cancel()`, its `importMail()`, `renewMailWatch()`, `noteMailboxChange()`, `readMailboxHistory()`, `catchUpMailHistory()`, `mailOf()` and `stopMailImport()`), `MailboxMail`, `MailboxChanges`, `MailHistory`, `MailCatchUpPeriod`, `Correspondent`, `ProviderClient`, `ClientCredentials`, `MailboxNotifications`, `MailImport`, `MailboxWatch`, `Scope`, `Member`, `PendingAuthorization`, `Grant`, `RefreshToken`, `Provider`, `ConnectionState`, `HeldExchange`, `CalendarEvent`, `Guest`, `CalendarEntry`, `ExchangeId`, `ContactId`, `OrganizationId`, `MessageId`, `ExchangeStatus`, `Channel`, `SyncState`;
   - the events `Connected`, `Reconnected`, `CalendarRecreated`, `VideoCallLinkCreated`;
   - the repositories `ConnectionRepository`, `AuthorizationRepository`, `ProviderClientRepository`, `CalendarEntryRepository`;
   - the ports, which the API implements:
