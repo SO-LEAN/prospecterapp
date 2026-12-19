@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { type Link, perform, useCommand } from '@/shared/api/commands'
 import { queryKeys } from '@/shared/api/keys'
 import type { components } from '@/shared/api/schema'
+import { useImpersonation } from '@/shared/auth/impersonation'
 import { session } from '@/shared/auth/session'
 import { accountQuery, authenticatorAppQuery, signInQuery } from './queries'
 
@@ -58,6 +59,7 @@ export function useCompleteMyProfile() {
   })
 }
 
+/** Changes my login email through the API. In a member's place, the banner then names the member by the new one. */
 export function useChangeMyLoginEmail() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
@@ -66,6 +68,7 @@ export function useChangeMyLoginEmail() {
     ...formIntention,
     onSuccess: (signIn) => {
       queryClient.setQueryData(signInQuery().queryKey, signIn)
+      useImpersonation.getState().loginEmailChanged(signIn.loginEmail)
       toast.success(t('common.saved'))
     },
   })
