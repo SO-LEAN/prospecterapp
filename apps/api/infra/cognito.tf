@@ -4,7 +4,8 @@
 # person's email. Three clients: the SPA signing in by SRP, the AIs signing their member in on the sign-in page of the
 # pool through the facade of the api (ADR 0157), and the api signing a person up. The api finds them by their name. The
 # tier Lite holds all of it (free up to 10 000 monthly users); the members are never deleted with it. A member who
-# forgot their password gets a code at their login email, which the api verified when it wrote it.
+# forgot their password gets a code at their login email, which the api verified when it wrote it. A member who
+# changes their email verifies the new one with a code before signing in with it.
 resource "aws_cognito_user_pool" "members" {
   name                = "${local.name}-members"
   alias_attributes    = ["email"]
@@ -31,6 +32,11 @@ resource "aws_cognito_user_pool" "members" {
   }
 
   auto_verified_attributes = ["email"]
+
+  # A member signs in with their current email until they verify the new one with the code emailed to it
+  user_attribute_update_settings {
+    attributes_require_verification_before_update = ["email"]
+  }
 
   account_recovery_setting {
     recovery_mechanism {

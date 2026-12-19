@@ -121,6 +121,15 @@ final readonly class Credentials
         }
     }
 
+    /**
+     * Cognito keeps the new email pending and emails it a code. The member signs in with their current email until they
+     * verify the new one.
+     */
+    public function requestEmailChange(string $memberId, string $newEmail): void
+    {
+        $this->cognito->adminUpdateUserAttributes(['UserPoolId' => $this->pool->id(), 'Username' => $memberId, 'UserAttributes' => [['Name' => 'email', 'Value' => $newEmail]]]);
+    }
+
     public function changePassword(string $memberId, string $password): void
     {
         $this->cognito->adminSetUserPassword(['UserPoolId' => $this->pool->id(), 'Username' => $memberId, 'Password' => $password, 'Permanent' => true]);

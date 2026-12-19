@@ -90,6 +90,13 @@ class SignInTest extends ApiTestCase
         $this->assertSame(['RecoveryMechanisms' => [['Priority' => 1, 'Name' => 'verified_email']]], $pool['AccountRecoverySetting']);
     }
 
+    public function testANewEmailSignsInOnlyOnceVerified(): void
+    {
+        $pool = Typed::document(self::service(CognitoIdentityProviderClient::class)->describeUserPool(['UserPoolId' => self::service(UserPool::class)->id()])['UserPool']);
+
+        $this->assertSame(['AttributesRequireVerificationBeforeUpdate' => ['email']], $pool['UserAttributeUpdateSettings']);
+    }
+
     public function testTheCodeIsEmailedInFrench(): void
     {
         $pool = Typed::document(self::service(CognitoIdentityProviderClient::class)->describeUserPool(['UserPoolId' => self::service(UserPool::class)->id()])['UserPool']);
