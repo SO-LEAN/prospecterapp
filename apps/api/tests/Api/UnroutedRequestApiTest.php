@@ -16,7 +16,7 @@ class UnroutedRequestApiTest extends ApiTestCase
 {
     public function testAnUnknownRouteIsNotFound(): void
     {
-        $this->client->request('PATCH', '/api/me/sign-in/password');
+        $this->client->request('GET', '/api/no-such-resource');
 
         $this->assertResponseStatusCodeSame(404);
         $this->assertResponseHeaderSame('Content-Type', 'application/problem+json');

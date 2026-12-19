@@ -6091,6 +6091,53 @@
                 }
             }
         },
+        "/api/me/sign-in/password": {
+            "put": {
+                "tags": [
+                    "Sign-in"
+                ],
+                "summary": "Set a new password, without the current one, for the member whose place the super administrator takes",
+                "operationId": "put_api_me_set_password",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "The member signs in with the new password"
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not the super administrator in a member's place: a member changes their password on the user pool",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Missing password",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/me/sign-in": {
             "get": {
                 "tags": [
@@ -12279,6 +12326,17 @@
                         "type": "string",
                         "default": "",
                         "maxLength": 255
+                    }
+                },
+                "type": "object"
+            },
+            "PasswordInput": {
+                "properties": {
+                    "password": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 256,
+                        "minLength": 8
                     }
                 },
                 "type": "object"

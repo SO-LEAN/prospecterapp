@@ -19,6 +19,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\AuthenticatedVoter;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\ReadsResources;
@@ -223,11 +224,12 @@ class EndpointRightsApiTest extends ApiTestCase
     }
 
     /**
-     * @return list<string> the roles that the controller's `#[IsGranted]` require
+     * @return list<string> what the controller's `#[IsGranted]` require of the caller: roles, or taking a member's
+     *                      place, which no profile does (`SignInInAMembersPlaceApiTest` proves it, ADR 0232)
      */
     private static function rolesOf(Route $route): array
     {
-        return array_values(array_filter(self::isGrantedOf($route), static fn (string $attribute): bool => str_starts_with($attribute, 'ROLE_')));
+        return array_values(array_filter(self::isGrantedOf($route), static fn (string $attribute): bool => str_starts_with($attribute, 'ROLE_') || AuthenticatedVoter::IS_IMPERSONATOR === $attribute));
     }
 
     /**
