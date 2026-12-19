@@ -3603,6 +3603,7 @@ export interface components {
             toDos?: components["schemas"]["LinkResource"];
             pipeline?: components["schemas"]["LinkResource"];
             signUps?: components["schemas"]["LinkResource"];
+            members?: components["schemas"]["LinkResource"];
             synchronizeSchoolHolidays?: components["schemas"]["LinkResource"];
             startProspecting?: components["schemas"]["LinkResource"];
             collect?: components["schemas"]["LinkResource"];

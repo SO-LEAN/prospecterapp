@@ -73,6 +73,7 @@ final readonly class MyAccountComposition
                 toDos: $sections->toDos,
                 pipeline: $sections->pipeline,
                 signUps: $sections->signUps,
+                members: $sections->members,
                 synchronizeSchoolHolidays: $sections->synchronizeSchoolHolidays,
                 startProspecting: $creations->startProspecting,
                 collect: $creations->collect,

@@ -13509,6 +13509,9 @@
                     "signUps": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
+                    "members": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
                     "synchronizeSchoolHolidays": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
