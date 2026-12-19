@@ -486,6 +486,14 @@ Fonctionnalité: Le langage publié des contextes
     Quand un autre contexte demande à Accounts les jours fériés de "Personne" en 2026
     Alors Accounts ne répond aucun jour férié
 
+  Scénario: Accounts ne dit aucun jour férié d'un membre retiré
+    Soit "Michel" est administrateur de "SOLEAN IT"
+    Et "Alan Turing" est membre de "SOLEAN IT" sans le droit aux données personnelles
+    Et je suis connecté en tant que "Michel"
+    Et j'ai retiré "Alan Turing" du compte
+    Quand un autre contexte demande à Accounts les jours fériés de "Alan Turing" en 2026
+    Alors Accounts ne répond aucun jour férié
+
   Scénario: Connectors dit lesquels de plusieurs membres ont un agenda connecté
     Soit le client Google "client-solean" de secret "secret-solean" sert "SOLEAN IT"
     Et "Alan Turing" est membre de "SOLEAN IT" sans le droit aux données personnelles

@@ -8,6 +8,7 @@ use Prospecter\Core\Accounts\Application\Port\MyAccountRetriever;
 use Prospecter\Core\Accounts\Contract\Service\ViewPublicHolidays\ViewPublicHolidays;
 use Prospecter\Core\Accounts\Contract\Service\ViewPublicHolidays\ViewPublicHolidaysOutput;
 use Prospecter\Core\Accounts\Contract\Service\ViewPublicHolidays\ViewPublicHolidaysService;
+use Prospecter\Core\Accounts\Domain\Exception\RemovedMember;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\Accounts\Domain\Model\HolidayCalendar;
 use Prospecter\Core\Accounts\Domain\Rule\PublicHolidays;
@@ -24,7 +25,7 @@ final readonly class ViewPublicHolidaysHandler implements QueryHandler, ViewPubl
     {
         try {
             $calendar = HolidayCalendar::ofPostalCode($this->myAccountRetriever->of(new MemberId($query->memberId))->organizationPostalCode);
-        } catch (UnknownMember) {
+        } catch (UnknownMember|RemovedMember) {
             $output->present([]);
 
             return;
