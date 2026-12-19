@@ -49,7 +49,10 @@ export function useCompleteMyProfile() {
   })
 }
 
-/** Changes my login email through the API. In a member's place, the banner then names the member by the new one. */
+/**
+ * Changes, in a member's place, the email they sign in with: the banner then names the member by it, and their profile,
+ * which holds it too, is read again.
+ */
 export function useChangeMyLoginEmail() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
@@ -59,6 +62,7 @@ export function useChangeMyLoginEmail() {
     onSuccess: (signIn) => {
       queryClient.setQueryData(signInQuery().queryKey, signIn)
       useImpersonation.getState().loginEmailChanged(signIn.loginEmail)
+      void queryClient.invalidateQueries({ queryKey: accountQuery().queryKey })
       toast.success(t('common.saved'))
     },
   })
