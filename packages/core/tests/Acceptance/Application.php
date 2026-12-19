@@ -33,6 +33,7 @@ use Prospecter\Core\Accounts\Application\Member\RegisterAMember\RegisterAMemberH
 use Prospecter\Core\Accounts\Application\Member\RegisterTheAttachedMember\RegisterTheAttachedMemberHandler;
 use Prospecter\Core\Accounts\Application\Member\RegisterTheFounder\RegisterTheFounderHandler;
 use Prospecter\Core\Accounts\Application\Member\RemoveAMember\RemoveAMemberHandler;
+use Prospecter\Core\Accounts\Application\Member\RequestMyEmailChange\RequestMyEmailChangeHandler;
 use Prospecter\Core\Accounts\Application\Platforms\ChangeMyPlatforms\ChangeMyPlatformsHandler;
 use Prospecter\Core\Accounts\Application\Platforms\ConsultMyPlatforms\ConsultMyPlatforms;
 use Prospecter\Core\Accounts\Application\Platforms\ConsultMyPlatforms\ConsultMyPlatformsHandler;
@@ -749,6 +750,7 @@ use Tests\Core\Double\InMemoryListedAccountRetriever;
 use Tests\Core\Double\InMemoryListedSignUpRetriever;
 use Tests\Core\Double\InMemoryLoginEmailHolders;
 use Tests\Core\Double\InMemoryLoginEmails;
+use Tests\Core\Double\InMemoryLoginEmailVerifications;
 use Tests\Core\Double\InMemoryMailImportsRetriever;
 use Tests\Core\Double\InMemoryMemberPresentationRetriever;
 use Tests\Core\Double\InMemoryMemberRepository;
@@ -898,6 +900,8 @@ final class Application
     public readonly InMemoryMemberRepository $members;
     public readonly InMemoryPersonRepository $persons;
     public readonly InMemoryLoginEmails $loginEmails;
+
+    public readonly InMemoryLoginEmailVerifications $loginEmailVerifications;
     public readonly InMemoryStorage $storage;
     public readonly InMemoryPrivateStorage $privateStorage;
     public readonly KnownPlacesGeoLocation $geoLocation;
@@ -1035,6 +1039,7 @@ final class Application
         $this->memberRetriever = new InMemoryMemberRetriever($database);
         $this->persons = new InMemoryPersonRepository($database);
         $this->loginEmails = new InMemoryLoginEmails();
+        $this->loginEmailVerifications = new InMemoryLoginEmailVerifications();
         $this->personCardRetriever = new InMemoryPersonCardRetriever($database);
         $this->designatedOrganizationRetriever = new InMemoryDesignatedOrganizationRetriever($database);
         $this->designatedContactRetriever = new InMemoryDesignatedContactRetriever($database);
@@ -2095,6 +2100,7 @@ final class Application
             new SignUpAgainHandler($this->signUps, $this->events),
             new OpenTheSignedUpAccountHandler($this->accounts, $this->mySignUpRetriever, $this->events),
             new RegisterAMemberHandler($this->members, new InMemoryLoginEmailHolders($this->loginEmails), $this->events),
+            new RequestMyEmailChangeHandler(new InMemoryLoginEmailHolders($this->loginEmails), $this->loginEmailVerifications),
             new ChangeAMembersRolesHandler($this->members, new AccountAdministrators($this->members), $this->events),
             new RemoveAMemberHandler($this->members, $this->events),
             new ChangeMyRemindersHandler($this->members, $this->events),
