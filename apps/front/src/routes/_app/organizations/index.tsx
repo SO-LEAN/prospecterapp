@@ -261,7 +261,7 @@ function Organizations() {
         </div>
 
         {list.loaded && list.items.length === 0 ? (
-          chosen.length > 0 ? (
+          chosen.length > 0 && !filtered(search) ? (
             <EmptyState
               icon={SearchX}
               title={t('organizations.noneTagged.title')}
