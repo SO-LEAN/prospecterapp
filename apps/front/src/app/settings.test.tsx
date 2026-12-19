@@ -69,6 +69,8 @@ const myPlatforms = {
 const myTeam = {
   members: [
     {
+      id: '0190-grace',
+      me: true,
       name: { firstName: 'Grace', lastName: 'Hopper' },
       email: 'grace@babbage.example',
       picture: null,
