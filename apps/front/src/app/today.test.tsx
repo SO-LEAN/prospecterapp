@@ -724,6 +724,49 @@ describe('« Aujourd’hui »', () => {
       expect(screen.getByText(/Une chose à traiter/)).toBeInTheDocument()
       expect(theBadgeOfToday()).toBeInTheDocument()
     })
+
+    it('counts the other call alone once the missed one is sent and what is to process is read again without it', async () => {
+      const meeting = AN_ENDED_MEETING_TO_PROCESS
+        .items[0] as (typeof AN_ENDED_MEETING_TO_PROCESS.items)[number]
+      const other = {
+        ...meeting,
+        exchange: {
+          ...meeting.exchange,
+          id: 'other-ended-meeting',
+          occurredAt: new Date(2026, 10, 12, 16, 0).toISOString(),
+          _links: self('/api/exchanges/other-ended-meeting'),
+        },
+      }
+      const me = myAnswers['/api/me'] as { _links: object }
+      const answers: Record<string, unknown> = {
+        ...myAnswers,
+        '/api/me': { ...me, _links: { ...me._links, dashboard: self('/').self } },
+      }
+      let sent = false
+      theApi.mockImplementation(async (input) => {
+        const request = input as Request
+        const { pathname } = new URL(request.url)
+        if (request.method === 'POST' && pathname === `/api/exchanges/${ENDED.exchange.id}/missed`) {
+          sent = true
+          return json({ ...ENDED.exchange, status: 'missed' })
+        }
+        if (pathname === '/api/me/exchanges-to-process')
+          return json({ ...AN_ENDED_MEETING_TO_PROCESS, items: sent ? [other] : [meeting, other] })
+        return pathname in answers ? json(answers[pathname]) : notFound()
+      })
+      vi.useFakeTimers({ shouldAdvanceTime: true })
+      vi.setSystemTime(NOW)
+      const user = userEvent.setup({ advanceTimers: (delay) => vi.advanceTimersByTime(delay) })
+      await renderTheSpaAt('/')
+      await screen.findByText(/2 choses à traiter/)
+
+      await user.click(screen.getByRole('button', { name: 'Manqué' }))
+      await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
+      await waitFor(() => expect(sent).toBe(true))
+
+      expect(await screen.findByText(/Une chose à traiter/)).toBeInTheDocument()
+      expect(theBadgeOfToday()).toBeInTheDocument()
+    })
   })
 
   it('leaves Ctrl P to the browser', async () => {
