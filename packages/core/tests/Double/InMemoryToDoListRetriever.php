@@ -43,12 +43,12 @@ final readonly class InMemoryToDoListRetriever implements ToDoListRetriever
 
     public function stillToDoBy(MemberId $holder): array
     {
-        return $this->inList(static fn (State $state): bool => null === $state->objectOrNull('doneAt', \DateTimeImmutable::class) && $state->object('createdBy', MemberId::class)->equals($holder));
+        return $this->inList(static fn (State $state): bool => null === $state->objectOrNull('doneAt', \DateTimeImmutable::class) && $state->object('holder', MemberId::class)->equals($holder));
     }
 
     public function dueIn(MemberId $holder, CalendarPeriod $period): array
     {
-        $due = $this->inList(static fn (State $state): bool => $state->object('createdBy', MemberId::class)->equals($holder) && $state->object('due', Due::class)->day >= $period->firstDay() && $state->object('due', Due::class)->day <= $period->lastDay());
+        $due = $this->inList(static fn (State $state): bool => $state->object('holder', MemberId::class)->equals($holder) && $state->object('due', Due::class)->day >= $period->firstDay() && $state->object('due', Due::class)->day <= $period->lastDay());
         usort($due, static fn (ToDoInList $a, ToDoInList $b): int => [$a->dueOn, $a->dueAt ?? '', $a->id] <=> [$b->dueOn, $b->dueAt ?? '', $b->id]);
 
         return $due;
@@ -72,7 +72,7 @@ final readonly class InMemoryToDoListRetriever implements ToDoListRetriever
             $state->object('due', Due::class)->day,
             $state->object('due', Due::class)->time,
             $state->objectOrNull('doneAt', \DateTimeImmutable::class),
-            $state->object('createdBy', MemberId::class)->value,
+            $state->object('holder', MemberId::class)->value,
             array_map(static fn (ToDoIntent $intent): string => $intent->name, ToDoPossibilities::given(null !== $state->objectOrNull('doneAt', \DateTimeImmutable::class))),
         ), $states));
     }

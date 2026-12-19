@@ -43,7 +43,7 @@ final class ToDo implements ReleasesEvents
     private function __construct(
         private readonly ToDoId $id,
         private readonly AccountId $accountId,
-        private readonly MemberId $createdBy,
+        private readonly MemberId $holder,
         private readonly ?ContactId $contact,
         private array $keptFor,
         string $text,
