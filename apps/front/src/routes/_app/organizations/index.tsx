@@ -567,15 +567,14 @@ function TemperatureFilter({
     <fieldset className="flex flex-wrap gap-1">
       <legend className="sr-only">{t('temperatures.title')}</legend>
       {TEMPERATURES.map((temperature) => (
-        <Button
+        <FilterToggle
           key={temperature}
           size="sm"
-          variant={chosen.includes(temperature) ? 'secondary' : 'outline'}
-          aria-pressed={chosen.includes(temperature)}
-          onClick={() => onChange(toggled(temperature))}
+          pressed={chosen.includes(temperature)}
+          onPressedChange={() => onChange(toggled(temperature))}
         >
           <TemperatureBadge temperature={temperature} />
-        </Button>
+        </FilterToggle>
       ))}
     </fieldset>
   )

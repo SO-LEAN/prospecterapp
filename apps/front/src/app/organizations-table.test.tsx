@@ -664,6 +664,20 @@ describe('the organizations’ table', () => {
       ).not.toBeNull()
     })
 
+    it('marks only the chosen temperatures, with the other filters’ check and stroke', async () => {
+      theApiAnswers({
+        [`/api/organizations?${new URLSearchParams({ q: '', temperature: 'hot,cold' })}`]: aSlice([acme]),
+      })
+      await renderTheSpaAt('/organizations?temperature=hot,cold')
+      await screen.findByRole('link', { name: 'Organisation 1' })
+
+      const checked = within(screen.getByRole('group', { name: 'Température' }))
+        .getAllByRole('button')
+        .filter((temperature) => temperature.querySelector('.lucide-check') !== null)
+      expect(checked.map((temperature) => temperature.textContent)).toEqual(['Opportunité ouverte', 'Froid'])
+      expect(screen.getByRole('button', { name: 'Froid' })).toHaveClass('aria-pressed:border-primary')
+    })
+
     it('lists them all again once no status is chosen, which the address no longer names', async () => {
       theApiAnswers({
         '/api/organizations?q=': aSlice([acme, safran]),
