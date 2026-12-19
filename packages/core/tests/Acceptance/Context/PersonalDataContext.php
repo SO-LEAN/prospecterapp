@@ -16,6 +16,7 @@ use Prospecter\Core\PersonalData\Application\Contact\ContactPage;
 use Prospecter\Core\PersonalData\Application\Contact\ForgetContact\ForgetContact;
 use Prospecter\Core\PersonalData\Application\Contact\ForgetContactLeftUnattached\ForgetContactLeftUnattached;
 use Prospecter\Core\PersonalData\Application\Contact\ForgetContactLeftWithoutOrganization\ForgetContactLeftWithoutOrganization;
+use Prospecter\Core\PersonalData\Application\Contact\SearchContacts\ByTemperature;
 use Prospecter\Core\PersonalData\Application\Contact\SearchContacts\SearchContacts;
 use Prospecter\Core\PersonalData\Application\Duplicate\DismissPossibleDuplicate\DismissPossibleDuplicate;
 use Prospecter\Core\PersonalData\Application\Person\ChangeCivility\ChangeCivility;
@@ -294,6 +295,60 @@ final class PersonalDataContext implements Context
         $this->found = $this->application->searchContacts(new SearchContacts($this->application->signedIn(), query: $text, withoutOthersContacts: true));
     }
 
+    #[When('/^je liste mes contacts de température (?<temperatures>« .+ »)$/')]
+    public function iListMyContactsWithTheTemperatures(string $temperatures): void
+    {
+        $this->search(new SearchContacts($this->application->signedIn(), byTemperature: $this->byTemperature(temperatures: self::temperatures($temperatures))));
+    }
+
+    #[When('/^je cherche "(?<text>[^"]+)" parmi mes contacts de température (?<temperatures>« .+ »)$/')]
+    public function iSearchAmongMyContactsWithTheTemperatures(string $text, string $temperatures): void
+    {
+        $this->search(new SearchContacts($this->application->signedIn(), query: $text, byTemperature: $this->byTemperature(temperatures: self::temperatures($temperatures))));
+    }
+
+    #[When('je liste mes contacts du plus froid au plus chaud')]
+    public function iListMyContactsFromTheColdest(): void
+    {
+        $this->search(new SearchContacts($this->application->signedIn(), byTemperature: $this->byTemperature('coldest')));
+    }
+
+    #[When('je liste mes contacts du plus froid au plus chaud sans ceux des autres membres')]
+    public function iListMyContactsFromTheColdestWithoutThoseOfOthers(): void
+    {
+        $this->search(new SearchContacts($this->application->signedIn(), withoutOthersContacts: true, byTemperature: $this->byTemperature('coldest')));
+    }
+
+    #[When('je liste mes contacts du plus froid au plus chaud par tranches de :max')]
+    public function iListMyContactsFromTheColdestBySlicesOf(int $max): void
+    {
+        $this->search(new SearchContacts($this->application->signedIn(), max: $max, byTemperature: $this->byTemperature('coldest')));
+    }
+
+    #[When('je liste mes contacts du plus chaud au plus froid')]
+    public function iListMyContactsFromTheWarmest(): void
+    {
+        $this->search(new SearchContacts($this->application->signedIn(), byTemperature: $this->byTemperature('warmest')));
+    }
+
+    /**
+     * @param list<string> $temperatures
+     */
+    private function byTemperature(string $order = 'newest', array $temperatures = []): ByTemperature
+    {
+        return new ByTemperature($this->application->now(), $order, $temperatures);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function temperatures(string $labels): array
+    {
+        preg_match_all('/« ([^»]+) »/u', $labels, $matches);
+
+        return array_map(Vocabulary::temperature(...), $matches[1]);
+    }
+
     /**
      * Composes the two contexts as the API does. Campaigns finds the contacts that carry the tags, and PersonalData
      * reads them.
@@ -314,7 +369,7 @@ final class PersonalDataContext implements Context
     public function iAskTheNextSlice(): void
     {
         if (null !== $this->searched) {
-            $this->search(new SearchContacts($this->searched->readerId, $this->searched->query, Expect::present($this->found?->next, 'A next slice was expected'), $this->searched->max, $this->searched->withoutOthersContacts));
+            $this->search(new SearchContacts($this->searched->readerId, $this->searched->query, Expect::present($this->found?->next, 'A next slice was expected'), $this->searched->max, $this->searched->withoutOthersContacts, $this->searched->byTemperature));
 
             return;
         }
