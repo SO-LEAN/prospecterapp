@@ -46,6 +46,7 @@ final readonly class ContactComposition
         private ContactOpportunities $opportunities,
         private ProspectingStatusesOfContacts $prospectingStatuses,
         private ContactsTemperatures $temperatures,
+        private ColleaguesToTransferToComposition $colleagues,
     ) {
     }
 
@@ -72,7 +73,7 @@ final readonly class ContactComposition
             contactDetails: PersonContactDetailsResource::of($contact),
             masked: $contact->masked,
             picture: $this->images->create($contact->picture?->url),
-            toAttach: $toAttach->toAttach,
+            toAttach: $toAttach->toAttach?->transferableTo($this->colleagues->of($reader, $id)),
             links: new ContactLinksResource(
                 self: $this->links->to('api_contacts_show', ['id' => $id]),
                 rename: $profile->rename,

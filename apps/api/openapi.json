@@ -15543,6 +15543,27 @@
                 },
                 "type": "object"
             },
+            "ColleagueResource": {
+                "required": [
+                    "id",
+                    "name"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "Their member id, which the transfer names",
+                        "type": "string"
+                    },
+                    "name": {
+                        "$ref": "#/components/schemas/PersonNameResource"
+                    },
+                    "email": {
+                        "description": "Their profile's email",
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
             "ToAttachResource": {
                 "required": [
                     "lastMeetingAt",
@@ -15558,6 +15579,14 @@
                         "description": "The moment from which they are erased if nobody attaches them",
                         "type": "string",
                         "format": "date-time"
+                    },
+                    "colleagues": {
+                        "description": "The colleagues who may hold the contact from the member: those of the account with the right to manage personal data (ADR 0146)",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ColleagueResource"
+                        },
+                        "default": []
                     }
                 },
                 "type": "object"
