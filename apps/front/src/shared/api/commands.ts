@@ -100,6 +100,7 @@ type Commands = Table<{
   reviseOpportunity: ['patch', '/api/opportunities/{id}']
   reviseToDo: ['patch', '/api/to-dos/{id}']
   setDailyCap: ['patch', '/api/campaigns/{id}/daily-cap']
+  setMyPassword: ['put', '/api/me/sign-in/password']
   setWindows: ['patch', '/api/me/booking-page/windows']
   startCampaign: ['post', '/api/campaigns/{id}/start']
   startProspecting: ['post', '/api/organizations']
