@@ -23,6 +23,7 @@ use Prospecter\Core\PersonalData\Application\Profile\GiveTheProfileItsLoginEmail
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\PersonName;
 use Prospecter\Core\SharedKernel\Application\Exception\ErrorType;
+use Prospecter\Core\SharedKernel\Application\Exception\UseCaseRefused;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\Core\Acceptance\Expect;
@@ -219,6 +220,17 @@ final class MemberContext implements Context
     public function theRefusalSaysTheMemberIsUnknown(string $name): void
     {
         Expect::same([ErrorType::NotFound, sprintf('Member %s not found', $this->scenario->memberIdOf($name))], [$this->application->refusal()?->type, $this->application->refusal()?->getMessage()]);
+    }
+
+    #[Then('le refus dit que le membre :name est retiré du compte')]
+    public function theRefusalSaysTheMemberIsRemoved(string $name): void
+    {
+        $refusal = $this->application->refusal();
+
+        Expect::same(
+            [ErrorType::NotAllowed, 'removedMember', 'The member was removed from the account', UseCaseRefused::WHOLE_REQUEST, ['member' => (string) $this->scenario->memberIdOf($name)]],
+            [$refusal?->type, $refusal?->reason, $refusal?->getMessage(), $refusal?->field, $refusal?->context],
+        );
     }
 
     #[Then(':name a le droit aux données personnelles')]

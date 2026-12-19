@@ -55,6 +55,13 @@ Fonctionnalité: Retirer un membre du compte
     Quand je donne à "Alan" les rôles "prospecteur, données personnelles"
     Alors le refus dit que le membre "Alan" est inconnu
 
+  Scénario: Un membre retiré ne consulte plus son compte, qui lui dit que son accès a été retiré
+    Soit je suis connecté en tant que "Michel"
+    Et j'ai retiré "Alan" du compte
+    Et je suis connecté en tant que "Alan"
+    Quand je consulte mon compte
+    Alors le refus dit que le membre "Alan" est retiré du compte
+
   Scénario: Un membre retiré reste connu des autres contextes, pour l'historique
     Soit je suis connecté en tant que "Michel"
     Et j'ai retiré "Alan" du compte
