@@ -1323,7 +1323,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Stop asking a code from an authenticator app, for the member whose place the super administrator takes */
+        /** Stop asking for the authenticator app's code, for the member whose place the super administrator takes */
         delete: operations["delete_api_me_turn_authenticator_app_off"];
         options?: never;
         head?: never;

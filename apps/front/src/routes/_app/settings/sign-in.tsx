@@ -8,7 +8,7 @@ import { PageSkeleton } from '@/shared/ui/page-skeleton'
 
 /**
  * Whether I sign in as myself. In a member's place, the user pool would answer for the super administrator, so the
- * member's sign-in tells about their app instead.
+ * member's sign-in says whether their app is on.
  */
 const inMyOwnPlace = () => useImpersonation.getState().member === null
 

@@ -57,7 +57,10 @@ export function AuthenticatorAppSection() {
   return impersonating ? <TheMembersAuthenticatorApp /> : <MyAuthenticatorApp />
 }
 
-/** The authenticator app of the member whose place I take: turning it on needs their phone, so only « Désactiver ». */
+/**
+ * The authenticator app of the member whose place I take. Turning it on needs the member's phone, so the section
+ * offers « Désactiver » alone.
+ */
 function TheMembersAuthenticatorApp() {
   const { t } = useTranslation()
   const titleId = useId()
