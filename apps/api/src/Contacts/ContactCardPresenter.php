@@ -23,7 +23,7 @@ final class ContactCardPresenter implements ViewPersonOutput
     private const array ROUTES = [
         'Rename' => ['rename', 'api_contacts_rename'],
         'ChangeJobTitle' => ['changeJobTitle', 'api_contacts_change_job_title'],
-        'ChangeCivility' => ['changeTitle', 'api_contacts_change_title'],
+        'ChangeTitle' => ['changeTitle', 'api_contacts_change_title'],
         'ChangeContactDetails' => ['changeContactDetails', 'api_contacts_change_contact_details'],
         'ChangePicture' => ['changePicture', 'api_contacts_change_picture'],
         'Forget' => ['forget', 'api_contacts_forget'],

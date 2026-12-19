@@ -7,7 +7,6 @@ import type { Link as CommandLink } from '@/shared/api/commands'
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
-import { CivilityMark } from '@/shared/ui/civility-mark'
 import { ContactAvatar } from '@/shared/ui/contact-avatar'
 import {
   Dialog,
@@ -22,6 +21,7 @@ import {
 import { EditableSection } from '@/shared/ui/editable-section'
 import { Input } from '@/shared/ui/input'
 import { Skeleton } from '@/shared/ui/skeleton'
+import { TitleMark } from '@/shared/ui/title-mark'
 import { useAddContact, useCollectContact, useRemoveContact } from '../mutations'
 import {
   contactCandidatesQuery,
@@ -87,7 +87,7 @@ function ContactList({ contacts, reach }: { contacts: OrganizationContact[]; rea
                 >
                   {fullNameOf(contact) || t('organizations.contacts.unnamed')}
                 </Link>
-                <CivilityMark civility={contact.title} />
+                <TitleMark title={contact.title} />
               </div>
               <p className="h-5 truncate text-muted-foreground text-sm">{detailsLineOf(contact)}</p>
             </div>

@@ -9,7 +9,7 @@ enum PersonIntent
     case Rename;
     case ChangeJobTitle;
     /** Log a contact's title. Never a member's, whose title is not logged. */
-    case ChangeCivility;
+    case ChangeTitle;
     case ChangeContactDetails;
     case ChangePicture;
     /** Erase a prospected person. Never a member, who is not a contact. */
@@ -21,6 +21,6 @@ enum PersonIntent
 
     public function concernsAContactOnly(): bool
     {
-        return in_array($this, [self::ChangeCivility, self::Forget, self::DismissPossibleDuplicate, self::Complete], true);
+        return in_array($this, [self::ChangeTitle, self::Forget, self::DismissPossibleDuplicate, self::Complete], true);
     }
 }

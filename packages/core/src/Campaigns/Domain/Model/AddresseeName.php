@@ -12,7 +12,7 @@ final readonly class AddresseeName
     public function __construct(
         public ?string $firstName,
         public ?string $lastName,
-        public string $civility,
+        public string $title,
         public ?string $jobTitle,
     ) {
     }

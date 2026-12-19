@@ -22,7 +22,7 @@ Each lane alone: [Contact](../event-storming/personal-data/contact.svg), [Duplic
   - Two kinds of address are refused. The first is a known tool's page that designates an organization (a LinkedIn or Welcome to the Jungle company page). The second is an address on a known tool's site that is none of its recognized pages.
   - A link belongs to a contact or to a member.
   - A person keeps their last three **former links**, whatever their source. These are the links they had before changing or removing them. Former links still recognize the person. They are never shown nor published. They are forgotten with the person (ADR 0139, 0159, ADR 0165).
-- **Title** (`Civility`): how to address a contact when their first name does not tell. It is Ms or Mr (Madame or Monsieur to the member), or X while it is unknown.
+- **Title** (`Title`): how to address a contact when their first name does not tell. It is Ms or Mr (Madame or Monsieur to the member), or X while it is unknown.
   - It is never absent. It is X for a contact collected without one, for a person saved before titles were logged, and when a member removes it. Any other value is refused.
   - It is logged for contacts only: a member's profile keeps X.
 - **Purpose** (`Purpose`): why the account keeps the person. It is a member's own profile (`Membership`), or a person the account prospects (`Prospecting`).
@@ -105,11 +105,11 @@ Each lane alone: [Contact](../event-storming/personal-data/contact.svg), [Duplic
 
 ## In the code
 
-- `src/PersonalData/{Domain,Application}`: natural persons' personal data. A `Person` has an account, a `Purpose`, a `PersonName`, a `Civility`, a job title, contact details, links (`ExternalReferences`) and former links, and a picture. A `Reader` reads it unmasked or masked (`PersonReading`, `Masking`). The port `Readers` gives the `Reader` (`readerFrom()`).
+- `src/PersonalData/{Domain,Application}`: natural persons' personal data. A `Person` has an account, a `Purpose`, a `PersonName`, a `Title`, a job title, contact details, links (`ExternalReferences`) and former links, and a picture. A `Reader` reads it unmasked or masked (`PersonReading`, `Masking`). The port `Readers` gives the `Reader` (`readerFrom()`).
 - A profile is collected by the `Gesture` of the member who opens the account or registers the newcomer (`Person::collect()`), and records `ProfileCollected`, by that member. A contact is collected by a `Reader` with the right, from a `NewContact`: the person, their `ContactCard` and their organizations (`collectAsContact()`). A contact to attach is collected from their `ContactCard` (`collectToAttach()`). The `Reader` stands for the `Gesture` of the other contexts (ADR 0193).
 - `src/PersonalData/Application`, in six modules (ADR 0206):
   - `Profile`, a member's own profile: `CollectTheMemberProfile`, `GiveTheProfileItsLoginEmail`, and `PresentMembers` (the service it publishes, with `MemberPresentation` and the port `MemberPresentationRetriever`);
-  - `Person`, a person's data, read and changed, whether a contact or a member's own profile: `RenamePerson`, `ChangeCivility` (for a contact only), `ChangeJobTitle`, `ChangePersonContactDetails`, `ChangePersonPicture`, `DiscardRemovedPicture`, and the queries `ViewPerson` and `ViewPersons` (batch);
+  - `Person`, a person's data, read and changed, whether a contact or a member's own profile: `RenamePerson`, `ChangeTitle` (for a contact only), `ChangeJobTitle`, `ChangePersonContactDetails`, `ChangePersonPicture`, `DiscardRemovedPicture`, and the queries `ViewPerson` and `ViewPersons` (batch);
   - `Contact`, a contact's life in the account. Its commands concern the persons an account prospects (ADR 0041, 0042). They need the right to manage personal data (ADR 0031):
     - `CollectContact` collects a contact for at least one organization, checked through the port `ProspectedOrganizations`. `ForgetContact` forgets one. `ForgetContactLeftUnattached` and `ForgetContactLeftWithoutOrganization` forget a contact when Prospecting reports it erased because nobody attached it, or left without an organization;
     - `CompareWithContact`, `CompleteContact` (ADR 0177);

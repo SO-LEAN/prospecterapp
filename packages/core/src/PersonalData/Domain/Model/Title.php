@@ -10,7 +10,7 @@ use Prospecter\Core\PersonalData\Domain\Exception\InvalidTitle;
  * How to address a contact when their first name does not tell. It is unknown until a member logs it. Every member
  * reads it unmasked, like the name (ADR 0129).
  */
-enum Civility: string
+enum Title: string
 {
     case Ms = 'ms';
     case Mr = 'mr';

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Prospecter\Core\PersonalData\Application\Contact\CollectContact;
 
 use Prospecter\Core\PersonalData\Domain\Exception\UnknownOrganization;
-use Prospecter\Core\PersonalData\Domain\Model\Civility;
 use Prospecter\Core\PersonalData\Domain\Model\ContactCard;
 use Prospecter\Core\PersonalData\Domain\Model\NewContact;
 use Prospecter\Core\PersonalData\Domain\Model\OrganizationId;
@@ -13,6 +12,7 @@ use Prospecter\Core\PersonalData\Domain\Model\Person;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\PersonName;
 use Prospecter\Core\PersonalData\Domain\Model\Reader;
+use Prospecter\Core\PersonalData\Domain\Model\Title;
 use Prospecter\Core\PersonalData\Domain\Port\ProspectedOrganizations;
 use Prospecter\Core\PersonalData\Domain\Port\Readers;
 use Prospecter\Core\PersonalData\Domain\Repository\PersonRepository;
@@ -58,7 +58,7 @@ final readonly class CollectContactHandler implements CommandHandler
         $card = new ContactCard(
             name: new PersonName($command->firstName, $command->lastName),
             contactDetails: new ContactDetails(Email::orNone($command->email), PhoneNumber::orNone($command->phoneNumber), $command->language),
-            civility: Civility::of($command->civility),
+            title: Title::of($command->title),
             jobTitle: $command->jobTitle,
             references: ExternalReferences::designating($command->links, Designated::Person),
         );

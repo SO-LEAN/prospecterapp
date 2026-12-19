@@ -68,7 +68,7 @@ final readonly class ContactComposition
         return new ContactResource(
             id: $contact->id,
             name: new PersonNameResource($contact->firstName, $contact->lastName),
-            title: $contact->civility,
+            title: $contact->title,
             jobTitle: $contact->jobTitle,
             contactDetails: PersonContactDetailsResource::of($contact),
             masked: $contact->masked,

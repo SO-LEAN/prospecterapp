@@ -1,19 +1,19 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { CivilityMark } from './civility-mark'
+import { TitleMark } from './title-mark'
 import { TooltipProvider } from './tooltip'
 
-function renderTheMark(civility: 'ms' | 'mr' | 'x') {
+function renderTheMark(title: 'ms' | 'mr' | 'x') {
   render(
     <TooltipProvider>
-      <CivilityMark civility={civility} />
+      <TitleMark title={title} />
     </TooltipProvider>,
   )
   return userEvent.setup()
 }
 
-describe('the mark of the civility of a contact', () => {
+describe('the mark of the title of a contact', () => {
   it('is named Madame, and says so on hover', async () => {
     const user = renderTheMark('ms')
 
@@ -30,7 +30,7 @@ describe('the mark of the civility of a contact', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Monsieur')
   })
 
-  it('shows nothing when the civility is unknown', () => {
+  it('shows nothing when the title is unknown', () => {
     renderTheMark('x')
 
     expect(screen.queryByRole('img')).not.toBeInTheDocument()

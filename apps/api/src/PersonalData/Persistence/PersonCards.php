@@ -62,7 +62,7 @@ final class PersonCards
             masked: $masked,
             firstName: $firstName,
             lastName: $lastName,
-            civility: PersonDocument::civilityOf($document)->value,
+            title: PersonDocument::titleOf($document)->value,
             jobTitle: $masked ? Masking::jobTitle($jobTitle) : $jobTitle,
             email: $emailMasked ? Masking::email($contact->email?->value) : $contact->email?->value,
             phoneNumber: $masked ? Masking::phoneNumber($contact->phoneNumber) : $contact->phoneNumber?->international(),

@@ -664,12 +664,12 @@ final class PublishedLanguageContext implements Context
         Expect::same($jobTitle, $answered?->jobTitle);
     }
 
-    #[Then('PersonalData répond que :name a la civilité :civility')]
-    public function personalDataAnswersTheCivility(string $name, string $civility): void
+    #[Then('PersonalData répond que :name a la civilité :title')]
+    public function personalDataAnswersTheTitle(string $name, string $title): void
     {
         $person = $this->scenario->personIdOf($name);
         $answered = array_find($this->names, static fn (ContactNameResponse $named): bool => $named->personId === $person);
-        Expect::same($civility, $answered?->civility);
+        Expect::same($title, $answered?->title);
     }
 
     #[When('un autre contexte demande à Prospecting, pour :member, quelles organisations désignent les noms :')]

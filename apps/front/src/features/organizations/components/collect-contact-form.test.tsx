@@ -70,7 +70,7 @@ describe('CollectContactForm', () => {
     expect(screen.getByLabelText('Prénom')).not.toHaveFocus()
   })
 
-  it('sends the civility chosen beside the name', async () => {
+  it('sends the title chosen beside the name', async () => {
     const { onSubmit, user } = renderForm()
 
     await user.click(screen.getByRole('combobox', { name: /^Civilité/ }))

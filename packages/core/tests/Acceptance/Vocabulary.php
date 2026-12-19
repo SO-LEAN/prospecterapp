@@ -48,7 +48,7 @@ final class Vocabulary
         'Rename' => 'changer le nom',
         'ChangePicture' => 'changer la photo',
         'ChangeJobTitle' => 'changer la fonction',
-        'ChangeCivility' => 'changer la civilité',
+        'ChangeTitle' => 'changer la civilité',
         'Forget' => 'effacer la fiche',
         'AddContact' => 'rattacher un contact',
         'RemoveContact' => 'retirer un contact',
@@ -171,7 +171,7 @@ final class Vocabulary
     ];
 
     /** The titles as a table names them, by their value in the requests. */
-    private const array CIVILITIES = [
+    private const array TITLES = [
         'Madame' => 'ms',
         'Monsieur' => 'mr',
         'inconnue' => 'x',
@@ -226,14 +226,14 @@ final class Vocabulary
      * A title left out is unknown. A title that the scenarios do not know is given as it is written, so that the use
      * case refuses it.
      */
-    public static function civility(?string $label): string
+    public static function title(?string $label): string
     {
-        return null === $label ? self::CIVILITIES['inconnue'] : self::CIVILITIES[$label] ?? $label;
+        return null === $label ? self::TITLES['inconnue'] : self::TITLES[$label] ?? $label;
     }
 
-    public static function describeCivility(string $civility): string
+    public static function describeTitle(string $title): string
     {
-        return (string) array_search($civility, self::CIVILITIES, true);
+        return (string) array_search($title, self::TITLES, true);
     }
 
     /**

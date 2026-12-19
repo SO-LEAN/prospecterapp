@@ -16,14 +16,14 @@ final readonly class PersonCard
     /**
      * @param list<ExternalLink>      $links              their links to outside tools, or a single link of stars when masked
      * @param list<PossibleDuplicate> $possibleDuplicates the contacts they resemble, given only to a reader with the right to manage personal data
-     * @param list<string>            $possibleIntents    the names of what the reader may do: Rename, ChangeJobTitle, ChangeCivility, ChangeContactDetails, ChangePicture, Forget
+     * @param list<string>            $possibleIntents    the names of what the reader may do: Rename, ChangeJobTitle, ChangeTitle, ChangeContactDetails, ChangePicture, Forget
      */
     public function __construct(
         public string $id,
         public bool $masked,
         public ?string $firstName,
         public ?string $lastName,
-        public string $civility,
+        public string $title,
         public ?string $jobTitle,
         public ?string $email,
         public ?string $phoneNumber,

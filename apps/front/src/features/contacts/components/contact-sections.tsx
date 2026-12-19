@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { CivilityField, civilitySchema, UNKNOWN_CIVILITY } from '@/shared/forms/civility'
 import { FormField } from '@/shared/forms/form-field'
 import {
   PersonContactDetailsFields,
@@ -19,6 +18,7 @@ import {
 } from '@/shared/forms/person-name'
 import { SectionForm } from '@/shared/forms/section-form'
 import { orNull } from '@/shared/forms/text'
+import { TitleField, titleSchema, UNKNOWN_TITLE } from '@/shared/forms/title'
 import { countryName } from '@/shared/lib/countries'
 import { Detail } from '@/shared/ui/detail'
 import { EditableSection } from '@/shared/ui/editable-section'
@@ -33,7 +33,7 @@ import {
 import { type Contact, organizationsOfContactQuery } from '../queries'
 import { jobTitleSchema } from '../schema'
 
-const nameAndTitleSchema = personNameSchema.extend({ title: civilitySchema })
+const nameAndTitleSchema = personNameSchema.extend({ title: titleSchema })
 
 const nameAndTitleFields = [...personNameFields, 'title'] as const
 
@@ -76,18 +76,18 @@ export function NameSection({ contact }: { contact: Contact }) {
           {(form) => (
             <>
               <PersonNameFields form={form} />
-              {contact._links.changeTitle && <CivilityField form={form} name="title" />}
+              {contact._links.changeTitle && <TitleField form={form} name="title" />}
             </>
           )}
         </SectionForm>
       )}
     >
       <Detail
-        label={t('fields.civility')}
-        invitation={contact._links.changeTitle ? t('fields.invitations.civility') : undefined}
+        label={t('fields.title')}
+        invitation={contact._links.changeTitle ? t('fields.invitations.title') : undefined}
         field="title"
       >
-        {title !== UNKNOWN_CIVILITY && t(`civilities.${title}`)}
+        {title !== UNKNOWN_TITLE && t(`titles.${title}`)}
       </Detail>
       <Detail label={t('fields.firstName')} invitation={t('fields.invitations.firstName')} field="firstName">
         {contact.name.firstName}

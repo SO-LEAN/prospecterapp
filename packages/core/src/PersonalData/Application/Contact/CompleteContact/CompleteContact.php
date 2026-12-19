@@ -16,7 +16,7 @@ final readonly class CompleteContact
     public function __construct(
         public string $readerId,
         public string $id,
-        public string $civility,
+        public string $title,
         public ?string $jobTitle,
         public ?string $email,
         public ?string $phoneNumber,

@@ -106,7 +106,7 @@ class CampaignsApiTest extends ApiTestCase
         $this->assertSame('Bonjour Grace Hopper,  chez ACME', $this->requestJson('GET', '/api/campaigns/'.$id.'/messages/'.$this->grace)['text']);
     }
 
-    public function testTheMessageAddressesAContactByTheirCivility(): void
+    public function testTheMessageAddressesAContactByTheirTitle(): void
     {
         $this->requestJson('PATCH', '/api/contacts/'.$this->grace.'/title', ['title' => 'ms']);
         $id = self::stringAt($this->requestJson('POST', '/api/campaigns', $this->aCampaign(message: 'Bonjour {title} {lastName},')), 'id');

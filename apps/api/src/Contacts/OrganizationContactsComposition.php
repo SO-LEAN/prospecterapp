@@ -44,7 +44,7 @@ final readonly class OrganizationContactsComposition
             fn (PersonCard $contact): OrganizationContactResource => new OrganizationContactResource(
                 id: $contact->id,
                 name: new PersonNameResource($contact->firstName, $contact->lastName),
-                title: $contact->civility,
+                title: $contact->title,
                 jobTitle: $contact->jobTitle,
                 contactDetails: new PersonContactDetailsResource($contact->email, $contact->phoneNumber, $contact->language, ExternalLinkResource::allOf($contact->links)),
                 masked: $contact->masked,

@@ -25,7 +25,7 @@ final readonly class ContactSupplement
      * @param list<ExternalReference> $links
      */
     public function __construct(
-        public Civility $civility = Civility::X,
+        public Title $title = Title::X,
         public ?string $jobTitle = null,
         public ?Email $email = null,
         public ?PhoneNumber $phoneNumber = null,
@@ -39,10 +39,10 @@ final readonly class ContactSupplement
      * @throws InvalidTitle|InvalidEmail|InvalidPhoneNumber|NotAWebAddress|ReferenceOfAnotherKind|UnrecognizedPage
      */
     // @phpstan-ignore prospecter.parameters (a value object listing its fields, as its constructor does)
-    public static function given(string $civility, ?string $jobTitle, ?string $email, ?string $phoneNumber, array $links): self
+    public static function given(string $title, ?string $jobTitle, ?string $email, ?string $phoneNumber, array $links): self
     {
         return new self(
-            Civility::of($civility),
+            Title::of($title),
             $jobTitle,
             Email::orNone($email),
             PhoneNumber::orNone($phoneNumber),

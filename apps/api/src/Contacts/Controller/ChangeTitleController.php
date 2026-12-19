@@ -15,7 +15,7 @@ use App\Shared\Resource\ProblemContent;
 use App\Shared\Resource\RevisionDescription;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
-use Prospecter\Core\PersonalData\Application\Person\ChangeCivility\ChangeCivility;
+use Prospecter\Core\PersonalData\Application\Person\ChangeTitle\ChangeTitle;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
@@ -49,7 +49,7 @@ final readonly class ChangeTitleController
     #[OA\Response(response: 422, description: 'Unknown title', content: new ProblemContent())]
     public function __invoke(string $id, #[MapRequestPayload] TitleInput $input, #[CurrentUser] User $user, #[MapQueryParameter(options: ['min_range' => 0], validationFailedStatusCode: 422)] ?int $revision = null): JsonResponse
     {
-        $this->commandBus->dispatch(new ChangeCivility(readerId: $user->memberId(), id: $id, civility: $input->title, executedAt: $this->clock->now()), $this->revisions->readAt($id, $revision));
+        $this->commandBus->dispatch(new ChangeTitle(readerId: $user->memberId(), id: $id, title: $input->title, executedAt: $this->clock->now()), $this->revisions->readAt($id, $revision));
 
         return $this->jsonResponses->of($this->contactComposition->read($user->memberId(), $id));
     }

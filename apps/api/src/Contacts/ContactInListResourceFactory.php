@@ -34,7 +34,7 @@ final readonly class ContactInListResourceFactory
         return new ContactInListResource(
             id: $contact->id,
             name: new PersonNameResource($contact->firstName, $contact->lastName),
-            title: $contact->civility,
+            title: $contact->title,
             jobTitle: $contact->jobTitle,
             contactDetails: PersonContactDetailsResource::of($contact),
             masked: $contact->masked,

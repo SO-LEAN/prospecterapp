@@ -523,7 +523,7 @@ export const fr = {
       'Aucun collègue ne peut recevoir ce contact : il faut le droit de gérer les données personnelles.',
   },
   fields: {
-    civility: 'Civilité',
+    title: 'Civilité',
     jobTitle: 'Fonction',
     corporateName: 'Raison sociale',
     form: 'Forme juridique',
@@ -566,7 +566,7 @@ export const fr = {
       observations: 'Ajouter une observation',
       address: 'Ajouter une adresse',
       jobTitle: 'Ajouter une fonction',
-      civility: 'Choisir la civilité',
+      title: 'Choisir la civilité',
       firstName: 'Ajouter le prénom',
       lastName: 'Ajouter le nom',
     },
@@ -906,7 +906,7 @@ export const fr = {
   },
   members: { unnamed: 'Membre sans nom' },
   /** A contact's title, keyed by its API value. */
-  civilities: { ms: 'Madame', mr: 'Monsieur', x: 'Non renseignée' },
+  titles: { ms: 'Madame', mr: 'Monsieur', x: 'Non renseignée' },
   temperatures: {
     title: 'Température',
     hot: 'Opportunité ouverte',

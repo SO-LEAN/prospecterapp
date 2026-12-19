@@ -51,7 +51,8 @@ final class Person implements ReleasesEvents
 
     private const int FORMER_REFERENCES_KEPT = 3;
 
-    private const string CIVILITY = 'civility';
+    /** The field's name in a completion. The contact recording's answer has always named it so. */
+    private const string TITLE = 'civility';
     private const string JOB_TITLE = 'jobTitle';
     private const string EMAIL = 'email';
     private const string PHONE_NUMBER = 'phoneNumber';
@@ -59,7 +60,7 @@ final class Person implements ReleasesEvents
 
     private ?File $picture = null;
     private ?string $jobTitle = null;
-    private Civility $civility = Civility::X;
+    private Title $title = Title::X;
     private Origin $origin = Origin::Hand;
     private ExternalReferences $references;
     /** @var list<ExternalReference> */
@@ -136,7 +137,7 @@ final class Person implements ReleasesEvents
     private static function carded(PersonId $id, AccountId $accountId, Purpose $purpose, ContactCard $card, \DateTimeImmutable $at): self
     {
         $person = new self($id, $accountId, $purpose, $card->name, $card->contactDetails, $at);
-        $person->civility = $card->civility;
+        $person->title = $card->title;
         $person->jobTitle = $card->jobTitle;
         $person->references = $card->references;
 
@@ -191,9 +192,9 @@ final class Person implements ReleasesEvents
         return $this->contactDetails;
     }
 
-    public function civility(): Civility
+    public function title(): Title
     {
-        return $this->civility;
+        return $this->title;
     }
 
     /**
@@ -352,10 +353,10 @@ final class Person implements ReleasesEvents
     /**
      * Only for a contact. A member's profile does not log a title.
      */
-    public function changeCivility(Civility $civility, Reader $by, \DateTimeImmutable $at): void
+    public function changeTitle(Title $title, Reader $by, \DateTimeImmutable $at): void
     {
-        $this->ensurePossible(PersonIntent::ChangeCivility, $by);
-        $this->civility = $civility;
+        $this->ensurePossible(PersonIntent::ChangeTitle, $by);
+        $this->title = $title;
         $this->modifiedAt = $at;
         $this->recordThat(new TitleChanged($this->accountId, $by->id, $this->id, $at));
     }
@@ -407,7 +408,7 @@ final class Person implements ReleasesEvents
             return;
         }
 
-        $this->civility = $completion->completes(self::CIVILITY) ? $supplement->civility : $this->civility;
+        $this->title = $completion->completes(self::TITLE) ? $supplement->title : $this->title;
         $this->jobTitle = $completion->completes(self::JOB_TITLE) ? $supplement->jobTitle : $this->jobTitle;
         $this->contactDetails = new ContactDetails(
             $completion->completes(self::EMAIL) ? $supplement->email : $this->contactDetails->email,
@@ -429,16 +430,16 @@ final class Person implements ReleasesEvents
         $linksToAdd = $this->references->roomFor($supplement->links);
 
         return new Completion()
-            ->with(self::CIVILITY, self::noted($this->civility), self::noted($supplement->civility))
+            ->with(self::TITLE, self::noted($this->title), self::noted($supplement->title))
             ->with(self::JOB_TITLE, $this->jobTitle, $supplement->jobTitle)
             ->with(self::EMAIL, $this->contactDetails->email?->value, $supplement->email?->value)
             ->with(self::PHONE_NUMBER, $this->contactDetails->phoneNumber?->value, $supplement->phoneNumber?->value)
             ->withSome(self::LINKS, filled: count($linksToAdd), left: count($linksNotHeld) - count($linksToAdd));
     }
 
-    private static function noted(Civility $civility): ?string
+    private static function noted(Title $title): ?string
     {
-        return Civility::X === $civility ? null : $civility->value;
+        return Title::X === $title ? null : $title->value;
     }
 
     public function changePicture(File $picture, Reader $by, \DateTimeImmutable $at): void
@@ -495,7 +496,7 @@ final class Person implements ReleasesEvents
         if (!PersonPossibilities::allows($intent, $by, $this->id, $this->purpose)) {
             throw match ($intent) {
                 PersonIntent::Forget => PersonalDataManagersOnly::because('Only a member allowed to manage personal data can forget a prospected person'),
-                PersonIntent::ChangeCivility => PersonalDataManagersOnly::because('Only a member allowed to manage personal data can change a contact\'s title'),
+                PersonIntent::ChangeTitle => PersonalDataManagersOnly::because('Only a member allowed to manage personal data can change a contact\'s title'),
                 PersonIntent::DismissPossibleDuplicate => PersonalDataManagersOnly::because('Only a member allowed to manage personal data can say a contact is not a duplicate'),
                 PersonIntent::Complete => PersonalDataManagersOnly::because('Only a member allowed to manage personal data can complete a contact'),
                 default => ThePersonOrAPersonalDataManagerOnly::because('Only the person or a member allowed to manage personal data can change this person\'s data'),

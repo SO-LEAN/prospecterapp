@@ -54,7 +54,7 @@ final readonly class CollectContactInput
             id: $id,
             firstName: $this->name->firstName,
             lastName: $this->name->lastName,
-            civility: $this->title,
+            title: $this->title,
             jobTitle: $this->jobTitle,
             email: $this->contactDetails->email,
             phoneNumber: $this->contactDetails->phoneNumber,
