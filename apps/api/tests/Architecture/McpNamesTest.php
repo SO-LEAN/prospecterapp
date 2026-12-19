@@ -27,7 +27,7 @@ class McpNamesTest extends KernelTestCase
         'set', 'update', 'delete',
         'add', 'remove', 'create', 'log', 'schedule', 'reschedule', 'cancel', 'mark', 'attach', 'detach',
         'tag', 'untag', 'open', 'close', 'start', 'stop', 'freeze', 'dismiss', 'complete', 'reopen',
-        'identify', 'record', 'retry', 'check', 'catch', 'sync', 'run',
+        'identify', 'record', 'retry', 'check', 'catch', 'sync', 'run', 'transfer',
     ];
 
     public function testEveryToolIsNamedByAKnownVerbThenItsObject(): void

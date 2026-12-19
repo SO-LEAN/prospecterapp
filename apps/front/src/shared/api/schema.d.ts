@@ -987,6 +987,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/contacts/{id}/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Transfer a contact to attach that I hold to a colleague of my account. The colleague holds them from then on, with the to-dos still to do. The exchanges I planned with them stay mine */
+        post: operations["post_api_contacts_transfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/exchanges/{id}/attachments": {
         parameters: {
             query?: never;
@@ -2933,6 +2950,13 @@ export interface components {
              */
             durationInMinutes: number | null;
         };
+        TransferInput: {
+            /**
+             * @description The id of the account's member who holds the contact from then on, among my team's members
+             * @default null
+             */
+            colleagueId: string | null;
+        };
         AttachmentInput: {
             /**
              * @description The upload that `UploadResource` names
@@ -4206,6 +4230,7 @@ export interface components {
             toDos?: components["schemas"]["LinkResource"];
             tags?: components["schemas"]["LinkResource"];
             proposedOrganization?: components["schemas"]["LinkResource"];
+            transfer?: components["schemas"]["LinkResource"];
             reimportGmail?: components["schemas"]["LinkResource"];
             opportunities?: components["schemas"]["LinkResource"];
             openOpportunity?: components["schemas"]["LinkResource"];
@@ -9322,6 +9347,73 @@ export interface operations {
             };
             /** @description The contact is unknown or belongs to another account */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_contacts_transfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferInput"];
+            };
+        };
+        responses: {
+            /** @description The colleague holds the contact */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or a contact another member holds */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown colleague */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description A contact attached to an organization: it belongs to the whole account */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No colleague given, or a colleague of another account */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

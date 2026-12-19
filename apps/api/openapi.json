@@ -4986,6 +4986,84 @@
                 }
             }
         },
+        "/api/contacts/{id}/transfers": {
+            "post": {
+                "tags": [
+                    "Contacts"
+                ],
+                "summary": "Transfer a contact to attach that I hold to a colleague of my account. The colleague holds them from then on, with the to-dos still to do. The exchanges I planned with them stay mine",
+                "operationId": "post_api_contacts_transfer",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TransferInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "The colleague holds the contact"
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a prospector, or a contact another member holds",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown colleague",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A contact attached to an organization: it belongs to the whole account",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "No colleague given, or a colleague of another account",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/exchanges/{id}/attachments": {
             "post": {
                 "tags": [
@@ -12242,6 +12320,17 @@
                 },
                 "type": "object"
             },
+            "TransferInput": {
+                "properties": {
+                    "colleagueId": {
+                        "description": "The id of the account's member who holds the contact from then on, among my team's members",
+                        "type": "string",
+                        "nullable": true,
+                        "default": null
+                    }
+                },
+                "type": "object"
+            },
             "AttachmentInput": {
                 "properties": {
                     "upload": {
@@ -15399,6 +15488,9 @@
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "proposedOrganization": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "transfer": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "reimportGmail": {

@@ -420,6 +420,13 @@
     "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepToDoOfAttachedContactPolicy",
     "inbox": true
   },
+  "prospecting-transfer-to-dos-of-transferred-contact": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["ContactToAttachTransferred.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\TransferToDoOfTransferredContactPolicy",
+    "inbox": true
+  },
   "prospecting-push-back-erasure-of-contact-to-attach": {
     "context": "prospecting",
     "sources": ["prospecter.prospecting.internal"],

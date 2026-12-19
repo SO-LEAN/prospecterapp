@@ -85,6 +85,7 @@ final readonly class ContactComposition
                 toDos: $timeline->toDos,
                 tags: $this->links->to('api_contacts_tags', ['id' => $id]),
                 proposedOrganization: $toAttach->proposedOrganization,
+                transfer: $toAttach->transfer,
                 reimportGmail: $mail->links->reimportGmail,
                 opportunities: $opportunities->opportunities,
                 openOpportunity: $opportunities->openOpportunity,
