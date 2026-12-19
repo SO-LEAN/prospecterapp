@@ -117,14 +117,15 @@ class AllOrNothingApiTest extends ApiTestCase
 
     public function testAnEmailTakenMeanwhileIsRefusedAtTheCommitWhichWritesNothing(): void
     {
+        $grace = self::stringAt($this->requestJson('POST', '/api/contacts', ['name' => ['firstName' => 'Grace', 'lastName' => 'Hopper'], 'organizationIds' => [$this->organization]]), 'id');
         $this->emailTakenMeanwhile()->takeTheNextEmail();
-        $before = $this->requestJson('GET', '/api/me')['contactDetails'];
+        $before = $this->requestJson('GET', '/api/contacts/'.$grace)['contactDetails'];
 
-        $problem = $this->requestJson('PATCH', '/api/me/contact-details', ['email' => 'anais@example.com']);
+        $problem = $this->requestJson('PATCH', '/api/contacts/'.$grace.'/contact-details', ['email' => 'grace@example.com']);
 
         $this->assertResponseStatusCodeSame(422);
         $this->assertSame('emailAlreadyUsed', $problem['reason']);
-        $this->assertSame($before, $this->requestJson('GET', '/api/me')['contactDetails']);
+        $this->assertSame($before, $this->requestJson('GET', '/api/contacts/'.$grace)['contactDetails']);
     }
 
     private function assertTheObservationsAreWritten(): void

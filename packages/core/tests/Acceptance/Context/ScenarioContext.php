@@ -23,6 +23,7 @@ use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Prospecter\Core\SharedKernel\Application\Exception\ErrorType;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
+use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -251,6 +252,16 @@ final class ScenarioContext implements Context
     public function me(): Member
     {
         return $this->application->members->get(new MemberId($this->application->signedIn()));
+    }
+
+    /**
+     * A member's profile holds the email the member signs in with, the only way its email changes (ADR 0032).
+     */
+    public function giveTheProfileItsEmail(MemberId $member, Person $profile, ?Email $email): void
+    {
+        if (null !== $email) {
+            $profile->receiveTheLoginEmail($email, $member, $this->application->now());
+        }
     }
 
     public function meAsReader(): Reader

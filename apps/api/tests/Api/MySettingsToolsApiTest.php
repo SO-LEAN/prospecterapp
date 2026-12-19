@@ -47,11 +47,11 @@ class MySettingsToolsApiTest extends ApiTestCase
 
     public function testTheAiChangesTheContactDetailsOfItsMember(): void
     {
-        $details = ['email' => 'michel@solean.test', 'phoneNumber' => '+33612345678', 'language' => 'FR', 'links' => ['https://www.linkedin.com/in/michel-durand']];
+        $details = ['email' => 'prospector@solean-it.io', 'phoneNumber' => '+33612345678', 'language' => 'FR', 'links' => ['https://www.linkedin.com/in/michel-durand']];
 
         $account = $this->assertTheToolActsAsItsEndpoint('update-my-contact-details', $details);
 
-        $this->assertSame('michel@solean.test', self::valueAt($account, 'contactDetails', 'email'));
+        $this->assertSame('+33 6 12 34 56 78', self::valueAt($account, 'contactDetails', 'phoneNumber'));
     }
 
     public function testTheAiGivesThePictureOfItsMemberByItsAddressOnTheWeb(): void

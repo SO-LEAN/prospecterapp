@@ -70,7 +70,9 @@ final class PersonalDataContext implements Context
         $person = $this->application->persons->get($this->scenario->profileOf($member));
         $theColleague = $this->application->readers->readerFrom($member->id());
         $person->rename(Vocabulary::personName($values), by: $theColleague, at: $this->application->now());
-        $person->changeContactDetails(Vocabulary::contactDetails($values), Vocabulary::personReferences($values), by: $theColleague, at: $this->application->now());
+        $contactDetails = Vocabulary::contactDetails($values);
+        $this->scenario->giveTheProfileItsEmail($member->id(), $person, $contactDetails->email);
+        $person->changeContactDetails($contactDetails, Vocabulary::personReferences($values), by: $theColleague, at: $this->application->now());
         $this->application->persons->save($person);
     }
 
