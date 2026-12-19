@@ -57,6 +57,10 @@ security:
                 failure_handler: App\Security\ApiAuthenticationEntryPoint
             entry_point: App\Security\ApiAuthenticationEntryPoint
             access_denied_handler: App\Security\ApiAccessDeniedHandler
+            # the super administrator in a member's place: each call that names the member runs as them (ADR 0262)
+            switch_user:
+                role: ROLE_SUPER_ADMIN
+                parameter: X-Switch-User
 
     access_control:
         - { path: ^/api/accounts/[^/]+/gmail-notifications$, roles: ROLE_GMAIL_PUSHER }
