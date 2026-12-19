@@ -6025,6 +6025,72 @@
                 "security": []
             }
         },
+        "/api/members": {
+            "get": {
+                "tags": [
+                    "Sign-in"
+                ],
+                "summary": "Find the member who signs in with an email, to take their place (super administrator)",
+                "operationId": "get_api_members_find",
+                "parameters": [
+                    {
+                        "name": "loginEmail",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "",
+                            "maxLength": 255
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The member found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FoundMemberResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a super administrator",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No member signs in with this email",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Missing or invalid email",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/me/sign-in": {
             "get": {
                 "tags": [
@@ -12207,6 +12273,16 @@
                 },
                 "type": "object"
             },
+            "MemberLookupQuery": {
+                "properties": {
+                    "loginEmail": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 255
+                    }
+                },
+                "type": "object"
+            },
             "SignUpInput": {
                 "properties": {
                     "corporateName": {
@@ -16624,6 +16700,32 @@
                     },
                     "_links": {
                         "$ref": "#/components/schemas/SignInLinksResource"
+                    }
+                },
+                "type": "object"
+            },
+            "FoundMemberLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "FoundMemberResource": {
+                "required": [
+                    "id",
+                    "_links"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/FoundMemberLinksResource"
                     }
                 },
                 "type": "object"

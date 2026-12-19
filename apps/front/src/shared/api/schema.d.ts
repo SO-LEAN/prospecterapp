@@ -1210,6 +1210,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find the member who signs in with an email, to take their place (super administrator) */
+        get: operations["get_api_members_find"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/sign-in": {
         parameters: {
             query?: never;
@@ -2967,6 +2984,10 @@ export interface components {
             /** @default  */
             code: string;
         };
+        MemberLookupQuery: {
+            /** @default  */
+            loginEmail: string;
+        };
         SignUpInput: {
             /** @default null */
             corporateName: string | null;
@@ -4593,6 +4614,13 @@ export interface components {
         SignInResource: {
             loginEmail: string;
             _links: components["schemas"]["SignInLinksResource"];
+        };
+        FoundMemberLinksResource: {
+            self: components["schemas"]["LinkResource"];
+        };
+        FoundMemberResource: {
+            id: string;
+            _links: components["schemas"]["FoundMemberLinksResource"];
         };
         UserPoolResource: {
             region: string;
@@ -10068,6 +10096,62 @@ export interface operations {
                 content?: never;
             };
             /** @description A missing code, a wrong one or a sign-up nobody made (`codeMismatch`), or an expired code (`codeExpired`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_members_find: {
+        parameters: {
+            query?: {
+                loginEmail?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The member found */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoundMemberResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a super administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No member signs in with this email */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Missing or invalid email */
             422: {
                 headers: {
                     [name: string]: unknown;
