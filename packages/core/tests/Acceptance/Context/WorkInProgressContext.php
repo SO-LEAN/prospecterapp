@@ -7,7 +7,7 @@ namespace Tests\Core\Acceptance\Context;
 use Behat\Behat\Context\Context;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultWorkInProgress\ConsultWorkInProgress;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewWorkInProgress\ViewWorkInProgress;
 use Prospecter\Core\Prospecting\Application\Agenda\WorkInProgress;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\Core\Acceptance\Expect;
@@ -25,7 +25,7 @@ final class WorkInProgressContext implements Context
     public function iLookAtWhatTheMemberHasInProgress(string $name): void
     {
         $myAccount = $this->application->members->get(new MemberId($this->application->signedIn()))->accountId();
-        $this->workInProgress = $this->application->consultWorkInProgress(new ConsultWorkInProgress($myAccount->value, $this->scenario->memberIdOf($name)->value, $this->application->now()));
+        $this->workInProgress = $this->application->viewWorkInProgress(new ViewWorkInProgress($myAccount->value, $this->scenario->memberIdOf($name)->value, $this->application->now()));
     }
 
     #[Then('/^"(?<name>[^"]+)" a (?<exchanges>\d+) échanges? planifiés? à venir et (?<toDos>\d+) actions? à faire$/u')]

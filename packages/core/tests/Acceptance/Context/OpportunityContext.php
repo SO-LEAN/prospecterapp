@@ -11,7 +11,6 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Prospecting\Contract\Event\OrganizationFactsChanged;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\ConsultOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\EraseOpportunity\EraseOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\ForgetInterlocutorOfForgottenContact\ForgetInterlocutorOfForgottenContact;
 use Prospecter\Core\Sales\Application\Opportunity\LoseOpportunity\LoseOpportunity;
@@ -21,6 +20,7 @@ use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunity\OpenOpportunit
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\ReviseOpportunity\ReviseOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\StageInSheet;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunity\ViewOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\WinOpportunity\WinOpportunity;
 use Prospecter\Core\Sales\Contract\Event\OpportunityFactsChanged;
 use Prospecter\Core\Sales\Domain\Event\OpportunityLost;
@@ -70,7 +70,7 @@ final class OpportunityContext implements Context
      */
     private array $opportunities = [];
     private ?string $last = null;
-    private ?OpportunitySheet $consulted = null;
+    private ?OpportunitySheet $viewed = null;
 
     /**
      * A stage is sent as the client sends it. A label the scenario does not know is sent as it is.
@@ -563,17 +563,17 @@ final class OpportunityContext implements Context
     #[Then('l\'opportunité :name a pour notes :notes')]
     public function theOpportunityHasTheNotes(string $name, string $notes): void
     {
-        $this->iConsultTheOpportunity($name);
+        $this->iViewTheOpportunity($name);
 
-        Expect::same($notes, $this->consultedSheet()->notes);
+        Expect::same($notes, $this->viewedSheet()->notes);
     }
 
     #[Then('l\'opportunité :name n\'a pas de notes')]
     public function theOpportunityHasNoNotes(string $name): void
     {
-        $this->iConsultTheOpportunity($name);
+        $this->iViewTheOpportunity($name);
 
-        Expect::same(null, $this->consultedSheet()->notes);
+        Expect::same(null, $this->viewedSheet()->notes);
     }
 
     #[Then('l\'opportunité :name s\'appelle :newName')]
@@ -625,15 +625,15 @@ final class OpportunityContext implements Context
     }
 
     #[When('je consulte l\'opportunité :name')]
-    public function iConsultTheOpportunity(string $name): void
+    public function iViewTheOpportunity(string $name): void
     {
-        $this->consulted = $this->application->consultOpportunity(new ConsultOpportunity($this->scenario->me()->id()->value, $this->idOf($name)));
+        $this->viewed = $this->application->viewOpportunity(new ViewOpportunity($this->scenario->me()->id()->value, $this->idOf($name)));
     }
 
     #[When('un prospecteur de :account consulte l\'opportunité :name')]
-    public function aProspectorOfConsultsTheOpportunity(string $account, string $name): void
+    public function aProspectorOfViewsTheOpportunity(string $account, string $name): void
     {
-        $this->consulted = $this->application->consultOpportunity(new ConsultOpportunity($this->prospectorOf($account), $this->idOf($name)));
+        $this->viewed = $this->application->viewOpportunity(new ViewOpportunity($this->prospectorOf($account), $this->idOf($name)));
     }
 
     #[Then('je lis l\'opportunité :')]
@@ -647,14 +647,14 @@ final class OpportunityContext implements Context
             $expected['close le'] = Vocabulary::describeFrenchMoment(Vocabulary::frenchMoment($expected['close le']));
         }
 
-        Expect::same($expected, array_intersect_key($this->described($this->consultedSheet()), $expected));
+        Expect::same($expected, array_intersect_key($this->described($this->viewedSheet()), $expected));
     }
 
     #[Then('sa fiche montre la frise :')]
     public function itsSheetShowsTheTimeline(TableNode $table): void
     {
         $labels = array_flip(array_map(static fn (OpportunityStage $stage): string => $stage->value, self::STAGES));
-        $shown = array_map(static fn (StageInSheet $entry): array => ['étape' => $labels[$entry->stage], 'depuis' => Vocabulary::describeFrenchMoment($entry->enteredAt)], $this->consultedSheet()->stages);
+        $shown = array_map(static fn (StageInSheet $entry): array => ['étape' => $labels[$entry->stage], 'depuis' => Vocabulary::describeFrenchMoment($entry->enteredAt)], $this->viewedSheet()->stages);
 
         Expect::same(array_map(static fn (array $row): array => ['étape' => $row['étape'], 'depuis' => Vocabulary::describeFrenchMoment(Vocabulary::frenchMoment($row['depuis']))], $table->getColumnsHash()), $shown);
     }
@@ -662,18 +662,18 @@ final class OpportunityContext implements Context
     #[Then('elle permet :intents')]
     public function itAllows(string $intents): void
     {
-        Expect::same(explode(', ', $intents), $this->consultedSheet()->possibleIntents);
+        Expect::same(explode(', ', $intents), $this->viewedSheet()->possibleIntents);
     }
 
     #[Then('elle vient de l\'échange avec :contact')]
     public function itComesFromTheExchange(string $contact): void
     {
-        Expect::same($this->exchangeWith($contact), $this->consultedSheet()->openedFromExchangeId);
+        Expect::same($this->exchangeWith($contact), $this->viewedSheet()->openedFromExchangeId);
     }
 
-    private function consultedSheet(): OpportunitySheet
+    private function viewedSheet(): OpportunitySheet
     {
-        return $this->consulted ?? throw new \LogicException(sprintf('The opportunity was not read: %s', $this->application->refusal()?->getMessage()));
+        return $this->viewed ?? throw new \LogicException(sprintf('The opportunity was not read: %s', $this->application->refusal()?->getMessage()));
     }
 
     /**

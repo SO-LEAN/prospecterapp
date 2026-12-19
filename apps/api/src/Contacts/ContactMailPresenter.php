@@ -8,13 +8,13 @@ use App\Contacts\Resource\ContactMailLinksResource;
 use App\Security\IntentLinks;
 use App\Security\User;
 use App\Shared\Links;
-use Prospecter\Core\Connectors\Application\MailImport\ConsultMailCatchUpIntents\ConsultMailCatchUpIntentsOutput;
+use Prospecter\Core\Connectors\Application\MailImport\ViewMailCatchUpIntents\ViewMailCatchUpIntentsOutput;
 
 /**
  * Presents what Connectors offers on a contact: catching up the e-mails exchanged with them. It takes the right to
  * manage personal data, because it imports them (ADR 0081, 0176). One presenter serves one call (ADR 0085).
  */
-final class ContactMailPresenter implements ConsultMailCatchUpIntentsOutput
+final class ContactMailPresenter implements ViewMailCatchUpIntentsOutput
 {
     private const string CATCH_UP = 'CatchUpGmail';
 

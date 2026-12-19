@@ -8,7 +8,7 @@ use App\Shared\Persistence\Documents;
 use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Prospecter\Core\Accounts\Application\Port\MemberRetriever;
-use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\MemberResponse;
+use Prospecter\Core\Accounts\Contract\Service\ViewMembers\MemberResponse;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Accounts\Domain\Rule\AdministrationRight;
 use Prospecter\Core\Accounts\Domain\Rule\PersonalDataRight;

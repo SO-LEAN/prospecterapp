@@ -1,5 +1,5 @@
 # language: fr
-@ChangeMyPlatforms @ConsultMyPlatforms
+@ChangeMyPlatforms @ViewMyPlatforms
 Fonctionnalité: Mes plateformes de prospection
   En tant que membre
   Je veux garder mes liens vers mes plateformes de prospection (LinkedIn, Malt, Collective.work, Free-Work…)

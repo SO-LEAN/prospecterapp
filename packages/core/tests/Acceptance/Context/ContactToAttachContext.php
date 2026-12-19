@@ -13,13 +13,13 @@ use Prospecter\Core\PersonalData\Domain\Model\ContactCard;
 use Prospecter\Core\PersonalData\Domain\Model\Person;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\PersonName;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultColleaguesToTransferTo\ConsultColleaguesToTransferTo;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultContactToAttach\ConsultContactToAttach;
 use Prospecter\Core\Prospecting\Application\Contact\EraseContactLeftUnattached\EraseContactLeftUnattached;
 use Prospecter\Core\Prospecting\Application\Contact\HandOverContactToAttach\HandOverContactToAttach;
 use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\ProposedOrganization;
 use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\ProposeOrganizationToAttach;
 use Prospecter\Core\Prospecting\Application\Contact\TransferContact\TransferContact;
+use Prospecter\Core\Prospecting\Application\Contact\ViewColleaguesToTransferTo\ViewColleaguesToTransferTo;
+use Prospecter\Core\Prospecting\Application\Contact\ViewContactToAttach\ViewContactToAttach;
 use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanExchange\PlanExchange;
 use Prospecter\Core\Prospecting\Contract\Event\UnattachedContactErased;
@@ -200,7 +200,7 @@ final class ContactToAttachContext implements Context
     public function iLookToWhomToTransfer(string $contact, TableNode $members): void
     {
         $memberIds = array_map(fn (array $row): string => $this->memberIdNamed((string) $row[0]), $members->getRows());
-        $this->colleagues = $this->application->consultColleaguesToTransferTo(new ConsultColleaguesToTransferTo($this->application->signedIn(), $this->scenario->personIdOf($contact), $memberIds));
+        $this->colleagues = $this->application->viewColleaguesToTransferTo(new ViewColleaguesToTransferTo($this->application->signedIn(), $this->scenario->personIdOf($contact), $memberIds));
     }
 
     #[Then('on me propose de le transférer à :')]
@@ -313,7 +313,7 @@ final class ContactToAttachContext implements Context
 
     private function contactToAttachHeldBy(MemberId $member, string $name): ?ContactToAttachInList
     {
-        return $this->application->consultContactToAttach(new ConsultContactToAttach($member->value, $this->scenario->personIdOf($name)));
+        return $this->application->viewContactToAttach(new ViewContactToAttach($member->value, $this->scenario->personIdOf($name)));
     }
 
     private function contactToAttach(string $name): ?ContactToAttachInList

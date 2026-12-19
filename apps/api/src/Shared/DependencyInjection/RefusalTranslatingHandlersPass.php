@@ -23,7 +23,7 @@ use Symfony\Component\DependencyInjection\Reference;
  * - An event handler, a translator, is registered on the event bus as it is: it runs within the command that
  *   publishes, inside that command's decorators (ADR 0203).
  * - A query handler is injected as a QueryHandler named after its intent:
- *   `#[Target] QueryHandler $consultOrganization` for `ConsultOrganizationHandler`.
+ *   `#[Target] QueryHandler $viewOrganization` for `ViewOrganizationHandler`.
  */
 final class RefusalTranslatingHandlersPass implements CompilerPassInterface
 {
@@ -75,7 +75,7 @@ final class RefusalTranslatingHandlersPass implements CompilerPassInterface
     }
 
     /**
-     * `ConsultOrganizationHandler` has the intent `consultOrganization`.
+     * `ViewOrganizationHandler` has the intent `viewOrganization`.
      */
     private function intentOf(string $handler): string
     {

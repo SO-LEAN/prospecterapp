@@ -16,7 +16,7 @@ use Prospecter\Core\Accounts\Application\Member\RemoveAMember\RemoveAMember;
 use Prospecter\Core\Accounts\Application\Member\RequestMyEmailChange\RequestMyEmailChange;
 use Prospecter\Core\Accounts\Application\Member\Teammate;
 use Prospecter\Core\Accounts\Contract\Event\MemberRemoved;
-use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembers;
+use Prospecter\Core\Accounts\Contract\Service\ViewMembers\ViewMembers;
 use Prospecter\Core\Accounts\Domain\Model\Member;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\PersonalData\Application\Profile\GiveTheProfileItsLoginEmail\GiveTheProfileItsLoginEmail;
@@ -148,9 +148,9 @@ final class MemberContext implements Context
     }
 
     #[When('je consulte mon équipe')]
-    public function iConsultMyTeam(): void
+    public function iViewMyTeam(): void
     {
-        $this->team = $this->application->consultMyTeam();
+        $this->team = $this->application->viewMyTeam();
     }
 
     #[Then('mon équipe est :')]
@@ -276,6 +276,6 @@ final class MemberContext implements Context
     {
         $id = $this->scenario->memberNamed($name)->id()->value;
 
-        return $this->application->consultMembers(new ConsultMembers([$id]))[$id]->readsPersonalData ?? false;
+        return $this->application->viewMembers(new ViewMembers([$id]))[$id]->readsPersonalData ?? false;
     }
 }

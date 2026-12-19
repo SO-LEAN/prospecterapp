@@ -1,5 +1,5 @@
 # language: fr
-@ChangePersonContactDetails @CollectContact @ConsultPerson @ForgetContact
+@ChangePersonContactDetails @CollectContact @ViewPerson @ForgetContact
 Fonctionnalité: Noter les liens d'un contact
   En tant que prospecteur
   Je veux noter les liens d'un contact vers LinkedIn, Malt ou tout autre outil

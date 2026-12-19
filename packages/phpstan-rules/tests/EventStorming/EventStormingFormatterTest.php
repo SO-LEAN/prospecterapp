@@ -40,9 +40,9 @@ final class EventStormingFormatterTest extends TestCase
     public function testViewsOfAContextStillSharingALabelFailTheGenerationThatNamesTheirQueries(): void
     {
         $output = new WrittenOutput();
-        $exit = self::formatter()->formatErrors(self::analysisOfViews(['ConsultTimeline' => 'Agenda', 'ConsultPlanning' => 'Agenda', 'ConsultHistory' => 'Timeline']), $output);
+        $exit = self::formatter()->formatErrors(self::analysisOfViews(['ViewTimeline' => 'Agenda', 'ViewPlanning' => 'Agenda', 'ViewHistory' => 'Timeline']), $output);
 
-        self::assertSame([1, '', ["These queries give their views the same label:\nTill: ConsultHistory, ConsultTimeline"]], [$exit, $output->raw, $output->lines]);
+        self::assertSame([1, '', ["These queries give their views the same label:\nTill: ViewHistory, ViewTimeline"]], [$exit, $output->raw, $output->lines]);
     }
 
     private static function formatter(): EventStormingFormatter

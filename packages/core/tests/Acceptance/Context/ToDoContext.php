@@ -9,10 +9,6 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Prospecting\Application\ToDo\ConsultMyToDos\ConsultMyToDos;
-use Prospecter\Core\Prospecting\Application\ToDo\ConsultOrganizationToDos\ConsultOrganizationToDos;
-use Prospecter\Core\Prospecting\Application\ToDo\ConsultToDo\ConsultToDo;
-use Prospecter\Core\Prospecting\Application\ToDo\ConsultToDos\ConsultToDos;
 use Prospecter\Core\Prospecting\Application\ToDo\EraseToDo\EraseToDo;
 use Prospecter\Core\Prospecting\Application\ToDo\EraseToDoOfForgottenContact\EraseToDoOfForgottenContact;
 use Prospecter\Core\Prospecting\Application\ToDo\KeepToDoOfAttachedContact\KeepToDoOfAttachedContact;
@@ -23,6 +19,10 @@ use Prospecter\Core\Prospecting\Application\ToDo\StopKeepingToDo\StopKeepingToDo
 use Prospecter\Core\Prospecting\Application\ToDo\TickOffToDo\TickOffToDo;
 use Prospecter\Core\Prospecting\Application\ToDo\TransferToDo\TransferToDo;
 use Prospecter\Core\Prospecting\Application\ToDo\UntickToDo\UntickToDo;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewMyToDos\ViewMyToDos;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewOrganizationToDos\ViewOrganizationToDos;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewToDo\ViewToDo;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewToDos\ViewToDos;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 use Prospecter\Core\Prospecting\Domain\Event\ToDoLeftWithoutOrganization;
 use Prospecter\Core\Prospecting\Domain\Event\ToDoTransferred;
@@ -45,7 +45,7 @@ final class ToDoContext implements Context
     private array $noted = [];
     /** @var list<ToDoInList>|null */
     private ?array $mine = null;
-    private ?ToDoInList $consulted = null;
+    private ?ToDoInList $viewed = null;
 
     #[Given('/^(?<done>j\'ai noté|je note) à faire pour "(?<for>[^"]+)" "(?<text>[^"]*)" pour le (?<day>\S+)(?: à (?<time>\S+))?$/')]
     public function iNoteAToDo(string $done, string $for, string $text, string $day, string $time = ''): void
@@ -103,23 +103,23 @@ final class ToDoContext implements Context
     }
 
     #[When('je consulte mes actions à faire')]
-    public function iConsultMyToDos(): void
+    public function iViewMyToDos(): void
     {
-        $this->mine = $this->application->consultMyToDos(new ConsultMyToDos($this->application->signedIn()))?->toDos;
+        $this->mine = $this->application->viewMyToDos(new ViewMyToDos($this->application->signedIn()))?->toDos;
     }
 
     #[When('je la consulte')]
-    public function iConsultIt(): void
+    public function iViewIt(): void
     {
-        $this->consulted = $this->application->consultToDo(new ConsultToDo($this->theToDo()));
+        $this->viewed = $this->application->viewToDo(new ViewToDo($this->theToDo()));
     }
 
     #[Then('je peux sur l\'action à faire :')]
     public function iMayOnTheToDo(TableNode $table): void
     {
-        $consulted = Expect::present($this->consulted, sprintf('The to-do was expected, got: %s', $this->application->refusal()?->getMessage()));
+        $viewed = Expect::present($this->viewed, sprintf('The to-do was expected, got: %s', $this->application->refusal()?->getMessage()));
 
-        Expect::same($table->getColumn(0), Vocabulary::describeIntents($consulted->possibleIntents));
+        Expect::same($table->getColumn(0), Vocabulary::describeIntents($viewed->possibleIntents));
     }
 
     #[When('l\'action à faire à effacer est publiée de nouveau')]
@@ -320,8 +320,8 @@ final class ToDoContext implements Context
     private function toDosOf(string $name): array
     {
         $toDos = $this->scenario->isAnOrganization($name)
-            ? $this->application->consultOrganizationToDos(new ConsultOrganizationToDos($this->scenario->idOf($name)))
-            : $this->application->consultToDos(new ConsultToDos($this->application->signedIn(), $this->scenario->personIdOf($name)));
+            ? $this->application->viewOrganizationToDos(new ViewOrganizationToDos($this->scenario->idOf($name)))
+            : $this->application->viewToDos(new ViewToDos($this->application->signedIn(), $this->scenario->personIdOf($name)));
         $toDos = Expect::present($toDos, sprintf('The to-dos were expected, got: %s', $this->application->refusal()?->getMessage()));
 
         return $toDos->toDos;

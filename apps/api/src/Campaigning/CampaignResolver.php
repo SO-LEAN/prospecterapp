@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Campaigning;
 
 use App\Security\User;
-use Prospecter\Core\Campaigns\Application\Campaign\ConsultCampaign\ConsultCampaign;
-use Prospecter\Core\Campaigns\Application\Campaign\ConsultCampaign\KeptCampaign;
+use Prospecter\Core\Campaigns\Application\Campaign\ViewCampaign\KeptCampaign;
+use Prospecter\Core\Campaigns\Application\Campaign\ViewCampaign\ViewCampaign;
 use Prospecter\Core\Campaigns\Application\CampaignSheet;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -24,7 +24,7 @@ final readonly class CampaignResolver implements ValueResolverInterface
 {
     private const string ANY_CLOCK = 'UTC';
 
-    public function __construct(#[Target] private QueryHandler $consultCampaign, private Security $security, private ClockInterface $clock)
+    public function __construct(#[Target] private QueryHandler $viewCampaign, private Security $security, private ClockInterface $clock)
     {
     }
 
@@ -46,7 +46,7 @@ final readonly class CampaignResolver implements ValueResolverInterface
     public function read(User $member, string $id): CampaignSheet
     {
         $kept = new KeptCampaign();
-        $this->consultCampaign->__invoke(new ConsultCampaign(memberId: $member->memberId(), campaignId: $id, timeZone: self::ANY_CLOCK, at: $this->clock->now()), $kept);
+        $this->viewCampaign->__invoke(new ViewCampaign(memberId: $member->memberId(), campaignId: $id, timeZone: self::ANY_CLOCK, at: $this->clock->now()), $kept);
 
         return $kept->campaign ?? throw new \LogicException('The campaign was not presented');
     }

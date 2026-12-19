@@ -13,10 +13,10 @@ use Prospecter\Core\Connectors\Application\AccountClient;
 use Prospecter\Core\Connectors\Application\Connection\AskForAuthorization\AskForAuthorization;
 use Prospecter\Core\Connectors\Application\Connection\CheckMyConnection\CheckMyConnection;
 use Prospecter\Core\Connectors\Application\Connection\Connect\Connect;
-use Prospecter\Core\Connectors\Application\Connection\ConsultMyConnections\KeptConnections;
 use Prospecter\Core\Connectors\Application\Connection\Disconnect\Disconnect;
 use Prospecter\Core\Connectors\Application\Connection\DisconnectTheRemovedMember\DisconnectTheRemovedMember;
 use Prospecter\Core\Connectors\Application\Connection\MyConnection;
+use Prospecter\Core\Connectors\Application\Connection\ViewMyConnections\KeptConnections;
 use Prospecter\Core\Connectors\Domain\Model\ClientCredentials;
 use Prospecter\Core\Connectors\Domain\Model\Provider;
 use Prospecter\Core\Connectors\Domain\Model\Scope;
@@ -191,9 +191,9 @@ final class ConnectorContext implements Context
     }
 
     #[When('je consulte mes connecteurs')]
-    public function iConsultMyConnectors(): void
+    public function iViewMyConnectors(): void
     {
-        $this->myConnections = $this->application->consultMyConnections();
+        $this->myConnections = $this->application->viewMyConnections();
     }
 
     #[Then('ma connexion Google est :state, au compte :account')]
@@ -255,7 +255,7 @@ final class ConnectorContext implements Context
 
     private function myConnections(): ?KeptConnections
     {
-        return $this->myConnections ??= $this->application->consultMyConnections();
+        return $this->myConnections ??= $this->application->viewMyConnections();
     }
 
     #[Given('aucun client Google ne sert mon compte')]
@@ -294,13 +294,13 @@ final class ConnectorContext implements Context
     #[Then('Google est proposé à un prospecteur de :account')]
     public function googleIsOfferedToAProspector(string $account): void
     {
-        Expect::same([self::GOOGLE], self::providersOffered($this->application->consultMyConnections($this->prospectorOf($account))));
+        Expect::same([self::GOOGLE], self::providersOffered($this->application->viewMyConnections($this->prospectorOf($account))));
     }
 
     #[Then('Google n\'est pas proposé à un prospecteur de :account')]
     public function googleIsNotOfferedToAProspector(string $account): void
     {
-        Expect::same([], self::providersOffered($this->application->consultMyConnections($this->prospectorOf($account))));
+        Expect::same([], self::providersOffered($this->application->viewMyConnections($this->prospectorOf($account))));
     }
 
     #[Given('un prospecteur de :account a connecté son compte Google')]
@@ -321,7 +321,7 @@ final class ConnectorContext implements Context
     #[Then('la connexion Google du prospecteur de :account est :state')]
     public function theConnectionOfTheProspectorIs(string $account, string $state): void
     {
-        $connections = $this->application->consultMyConnections($this->prospectorOf($account))->connections ?? [];
+        $connections = $this->application->viewMyConnections($this->prospectorOf($account))->connections ?? [];
         $connection = array_find($connections, static fn (MyConnection $connection): bool => self::GOOGLE === $connection->provider);
 
         Expect::same(self::STATES[$state], $connection?->state);

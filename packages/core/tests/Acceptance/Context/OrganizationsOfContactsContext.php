@@ -8,10 +8,10 @@ use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\ConsultOrganizationsOfContacts;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\OrganizationOfContact;
 use Prospecter\Core\Prospecting\Application\Contact\ListOrganizationContacts\ListOrganizationContacts;
 use Prospecter\Core\Prospecting\Application\Contact\ListOrganizationContacts\OrganizationContacts;
+use Prospecter\Core\Prospecting\Application\Contact\ViewOrganizationsOfContacts\OrganizationOfContact;
+use Prospecter\Core\Prospecting\Application\Contact\ViewOrganizationsOfContacts\ViewOrganizationsOfContacts;
 use Tests\Core\Acceptance\Expect;
 
 /**
@@ -31,13 +31,13 @@ final class OrganizationsOfContactsContext implements Context
     private string $askedOrganization = '';
 
     #[When('je consulte les contacts de :name')]
-    public function iConsultTheContactsOf(string $name): void
+    public function iViewTheContactsOf(string $name): void
     {
         $this->contactsOfTheOrganization = $this->application->listOrganizationContacts(new ListOrganizationContacts($this->scenario->idOf($name)));
     }
 
     #[When('je consulte les contacts d\'une organisation inconnue')]
-    public function iConsultTheContactsOfAnUnknownOrganization(): void
+    public function iViewTheContactsOfAnUnknownOrganization(): void
     {
         $this->askedOrganization = $this->application->newIdentity();
         $this->contactsOfTheOrganization = $this->application->listOrganizationContacts(new ListOrganizationContacts($this->askedOrganization));
@@ -58,10 +58,10 @@ final class OrganizationsOfContactsContext implements Context
     }
 
     #[When('je consulte les organisations de mes contacts :')]
-    public function iConsultTheOrganizationsOfMyContacts(TableNode $contacts): void
+    public function iViewTheOrganizationsOfMyContacts(TableNode $contacts): void
     {
         $this->asked = array_combine(array_map($this->scenario->personIdOf(...), $contacts->getColumn(0)), $contacts->getColumn(0));
-        $this->organizations = $this->application->consultOrganizationsOfContacts(new ConsultOrganizationsOfContacts($this->application->signedIn(), array_keys($this->asked))) ?? [];
+        $this->organizations = $this->application->viewOrganizationsOfContacts(new ViewOrganizationsOfContacts($this->application->signedIn(), array_keys($this->asked))) ?? [];
     }
 
     #[Then('je vois les organisations de mes contacts :')]

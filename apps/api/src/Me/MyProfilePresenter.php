@@ -7,14 +7,14 @@ namespace App\Me;
 use App\Me\Resource\MyProfileLinksResource;
 use App\Shared\Links;
 use App\Shared\Resource\LinkResource;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPerson\ConsultPersonOutput;
+use Prospecter\Core\PersonalData\Application\Person\ViewPerson\ViewPersonOutput;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 
 /**
  * Presents what PersonalData shows of my profile: my card, and a link per intent it offers me. One presenter serves one
  * call (ADR 0085).
  */
-final class MyProfilePresenter implements ConsultPersonOutput
+final class MyProfilePresenter implements ViewPersonOutput
 {
     private const array ROUTES = [
         'Rename' => ['changeMyName', 'api_me_change_name'],

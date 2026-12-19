@@ -10,15 +10,15 @@ use App\Prospecting\Resource\OrganizationToFollowUpResource;
 use App\Prospecting\Resource\WhoToFollowUpLinksResource;
 use App\Prospecting\Resource\WhoToFollowUpResource;
 use App\Shared\Links;
-use Prospecter\Core\Prospecting\Application\Organization\ConsultWhoToFollowUp\ConsultWhoToFollowUpOutput;
-use Prospecter\Core\Prospecting\Application\Organization\ConsultWhoToFollowUp\OrganizationToFollowUp;
-use Prospecter\Core\Prospecting\Application\Organization\ConsultWhoToFollowUp\WhoToFollowUp;
+use Prospecter\Core\Prospecting\Application\Organization\ViewWhoToFollowUp\OrganizationToFollowUp;
+use Prospecter\Core\Prospecting\Application\Organization\ViewWhoToFollowUp\ViewWhoToFollowUpOutput;
+use Prospecter\Core\Prospecting\Application\Organization\ViewWhoToFollowUp\WhoToFollowUp;
 
 /**
  * Presents the organizations to follow up, each linking its page. Every prospector reads an organization's page, so
  * the link needs no role. It is built for one call and keeps the resource (ADR 0085).
  */
-final class WhoToFollowUpPresenter implements ConsultWhoToFollowUpOutput
+final class WhoToFollowUpPresenter implements ViewWhoToFollowUpOutput
 {
     public private(set) WhoToFollowUpResource $resource;
 

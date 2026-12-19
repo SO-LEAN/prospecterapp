@@ -13,8 +13,8 @@ use App\Exchanges\Resource\AuthorResource;
 use App\PersonalData\Resource\PersonNameResource;
 use App\Security\IntentLinks;
 use App\Shared\Links;
-use Prospecter\Core\Campaigns\Application\Campaign\ConsultCampaign\ConsultCampaign;
 use Prospecter\Core\Campaigns\Application\Campaign\ListCampaigns\ListCampaigns;
+use Prospecter\Core\Campaigns\Application\Campaign\ViewCampaign\ViewCampaign;
 use Prospecter\Core\Campaigns\Application\CampaignSheet;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
@@ -32,7 +32,7 @@ final readonly class CampaignComposition
 
     public function __construct(
         #[Target]
-        private QueryHandler $consultCampaign,
+        private QueryHandler $viewCampaign,
         #[Target]
         private QueryHandler $listCampaigns,
         private PersonsOfAViewComposition $personsOfAView,
@@ -48,7 +48,7 @@ final readonly class CampaignComposition
     public function read(string $reader, string $id, ?string $timeZone = null): CampaignResource
     {
         $presenter = new CampaignPresenter($this->links, $this->intentLinks);
-        $this->consultCampaign->__invoke(new ConsultCampaign(memberId: $reader, campaignId: $id, timeZone: $timeZone ?? self::NO_CLOCK, at: $this->clock->now()), $presenter);
+        $this->viewCampaign->__invoke(new ViewCampaign(memberId: $reader, campaignId: $id, timeZone: $timeZone ?? self::NO_CLOCK, at: $this->clock->now()), $presenter);
         $campaign = $presenter->campaign;
         $authors = $this->personsOfAView->shownTo($reader, [], [$campaign->authorId])->members;
 

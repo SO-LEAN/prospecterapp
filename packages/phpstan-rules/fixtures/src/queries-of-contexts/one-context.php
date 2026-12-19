@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Fixtures;
 
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultTimeline\ConsultTimeline;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewTimeline\ViewTimeline;
 use Prospecter\Core\Prospecting\Contract\Service\NameOrganizationsOfContacts\NameOrganizationsOfContacts;
 
 final readonly class AsksOneContext
@@ -14,8 +14,8 @@ final readonly class AsksOneContext
         return new NameOrganizationsOfContacts('account', ['person']);
     }
 
-    public function timeline(): ConsultTimeline
+    public function timeline(): ViewTimeline
     {
-        return new ConsultTimeline(prospectorId: 'prospector', personId: 'person', asOf: new \DateTimeImmutable('2026-11-27'));
+        return new ViewTimeline(prospectorId: 'prospector', personId: 'person', asOf: new \DateTimeImmutable('2026-11-27'));
     }
 }

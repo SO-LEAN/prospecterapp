@@ -53,11 +53,11 @@ Each lane alone: [Calendar](../event-storming/connectors/calendar.svg), [Client]
 ## Rules
 
 - An administrator of the account configures its client at a provider, or replaces it with another one (`ConfigureClient`). The administrator also removes it (`RemoveClient`). The removal is refused when there is no client (`NoClient`). Configuring the first client records `ClientConfigured`, replacing it records `ClientReplaced`, and removing it records `ClientRemoved`.
-  - Only administrators see the client, and only its id. Its secret is never returned (`ConsultMyAccountClients`).
+  - Only administrators see the client, and only its id. Its secret is never returned (`ViewMyAccountClients`).
   - Any other member is refused (`NotTheAdministrator`). Accounts tells whether a member is an administrator (`Members`).
   - An account's client serves only that account. There is no instance-wide client.
 - A provider is offered only while a client of the member's account serves it.
-  - Without such a client, the member is not offered the provider. `ConsultMyConnections` presents the providers offered, with their client's id.
+  - Without such a client, the member is not offered the provider. `ViewMyConnections` presents the providers offered, with their client's id.
   - An authorization asked of a provider without a client is refused (`ProviderUnavailable`).
   - The code is exchanged with the account's client.
 - A member asks for an authorization (`AskForAuthorization`). The client draws its `state` and its verifier. The provider brings them back with a code. While the authorization is waiting, that code connects the member's account (`Connect`).
@@ -98,17 +98,17 @@ Each lane alone: [Calendar](../event-storming/connectors/calendar.svg), [Client]
   - The request is identified by its exchange. So the provider creates the conference once, however many times the exchange is pushed.
   - The link that the provider returns is published (`VideoCallLinkCreated`, recorded by `Connection::push()`). Prospecting keeps it on the exchange. The exchange is then pushed again with it (ADR 0137).
   - An event that asks for nothing keeps the conference that the provider has.
-- Only the holder views an exchange's push state, and only while they have a connection (`ConsultExchangeSync`).
+- Only the holder views an exchange's push state, and only while they have a connection (`ViewExchangeSync`).
   - The state is the one that the exchange's entry keeps.
   - An exchange that the holder planned, still to come and never pushed, is pending. While their connection is to reconnect, the reason is `toReconnect`.
   - There is no state for another member's exchange, nor for a past exchange never pushed.
-  - The holder's connections count their upcoming exchanges that are synced and failed (`ConsultMyConnections`).
+  - The holder's connections count their upcoming exchanges that are synced and failed (`ViewMyConnections`).
 - The holder pushes their exchange again (`RetryPush`). Anyone else is refused (`NotTheHolder`). The holder can also push all their failed exchanges again (`RetryFailedPushes`). Each exchange is read again from Prospecting, as the reaction does.
-- Some facts push the member's upcoming exchanges (`PushUpcomingExchanges`): the member connected for the first time (`Connected`) or again (`Reconnected`), or their calendar was created again (`CalendarRecreated`). The push covers the exchanges they still have planned from that moment on. It takes the 40 soonest, read from Prospecting (`ConsultPlannedExchangesService`).
+- Some facts push the member's upcoming exchanges (`PushUpcomingExchanges`): the member connected for the first time (`Connected`) or again (`Reconnected`), or their calendar was created again (`CalendarRecreated`). The push covers the exchanges they still have planned from that moment on. It takes the 40 soonest, read from Prospecting (`ViewPlannedExchangesService`).
 - An administrator of the account names its client's topic and the service account that pushes its notifications (`ConfigureMailboxNotifications`). The administrator also removes them (`RemoveMailboxNotifications`). Naming them records `MailboxNotificationsConfigured`, and removing them records `MailboxNotificationsStopped`.
   - Both are refused without a client (`NoClient`). Both are refused to any other member (`NotTheAdministrator`).
-  - An account's service account is given without a member, to trust a notification (`ConsultMailboxPusher`, ADR 0154).
-- The e-mail import is offered while the account's client has a topic. `ConsultMyConnections` presents it with the providers offered. Through the API, it is offered only to a member allowed to manage personal data (ADR 0081).
+  - An account's service account is given without a member, to trust a notification (`ViewMailboxPusher`, ADR 0154).
+- The e-mail import is offered while the account's client has a topic. `ViewMyConnections` presents it with the providers offered. Through the API, it is offered only to a member allowed to manage personal data (ADR 0081).
   - A member asks for their mailbox to be read along with their calendar (`AskToImportMail`). The request is refused without a topic (`MailImportUnavailable`).
   - The provider is asked for the connected account. The API names it to Google (`login_hint`). The provider then brings the member back as for a connection (`Connect`).
   - Another account may grant the access. Then that account is connected instead, as when connecting again, and its mailbox is imported.
@@ -153,8 +153,8 @@ Each lane alone: [Calendar](../event-storming/connectors/calendar.svg), [Client]
   - An import that is off or to reconnect refuses the reimport (`MailImportNotActive`).
   - A token that the provider refuses makes the import **to reconnect** (`MailImportLost`). The command succeeds.
   - Only a member allowed to manage personal data reimports (`PersonalDataManagersOnly`, checked first). The API refuses the others too, as for the import (ADR 0081).
-  - The reimport is offered to such a member only while the import is active and the correspondent has an address (`ConsultMailCatchUpIntents`, `CatchUpGmail`). The API composes it with the contact's card and with the organization's timeline (ADR 0217).
-- A member views only their own connections (`ConsultMyConnections`). Their external account's address is personal data kept outside PersonalData. It is theirs alone, and it is forgotten when they disconnect (ADR 0120).
+  - The reimport is offered to such a member only while the import is active and the correspondent has an address (`ViewMailCatchUpIntents`, `CatchUpGmail`). The API composes it with the contact's card and with the organization's timeline (ADR 0217).
+- A member views only their own connections (`ViewMyConnections`). Their external account's address is personal data kept outside PersonalData. It is theirs alone, and it is forgotten when they disconnect (ADR 0120).
 
 ## What it publishes
 
@@ -170,9 +170,9 @@ Its other domain events (`Connected`, `Reconnected`, `ConnectionLost`, `Disconne
 
 It reads:
 
-- from Accounts, a member's account, whether they administer it, their reminder and whether they manage personal data (`AccountMembers`, `ConsultMembersService`). From PersonalData, it reads their first name (`MemberFirstNames`, `PresentMembersService`, ADR 0175);
+- from Accounts, a member's account, whether they administer it, their reminder and whether they manage personal data (`AccountMembers`, `ViewMembersService`). From PersonalData, it reads their first name (`MemberFirstNames`, `PresentMembersService`, ADR 0175);
 - from PersonalData and Prospecting, who an address designates (`ContactCorrespondents`, `WhichContactsHaveTheseEmailsService`; `OrganizationCorrespondents`, `WhichOrganizationsHaveTheseEmailsService`);
-- from Prospecting, the exchanges (`HeldExchanges`, `ConsultHeldExchangesService`, `ConsultPlannedExchangesService`);
+- from Prospecting, the exchanges (`HeldExchanges`, `ViewHeldExchangesService`, `ViewPlannedExchangesService`);
 - from PersonalData, the contacts' names, and the e-mail and phone number of a booker it invites (`ContactNames`, `NameContactsService`);
 - a contact's address from PersonalData, and an organization's address from Prospecting. It uses them to reimport the e-mails exchanged with them (`ContactAddresses`, `WhichEmailsHaveTheseContactsService`; `OrganizationAddresses`, `WhichEmailsHaveTheseOrganizationsService`, ADR 0176).
 
@@ -194,14 +194,14 @@ It reacts to the exchanges' facts (`ExchangeFactsChanged`), to forgotten contact
     - `ProviderMailbox`: watch a mailbox through a topic, and stop its watch. List the messages added since a history point (`HistoryExpired` once the history is no longer kept). List the messages received or sent after a moment, or exchanged with an address after a moment. Read a message. Send one of its attachments to the private storage;
     - `ContactCorrespondents`, `OrganizationCorrespondents`, `ContactAddresses`, `OrganizationAddresses`, `AccountMembers`, `MemberFirstNames`, `HeldExchanges` and `ContactNames`, one context each (ADR 0223). The domain service `Members` puts a member and their first name together.
 - `src/Connectors/Application`, in four modules (ADR 0206):
-  - `Connection`, a member's connection at a provider: `AskForAuthorization`, `Connect`, `CheckMyConnection`, `Disconnect`, `DisconnectTheRemovedMember`, `ConsultMyConnections` (`MyConnection`, the port `MyConnectionsRetriever`), and `WhichHaveAConnectedCalendar` (the service it publishes, ADR 0148);
-  - `Client`, the account's client at the provider and its mailbox notifications: `ConfigureClient`, `RemoveClient`, `ConsultMyAccountClients` (the port `AccountClientsRetriever`), and, for ADR 0154, `ConfigureMailboxNotifications`, `RemoveMailboxNotifications` and `ConsultMailboxPusher`;
+  - `Connection`, a member's connection at a provider: `AskForAuthorization`, `Connect`, `CheckMyConnection`, `Disconnect`, `DisconnectTheRemovedMember`, `ViewMyConnections` (`MyConnection`, the port `MyConnectionsRetriever`), and `WhichHaveAConnectedCalendar` (the service it publishes, ADR 0148);
+  - `Client`, the account's client at the provider and its mailbox notifications: `ConfigureClient`, `RemoveClient`, `ViewMyAccountClients` (the port `AccountClientsRetriever`), and, for ADR 0154, `ConfigureMailboxNotifications`, `RemoveMailboxNotifications` and `ViewMailboxPusher`;
   - `Calendar`, the exchanges pushed into the holders' calendars, through `CalendarPusher`:
     - `PushExchange`, which its policy sends for `ExchangeFactsChanged` (the subscription `connectors-push-exchange`);
     - `UnnameForgottenContact`, which its policy sends for `ContactForgotten` (`connectors-unname-forgotten-contact`);
     - `PushUpcomingExchanges`, which its policy sends for `Connected`, `Reconnected` and `CalendarRecreated` (`connectors-push-upcoming-exchanges`);
     - `RetryPush`, `RetryFailedPushes`;
-    - `ConsultExchangeSync` (`ExchangeSync`, the port `ExchangeSyncRetriever`);
+    - `ViewExchangeSync` (`ExchangeSync`, the port `ExchangeSyncRetriever`);
     - `PublishVideoCallLinkCreated` (the created link's translator, ADR 0137);
   - `MailImport`, the import of e-mails from the members' mailboxes (ADR 0154):
     - `AskToImportMail`, `StopMailImport`;
@@ -209,6 +209,6 @@ It reacts to the exchanges' facts (`ExchangeFactsChanged`), to forgotten contact
     - `NoteMailboxNotification`;
     - `ReadMailboxHistory`, which its policy sends for `MailboxChanged` and `MailWatchRenewed` (the subscription `connectors-read-mailbox-history`);
     - `ImportMail`, which its policy sends for `MailboxMessageAdded` (`connectors-import-mail`);
-    - `CatchUpMailHistory` and `ConsultMailCatchUpIntents`;
+    - `CatchUpMailHistory` and `ViewMailCatchUpIntents`;
   - at the application's root, `AccountClient`, which both `Connection` and `Client` read, the policies of `Policy/` and the ports of `Port/`.
 - In the API: the table and its items are in `docs/architecture/persistence.md`, and the endpoints in `docs/architecture/api.md`. Google and its double are in `docs/architecture/local-stack.md` and `infra.md`.

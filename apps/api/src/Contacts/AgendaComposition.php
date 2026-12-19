@@ -27,16 +27,16 @@ use App\Shared\Links;
 use App\Shared\Resource\LinkResource;
 use App\ToDos\Resource\ToDoResource;
 use App\ToDos\ToDoResourceFactory;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultCalendar\ConsultCalendar;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultMyDay\ConsultMyDay;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultOverlappingExchanges\ConsultOverlappingExchanges;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultWhatIsToProcess\ConsultWhatIsToProcess;
 use Prospecter\Core\Prospecting\Application\Agenda\Interlocutors;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\ViewCalendar;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewMyDay\ViewMyDay;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewOverlappingExchanges\ViewOverlappingExchanges;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewWhatIsToProcess\ViewWhatIsToProcess;
 use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultSleepingOpportunities\ConsultSleepingOpportunities;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultSleepingOpportunities\KeptSleepingOpportunities;
+use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\KeptSleepingOpportunities;
+use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\ViewSleepingOpportunities;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
@@ -50,15 +50,15 @@ final readonly class AgendaComposition
 {
     public function __construct(
         #[Target]
-        private QueryHandler $consultOverlappingExchanges,
+        private QueryHandler $viewOverlappingExchanges,
         #[Target]
-        private QueryHandler $consultCalendar,
+        private QueryHandler $viewCalendar,
         #[Target]
-        private QueryHandler $consultMyDay,
+        private QueryHandler $viewMyDay,
         #[Target]
-        private QueryHandler $consultWhatIsToProcess,
+        private QueryHandler $viewWhatIsToProcess,
         #[Target]
-        private QueryHandler $consultSleepingOpportunities,
+        private QueryHandler $viewSleepingOpportunities,
         private TimelineResourceFactory $timelines,
         private ToDoResourceFactory $toDoResourceFactory,
         private PersonsOfAViewComposition $personsOfAView,
@@ -71,7 +71,7 @@ final readonly class AgendaComposition
     public function readOverlapping(string $holder, \DateTimeImmutable $startsAt, ?int $durationInMinutes): PlannedExchangesResource
     {
         $presenter = new OverlappingExchangesPresenter($this->timelines);
-        $this->consultOverlappingExchanges->__invoke(new ConsultOverlappingExchanges($holder, $startsAt, $durationInMinutes), $presenter);
+        $this->viewOverlappingExchanges->__invoke(new ViewOverlappingExchanges($holder, $startsAt, $durationInMinutes), $presenter);
         $overlapping = $presenter->overlapping;
         $persons = $this->personsOfAView->shownTo($holder, self::contactsOf($overlapping->exchanges));
 
@@ -81,7 +81,7 @@ final readonly class AgendaComposition
     public function readCalendar(string $holder, \DateTimeImmutable $from, \DateTimeImmutable $until, \DateTimeImmutable $at): CalendarResource
     {
         $presenter = new CalendarPresenter($this->timelines, new CalendarLinksResource($this->links->to('api_me_calendar', self::period($from, $until)), $this->searchContacts()), $this->toDoResourceFactory, $this->managesPersonalData());
-        $this->consultCalendar->__invoke(new ConsultCalendar(prospectorId: $holder, from: $from, until: $until, at: $at), $presenter);
+        $this->viewCalendar->__invoke(new ViewCalendar(prospectorId: $holder, from: $from, until: $until, at: $at), $presenter);
         $calendar = $presenter->calendar;
         $persons = $this->personsOfAView->shownTo($holder, [...self::contactsOf($calendar->exchanges), ...self::contactsOfToDos($presenter->toDos)], self::holdersOf($presenter->toDos));
 
@@ -97,7 +97,7 @@ final readonly class AgendaComposition
     public function readMyDay(string $holder, \DateTimeImmutable $from, \DateTimeImmutable $until, \DateTimeImmutable $at): MyDayResource
     {
         $presenter = new MyDayPresenter($this->timelines, new MyDayLinksResource($this->links->to('api_me_day', self::period($from, $until)), $this->searchContacts()));
-        $this->consultMyDay->__invoke(new ConsultMyDay(prospectorId: $holder, from: $from, until: $until, at: $at), $presenter);
+        $this->viewMyDay->__invoke(new ViewMyDay(prospectorId: $holder, from: $from, until: $until, at: $at), $presenter);
         $myDay = $presenter->myDay;
         $persons = $this->personsOfAView->shownTo($holder, self::contactsOf([...$myDay->today, ...$myDay->next]));
 
@@ -112,7 +112,7 @@ final readonly class AgendaComposition
     public function readExchangesToProcess(string $holder, \DateTimeImmutable $at): ExchangesToProcessResource
     {
         $presenter = new ExchangesToProcessPresenter($this->timelines, new ExchangesToProcessLinksResource($this->links->to('api_me_exchanges_to_process')), $this->toDoResourceFactory, $this->links, $this->managesPersonalData());
-        $this->consultWhatIsToProcess->__invoke(new ConsultWhatIsToProcess($holder, $at), $presenter);
+        $this->viewWhatIsToProcess->__invoke(new ViewWhatIsToProcess($holder, $at), $presenter);
         $toProcess = $presenter->toProcess;
         $persons = $this->personsOfAView->shownTo(
             $holder,
@@ -143,7 +143,7 @@ final readonly class AgendaComposition
     private function countSleepingOpportunities(string $holder, \DateTimeImmutable $at): int
     {
         $kept = new KeptSleepingOpportunities();
-        $this->consultSleepingOpportunities->__invoke(new ConsultSleepingOpportunities($holder, $at), $kept);
+        $this->viewSleepingOpportunities->__invoke(new ViewSleepingOpportunities($holder, $at), $kept);
 
         return count($kept->sleeping->opportunities ?? []);
     }

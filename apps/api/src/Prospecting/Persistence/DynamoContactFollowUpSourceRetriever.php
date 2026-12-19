@@ -6,7 +6,7 @@ namespace App\Prospecting\Persistence;
 
 use App\Shared\Persistence\Table;
 use App\Shared\Typed;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultHeldExchanges\HeldExchange;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewHeldExchanges\HeldExchange;
 use Prospecter\Core\Prospecting\Application\Port\ContactFollowUpSourceRetriever;
 use Prospecter\Core\Prospecting\Application\Port\HeldExchangeRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Core\Double;
 
-use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembers;
-use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembersService;
-use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\KeptMembers;
-use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\MemberResponse;
+use Prospecter\Core\Accounts\Contract\Service\ViewMembers\KeptMembers;
+use Prospecter\Core\Accounts\Contract\Service\ViewMembers\MemberResponse;
+use Prospecter\Core\Accounts\Contract\Service\ViewMembers\ViewMembers;
+use Prospecter\Core\Accounts\Contract\Service\ViewMembers\ViewMembersService;
 use Prospecter\Core\Booking\Domain\Exception\UnknownMember;
 use Prospecter\Core\Booking\Domain\Model\HostMembership;
 use Prospecter\Core\Booking\Domain\Port\Hosts;
@@ -20,7 +20,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
  */
 final readonly class AccountsHosts implements Hosts
 {
-    public function __construct(private ConsultMembersService $consultMembersService)
+    public function __construct(private ViewMembersService $viewMembersService)
     {
     }
 
@@ -44,7 +44,7 @@ final readonly class AccountsHosts implements Hosts
     private function memberOf(MemberId $host): MemberResponse
     {
         $kept = new KeptMembers();
-        ($this->consultMembersService)(new ConsultMembers([$host->value]), $kept);
+        ($this->viewMembersService)(new ViewMembers([$host->value]), $kept);
 
         return $kept->members[$host->value] ?? throw UnknownMember::identifiedBy($host);
     }

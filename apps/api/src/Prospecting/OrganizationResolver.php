@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Prospecting;
 
 use App\Prospecting\Persistence\OrganizationRevisions;
-use Prospecter\Core\Prospecting\Application\Organization\ConsultOrganization\ConsultOrganization;
-use Prospecter\Core\Prospecting\Application\Organization\ConsultOrganization\KeptOrganization;
+use Prospecter\Core\Prospecting\Application\Organization\ViewOrganization\KeptOrganization;
+use Prospecter\Core\Prospecting\Application\Organization\ViewOrganization\ViewOrganization;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
@@ -21,7 +21,7 @@ use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
  */
 final readonly class OrganizationResolver implements ValueResolverInterface
 {
-    public function __construct(#[Target] private QueryHandler $consultOrganization, private OrganizationRevisions $revisions, private ClockInterface $clock)
+    public function __construct(#[Target] private QueryHandler $viewOrganization, private OrganizationRevisions $revisions, private ClockInterface $clock)
     {
     }
 
@@ -44,7 +44,7 @@ final readonly class OrganizationResolver implements ValueResolverInterface
     {
         $kept = new KeptOrganization();
         $this->revisions->watch($id);
-        $this->consultOrganization->__invoke(new ConsultOrganization($id, $this->clock->now()), $kept);
+        $this->viewOrganization->__invoke(new ViewOrganization($id, $this->clock->now()), $kept);
 
         return $kept->organization;
     }

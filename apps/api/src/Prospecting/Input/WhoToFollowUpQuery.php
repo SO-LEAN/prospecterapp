@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Prospecting\Input;
 
 use OpenApi\Attributes as OA;
-use Prospecter\Core\Prospecting\Application\Organization\ConsultWhoToFollowUp\ConsultWhoToFollowUp;
+use Prospecter\Core\Prospecting\Application\Organization\ViewWhoToFollowUp\ViewWhoToFollowUp;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
@@ -20,7 +20,7 @@ final readonly class WhoToFollowUpQuery
         public ?string $timeZone = null,
         #[Assert\Positive]
         #[OA\Property(description: 'The days without an exchange held after which an organization without a next step is to follow up', minimum: 1)]
-        public int $quietForDays = ConsultWhoToFollowUp::QUIET_FOR_DAYS,
+        public int $quietForDays = ViewWhoToFollowUp::QUIET_FOR_DAYS,
     ) {
     }
 
@@ -39,6 +39,6 @@ final readonly class WhoToFollowUpQuery
      */
     public function asked(): array
     {
-        return array_filter(['timeZone' => $this->timeZone, 'quietForDays' => ConsultWhoToFollowUp::QUIET_FOR_DAYS === $this->quietForDays ? null : (string) $this->quietForDays], static fn (?string $value): bool => null !== $value);
+        return array_filter(['timeZone' => $this->timeZone, 'quietForDays' => ViewWhoToFollowUp::QUIET_FOR_DAYS === $this->quietForDays ? null : (string) $this->quietForDays], static fn (?string $value): bool => null !== $value);
     }
 }

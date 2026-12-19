@@ -9,7 +9,7 @@ use App\Security\IntentLinks;
 use App\Security\User;
 use App\Shared\Links;
 use App\Shared\Resource\LinkResource;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultContactToAttach\ConsultContactToAttachOutput;
+use Prospecter\Core\Prospecting\Application\Contact\ViewContactToAttach\ViewContactToAttachOutput;
 use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
 
 /**
@@ -17,7 +17,7 @@ use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
  * the organization proposed to attach them to, and their transfer to a colleague. The proposal needs the right to
  * manage personal data, as attaching the contact does. One presenter serves one call (ADR 0085).
  */
-final class ContactToAttachPresenter implements ConsultContactToAttachOutput
+final class ContactToAttachPresenter implements ViewContactToAttachOutput
 {
     public private(set) ?ToAttachResource $toAttach = null;
 

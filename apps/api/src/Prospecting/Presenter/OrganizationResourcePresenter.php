@@ -18,7 +18,7 @@ use App\Shared\Resource\AddressResource;
 use App\Shared\Resource\LegalIdentityResource;
 use App\Shared\Resource\LinkResource;
 use App\Shared\Resource\LocationResource;
-use Prospecter\Core\Prospecting\Application\Organization\ConsultOrganization\ConsultOrganizationOutput;
+use Prospecter\Core\Prospecting\Application\Organization\ViewOrganization\ViewOrganizationOutput;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\Prospecting\Application\PossibleDuplicate;
 
@@ -29,7 +29,7 @@ use Prospecter\Core\Prospecting\Application\PossibleDuplicate;
  * is on each possible duplicate. Each link names its intention, its route, and the role its controller requires beyond
  * reaching the organization. The presenter is built for one call and keeps the resource (ADR 0085).
  */
-final class OrganizationResourcePresenter implements ConsultOrganizationOutput
+final class OrganizationResourcePresenter implements ViewOrganizationOutput
 {
     /**
      * @var array<string, array{intent: string, route: string, role: ?string}>

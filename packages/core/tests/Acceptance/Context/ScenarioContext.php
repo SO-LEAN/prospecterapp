@@ -12,7 +12,7 @@ use Prospecter\Core\Accounts\Domain\Model\Account;
 use Prospecter\Core\Accounts\Domain\Model\Member;
 use Prospecter\Core\Accounts\Domain\Model\ProfileId;
 use Prospecter\Core\Accounts\Domain\Model\Role;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\ConsultPersons;
+use Prospecter\Core\PersonalData\Application\Person\ViewPersons\ViewPersons;
 use Prospecter\Core\PersonalData\Domain\Model\Person;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\Purpose;
@@ -334,7 +334,7 @@ final class ScenarioContext implements Context
      */
     public function nameOfPersonAsRead(Uuid $id): string
     {
-        $person = $this->application->consultPersons(new ConsultPersons($this->application->signedIn(), [$id->value]))[$id->value] ?? null;
+        $person = $this->application->viewPersons(new ViewPersons($this->application->signedIn(), [$id->value]))[$id->value] ?? null;
 
         return null === $person ? '' : trim(sprintf('%s %s', $person->firstName, $person->lastName));
     }

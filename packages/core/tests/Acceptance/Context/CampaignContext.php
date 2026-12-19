@@ -10,8 +10,6 @@ use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Accounts\Domain\Model\Role;
-use Prospecter\Core\Campaigns\Application\Campaign\ConsultCampaign\ConsultCampaign;
-use Prospecter\Core\Campaigns\Application\Campaign\ConsultCampaign\KeptCampaign;
 use Prospecter\Core\Campaigns\Application\Campaign\DiscardCampaign\DiscardCampaign;
 use Prospecter\Core\Campaigns\Application\Campaign\EraseCampaign\EraseCampaign;
 use Prospecter\Core\Campaigns\Application\Campaign\FreezeCampaign\FreezeCampaign;
@@ -23,6 +21,8 @@ use Prospecter\Core\Campaigns\Application\Campaign\ReviseCampaign\ReviseCampaign
 use Prospecter\Core\Campaigns\Application\Campaign\SetDailyCap\SetDailyCap;
 use Prospecter\Core\Campaigns\Application\Campaign\StartCampaign\StartCampaign;
 use Prospecter\Core\Campaigns\Application\Campaign\StopCampaign\StopCampaign;
+use Prospecter\Core\Campaigns\Application\Campaign\ViewCampaign\KeptCampaign;
+use Prospecter\Core\Campaigns\Application\Campaign\ViewCampaign\ViewCampaign;
 use Prospecter\Core\Campaigns\Application\CampaignSheet;
 use Prospecter\Core\Campaigns\Application\Recipient\AddRecipient\AddRecipient;
 use Prospecter\Core\Campaigns\Application\Recipient\AddRecipientsByTags\AddRecipientsByTags;
@@ -50,16 +50,16 @@ use Prospecter\Core\Campaigns\Domain\Model\MessageMode;
 use Prospecter\Core\Campaigns\Domain\Model\MessageTemplate;
 use Prospecter\Core\Campaigns\Domain\Model\Targeting;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonContactDetails\ChangePersonContactDetails;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\ConsultPersons;
+use Prospecter\Core\PersonalData\Application\Person\ViewPersons\ViewPersons;
 use Prospecter\Core\PersonalData\Application\PersonCard;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\ConsultExchange;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\ExchangeDetail;
 use Prospecter\Core\Prospecting\Application\Exchange\EraseExchange\EraseExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\NoteCampaignExchange\NoteCampaignExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\NoteExchange\NoteExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\SendingNoted\SendingNoted;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ViewExchange;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultTimeline\ConsultTimeline;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewTimeline\ViewTimeline;
 use Prospecter\Core\Prospecting\Contract\Event\ExchangeFactsChanged;
 use Prospecter\Core\Prospecting\Domain\Event\ExchangeCampaignErased;
 use Prospecter\Core\SharedKernel\Application\Exception\ErrorType;
@@ -102,7 +102,7 @@ final class CampaignContext implements Context
     private array $campaignNames = [];
     private ?CampaignMessage $rendered = null;
     private ?RecipientToHandle $next = null;
-    private ?KeptCampaign $consulted = null;
+    private ?KeptCampaign $viewed = null;
     private ?SendingNoted $lastSending = null;
     /** @var list<CampaignSheet> */
     private array $listed = [];
@@ -430,7 +430,7 @@ final class CampaignContext implements Context
     #[Then('l\'envoi à :contact se retrouve dans l\'échange que l\'import a noté')]
     public function theSendingIsFoundInTheExchangeTheImportNoted(string $contact): void
     {
-        $timeline = $this->application->consultTimeline(new ConsultTimeline($this->application->signedIn(), $this->scenario->personIdOf($contact), $this->application->now()));
+        $timeline = $this->application->viewTimeline(new ViewTimeline($this->application->signedIn(), $this->scenario->personIdOf($contact), $this->application->now()));
         $imported = Expect::present($timeline->exchanges[0] ?? null, sprintf('No exchange is noted for %s', $contact));
 
         Expect::same($imported->id, $this->application->sendingNoted(Expect::present($this->lastSending, 'No sending was noted')));
@@ -439,7 +439,7 @@ final class CampaignContext implements Context
     #[Then('un seul échange est noté pour :contact')]
     public function onlyOneExchangeIsNotedFor(string $contact): void
     {
-        $timeline = $this->application->consultTimeline(new ConsultTimeline($this->application->signedIn(), $this->scenario->personIdOf($contact), $this->application->now()));
+        $timeline = $this->application->viewTimeline(new ViewTimeline($this->application->signedIn(), $this->scenario->personIdOf($contact), $this->application->now()));
 
         Expect::same(1, count($timeline->exchanges ?? []));
     }
@@ -590,9 +590,9 @@ final class CampaignContext implements Context
     }
 
     #[When('je consulte l\'échange de :contact')]
-    public function iConsultTheExchangeOf(string $contact): void
+    public function iViewTheExchangeOf(string $contact): void
     {
-        $this->detail = $this->application->consultExchange(new ConsultExchange($this->application->signedIn(), $this->notedIdWith($contact), $this->application->now()));
+        $this->detail = $this->application->viewExchange(new ViewExchange($this->application->signedIn(), $this->notedIdWith($contact), $this->application->now()));
     }
 
     #[Given('j\'ai noté un autre e-mail envoyé à :contact, hors de la campagne')]
@@ -896,7 +896,7 @@ final class CampaignContext implements Context
     {
         $this->current = $name;
         $erased = array_filter($this->sheet()->recipients, static fn (RecipientInSheet $recipient): bool => $recipient->erased);
-        $read = $this->application->consultPersons(new ConsultPersons($this->application->signedIn(), array_map(strval(...), array_keys($erased)))) ?? [];
+        $read = $this->application->viewPersons(new ViewPersons($this->application->signedIn(), array_map(strval(...), array_keys($erased)))) ?? [];
         $described = array_values(array_map(self::described(...), $erased));
         sort($statuses);
         sort($described);
@@ -908,21 +908,21 @@ final class CampaignContext implements Context
     public function itsRecipientIsAnErasedContact(): void
     {
         $recipients = $this->sheet()->recipients;
-        $read = $this->application->consultPersons(new ConsultPersons($this->application->signedIn(), array_map(strval(...), array_keys($recipients)))) ?? [];
+        $read = $this->application->viewPersons(new ViewPersons($this->application->signedIn(), array_map(strval(...), array_keys($recipients)))) ?? [];
 
         Expect::same(['plus à traiter'], array_values(array_map(static fn (RecipientInSheet $recipient): string => self::RECIPIENT_STATUSES[$recipient->status], $recipients)));
         Expect::same([], $read);
     }
 
     #[When('je consulte les destinataires de la campagne :name')]
-    public function iConsultTheRecipientsOf(string $name): void
+    public function iViewTheRecipientsOf(string $name): void
     {
         $this->current = $name;
         $this->listedRecipients = $this->application->listCampaignRecipients(new ListCampaignRecipients($this->application->signedIn(), $this->currentId()));
     }
 
     #[When('je consulte les destinataires d\'une campagne inconnue')]
-    public function iConsultTheRecipientsOfAnUnknownCampaign(): void
+    public function iViewTheRecipientsOfAnUnknownCampaign(): void
     {
         $this->listedRecipients = $this->application->listCampaignRecipients(new ListCampaignRecipients($this->application->signedIn(), $this->application->newIdentity()));
     }
@@ -1092,18 +1092,18 @@ final class CampaignContext implements Context
     }
 
     #[When('je consulte la campagne :name')]
-    public function iConsultTheCampaign(string $name): void
+    public function iViewTheCampaign(string $name): void
     {
         $this->current = $name;
-        $this->consulted = $this->application->consultCampaign($this->consultation());
+        $this->viewed = $this->application->viewCampaign($this->campaignQuery());
     }
 
     #[Then('elle montre :processed traité aujourd\'hui sur un plafond de :cap')]
     public function itShowsTheProcessedTodayOutOfItsDailyCap(int $processed, int $cap): void
     {
-        $consulted = Expect::present($this->consulted, sprintf('The campaign was refused: %s', $this->application->refusal()?->getMessage()));
+        $viewed = Expect::present($this->viewed, sprintf('The campaign was refused: %s', $this->application->refusal()?->getMessage()));
 
-        Expect::same([$processed, $cap], [$consulted->processedToday, $consulted->campaign?->dailyCap]);
+        Expect::same([$processed, $cap], [$viewed->processedToday, $viewed->campaign?->dailyCap]);
     }
 
     #[Then('la campagne :name est en brouillon')]
@@ -1274,7 +1274,7 @@ final class CampaignContext implements Context
     private function notedExchange(): ExchangeInTimeline
     {
         $id = $this->notedId();
-        $timeline = $this->application->consultTimeline(new ConsultTimeline($this->application->signedIn(), $this->scenario->personIdOf($this->notedWith ?? ''), $this->application->now()));
+        $timeline = $this->application->viewTimeline(new ViewTimeline($this->application->signedIn(), $this->scenario->personIdOf($this->notedWith ?? ''), $this->application->now()));
 
         return array_find($timeline->exchanges ?? [], static fn (ExchangeInTimeline $exchange): bool => $exchange->id === $id) ?? throw new \LogicException('The timeline does not show the exchange noted');
     }
@@ -1334,21 +1334,21 @@ final class CampaignContext implements Context
     private function targetedContacts(): array
     {
         $page = $this->application->searchContactsByTags(new SearchContactsByTags($this->application->signedIn(), $this->sheet()->targetedTags)) ?? throw new \LogicException(sprintf('The search was refused: %s', $this->application->refusal()?->getMessage()));
-        $read = $this->application->consultPersons(new ConsultPersons($this->application->signedIn(), $page->contactIds)) ?? [];
+        $read = $this->application->viewPersons(new ViewPersons($this->application->signedIn(), $page->contactIds)) ?? [];
 
         return array_values(array_filter(array_map(static fn (string $id): ?PersonCard => $read[$id] ?? null, $page->contactIds)));
     }
 
     private function sheet(): CampaignSheet
     {
-        return $this->application->consultCampaign($this->consultation())->campaign
+        return $this->application->viewCampaign($this->campaignQuery())->campaign
             ?? throw new \LogicException(sprintf('The campaign was refused: %s', $this->application->refusal()?->getMessage()));
     }
 
     /** As the member reads it on their clock. */
-    private function consultation(): ConsultCampaign
+    private function campaignQuery(): ViewCampaign
     {
-        return new ConsultCampaign($this->application->signedIn(), $this->currentId(), $this->application->readerClock()->getName(), $this->application->now());
+        return new ViewCampaign($this->application->signedIn(), $this->currentId(), $this->application->readerClock()->getName(), $this->application->now());
     }
 
     private function renderedMessage(): CampaignMessage

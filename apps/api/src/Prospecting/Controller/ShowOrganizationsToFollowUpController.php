@@ -13,7 +13,7 @@ use App\Shared\Links;
 use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
-use Prospecter\Core\Prospecting\Application\Organization\ConsultWhoToFollowUp\ConsultWhoToFollowUp;
+use Prospecter\Core\Prospecting\Application\Organization\ViewWhoToFollowUp\ViewWhoToFollowUp;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -30,7 +30,7 @@ final readonly class ShowOrganizationsToFollowUpController
 {
     public function __construct(
         #[Target]
-        private QueryHandler $consultWhoToFollowUp,
+        private QueryHandler $viewWhoToFollowUp,
         private Links $links,
         private ClockInterface $clock,
         private JsonResponses $jsonResponses,
@@ -46,7 +46,7 @@ final readonly class ShowOrganizationsToFollowUpController
     public function __invoke(#[CurrentUser] User $user, #[MapQueryString(validationFailedStatusCode: Response::HTTP_UNPROCESSABLE_ENTITY, mapWhenEmpty: true)] WhoToFollowUpQuery $query): JsonResponse
     {
         $presenter = new WhoToFollowUpPresenter($this->links, $query->asked());
-        $this->consultWhoToFollowUp->__invoke(new ConsultWhoToFollowUp($user->memberId(), $query->read($this->clock->now()), $query->quietForDays), $presenter);
+        $this->viewWhoToFollowUp->__invoke(new ViewWhoToFollowUp($user->memberId(), $query->read($this->clock->now()), $query->quietForDays), $presenter);
 
         return $this->jsonResponses->of($presenter->resource);
     }

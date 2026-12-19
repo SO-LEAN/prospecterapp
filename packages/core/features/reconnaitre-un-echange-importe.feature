@@ -1,5 +1,5 @@
 # language: fr
-@ConsultTimeline @ConsultExchange @CorrectExchangeText
+@ViewTimeline @ViewExchange @CorrectExchangeText
 Fonctionnalité: Reconnaître un échange importé de Gmail
   En tant que prospecteur qui a activé l'import de ses e-mails Gmail
   Je veux distinguer un échange importé d'un échange que j'ai noté à la main, et ouvrir l'e-mail d'origine dans Gmail

@@ -13,10 +13,10 @@ use App\PersonalData\Resource\PersonNameResource;
 use App\Security\IntentLinks;
 use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
-use Prospecter\Core\Connectors\Application\MailImport\ConsultMailCatchUpIntents\ConsultMailCatchUpIntents;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPerson\ConsultPerson;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultContactToAttach\ConsultContactToAttach;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultTimelineIntents\ConsultTimelineIntents;
+use Prospecter\Core\Connectors\Application\MailImport\ViewMailCatchUpIntents\ViewMailCatchUpIntents;
+use Prospecter\Core\PersonalData\Application\Person\ViewPerson\ViewPerson;
+use Prospecter\Core\Prospecting\Application\Contact\ViewContactToAttach\ViewContactToAttach;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewTimelineIntents\ViewTimelineIntents;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
@@ -32,13 +32,13 @@ final readonly class ContactComposition
 {
     public function __construct(
         #[Target]
-        private QueryHandler $consultPerson,
+        private QueryHandler $viewPerson,
         #[Target]
-        private QueryHandler $consultTimelineIntents,
+        private QueryHandler $viewTimelineIntents,
         #[Target]
-        private QueryHandler $consultContactToAttach,
+        private QueryHandler $viewContactToAttach,
         #[Target]
-        private QueryHandler $consultMailCatchUpIntents,
+        private QueryHandler $viewMailCatchUpIntents,
         private Links $links,
         private IntentLinks $intentLinks,
         private PersonRevisions $revisions,
@@ -53,15 +53,15 @@ final readonly class ContactComposition
     public function read(string $reader, string $id): ContactResource
     {
         $timeline = new ContactTimelinePresenter($this->links, $this->intentLinks, $id);
-        $this->consultTimelineIntents->__invoke(new ConsultTimelineIntents($reader, $id), $timeline);
+        $this->viewTimelineIntents->__invoke(new ViewTimelineIntents($reader, $id), $timeline);
         $toAttach = new ContactToAttachPresenter($this->links, $this->intentLinks, $id);
-        $this->consultContactToAttach->__invoke(new ConsultContactToAttach($reader, $id), $toAttach);
+        $this->viewContactToAttach->__invoke(new ViewContactToAttach($reader, $id), $toAttach);
         $mail = new ContactMailPresenter($this->links, $this->intentLinks, $id);
-        $this->consultMailCatchUpIntents->__invoke(ConsultMailCatchUpIntents::ofContact($reader, $id), $mail);
+        $this->viewMailCatchUpIntents->__invoke(ViewMailCatchUpIntents::ofContact($reader, $id), $mail);
         $opportunities = $this->opportunities->linksOf($id);
         $card = new ContactCardPresenter($this->links);
         $this->revisions->watch($id);
-        $this->consultPerson->__invoke(new ConsultPerson($reader, $id), $card);
+        $this->viewPerson->__invoke(new ViewPerson($reader, $id), $card);
         $contact = $card->contact;
         $profile = $card->links;
 

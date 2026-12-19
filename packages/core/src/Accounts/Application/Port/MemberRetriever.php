@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Accounts\Application\Port;
 
-use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\MemberResponse;
+use Prospecter\Core\Accounts\Contract\Service\ViewMembers\MemberResponse;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**

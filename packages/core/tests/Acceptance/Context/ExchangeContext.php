@@ -9,8 +9,8 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultOverlappingExchanges\ConsultOverlappingExchanges;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultOverlappingExchanges\OverlappingExchanges;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewOverlappingExchanges\OverlappingExchanges;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewOverlappingExchanges\ViewOverlappingExchanges;
 use Prospecter\Core\Prospecting\Application\Exchange\EraseExchangeOfContactLeftUnattached\EraseExchangeOfContactLeftUnattached;
 use Prospecter\Core\Prospecting\Application\Exchange\KeepExchangeOfAttachedContact\KeepExchangeOfAttachedContact;
 use Prospecter\Core\Prospecting\Application\Exchange\KeepExchangeOfForgottenContact\KeepExchangeOfForgottenContact;
@@ -22,13 +22,13 @@ use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\Meeting
 use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\ProposeMeetingPlace;
 use Prospecter\Core\Prospecting\Application\Exchange\StopKeepingExchange\StopKeepingExchange;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultExchangesToMakeConform\ConsultExchangesToMakeConform;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultOrganizationTimeline\ConsultOrganizationTimeline;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultOrganizationUpcomingExchanges\ConsultOrganizationUpcomingExchanges;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultTimeline\ConsultTimeline;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultTimelineIntents\ConsultTimelineIntents;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultUpcomingExchanges\ConsultUpcomingExchanges;
 use Prospecter\Core\Prospecting\Application\Timeline\Timeline;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewExchangesToMakeConform\ViewExchangesToMakeConform;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationTimeline\ViewOrganizationTimeline;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationUpcomingExchanges\ViewOrganizationUpcomingExchanges;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewTimeline\ViewTimeline;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewTimelineIntents\ViewTimelineIntents;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewUpcomingExchanges\ViewUpcomingExchanges;
 use Prospecter\Core\Prospecting\Domain\Event\ExchangeLeftWithoutOrganization;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\ContactCorrespondent;
@@ -254,7 +254,7 @@ final class ExchangeContext implements Context
     public function iLookAtWhatOverlaps(string $day, string $time, string $duration): void
     {
         $startsAt = Vocabulary::frenchMoment(sprintf('%s à %s', $day, $time));
-        $this->overlapping = $this->application->consultOverlappingExchanges(new ConsultOverlappingExchanges($this->application->signedIn(), $startsAt, Vocabulary::minutes($duration)));
+        $this->overlapping = $this->application->viewOverlappingExchanges(new ViewOverlappingExchanges($this->application->signedIn(), $startsAt, Vocabulary::minutes($duration)));
     }
 
     #[Then('je vois ces échanges qui le chevauchent :')]
@@ -287,17 +287,17 @@ final class ExchangeContext implements Context
     }
 
     #[When('je consulte la timeline de :name')]
-    public function iConsultTheTimeline(string $name): void
+    public function iViewTheTimeline(string $name): void
     {
         $this->timelineOf = $name;
-        $this->timeline = $this->consultTimelineOf($name);
+        $this->timeline = $this->viewTimelineOf($name);
         $this->timelineIntents = $this->timeline?->possibleIntents;
     }
 
     #[When('je regarde ce que je peux faire de la timeline de :person')]
     public function iLookAtWhatIMayDoWithTheTimeline(string $person): void
     {
-        $this->timelineIntents = $this->application->consultTimelineIntents(new ConsultTimelineIntents($this->application->signedIn(), $this->scenario->personIdOf($person)))?->possibleIntents;
+        $this->timelineIntents = $this->application->viewTimelineIntents(new ViewTimelineIntents($this->application->signedIn(), $this->scenario->personIdOf($person)))?->possibleIntents;
     }
 
     #[Then('la timeline de :name est, du plus récent au plus ancien :')]
@@ -504,19 +504,19 @@ final class ExchangeContext implements Context
     #[Then('la timeline de :organization signale :count échanges à rendre conformes')]
     public function theTimelineCountsTheExchangesToMakeConform(string $organization, int $count): void
     {
-        Expect::same($count, $this->consultTimelineOf($organization)?->toMakeConform);
+        Expect::same($count, $this->viewTimelineOf($organization)?->toMakeConform);
     }
 
     #[When('je consulte les échanges à rendre conformes de :organization')]
-    public function iConsultTheExchangesToMakeConform(string $organization): void
+    public function iViewTheExchangesToMakeConform(string $organization): void
     {
-        $this->timeline = $this->application->consultExchangesToMakeConform(new ConsultExchangesToMakeConform($this->application->signedIn(), $this->scenario->idOf($organization)))?->timeline;
+        $this->timeline = $this->application->viewExchangesToMakeConform(new ViewExchangesToMakeConform($this->application->signedIn(), $this->scenario->idOf($organization)))?->timeline;
     }
 
     #[Then('les échanges à rendre conformes de :organization sont, du plus récent au plus ancien :')]
     public function theExchangesToMakeConformAre(string $organization, TableNode $table): void
     {
-        $this->iConsultTheExchangesToMakeConform($organization);
+        $this->iViewTheExchangesToMakeConform($organization);
         $timeline = Expect::present($this->timeline, sprintf('The exchanges to make conform were expected, got: %s', $this->application->refusal()?->getMessage()));
         $columns = array_flip($table->getRow(0));
 
@@ -532,7 +532,7 @@ final class ExchangeContext implements Context
     #[Then('/^dans (?<list>la timeline|les échanges à venir) de "(?<name>[^"]+)", je peux sur cet échange :$/')]
     public function iMayOnTheExchangeInTheList(string $list, string $name, TableNode $table): void
     {
-        $timeline = 'la timeline' === $list ? $this->consultTimelineOf($name) : $this->consultUpcomingOf($name);
+        $timeline = 'la timeline' === $list ? $this->viewTimelineOf($name) : $this->viewUpcomingOf($name);
         $timeline = Expect::present($timeline, sprintf('The list was expected, got: %s', $this->application->refusal()?->getMessage()));
 
         Expect::same($table->getColumn(0), Vocabulary::describeIntents($timeline->exchangeIntents[$this->scenario->theExchange()] ?? []));
@@ -550,7 +550,7 @@ final class ExchangeContext implements Context
         $timeline = Expect::present($this->timeline, 'A timeline was expected');
         $next = Expect::present($timeline->next, 'A next slice was expected');
         $last = array_last($timeline->exchanges);
-        $following = $this->consultTimelineOf($this->timelineOf, after: $next);
+        $following = $this->viewTimelineOf($this->timelineOf, after: $next);
         $older = array_filter($following->exchanges ?? [], static fn (ExchangeInTimeline $exchange): bool => $exchange->occurredAt < $last?->occurredAt);
 
         Expect::same(count($this->storedTimelineOf($this->timelineOf)) - count($timeline->exchanges), count($older));
@@ -590,18 +590,18 @@ final class ExchangeContext implements Context
      */
     private function upcomingOf(string $name): array
     {
-        $upcoming = Expect::present($this->consultUpcomingOf($name), sprintf('The upcoming exchanges were expected, got: %s', $this->application->refusal()?->getMessage()));
+        $upcoming = Expect::present($this->viewUpcomingOf($name), sprintf('The upcoming exchanges were expected, got: %s', $this->application->refusal()?->getMessage()));
 
         return $upcoming->exchanges;
     }
 
-    private function consultUpcomingOf(string $name): ?Timeline
+    private function viewUpcomingOf(string $name): ?Timeline
     {
         $prospector = $this->application->signedIn();
 
         return $this->scenario->isAnOrganization($name)
-            ? $this->application->consultOrganizationUpcomingExchanges(new ConsultOrganizationUpcomingExchanges($prospector, $this->scenario->idOf($name), $this->application->now()))?->timeline
-            : $this->application->consultUpcomingExchanges(new ConsultUpcomingExchanges($prospector, $this->scenario->personIdOf($name), $this->application->now()));
+            ? $this->application->viewOrganizationUpcomingExchanges(new ViewOrganizationUpcomingExchanges($prospector, $this->scenario->idOf($name), $this->application->now()))?->timeline
+            : $this->application->viewUpcomingExchanges(new ViewUpcomingExchanges($prospector, $this->scenario->personIdOf($name), $this->application->now()));
     }
 
     private function noteFrom(string $organization, ?string $personId, string $channel, string $direction, \DateTimeImmutable $occurredAt): void
@@ -631,13 +631,13 @@ final class ExchangeContext implements Context
         $this->arranged[] = $exchange->id()->value;
     }
 
-    private function consultTimelineOf(string $name, ?string $after = null): ?Timeline
+    private function viewTimelineOf(string $name, ?string $after = null): ?Timeline
     {
         $prospector = $this->application->signedIn();
 
         return $this->scenario->isAnOrganization($name)
-            ? $this->application->consultOrganizationTimeline(new ConsultOrganizationTimeline($prospector, $this->scenario->idOf($name), $this->application->now(), $after))?->timeline
-            : $this->application->consultTimeline(new ConsultTimeline($prospector, $this->scenario->personIdOf($name), $this->application->now(), $after));
+            ? $this->application->viewOrganizationTimeline(new ViewOrganizationTimeline($prospector, $this->scenario->idOf($name), $this->application->now(), $after))?->timeline
+            : $this->application->viewTimeline(new ViewTimeline($prospector, $this->scenario->personIdOf($name), $this->application->now(), $after));
     }
 
     /**
@@ -645,7 +645,7 @@ final class ExchangeContext implements Context
      */
     private function timelineOfNow(string $name): array
     {
-        $timeline = $this->consultTimelineOf($name);
+        $timeline = $this->viewTimelineOf($name);
         $timeline = Expect::present($timeline, sprintf('A timeline was expected, got: %s', $this->application->refusal()?->getMessage()));
 
         return $timeline->exchanges;

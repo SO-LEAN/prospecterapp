@@ -56,7 +56,7 @@ final class Vocabulary
         'SearchByText' => 'chercher par texte',
         'Collect' => 'enregistrer un contact',
         'RecognizeCaller' => 'reconnaître un appelant',
-        'ConsultTimeline' => 'consulter la timeline',
+        'ViewTimeline' => 'consulter la timeline',
         'NoteExchange' => 'noter un échange',
         'PlanExchange' => 'planifier un échange',
         'CorrectExchange' => 'corriger l\'échange',

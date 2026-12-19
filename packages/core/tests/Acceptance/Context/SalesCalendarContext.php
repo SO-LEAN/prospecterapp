@@ -8,10 +8,10 @@ use Behat\Behat\Context\Context;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\HolidayInCalendar;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\LikelyBridge;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\MySalesCalendar;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\SchoolHolidaysInCalendar;
+use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\HolidayInCalendar;
+use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\LikelyBridge;
+use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\MySalesCalendar;
+use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\SchoolHolidaysInCalendar;
 use Prospecter\Core\Accounts\Domain\Model\Account;
 use Prospecter\Core\Accounts\Domain\Model\Member;
 use Prospecter\Core\Accounts\Domain\Model\Role;
@@ -88,9 +88,9 @@ final class SalesCalendarContext implements Context
     }
 
     #[When('/^je consulte mon calendrier de vente pour (?:(?<month>\S+) )?(?<year>\d{4})$/')]
-    public function iConsultMySalesCalendar(string $month, string $year): void
+    public function iViewMySalesCalendar(string $month, string $year): void
     {
-        $this->calendar = $this->application->consultMySalesCalendar((int) $year, '' === $month ? null : self::MONTHS[$month]);
+        $this->calendar = $this->application->viewMySalesCalendar((int) $year, '' === $month ? null : self::MONTHS[$month]);
     }
 
     #[Then('/^le (?<day>\S+ \d{1,2} \S+ \d{4}) est férié : (?<holiday>.+)$/')]

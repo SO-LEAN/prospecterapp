@@ -1,5 +1,5 @@
 # language: fr
-@TrackContactFollowUp @ConsultProspectingStatusesOfContacts
+@TrackContactFollowUp @ViewProspectingStatusesOfContacts
 Fonctionnalité: Le statut de prospection de chaque contact se déduit de ses échanges
   En tant que prospecteur
   Je veux voir où j'en suis avec chacun de mes contacts

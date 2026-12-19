@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Contacts;
 
-use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembers;
-use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembersService;
-use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\KeptMembers;
-use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\MemberResponse;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\ConsultPersons;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\KeptPersons;
+use Prospecter\Core\Accounts\Contract\Service\ViewMembers\KeptMembers;
+use Prospecter\Core\Accounts\Contract\Service\ViewMembers\MemberResponse;
+use Prospecter\Core\Accounts\Contract\Service\ViewMembers\ViewMembers;
+use Prospecter\Core\Accounts\Contract\Service\ViewMembers\ViewMembersService;
+use Prospecter\Core\PersonalData\Application\Person\ViewPersons\KeptPersons;
+use Prospecter\Core\PersonalData\Application\Person\ViewPersons\ViewPersons;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -21,7 +21,7 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
  */
 final readonly class PersonsOfAViewComposition
 {
-    public function __construct(private ConsultMembersService $consultMembersService, #[Target] private QueryHandler $consultPersons)
+    public function __construct(private ViewMembersService $viewMembersService, #[Target] private QueryHandler $viewPersons)
     {
     }
 
@@ -52,7 +52,7 @@ final readonly class PersonsOfAViewComposition
         }
 
         $kept = new KeptMembers();
-        ($this->consultMembersService)(new ConsultMembers(array_values(array_unique($memberIds))), $kept);
+        ($this->viewMembersService)(new ViewMembers(array_values(array_unique($memberIds))), $kept);
 
         return array_map(static fn (MemberResponse $member): string => $member->personId, $kept->members);
     }
@@ -69,7 +69,7 @@ final readonly class PersonsOfAViewComposition
         }
 
         $kept = new KeptPersons();
-        $this->consultPersons->__invoke(new ConsultPersons($reader, array_values(array_unique($personIds))), $kept);
+        $this->viewPersons->__invoke(new ViewPersons($reader, array_values(array_unique($personIds))), $kept);
 
         return $kept->persons;
     }

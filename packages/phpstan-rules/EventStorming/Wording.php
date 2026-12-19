@@ -15,7 +15,7 @@ final readonly class Wording
     private const string REACTION_SUFFIX = '/(Policy|Handler)$/';
 
     /** A query asks to view something: the read model is that thing. */
-    private const string QUERY_PREFIX = '/^Consult(?=[A-Z])/';
+    private const string QUERY_PREFIX = '/^View(?=[A-Z])/';
 
     /** A presenter named after the HTTP response presents that response's resource. */
     private const string PRESENTER_SUFFIX = '/Response\b/';

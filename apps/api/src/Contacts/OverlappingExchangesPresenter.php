@@ -6,14 +6,14 @@ namespace App\Contacts;
 
 use App\Prospecting\Resource\ExchangeResource;
 use App\Prospecting\TimelineResourceFactory;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultOverlappingExchanges\ConsultOverlappingExchangesOutput;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultOverlappingExchanges\OverlappingExchanges;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewOverlappingExchanges\OverlappingExchanges;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewOverlappingExchanges\ViewOverlappingExchangesOutput;
 
 /**
  * Presents what Prospecting shows of the signed-in member's exchanges that overlap a slot: each exchange with its
  * links, and who it is with, by ids. One presenter serves one call (ADR 0085, 0217).
  */
-final class OverlappingExchangesPresenter implements ConsultOverlappingExchangesOutput
+final class OverlappingExchangesPresenter implements ViewOverlappingExchangesOutput
 {
     public private(set) OverlappingExchanges $overlapping;
 

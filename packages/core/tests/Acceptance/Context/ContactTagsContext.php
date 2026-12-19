@@ -9,11 +9,11 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ConsultContactTags;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultTagsOfContacts\ConsultTagsOfContacts;
 use Prospecter\Core\Campaigns\Application\Tagging\ContactTagsResponse;
 use Prospecter\Core\Campaigns\Application\Tagging\InheritedTagResponse;
 use Prospecter\Core\Campaigns\Application\Tagging\RebuildTags\RebuildTags;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewContactTags\ViewContactTags;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewTagsOfContacts\ViewTagsOfContacts;
 use Prospecter\Core\Campaigns\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Tests\Core\Acceptance\Expect;
@@ -40,15 +40,15 @@ final class ContactTagsContext implements Context
     }
 
     #[When('je consulte les tags de :name')]
-    public function iConsultTheTagsOf(string $name): void
+    public function iViewTheTagsOf(string $name): void
     {
-        $this->consult($name);
+        $this->view($name);
     }
 
     #[When('je consulte les tags de mes contacts :')]
-    public function iConsultTheTagsOfMyContacts(TableNode $contacts): void
+    public function iViewTheTagsOfMyContacts(TableNode $contacts): void
     {
-        $this->page = $this->application->consultTagsOfContacts(new ConsultTagsOfContacts($this->application->signedIn(), array_map($this->scenario->personIdOf(...), $contacts->getColumn(0)))) ?? [];
+        $this->page = $this->application->viewTagsOfContacts(new ViewTagsOfContacts($this->application->signedIn(), array_map($this->scenario->personIdOf(...), $contacts->getColumn(0)))) ?? [];
     }
 
     #[Then('je vois les tags de mes contacts :')]
@@ -129,12 +129,12 @@ final class ContactTagsContext implements Context
 
     private function tagsOf(string $contact): ContactTagsResponse
     {
-        return $this->consult($contact) ?? throw new \LogicException(sprintf('The tags of %s were refused: %s', $contact, $this->application->refusal()?->getMessage()));
+        return $this->view($contact) ?? throw new \LogicException(sprintf('The tags of %s were refused: %s', $contact, $this->application->refusal()?->getMessage()));
     }
 
-    private function consult(string $contact): ?ContactTagsResponse
+    private function view(string $contact): ?ContactTagsResponse
     {
-        $kept = $this->application->consultContactTags(new ConsultContactTags($this->application->signedIn(), $this->scenario->personIdOf($contact)));
+        $kept = $this->application->viewContactTags(new ViewContactTags($this->application->signedIn(), $this->scenario->personIdOf($contact)));
 
         return $kept?->contact;
     }

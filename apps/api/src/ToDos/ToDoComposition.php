@@ -12,10 +12,10 @@ use App\Shared\Links;
 use App\ToDos\Resource\ToDoListLinksResource;
 use App\ToDos\Resource\ToDoListResource;
 use App\ToDos\Resource\ToDoResource;
-use Prospecter\Core\Prospecting\Application\ToDo\ConsultMyToDos\ConsultMyToDos;
-use Prospecter\Core\Prospecting\Application\ToDo\ConsultOrganizationToDos\ConsultOrganizationToDos;
-use Prospecter\Core\Prospecting\Application\ToDo\ConsultToDo\ConsultToDo;
-use Prospecter\Core\Prospecting\Application\ToDo\ConsultToDos\ConsultToDos;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewMyToDos\ViewMyToDos;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewOrganizationToDos\ViewOrganizationToDos;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewToDo\ViewToDo;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewToDos\ViewToDos;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -29,13 +29,13 @@ final readonly class ToDoComposition
 {
     public function __construct(
         #[Target]
-        private QueryHandler $consultToDo,
+        private QueryHandler $viewToDo,
         #[Target]
-        private QueryHandler $consultToDos,
+        private QueryHandler $viewToDos,
         #[Target]
-        private QueryHandler $consultOrganizationToDos,
+        private QueryHandler $viewOrganizationToDos,
         #[Target]
-        private QueryHandler $consultMyToDos,
+        private QueryHandler $viewMyToDos,
         private ToDoResourceFactory $factory,
         private PersonsOfAViewComposition $personsOfAView,
         private Links $links,
@@ -46,7 +46,7 @@ final readonly class ToDoComposition
     public function read(string $reader, string $id): ToDoResource
     {
         $presenter = new ToDoPresenter($this->factory);
-        $this->consultToDo->__invoke(new ConsultToDo($id), $presenter);
+        $this->viewToDo->__invoke(new ViewToDo($id), $presenter);
 
         return $this->factory->of($presenter->toDo, $presenter->links, $this->personsOf($reader, [$presenter->toDo]));
     }
@@ -54,7 +54,7 @@ final readonly class ToDoComposition
     public function ofContact(string $reader, string $personId): ToDoListResource
     {
         $presenter = new ToDoListPresenter($this->factory, $this->listLinks('api_contacts_to_dos', 'api_contacts_note_to_do', ['id' => $personId]));
-        $this->consultToDos->__invoke(new ConsultToDos($reader, $personId), $presenter);
+        $this->viewToDos->__invoke(new ViewToDos($reader, $personId), $presenter);
 
         return $this->listOf($reader, $presenter);
     }
@@ -62,7 +62,7 @@ final readonly class ToDoComposition
     public function ofOrganization(string $reader, string $organizationId): ToDoListResource
     {
         $presenter = new ToDoListPresenter($this->factory, $this->listLinks('api_organizations_to_dos', 'api_organizations_note_to_do', ['id' => $organizationId]));
-        $this->consultOrganizationToDos->__invoke(new ConsultOrganizationToDos($organizationId), $presenter);
+        $this->viewOrganizationToDos->__invoke(new ViewOrganizationToDos($organizationId), $presenter);
 
         return $this->listOf($reader, $presenter);
     }
@@ -70,7 +70,7 @@ final readonly class ToDoComposition
     public function mine(string $reader): ToDoListResource
     {
         $presenter = new ToDoListPresenter($this->factory, new ToDoListLinksResource($this->links->to('api_me_to_dos')));
-        $this->consultMyToDos->__invoke(new ConsultMyToDos($reader), $presenter);
+        $this->viewMyToDos->__invoke(new ViewMyToDos($reader), $presenter);
 
         return $this->listOf($reader, $presenter);
     }

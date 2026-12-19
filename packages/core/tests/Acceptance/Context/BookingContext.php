@@ -13,14 +13,14 @@ use Prospecter\Core\Booking\Application\BookingPage\AddInactivePeriod\AddInactiv
 use Prospecter\Core\Booking\Application\BookingPage\ChangeBookingLink\ChangeBookingLink;
 use Prospecter\Core\Booking\Application\BookingPage\ChooseSlotDuration\ChooseSlotDuration;
 use Prospecter\Core\Booking\Application\BookingPage\CloseBooking\CloseBooking;
-use Prospecter\Core\Booking\Application\BookingPage\ConsultMyBookingPage\ConsultMyBookingPage;
 use Prospecter\Core\Booking\Application\BookingPage\MyBookingPage;
 use Prospecter\Core\Booking\Application\BookingPage\OfferChannels\OfferChannels;
 use Prospecter\Core\Booking\Application\BookingPage\OpenBooking\OpenBooking;
 use Prospecter\Core\Booking\Application\BookingPage\RemoveInactivePeriod\RemoveInactivePeriod;
 use Prospecter\Core\Booking\Application\BookingPage\SetWeeklyWindows\SetWeeklyWindows;
-use Prospecter\Core\Booking\Application\PublicLink\ConsultPublicBookingPage\ConsultPublicBookingPage;
+use Prospecter\Core\Booking\Application\BookingPage\ViewMyBookingPage\ViewMyBookingPage;
 use Prospecter\Core\Booking\Application\PublicLink\PublicBookingPage;
+use Prospecter\Core\Booking\Application\PublicLink\ViewPublicBookingPage\ViewPublicBookingPage;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\Core\Acceptance\Expect;
 
@@ -372,13 +372,13 @@ final class BookingContext implements Context
     #[When('on ouvre mon lien public')]
     public function someoneOpensMyPublicLink(): void
     {
-        $this->opened = $this->application->consultPublicBookingPage(new ConsultPublicBookingPage($this->myPage()->code ?? '', $this->application->now()));
+        $this->opened = $this->application->viewPublicBookingPage(new ViewPublicBookingPage($this->myPage()->code ?? '', $this->application->now()));
     }
 
     #[When('on ouvre le lien public :code')]
     public function someoneOpensThePublicLink(string $code): void
     {
-        $this->opened = $this->application->consultPublicBookingPage(new ConsultPublicBookingPage($code, $this->application->now()));
+        $this->opened = $this->application->viewPublicBookingPage(new ViewPublicBookingPage($code, $this->application->now()));
     }
 
     #[Then('il propose mes créneaux')]
@@ -555,7 +555,7 @@ final class BookingContext implements Context
 
     private function myPage(): MyBookingPage
     {
-        return $this->application->consultMyBookingPage(new ConsultMyBookingPage($this->me(), $this->application->readerClock()->getName(), $this->application->now()))
+        return $this->application->viewMyBookingPage(new ViewMyBookingPage($this->me(), $this->application->readerClock()->getName(), $this->application->now()))
             ?? throw new \LogicException(sprintf('My booking page was refused: %s', $this->application->refusal()?->getMessage()));
     }
 

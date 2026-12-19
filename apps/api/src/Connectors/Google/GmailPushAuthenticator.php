@@ -19,8 +19,8 @@ use Lcobucci\JWT\Validation\Constraint\LooseValidAt;
 use Lcobucci\JWT\Validation\Constraint\PermittedFor;
 use Lcobucci\JWT\Validation\Constraint\SignedWith;
 use Lcobucci\JWT\Validation\Validator;
-use Prospecter\Core\Connectors\Application\Client\ConsultMailboxPusher\ConsultMailboxPusher;
-use Prospecter\Core\Connectors\Application\Client\ConsultMailboxPusher\KeptMailboxPusher;
+use Prospecter\Core\Connectors\Application\Client\ViewMailboxPusher\KeptMailboxPusher;
+use Prospecter\Core\Connectors\Application\Client\ViewMailboxPusher\ViewMailboxPusher;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -54,7 +54,7 @@ final class GmailPushAuthenticator extends AbstractAuthenticator
     public function __construct(
         private readonly GoogleSigningKeys $keys,
         #[Target]
-        private readonly QueryHandler $consultMailboxPusher,
+        private readonly QueryHandler $viewMailboxPusher,
         private readonly GmailNotificationEndpoint $endpoint,
         private readonly ClockInterface $clock,
     ) {
@@ -112,7 +112,7 @@ final class GmailPushAuthenticator extends AbstractAuthenticator
     private function pushAccountOf(string $account): string
     {
         $pusher = new KeptMailboxPusher();
-        $this->consultMailboxPusher->__invoke(new ConsultMailboxPusher($account, self::GOOGLE), $pusher);
+        $this->viewMailboxPusher->__invoke(new ViewMailboxPusher($account, self::GOOGLE), $pusher);
 
         return $pusher->pushAccount ?? throw new BadCredentialsException('This account has no Gmail topic.');
     }

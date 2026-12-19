@@ -13,7 +13,7 @@ use App\Shared\Links;
 use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\ConsultOrganizationsOfContacts;
+use Prospecter\Core\Prospecting\Application\Contact\ViewOrganizationsOfContacts\ViewOrganizationsOfContacts;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -26,7 +26,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_PROSPECTOR')]
 final readonly class ShowOrganizationsOfContactController
 {
-    public function __construct(#[Target] private QueryHandler $consultOrganizationsOfContacts, private Links $links, private ImageResourceFactory $images, private JsonResponses $jsonResponses)
+    public function __construct(#[Target] private QueryHandler $viewOrganizationsOfContacts, private Links $links, private ImageResourceFactory $images, private JsonResponses $jsonResponses)
     {
     }
 
@@ -38,7 +38,7 @@ final readonly class ShowOrganizationsOfContactController
     public function __invoke(string $id, #[CurrentUser] User $user): JsonResponse
     {
         $presenter = new OrganizationsOfContactPresenter($id, $this->links, $this->images);
-        $this->consultOrganizationsOfContacts->__invoke(new ConsultOrganizationsOfContacts($user->memberId(), [$id]), $presenter);
+        $this->viewOrganizationsOfContacts->__invoke(new ViewOrganizationsOfContacts($user->memberId(), [$id]), $presenter);
 
         return $this->jsonResponses->of($presenter->resource);
     }

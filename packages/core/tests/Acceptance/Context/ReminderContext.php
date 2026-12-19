@@ -23,9 +23,9 @@ final class ReminderContext implements Context
     private ?MyReminders $reminders = null;
 
     #[When('je consulte mes réglages de rappel')]
-    public function iConsultMyReminders(): void
+    public function iViewMyReminders(): void
     {
-        $this->reminders = $this->application->consultMyReminders();
+        $this->reminders = $this->application->viewMyReminders();
     }
 
     #[When('je règle mes rappels à :minutes minutes avant')]
@@ -41,7 +41,7 @@ final class ReminderContext implements Context
     #[When('je désactive mes rappels')]
     public function iTurnMyRemindersOff(): void
     {
-        $this->iConsultMyReminders();
+        $this->iViewMyReminders();
         $reminders = Expect::present($this->reminders, 'My reminders were expected');
         $this->application->dispatch(new ChangeMyReminders($this->application->signedIn(), false, $reminders->minutesBefore, $this->application->now()));
     }
@@ -68,13 +68,13 @@ final class ReminderContext implements Context
     #[Then('les rappels sont désactivés')]
     public function remindersAreOff(): void
     {
-        $this->iConsultMyReminders();
+        $this->iViewMyReminders();
         Expect::same(false, $this->reminders?->enabled);
     }
 
     private function expectMyReminders(bool $enabled, int $minutesBefore): void
     {
-        $this->iConsultMyReminders();
+        $this->iViewMyReminders();
         $reminders = Expect::present($this->reminders, sprintf('My reminders were expected, got: %s', $this->application->refusal()?->getMessage()));
         Expect::same(['enabled' => $enabled, 'minutesBefore' => $minutesBefore], ['enabled' => $reminders->enabled, 'minutesBefore' => $reminders->minutesBefore]);
     }

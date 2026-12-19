@@ -13,12 +13,12 @@ Each lane alone: [Reporting](../event-storming/reporting/reporting.svg). The wal
 - **Figures**: what an account counts:
   - the organizations it prospects (`activeOrganizations`);
   - those placed on the map (`locatedOrganizations`);
-  - those not located, the organizations it prospects that are not placed on the map (`unlocatedOrganizations`, which `ConsultFigures` works out, ADR 0241);
-  - those placed on the map by region: the three regions holding the most (`leadingRegions`, the most first, then by name) and the other located ones together (`otherLocatedOrganizations`: the other regions, abroad, or no known municipality), which `ConsultFigures` works out, so that they add up to the located ones (ADR 0244);
+  - those not located, the organizations it prospects that are not placed on the map (`unlocatedOrganizations`, which `ViewFigures` works out, ADR 0241);
+  - those placed on the map by region: the three regions holding the most (`leadingRegions`, the most first, then by name) and the other located ones together (`otherLocatedOrganizations`: the other regions, abroad, or no known municipality), which `ViewFigures` works out, so that they add up to the located ones (ADR 0244);
   - its contacts (`contacts`, the persons it keeps for its prospecting);
   - the exchanges it keeps that were **held**, done or missed (`exchanges`);
   - those held in the current month (`exchangesThisMonth`);
-  - those held in each of the last six months, the current one last, a month without exchanges at zero (`exchangesByMonth`, which `ConsultFigures` works out from each month's count).
+  - those held in each of the last six months, the current one last, a month without exchanges at zero (`exchangesByMonth`, which `ViewFigures` works out from each month's count).
 
   An exchange still to come, or cancelled, does not count.
 - **Opportunity figures** (`OpportunityFigures`, ADR 0099): what an account's opportunities teach:
@@ -72,7 +72,7 @@ Nothing: Reporting is downstream of Accounts, PersonalData, Prospecting and Sale
 - `src/Reporting/Application`:
   - `FactRecorder`;
   - the commands `RecordOrganizationFacts`, `RecordExchangeFacts`, `RecordContactFacts`, `RecordOpportunityFacts`, which `Policy/RecordFactsPolicy` sends for `OrganizationFactsChanged`, `ExchangeFactsChanged`, `ContactFactsChanged`, `OpportunityFactsChanged` (ADR 0203);
-  - `ConsultFigures` (`FiguresResponse`, `RegionFigure`, `MonthFigure`, `OpportunityFigures`, `StageFigure`, `LossReasonFigure`);
+  - `ViewFigures` (`FiguresResponse`, `RegionFigure`, `MonthFigure`, `OpportunityFigures`, `StageFigure`, `LossReasonFigure`);
   - `RebuildFigures` (`SourceFacts`, every account's facts), without a command's unit of work;
   - the ports `ProjectionVersions` (the active version, the live ones, abandon the one being built, remove the abandoned ones, start, activate), `FiguresRetriever` and `RecordingsInFlight` (awaits the end of the recordings already begun).
-- In the API (ADR 0104): its table, its items and the rebuild are in `docs/architecture/persistence.md`, the subscription `reporting-figures` in `docs/architecture/contexts.md`. The dashboard shows `ConsultFigures` (`GET /api/dashboard`, `docs/architecture/api.md`).
+- In the API (ADR 0104): its table, its items and the rebuild are in `docs/architecture/persistence.md`, the subscription `reporting-figures` in `docs/architecture/contexts.md`. The dashboard shows `ViewFigures` (`GET /api/dashboard`, `docs/architecture/api.md`).

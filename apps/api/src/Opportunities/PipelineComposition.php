@@ -17,10 +17,10 @@ use App\Security\User;
 use App\Shared\Links;
 use App\Shared\Resource\LinkResource;
 use Prospecter\Core\PersonalData\Application\PersonCard;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\ConsultPipeline;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\KeptPipeline;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\OpportunityInPipeline;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\PipelineStage;
+use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\KeptPipeline;
+use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\OpportunityInPipeline;
+use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\PipelineStage;
+use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\ViewPipeline;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -35,7 +35,7 @@ final readonly class PipelineComposition
 
     public function __construct(
         #[Target]
-        private QueryHandler $consultPipeline,
+        private QueryHandler $viewPipeline,
         private PersonsOfAViewComposition $personsOfAView,
         private OrganizationNames $organizationNames,
         private Links $links,
@@ -51,7 +51,7 @@ final readonly class PipelineComposition
     public function read(User $reader, ?string $timeZone, ?string $after = null): PipelineResource
     {
         $kept = new KeptPipeline();
-        $this->consultPipeline->__invoke(new ConsultPipeline($reader->memberId(), $this->clock->now()->setTimezone(new \DateTimeZone($timeZone ?? self::NO_CLOCK)), $after), $kept);
+        $this->viewPipeline->__invoke(new ViewPipeline($reader->memberId(), $this->clock->now()->setTimezone(new \DateTimeZone($timeZone ?? self::NO_CLOCK)), $after), $kept);
         $stages = $kept->pipeline->stages ?? [];
         $opportunities = array_merge(...array_map(static fn (PipelineStage $stage): array => $stage->opportunities, $stages));
         $names = $this->organizationNames->of($reader->accountId(), array_map(static fn (OpportunityInPipeline $opportunity): string => $opportunity->organizationId, $opportunities));

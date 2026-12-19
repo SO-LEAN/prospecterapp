@@ -22,9 +22,9 @@ use Prospecter\Core\PersonalData\Application\Duplicate\DismissPossibleDuplicate\
 use Prospecter\Core\PersonalData\Application\Person\ChangeCivility\ChangeCivility;
 use Prospecter\Core\PersonalData\Application\Person\ChangeJobTitle\ChangeJobTitle;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonPicture\ChangePersonPicture;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPerson\ConsultPerson;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\ConsultPersons;
 use Prospecter\Core\PersonalData\Application\Person\RenamePerson\RenamePerson;
+use Prospecter\Core\PersonalData\Application\Person\ViewPerson\ViewPerson;
+use Prospecter\Core\PersonalData\Application\Person\ViewPersons\ViewPersons;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\PersonalData\Application\PossibleDuplicate;
 use Prospecter\Core\PersonalData\Contract\Event\ContactCollected;
@@ -55,7 +55,7 @@ final class PersonalDataContext implements Context
 {
     use SharesTheScenario;
 
-    private ?PersonCard $consulted = null;
+    private ?PersonCard $viewed = null;
     private ?ContactPage $found = null;
     private ?int $foundInAll = null;
     private ?SearchContactsByTags $searchedByTags = null;
@@ -405,7 +405,7 @@ final class PersonalDataContext implements Context
         $this->foundInAll = $page?->found;
 
         if (null !== $page) {
-            $read = $this->application->consultPersons(new ConsultPersons($this->application->signedIn(), $page->contactIds)) ?? [];
+            $read = $this->application->viewPersons(new ViewPersons($this->application->signedIn(), $page->contactIds)) ?? [];
             $this->found = new ContactPage(array_values(array_filter(array_map(static fn (string $id): ?PersonCard => $read[$id] ?? null, $page->contactIds))), $page->next, []);
         }
     }
@@ -450,16 +450,16 @@ final class PersonalDataContext implements Context
     }
 
     #[When('je consulte la fiche de :name')]
-    public function iConsultThePersonOf(string $name): void
+    public function iViewThePersonOf(string $name): void
     {
-        $this->consulted = $this->application->consultPerson(new ConsultPerson($this->application->signedIn(), $this->scenario->personIdOf($name)));
+        $this->viewed = $this->application->viewPerson(new ViewPerson($this->application->signedIn(), $this->scenario->personIdOf($name)));
     }
 
     #[When('/^je consulte ensemble les fiches de (?<names>.+)$/')]
-    public function iConsultThePersonsOf(string $names): void
+    public function iViewThePersonsOf(string $names): void
     {
         $ids = array_map($this->scenario->personIdOf(...), Vocabulary::split('/, | et /', $names));
-        $this->batch = $this->application->consultPersons(new ConsultPersons($this->application->signedIn(), $ids));
+        $this->batch = $this->application->viewPersons(new ViewPersons($this->application->signedIn(), $ids));
     }
 
     #[When('je change le nom de :name :')]
@@ -516,7 +516,7 @@ final class PersonalDataContext implements Context
      */
     private function possibleDuplicatesOf(string $name): array
     {
-        $card = $this->application->consultPerson(new ConsultPerson($this->application->signedIn(), $this->scenario->personIdOf($name)));
+        $card = $this->application->viewPerson(new ViewPerson($this->application->signedIn(), $this->scenario->personIdOf($name)));
         $card = Expect::present($card, sprintf('The card of %s was expected', $name));
 
         return array_map(static fn (PossibleDuplicate $duplicate): string => trim(sprintf('%s %s', $duplicate->firstName, $duplicate->lastName)), $card->possibleDuplicates);
@@ -525,30 +525,30 @@ final class PersonalDataContext implements Context
     #[Then('je vois la fiche :')]
     public function iSeeThePerson(TableNode $table): void
     {
-        $consulted = Expect::present($this->consulted, sprintf('The person was expected, got: %s', $this->application->refusal()?->getMessage()));
-        Expect::describes(Vocabulary::rows($table), $this->describe($consulted));
+        $viewed = Expect::present($this->viewed, sprintf('The person was expected, got: %s', $this->application->refusal()?->getMessage()));
+        Expect::describes(Vocabulary::rows($table), $this->describe($viewed));
     }
 
     #[Then('je vois la fiche de :name avec :')]
     public function iSeeThePersonOf(string $name, TableNode $table): void
     {
-        $this->iConsultThePersonOf($name);
+        $this->iViewThePersonOf($name);
         $this->iSeeThePerson($table);
     }
 
     #[Then('ses liens sont masqués')]
     public function theLinksAreMasked(): void
     {
-        $consulted = Expect::present($this->consulted, 'The person was expected');
-        Expect::that($consulted->masked, 'The person was expected masked');
-        Expect::same('***', Vocabulary::describeLinks($consulted->links));
+        $viewed = Expect::present($this->viewed, 'The person was expected');
+        Expect::that($viewed->masked, 'The person was expected masked');
+        Expect::same('***', Vocabulary::describeLinks($viewed->links));
     }
 
     #[Then('sa civilité n\'est pas renseignée')]
     public function theCivilityIsNotNoted(): void
     {
-        $consulted = Expect::present($this->consulted, sprintf('The person was expected, got: %s', $this->application->refusal()?->getMessage()));
-        Expect::same(Vocabulary::civility('inconnue'), $consulted->civility);
+        $viewed = Expect::present($this->viewed, sprintf('The person was expected, got: %s', $this->application->refusal()?->getMessage()));
+        Expect::same(Vocabulary::civility('inconnue'), $viewed->civility);
     }
 
     #[Then('je vois les fiches :')]
@@ -610,15 +610,15 @@ final class PersonalDataContext implements Context
     #[Then('je peux sur sa fiche :')]
     public function iMayOnThePerson(TableNode $table): void
     {
-        $consulted = Expect::present($this->consulted, 'The person was expected');
-        Expect::same($table->getColumn(0), Vocabulary::describeIntents($consulted->possibleIntents));
+        $viewed = Expect::present($this->viewed, 'The person was expected');
+        Expect::same($table->getColumn(0), Vocabulary::describeIntents($viewed->possibleIntents));
     }
 
     #[Then('je ne peux pas sur sa fiche :intent')]
     public function iMayNotOnThePerson(string $intent): void
     {
-        $consulted = Expect::present($this->consulted, 'The person was expected');
-        Expect::that(!in_array($intent, Vocabulary::describeIntents($consulted->possibleIntents), true), sprintf('"%s" was not expected', $intent));
+        $viewed = Expect::present($this->viewed, 'The person was expected');
+        Expect::that(!in_array($intent, Vocabulary::describeIntents($viewed->possibleIntents), true), sprintf('"%s" was not expected', $intent));
     }
 
     /**

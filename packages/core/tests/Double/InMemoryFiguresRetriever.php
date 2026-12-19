@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Core\Double;
 
-use Prospecter\Core\Reporting\Application\ConsultFigures\FiguresResponse;
-use Prospecter\Core\Reporting\Application\ConsultFigures\OpportunityFigures;
 use Prospecter\Core\Reporting\Application\Port\FiguresRetriever;
+use Prospecter\Core\Reporting\Application\ViewFigures\FiguresResponse;
+use Prospecter\Core\Reporting\Application\ViewFigures\OpportunityFigures;
 use Prospecter\Core\Reporting\Domain\Model\Month;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 

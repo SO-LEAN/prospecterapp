@@ -1,5 +1,5 @@
 # language: fr
-@ConsultOpportunities
+@ViewOpportunities
 Fonctionnalité: Les opportunités d'une organisation et d'un contact
   En tant que prospecteur
   Je veux voir les affaires d'une organisation ou d'un contact, closes comprises

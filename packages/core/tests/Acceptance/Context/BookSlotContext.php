@@ -9,17 +9,17 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Booking\Application\BookingPage\ConsultMyBookingPage\ConsultMyBookingPage;
+use Prospecter\Core\Booking\Application\BookingPage\ViewMyBookingPage\ViewMyBookingPage;
 use Prospecter\Core\Booking\Application\PublicLink\BookSlot\BookSlot;
-use Prospecter\Core\Booking\Contract\Service\ConsultAppointments\AppointmentResponse;
-use Prospecter\Core\Booking\Contract\Service\ConsultAppointments\ConsultAppointments;
+use Prospecter\Core\Booking\Contract\Service\ViewAppointments\AppointmentResponse;
+use Prospecter\Core\Booking\Contract\Service\ViewAppointments\ViewAppointments;
 use Prospecter\Core\PersonalData\Domain\Model\Person;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\Purpose;
 use Prospecter\Core\Prospecting\Application\Contact\AddContact\AddContact;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\ConsultExchange;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\ExchangeDetail;
 use Prospecter\Core\Prospecting\Application\Exchange\EraseExchange\EraseExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ViewExchange;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\Exchange;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeFacts;
@@ -178,7 +178,7 @@ final class BookSlotContext implements Context
     #[When('un autre contexte demande à Booking ce rendez-vous et un rendez-vous inconnu')]
     public function anotherContextAsksBooking(): void
     {
-        $this->answered = $this->application->consultAppointments(new ConsultAppointments([$this->appointment ?? '', $this->application->newIdentity()]));
+        $this->answered = $this->application->viewAppointments(new ViewAppointments([$this->appointment ?? '', $this->application->newIdentity()]));
     }
 
     #[Then('/^Booking répond (?<channel>un appel|une visio) avec moi le '.self::SLOT.' pour (?<minutes>\d+) minutes, réservé par "(?<firstName>\S+) (?<lastName>[^"]+)" au (?<phone>\S+) et à (?<email>\S+)$/u')]
@@ -191,9 +191,9 @@ final class BookSlotContext implements Context
     }
 
     #[When('je consulte l\'échange de cette réservation')]
-    public function iConsultTheExchangeOfThisBooking(): void
+    public function iViewTheExchangeOfThisBooking(): void
     {
-        $this->detail = $this->application->consultExchange(new ConsultExchange($this->application->signedIn(), $this->appointment ?? '', $this->application->now()));
+        $this->detail = $this->application->viewExchange(new ViewExchange($this->application->signedIn(), $this->appointment ?? '', $this->application->now()));
     }
 
     #[When('je supprime l\'échange de cette réservation')]
@@ -283,6 +283,6 @@ final class BookSlotContext implements Context
 
     private function myCode(): string
     {
-        return $this->application->consultMyBookingPage(new ConsultMyBookingPage($this->application->signedIn(), $this->application->readerClock()->getName(), $this->application->now()))->code ?? '';
+        return $this->application->viewMyBookingPage(new ViewMyBookingPage($this->application->signedIn(), $this->application->readerClock()->getName(), $this->application->now()))->code ?? '';
     }
 }

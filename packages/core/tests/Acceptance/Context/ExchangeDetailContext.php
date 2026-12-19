@@ -10,14 +10,14 @@ use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\ConsultExchange;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\ExchangeDetail;
 use Prospecter\Core\Prospecting\Application\Exchange\CorrectExchange\CorrectExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\CorrectExchangeText\CorrectExchangeText;
 use Prospecter\Core\Prospecting\Application\Exchange\CorrectExchangeVenue\CorrectExchangeVenue;
 use Prospecter\Core\Prospecting\Application\Exchange\EraseExchange\EraseExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\NoteExchange\NoteExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\NoteOrganizationExchange\NoteOrganizationExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ViewExchange;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeFacts;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
@@ -51,9 +51,9 @@ final class ExchangeDetailContext implements Context
     }
 
     #[When('je consulte cet échange')]
-    public function iConsultTheExchange(): void
+    public function iViewTheExchange(): void
     {
-        $this->consult();
+        $this->view();
     }
 
     /**
@@ -126,13 +126,13 @@ final class ExchangeDetailContext implements Context
     #[Then('le détail du rendez-vous propose l\'itinéraire vers :place')]
     public function theDetailLeadsToThePlace(string $place): void
     {
-        Expect::same($place, $this->consulted()->place);
+        Expect::same($place, $this->viewed()->place);
     }
 
     #[Then('le détail de la visio propose de la rejoindre à :link')]
     public function theDetailOffersToJoin(string $link): void
     {
-        Expect::same($link, $this->consulted()->link);
+        Expect::same($link, $this->viewed()->link);
     }
 
     #[When('je supprime cet échange')]
@@ -146,14 +146,14 @@ final class ExchangeDetailContext implements Context
     {
         $expected = Vocabulary::rows($table);
 
-        Expect::same($expected, array_replace($expected, array_intersect_key($this->describe($this->consulted()), $expected)));
+        Expect::same($expected, array_replace($expected, array_intersect_key($this->describe($this->viewed()), $expected)));
     }
 
     #[Then('il est avec :')]
     public function itIsWith(TableNode $table): void
     {
-        $exchange = $this->consulted();
-        $organizationItself = $this->application->consultExchangeOrganizationItself(new ConsultExchange($this->application->signedIn(), $this->scenario->theExchange(), $this->application->now()));
+        $exchange = $this->viewed();
+        $organizationItself = $this->application->viewExchangeOrganizationItself(new ViewExchange($this->application->signedIn(), $this->scenario->theExchange(), $this->application->now()));
         $interlocutor = null === $exchange->personId ? (string) $organizationItself?->fullName : $this->scenario->nameOfPersonAsRead(new PersonId($exchange->personId));
 
         Expect::same(Vocabulary::rows($table), ['interlocuteur' => $interlocutor]);
@@ -162,22 +162,22 @@ final class ExchangeDetailContext implements Context
     #[Then('je peux sur l\'échange :')]
     public function iMayOnTheExchange(TableNode $table): void
     {
-        Expect::same($table->getColumn(0), Vocabulary::describeIntents($this->consulted()->possibleIntents));
+        Expect::same($table->getColumn(0), Vocabulary::describeIntents($this->viewed()->possibleIntents));
     }
 
     /**
      * The exchange as it is now. It is read again after the scenario's steps.
      */
-    private function consulted(): ExchangeDetail
+    private function viewed(): ExchangeDetail
     {
-        $detail = $this->consult();
+        $detail = $this->view();
 
         return Expect::present($detail, sprintf('The exchange was expected, got: %s', $this->application->refusal()?->getMessage()));
     }
 
-    private function consult(): ?ExchangeDetail
+    private function view(): ?ExchangeDetail
     {
-        return $this->application->consultExchange(new ConsultExchange($this->application->signedIn(), $this->scenario->theExchange(), $this->application->now()));
+        return $this->application->viewExchange(new ViewExchange($this->application->signedIn(), $this->scenario->theExchange(), $this->application->now()));
     }
 
     /**

@@ -14,9 +14,9 @@ use App\Shared\Links;
 use App\Shared\Resource\AddressResource;
 use App\Shared\Resource\LegalIdentityResource;
 use App\Shared\Resource\LocationResource;
-use Prospecter\Core\Accounts\Application\Account\ConsultMyAccount\ConsultMyAccount;
 use Prospecter\Core\Accounts\Application\Account\MyAccount;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPerson\ConsultPerson;
+use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\ViewMyAccount;
+use Prospecter\Core\PersonalData\Application\Person\ViewPerson\ViewPerson;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
@@ -31,9 +31,9 @@ final readonly class MyAccountComposition
 {
     public function __construct(
         #[Target]
-        private QueryHandler $consultMyAccount,
+        private QueryHandler $viewMyAccount,
         #[Target]
-        private QueryHandler $consultPerson,
+        private QueryHandler $viewPerson,
         private ImageResourceFactory $images,
         private Links $links,
         private MyCreations $myCreations,
@@ -44,9 +44,9 @@ final readonly class MyAccountComposition
     public function read(string $me): AccountResource
     {
         $organization = new MyOrganizationPresenter($this->links);
-        $this->consultMyAccount->__invoke(new ConsultMyAccount($me), $organization);
+        $this->viewMyAccount->__invoke(new ViewMyAccount($me), $organization);
         $profile = new MyProfilePresenter($this->links);
-        $this->consultPerson->__invoke(new ConsultPerson($me, $organization->account->personId), $profile);
+        $this->viewPerson->__invoke(new ViewPerson($me, $organization->account->personId), $profile);
         $card = $profile->me;
         $creations = $this->myCreations->links();
         $sections = $this->mySections->links();

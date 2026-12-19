@@ -26,9 +26,9 @@ use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
 use Prospecter\Core\SharedKernel\Domain\Exception\NotAllowed;
 use Prospecter\Core\Shop\Application\Cart\AddItem\AddItem;
 use Prospecter\Core\Shop\Application\Cart\CartKeeper;
-use Prospecter\Core\Shop\Application\Cart\ConsultCart\CartView;
-use Prospecter\Core\Shop\Application\Cart\ConsultCart\ConsultCart;
-use Prospecter\Core\Shop\Application\Cart\ConsultCart\ConsultCartOutput;
+use Prospecter\Core\Shop\Application\Cart\ViewCart\CartView;
+use Prospecter\Core\Shop\Application\Cart\ViewCart\ViewCart;
+use Prospecter\Core\Shop\Application\Cart\ViewCart\ViewCartOutput;
 use Prospecter\Core\Shop\Application\Policy\AddAgainPolicy;
 use Prospecter\Core\Shop\Application\Policy\AddEachAgainPolicy;
 use Prospecter\Core\Shop\Application\Policy\RefillPolicy;
@@ -57,7 +57,7 @@ final class EventStormingFactsRuleTest extends RuleTestCase
 
     private const string ADD_ITEM = AddItem::class;
 
-    private const string CONSULT_CART = ConsultCart::class;
+    private const string VIEW_CART = ViewCart::class;
 
     private const string CART = Cart::class;
 
@@ -206,12 +206,12 @@ final class EventStormingFactsRuleTest extends RuleTestCase
 
     public function testAQueryHandlerTellsWhatItsOutputPortPresents(): void
     {
-        self::assertSame([CartView::class], $this->classFactsOf(self::CONSULT_CART.'Handler')['presents'] ?? null);
+        self::assertSame([CartView::class], $this->classFactsOf(self::VIEW_CART.'Handler')['presents'] ?? null);
     }
 
     public function testAQueryHandlerTellsItsOutputPort(): void
     {
-        self::assertSame([ConsultCartOutput::class], $this->classFactsOf(self::CONSULT_CART.'Handler')['outputPorts'] ?? null);
+        self::assertSame([ViewCartOutput::class], $this->classFactsOf(self::VIEW_CART.'Handler')['outputPorts'] ?? null);
     }
 
     public function testAClassTellsTheDescriptionOfEachParameterItMayGoWithout(): void

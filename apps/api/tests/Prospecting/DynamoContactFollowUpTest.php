@@ -6,7 +6,7 @@ namespace Tests\App\Prospecting;
 
 use App\Prospecting\Persistence\FollowUpKeys;
 use App\Shared\Typed;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultHeldExchanges\HeldExchange;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewHeldExchanges\HeldExchange;
 use Prospecter\Core\Prospecting\Application\Port\ContactFollowUpSourceRetriever;
 use Prospecter\Core\Prospecting\Application\Port\ContactsWithExchangesRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;

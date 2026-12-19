@@ -10,16 +10,16 @@ use App\Me\Resource\SalesCalendarLinksResource;
 use App\Me\Resource\SalesCalendarResource;
 use App\Me\Resource\SchoolHolidaysResource;
 use App\Shared\Links;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\ConsultMySalesCalendarOutput;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\HolidayInCalendar;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\LikelyBridge;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\MySalesCalendar;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\SchoolHolidaysInCalendar;
+use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\HolidayInCalendar;
+use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\LikelyBridge;
+use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\MySalesCalendar;
+use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\SchoolHolidaysInCalendar;
+use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\ViewMySalesCalendarOutput;
 
 /**
  * Presents my sales calendar as the API shows it. Each call builds its own presenter (ADR 0085).
  */
-final class SalesCalendarResourcePresenter implements ConsultMySalesCalendarOutput
+final class SalesCalendarResourcePresenter implements ViewMySalesCalendarOutput
 {
     public private(set) SalesCalendarResource $resource;
 

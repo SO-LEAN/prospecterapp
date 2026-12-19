@@ -9,10 +9,10 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultLastExchangesOfContacts\ConsultLastExchangesOfContacts;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultLastExchangesOfContacts\LastExchangeWithContact;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultProspectingStatusesOfContacts\ConsultProspectingStatusesOfContacts;
 use Prospecter\Core\Prospecting\Application\Contact\GetContactsTemperatures\GetContactsTemperatures;
+use Prospecter\Core\Prospecting\Application\Contact\ViewLastExchangesOfContacts\LastExchangeWithContact;
+use Prospecter\Core\Prospecting\Application\Contact\ViewLastExchangesOfContacts\ViewLastExchangesOfContacts;
+use Prospecter\Core\Prospecting\Application\Contact\ViewProspectingStatusesOfContacts\ViewProspectingStatusesOfContacts;
 use Tests\Core\Acceptance\Expect;
 use Tests\Core\Acceptance\Vocabulary;
 
@@ -49,10 +49,10 @@ final class LastExchangesOfContactsContext implements Context
     }
 
     #[When('je consulte le dernier échange de mes contacts :')]
-    public function iConsultTheLastExchangeOfMyContacts(TableNode $contacts): void
+    public function iViewTheLastExchangeOfMyContacts(TableNode $contacts): void
     {
         $this->asked = array_combine(array_map($this->scenario->personIdOf(...), $contacts->getColumn(0)), $contacts->getColumn(0));
-        $this->lastExchanges = $this->application->consultLastExchangesOfContacts(new ConsultLastExchangesOfContacts($this->application->signedIn(), array_keys($this->asked)));
+        $this->lastExchanges = $this->application->viewLastExchangesOfContacts(new ViewLastExchangesOfContacts($this->application->signedIn(), array_keys($this->asked)));
     }
 
     #[Then('je vois le dernier échange de mes contacts :')]
@@ -68,10 +68,10 @@ final class LastExchangesOfContactsContext implements Context
     }
 
     #[When('je consulte le statut de prospection de mes contacts :')]
-    public function iConsultTheProspectingStatusOfMyContacts(TableNode $contacts): void
+    public function iViewTheProspectingStatusOfMyContacts(TableNode $contacts): void
     {
         $this->asked = array_combine(array_map($this->scenario->personIdOf(...), $contacts->getColumn(0)), $contacts->getColumn(0));
-        $this->statuses = $this->application->consultProspectingStatusesOfContacts(new ConsultProspectingStatusesOfContacts($this->application->signedIn(), array_keys($this->asked)));
+        $this->statuses = $this->application->viewProspectingStatusesOfContacts(new ViewProspectingStatusesOfContacts($this->application->signedIn(), array_keys($this->asked)));
     }
 
     #[Then('je vois le statut de prospection de mes contacts :')]
@@ -87,7 +87,7 @@ final class LastExchangesOfContactsContext implements Context
     }
 
     #[When('je consulte la température de mes contacts :')]
-    public function iConsultTheTemperatureOfMyContacts(TableNode $contacts): void
+    public function iViewTheTemperatureOfMyContacts(TableNode $contacts): void
     {
         $this->asked = array_combine(array_map($this->scenario->personIdOf(...), $contacts->getColumn(0)), $contacts->getColumn(0));
         $this->temperatures = $this->application->getContactsTemperatures(new GetContactsTemperatures($this->application->signedIn(), $this->application->now(), array_keys($this->asked)));

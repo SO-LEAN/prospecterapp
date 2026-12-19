@@ -8,10 +8,10 @@ use App\Opportunities\Resource\ExchangeOpportunityLinksResource;
 use App\Opportunities\Resource\ExchangeOpportunityResource;
 use App\Security\IntentLinks;
 use App\Shared\Links;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\ConsultOpportunities;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\KeptOpportunities;
-use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\OpportunityInList;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunities\KeptOpportunities;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunities\OpportunityInList;
+use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunities\ViewOpportunities;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
@@ -23,7 +23,7 @@ final readonly class OpportunitiesOfAnExchange
 {
     public function __construct(
         #[Target]
-        private QueryHandler $consultOpportunities,
+        private QueryHandler $viewOpportunities,
         private Links $links,
         private IntentLinks $intentLinks,
     ) {
@@ -52,7 +52,7 @@ final readonly class OpportunitiesOfAnExchange
     private function ofOrganization(string $reader, string $organizationId): array
     {
         $kept = new KeptOpportunities();
-        $this->consultOpportunities->__invoke(new ConsultOpportunities($reader, organizationId: $organizationId), $kept);
+        $this->viewOpportunities->__invoke(new ViewOpportunities($reader, organizationId: $organizationId), $kept);
 
         return array_map(static fn (OpportunityInList $shown): OpportunitySheet => $shown->opportunity, $kept->opportunities ?? []);
     }

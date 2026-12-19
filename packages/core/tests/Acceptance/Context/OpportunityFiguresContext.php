@@ -8,11 +8,11 @@ use Behat\Behat\Context\Context;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Reporting\Application\ConsultFigures\ConsultFigures;
-use Prospecter\Core\Reporting\Application\ConsultFigures\LossReasonFigure;
-use Prospecter\Core\Reporting\Application\ConsultFigures\OpportunityFigures;
-use Prospecter\Core\Reporting\Application\ConsultFigures\StageFigure;
 use Prospecter\Core\Reporting\Application\RebuildFigures\RebuildFigures;
+use Prospecter\Core\Reporting\Application\ViewFigures\LossReasonFigure;
+use Prospecter\Core\Reporting\Application\ViewFigures\OpportunityFigures;
+use Prospecter\Core\Reporting\Application\ViewFigures\StageFigure;
+use Prospecter\Core\Reporting\Application\ViewFigures\ViewFigures;
 use Prospecter\Core\Sales\Application\Opportunity\EraseOpportunity\EraseOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\LoseOpportunity\LoseOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\MoveOpportunity\MoveOpportunity;
@@ -242,7 +242,7 @@ final class OpportunityFiguresContext implements Context
 
     private function myOpportunityFigures(): OpportunityFigures
     {
-        $figures = $this->application->consultFigures(new ConsultFigures($this->application->signedIn(), $this->application->now()));
+        $figures = $this->application->viewFigures(new ViewFigures($this->application->signedIn(), $this->application->now()));
 
         return Expect::present($figures, sprintf('The figures were expected, got: %s', $this->application->refusal()?->getMessage()))->opportunities;
     }

@@ -9,14 +9,14 @@ use App\Tags\Resource\TagLinksResource;
 use App\Tags\Resource\TagResource;
 use App\Tags\Resource\TagsLinksResource;
 use App\Tags\Resource\TagsResource;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\ConsultOrganizationTagsOutput;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\OrganizationTagsResponse;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewOrganizationTags\OrganizationTagsResponse;
+use Prospecter\Core\Campaigns\Application\Tagging\ViewOrganizationTags\ViewOrganizationTagsOutput;
 
 /**
  * Presents an organization's tags as the API shows them. The presenter is an object of the call (ADR 0085). Each tag
  * put by hand is taken off by its name without its `#`.
  */
-final class TagsResourcePresenter implements ConsultOrganizationTagsOutput
+final class TagsResourcePresenter implements ViewOrganizationTagsOutput
 {
     private const string MARK = '#';
 

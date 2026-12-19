@@ -1,5 +1,5 @@
 # language: fr
-@ConsultMyTeam
+@ViewMyTeam
 Fonctionnalité: Voir mon équipe
   En tant que membre d'un compte
   Je veux voir les membres de mon compte et leurs rôles

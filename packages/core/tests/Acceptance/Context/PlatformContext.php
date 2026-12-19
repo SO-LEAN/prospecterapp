@@ -27,7 +27,7 @@ final class PlatformContext implements Context
     #[When('je consulte mes plateformes')]
     public function iViewMyPlatforms(): void
     {
-        $this->platforms = $this->application->consultMyPlatforms();
+        $this->platforms = $this->application->viewMyPlatforms();
     }
 
     /**

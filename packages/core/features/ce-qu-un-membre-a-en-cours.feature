@@ -1,5 +1,5 @@
 # language: fr
-@ConsultWorkInProgress
+@ViewWorkInProgress
 Fonctionnalité: Ce qu'un membre a en cours
   En tant qu'administrateur d'un compte
   Je veux savoir ce qu'un membre a encore en cours avant de le retirer

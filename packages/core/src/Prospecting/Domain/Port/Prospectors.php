@@ -10,7 +10,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
  * Port: the prospector a member is. It is translated from Accounts, the context that knows an account's members,
- * through its published service `ConsultMembersService` (ADR 0045, 0089).
+ * through its published service `ViewMembersService` (ADR 0045, 0089).
  */
 interface Prospectors
 {

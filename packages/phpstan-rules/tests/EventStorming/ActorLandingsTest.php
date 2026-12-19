@@ -80,7 +80,7 @@ final class ActorLandingsTest extends TestCase
 
     private static function accounts(): Model
     {
-        $service = new Sticky('readModel:ConsultMembers', 'readModel:ConsultMembers', StickyType::ReadModel, 'Members', [], 'ConsultMembers', 'ConsultMembers', 'Accounts', 'Member', readBy: [new Elsewhere('Prospecting', 'externalSystem:Prospectors', 'Prospectors')]);
+        $service = new Sticky('readModel:ViewMembers', 'readModel:ViewMembers', StickyType::ReadModel, 'Members', [], 'ViewMembers', 'ViewMembers', 'Accounts', 'Member', readBy: [new Elsewhere('Prospecting', 'externalSystem:Prospectors', 'Prospectors')]);
 
         return new Model('Accounts', ['Member'], [$service], []);
     }

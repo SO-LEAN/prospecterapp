@@ -10,7 +10,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
  * Port: the members who run campaigns, and the account they run them for. It translates what Accounts publishes through
- * its service `ConsultMembersService` (ADR 0045, 0089). The API decides who may run them (ADR 0081).
+ * its service `ViewMembersService` (ADR 0045, 0089). The API decides who may run them (ADR 0081).
  */
 interface Campaigners
 {

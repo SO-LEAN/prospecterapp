@@ -10,8 +10,8 @@ use App\Security\IntentLinks;
 use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
 use Prospecter\Core\Prospecting\Application\Organization\ListOrganizationsToLocate\ListOrganizationsToLocate;
-use Prospecter\Core\Reporting\Application\ConsultFigures\ConsultFigures;
-use Prospecter\Core\Reporting\Application\ConsultFigures\KeptFigures;
+use Prospecter\Core\Reporting\Application\ViewFigures\KeptFigures;
+use Prospecter\Core\Reporting\Application\ViewFigures\ViewFigures;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -25,7 +25,7 @@ final readonly class OrganizationsToLocateComposition
 {
     public function __construct(
         #[Target]
-        private QueryHandler $consultFigures,
+        private QueryHandler $viewFigures,
         #[Target]
         private QueryHandler $listOrganizationsToLocate,
         private ImageResourceFactory $imageResourceFactory,
@@ -38,7 +38,7 @@ final readonly class OrganizationsToLocateComposition
     public function read(string $memberId, ?string $after): OrganizationsToLocateResource
     {
         $figures = new KeptFigures();
-        $this->consultFigures->__invoke(new ConsultFigures($memberId, $this->clock->now()), $figures);
+        $this->viewFigures->__invoke(new ViewFigures($memberId, $this->clock->now()), $figures);
         $presenter = new OrganizationsToLocatePresenter($this->imageResourceFactory, $this->links, $this->intentLinks);
         $this->listOrganizationsToLocate->__invoke(new ListOrganizationsToLocate($memberId, $after), $presenter);
 

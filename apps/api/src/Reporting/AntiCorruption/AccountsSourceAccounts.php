@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Reporting\AntiCorruption;
 
-use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembers;
-use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembersService;
-use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\KeptMembers;
 use Prospecter\Core\Accounts\Contract\Service\ListAccounts\KeptAccounts;
 use Prospecter\Core\Accounts\Contract\Service\ListAccounts\ListAccounts;
 use Prospecter\Core\Accounts\Contract\Service\ListAccounts\ListAccountsService;
+use Prospecter\Core\Accounts\Contract\Service\ViewMembers\KeptMembers;
+use Prospecter\Core\Accounts\Contract\Service\ViewMembers\ViewMembers;
+use Prospecter\Core\Accounts\Contract\Service\ViewMembers\ViewMembersService;
 use Prospecter\Core\Reporting\Domain\Exception\UnknownMember;
 use Prospecter\Core\Reporting\Domain\Port\SourceAccounts;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -23,7 +23,7 @@ final readonly class AccountsSourceAccounts implements SourceAccounts
 {
     private const int SLICE = 100;
 
-    public function __construct(private ListAccountsService $listAccountsService, private ConsultMembersService $consultMembersService)
+    public function __construct(private ListAccountsService $listAccountsService, private ViewMembersService $viewMembersService)
     {
     }
 
@@ -46,7 +46,7 @@ final readonly class AccountsSourceAccounts implements SourceAccounts
     public function accountOf(MemberId $member): AccountId
     {
         $kept = new KeptMembers();
-        ($this->consultMembersService)(new ConsultMembers([$member->value]), $kept);
+        ($this->viewMembersService)(new ViewMembers([$member->value]), $kept);
 
         return new AccountId(($kept->members[$member->value] ?? throw UnknownMember::identifiedBy($member))->accountId);
     }

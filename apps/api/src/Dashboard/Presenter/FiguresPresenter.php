@@ -10,18 +10,18 @@ use App\Dashboard\Resource\MonthFigureResource;
 use App\Dashboard\Resource\OpportunityFiguresResource;
 use App\Dashboard\Resource\RegionFigureResource;
 use App\Dashboard\Resource\StageFigureResource;
-use Prospecter\Core\Reporting\Application\ConsultFigures\ConsultFiguresOutput;
-use Prospecter\Core\Reporting\Application\ConsultFigures\FiguresResponse;
-use Prospecter\Core\Reporting\Application\ConsultFigures\LossReasonFigure;
-use Prospecter\Core\Reporting\Application\ConsultFigures\MonthFigure;
-use Prospecter\Core\Reporting\Application\ConsultFigures\OpportunityFigures;
-use Prospecter\Core\Reporting\Application\ConsultFigures\RegionFigure;
-use Prospecter\Core\Reporting\Application\ConsultFigures\StageFigure;
+use Prospecter\Core\Reporting\Application\ViewFigures\FiguresResponse;
+use Prospecter\Core\Reporting\Application\ViewFigures\LossReasonFigure;
+use Prospecter\Core\Reporting\Application\ViewFigures\MonthFigure;
+use Prospecter\Core\Reporting\Application\ViewFigures\OpportunityFigures;
+use Prospecter\Core\Reporting\Application\ViewFigures\RegionFigure;
+use Prospecter\Core\Reporting\Application\ViewFigures\StageFigure;
+use Prospecter\Core\Reporting\Application\ViewFigures\ViewFiguresOutput;
 
 /**
  * Presents my organization's figures for its dashboard. It is built for one call and keeps the resource (ADR 0085).
  */
-final class FiguresPresenter implements ConsultFiguresOutput
+final class FiguresPresenter implements ViewFiguresOutput
 {
     public private(set) DashboardStatsResource $resource;
 

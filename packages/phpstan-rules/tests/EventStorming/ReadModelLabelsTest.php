@@ -16,21 +16,21 @@ final class ReadModelLabelsTest extends TestCase
 {
     public function testTwoViewsSharingALabelAreEachNamedAfterTheirQuery(): void
     {
-        $models = ReadModelLabels::distinct([self::modelOf('Till', self::readModel('Till', 'ConsultTimeline', 'Timeline'), self::readModel('Till', 'ConsultUpcomingExchanges', 'Timeline'))]);
+        $models = ReadModelLabels::distinct([self::modelOf('Till', self::readModel('Till', 'ViewTimeline', 'Timeline'), self::readModel('Till', 'ViewUpcomingExchanges', 'Timeline'))]);
 
         self::assertSame(['Timeline', 'Upcoming exchanges'], self::labelsOf($models));
     }
 
     public function testAViewWithALabelOfItsOwnKeepsIt(): void
     {
-        $models = ReadModelLabels::distinct([self::modelOf('Till', self::readModel('Till', 'ConsultMyDay', 'My agenda'), self::readModel('Till', 'ConsultTimeline', 'Timeline'))]);
+        $models = ReadModelLabels::distinct([self::modelOf('Till', self::readModel('Till', 'ViewMyDay', 'My agenda'), self::readModel('Till', 'ViewTimeline', 'Timeline'))]);
 
         self::assertSame(['My agenda', 'Timeline'], self::labelsOf($models));
     }
 
     public function testTheCopiesOfOneViewOnTwoWallsShareNoLabel(): void
     {
-        $myDay = self::readModel('Till', 'ConsultMyDay', 'My agenda');
+        $myDay = self::readModel('Till', 'ViewMyDay', 'My agenda');
 
         self::assertSame(['My agenda', 'My agenda'], self::labelsOf(ReadModelLabels::distinct([self::modelOf('Till', $myDay), self::modelOf('Shop', $myDay)])));
     }
@@ -38,25 +38,25 @@ final class ReadModelLabelsTest extends TestCase
     public function testAViewKeepsALabelItSharesWithACommand(): void
     {
         $command = new Sticky('command:Book', 'command:Book', StickyType::Command, 'My agenda', [], 'Book', 'Book', 'Till', null);
-        $models = ReadModelLabels::distinct([self::modelOf('Till', $command, self::readModel('Till', 'ConsultMyDay', 'My agenda'))]);
+        $models = ReadModelLabels::distinct([self::modelOf('Till', $command, self::readModel('Till', 'ViewMyDay', 'My agenda'))]);
 
         self::assertSame(['My agenda', 'My agenda'], self::labelsOf($models));
     }
 
     public function testAPostItOfAnotherWallLeadsToAViewByItsNewLabel(): void
     {
-        $port = new Sticky('externalSystem:Agenda', 'externalSystem:Agenda', StickyType::ExternalSystem, 'Agenda', [], 'Agenda', 'Agenda', 'Shop', null, answers: [new Elsewhere('Till', 'readModel:ConsultUpcomingExchanges', 'Timeline')]);
-        $models = ReadModelLabels::distinct([self::modelOf('Till', self::readModel('Till', 'ConsultTimeline', 'Timeline'), self::readModel('Till', 'ConsultUpcomingExchanges', 'Timeline')), self::modelOf('Shop', $port)]);
+        $port = new Sticky('externalSystem:Agenda', 'externalSystem:Agenda', StickyType::ExternalSystem, 'Agenda', [], 'Agenda', 'Agenda', 'Shop', null, answers: [new Elsewhere('Till', 'readModel:ViewUpcomingExchanges', 'Timeline')]);
+        $models = ReadModelLabels::distinct([self::modelOf('Till', self::readModel('Till', 'ViewTimeline', 'Timeline'), self::readModel('Till', 'ViewUpcomingExchanges', 'Timeline')), self::modelOf('Shop', $port)]);
 
-        self::assertEquals([new Elsewhere('Till', 'readModel:ConsultUpcomingExchanges', 'Upcoming exchanges')], $models[1]->stickies[0]->answers);
+        self::assertEquals([new Elsewhere('Till', 'readModel:ViewUpcomingExchanges', 'Upcoming exchanges')], $models[1]->stickies[0]->answers);
     }
 
     public function testAPostItOfAnotherWallLeadsToAViewWithALabelOfItsOwnByThatLabel(): void
     {
-        $port = new Sticky('externalSystem:Agenda', 'externalSystem:Agenda', StickyType::ExternalSystem, 'Agenda', [], 'Agenda', 'Agenda', 'Shop', null, answers: [new Elsewhere('Till', 'readModel:ConsultMyDay', 'My agenda')]);
-        $models = ReadModelLabels::distinct([self::modelOf('Till', self::readModel('Till', 'ConsultMyDay', 'My agenda'), self::readModel('Till', 'ConsultTimeline', 'Timeline'), self::readModel('Till', 'ConsultUpcomingExchanges', 'Timeline')), self::modelOf('Shop', $port)]);
+        $port = new Sticky('externalSystem:Agenda', 'externalSystem:Agenda', StickyType::ExternalSystem, 'Agenda', [], 'Agenda', 'Agenda', 'Shop', null, answers: [new Elsewhere('Till', 'readModel:ViewMyDay', 'My agenda')]);
+        $models = ReadModelLabels::distinct([self::modelOf('Till', self::readModel('Till', 'ViewMyDay', 'My agenda'), self::readModel('Till', 'ViewTimeline', 'Timeline'), self::readModel('Till', 'ViewUpcomingExchanges', 'Timeline')), self::modelOf('Shop', $port)]);
 
-        self::assertEquals([new Elsewhere('Till', 'readModel:ConsultMyDay', 'My agenda')], $models[1]->stickies[0]->answers);
+        self::assertEquals([new Elsewhere('Till', 'readModel:ViewMyDay', 'My agenda')], $models[1]->stickies[0]->answers);
     }
 
     public function testViewsOfTwoContextsMayShareALabel(): void
@@ -68,9 +68,9 @@ final class ReadModelLabelsTest extends TestCase
 
     public function testViewsStillSharingALabelAfterTheirQueriesFailTheGenerationThatNamesThem(): void
     {
-        $this->expectExceptionObject(SharedReadModelLabels::named(['Till: ConsultHistory, ConsultTimeline']));
+        $this->expectExceptionObject(SharedReadModelLabels::named(['Till: ViewHistory, ViewTimeline']));
 
-        ReadModelLabels::distinct([self::modelOf('Till', self::readModel('Till', 'ConsultTimeline', 'Agenda'), self::readModel('Till', 'ConsultPlanning', 'Agenda'), self::readModel('Till', 'ConsultHistory', 'Timeline'))]);
+        ReadModelLabels::distinct([self::modelOf('Till', self::readModel('Till', 'ViewTimeline', 'Agenda'), self::readModel('Till', 'ViewPlanning', 'Agenda'), self::readModel('Till', 'ViewHistory', 'Timeline'))]);
     }
 
     private static function modelOf(string $context, Sticky ...$stickies): Model

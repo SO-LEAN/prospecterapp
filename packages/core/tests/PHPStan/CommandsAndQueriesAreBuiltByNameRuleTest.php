@@ -7,7 +7,7 @@ namespace Tests\Core\PHPStan;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use Prospecter\Core\Prospecting\Application\Organization\ChangeContactDetails\ChangeContactDetails;
-use Prospecter\Core\Prospecting\Application\Timeline\ConsultTimeline\ConsultTimeline;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewTimeline\ViewTimeline;
 use Prospecter\PHPStan\CommandsAndQueriesAreBuiltByNameRule;
 
 /**
@@ -33,7 +33,7 @@ final class CommandsAndQueriesAreBuiltByNameRuleTest extends RuleTestCase
     public function testAQueryOfMoreThanThreeArgumentsBuiltByPositionIsRefused(): void
     {
         $this->analyse([self::FIXTURES.'queries-built-by-position.php'], [
-            [$this->refusalOf(ConsultTimeline::class), 9],
+            [$this->refusalOf(ViewTimeline::class), 9],
         ]);
     }
 

@@ -9,9 +9,9 @@ use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Accounts\Application\Port\SchoolCalendarUnavailable;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\SchoolHolidaysInCalendar;
 use Prospecter\Core\Accounts\Application\SalesCalendar\RenewSchoolHolidays\RenewSchoolHolidays;
 use Prospecter\Core\Accounts\Application\SalesCalendar\SynchronizeSchoolHolidays\SynchronizeSchoolHolidays;
+use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\SchoolHolidaysInCalendar;
 use Prospecter\Core\Accounts\Domain\Model\SchoolBreak;
 use Prospecter\Core\Accounts\Domain\Model\SchoolHoliday;
 use Prospecter\Core\Accounts\Domain\Model\SchoolZone;
@@ -83,7 +83,7 @@ final class SchoolHolidaysContext implements Context
      */
     private function schoolHolidaysShownIn(int $year): array
     {
-        $calendar = Expect::present($this->application->consultMySalesCalendar($year, null), 'My sales calendar was expected');
+        $calendar = Expect::present($this->application->viewMySalesCalendar($year, null), 'My sales calendar was expected');
 
         return array_map(static fn (SchoolHolidaysInCalendar $each): array => [$each->holidays, $each->zone, $each->from, $each->until], $calendar->schoolHolidays);
     }

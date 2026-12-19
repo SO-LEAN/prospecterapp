@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\SignIn;
 
-use Prospecter\Core\Accounts\Application\SignUp\ConsultMySignUp\ConsultMySignUp;
-use Prospecter\Core\Accounts\Application\SignUp\ConsultMySignUp\KeptSignUp;
+use Prospecter\Core\Accounts\Application\SignUp\ViewMySignUp\KeptSignUp;
+use Prospecter\Core\Accounts\Application\SignUp\ViewMySignUp\ViewMySignUp;
 use Prospecter\Core\SharedKernel\Application\Exception\ErrorType;
 use Prospecter\Core\SharedKernel\Application\Exception\UseCaseRefused;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
@@ -22,7 +22,7 @@ final readonly class RefusedSignUps
 
     public function __construct(
         #[Target]
-        private QueryHandler $consultMySignUp,
+        private QueryHandler $viewMySignUp,
     ) {
     }
 
@@ -31,7 +31,7 @@ final readonly class RefusedSignUps
         $kept = new KeptSignUp();
 
         try {
-            $this->consultMySignUp->__invoke(new ConsultMySignUp($username), $kept);
+            $this->viewMySignUp->__invoke(new ViewMySignUp($username), $kept);
         } catch (UseCaseRefused $refusal) {
             return ErrorType::NotFound === $refusal->type ? false : throw $refusal;
         }

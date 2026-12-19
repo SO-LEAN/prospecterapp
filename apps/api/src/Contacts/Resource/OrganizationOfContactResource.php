@@ -8,7 +8,7 @@ use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
 use App\Shared\Resource\ImageResource;
 use OpenApi\Attributes as OA;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\OrganizationOfContact;
+use Prospecter\Core\Prospecting\Application\Contact\ViewOrganizationsOfContacts\OrganizationOfContact;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 

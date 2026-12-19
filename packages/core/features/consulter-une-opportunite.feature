@@ -1,5 +1,5 @@
 # language: fr
-@ConsultOpportunity
+@ViewOpportunity
 Fonctionnalité: Consulter une opportunité
   En tant que prospecteur
   Je veux lire une de mes affaires en entier

@@ -10,7 +10,7 @@ use App\Contacts\Resource\PossibleDuplicateOfContactResource;
 use App\PersonalData\Resource\PersonNameResource;
 use App\Shared\Links;
 use App\Shared\Resource\LinkResource;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPerson\ConsultPersonOutput;
+use Prospecter\Core\PersonalData\Application\Person\ViewPerson\ViewPersonOutput;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\PersonalData\Application\PossibleDuplicate;
 
@@ -18,7 +18,7 @@ use Prospecter\Core\PersonalData\Application\PossibleDuplicate;
  * Presents what PersonalData shows of a contact: their card, a link per intent the reader may carry out on the person,
  * and the contacts they resemble. One presenter serves one call (ADR 0085).
  */
-final class ContactCardPresenter implements ConsultPersonOutput
+final class ContactCardPresenter implements ViewPersonOutput
 {
     private const array ROUTES = [
         'Rename' => ['rename', 'api_contacts_rename'],

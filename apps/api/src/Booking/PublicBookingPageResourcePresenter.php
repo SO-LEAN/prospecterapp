@@ -7,14 +7,14 @@ namespace App\Booking;
 use App\Booking\Resource\PublicBookingPageResource;
 use App\Booking\Resource\PublicHostResource;
 use App\Shared\ImageResourceFactory;
-use Prospecter\Core\Booking\Application\PublicLink\ConsultPublicBookingPage\ConsultPublicBookingPageOutput;
 use Prospecter\Core\Booking\Application\PublicLink\PublicBookingPage;
 use Prospecter\Core\Booking\Application\PublicLink\PublicHost;
+use Prospecter\Core\Booking\Application\PublicLink\ViewPublicBookingPage\ViewPublicBookingPageOutput;
 
 /**
  * Presents a booking page as anyone with its link reads it, as a per-call object (ADR 0085).
  */
-final class PublicBookingPageResourcePresenter implements ConsultPublicBookingPageOutput
+final class PublicBookingPageResourcePresenter implements ViewPublicBookingPageOutput
 {
     public private(set) PublicBookingPageResource $resource;
 

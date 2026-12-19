@@ -10,7 +10,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
  * Port: the members who tag, and the account they tag for. It translates what Accounts publishes through its service
- * `ConsultMembersService` (ADR 0045, 0089).
+ * `ViewMembersService` (ADR 0045, 0089).
  */
 interface Taggers
 {

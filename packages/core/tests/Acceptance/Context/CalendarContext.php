@@ -11,8 +11,8 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultCalendar\Calendar;
-use Prospecter\Core\Prospecting\Application\Agenda\ConsultCalendar\ConsultCalendar;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\Calendar;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\ViewCalendar;
 use Prospecter\Core\Prospecting\Application\Exchange\CancelExchange\CancelExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\NoteExchange\NoteExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanExchange\PlanExchange;
@@ -59,9 +59,9 @@ final class CalendarContext implements Context
     }
 
     #[When('/^je consulte mon calendrier du (?<first>\S+) au (?<last>\S+)$/')]
-    public function iConsultMyCalendar(string $first, string $last): void
+    public function iViewMyCalendar(string $first, string $last): void
     {
-        $this->calendar = $this->application->consultCalendar(new ConsultCalendar($this->application->signedIn(), $this->startOf($first), $this->startOf($last)->modify('+1 day'), $this->application->readingNow()));
+        $this->calendar = $this->application->viewCalendar(new ViewCalendar($this->application->signedIn(), $this->startOf($first), $this->startOf($last)->modify('+1 day'), $this->application->readingNow()));
     }
 
     #[Then('il montre, dans l\'ordre :')]

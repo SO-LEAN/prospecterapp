@@ -13,13 +13,13 @@ beforeAll(() => {
   vi.spyOn(document, 'referrer', 'get').mockReturnValue(
     'https://prospecter.localhost/docs/event-storming/personal-data/',
   )
-  history.replaceState(null, '', `#at=${encodeURIComponent('readModel:ConsultAppointments')}`)
+  history.replaceState(null, '', `#at=${encodeURIComponent('readModel:ViewAppointments')}`)
   runTheWall(data)
 })
 
 describe('a wall opened from another wall', () => {
   it('opens on the post-it its link names', () => {
-    const index = data.notes.findIndex((note) => note.slug === 'readModel:ConsultAppointments')
+    const index = data.notes.findIndex((note) => note.slug === 'readModel:ViewAppointments')
 
     expect(document.querySelector(`[data-node="${index}"]`)?.classList.contains('pinned')).toBe(true)
   })

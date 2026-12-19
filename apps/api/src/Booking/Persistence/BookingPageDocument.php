@@ -8,7 +8,7 @@ use App\Shared\Persistence\Documents;
 use App\Shared\Persistence\Hydrator;
 use App\Shared\Typed;
 use Prospecter\Core\Booking\Application\BookingPage\MyBookingPage;
-use Prospecter\Core\Booking\Application\PublicLink\ConsultPublicBookingPage\BookingSchedule;
+use Prospecter\Core\Booking\Application\PublicLink\ViewPublicBookingPage\BookingSchedule;
 use Prospecter\Core\Booking\Domain\Model\BookingCode;
 use Prospecter\Core\Booking\Domain\Model\BookingPage;
 use Prospecter\Core\Booking\Domain\Model\BookingPageIntent;

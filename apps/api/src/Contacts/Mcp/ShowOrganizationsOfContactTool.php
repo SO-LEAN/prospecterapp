@@ -12,7 +12,7 @@ use App\Shared\Mcp\Adapts;
 use App\Shared\Mcp\ToolResults;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\ConsultOrganizationsOfContacts;
+use Prospecter\Core\Prospecting\Application\Contact\ViewOrganizationsOfContacts\ViewOrganizationsOfContacts;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
@@ -22,7 +22,7 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 #[Adapts('api_contacts_organizations')]
 final readonly class ShowOrganizationsOfContactTool
 {
-    public function __construct(private ToolAccess $access, #[Target] private QueryHandler $consultOrganizationsOfContacts, private Links $links, private ImageResourceFactory $images, private ToolResults $results)
+    public function __construct(private ToolAccess $access, #[Target] private QueryHandler $viewOrganizationsOfContacts, private Links $links, private ImageResourceFactory $images, private ToolResults $results)
     {
     }
 
@@ -37,7 +37,7 @@ final readonly class ShowOrganizationsOfContactTool
         $this->access->denyUnlessGranted('ROLE_PROSPECTOR');
 
         $presenter = new OrganizationsOfContactPresenter($id, $this->links, $this->images);
-        $this->consultOrganizationsOfContacts->__invoke(new ConsultOrganizationsOfContacts($this->access->member()->memberId(), [$id]), $presenter);
+        $this->viewOrganizationsOfContacts->__invoke(new ViewOrganizationsOfContacts($this->access->member()->memberId(), [$id]), $presenter);
 
         return $this->results->of($presenter->resource);
     }

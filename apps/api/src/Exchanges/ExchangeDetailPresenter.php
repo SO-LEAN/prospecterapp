@@ -12,9 +12,9 @@ use App\Security\IntentLinks;
 use App\Security\User;
 use App\Shared\Links;
 use App\Shared\Resource\LinkResource;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\AttachmentDetail;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\ConsultExchangeOutput;
-use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\ExchangeDetail;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\AttachmentDetail;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ViewExchangeOutput;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 
 /**
@@ -32,7 +32,7 @@ use Prospecter\Core\Prospecting\Application\OrganizationSheet;
  * presenter is built for one call. It keeps what Prospecting shows: the exchange, its links and the organization
  * itself when the exchange has no contact (ADR 0085, 0217).
  */
-final class ExchangeDetailPresenter implements ConsultExchangeOutput
+final class ExchangeDetailPresenter implements ViewExchangeOutput
 {
     /**
      * @var array<string, array{intent: string, route: string, role: ?string}>

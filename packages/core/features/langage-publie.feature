@@ -1,11 +1,11 @@
 # language: fr
-@ConsultMembers @ListAccounts @ConsultPublicHolidays @ConsultAppointments @NameCampaigns @WhichRecipientsArePending
+@ViewMembers @ListAccounts @ViewPublicHolidays @ViewAppointments @NameCampaigns @WhichRecipientsArePending
 @WhichHaveAConnectedCalendar @ListContactFacts @NameContacts @PresentMembers @WhichAreContacts
-@WhichContactsHaveTheseEmails @WhichEmailsHaveTheseContacts @WhichContactsAreFoundBy @ConsultHeldExchanges @ConsultPlannedExchanges
+@WhichContactsHaveTheseEmails @WhichEmailsHaveTheseContacts @WhichContactsAreFoundBy @ViewHeldExchanges @ViewPlannedExchanges
 @ListExchangeFacts @ListOrganizationFacts @NameOrganizationsOfContacts @WhichAreProspected
 @WhichContactsHaveExchangesOfCampaign @WhichEmailsHaveTheseOrganizations @WhichOrganizationsHaveTheseEmails
 @WhichOrganizationsNameTheseContacts @IdentifyOrganizations @NameOrganizations @ListOpportunityFacts
-@ConsultProspectingStatuses
+@ViewProspectingStatuses
 Fonctionnalité: Le langage publié des contextes
   En tant que contexte de Prospecter
   Je veux poser à un autre contexte les seules questions qu'il publie, sur plusieurs éléments à la fois

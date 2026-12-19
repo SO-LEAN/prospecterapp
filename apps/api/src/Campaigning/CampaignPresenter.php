@@ -9,7 +9,7 @@ use App\Security\IntentLinks;
 use App\Security\User;
 use App\Shared\Links;
 use App\Shared\Resource\LinkResource;
-use Prospecter\Core\Campaigns\Application\Campaign\ConsultCampaign\ConsultCampaignOutput;
+use Prospecter\Core\Campaigns\Application\Campaign\ViewCampaign\ViewCampaignOutput;
 use Prospecter\Core\Campaigns\Application\CampaignSheet;
 
 /**
@@ -18,7 +18,7 @@ use Prospecter\Core\Campaigns\Application\CampaignSheet;
  * targeted tags. A frozen campaign links to its recipients. The presenter is an object of the call (ADR 0085). The list
  * of the campaigns links each one with it.
  */
-final class CampaignPresenter implements ConsultCampaignOutput
+final class CampaignPresenter implements ViewCampaignOutput
 {
     private const string TAG_MARK = '#';
 

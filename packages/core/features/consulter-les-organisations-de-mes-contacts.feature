@@ -1,5 +1,5 @@
 # language: fr
-@ConsultOrganizationsOfContacts
+@ViewOrganizationsOfContacts
 Fonctionnalité: Consulter les organisations de mes contacts
   En tant que prospecteur
   Je veux voir d'un coup les organisations de plusieurs contacts

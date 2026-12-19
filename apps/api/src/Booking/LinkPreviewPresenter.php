@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Booking;
 
 use App\Booking\Resource\LinkPreviewResource;
-use Prospecter\Core\Booking\Application\PublicLink\ConsultPublicBookingCard\ConsultPublicBookingCardOutput;
 use Prospecter\Core\Booking\Application\PublicLink\PublicBookingCard;
 use Prospecter\Core\Booking\Application\PublicLink\PublicHost;
+use Prospecter\Core\Booking\Application\PublicLink\ViewPublicBookingCard\ViewPublicBookingCardOutput;
 
 /**
  * Presents a booking link to the link preview robots, in French, as a per-call object (ADR 0085). An open page shows
  * its host's card, painted by the storage. A link that offers nothing shows the site's card, as `index.html` does
  * (docs/architecture/design-system.md, "Site card"), and names nobody.
  */
-final class LinkPreviewPresenter implements ConsultPublicBookingCardOutput
+final class LinkPreviewPresenter implements ViewPublicBookingCardOutput
 {
     private const string SITE_TITLE = 'Prospecter';
     private const string SITE_DESCRIPTION = 'Vos prospects, vos échanges et vos rendez-vous, au même endroit.';

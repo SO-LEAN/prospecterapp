@@ -6,11 +6,11 @@ namespace Tests\App\Reporting;
 
 use App\Demo\DemoData;
 use App\Shared\Typed;
-use Prospecter\Core\Reporting\Application\ConsultFigures\FiguresResponse;
 use Prospecter\Core\Reporting\Application\Port\FiguresRetriever;
 use Prospecter\Core\Reporting\Application\Port\ProjectionVersions;
 use Prospecter\Core\Reporting\Application\RebuildFigures\RebuildFigures;
 use Prospecter\Core\Reporting\Application\RebuildFigures\RebuildFiguresHandler;
+use Prospecter\Core\Reporting\Application\ViewFigures\FiguresResponse;
 use Prospecter\Core\Reporting\Domain\Model\Month;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Tests\App\Base\ApiTestCase;

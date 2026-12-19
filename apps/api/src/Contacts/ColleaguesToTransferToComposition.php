@@ -6,14 +6,14 @@ namespace App\Contacts;
 
 use App\Contacts\Resource\ColleagueResource;
 use App\PersonalData\Resource\PersonNameResource;
-use Prospecter\Core\Accounts\Application\Member\ConsultMyTeam\ConsultMyTeam;
-use Prospecter\Core\Accounts\Application\Member\ConsultMyTeam\KeptTeam;
 use Prospecter\Core\Accounts\Application\Member\Teammate;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\ConsultPersons;
-use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\KeptPersons;
+use Prospecter\Core\Accounts\Application\Member\ViewMyTeam\KeptTeam;
+use Prospecter\Core\Accounts\Application\Member\ViewMyTeam\ViewMyTeam;
+use Prospecter\Core\PersonalData\Application\Person\ViewPersons\KeptPersons;
+use Prospecter\Core\PersonalData\Application\Person\ViewPersons\ViewPersons;
 use Prospecter\Core\PersonalData\Application\PersonCard;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultColleaguesToTransferTo\ConsultColleaguesToTransferTo;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultColleaguesToTransferTo\KeptColleaguesToTransferTo;
+use Prospecter\Core\Prospecting\Application\Contact\ViewColleaguesToTransferTo\KeptColleaguesToTransferTo;
+use Prospecter\Core\Prospecting\Application\Contact\ViewColleaguesToTransferTo\ViewColleaguesToTransferTo;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
@@ -25,11 +25,11 @@ final readonly class ColleaguesToTransferToComposition
 {
     public function __construct(
         #[Target]
-        private QueryHandler $consultMyTeam,
+        private QueryHandler $viewMyTeam,
         #[Target]
-        private QueryHandler $consultColleaguesToTransferTo,
+        private QueryHandler $viewColleaguesToTransferTo,
         #[Target]
-        private QueryHandler $consultPersons,
+        private QueryHandler $viewPersons,
     ) {
     }
 
@@ -40,9 +40,9 @@ final readonly class ColleaguesToTransferToComposition
     {
         $personIds = $this->personIdsOfMyTeam($reader);
         $colleagues = new KeptColleaguesToTransferTo();
-        $this->consultColleaguesToTransferTo->__invoke(new ConsultColleaguesToTransferTo($reader, $contactId, array_keys($personIds)), $colleagues);
+        $this->viewColleaguesToTransferTo->__invoke(new ViewColleaguesToTransferTo($reader, $contactId, array_keys($personIds)), $colleagues);
         $profiles = new KeptPersons();
-        $this->consultPersons->__invoke(new ConsultPersons($reader, array_map(static fn (string $memberId): string => $personIds[$memberId], $colleagues->memberIds)), $profiles);
+        $this->viewPersons->__invoke(new ViewPersons($reader, array_map(static fn (string $memberId): string => $personIds[$memberId], $colleagues->memberIds)), $profiles);
 
         return array_map(static fn (string $memberId): ColleagueResource => self::colleague($memberId, $profiles->persons[$personIds[$memberId]] ?? null), $colleagues->memberIds);
     }
@@ -53,7 +53,7 @@ final readonly class ColleaguesToTransferToComposition
     private function personIdsOfMyTeam(string $me): array
     {
         $team = new KeptTeam();
-        $this->consultMyTeam->__invoke(new ConsultMyTeam($me), $team);
+        $this->viewMyTeam->__invoke(new ViewMyTeam($me), $team);
 
         return array_column(array_map(static fn (Teammate $member): array => [$member->memberId, $member->personId], $team->team->members), 1, 0);
     }
