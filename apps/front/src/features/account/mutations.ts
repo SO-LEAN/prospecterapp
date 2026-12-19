@@ -133,6 +133,16 @@ export function useTurnAuthenticatorAppOff() {
   })
 }
 
+/**
+ * Sets a new password for the member whose place the super administrator takes, through the API, without the current
+ * one (ADR 0232, 0262).
+ */
+export function useSetTheMembersPassword() {
+  const { t } = useTranslation()
+
+  return useCommand('setMyPassword', { ...formIntention, onSuccess: () => toast.success(t('common.saved')) })
+}
+
 /** Changes the member's password on the user pool, which checks the current one. The form shows every failure. */
 export function useChangeMyPassword() {
   const { t } = useTranslation()

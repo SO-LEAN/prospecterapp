@@ -63,6 +63,7 @@ import {
   useRelocateMyOrganization,
   useRemoveMyOrganizationLogo,
   useReviseMyOrganizationIdentity,
+  useSetTheMembersPassword,
 } from '../mutations'
 import { signInQuery } from '../queries'
 
@@ -76,6 +77,10 @@ const passwordChangeSchema = confirmedTwice(
 )
 
 type PasswordChangeValues = z.infer<typeof passwordChangeSchema>
+
+const newPasswordSchema = confirmedTwice(
+  z.object({ password: newPassword(), passwordConfirmation: z.string() }),
+)
 
 const isWrongCurrentPassword = (error: unknown) =>
   isUserPoolRefusal(error) && error.code === 'NotAuthorizedException'
@@ -238,8 +243,65 @@ export function ContactDetailsSection({ account }: { account: Account }) {
   )
 }
 
-/** Any member signed in changes their password on the user pool, which needs the current one. */
+/**
+ * Any member signed in changes their password on the user pool, which needs the current one. In a member's place, the
+ * super administrator sets a new one through the API instead, which their sign-in links.
+ */
 export function PasswordSection() {
+  const { data: signIn } = useSuspenseQuery(signInQuery())
+
+  return signIn._links.setMyPassword ? (
+    <NewPasswordSection link={signIn._links.setMyPassword} />
+  ) : (
+    <PasswordChangeSection />
+  )
+}
+
+/** The member's new password, typed twice, which the super administrator in their place sets without the current one. */
+function NewPasswordSection({ link }: { link: Link }) {
+  const { t } = useTranslation()
+  const set = useSetTheMembersPassword()
+
+  return (
+    <EditableSection
+      title={t('account.sections.password')}
+      editable
+      editor={(close) => (
+        <SectionForm
+          schema={newPasswordSchema}
+          defaultValues={{ password: '', passwordConfirmation: '' }}
+          fields={['password', 'passwordConfirmation']}
+          columns={1}
+          save={({ password }) => set.mutateAsync({ link, body: { password } })}
+          onDone={close}
+        >
+          {(form) => (
+            <>
+              <FormField form={form} name="password" label={t('fields.password')}>
+                <PasswordInput
+                  label={t('fields.password')}
+                  autoComplete="new-password"
+                  {...form.register('password')}
+                />
+              </FormField>
+              <FormField form={form} name="passwordConfirmation" label={t('fields.passwordConfirmation')}>
+                <PasswordInput
+                  label={t('fields.passwordConfirmation')}
+                  autoComplete="new-password"
+                  {...form.register('passwordConfirmation')}
+                />
+              </FormField>
+            </>
+          )}
+        </SectionForm>
+      )}
+    >
+      <p className="text-muted-foreground">••••••••</p>
+    </EditableSection>
+  )
+}
+
+function PasswordChangeSection() {
   const { t } = useTranslation()
   const change = useChangeMyPassword()
 
