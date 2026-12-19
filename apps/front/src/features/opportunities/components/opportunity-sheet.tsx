@@ -1,9 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
+import { Trash2 } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { exchangeQuery } from '@/features/exchanges/queries'
+import type { Link } from '@/shared/api/commands'
 import { applyViolations } from '@/shared/api/problem'
 import { DateField } from '@/shared/forms/date-field'
 import { FormField } from '@/shared/forms/form-field'
@@ -11,12 +13,13 @@ import { useGuardedForm } from '@/shared/forms/guarded-form'
 import { formatCalendarDay, formatEuros, formatMoment } from '@/shared/lib/format'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
+import { Confirmation } from '@/shared/ui/confirmation'
 import { Detail } from '@/shared/ui/detail'
 import { Input } from '@/shared/ui/input'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/sheet'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { Textarea } from '@/shared/ui/textarea'
-import { useReviseOpportunity, useUnlinkExchange } from '../mutations'
+import { useEraseOpportunity, useReviseOpportunity, useUnlinkExchange } from '../mutations'
 import { type Opportunity, opportunityQuery, partyName, personName } from '../queries'
 import { type RevisionValues, revisionFields, revisionOf, revisionSchema, toRevisionInput } from '../schema'
 
@@ -27,13 +30,13 @@ export function OpportunitySheet({ id, onClose }: Props) {
   return (
     <Sheet open={id !== undefined} onOpenChange={(open) => !open && onClose()}>
       <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-md">
-        {id !== undefined && <OpportunityOpened id={id} />}
+        {id !== undefined && <OpportunityOpened id={id} onErased={onClose} />}
       </SheetContent>
     </Sheet>
   )
 }
 
-function OpportunityOpened({ id }: { id: string }) {
+function OpportunityOpened({ id, onErased }: { id: string; onErased: () => void }) {
   const { t } = useTranslation()
   const { data: opportunity } = useQuery(opportunityQuery(id))
   const [correcting, setCorrecting] = useState(false)
@@ -57,7 +60,34 @@ function OpportunityOpened({ id }: { id: string }) {
           <Deal opportunity={opportunity} onCorrect={() => setCorrecting(true)} />
         )}
         <OpportunityTimeline opportunity={opportunity} />
+        {opportunity._links.erase && (
+          <EraseOpportunity name={opportunity.name} link={opportunity._links.erase} onErased={onErased} />
+        )}
       </div>
+    </>
+  )
+}
+
+/** Erasing an opportunity cannot be undone, so the member confirms it first. */
+function EraseOpportunity({ name, link, onErased }: { name: string; link: Link; onErased: () => void }) {
+  const { t } = useTranslation()
+  const erase = useEraseOpportunity()
+  const [confirming, setConfirming] = useState(false)
+
+  return (
+    <>
+      <Button type="button" variant="outline" size="sm" onClick={() => setConfirming(true)}>
+        <Trash2 aria-hidden /> {t('pipeline.sheet.erase')}
+      </Button>
+      <Confirmation
+        open={confirming}
+        onOpenChange={setConfirming}
+        title={t('pipeline.sheet.eraseTitle', { name })}
+        description={t('pipeline.sheet.eraseDescription')}
+        keep={t('common.cancel')}
+        confirm={t('pipeline.sheet.eraseConfirm')}
+        onConfirm={() => erase.mutate({ link }, { onSuccess: onErased })}
+      />
     </>
   )
 }

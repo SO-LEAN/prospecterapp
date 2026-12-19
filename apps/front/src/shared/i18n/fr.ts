@@ -1831,6 +1831,12 @@ export const fr = {
       none: 'Aucun',
       correct: 'Corriger',
       corrected: 'Opportunité corrigée.',
+      erase: 'Supprimer',
+      eraseTitle: 'Supprimer « {{name}} » ?',
+      eraseDescription:
+        'Elle disparaîtra du pipeline et des fiches de son organisation et de son interlocuteur.',
+      eraseConfirm: 'Supprimer l’opportunité',
+      erased: 'Opportunité supprimée.',
       form: {
         name: 'Nom',
         dailyRate: 'TJM (€)',

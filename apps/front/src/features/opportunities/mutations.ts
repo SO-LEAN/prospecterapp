@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { useCommand } from '@/shared/api/commands'
 import { queryKeys } from '@/shared/api/keys'
 import { readTheTemperaturesAgain } from '@/shared/api/temperatures'
-import { OPPORTUNITY, OPPORTUNITY_LISTS, PIPELINE } from './queries'
+import { OPPORTUNITY, OPPORTUNITY_HISTORY, OPPORTUNITY_LISTS, PIPELINE } from './queries'
 
 /** The pipeline is read again, and the gesture stays pending until it is: the card never shows its former place. */
 const readThePipelineAgain = (queryClient: QueryClient) =>
@@ -55,6 +55,28 @@ export function useWinOpportunity() {
 
   return useCommand('winOpportunity', {
     onSuccess: () => readThePipelineAndTheTemperaturesAgain(queryClient),
+  })
+}
+
+/**
+ * An erased opportunity leaves the pipeline, the history, its organization's and its interlocutor's lists, and its
+ * exchanges' lists. It no longer warms its organization and its interlocutor: the temperatures are read again once
+ * the reactions computed them.
+ */
+export function useEraseOpportunity() {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation()
+
+  return useCommand('eraseOpportunity', {
+    onSuccess: async () => {
+      await Promise.all([
+        readThePipelineAndTheTemperaturesAgain(queryClient),
+        ...[...OPPORTUNITY_LISTS, OPPORTUNITY_HISTORY, queryKeys.exchange].map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      ])
+      toast.success(t('pipeline.sheet.erased'))
+    },
   })
 }
 
