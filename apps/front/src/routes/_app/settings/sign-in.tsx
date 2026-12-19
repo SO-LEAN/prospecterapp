@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { LoginEmailSection, PasswordSection } from '@/features/account/components/account-sections'
+import { EmailSection, PasswordSection } from '@/features/account/components/account-sections'
 import { AuthenticatorAppSection } from '@/features/account/components/authenticator-app-section'
 import { authenticatorAppQuery, signInQuery } from '@/features/account/queries'
 import { useImpersonation } from '@/shared/auth/impersonation'
@@ -26,7 +26,7 @@ export const Route = createFileRoute('/_app/settings/sign-in')({
 function HowISignIn() {
   return (
     <div className="space-y-6">
-      <LoginEmailSection />
+      <EmailSection />
       <PasswordSection />
       <AuthenticatorAppSection />
     </div>
