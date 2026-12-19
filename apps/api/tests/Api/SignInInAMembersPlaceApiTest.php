@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\App\Api;
 
 use App\Demo\DemoCredentials;
+use App\SignIn\Credentials;
 use App\SignIn\UserPool;
 use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
 use Aws\CognitoIdentityProvider\Exception\CognitoIdentityProviderException;
@@ -22,6 +23,20 @@ use Tests\App\Base\ReadsResources;
 class SignInInAMembersPlaceApiTest extends ApiTestCase
 {
     use ReadsResources;
+
+    public function testTheSuperAdministratorChangesAMembersLoginEmailInTheirPlace(): void
+    {
+        $member = $this->memberIdOf($this->aMemberOfAnotherAccount('member'));
+        $super = $this->memberIdOf($this->aSuperAdministrator('super-administrator'));
+        $this->login('super-administrator');
+        $this->inThePlaceOf('member');
+
+        $this->requestJson('PATCH', '/api/me/sign-in/login-email', ['email' => 'julie@exemple.fr']);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame($member, self::service(Credentials::class)->memberSigningInWith('julie@exemple.fr'));
+        $this->assertSame($super, self::service(Credentials::class)->memberSigningInWith($super.'@solean-it.io'));
+    }
 
     public function testTheSuperAdministratorSetsANewPasswordInAMembersPlace(): void
     {
