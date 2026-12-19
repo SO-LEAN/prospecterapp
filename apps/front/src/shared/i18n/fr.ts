@@ -843,6 +843,17 @@ export const fr = {
       description: 'Aucun contact ne correspond à « {{query}} ».',
       clear: 'Effacer la recherche',
     },
+    noneFiltered: {
+      title: 'Aucun résultat',
+      description: 'Aucun contact ne correspond aux filtres choisis.',
+      remove: 'Retirer les filtres',
+    },
+    order: {
+      title: 'Trier',
+      newest: 'Les plus récents',
+      warmest: 'Les plus chauds d’abord',
+      coldest: 'Les plus froids d’abord',
+    },
     unnamed: 'Contact sans nom',
     masked: 'Données masquées',
     noExchange: 'Aucun échange',
