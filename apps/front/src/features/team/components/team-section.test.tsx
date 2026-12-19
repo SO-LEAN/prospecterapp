@@ -27,6 +27,7 @@ const team = (...members: Team['members']): Team => ({
 
 const CAMILLE: Team['members'][number] = {
   id: '0190-camille',
+  me: true,
   name: { firstName: 'Camille', lastName: 'Martin' },
   email: 'prospector@solean-it.io',
   picture: null,
@@ -35,6 +36,7 @@ const CAMILLE: Team['members'][number] = {
 }
 const LOUIS: Team['members'][number] = {
   id: '0190-louis',
+  me: false,
   name: { firstName: 'Louis', lastName: 'Petit' },
   email: 'assistant@solean-it.io',
   picture: null,
@@ -43,6 +45,7 @@ const LOUIS: Team['members'][number] = {
 }
 const NEWCOMER: Team['members'][number] = {
   id: '0190-newcomer',
+  me: false,
   name: { firstName: null, lastName: null },
   email: 'camille@exemple.fr',
   picture: null,
