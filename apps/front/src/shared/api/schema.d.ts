@@ -4666,9 +4666,13 @@ export interface components {
         SignInLinksResource: {
             self: components["schemas"]["LinkResource"];
             changeMyLoginEmail: components["schemas"]["LinkResource"];
+            setMyPassword?: components["schemas"]["LinkResource"];
+            turnMyAuthenticatorAppOff?: components["schemas"]["LinkResource"];
+            signMeOutEverywhere?: components["schemas"]["LinkResource"];
         };
         SignInResource: {
             loginEmail: string;
+            authenticatorAppIsOn: boolean;
             _links: components["schemas"]["SignInLinksResource"];
         };
         FoundMemberLinksResource: {

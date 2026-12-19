@@ -117,6 +117,50 @@ class SignInInAMembersPlaceApiTest extends ApiTestCase
         $this->assertSame('roleNotAllowed', $problem['reason']);
     }
 
+    public function testInAMembersPlaceTheirSignInLeadsToItsRecovery(): void
+    {
+        $member = $this->memberIdOf($this->aMemberOfAnotherAccount('member'));
+        $this->login($this->aSuperAdministrator('super-administrator'));
+        $this->inThePlaceOf('member');
+
+        $signIn = $this->requestJson('GET', '/api/me/sign-in');
+
+        $this->assertSame([
+            'loginEmail' => $member.'@another.test',
+            'authenticatorAppIsOn' => false,
+            '_links' => [
+                'self' => ['href' => '/api/me/sign-in', 'method' => 'GET'],
+                'changeMyLoginEmail' => ['href' => '/api/me/sign-in/login-email', 'method' => 'PATCH'],
+                'setMyPassword' => ['href' => '/api/me/sign-in/password', 'method' => 'PUT'],
+                'signMeOutEverywhere' => ['href' => '/api/me/sign-in/global-sign-out', 'method' => 'POST'],
+            ],
+        ], $signIn);
+    }
+
+    public function testInAMembersPlaceTheirAuthenticatorAppIsTurnedOffWhileItIsOn(): void
+    {
+        $this->anAuthenticatorAppIsOnFor($this->memberIdOf($this->aMemberOfAnotherAccount('member')));
+        $this->login($this->aSuperAdministrator('super-administrator'));
+        $this->inThePlaceOf('member');
+
+        $signIn = $this->requestJson('GET', '/api/me/sign-in');
+
+        $this->assertTrue($signIn['authenticatorAppIsOn']);
+        $this->assertSame(['href' => '/api/me/sign-in/authenticator-app', 'method' => 'DELETE'], self::valueAt($signIn, '_links', 'turnMyAuthenticatorAppOff'));
+    }
+
+    public function testTheMemberThemselvesIsLedToNoRecoveryOfTheirSignIn(): void
+    {
+        $member = $this->memberIdOf($this->aMemberOfAnotherAccount('member'));
+        $this->login('member');
+        $this->anAuthenticatorAppIsOnFor($member);
+
+        $signIn = $this->requestJson('GET', '/api/me/sign-in');
+
+        $this->assertTrue($signIn['authenticatorAppIsOn']);
+        $this->assertSame(['self', 'changeMyLoginEmail'], array_keys(self::recordAt($signIn, '_links')));
+    }
+
     private function anAuthenticatorAppIsOnFor(string $member): void
     {
         self::service(CognitoIdentityProviderClient::class)->adminSetUserMFAPreference([
