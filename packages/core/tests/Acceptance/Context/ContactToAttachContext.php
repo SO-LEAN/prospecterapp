@@ -13,6 +13,7 @@ use Prospecter\Core\PersonalData\Domain\Model\ContactCard;
 use Prospecter\Core\PersonalData\Domain\Model\Person;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\PersonName;
+use Prospecter\Core\Prospecting\Application\Contact\ConsultColleaguesToTransferTo\ConsultColleaguesToTransferTo;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultContactToAttach\ConsultContactToAttach;
 use Prospecter\Core\Prospecting\Application\Contact\EraseContactLeftUnattached\EraseContactLeftUnattached;
 use Prospecter\Core\Prospecting\Application\Contact\HandOverContactToAttach\HandOverContactToAttach;
@@ -55,6 +56,9 @@ final class ContactToAttachContext implements Context
 
     /** @var array<string, string>|null the holder's member id, by person id */
     private ?array $holders = null;
+
+    /** @var list<string>|null the member ids of the colleagues proposed */
+    private ?array $colleagues = null;
 
     /**
      * Arranges the contact as a meeting's booking will do. The person is collected without an organization. The
@@ -192,6 +196,27 @@ final class ContactToAttachContext implements Context
         Expect::same([], Expect::present($this->holders, sprintf('Holders were expected, got: %s', $this->application->refusal()?->getMessage())));
     }
 
+    #[When('je regarde à qui transférer :contact, parmi :')]
+    public function iLookToWhomToTransfer(string $contact, TableNode $members): void
+    {
+        $memberIds = array_map(fn (array $row): string => $this->memberIdNamed((string) $row[0]), $members->getRows());
+        $this->colleagues = $this->application->consultColleaguesToTransferTo(new ConsultColleaguesToTransferTo($this->application->signedIn(), $this->scenario->personIdOf($contact), $memberIds));
+    }
+
+    #[Then('on me propose de le transférer à :')]
+    public function iAmProposedToTransferTo(TableNode $members): void
+    {
+        $expected = array_map(fn (array $row): string => $this->memberIdNamed((string) $row[0]), $members->getRows());
+
+        Expect::same($expected, Expect::present($this->colleagues, sprintf('Colleagues were expected, got: %s', $this->application->refusal()?->getMessage())));
+    }
+
+    #[Then('on ne me propose aucun collègue')]
+    public function noColleagueIsProposed(): void
+    {
+        Expect::same([], Expect::present($this->colleagues, sprintf('Colleagues were expected, got: %s', $this->application->refusal()?->getMessage())));
+    }
+
     #[When('je transfère :contact à :colleague')]
     public function iTransferTo(string $contact, string $colleague): void
     {
@@ -279,6 +304,11 @@ final class ContactToAttachContext implements Context
     public function itsExchangesAndToDosAreErased(): void
     {
         Expect::same([[], []], [$this->exchangesWith($this->lastMet), $this->application->toDos->forContact(new ContactId($this->scenario->personIdOf($this->lastMet)), $this->accountOfMine())]);
+    }
+
+    private function memberIdNamed(string $name): string
+    {
+        return 'moi' === $name ? $this->application->signedIn() : $this->scenario->memberIdOf($name)->value;
     }
 
     private function contactToAttachHeldBy(MemberId $member, string $name): ?ContactToAttachInList

@@ -33,4 +33,13 @@ final readonly class Prospector
             throw PersonalDataManagersOnly::because('Only a prospector allowed to manage personal data can exchange with contacts');
         }
     }
+
+    /**
+     * Only a member with the right to manage personal data holds a contact to attach (ADR 0146). A holder hands such
+     * a contact to another member of their account who has that right.
+     */
+    public function mayReceiveAContactToAttachFrom(self $holder): bool
+    {
+        return !$this->id->equals($holder->id) && $this->accountId->equals($holder->accountId) && $this->managesPersonalData;
+    }
 }

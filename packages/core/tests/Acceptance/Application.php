@@ -369,6 +369,9 @@ use Prospecter\Core\Prospecting\Application\Attachment\RemoveAttachment\RemoveAt
 use Prospecter\Core\Prospecting\Application\Contact\AddContact\AddContactHandler;
 use Prospecter\Core\Prospecting\Application\Contact\AttachCollectedContact\AttachCollectedContactHandler;
 use Prospecter\Core\Prospecting\Application\Contact\AttachContactToAttach\AttachContactToAttachHandler;
+use Prospecter\Core\Prospecting\Application\Contact\ConsultColleaguesToTransferTo\ConsultColleaguesToTransferTo;
+use Prospecter\Core\Prospecting\Application\Contact\ConsultColleaguesToTransferTo\ConsultColleaguesToTransferToHandler;
+use Prospecter\Core\Prospecting\Application\Contact\ConsultColleaguesToTransferTo\KeptColleaguesToTransferTo;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultContactToAttach\ConsultContactToAttach;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultContactToAttach\ConsultContactToAttachHandler;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultContactToAttach\KeptContactToAttach;
@@ -1871,6 +1874,16 @@ final class Application
         $kept = new KeptHolders();
 
         return $this->ask($this->whichContactsOthersHoldService, $query, $kept) ? $kept->holders : null;
+    }
+
+    /**
+     * @return list<string>|null
+     */
+    public function consultColleaguesToTransferTo(ConsultColleaguesToTransferTo $query): ?array
+    {
+        $kept = new KeptColleaguesToTransferTo();
+
+        return $this->ask(new ConsultColleaguesToTransferToHandler($this->contactsToAttachRetriever, $this->prospectors), $query, $kept) ? $kept->memberIds : null;
     }
 
     public function consultContactToAttach(ConsultContactToAttach $query): ?ContactToAttachInList

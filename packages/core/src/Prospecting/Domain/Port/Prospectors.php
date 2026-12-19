@@ -18,4 +18,11 @@ interface Prospectors
      * @throws UnknownProspector
      */
     public function prospectorFrom(MemberId $id): Prospector;
+
+    /**
+     * @param list<MemberId> $ids
+     *
+     * @return list<Prospector> the prospectors these members are, in the order given, without the unknown ones
+     */
+    public function prospectorsFrom(array $ids): array;
 }

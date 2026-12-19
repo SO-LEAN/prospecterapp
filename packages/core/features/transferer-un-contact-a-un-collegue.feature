@@ -1,5 +1,5 @@
 # language: fr
-@TransferContact @TransferToDo
+@TransferContact @TransferToDo @ConsultColleaguesToTransferTo
 Fonctionnalité: Transférer un contact à un collègue
   En tant que prospecteur
   Je veux transférer un contact que je détiens à un collègue de mon compte
@@ -44,6 +44,24 @@ Fonctionnalité: Transférer un contact à un collègue
     Quand je transfère "Ada Lovelace" à "Grace Hopper"
     Alors le transfert est refusé, pour la raison "notAContactToAttach"
     Et le refus nomme le contact "Ada Lovelace"
+
+  Scénario: On me propose les collègues à qui transférer un de mes contacts
+    Soit "Louis Petit" est membre de "SOLEAN IT" sans le droit aux données personnelles
+    Et l'organisation "INITECH" qui utilise Prospecter
+    Et "Bill Lumbergh" est membre de "INITECH" avec le droit aux données personnelles
+    Quand je regarde à qui transférer "Ada Lovelace", parmi :
+      | moi           |
+      | Grace Hopper  |
+      | Louis Petit   |
+      | Bill Lumbergh |
+    Alors on me propose de le transférer à :
+      | Grace Hopper |
+
+  Scénario: On ne me propose aucun collègue pour le contact d'un autre
+    Soit je suis connecté en tant qu'un autre prospecteur de "SOLEAN IT"
+    Quand je regarde à qui transférer "Ada Lovelace", parmi :
+      | Grace Hopper |
+    Alors on ne me propose aucun collègue
 
   Scénario: Ses actions à faire ouvertes passent au collègue, celles déjà faites restent à moi
     Soit j'ai noté à faire pour "Ada Lovelace" "Envoyer la proposition" pour le 25/11/2026

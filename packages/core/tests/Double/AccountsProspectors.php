@@ -31,4 +31,16 @@ final readonly class AccountsProspectors implements Prospectors
 
         return new Prospector($id, new AccountId($member->accountId), $member->readsPersonalData);
     }
+
+    /**
+     * @param list<MemberId> $ids
+     */
+    public function prospectorsFrom(array $ids): array
+    {
+        $kept = new KeptMembers();
+        ($this->consultMembersService)(new ConsultMembers(array_map(static fn (MemberId $id): string => $id->value, $ids)), $kept);
+        $known = array_filter($ids, static fn (MemberId $id): bool => isset($kept->members[$id->value]));
+
+        return array_values(array_map(static fn (MemberId $id): Prospector => new Prospector($id, new AccountId($kept->members[$id->value]->accountId), $kept->members[$id->value]->readsPersonalData), $known));
+    }
 }
