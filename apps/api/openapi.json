@@ -6184,6 +6184,33 @@
                 "security": []
             }
         },
+        "/api/me/sign-in/global-sign-out": {
+            "post": {
+                "tags": [
+                    "Sign-in"
+                ],
+                "summary": "Sign out everywhere, the AIs included, the member whose place the super administrator takes",
+                "operationId": "post_api_me_sign_out_everywhere",
+                "responses": {
+                    "204": {
+                        "description": "The member's refresh tokens are revoked"
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not the super administrator in a member's place: a member signs out everywhere on the user pool",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/sign-ups": {
             "get": {
                 "tags": [

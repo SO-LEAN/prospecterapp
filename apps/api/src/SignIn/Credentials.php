@@ -121,6 +121,14 @@ final readonly class Credentials
         $this->cognito->adminSetUserMFAPreference(['UserPoolId' => $this->pool->id(), 'Username' => $memberId, 'SoftwareTokenMfaSettings' => ['Enabled' => false, 'PreferredMfa' => false]]);
     }
 
+    /**
+     * Revokes every refresh token of the member, their AIs' included. Their access tokens stay valid until they expire.
+     */
+    public function signOutEverywhere(string $memberId): void
+    {
+        $this->cognito->adminUserGlobalSignOut(['UserPoolId' => $this->pool->id(), 'Username' => $memberId]);
+    }
+
     public function memberSigningInWith(string $loginEmail): ?string
     {
         return $this->usersSigningInWith($loginEmail)[0] ?? null;
