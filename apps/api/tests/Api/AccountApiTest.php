@@ -7,16 +7,6 @@ namespace Tests\App\Api;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Prospecter\Core\Accounts\Domain\Model\Role;
-use Prospecter\Core\PersonalData\Domain\Model\ContactCard;
-use Prospecter\Core\PersonalData\Domain\Model\Person;
-use Prospecter\Core\PersonalData\Domain\Model\PersonId;
-use Prospecter\Core\PersonalData\Domain\Model\Purpose;
-use Prospecter\Core\PersonalData\Domain\Repository\PersonRepository;
-use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
-use Prospecter\Core\SharedKernel\Domain\Contact\Email;
-use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
-use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
-use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\ReadsResources;
 use Tests\App\Double\InMemoryStorage;
@@ -154,8 +144,8 @@ class AccountApiTest extends ApiTestCase
         $this->assertSame(['firstName' => 'Ada', 'lastName' => 'Lovelace'], $named['name']);
         $this->assertSame('prospector@solean-it.io', self::valueAt($named, 'contactDetails', 'email'));
 
-        $contacted = $this->requestJson('PATCH', '/api/me/contact-details', ['email' => 'ada@solean-it.io', 'phoneNumber' => null, 'language' => 'FR', 'links' => ['linkedin.com/in/ada-lovelace']]);
-        $this->assertSame('ada@solean-it.io', self::valueAt($contacted, 'contactDetails', 'email'));
+        $contacted = $this->requestJson('PATCH', '/api/me/contact-details', ['email' => 'prospector@solean-it.io', 'phoneNumber' => null, 'language' => 'FR', 'links' => ['linkedin.com/in/ada-lovelace']]);
+        $this->assertSame('FR', self::valueAt($contacted, 'contactDetails', 'language'));
         $this->assertSame([['source' => 'linkedInProfile', 'identifier' => 'ada-lovelace', 'address' => 'https://linkedin.com/in/ada-lovelace']], self::valueAt($contacted, 'contactDetails', 'links'));
         $this->assertSame('Ada', self::valueAt($contacted, 'name', 'firstName'));
 
@@ -171,17 +161,13 @@ class AccountApiTest extends ApiTestCase
         $this->assertNull(self::valueAt($erased, 'organization', 'address'));
     }
 
-    public function testMyEmailCannotBeTheOneOfAColleagueButMayBeTheOneOfAnotherAccount(): void
+    public function testMyEmailChangesOnlyOnceIVerifyTheNewOne(): void
     {
-        $this->aPersonWithTheEmail('grace@solean-it.io', $this->accountOfTheFixtures());
-        $this->aPersonWithTheEmail('linus@competitor.io', new AccountId(self::newIdentity()));
+        $problem = $this->requestJson('PATCH', '/api/me/contact-details', ['email' => 'ada@solean-it.io', 'phoneNumber' => null, 'language' => null]);
 
-        $problem = $this->requestJson('PATCH', '/api/me/contact-details', ['email' => 'grace@solean-it.io', 'phoneNumber' => null, 'language' => null]);
         $this->assertResponseStatusCodeSame(422);
-        $this->assertSame(['email'], $this->violatedFields($problem));
-
-        $this->requestJson('PATCH', '/api/me/contact-details', ['email' => 'linus@competitor.io', 'phoneNumber' => null, 'language' => null]);
-        $this->assertResponseIsSuccessful();
+        $this->assertSame(['email', 'memberEmailVerifiedFirst'], [self::valueAt($problem, 'violations', 0, 'propertyPath'), self::valueAt($problem, 'reason')]);
+        $this->assertSame('prospector@solean-it.io', self::valueAt($this->requestJson('GET', '/api/me'), 'contactDetails', 'email'));
     }
 
     public function testChangeMyPictureAndMyOrganizationLogo(): void
@@ -276,10 +262,5 @@ class AccountApiTest extends ApiTestCase
     private function signInAsAnAdministrator(): void
     {
         $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Prospector, Role::Admin));
-    }
-
-    private function aPersonWithTheEmail(string $email, AccountId $account): void
-    {
-        self::service(PersonRepository::class)->save(Person::collect(new Gesture($account, new MemberId(self::newIdentity()), new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS)), new PersonId(self::newIdentity()), Purpose::Membership, new ContactCard(contactDetails: new ContactDetails(new Email($email)))));
     }
 }

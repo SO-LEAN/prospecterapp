@@ -19,6 +19,7 @@ use Prospecter\Core\PersonalData\Domain\Event\PersonRenamed;
 use Prospecter\Core\PersonalData\Domain\Event\ProfileCollected;
 use Prospecter\Core\PersonalData\Domain\Event\TitleChanged;
 use Prospecter\Core\PersonalData\Domain\Exception\ContactWithoutOrganization;
+use Prospecter\Core\PersonalData\Domain\Exception\MemberEmailVerifiedFirst;
 use Prospecter\Core\PersonalData\Domain\Exception\NotASuspectedDuplicateContact;
 use Prospecter\Core\PersonalData\Domain\Exception\ThePersonOrAPersonalDataManagerOnly;
 use Prospecter\Core\PersonalData\Domain\Exception\UnknownPerson;
@@ -362,10 +363,21 @@ final class Person implements ReleasesEvents
     public function changeContactDetails(ContactDetails $contactDetails, ExternalReferences $references, Reader $by, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(PersonIntent::ChangeContactDetails, $by);
+        $this->ensureAMembersEmailStays($contactDetails->email);
         $this->contactDetails = $contactDetails;
         $this->noteReferences($references);
         $this->modifiedAt = $at;
         $this->recordThat(new PersonContactDetailsChanged($this->accountId, $by->id, $this->id, $at));
+    }
+
+    /**
+     * @throws MemberEmailVerifiedFirst
+     */
+    private function ensureAMembersEmailStays(?Email $email): void
+    {
+        if (Purpose::Membership === $this->purpose && $email?->value !== $this->contactDetails->email?->value) {
+            throw MemberEmailVerifiedFirst::withTheContactDetails();
+        }
     }
 
     /**

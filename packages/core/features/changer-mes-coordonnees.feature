@@ -2,7 +2,8 @@
 @ChangePersonContactDetails
 Fonctionnalité: Changer mes coordonnées
   En tant qu'utilisateur
-  Je veux tenir à jour mon e-mail, mon téléphone, ma langue et mes liens
+  Je veux tenir à jour mon téléphone, ma langue et mes liens
+  Mon e-mail est celui avec lequel je me connecte : il ne change qu'une fois la nouvelle adresse vérifiée
 
   Contexte:
     Soit l'organisation "SOLEAN IT" qui utilise Prospecter
@@ -14,11 +15,11 @@ Fonctionnalité: Changer mes coordonnées
 
   Scénario: Seules mes coordonnées changent
     Quand je change mes coordonnées :
-      | e-mail    | ada@lovelace.test |
-      | téléphone | 06 00 00 00 00    |
-      | langue    | EN                |
+      | e-mail    | ada@solean-it.test |
+      | téléphone | 06 00 00 00 00     |
+      | langue    | EN                 |
     Alors mon compte est enregistré avec :
-      | e-mail                     | ada@lovelace.test |
+      | e-mail                     | ada@solean-it.test |
       | téléphone                  | +33 6 00 00 00 00 |
       | langue                     | EN                |
       | nom                        | Lovelace          |
@@ -35,19 +36,10 @@ Fonctionnalité: Changer mes coordonnées
     Alors mon compte est enregistré avec :
       | liens | |
 
-  Scénario: L'e-mail ne peut pas être celui d'un collègue
-    Soit "Grace" est membre de "SOLEAN IT" avec le profil :
-      | e-mail | grace@solean-it.test |
+  Scénario: Mon e-mail ne change pas avec mes coordonnées
     Quand je change mes coordonnées :
-      | e-mail | grace@solean-it.test |
-    Alors c'est refusé : "This e-mail address is already in use"
+      | e-mail | ada@lovelace.test |
+    Alors c'est refusé : "A member's email changes only once they verify the new one"
+    Et le refus porte sur le champ "email", pour la raison "memberEmailVerifiedFirst"
     Et mon compte est enregistré avec :
       | e-mail | ada@solean-it.test |
-
-  Scénario: L'e-mail peut être celui d'une personne d'un autre compte
-    Soit l'organisation "Concurrent" qui utilise Prospecter
-    Et "Linus" est membre de "Concurrent" avec le profil :
-      | e-mail | linus@concurrent.test |
-    Quand je change mes coordonnées :
-      | e-mail | linus@concurrent.test |
-    Alors ce n'est pas refusé

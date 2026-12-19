@@ -56,7 +56,9 @@ final class AccountContext implements Context
         $values = Vocabulary::values(Vocabulary::rows($table));
         $me = $this->scenario->myPerson();
         $me->rename(Vocabulary::personName($values), by: $this->scenario->meAsReader(), at: $this->application->now());
-        $me->changeContactDetails(Vocabulary::contactDetails($values), Vocabulary::personReferences($values), by: $this->scenario->meAsReader(), at: $this->application->now());
+        $contactDetails = Vocabulary::contactDetails($values);
+        $this->scenario->giveTheProfileItsEmail($this->scenario->meAsReader()->id, $me, $contactDetails->email);
+        $me->changeContactDetails($contactDetails, Vocabulary::personReferences($values), by: $this->scenario->meAsReader(), at: $this->application->now());
         $this->application->persons->save($me);
     }
 
