@@ -133,6 +133,19 @@ class ImpersonationApiTest extends ApiTestCase
         $this->assertSame('unknownLoginEmail', $problem['reason']);
     }
 
+    public function testAMemberRemovedFromTheirAccountIsNoMemberToFind(): void
+    {
+        $leaving = $this->memberIdOf($this->aMemberOfTheFixtures('leaving', Role::User, Role::Prospector));
+        $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
+        $this->requestJson('DELETE', sprintf('/api/me/team/members/%s', $leaving));
+        $this->login($this->aSuperAdministrator('super-administrator'));
+
+        $problem = $this->requestJson('GET', '/api/members?loginEmail='.$leaving.'@solean-it.io');
+
+        $this->assertResponseStatusCodeSame(404);
+        $this->assertSame([404, 'unknownLoginEmail', 'No member signs in with this email.'], [$problem['status'], $problem['reason'], $problem['detail']]);
+    }
+
     public function testFindingAMemberNeedsAnEmail(): void
     {
         $this->login($this->aSuperAdministrator('super-administrator'));
