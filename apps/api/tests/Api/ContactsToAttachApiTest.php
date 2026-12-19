@@ -198,7 +198,7 @@ class ContactsToAttachApiTest extends ApiTestCase
     public function testThePageOfAContactToAttachSaysWhenTheyAreErasedToTheirHolderOnly(): void
     {
         $this->login();
-        $this->assertSame(['lastMeetingAt' => '2026-10-20T12:00:00+00:00', 'erasableFrom' => '2026-11-18T23:00:00+00:00'], $this->requestJson('GET', '/api/contacts/'.$this->grace)['toAttach']);
+        $this->assertSame(['lastMeetingAt' => '2026-10-20T12:00:00+00:00', 'erasableFrom' => '2026-11-18T23:00:00+00:00', 'colleagues' => []], $this->requestJson('GET', '/api/contacts/'.$this->grace)['toAttach']);
 
         $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Prospector, Role::PersonalData, Role::Admin));
         $this->assertArrayNotHasKey('toAttach', $this->requestJson('GET', '/api/contacts/'.$this->grace));
@@ -342,6 +342,32 @@ class ContactsToAttachApiTest extends ApiTestCase
         $this->assertArrayNotHasKey('transfer', self::recordAt($this->requestJson('GET', '/api/contacts/'.$louise), '_links'));
     }
 
+    public function testThePageOfAContactToAttachOffersTheColleaguesWhoManagePersonalData(): void
+    {
+        $colleague = $this->aMemberOfTheFixtures('administrator', Role::User, Role::Prospector, Role::PersonalData, Role::Admin);
+        $this->login();
+
+        $toAttach = self::recordAt($this->requestJson('GET', '/api/contacts/'.$this->grace), 'toAttach');
+
+        $this->assertSame(
+            [['id' => $this->memberIdOf($colleague), 'name' => ['firstName' => null, 'lastName' => null], 'email' => null]],
+            self::valueAt($toAttach, 'colleagues'),
+        );
+    }
+
+    public function testTheColleaguesOfferedAreNamedAsTheirProfilesSay(): void
+    {
+        $louise = $this->aContactToAttachOf('assistant-user', 'Louise', 'Michel', 'louise@acme.test', '2026-10-20 14:00 Europe/Paris');
+        $this->login('assistant-user');
+
+        $toAttach = self::recordAt($this->requestJson('GET', '/api/contacts/'.$louise), 'toAttach');
+
+        $this->assertSame(
+            [['id' => $this->memberIdOf('prospector-user'), 'name' => ['firstName' => 'Camille', 'lastName' => 'Martin'], 'email' => 'prospector@solean-it.io']],
+            self::valueAt($toAttach, 'colleagues'),
+        );
+    }
+
     public function testTheirHolderTransfersThemToAColleagueWhoHoldsThemFromThen(): void
     {
         $colleague = $this->aMemberOfTheFixtures('administrator', Role::User, Role::Prospector, Role::PersonalData, Role::Admin);
@@ -416,6 +442,18 @@ class ContactsToAttachApiTest extends ApiTestCase
 
         $this->assertSame(
             [409, 'notAContactToAttach', ['contactId' => $this->grace]],
+            [$this->client->getResponse()->getStatusCode(), $refused['reason'], self::valueAt($refused, 'violations', 0, 'context')],
+        );
+    }
+
+    public function testAColleagueWithoutTheRightToManagePersonalDataDoesNotReceiveThem(): void
+    {
+        $this->login();
+
+        $refused = $this->requestJson('POST', '/api/contacts/'.$this->grace.'/transfers', ['colleagueId' => $this->memberIdOf('assistant-user')]);
+
+        $this->assertSame(
+            [422, 'colleagueWithoutPersonalData', ['colleagueId' => $this->memberIdOf('assistant-user')]],
             [$this->client->getResponse()->getStatusCode(), $refused['reason'], self::valueAt($refused, 'violations', 0, 'context')],
         );
     }

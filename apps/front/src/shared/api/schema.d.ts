@@ -4246,6 +4246,13 @@ export interface components {
             name: components["schemas"]["PersonNameResource"];
             _links: components["schemas"]["PossibleDuplicateOfContactLinksResource"];
         };
+        ColleagueResource: {
+            /** @description Their member id, which the transfer names */
+            id: string;
+            name: components["schemas"]["PersonNameResource"];
+            /** @description Their profile's email */
+            email?: string | null;
+        };
         ToAttachResource: {
             /**
              * Format: date-time
@@ -4257,6 +4264,11 @@ export interface components {
              * @description The moment from which they are erased if nobody attaches them
              */
             erasableFrom: string;
+            /**
+             * @description The colleagues who may hold the contact from the member: those of the account with the right to manage personal data (ADR 0146)
+             * @default []
+             */
+            colleagues: components["schemas"]["ColleagueResource"][];
         };
         ContactResource: {
             id: string;

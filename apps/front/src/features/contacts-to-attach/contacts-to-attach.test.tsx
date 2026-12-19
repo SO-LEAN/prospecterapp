@@ -455,7 +455,11 @@ describe('the banner of the page of a contact to attach', () => {
     await show(
       <ToAttachBanner
         contactId={ADA}
-        toAttach={{ lastMeetingAt: NOW.toISOString(), erasableFrom: new Date(2026, 11, 20).toISOString() }}
+        toAttach={{
+          lastMeetingAt: NOW.toISOString(),
+          erasableFrom: new Date(2026, 11, 20).toISOString(),
+          colleagues: [],
+        }}
       />,
     )
 
@@ -502,7 +506,11 @@ describe('the transfer of a contact to attach to a colleague', () => {
     show(
       <ToAttachBanner
         contactId={ADA}
-        toAttach={{ lastMeetingAt: NOW.toISOString(), erasableFrom: new Date(2026, 11, 20).toISOString() }}
+        toAttach={{
+          lastMeetingAt: NOW.toISOString(),
+          erasableFrom: new Date(2026, 11, 20).toISOString(),
+          colleagues: [],
+        }}
         transferring={transferring}
       />,
     )
