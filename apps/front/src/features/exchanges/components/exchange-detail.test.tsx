@@ -504,12 +504,14 @@ describe('ExchangeDetailSheet', () => {
     expect(screen.queryByText(/retouchez ce contenu/)).not.toBeInTheDocument()
   })
 
-  it('asks before erasing it', async () => {
+  it('asks before erasing it, saying it leaves every feed', async () => {
     const user = await renderTheDetail(anExchange({}))
 
     await user.click(screen.getByRole('button', { name: 'Supprimer' }))
 
-    expect(await screen.findByRole('dialog', { name: 'Supprimer cet échange ?' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('dialog', { name: 'Supprimer cet échange ?' }),
+    ).toHaveAccessibleDescription('Il disparaîtra de tous les fils.')
     expect(screen.getByRole('button', { name: 'Supprimer l’échange' })).toBeInTheDocument()
   })
 

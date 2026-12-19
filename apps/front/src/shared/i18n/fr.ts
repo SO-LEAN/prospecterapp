@@ -1527,7 +1527,7 @@ export const fr = {
       correctionSaved: 'Échange corrigé',
       erase: 'Supprimer',
       eraseTitle: 'Supprimer cet échange ?',
-      eraseDescription: 'Il disparaîtra de toutes les timelines.',
+      eraseDescription: 'Il disparaîtra de tous les fils.',
       eraseConfirm: 'Supprimer l’échange',
       erased: 'Échange supprimé',
       theContact: 'Le contact',
