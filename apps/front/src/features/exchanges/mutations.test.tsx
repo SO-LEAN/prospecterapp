@@ -159,7 +159,13 @@ describe('the gestures on the exchanges', () => {
       'imported from Gmail',
       useCatchUpGmail,
       () => new Response(null, { status: 202 }),
-      { contactId: GRACE, reimportGmail: { href: `/api/contacts/${GRACE}/gmail-imports`, method: 'POST' } },
+      {
+        correspondent: {
+          contactId: GRACE,
+          reimportGmail: { href: `/api/contacts/${GRACE}/gmail-imports`, method: 'POST' },
+        },
+        period: 'last12Months',
+      },
     ],
     [
       'erased',

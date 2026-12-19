@@ -1479,7 +1479,19 @@ export const fr = {
     catchUpGmail: {
       action: 'Rattraper Gmail',
       reading: 'Lecture de Gmail…',
-      started: 'Rattrapage lancé : les e-mails arrivent dans la timeline.',
+      newest: 'Les 200 e-mails les plus récents de :',
+      period: {
+        last12Months: '12 derniers mois',
+        last24Months: '24 derniers mois',
+        last36Months: '36 derniers mois',
+        wholeMailbox: 'Toute la boîte',
+      },
+      started: {
+        last12Months: 'Rattrapage des 12 derniers mois lancé : les e-mails arrivent dans la timeline.',
+        last24Months: 'Rattrapage des 24 derniers mois lancé : les e-mails arrivent dans la timeline.',
+        last36Months: 'Rattrapage des 36 derniers mois lancé : les e-mails arrivent dans la timeline.',
+        wholeMailbox: 'Rattrapage de toute la boîte lancé : les e-mails arrivent dans la timeline.',
+      },
     },
     detail: {
       title: 'Échange',

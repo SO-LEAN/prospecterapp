@@ -293,6 +293,10 @@ export function useRemoveAttachment() {
   })
 }
 
+/** How far back a Gmail catch-up reads the mailbox, in the order the screen offers them. */
+export const CATCH_UP_PERIODS = ['last12Months', 'last24Months', 'last36Months', 'wholeMailbox'] as const
+export type CatchUpPeriod = (typeof CATCH_UP_PERIODS)[number]
+
 /** Whose e-mails the catch-up imports, a contact's or an organization's own, and the link that imports them. */
 export type CatchUpCorrespondent = { reimportGmail: Link } & (
   | { contactId: string }
@@ -309,14 +313,20 @@ export function useCatchUpGmail() {
   const { t } = useTranslation()
 
   return useMutation({
-    mutationFn: async (correspondent: CatchUpCorrespondent) => {
+    mutationFn: async ({
+      correspondent,
+      period,
+    }: {
+      correspondent: CatchUpCorrespondent
+      period: CatchUpPeriod
+    }) => {
       const link = correspondent.reimportGmail
-      const body = { period: 'last12Months' } as const
+      const body = { period }
       await ('contactId' in correspondent
         ? perform('reimportContactGmail', { link, body })
         : perform('reimportOrganizationGmail', { link, body }))
     },
-    onSuccess: (_nothing, correspondent) => {
+    onSuccess: (_nothing, { correspondent, period }) => {
       readAgainAfterTheReactions(
         queryClient,
         ...('contactId' in correspondent
@@ -325,7 +335,7 @@ export function useCatchUpGmail() {
       )
       readTheFiguresAgain(queryClient)
       readTheTemperaturesAgain(queryClient)
-      toast.success(t('exchanges.catchUpGmail.started'))
+      toast.success(t(`exchanges.catchUpGmail.started.${period}`))
     },
   })
 }
