@@ -49,7 +49,7 @@ final class OrganizationTimelinePresenter implements OrganizationTimelineOutput
         return new self(self::UPCOMING_ROUTES, $timelines, $links);
     }
 
-    public static function ofTheExchangesToMakeConform(TimelineResourceFactory $timelines, Links $links): self
+    public static function ofTheExchangesToRedact(TimelineResourceFactory $timelines, Links $links): self
     {
         return new self(self::TO_REDACT_ROUTES, $timelines, $links);
     }
@@ -70,7 +70,7 @@ final class OrganizationTimelinePresenter implements OrganizationTimelineOutput
             $links->next,
             $links->noteExchange,
             $links->planExchange,
-            0 === $timeline->toMakeConform ? null : $this->routing->to(self::TO_REDACT_ROUTES[0], $subject),
+            0 === $timeline->toRedact ? null : $this->routing->to(self::TO_REDACT_ROUTES[0], $subject),
         );
     }
 }

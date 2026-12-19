@@ -51,7 +51,7 @@ final readonly class CorrectExchangeTool
                 text: $input->text,
                 missed: $input->missed,
                 executedAt: $now,
-                madeConform: $input->redacted,
+                redacted: $input->redacted,
             ),
             User::PERSONAL_DATA,
         );

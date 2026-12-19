@@ -41,7 +41,7 @@ final class ExchangeDetailPresenter implements ViewExchangeOutput
         'correctExchange' => ['intent' => 'CorrectExchange', 'route' => 'api_exchanges_correct', 'role' => User::PERSONAL_DATA],
         'correctText' => ['intent' => 'CorrectText', 'route' => 'api_exchanges_correct_text', 'role' => null],
         'correctVenue' => ['intent' => 'CorrectVenue', 'route' => 'api_exchanges_correct_venue', 'role' => null],
-        'redact' => ['intent' => 'MakeConform', 'route' => 'api_exchanges_correct_text', 'role' => null],
+        'redact' => ['intent' => 'Redact', 'route' => 'api_exchanges_correct_text', 'role' => null],
         'eraseExchange' => ['intent' => 'EraseExchange', 'route' => 'api_exchanges_erase', 'role' => User::PERSONAL_DATA],
         'attachFile' => ['intent' => 'AttachFile', 'route' => 'api_exchanges_attach_file', 'role' => User::PERSONAL_DATA],
         'markDone' => ['intent' => 'MarkExchangeDone', 'route' => 'api_exchanges_mark_done', 'role' => null],
@@ -81,7 +81,7 @@ final class ExchangeDetailPresenter implements ViewExchangeOutput
     {
         $ids = ['id' => $exchange->id, 'attachmentId' => $attachment->id];
 
-        return new AttachmentResource($attachment->id, $attachment->name, $attachment->size, $attachment->mediaType, $attachment->toMakeConform, new AttachmentLinksResource(
+        return new AttachmentResource($attachment->id, $attachment->name, $attachment->size, $attachment->mediaType, $attachment->toRedact, new AttachmentLinksResource(
             $this->routes->to('api_exchanges_download_attachment', $ids),
             $this->intentLinks->shows('RemoveAttachment', $exchange->possibleIntents, User::PERSONAL_DATA) ? $this->routes->to('api_exchanges_remove_attachment', $ids) : null,
         ));

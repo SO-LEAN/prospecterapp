@@ -42,8 +42,8 @@ final readonly class ExchangeInTimeline
         public ?string $place,
         public ?string $link,
         public bool $textFlagged,
-        public bool $textToMakeConform,
-        public bool $toMakeConform,
+        public bool $textToRedact,
+        public bool $toRedact,
         public array $organizationIds,
         public int $attachmentCount,
         public bool $withAContactToAttach,
@@ -71,6 +71,6 @@ final readonly class ExchangeInTimeline
     #[\NoDiscard]
     public function situationFor(MemberId $member, \DateTimeImmutable $at): ExchangeSituation
     {
-        return new ExchangeSituation($this->attachmentCount, $this->toMakeConform, ExchangeStatus::from($this->status), $this->occurredAt <= $at, $member->value === $this->holderId, Channel::from($this->channel));
+        return new ExchangeSituation($this->attachmentCount, $this->toRedact, ExchangeStatus::from($this->status), $this->occurredAt <= $at, $member->value === $this->holderId, Channel::from($this->channel));
     }
 }

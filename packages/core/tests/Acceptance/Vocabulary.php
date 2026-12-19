@@ -62,7 +62,7 @@ final class Vocabulary
         'CorrectExchange' => 'corriger l\'échange',
         'CorrectText' => 'corriger le texte',
         'CorrectVenue' => 'corriger le lieu ou le lien',
-        'MakeConform' => 'rendre conforme',
+        'Redact' => 'rendre conforme',
         'EraseExchange' => 'supprimer l\'échange',
         'AttachFile' => 'joindre un fichier',
         'RemoveAttachment' => 'retirer une pièce jointe',

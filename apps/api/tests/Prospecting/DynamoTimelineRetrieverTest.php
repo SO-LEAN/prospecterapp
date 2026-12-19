@@ -36,7 +36,7 @@ use Tests\App\Base\ApiTestCase;
 
 /**
  * The timeline of a contact by the moment of its exchanges, the timeline of an organization and those of its
- * exchanges to make conform, read from the indexes the repository writes, without restoring the exchanges
+ * exchanges to redact, read from the indexes the repository writes, without restoring the exchanges
  * (ADR 0074, 0076, 0079, 0088): the past until the moment of the reading, what is to come after it.
  */
 class DynamoTimelineRetrieverTest extends ApiTestCase
@@ -206,7 +206,7 @@ class DynamoTimelineRetrieverTest extends ApiTestCase
         $this->assertSame([self::idOf($first), self::idOf($third), self::idOf($second)], self::idsIn($this->timelineOf($this->acme)));
     }
 
-    public function testTheExchangesToMakeConformOfAnOrganizationAreCountedAndListedInSlices(): void
+    public function testTheExchangesToRedactOfAnOrganizationAreCountedAndListedInSlices(): void
     {
         $older = $this->noted('2026-10-10 09:00 UTC');
         $recent = $this->noted('2026-10-11 09:00 UTC');
@@ -217,14 +217,14 @@ class DynamoTimelineRetrieverTest extends ApiTestCase
             $this->exchanges()->save($exchange);
         }
 
-        $first = $this->timelines()->toMakeConformIn($this->sheetOf($this->acme), $this->prospector, null, 1);
-        $following = $this->timelines()->toMakeConformIn($this->sheetOf($this->acme), $this->prospector, $first->next, 1);
-        $this->assertSame([2, 2, 2], [$first->toMakeConform, $this->timelineOf($this->acme)->toMakeConform, $this->timelineOf($this->group)->toMakeConform]);
+        $first = $this->timelines()->toRedactIn($this->sheetOf($this->acme), $this->prospector, null, 1);
+        $following = $this->timelines()->toRedactIn($this->sheetOf($this->acme), $this->prospector, $first->next, 1);
+        $this->assertSame([2, 2, 2], [$first->toRedact, $this->timelineOf($this->acme)->toRedact, $this->timelineOf($this->group)->toRedact]);
         $this->assertSame([[self::idOf($recent)], [self::idOf($older)]], [self::idsIn($first), self::idsIn($following)]);
-        $this->assertSame([true, true, 'forgotten'], [$first->exchanges[0]->toMakeConform, $first->exchanges[0]->textToMakeConform, $first->exchanges[0]->contactPresence]);
+        $this->assertSame([true, true, 'forgotten'], [$first->exchanges[0]->toRedact, $first->exchanges[0]->textToRedact, $first->exchanges[0]->contactPresence]);
     }
 
-    public function testAnExchangeMadeConformIsNoLongerCounted(): void
+    public function testAnExchangeRedactedIsNoLongerCounted(): void
     {
         $exchange = $this->noted('2026-10-10 09:00 UTC');
         $exchange->forgetItsContact(by: $this->prospector->id, at: new \DateTimeImmutable(self::NOW));
@@ -233,8 +233,8 @@ class DynamoTimelineRetrieverTest extends ApiTestCase
         $exchange->declareConform(by: $this->prospector->id, at: new \DateTimeImmutable(self::NOW));
         $this->exchanges()->save($exchange);
 
-        $this->assertSame(0, $this->timelineOf($this->acme)->toMakeConform);
-        $this->assertSame([], $this->timelines()->toMakeConformIn($this->sheetOf($this->acme), $this->prospector, null, 20)->exchanges);
+        $this->assertSame(0, $this->timelineOf($this->acme)->toRedact);
+        $this->assertSame([], $this->timelines()->toRedactIn($this->sheetOf($this->acme), $this->prospector, null, 20)->exchanges);
     }
 
     private function prospectWithTheContact(string $corporateName): Organization

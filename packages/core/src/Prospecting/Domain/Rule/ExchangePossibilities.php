@@ -28,7 +28,7 @@ final class ExchangePossibilities
             ExchangeIntent::CorrectExchange => self::happened($situation->status),
             ExchangeIntent::CorrectVenue => $situation->channel->hasAVenue(),
             ExchangeIntent::AttachFile => $situation->attachments < Exchange::MOST_ATTACHMENTS,
-            ExchangeIntent::MakeConform => $situation->awaitsBeingMadeConform,
+            ExchangeIntent::Redact => $situation->awaitsRedaction,
             ExchangeIntent::MarkExchangeDone, ExchangeIntent::MarkExchangeMissed => $handled && $situation->due,
             ExchangeIntent::MoveExchange, ExchangeIntent::CancelExchange => $handled,
             ExchangeIntent::MoveExchangeBack => $handled && $situation->formerMomentToCome,

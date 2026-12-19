@@ -29,7 +29,7 @@ final readonly class ExchangeDetail
      * @param string|null            $contactPresence by the values of `ContactPresence`, none for the organization itself
      * @param list<string>           $organizationIds the organizations it is kept for
      * @param list<AttachmentDetail> $attachments     the files attached to it, in the order they were attached
-     * @param list<string>           $possibleIntents names of what its state offers its reader now: CorrectExchange, CorrectText, CorrectVenue, MakeConform, EraseExchange, AttachFile, RemoveAttachment, MarkExchangeDone, MarkExchangeMissed, MoveExchange, MoveExchangeBack, CancelExchange
+     * @param list<string>           $possibleIntents names of what its state offers its reader now: CorrectExchange, CorrectText, CorrectVenue, Redact, EraseExchange, AttachFile, RemoveAttachment, MarkExchangeDone, MarkExchangeMissed, MoveExchange, MoveExchangeBack, CancelExchange
      */
     public function __construct(
         public string $id,
@@ -47,15 +47,15 @@ final readonly class ExchangeDetail
         public ?string $link,
         public bool $linkAwaited,
         public bool $textFlagged,
-        public bool $textToMakeConform,
-        public bool $toMakeConform,
+        public bool $textToRedact,
+        public bool $toRedact,
         public array $organizationIds,
         public string $createdBy,
         public \DateTimeImmutable $createdAt,
         public ?string $correctedBy,
         public ?\DateTimeImmutable $correctedAt,
-        public ?string $madeConformBy,
-        public ?\DateTimeImmutable $madeConformAt,
+        public ?string $redactedBy,
+        public ?\DateTimeImmutable $redactedAt,
         public array $attachments,
         public int $hiddenAttachments,
         public array $possibleIntents,

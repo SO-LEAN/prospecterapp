@@ -62,7 +62,7 @@ final readonly class CorrectExchangeController
             text: $input->text,
             missed: $input->missed,
             executedAt: $this->clock->now(),
-            madeConform: $input->redacted,
+            redacted: $input->redacted,
         ), $this->revisions->readAt($exchange->id, $revision));
 
         return $this->jsonResponses->of($this->exchangeComposition->read($user->memberId(), $exchange->id));

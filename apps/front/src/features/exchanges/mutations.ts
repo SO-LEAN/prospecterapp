@@ -175,7 +175,7 @@ function readTheCampaignsAgain(queryClient: QueryClient) {
 export function readTheTimelinesAgain(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: timelineKeys.ofContacts })
   void queryClient.invalidateQueries({ queryKey: timelineKeys.ofOrganizations })
-  void queryClient.invalidateQueries({ queryKey: timelineKeys.toMakeConform })
+  void queryClient.invalidateQueries({ queryKey: timelineKeys.toRedact })
   void queryClient.invalidateQueries({ queryKey: timelineKeys.upcomingOfContacts })
   void queryClient.invalidateQueries({ queryKey: timelineKeys.upcomingOfOrganizations })
   void queryClient.invalidateQueries({ queryKey: timelineKeys.myPlanned })

@@ -42,5 +42,5 @@ interface TimelineRetriever
     /**
      * Returns only the exchanges still to be redacted in the organization's timeline.
      */
-    public function toMakeConformIn(OrganizationSheet $organization, Prospector $reader, ?string $after, int $max): Timeline;
+    public function toRedactIn(OrganizationSheet $organization, Prospector $reader, ?string $after, int $max): Timeline;
 }

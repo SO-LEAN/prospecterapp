@@ -52,7 +52,7 @@ final readonly class CorrectExchangeTextController
     #[OA\Response(response: 422, description: 'Invalid text: too long, or another of the exchange\'s facts', content: new ProblemContent())]
     public function __invoke(ExchangeDetail $exchange, #[MapRequestPayload] TextCorrectionInput $input, #[CurrentUser] User $user, #[MapQueryParameter(options: ['min_range' => 0], validationFailedStatusCode: 422)] ?int $revision = null): JsonResponse
     {
-        $this->commandBus->dispatch(new CorrectExchangeText(prospectorId: $user->memberId(), id: $exchange->id, text: $input->text, executedAt: $this->clock->now(), madeConform: $input->redacted), $this->revisions->readAt($exchange->id, $revision));
+        $this->commandBus->dispatch(new CorrectExchangeText(prospectorId: $user->memberId(), id: $exchange->id, text: $input->text, executedAt: $this->clock->now(), redacted: $input->redacted), $this->revisions->readAt($exchange->id, $revision));
 
         return $this->jsonResponses->of($this->exchangeComposition->read($user->memberId(), $exchange->id));
     }

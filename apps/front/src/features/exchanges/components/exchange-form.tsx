@@ -16,7 +16,7 @@ import { FileDropZone } from '@/shared/ui/file-drop-zone'
 import { Textarea } from '@/shared/ui/textarea'
 import { CHANNELS, DIRECTIONS, directionWordsOf, type ExchangeFacts, isAgreedUpon } from '../queries'
 import { type ExchangeValues, exchangeFields, exchangeSchema, toExchangeFacts } from '../schema'
-import { MadeConformField } from './made-conform-field'
+import { RedactedField } from './redacted-field'
 
 type Props = {
   onSubmit: (facts: ExchangeFacts) => Promise<unknown>
@@ -104,7 +104,7 @@ export function ExchangeForm({ onSubmit, onCancel, defaultValues, mayDeclareConf
       >
         <Textarea rows={3} {...form.register('text')} />
       </FormField>
-      {mayDeclareConform && <MadeConformField {...form.register('redacted')} />}
+      {mayDeclareConform && <RedactedField {...form.register('redacted')} />}
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={onCancel}>

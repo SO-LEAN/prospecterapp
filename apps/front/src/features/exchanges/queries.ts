@@ -106,9 +106,9 @@ export const organizationTimelineQuery = (organizationId: string) =>
   })
 
 /** Only the organization's exchanges to redact, because their contact was forgotten (ADR 0079). */
-export const exchangesToMakeConformQuery = (organizationId: string) =>
+export const exchangesToRedactQuery = (organizationId: string) =>
   infiniteQueryOptions({
-    queryKey: [...timelineKeys.toMakeConform, { params: { path: { id: organizationId } } }, 'slices'],
+    queryKey: [...timelineKeys.toRedact, { params: { path: { id: organizationId } } }, 'slices'],
     queryFn: async ({ pageParam, signal }) =>
       dataOf(
         await fetchClient.GET('/api/organizations/{id}/exchanges-to-redact', {
@@ -162,7 +162,7 @@ export const overlappingQuery = (startsAt: string, durationInMinutes: number) =>
 export const timelineKeys = {
   ofContacts: ['get', '/api/contacts/{id}/exchanges'],
   ofOrganizations: queryKeys.organizationTimelines,
-  toMakeConform: queryKeys.exchangesToMakeConform,
+  toRedact: queryKeys.exchangesToRedact,
   upcomingOfContacts: ['get', '/api/contacts/{id}/upcoming-exchanges'],
   upcomingOfOrganizations: queryKeys.organizationUpcomingExchanges,
   myPlanned: ['get', '/api/me/planned-exchanges'],

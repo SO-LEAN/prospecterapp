@@ -459,7 +459,7 @@ describe('ExchangeDetailSheet', () => {
     expect(screen.queryByRole('group', { name: 'Canal' })).not.toBeInTheDocument()
   })
 
-  it('offers the correction no case to declare it made conform while its contact is known', async () => {
+  it('offers the correction no case to declare it redacted while its contact is known', async () => {
     const user = await renderTheDetail(anExchange({}))
 
     await user.click(screen.getByRole('button', { name: 'Corriger' }))
@@ -467,7 +467,7 @@ describe('ExchangeDetailSheet', () => {
     expect(screen.queryByLabelText('Rendu conforme')).not.toBeInTheDocument()
   })
 
-  it('shows what is to make conform once its contact was forgotten, and offers to declare it made conform', async () => {
+  it('shows what is to redact once its contact was forgotten, and offers to declare it redacted', async () => {
     const user = await renderTheDetail(
       anExchange({
         interlocutor: { kind: 'person', id: ADA, name: null, presence: 'forgotten' },
@@ -490,7 +490,7 @@ describe('ExchangeDetailSheet', () => {
     expect(screen.getByLabelText('Rendu conforme')).not.toBeChecked()
   })
 
-  it('shows who declared it made conform', async () => {
+  it('shows who declared it redacted', async () => {
     await renderTheDetail(
       anExchange({
         redacted: {

@@ -27,7 +27,7 @@ final readonly class CorrectExchangeTextHandler implements CommandHandler
         $exchange = $this->exchanges->get(new ExchangeId($command->id));
         $exchange->correctText($command->text, by: $author, at: $command->executedAt);
 
-        if ($command->madeConform) {
+        if ($command->redacted) {
             $exchange->declareConform(by: $author, at: $command->executedAt);
         }
 

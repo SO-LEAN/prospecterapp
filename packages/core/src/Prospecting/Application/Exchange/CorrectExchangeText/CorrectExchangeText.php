@@ -15,7 +15,7 @@ final readonly class CorrectExchangeText
         public string $id,
         public ?string $text,
         public \DateTimeImmutable $executedAt,
-        public bool $madeConform = false,
+        public bool $redacted = false,
     ) {
     }
 }

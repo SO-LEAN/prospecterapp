@@ -37,7 +37,7 @@ use Tests\App\Base\ApiTestCase;
 
 /**
  * The retriever builds the detail from the item the repository wrote, as its reader may read it, with what is
- * to make conform and what its state offers: the intentions its state forbids are absent, the exchange refusing
+ * to redact and what its state offers: the intentions its state forbids are absent, the exchange refusing
  * them (ADR 0078, 0079, 0088); noted in a campaign, the identity of the campaign (ADR 0145).
  */
 class DynamoExchangeDetailRetrieverTest extends ApiTestCase
@@ -74,15 +74,15 @@ class DynamoExchangeDetailRetrieverTest extends ApiTestCase
         $this->assertSame(1, $detail->hiddenAttachments);
     }
 
-    public function testWhileItsContactIsKnownNothingIsToMakeConform(): void
+    public function testWhileItsContactIsKnownNothingIsToRedact(): void
     {
         $detail = $this->detailOf($this->withAnAttachment(), $this->me);
 
-        $this->assertSame([false, false, 'present'], [$detail->toMakeConform, $detail->textToMakeConform, $detail->contactPresence]);
-        $this->assertNotContains(ExchangeIntent::MakeConform->name, $detail->possibleIntents);
+        $this->assertSame([false, false, 'present'], [$detail->toRedact, $detail->textToRedact, $detail->contactPresence]);
+        $this->assertNotContains(ExchangeIntent::Redact->name, $detail->possibleIntents);
     }
 
-    public function testItsContactForgottenItIsToMakeConformUntilDeclaredSo(): void
+    public function testItsContactForgottenItIsToRedactUntilDeclaredSo(): void
     {
         $exchange = $this->withAnAttachment();
         $exchange->forgetItsContact(by: $this->me->id, at: new \DateTimeImmutable(self::NOW));
@@ -93,10 +93,10 @@ class DynamoExchangeDetailRetrieverTest extends ApiTestCase
         $this->exchanges()->save($exchange);
         $declared = $this->detailOf($exchange, $this->me);
 
-        $this->assertSame([true, true, true, 'forgotten'], [$forgotten->toMakeConform, $forgotten->textToMakeConform, $forgotten->attachments[0]->toMakeConform, $forgotten->contactPresence]);
-        $this->assertContains(ExchangeIntent::MakeConform->name, $forgotten->possibleIntents);
-        $this->assertSame([true, false, $this->me->id->value], [$declared->toMakeConform, $declared->textToMakeConform, $declared->madeConformBy]);
-        $this->assertNotContains(ExchangeIntent::MakeConform->name, $declared->possibleIntents);
+        $this->assertSame([true, true, true, 'forgotten'], [$forgotten->toRedact, $forgotten->textToRedact, $forgotten->attachments[0]->toRedact, $forgotten->contactPresence]);
+        $this->assertContains(ExchangeIntent::Redact->name, $forgotten->possibleIntents);
+        $this->assertSame([true, false, $this->me->id->value], [$declared->toRedact, $declared->textToRedact, $declared->redactedBy]);
+        $this->assertNotContains(ExchangeIntent::Redact->name, $declared->possibleIntents);
     }
 
     public function testAFullExchangeOffersNoRoomForAnotherFile(): void

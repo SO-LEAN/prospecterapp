@@ -15,7 +15,7 @@ final readonly class AttachmentDetail
         public string $name,
         public int $size,
         public string $mediaType,
-        public bool $toMakeConform,
+        public bool $toRedact,
     ) {
     }
 }

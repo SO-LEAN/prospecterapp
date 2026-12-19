@@ -117,7 +117,7 @@ class AttachmentApiTest extends ApiTestCase
         $this->assertSame([[], 1], [$detail['attachments'], $detail['hiddenAttachments']]);
     }
 
-    public function testTheFilesOfAnExchangeWithAForgottenContactAreToMakeConformByRemovingThem(): void
+    public function testTheFilesOfAnExchangeWithAForgottenContactAreToRedactByRemovingThem(): void
     {
         $contact = $this->aContact();
         $exchange = $this->anExchangeWith($contact);

@@ -15,7 +15,7 @@ use App\Shared\Resource\LinkResource;
 use Prospecter\Core\Connectors\Application\MailImport\ViewMailCatchUpIntents\ViewMailCatchUpIntents;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
-use Prospecter\Core\Prospecting\Application\Timeline\ViewExchangesToMakeConform\ViewExchangesToMakeConform;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewExchangesToRedact\ViewExchangesToRedact;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationTimeline\ViewOrganizationTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationUpcomingExchanges\ViewOrganizationUpcomingExchanges;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
@@ -36,7 +36,7 @@ final readonly class OrganizationTimelineComposition
         #[Target]
         private QueryHandler $viewOrganizationTimeline,
         #[Target]
-        private QueryHandler $viewExchangesToMakeConform,
+        private QueryHandler $viewExchangesToRedact,
         #[Target]
         private QueryHandler $viewOrganizationUpcomingExchanges,
         #[Target]
@@ -73,10 +73,10 @@ final readonly class OrganizationTimelineComposition
     /**
      * Reads only the exchanges to redact, whose contact was forgotten (ADR 0079).
      */
-    public function readToMakeConform(string $reader, OrganizationSheet $organization, ?string $after = null): OrganizationTimelineResource
+    public function readToRedact(string $reader, OrganizationSheet $organization, ?string $after = null): OrganizationTimelineResource
     {
-        $presenter = OrganizationTimelinePresenter::ofTheExchangesToMakeConform($this->timelines, $this->links);
-        $this->viewExchangesToMakeConform->__invoke(new ViewExchangesToMakeConform($reader, $organization->id, $after), $presenter);
+        $presenter = OrganizationTimelinePresenter::ofTheExchangesToRedact($this->timelines, $this->links);
+        $this->viewExchangesToRedact->__invoke(new ViewExchangesToRedact($reader, $organization->id, $after), $presenter);
 
         return $this->withItsPersons($reader, $presenter);
     }
@@ -94,7 +94,7 @@ final readonly class OrganizationTimelineComposition
                     ? InterlocutorResource::ofTheOrganization($organizationTimeline->organization)
                     : InterlocutorResource::ofPerson($exchange->personId, $persons->contact($exchange->personId), $exchange->contactPresence),
             ), $exchanges),
-            toRedact: $organizationTimeline->timeline->toMakeConform,
+            toRedact: $organizationTimeline->timeline->toRedact,
             links: new TimelineLinksResource(
                 $presenter->links->self,
                 $presenter->links->next,

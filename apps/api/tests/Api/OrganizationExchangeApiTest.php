@@ -155,7 +155,7 @@ class OrganizationExchangeApiTest extends ApiTestCase
         $this->assertSame(['present'], array_column(array_column(self::recordsAt($this->requestJson('GET', '/api/organizations/'.$group.'/exchanges'), 'items'), 'interlocutor'), 'presence'));
     }
 
-    public function testTheExchangesOfAForgottenContactStayToMakeConform(): void
+    public function testTheExchangesOfAForgottenContactStayToRedact(): void
     {
         $organization = $this->anOrganization('ACME');
         $ada = $this->aContactOf($organization, 'Ada', 'Lovelace');
@@ -167,12 +167,12 @@ class OrganizationExchangeApiTest extends ApiTestCase
         $timeline = $this->requestJson('GET', '/api/organizations/'.$organization.'/exchanges');
         $this->assertSame(1, $timeline['toRedact']);
         $this->assertSame(['href' => '/api/organizations/'.$organization.'/exchanges-to-redact', 'method' => 'GET'], self::valueAt($timeline, '_links', 'toRedact'));
-        $toMakeConform = $this->requestJson('GET', self::stringAt($timeline, '_links', 'toRedact', 'href'));
-        $this->assertSame([[['kind' => 'person', 'id' => $ada, 'name' => null, 'presence' => 'forgotten'], 'Ada, 06 12 34 56 78, attend notre devis', true, true]], array_map(static fn (array $item): array => [$item['interlocutor'], self::valueAt($item, 'exchange', 'text'), self::valueAt($item, 'exchange', 'textToRedact'), self::valueAt($item, 'exchange', 'toRedact')], self::recordsAt($toMakeConform, 'items')));
-        $this->assertSame(['self', 'noteExchange', 'planExchange', 'toRedact'], array_keys(self::recordAt($toMakeConform, '_links')));
+        $toRedact = $this->requestJson('GET', self::stringAt($timeline, '_links', 'toRedact', 'href'));
+        $this->assertSame([[['kind' => 'person', 'id' => $ada, 'name' => null, 'presence' => 'forgotten'], 'Ada, 06 12 34 56 78, attend notre devis', true, true]], array_map(static fn (array $item): array => [$item['interlocutor'], self::valueAt($item, 'exchange', 'text'), self::valueAt($item, 'exchange', 'textToRedact'), self::valueAt($item, 'exchange', 'toRedact')], self::recordsAt($toRedact, 'items')));
+        $this->assertSame(['self', 'noteExchange', 'planExchange', 'toRedact'], array_keys(self::recordAt($toRedact, '_links')));
     }
 
-    public function testAnExchangeOfAForgottenContactIsMadeConformByCorrectingItsText(): void
+    public function testAnExchangeOfAForgottenContactIsRedactedByCorrectingItsText(): void
     {
         $organization = $this->anOrganization('ACME');
         $ada = $this->aContactOf($organization, 'Ada', 'Lovelace');

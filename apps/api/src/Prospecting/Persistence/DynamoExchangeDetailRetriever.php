@@ -56,11 +56,11 @@ final readonly class DynamoExchangeDetailRetriever implements ExchangeDetailRetr
         $contact = Typed::stringOrNull($document['contact']);
         $createdBy = Typed::string($document['createdBy']);
         $correction = ExchangeDocument::correctionOf($document['lastCorrection'] ?? null);
-        $madeConform = ExchangeDocument::correctionOf($document['redacted'] ?? null);
+        $redacted = ExchangeDocument::correctionOf($document['redacted'] ?? null);
         $contactForgotten = Typed::bool($document['contactForgotten'] ?? false);
         $attachments = ExchangeDocument::attachmentsOf($document);
         $read = ExchangeReading::readsTheAttachments($reader) ? $attachments : [];
-        $attachmentsToMakeConform = ExchangeConformity::areAttachmentsToMakeConform($contactForgotten);
+        $attachmentsToRedact = ExchangeConformity::areAttachmentsToRedact($contactForgotten);
         $importedFrom = null === ($document['importedFrom'] ?? null) ? null : Typed::document($document['importedFrom']);
 
         return new ExchangeDetail(
@@ -79,18 +79,18 @@ final readonly class DynamoExchangeDetailRetriever implements ExchangeDetailRetr
             link: Typed::stringOrNull($facts['link'] ?? null),
             linkAwaited: Exchange::awaitsALink(ExchangeDocument::linkRequestedOf($document), $status),
             textFlagged: ExchangeReading::isTextFlagged(null !== $text, $reader),
-            textToMakeConform: ExchangeConformity::isTextToMakeConform(null !== $text, $contactForgotten, null !== $madeConform),
-            toMakeConform: ExchangeConformity::isToMakeConform($contactForgotten, null !== $madeConform, [] !== $attachments),
+            textToRedact: ExchangeConformity::isTextToRedact(null !== $text, $contactForgotten, null !== $redacted),
+            toRedact: ExchangeConformity::isToRedact($contactForgotten, null !== $redacted, [] !== $attachments),
             organizationIds: Typed::strings($document['keptFor']),
             createdBy: $createdBy,
             createdAt: Documents::momentOf(Typed::string($document['createdAt'])),
             correctedBy: $correction?->by->value,
             correctedAt: $correction?->at,
-            madeConformBy: $madeConform?->by->value,
-            madeConformAt: $madeConform?->at,
-            attachments: array_map(static fn (Attachment $attachment): AttachmentDetail => new AttachmentDetail($attachment->id->value, $attachment->name, $attachment->size, $attachment->mediaType, $attachmentsToMakeConform), $read),
+            redactedBy: $redacted?->by->value,
+            redactedAt: $redacted?->at,
+            attachments: array_map(static fn (Attachment $attachment): AttachmentDetail => new AttachmentDetail($attachment->id->value, $attachment->name, $attachment->size, $attachment->mediaType, $attachmentsToRedact), $read),
             hiddenAttachments: count($attachments) - count($read),
-            possibleIntents: array_map(static fn (ExchangeIntent $intent): string => $intent->name, ExchangePossibilities::given(new ExchangeSituation(count($attachments), ExchangeConformity::awaitsBeingMadeConform($contactForgotten, null !== $madeConform), $status, $occurredAt <= $asOf, $createdBy === $reader->id->value, Channel::from($channel), null !== $movedFrom && Exchange::isAMomentToCome($movedFrom, $asOf)))),
+            possibleIntents: array_map(static fn (ExchangeIntent $intent): string => $intent->name, ExchangePossibilities::given(new ExchangeSituation(count($attachments), ExchangeConformity::awaitsRedaction($contactForgotten, null !== $redacted), $status, $occurredAt <= $asOf, $createdBy === $reader->id->value, Channel::from($channel), null !== $movedFrom && Exchange::isAMomentToCome($movedFrom, $asOf)))),
             campaignId: Typed::stringOrNull($document['campaignId'] ?? null),
             bookedByLink: Typed::bool($document['bookedByLink'] ?? false),
             importedFrom: null === $importedFrom ? null : Typed::string($importedFrom['provider']),

@@ -23,7 +23,7 @@ use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\Propose
 use Prospecter\Core\Prospecting\Application\Exchange\StopKeepingExchange\StopKeepingExchange;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\Timeline;
-use Prospecter\Core\Prospecting\Application\Timeline\ViewExchangesToMakeConform\ViewExchangesToMakeConform;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewExchangesToRedact\ViewExchangesToRedact;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationTimeline\ViewOrganizationTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationUpcomingExchanges\ViewOrganizationUpcomingExchanges;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewTimeline\ViewTimeline;
@@ -474,7 +474,7 @@ final class ExchangeContext implements Context
     #[Then('seul son premier échange noté est à rendre conforme')]
     public function onlyTheFirstExchangeIsToRedact(): void
     {
-        Expect::same([true, false], array_map(fn (string $id): bool => Expect::present($this->application->database->exchange($id), 'The exchange is gone')->isToMakeConform(), $this->arranged));
+        Expect::same([true, false], array_map(fn (string $id): bool => Expect::present($this->application->database->exchange($id), 'The exchange is gone')->isToRedact(), $this->arranged));
     }
 
     #[Then('rien de plus n\'est écrit')]
@@ -502,22 +502,22 @@ final class ExchangeContext implements Context
     }
 
     #[Then('la timeline de :organization signale :count échanges à rendre conformes')]
-    public function theTimelineCountsTheExchangesToMakeConform(string $organization, int $count): void
+    public function theTimelineCountsTheExchangesToRedact(string $organization, int $count): void
     {
-        Expect::same($count, $this->viewTimelineOf($organization)?->toMakeConform);
+        Expect::same($count, $this->viewTimelineOf($organization)?->toRedact);
     }
 
     #[When('je consulte les échanges à rendre conformes de :organization')]
-    public function iViewTheExchangesToMakeConform(string $organization): void
+    public function iViewTheExchangesToRedact(string $organization): void
     {
-        $this->timeline = $this->application->viewExchangesToMakeConform(new ViewExchangesToMakeConform($this->application->signedIn(), $this->scenario->idOf($organization)))?->timeline;
+        $this->timeline = $this->application->viewExchangesToRedact(new ViewExchangesToRedact($this->application->signedIn(), $this->scenario->idOf($organization)))?->timeline;
     }
 
     #[Then('les échanges à rendre conformes de :organization sont, du plus récent au plus ancien :')]
-    public function theExchangesToMakeConformAre(string $organization, TableNode $table): void
+    public function theExchangesToRedactAre(string $organization, TableNode $table): void
     {
-        $this->iViewTheExchangesToMakeConform($organization);
-        $timeline = Expect::present($this->timeline, sprintf('The exchanges to make conform were expected, got: %s', $this->application->refusal()?->getMessage()));
+        $this->iViewTheExchangesToRedact($organization);
+        $timeline = Expect::present($this->timeline, sprintf('The exchanges to redact were expected, got: %s', $this->application->refusal()?->getMessage()));
         $columns = array_flip($table->getRow(0));
 
         Expect::same($table->getColumnsHash(), array_map(fn (ExchangeInTimeline $exchange): array => array_replace($columns, array_intersect_key($this->describe($exchange, $organization), $columns)), $timeline->exchanges));
@@ -692,8 +692,8 @@ final class ExchangeContext implements Context
             'texte' => (string) $exchange->text,
             'signalé' => Vocabulary::describeYesOrNo($exchange->textFlagged),
             'contact' => Vocabulary::describeContactPresence($exchange->contactPresence),
-            'texte à rendre conforme' => Vocabulary::describeYesOrNo($exchange->textToMakeConform),
-            'à rendre conforme' => Vocabulary::describeYesOrNo($exchange->toMakeConform),
+            'texte à rendre conforme' => Vocabulary::describeYesOrNo($exchange->textToRedact),
+            'à rendre conforme' => Vocabulary::describeYesOrNo($exchange->toRedact),
             'provenance' => Vocabulary::describeProvenance($exchange->importedFrom),
             'badge' => Vocabulary::describeBadge($exchange->createdByAnAI),
         ];

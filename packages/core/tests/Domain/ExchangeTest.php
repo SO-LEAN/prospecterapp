@@ -564,7 +564,7 @@ class ExchangeTest extends TestCase
 
     public function testItsContactForgottenEverythingItsChannelAllowsButHandlingAPlannedExchangeIsOffered(): void
     {
-        $offered = [ExchangeIntent::CorrectExchange, ExchangeIntent::CorrectText, ExchangeIntent::MakeConform, ExchangeIntent::EraseExchange, ExchangeIntent::AttachFile, ExchangeIntent::RemoveAttachment];
+        $offered = [ExchangeIntent::CorrectExchange, ExchangeIntent::CorrectText, ExchangeIntent::Redact, ExchangeIntent::EraseExchange, ExchangeIntent::AttachFile, ExchangeIntent::RemoveAttachment];
 
         $this->assertSame($offered, $this->possibleIntentsOf($this->withItsContactForgotten(), $this->me()));
     }
@@ -581,16 +581,16 @@ class ExchangeTest extends TestCase
         $this->withAnAttachment()->attachmentReadBy($this->colleagueWithoutTheRight(), new AttachmentId(self::ATTACHMENT));
     }
 
-    public function testNothingIsToMakeConformWhileItsContactIsKnown(): void
+    public function testNothingIsToRedactWhileItsContactIsKnown(): void
     {
         $exchange = $this->withAnAttachment();
 
-        $this->assertNotContains(ExchangeIntent::MakeConform, $this->possibleIntentsOf($exchange));
-        $this->assertFalse($exchange->isToMakeConform());
+        $this->assertNotContains(ExchangeIntent::Redact, $this->possibleIntentsOf($exchange));
+        $this->assertFalse($exchange->isToRedact());
         $this->assertFalse(StateOf::the($exchange)->bool('contactForgotten'));
     }
 
-    public function testForgettingItsContactRecordsItAndLeavesItToMakeConform(): void
+    public function testForgettingItsContactRecordsItAndLeavesItToRedact(): void
     {
         $exchange = $this->withAnAttachment();
         $exchange->releaseEvents();
@@ -598,7 +598,7 @@ class ExchangeTest extends TestCase
         $exchange->forgetItsContact(by: $this->me()->id, at: new \DateTimeImmutable(self::NOW));
 
         $this->assertTrue(StateOf::the($exchange)->bool('contactForgotten'));
-        $this->assertSame([true, true, true], [$exchange->isToMakeConform(), self::isTextToMakeConform($exchange), ExchangeConformity::areAttachmentsToMakeConform(StateOf::the($exchange)->bool('contactForgotten'))]);
+        $this->assertSame([true, true, true], [$exchange->isToRedact(), self::isTextToRedact($exchange), ExchangeConformity::areAttachmentsToRedact(StateOf::the($exchange)->bool('contactForgotten'))]);
         $this->assertEquals([new ExchangeContactForgotten(new AccountId(self::MINE), $this->me()->id, new ExchangeId(self::EXCHANGE), new \DateTimeImmutable(self::NOW))], $exchange->releaseEvents());
     }
 
@@ -610,37 +610,37 @@ class ExchangeTest extends TestCase
 
         $exchange->declareConform(by: $this->colleagueWithoutTheRight()->id, at: $later);
 
-        $this->assertEquals(new Correction($this->colleagueWithoutTheRight()->id, $later), StateOf::the($exchange)->objectOrNull('madeConform', Correction::class));
+        $this->assertEquals(new Correction($this->colleagueWithoutTheRight()->id, $later), StateOf::the($exchange)->objectOrNull('redacted', Correction::class));
         $this->assertEquals([new ExchangeRedacted(new AccountId(self::MINE), $this->colleagueWithoutTheRight()->id, new ExchangeId(self::EXCHANGE), $later)], $exchange->releaseEvents());
     }
 
-    public function testDeclaredConformItsTextIsNoLongerToMakeConformButItsFilesStay(): void
+    public function testDeclaredConformItsTextIsNoLongerToRedactButItsFilesStay(): void
     {
         $exchange = $this->withItsContactForgotten();
 
         $exchange->declareConform(by: $this->me()->id, at: new \DateTimeImmutable(self::NOW));
 
-        $this->assertSame([false, true], [self::isTextToMakeConform($exchange), $exchange->isToMakeConform()]);
-        $this->assertNotContains(ExchangeIntent::MakeConform, $this->possibleIntentsOf($exchange));
+        $this->assertSame([false, true], [self::isTextToRedact($exchange), $exchange->isToRedact()]);
+        $this->assertNotContains(ExchangeIntent::Redact, $this->possibleIntentsOf($exchange));
     }
 
-    public function testDeclaredConformAndItsFilesRemovedNothingIsToMakeConform(): void
+    public function testDeclaredConformAndItsFilesRemovedNothingIsToRedact(): void
     {
         $exchange = $this->withItsContactForgotten();
 
         $exchange->declareConform(by: $this->me()->id, at: new \DateTimeImmutable(self::NOW));
         $exchange->removeAttachment(new AttachmentId(self::ATTACHMENT), by: $this->me()->id, at: new \DateTimeImmutable(self::NOW));
 
-        $this->assertFalse($exchange->isToMakeConform());
+        $this->assertFalse($exchange->isToRedact());
     }
 
-    public function testAnExchangeWithoutTextIsToMakeConformUntilDeclaredSo(): void
+    public function testAnExchangeWithoutTextIsToRedactUntilDeclaredSo(): void
     {
         $exchange = $this->noted(new ExchangeFacts(Channel::Call, Direction::Inbound, new \DateTimeImmutable(self::NOW)));
 
         $exchange->forgetItsContact(by: $this->me()->id, at: new \DateTimeImmutable(self::NOW));
 
-        $this->assertSame([true, false], [$exchange->isToMakeConform(), self::isTextToMakeConform($exchange)]);
+        $this->assertSame([true, false], [$exchange->isToRedact(), self::isTextToRedact($exchange)]);
     }
 
     public function testAnExchangeWhoseContactIsKnownIsNotDeclaredConform(): void
@@ -767,20 +767,20 @@ class ExchangeTest extends TestCase
     private function possibleIntentsOf(Exchange $exchange, ?Prospector $member = null): array
     {
         $state = StateOf::the($exchange);
-        $awaitsBeingMadeConform = ExchangeConformity::awaitsBeingMadeConform($state->bool('contactForgotten'), null !== $state->objectOrNull('madeConform', Correction::class));
+        $awaitsRedaction = ExchangeConformity::awaitsRedaction($state->bool('contactForgotten'), null !== $state->objectOrNull('redacted', Correction::class));
         $due = $state->object('facts', ExchangeFacts::class)->occurredAt <= new \DateTimeImmutable(self::NOW);
 
-        return ExchangePossibilities::given(new ExchangeSituation(count($exchange->attachments()), $awaitsBeingMadeConform, $state->object('status', ExchangeStatus::class), $due, $state->object('createdBy', MemberId::class)->equals(($member ?? $this->me())->id), $state->object('facts', ExchangeFacts::class)->channel));
+        return ExchangePossibilities::given(new ExchangeSituation(count($exchange->attachments()), $awaitsRedaction, $state->object('status', ExchangeStatus::class), $due, $state->object('createdBy', MemberId::class)->equals(($member ?? $this->me())->id), $state->object('facts', ExchangeFacts::class)->channel));
     }
 
     /**
      * Tells whether the text still needs redacting, as the exchange's reading tells it (ADR 0088).
      */
-    private static function isTextToMakeConform(Exchange $exchange): bool
+    private static function isTextToRedact(Exchange $exchange): bool
     {
         $state = StateOf::the($exchange);
 
-        return ExchangeConformity::isTextToMakeConform(null !== $state->object('facts', ExchangeFacts::class)->text, $state->bool('contactForgotten'), null !== $state->objectOrNull('madeConform', Correction::class));
+        return ExchangeConformity::isTextToRedact(null !== $state->object('facts', ExchangeFacts::class)->text, $state->bool('contactForgotten'), null !== $state->objectOrNull('redacted', Correction::class));
     }
 
     private function carryOut(ExchangeIntent $intent, Exchange $exchange, MemberId $by): void
@@ -791,7 +791,7 @@ class ExchangeTest extends TestCase
             ExchangeIntent::CorrectExchange => $exchange->correct(new ExchangeFacts(Channel::Call, Direction::Inbound, $now), ExchangeStatus::Done, by: $by, at: $now),
             ExchangeIntent::CorrectText => $exchange->correctText('Rappellera lundi', by: $by, at: $now),
             ExchangeIntent::CorrectVenue => $exchange->correctVenue('Café de Flore', null, by: $by, at: $now),
-            ExchangeIntent::MakeConform => $exchange->declareConform(by: $by, at: $now),
+            ExchangeIntent::Redact => $exchange->declareConform(by: $by, at: $now),
             ExchangeIntent::EraseExchange => $exchange->erase(by: $by, at: $now),
             ExchangeIntent::AttachFile => $exchange->attach($this->anAttachment('0190a1c0-0000-7000-8000-000000000008'), by: $by, at: $now),
             ExchangeIntent::RemoveAttachment => $exchange->removeAttachment(new AttachmentId(self::ATTACHMENT), by: $by, at: $now),

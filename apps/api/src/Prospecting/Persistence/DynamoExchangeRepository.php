@@ -64,7 +64,7 @@ final readonly class DynamoExchangeRepository implements ExchangeRepository
 
         $this->prospectingTable->transact([
             $this->prospectingTable->revising($this->itemOf($document, Revision::after($stored))),
-            ...$this->linksToItsOrganizations($document, $exchange->isToMakeConform(), self::storedKeptFor($stored)),
+            ...$this->linksToItsOrganizations($document, $exchange->isToRedact(), self::storedKeptFor($stored)),
             ...$this->linkInTheAgendaOfItsHolder($document, self::storedDocument($stored)),
             $this->prospectingTable->putting(self::linkInTheCalendarOfItsHolder($document)),
             ...$this->registrationOfItsFingerprint($exchange, $stored),
@@ -281,7 +281,7 @@ final readonly class DynamoExchangeRepository implements ExchangeRepository
      *
      * @return list<Write>
      */
-    private function linksToItsOrganizations(array $document, bool $toMakeConform, array $storedKeptFor): array
+    private function linksToItsOrganizations(array $document, bool $toRedact, array $storedKeptFor): array
     {
         $exchange = ExchangeKeys::exchange(Typed::string($document['id']));
         $position = ExchangeKeys::positionOf($document);
@@ -291,7 +291,7 @@ final readonly class DynamoExchangeRepository implements ExchangeRepository
             'SK' => $exchange,
             'GSI1PK' => ExchangeKeys::organizationTimeline($organization),
             'GSI1SK' => $position,
-            ...($toMakeConform ? ['GSI2PK' => ExchangeKeys::toRedact($organization), 'GSI2SK' => $position] : []),
+            ...($toRedact ? ['GSI2PK' => ExchangeKeys::toRedact($organization), 'GSI2SK' => $position] : []),
         ];
 
         return [

@@ -181,8 +181,8 @@ class DynamoExchangeRepositoryTest extends ApiTestCase
         $item = self::storedItem(self::tableOf('prospecting'), ExchangeKeys::exchange($exchange->id()->value), ExchangeKeys::EXCHANGE);
         $this->assertSame($this->prospector->id->value, Typed::document(Typed::document($item['exchange'])['redacted'])['by']);
         $read = $exchanges->get($exchange->id());
-        $this->assertEquals(new Correction($this->prospector->id, new \DateTimeImmutable(self::NOW)), Hydrator::stateOf($read)['madeConform']);
-        $this->assertFalse($read->isToMakeConform());
+        $this->assertEquals(new Correction($this->prospector->id, new \DateTimeImmutable(self::NOW)), Hydrator::stateOf($read)['redacted']);
+        $this->assertFalse($read->isToRedact());
     }
 
     public function testAnImportedExchangeIsReadWithWhereItComesFromAndItsFingerprintOutlivesIt(): void
