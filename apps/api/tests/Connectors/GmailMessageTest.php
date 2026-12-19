@@ -164,6 +164,24 @@ class GmailMessageTest extends TestCase
         $this->assertSame('Validé, à mardi.', $mail?->text);
     }
 
+    public function testATextIsReadFromTheWindows1252CharsetOfItsPart(): void
+    {
+        $windows = mb_convert_encoding('L’offre à 500 € vous convient.', 'Windows-1252', 'UTF-8');
+
+        $mail = GmailMessage::read(self::message(['mimeType' => 'text/plain', 'body' => ['data' => self::encoded($windows)]], [['name' => 'Content-Type', 'value' => 'text/plain; charset=windows-1252']]));
+
+        $this->assertSame('L’offre à 500 € vous convient.', $mail?->text);
+    }
+
+    public function testATextInUtf8IsReadInUtf8WhenItsPartNamesAnotherCharset(): void
+    {
+        $utf8 = "Bonjour,\nL'intéressement débutant à partir du 1er janvier, le siège social vous écrira.";
+
+        $mail = GmailMessage::read(self::message(['mimeType' => 'text/plain', 'body' => ['data' => self::encoded($utf8)]], [['name' => 'Content-Type', 'value' => 'text/plain; charset="iso-8859-1"']]));
+
+        $this->assertSame($utf8, $mail?->text);
+    }
+
     public function testAMessageWithoutTheAddressOfItsSenderIsNoneToImport(): void
     {
         $message = self::message(['mimeType' => 'text/plain', 'body' => ['data' => self::encoded('Bonjour')]], [['name' => 'From', 'value' => 'undisclosed-recipients:;']]);
