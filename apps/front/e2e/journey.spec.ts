@@ -87,10 +87,9 @@ test('sign in, start prospecting an organization, change it section by section, 
 
   await test.step('a section changes alone, the others stay as they were', async () => {
     await page.getByRole('button', { name: 'Modifier : Coordonnées' }).click()
+    const linkedInAddress = `linkedin.com/company/a-company-whose-identifier-is-long-${unique()}`
     await page.getByLabel(/^Téléphone/).fill('03 88 00 00 00')
-    await page
-      .getByLabel(/^Ajouter un lien/)
-      .fill(`linkedin.com/company/a-company-whose-identifier-is-long-${unique()}`)
+    await page.getByLabel(/^Ajouter un lien/).fill(linkedInAddress)
     await page.getByLabel(/^Ajouter un lien/).press('Enter')
     await page.getByRole('button', { name: 'Enregistrer' }).click()
 
@@ -98,7 +97,7 @@ test('sign in, start prospecting an organization, change it section by section, 
       'href',
       'tel:+33388000000',
     )
-    const linkedInPage = page.getByRole('link', { name: /linkedin\.com\/company\// })
+    const linkedInPage = page.getByRole('link', { name: linkedInAddress })
     const cutShort = await linkedInPage
       .locator('span.truncate')
       .evaluate((address) => address.scrollWidth > address.clientWidth)
