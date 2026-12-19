@@ -113,6 +113,7 @@ type Commands = Table<{
   takeOffContactTag: ['delete', '/api/contacts/{id}/tags/{tag}']
   takeOffOrganizationTag: ['delete', '/api/organizations/{id}/tags/{tag}']
   tickOffToDo: ['post', '/api/to-dos/{id}/done']
+  turnMyAuthenticatorAppOff: ['delete', '/api/me/sign-in/authenticator-app']
   unlinkExchange: ['delete', '/api/opportunities/{id}/exchanges/{exchangeId}']
   untickToDo: ['delete', '/api/to-dos/{id}/done']
   winOpportunity: ['post', '/api/opportunities/{id}/won']

@@ -5,6 +5,7 @@ import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { authenticatorCode } from '@/shared/auth/authenticator-code'
+import { useImpersonation } from '@/shared/auth/impersonation'
 import type { AuthenticatorAppSetup } from '@/shared/auth/session'
 import { isTooManyAttempts, isUserPoolRefusal } from '@/shared/auth/user-pool-refusal'
 import { FormField } from '@/shared/forms/form-field'
@@ -28,6 +29,7 @@ import {
   useAssociateAuthenticatorApp,
   useTurnAuthenticatorAppOff,
   useTurnAuthenticatorAppOn,
+  useTurnTheMembersAuthenticatorAppOff,
 } from '../mutations'
 import { authenticatorAppQuery, signInQuery } from '../queries'
 
@@ -45,13 +47,45 @@ const firstCodeSchema = z.object({ code: authenticatorCode() })
 
 type FirstCode = z.infer<typeof firstCodeSchema>
 
-/** My authenticator app: whether my sign-in asks for its code after my password, turning it on and off. */
+/**
+ * My authenticator app: whether my sign-in asks for its code after my password, turning it on and off. In a member's
+ * place, the super administrator reads the member's app from the API instead, and may only turn it off.
+ */
 export function AuthenticatorAppSection() {
+  const impersonating = useImpersonation((state) => state.member !== null)
+
+  return impersonating ? <TheMembersAuthenticatorApp /> : <MyAuthenticatorApp />
+}
+
+/** The authenticator app of the member whose place I take: turning it on needs their phone, so only « Désactiver ». */
+function TheMembersAuthenticatorApp() {
+  const { t } = useTranslation()
+  const titleId = useId()
+  const { data: signIn } = useSuspenseQuery(signInQuery())
+  const turnOff = useTurnTheMembersAuthenticatorAppOff(signIn._links.turnMyAuthenticatorAppOff)
+
+  return (
+    <Card role="region" aria-labelledby={titleId}>
+      <CardHeader>
+        <CardTitle id={titleId}>{t('account.sections.authenticatorApp')}</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <p>
+          {signIn.authenticatorAppIsOn ? t('account.authenticatorApp.on') : t('account.authenticatorApp.off')}
+        </p>
+        {signIn._links.turnMyAuthenticatorAppOff && <TurnOffButton turnOff={turnOff} />}
+      </CardContent>
+    </Card>
+  )
+}
+
+function MyAuthenticatorApp() {
   const { t } = useTranslation()
   const titleId = useId()
   const { data: isOn } = useSuspenseQuery(authenticatorAppQuery())
   const { data: signIn } = useSuspenseQuery(signInQuery())
   const associate = useAssociateAuthenticatorApp()
+  const turnOff = useTurnAuthenticatorAppOff()
   const setup = associate.data
 
   return (
@@ -62,7 +96,7 @@ export function AuthenticatorAppSection() {
       <CardContent className="space-y-4">
         <p>{isOn ? t('account.authenticatorApp.on') : t('account.authenticatorApp.off')}</p>
         {setup && <TheAppToAdd setup={setup} onClose={associate.reset} />}
-        {!setup && isOn && <TurnOffButton />}
+        {!setup && isOn && <TurnOffButton turnOff={turnOff} />}
         {!setup && !isOn && (
           <Button disabled={associate.isPending} onClick={() => associate.mutate(signIn.loginEmail)}>
             {t('account.authenticatorApp.turnOn')}
@@ -73,10 +107,12 @@ export function AuthenticatorAppSection() {
   )
 }
 
-/** Turns my authenticator app off once I confirm. Cognito checks no code outside the sign-in, so none is asked. */
-function TurnOffButton() {
+/** What turns the app off: the user pool for my own, the API for a member whose place I take. */
+type TurningOff = { mutate: () => void; reset: () => void; isPending: boolean; isError: boolean }
+
+/** Turns the authenticator app off once I confirm. Cognito checks no code outside the sign-in, so none is asked. */
+function TurnOffButton({ turnOff }: { turnOff: TurningOff }) {
   const { t } = useTranslation()
-  const turnOff = useTurnAuthenticatorAppOff()
   const [open, setOpen] = useState(false)
 
   const confirm = () => turnOff.mutate()
