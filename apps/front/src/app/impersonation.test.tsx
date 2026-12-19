@@ -54,6 +54,15 @@ function theApiAnswers(answers: Record<string, unknown> = {}) {
     const answered: Record<string, unknown> = {
       '/api/me': theSuperAdministrator,
       '/api/sign-ups': { items: [], _links: { self: { href: '/api/sign-ups', method: 'GET' } } },
+      '/api/me/connections': {
+        connections: [],
+        _links: { self: { href: '/api/me/connections', method: 'GET' } },
+      },
+      '/api/me/reminders': {
+        enabled: false,
+        minutesBefore: 10,
+        _links: { self: { href: '/api/me/reminders', method: 'GET' } },
+      },
       '/api/sign-ups/awaiting-validation': {
         count: 0,
         _links: { self: { href: '/api/sign-ups/awaiting-validation', method: 'GET' } },
@@ -116,6 +125,42 @@ describe('taking a member’s place', () => {
     expect(await screen.findByText('Aucun membre ne se connecte avec cet e-mail.')).toBeInTheDocument()
     expect(field).toHaveAttribute('aria-invalid', 'true')
     expect(router.state.location.pathname).toBe('/super-admin/members')
+    expect(useImpersonation.getState().member).toBeNull()
+  })
+
+  it('recalls whose place I take in a banner above Prospecter', async () => {
+    theApiAnswers()
+    useImpersonation.getState().start({ id: JULIE, loginEmail: 'julie@example.com' })
+    await renderTheSpaAt('/catalogue')
+
+    const banner = await screen.findByRole('region', { name: 'À la place d’un membre' })
+
+    expect(banner).toHaveTextContent('Vous êtes à la place de julie@example.com')
+  })
+
+  it('leaves the member’s place, back to the super administrator’s mode as myself', async () => {
+    theApiAnswers()
+    useImpersonation.getState().start({ id: JULIE, loginEmail: 'julie@example.com' })
+    const router = await renderTheSpaAt('/catalogue')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Quitter sa place' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/super-admin/sign-ups'))
+    expect(useImpersonation.getState().member).toBeNull()
+    expect(screen.queryByRole('region', { name: 'À la place d’un membre' })).not.toBeInTheDocument()
+    expect(theMembersNamed.at(-1)).toBeNull()
+  })
+
+  it('ends with my sign-out, so that nobody signs in in the member’s place', async () => {
+    theApiAnswers()
+    useImpersonation.getState().start({ id: JULIE, loginEmail: 'julie@example.com' })
+    const router = await renderTheSpaAt('/catalogue')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Claire Rousseau, menu du compte' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Se déconnecter' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/auth/sign-in'))
+    expect(theSession.signOut).toHaveBeenCalled()
     expect(useImpersonation.getState().member).toBeNull()
   })
 })

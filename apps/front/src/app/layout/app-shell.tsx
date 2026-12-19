@@ -3,6 +3,7 @@ import { Menu } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { accountQuery } from '@/features/account/queries'
+import { ImpersonationBanner } from '@/features/impersonation/components/impersonation-banner'
 import { formatDayAndWeek } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 import { usePreferences } from '@/shared/stores/preferences'
@@ -28,56 +29,59 @@ export function AppShell({ children }: { children: ReactNode }) {
   useGlobalShortcuts({ onNew: () => setNewOpen(true), onHelp: () => setHelpOpen(true) })
 
   return (
-    <div className="flex min-h-dvh pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
-      <aside
-        className={cn(
-          'sticky top-0 hidden h-dvh shrink-0 border-sidebar-border border-r bg-sidebar transition-[width] duration-200 md:block',
-          collapsed ? 'w-16' : 'w-58',
-        )}
-      >
-        <Navigation collapsed={collapsed} onSearch={() => setPaletteOpen(true)} />
-      </aside>
+    <>
+      <ImpersonationBanner />
+      <div className="flex min-h-dvh pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
+        <aside
+          className={cn(
+            'sticky top-0 hidden h-dvh shrink-0 border-sidebar-border border-r bg-sidebar transition-[width] duration-200 md:block',
+            collapsed ? 'w-16' : 'w-58',
+          )}
+        >
+          <Navigation collapsed={collapsed} onSearch={() => setPaletteOpen(true)} />
+        </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-13 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 md:px-8">
-          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden" aria-label={t('nav.expand')}>
-                <Menu />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-72 border-sidebar-border bg-sidebar p-0">
-              <SheetTitle className="sr-only">{t('nav.mainNavigation')}</SheetTitle>
-              <Navigation
-                onNavigate={() => setMobileOpen(false)}
-                onSearch={() => {
-                  setMobileOpen(false)
-                  setPaletteOpen(true)
-                }}
-              />
-            </SheetContent>
-          </Sheet>
-          <MyAccountLogoOnAPhone />
-          <div className="flex min-w-0 items-center gap-3">
-            <Breadcrumb />
-            <span className="hidden shrink-0 rounded-full border bg-card px-2.5 py-0.5 text-muted-foreground text-xs tabular-nums sm:inline">
-              {formatDayAndWeek(new Date())}
-            </span>
-          </div>
-          <div className="ml-auto hidden items-center gap-3 md:flex">
-            <SuperAdministratorModeButton />
-            <NewMenu open={newOpen} onOpenChange={setNewOpen} />
-          </div>
-        </header>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="sticky top-0 z-30 flex h-13 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 md:px-8">
+            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="md:hidden" aria-label={t('nav.expand')}>
+                  <Menu />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-72 border-sidebar-border bg-sidebar p-0">
+                <SheetTitle className="sr-only">{t('nav.mainNavigation')}</SheetTitle>
+                <Navigation
+                  onNavigate={() => setMobileOpen(false)}
+                  onSearch={() => {
+                    setMobileOpen(false)
+                    setPaletteOpen(true)
+                  }}
+                />
+              </SheetContent>
+            </Sheet>
+            <MyAccountLogoOnAPhone />
+            <div className="flex min-w-0 items-center gap-3">
+              <Breadcrumb />
+              <span className="hidden shrink-0 rounded-full border bg-card px-2.5 py-0.5 text-muted-foreground text-xs tabular-nums sm:inline">
+                {formatDayAndWeek(new Date())}
+              </span>
+            </div>
+            <div className="ml-auto hidden items-center gap-3 md:flex">
+              <SuperAdministratorModeButton />
+              <NewMenu open={newOpen} onOpenChange={setNewOpen} />
+            </div>
+          </header>
 
-        <main className="w-full flex-1 px-4 pt-8 pb-[calc(var(--tab-bar,0px)+--spacing(8))] md:px-8">
-          <div className="mx-auto w-full max-w-400">{children}</div>
-        </main>
+          <main className="w-full flex-1 px-4 pt-8 pb-[calc(var(--tab-bar,0px)+--spacing(8))] md:px-8">
+            <div className="mx-auto w-full max-w-400">{children}</div>
+          </main>
+        </div>
+        <TabBar />
+        <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+        <ShortcutsHelp open={helpOpen} onOpenChange={setHelpOpen} />
       </div>
-      <TabBar />
-      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
-      <ShortcutsHelp open={helpOpen} onOpenChange={setHelpOpen} />
-    </div>
+    </>
   )
 }
 
