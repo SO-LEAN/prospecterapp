@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\App\Api;
 
+use App\Demo\DemoCredentials;
 use App\SignIn\UserPool;
 use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
 use Aws\CognitoIdentityProvider\Exception\CognitoIdentityProviderException;
+use Aws\Result;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\ReadsResources;
@@ -68,6 +70,47 @@ class SignInInAMembersPlaceApiTest extends ApiTestCase
         $this->assertSame('roleNotAllowed', $problem['reason']);
     }
 
+    public function testTheSuperAdministratorTurnsAMembersAuthenticatorAppOffInTheirPlace(): void
+    {
+        $member = $this->memberIdOf($this->aMemberOfAnotherAccount('member'));
+        $this->anAuthenticatorAppIsOnFor($member);
+        $this->login($this->aSuperAdministrator('super-administrator'));
+        $this->inThePlaceOf('member');
+
+        $this->requestJson('DELETE', '/api/me/sign-in/authenticator-app');
+
+        $this->assertResponseStatusCodeSame(204);
+        $this->assertFalse($this->asksACode($member.'@another.test'));
+    }
+
+    public function testTheMemberThemselvesTurnsTheirAuthenticatorAppOffOnTheUserPoolOnly(): void
+    {
+        $member = $this->memberIdOf($this->aMemberOfAnotherAccount('member'));
+        $this->login('member');
+        $this->anAuthenticatorAppIsOnFor($member);
+
+        $problem = $this->requestJson('DELETE', '/api/me/sign-in/authenticator-app');
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSame('roleNotAllowed', $problem['reason']);
+        $this->assertTrue($this->asksACode($member.'@another.test'));
+    }
+
+    private function anAuthenticatorAppIsOnFor(string $member): void
+    {
+        self::service(CognitoIdentityProviderClient::class)->adminSetUserMFAPreference([
+            'UserPoolId' => self::service(UserPool::class)->id(),
+            'Username' => $member,
+            'SoftwareTokenMfaSettings' => ['Enabled' => true, 'PreferredMfa' => true],
+        ]);
+        $this->assertTrue($this->asksACode($member.'@another.test'), 'a code asked before');
+    }
+
+    private function asksACode(string $loginEmail): bool
+    {
+        return isset($this->signIn($loginEmail, DemoCredentials::PASSWORD)['ChallengeName']);
+    }
+
     private function inThePlaceOf(string $reference): void
     {
         $this->client->setServerParameter('HTTP_X_SWITCH_USER', $this->memberIdOf($reference));
@@ -75,19 +118,24 @@ class SignInInAMembersPlaceApiTest extends ApiTestCase
 
     private function signsInWith(string $loginEmail, string $password): bool
     {
-        $pool = self::service(UserPool::class);
-
         try {
-            self::service(CognitoIdentityProviderClient::class)->adminInitiateAuth([
-                'UserPoolId' => $pool->id(),
-                'ClientId' => $pool->clientId(),
-                'AuthFlow' => 'ADMIN_USER_PASSWORD_AUTH',
-                'AuthParameters' => ['USERNAME' => $loginEmail, 'PASSWORD' => $password],
-            ]);
+            $this->signIn($loginEmail, $password);
 
             return true;
         } catch (CognitoIdentityProviderException) {
             return false;
         }
+    }
+
+    private function signIn(string $loginEmail, string $password): Result
+    {
+        $pool = self::service(UserPool::class);
+
+        return self::service(CognitoIdentityProviderClient::class)->adminInitiateAuth([
+            'UserPoolId' => $pool->id(),
+            'ClientId' => $pool->clientId(),
+            'AuthFlow' => 'ADMIN_USER_PASSWORD_AUTH',
+            'AuthParameters' => ['USERNAME' => $loginEmail, 'PASSWORD' => $password],
+        ]);
     }
 }

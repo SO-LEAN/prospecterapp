@@ -116,6 +116,11 @@ final readonly class Credentials
         $this->cognito->adminSetUserPassword(['UserPoolId' => $this->pool->id(), 'Username' => $memberId, 'Password' => $password, 'Permanent' => true]);
     }
 
+    public function turnAuthenticatorAppOff(string $memberId): void
+    {
+        $this->cognito->adminSetUserMFAPreference(['UserPoolId' => $this->pool->id(), 'Username' => $memberId, 'SoftwareTokenMfaSettings' => ['Enabled' => false, 'PreferredMfa' => false]]);
+    }
+
     public function memberSigningInWith(string $loginEmail): ?string
     {
         return $this->usersSigningInWith($loginEmail)[0] ?? null;

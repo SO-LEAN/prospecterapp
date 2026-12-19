@@ -1296,6 +1296,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/sign-in/authenticator-app": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Stop asking a code from an authenticator app, for the member whose place the super administrator takes */
+        delete: operations["delete_api_me_turn_authenticator_app_off"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sign-ups/{id}/acceptance": {
         parameters: {
             query?: never;
@@ -10358,6 +10375,40 @@ export interface operations {
             };
             /** @description An organization without its corporate name (`signUpWithoutCorporateName`), an invalid email, or a password too short */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_me_turn_authenticator_app_off: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The member signs in with their password alone */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the super administrator in a member's place: a member turns their app off on the user pool */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
