@@ -467,6 +467,15 @@ class ContactsToAttachApiTest extends ApiTestCase
         $this->assertSame([404, 'unknownProspector'], [$this->client->getResponse()->getStatusCode(), $refused['reason']]);
     }
 
+    public function testATransferNamesItsColleagueByTheirId(): void
+    {
+        $this->login();
+
+        $refused = $this->requestJson('POST', '/api/contacts/'.$this->grace.'/transfers', ['colleagueId' => 'Grace Hopper']);
+
+        $this->assertSame([422, 'colleagueId'], [$this->client->getResponse()->getStatusCode(), self::valueAt($refused, 'violations', 0, 'propertyPath')]);
+    }
+
     public function testATransferNamesItsColleague(): void
     {
         $this->login();
