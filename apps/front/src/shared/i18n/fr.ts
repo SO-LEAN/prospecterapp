@@ -1991,6 +1991,8 @@ export const fr = {
     contactToAttachOfAnother:
       'Seul le membre qui a rendez-vous avec ce contact s’en occupe jusqu’à son rattachement.',
     notAColleague: 'Un contact ne se transfère qu’à un membre du compte.',
+    colleagueWithoutPersonalData:
+      'Un contact à rattacher ne se transfère qu’à un collègue qui a le droit de gérer les données personnelles.',
     notAContactToAttach: 'Un contact rattaché appartient à tout le compte : il ne se transfère pas.',
     contactWithoutOrganization: 'Un contact est rattaché à au moins une organisation.',
     personalDataManagersOnly: 'Il faut le droit de gérer les données personnelles.',

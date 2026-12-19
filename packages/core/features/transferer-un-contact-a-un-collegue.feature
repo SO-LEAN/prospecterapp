@@ -31,6 +31,13 @@ Fonctionnalité: Transférer un contact à un collègue
     Et le refus nomme le membre "Bill Lumbergh"
     Et "Bill Lumbergh" ne détient pas "Ada Lovelace"
 
+  Scénario: On ne transfère qu'à un collègue qui a le droit aux données personnelles
+    Soit "Louis Petit" est membre de "SOLEAN IT" sans le droit aux données personnelles
+    Quand je transfère "Ada Lovelace" à "Louis Petit"
+    Alors le transfert est refusé, pour la raison "colleagueWithoutPersonalData"
+    Et le refus nomme le membre "Louis Petit"
+    Et "Louis Petit" ne détient pas "Ada Lovelace"
+
   Scénario: Un contact rattaché appartient à tout le compte : il ne se transfère pas
     Soit l'organisation "ACME" appartient à "SOLEAN IT"
     Et je rattache le contact "Ada Lovelace" à "ACME"

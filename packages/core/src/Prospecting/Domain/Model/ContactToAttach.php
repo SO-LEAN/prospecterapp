@@ -10,6 +10,7 @@ use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachMet;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachMetAgain;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachTransferred;
 use Prospecter\Core\Prospecting\Domain\Event\UnattachedContactErased;
+use Prospecter\Core\Prospecting\Domain\Exception\ColleagueWithoutPersonalData;
 use Prospecter\Core\Prospecting\Domain\Exception\ContactToAttachOfAnother;
 use Prospecter\Core\Prospecting\Domain\Exception\NotAColleague;
 use Prospecter\Core\Prospecting\Domain\Rule\UnattachedErasure;
@@ -113,11 +114,12 @@ final class ContactToAttach implements ReleasesEvents
     }
 
     /**
-     * Its holder hands them to a colleague, who follows them better or takes over their sector. What the holder
-     * planned with them stays the holder's.
+     * Its holder hands them to a colleague, who follows them better or takes over their sector. The colleague manages
+     * personal data, as every holder does (ADR 0146). What the holder planned with them stays the holder's.
      *
      * @throws ContactToAttachOfAnother
      * @throws NotAColleague
+     * @throws ColleagueWithoutPersonalData
      */
     public function transferTo(Prospector $colleague, MemberId $by, \DateTimeImmutable $at): void
     {
@@ -126,6 +128,9 @@ final class ContactToAttach implements ReleasesEvents
         }
         if (!$colleague->accountId->equals($this->accountId)) {
             throw NotAColleague::because('A contact is transferred only to a member of their account', self::COLLEAGUE, context: [self::COLLEAGUE => $colleague->id->value]);
+        }
+        if (!$colleague->managesPersonalData) {
+            throw ColleagueWithoutPersonalData::because('Only a colleague with the right to manage personal data holds a contact to attach', self::COLLEAGUE, context: [self::COLLEAGUE => $colleague->id->value]);
         }
 
         $this->holder = $colleague->id;

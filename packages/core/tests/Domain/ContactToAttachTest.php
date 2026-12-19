@@ -12,6 +12,7 @@ use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachMet;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachMetAgain;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachTransferred;
 use Prospecter\Core\Prospecting\Domain\Event\UnattachedContactErased;
+use Prospecter\Core\Prospecting\Domain\Exception\ColleagueWithoutPersonalData;
 use Prospecter\Core\Prospecting\Domain\Exception\ContactToAttachOfAnother;
 use Prospecter\Core\Prospecting\Domain\Exception\NotAColleague;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
@@ -171,6 +172,16 @@ final class ContactToAttachTest extends TestCase
             $this->fail('The transfer was expected to be refused');
         } catch (NotAColleague $refusal) {
             $this->assertSame(['A contact is transferred only to a member of their account', 'colleagueId', ['colleagueId' => self::ANOTHER]], [$refusal->getMessage(), $refusal->field, $refusal->context]);
+        }
+    }
+
+    public function testTheyAreTransferredOnlyToAColleagueWhoManagesPersonalData(): void
+    {
+        try {
+            $this->metOn('2026-11-20 14:00 Europe/Paris')->transferTo(new Prospector(new MemberId(self::ANOTHER), new AccountId(self::ACCOUNT)), new MemberId(self::ME), new \DateTimeImmutable(self::NOW));
+            $this->fail('The transfer was expected to be refused');
+        } catch (ColleagueWithoutPersonalData $refusal) {
+            $this->assertSame(['Only a colleague with the right to manage personal data holds a contact to attach', 'colleagueId', ['colleagueId' => self::ANOTHER]], [$refusal->getMessage(), $refusal->field, $refusal->context]);
         }
     }
 
