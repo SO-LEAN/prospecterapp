@@ -44,11 +44,11 @@ class CredentialsTest extends TestCase
         $this->assertSame([['AdminUserGlobalSignOut', ['UserPoolId' => self::POOL_ID, 'Username' => self::THE_MEMBER]]], $this->asked);
     }
 
-    public function testRevokingAMemberDisablesTheirUserWhichRevokesTheirTokens(): void
+    public function testRevokingAMemberSignsThemOutEverywhereAndKeepsTheirUserEnabled(): void
     {
         $this->credentials->revoke(self::THE_MEMBER);
 
-        $this->assertSame([['AdminDisableUser', ['UserPoolId' => self::POOL_ID, 'Username' => self::THE_MEMBER]]], $this->asked);
+        $this->assertSame([['AdminUserGlobalSignOut', ['UserPoolId' => self::POOL_ID, 'Username' => self::THE_MEMBER]]], $this->asked);
     }
 
     private function answer(CommandInterface $command): Result

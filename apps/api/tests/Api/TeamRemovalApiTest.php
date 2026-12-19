@@ -46,14 +46,14 @@ class TeamRemovalApiTest extends ApiTestCase
         $this->assertResponseStatusCodeSame(401);
     }
 
-    public function testARemovedMembersUserIsDisabled(): void
+    public function testARemovedMembersUserStaysEnabledSoThatTheyLearnWhyAtSignIn(): void
     {
         $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
         $leaving = $this->memberIdOf($this->aMemberOfTheFixtures('leaving', Role::User, Role::Prospector));
 
         $this->requestJson('DELETE', sprintf('/api/me/team/members/%s', $leaving));
 
-        $this->assertFalse($this->userOf($leaving)['Enabled']);
+        $this->assertTrue($this->userOf($leaving)['Enabled']);
     }
 
     public function testAnAdministratorsTeamOffersToRemoveEachMemberButThemselves(): void

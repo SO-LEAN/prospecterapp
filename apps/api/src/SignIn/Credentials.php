@@ -64,17 +64,18 @@ final readonly class Credentials
     }
 
     /**
-     * A removed member no longer signs in: their user is disabled. Disabling a user also revokes their access and
-     * refresh tokens, so no global sign-out follows. The user keeps their email, so that the member can be invited back
-     * with it (ADR 0075).
+     * A removed member is signed out everywhere, so that they get no new token. Their user stays enabled: once they
+     * sign in with their password, the API tells them their access was removed. The user keeps their email, so that the
+     * member can be invited back with it (ADR 0075).
      */
     public function revoke(string $memberId): void
     {
-        $this->cognito->adminDisableUser(['UserPoolId' => $this->pool->id(), 'Username' => $memberId]);
+        $this->signOutEverywhere($memberId);
     }
 
     /**
-     * The member signs in again, once invited back: a no-op for a newcomer, whose user is enabled.
+     * The member signs in again, once invited back: a no-op for a newcomer, and for a member removed since their user
+     * stays enabled. A member removed before that change still has a disabled user (ADR 0075).
      */
     public function letSignInAgain(string $memberId): void
     {
