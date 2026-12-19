@@ -53,11 +53,11 @@ describe('the story of a post-it', () => {
       JSON.parse(readFileSync('public/docs/event-storming/prospecting/model.json', 'utf8')) as Model,
     )
     const erasure = prospecting.notes.find(
-      (note) => note.kind === 'policy' && note.label === 'Erase exchange of contact left unattached',
+      (note) => note.kind === 'policy' && note.label === 'Push back erasure of contact to attach',
     )
 
     expect(erasure === undefined ? '' : cardOf(prospecting, erasure)).toContain(
-      '<dt>Where</dt><dd>Prospecting › Exchange, in the lane of Contact, whose event it hears</dd>',
+      '<dt>Where</dt><dd>Prospecting › Contact, in the lane of Exchange, whose event it hears</dd>',
     )
   })
 
