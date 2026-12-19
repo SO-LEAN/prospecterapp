@@ -13,6 +13,7 @@ use Prospecter\Core\Accounts\Application\Member\ChangeAMembersRoles\ChangeAMembe
 use Prospecter\Core\Accounts\Application\Member\MyTeam;
 use Prospecter\Core\Accounts\Application\Member\RegisterAMember\RegisterAMember;
 use Prospecter\Core\Accounts\Application\Member\RemoveAMember\RemoveAMember;
+use Prospecter\Core\Accounts\Application\Member\RequestMyEmailChange\RequestMyEmailChange;
 use Prospecter\Core\Accounts\Application\Member\Teammate;
 use Prospecter\Core\Accounts\Contract\Event\MemberRemoved;
 use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembers;
@@ -109,6 +110,30 @@ final class MemberContext implements Context
     public function aMemberSignsInWith(string $name, string $loginEmail): void
     {
         $this->application->loginEmails->signsInWith($this->scenario->memberNamed($name)->id(), new Email($loginEmail));
+    }
+
+    #[When('je demande à changer mon e-mail pour :email')]
+    public function iRequestAnEmailChange(string $email): void
+    {
+        $this->application->dispatch(new RequestMyEmailChange($this->application->signedIn(), $email));
+    }
+
+    #[Then('un code de vérification est envoyé à :email')]
+    public function aVerificationCodeIsSentTo(string $email): void
+    {
+        Expect::same([$email], array_map(static fn (Email $sentTo): string => $sentTo->value, $this->application->loginEmailVerifications->codesSentFor(new MemberId($this->application->signedIn()))));
+    }
+
+    #[Then('aucun code de vérification n\'est envoyé')]
+    public function noVerificationCodeIsSent(): void
+    {
+        Expect::same([], $this->application->loginEmailVerifications->codesSentFor(new MemberId($this->application->signedIn())));
+    }
+
+    #[Then(':name se connecte toujours avec :email')]
+    public function stillSignsInWith(string $name, string $email): void
+    {
+        Expect::same($email, $this->application->loginEmails->of($this->scenario->memberNamed($name)->id())?->value);
     }
 
     #[When('le profil de :name reçoit son e-mail de connexion')]
