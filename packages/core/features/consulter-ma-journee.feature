@@ -34,6 +34,23 @@ Fonctionnalité: Consulter ma journée
       | l'appel de 9h00   | Ada Lovelace | ACME, Globex      |
       | la visio de 16h00 | Ada Lovelace | ACME, Globex      |
 
+  Scénario: Le tableau de bord ne montre que les organisations que je prospecte encore, sans leurs échanges effacés plus tard
+    Soit l'organisation "Globex" appartient à "SOLEAN IT"
+    Et l'organisation "Initech" appartient à "SOLEAN IT"
+    Et j'ai planifié un rendez-vous avec "Globex" le 13/11/2026 à 15h00
+    Et j'ai planifié un rendez-vous avec "ACME" le 13/11/2026 à 16h00
+    Et j'ai planifié un rendez-vous avec "Globex" le 16/11/2026 à 9h00
+    Et j'ai planifié un rendez-vous avec "Initech" le 17/11/2026 à 9h00
+    Et les réactions aux gestes n'ont pas encore suivi
+    Quand j'arrête de prospecter "Globex"
+    Et je consulte le tableau de bord
+    Alors il montre aujourd'hui, avec :
+      | échange                 | montré avec | ses organisations |
+      | le rendez-vous de 16h00 | ACME        |                   |
+    Et il montre ensuite, avec :
+      | échange                | montré avec | ses organisations |
+      | le rendez-vous de 9h00 | Initech     |                   |
+
   Scénario: Un échange planifié dont l'heure est passée est à traiter
     Soit j'ai planifié avec "Ada Lovelace" un appel le 13/11/2026 à 9h00, une visio le 13/11/2026 à 16h00 et 0 rendez-vous les jours suivants
     Quand je consulte le tableau de bord
