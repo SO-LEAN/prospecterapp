@@ -14,7 +14,8 @@ use Prospecter\Core\SharedKernel\Application\Handler\RefusalTranslatingQueryHand
 
 /**
  * The domain does not cross the application (ADR 0035). What a client sends (requests) and receives (responses,
- * refusals) is plain data, never a class from a Domain namespace.
+ * refusals) is plain data, never a class from a Domain namespace. A query's read model also crosses with methods that
+ * only read (ADR 0088): they change no state and ask no port.
  */
 class ApplicationBoundaryTest extends TestCase
 {
@@ -47,6 +48,17 @@ class ApplicationBoundaryTest extends TestCase
         $properties = new \ReflectionClass($dataStructure)->getProperties(\ReflectionProperty::IS_PUBLIC);
 
         $this->assertSame([], $this->domainClassesIn(array_map(static fn (\ReflectionProperty $property): ?\ReflectionType => $property->getType(), $properties)));
+    }
+
+    /**
+     * @param class-string $readModel
+     */
+    #[DataProvider('readModels')]
+    public function testAReadModelOnlyReads(string $readModel): void
+    {
+        $class = new \ReflectionClass($readModel);
+
+        $this->assertSame([true, [], []], [$class->isReadOnly(), self::methodsChangingState($class), self::servicesHeldBy($class)]);
     }
 
     /**
@@ -89,6 +101,52 @@ class ApplicationBoundaryTest extends TestCase
                 yield $class => [$class];
             }
         }
+    }
+
+    /**
+     * The data structures a client reads, but the presenters that keep an answer, the refusals and the enums.
+     *
+     * @return iterable<string, array{class-string}>
+     */
+    public static function readModels(): iterable
+    {
+        foreach (self::dataStructures() as $name => [$dataStructure]) {
+            if (!self::isPresenterRefusalOrEnum(new \ReflectionClass($dataStructure))) {
+                yield $name => [$dataStructure];
+            }
+        }
+    }
+
+    /**
+     * @param \ReflectionClass<object> $class
+     */
+    private static function isPresenterRefusalOrEnum(\ReflectionClass $class): bool
+    {
+        return $class->isEnum() || $class->implementsInterface(\Throwable::class) || array_any($class->getInterfaceNames(), static fn (string $interface): bool => str_ends_with($interface, 'Output'));
+    }
+
+    /**
+     * @param \ReflectionClass<object> $class
+     *
+     * @return list<string> the methods that answer nothing, so that only a change of state would be their reason
+     */
+    private static function methodsChangingState(\ReflectionClass $class): array
+    {
+        $commands = array_filter($class->getMethods(\ReflectionMethod::IS_PUBLIC), static fn (\ReflectionMethod $method): bool => !$method->isStatic() && !$method->isConstructor() && in_array((string) $method->getReturnType(), ['void', 'never'], true));
+
+        return array_values(array_map(static fn (\ReflectionMethod $method): string => $method->getName(), $commands));
+    }
+
+    /**
+     * @param \ReflectionClass<object> $class
+     *
+     * @return list<string> the properties that hold a port or a service, which a method would ask
+     */
+    private static function servicesHeldBy(\ReflectionClass $class): array
+    {
+        $services = array_filter($class->getProperties(), static fn (\ReflectionProperty $property): bool => $property->getType() instanceof \ReflectionNamedType && interface_exists($property->getType()->getName()));
+
+        return array_values(array_map(static fn (\ReflectionProperty $property): string => $property->getName(), $services));
     }
 
     /**
