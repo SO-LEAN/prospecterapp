@@ -6,7 +6,7 @@ import { mutationsToastingTheirRefusals } from '@/app/query-client'
 import { useImpersonation } from '@/shared/auth/impersonation'
 import { Toaster } from '@/shared/ui/sonner'
 import type { Account } from '../mutations'
-import { accountQuery } from '../queries'
+import { accountQuery, authenticatorAppQuery } from '../queries'
 import { TwoFactorRequirementSection } from './two-factor-requirement-section'
 
 const theApi = vi.hoisted(() => {
@@ -125,7 +125,7 @@ describe('TwoFactorRequirementSection', () => {
 
     await user.click(screen.getByRole('button', { name: 'Exiger pour tous les membres' }))
 
-    await vi.waitFor(() => expect(myAuthenticatorAppIsOn).toHaveBeenCalled())
+    await vi.waitFor(() => expect(theCache.getQueryData(authenticatorAppQuery().queryKey)).toBe(true))
     expect(screen.queryByText(/vous devrez l’activer tout de suite/)).not.toBeInTheDocument()
   })
 
