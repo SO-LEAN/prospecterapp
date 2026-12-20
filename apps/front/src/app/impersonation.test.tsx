@@ -27,6 +27,7 @@ const theSuperAdministrator: Account = {
   name: { firstName: 'Claire', lastName: 'Rousseau' },
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   organization: { legalIdentity: { corporateName: 'SOLEAN IT' } },
+  twoFactorRequired: false,
   _links: {
     self: { href: '/api/me', method: 'GET' },
     signUps: { href: '/api/sign-ups', method: 'GET' },

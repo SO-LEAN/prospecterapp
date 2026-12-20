@@ -22,7 +22,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class EveryEndpointHasItsToolTest extends KernelTestCase
 {
     /**
-     * Kept on the screen: the forgetting of a contact (GDPR), the credentials of the sign-in, the connection of a
+     * Kept on the screen: the forgetting of a contact (GDPR), the credentials of the sign-in and the second factor the
+     * account requires of them, the connection of a
      * connector, its consent given to Google in a browser, and its disconnection, which an AI could not take back
      * without that consent; the client of Google of the account and its notifications of Gmail, its credentials; the
      * identity, address and logo of the account's organization (ADR 0183); the form of an upload, the tool
@@ -48,6 +49,7 @@ class EveryEndpointHasItsToolTest extends KernelTestCase
         'api_me_remove_google_client',
         'api_me_configure_gmail_notifications',
         'api_me_remove_gmail_notifications',
+        'api_me_require_two_factor',
         'api_me_revise_organization_identity',
         'api_me_relocate_organization',
         'api_me_change_organization_logo',

@@ -8,6 +8,7 @@ const anAccount = (account: Partial<Account>): Account => ({
   name: { firstName: null, lastName: null },
   contactDetails: { email: null, links: [] },
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
+  twoFactorRequired: false,
   _links: {
     self: { href: '/api/me', method: 'GET' },
     changeMyName: link('/api/me/name'),

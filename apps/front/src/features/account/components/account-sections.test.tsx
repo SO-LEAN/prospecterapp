@@ -34,6 +34,7 @@ const myNewAccount: Account = {
   name: { firstName: null, lastName: null },
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   organization: { legalIdentity: { corporateName: null, form: null }, address: null, location: null },
+  twoFactorRequired: false,
   _links: {
     self: { href: '/api/me', method: 'GET' },
     changeMyName: { href: '/api/me/name', method: 'PATCH' },

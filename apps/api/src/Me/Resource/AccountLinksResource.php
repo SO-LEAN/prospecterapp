@@ -38,6 +38,9 @@ final readonly class AccountLinksResource
         #[OA\Property(nullable: false)]
         #[Offers('api_me_relocate_organization')]
         public ?LinkResource $relocateMyOrganization = null,
+        #[OA\Property(description: 'Require every member to sign in with a second factor, or no longer. Offered only to an administrator', nullable: false)]
+        #[Offers('api_me_require_two_factor')]
+        public ?LinkResource $requireTwoFactor = null,
         #[OA\Property(description: 'My dashboard. Offered only to a prospector', nullable: false)]
         public ?LinkResource $dashboard = null,
         #[OA\Property(description: 'The organizations my team prospects. Offered only to a prospector', nullable: false)]

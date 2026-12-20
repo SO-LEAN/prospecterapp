@@ -32,6 +32,7 @@ const myAccount: Account = {
   name: { firstName: 'Ada', lastName: 'Lovelace' },
   contactDetails: { email: 'ada@babbage.test', phoneNumber: null, language: null, links: [] },
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
+  twoFactorRequired: false,
   _links: {
     self: { href: '/api/me', method: 'GET' },
     dashboard: { href: '/api/dashboard', method: 'GET' },

@@ -12,6 +12,7 @@ export const AN_ACCOUNT_IN_STRASBOURG: Account = {
     legalIdentity: { corporateName: 'Babbage & Co' },
     address: { street: null, postalCode: '67000', city: 'Strasbourg', country: 'FR' },
   },
+  twoFactorRequired: false,
   _links: { self: { href: '/api/me', method: 'GET' } },
 }
 

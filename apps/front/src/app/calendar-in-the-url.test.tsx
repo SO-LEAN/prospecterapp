@@ -29,6 +29,7 @@ const me: Account = {
     legalIdentity: { corporateName: 'Babbage & Co' },
     address: { street: null, postalCode: '57000', city: 'Metz', country: 'FR' },
   },
+  twoFactorRequired: false,
   _links: { self: { href: '/api/me', method: 'GET' } },
 }
 

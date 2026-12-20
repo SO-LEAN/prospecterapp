@@ -41,6 +41,7 @@ const julie: Account = {
   name: { firstName: 'Julie', lastName: 'Martin' },
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   organization: { legalIdentity: { corporateName: 'Atelier Martin' } },
+  twoFactorRequired: false,
   _links: { self: link('/api/me', 'GET') },
 }
 

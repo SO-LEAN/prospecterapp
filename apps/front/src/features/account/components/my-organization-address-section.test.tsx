@@ -13,6 +13,7 @@ function anAccountOfMyOrganization(organization: Partial<Account['organization']
     name: { firstName: 'Michel', lastName: null },
     contactDetails: { email: 'michel@example.com', links: [] },
     organization: { legalIdentity: { corporateName: 'SO-LEAN' }, ...organization },
+    twoFactorRequired: false,
     _links: { self: { href: '/api/me', method: 'GET' } },
   }
 }
