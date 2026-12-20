@@ -129,6 +129,25 @@ Fonctionnalité: Planifier un échange
       | Rendez-vous | Ada Lovelace | ACME              |
       | Appel       | ACME         |                   |
 
+  Scénario: Ce qui chevauche un créneau ne montre que les organisations que je prospecte encore
+    Soit l'organisation "Globex" appartient à "SOLEAN IT"
+    Et j'ai planifié un rendez-vous avec "Globex" le 17/11/2026 à 14h00
+    Et j'ai planifié un appel avec "ACME" le 17/11/2026 à 14h15
+    Et les réactions aux gestes n'ont pas encore suivi
+    Quand j'arrête de prospecter "Globex"
+    Et je regarde ce qui chevauche le 17/11/2026 à 14h15 pour 30 minutes
+    Alors je vois ces échanges qui le chevauchent :
+      | canal | montré avec |
+      | Appel | ACME        |
+
+  Scénario: Un créneau sans durée dure une demi-heure
+    Soit j'ai planifié un rendez-vous avec "Ada Lovelace" le 17/11/2026 à 14h20
+    Et j'ai planifié un appel avec "ACME" le 17/11/2026 à 14h30
+    Quand je regarde ce qui chevauche le 17/11/2026 à 14h00
+    Alors je vois ces échanges qui le chevauchent :
+      | canal       | de               |
+      | Rendez-vous | 17/11/2026 14:20 |
+
   Scénario: Un échange qui finit quand le créneau commence ne le chevauche pas
     Soit j'ai planifié un rendez-vous avec "Ada Lovelace" le 17/11/2026 à 14h00
     Quand je regarde ce qui chevauche le 17/11/2026 à 14h30 pour 30 minutes
