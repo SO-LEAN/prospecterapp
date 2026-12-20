@@ -194,6 +194,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/team/members/{member}/second-factor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Reset the second factor a member of my account lost. They sign in with their password alone, then add a new one. */
+        delete: operations["delete_api_me_team_reset_second_factor"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/organization/legal-identity": {
         parameters: {
             query?: never;
@@ -3637,6 +3654,7 @@ export interface components {
             changeRoles?: components["schemas"]["LinkResource"];
             remove?: components["schemas"]["LinkResource"];
             removal?: components["schemas"]["LinkResource"];
+            resetSecondFactor?: components["schemas"]["LinkResource"];
         };
         TeammateResource: {
             /** @description Their member id, which names them in my team's paths */
@@ -6171,6 +6189,53 @@ export interface operations {
             };
             /** @description The body does not say whether it is required */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_me_team_reset_second_factor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My team */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description I am not an administrator of my account (`administratorsOnly`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No member of my account has this id, or they are removed (`unknownMember`) */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
