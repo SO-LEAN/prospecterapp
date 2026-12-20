@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Sales\Application\Port;
 
+use Prospecter\Core\Sales\Application\Opportunity\HistoryFilter;
+use Prospecter\Core\Sales\Application\Opportunity\OpportunityHistory;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Domain\Exception\UnknownOpportunity;
 use Prospecter\Core\Sales\Domain\Model\ContactId;
@@ -28,9 +30,10 @@ interface OpportunitySheetRetriever
     public function openOf(AccountId $accountId): array;
 
     /**
-     * @return list<OpportunitySheet> the account's closed opportunities, in no order
+     * The slice of the account's closed opportunities that the filter keeps, the last closed first, after the last
+     * one the member has read.
      */
-    public function closedOf(AccountId $accountId): array;
+    public function historyOf(AccountId $accountId, HistoryFilter $filter, ?string $after, int $max): OpportunityHistory;
 
     /**
      * @return list<OpportunitySheet> the account's opportunities that deal with the organization or name it as their end

@@ -8,6 +8,7 @@ use App\Sales\Persistence\DynamoOpportunityRepository;
 use App\Sales\Persistence\OpportunityDocument;
 use App\Shared\Persistence\ConditionFailed;
 use App\Shared\Persistence\DynamoUnitOfWork;
+use Prospecter\Core\Sales\Application\Opportunity\HistoryFilter;
 use Prospecter\Core\Sales\Application\Port\OpportunitiesOfExchangeRetriever;
 use Prospecter\Core\Sales\Application\Port\OpportunitiesOfInterlocutorRetriever;
 use Prospecter\Core\Sales\Application\Port\OpportunitiesOfOrganizationRetriever;
@@ -156,7 +157,7 @@ class DynamoOpportunityRepositoryTest extends ApiTestCase
         $this->assertSame(['TMA 2027'], array_column($this->retriever()->openOf($this->account), 'name'));
     }
 
-    public function testTheHistoryReadsTheClosedOnesOfTheAccountOnly(): void
+    public function testTheHistoryReadsTheClosedOnesOfTheAccountOnlyTheLastClosedFirst(): void
     {
         $open = $this->anOpportunity('TMA 2027');
         $won = $this->anOpportunity('Audit SI 2027');
@@ -167,10 +168,9 @@ class DynamoOpportunityRepositoryTest extends ApiTestCase
         $elsewhere->win(new MemberId(self::newIdentity()), new \DateTimeImmutable('2026-12-11 09:00:00'));
         array_map($this->repository()->save(...), [$open, $won, $lost, $elsewhere]);
 
-        $closed = array_column($this->retriever()->closedOf($this->account), 'name');
-        sort($closed);
+        $history = $this->retriever()->historyOf($this->account, new HistoryFilter(null, null, null), null, 20);
 
-        $this->assertSame(['Audit SI 2027', 'Refonte e-commerce'], $closed);
+        $this->assertSame([['Refonte e-commerce', 'Audit SI 2027'], null], [array_column($history->opportunities, 'name'), $history->next]);
     }
 
     public function testAnOrganizationsOnesAreThoseItDealsInOrIsTheEndClientOf(): void
