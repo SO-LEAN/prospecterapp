@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from 'lucide-react'
+import { KeyRound, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/shared/ui/badge'
@@ -9,6 +9,7 @@ import type { Team, Teammate } from '../queries'
 import { InvitationDialog } from './invitation-dialog'
 import { RemovalConfirmation } from './removal-confirmation'
 import { RolesDialog } from './roles-dialog'
+import { SecondFactorResetConfirmation } from './second-factor-reset-confirmation'
 
 type Props = { team: Team }
 
@@ -53,8 +54,9 @@ function TeammateRow({ member }: { member: Teammate }) {
   const { t } = useTranslation()
   const [changingRoles, setChangingRoles] = useState(false)
   const [removing, setRemoving] = useState(false)
+  const [resetting, setResetting] = useState(false)
   const name = nameOf(member) || t('settings.team.profileToComplete')
-  const { changeRoles, remove } = member._links
+  const { changeRoles, remove, resetSecondFactor } = member._links
 
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
@@ -82,6 +84,17 @@ function TeammateRow({ member }: { member: Teammate }) {
             <Pencil aria-hidden />
           </Button>
         )}
+        {resetSecondFactor && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t('settings.team.resetSecondFactorOf', { name })}
+            title={t('settings.team.resetSecondFactorOf', { name })}
+            onClick={() => setResetting(true)}
+          >
+            <KeyRound aria-hidden />
+          </Button>
+        )}
         {remove && (
           <Button
             variant="ghost"
@@ -101,6 +114,14 @@ function TeammateRow({ member }: { member: Teammate }) {
           roles={member.roles}
           open={changingRoles}
           onClose={() => setChangingRoles(false)}
+        />
+      )}
+      {resetSecondFactor && (
+        <SecondFactorResetConfirmation
+          link={resetSecondFactor}
+          name={name}
+          open={resetting}
+          onClose={() => setResetting(false)}
         />
       )}
       {remove && (

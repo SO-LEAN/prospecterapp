@@ -1017,6 +1017,15 @@ export const fr = {
       changeRolesOf: 'Modifier les rôles de {{name}}',
       rolesOf: 'Rôles de {{name}}',
       removeMember: 'Retirer {{name}}',
+      resetSecondFactorOf: 'Réinitialiser la double authentification de {{name}}',
+      secondFactorReset: {
+        title: 'Réinitialiser la double authentification de {{name}} ?',
+        description:
+          'À sa prochaine connexion, ce membre se connecte avec son seul mot de passe, puis active une nouvelle application d’authentification.',
+        keep: 'Annuler',
+        confirm: 'Réinitialiser',
+        done: 'La double authentification de {{name}} est réinitialisée.',
+      },
       removal: {
         title: 'Retirer {{name}} du compte ?',
         description:

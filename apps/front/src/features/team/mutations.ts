@@ -1,4 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 import { useCommand } from '@/shared/api/commands'
 import { myTeamQuery } from './queries'
 
@@ -28,5 +30,18 @@ export function useRemoveMember() {
 
   return useCommand('removeMember', {
     onSuccess: (team) => queryClient.setQueryData(myTeamQuery().queryKey, team),
+  })
+}
+
+/** Resets the second factor a member lost. The API answers my team, which replaces the cached one. */
+export function useResetSecondFactor(name: string) {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+
+  return useCommand('resetSecondFactor', {
+    onSuccess: (team) => {
+      queryClient.setQueryData(myTeamQuery().queryKey, team)
+      toast.success(t('settings.team.secondFactorReset.done', { name }))
+    },
   })
 }
