@@ -146,6 +146,14 @@ describe('my authenticator app', () => {
     expect(await screen.findByText(SETUP.secret)).toHaveClass('break-all')
   })
 
+  it('asks me to type the secret in my app when it cannot scan the QR code', async () => {
+    await startTurningItOn()
+
+    expect((await screen.findByText(SETUP.secret)).parentElement).toHaveTextContent(
+      `Ou saisissez cette clé dans l’application : ${SETUP.secret}`,
+    )
+  })
+
   it('turns it on with the first code of my app, and says so', async () => {
     await turnItOnWith('123456')
 
