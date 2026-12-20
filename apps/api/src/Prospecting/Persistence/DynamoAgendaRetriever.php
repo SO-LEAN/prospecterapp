@@ -33,16 +33,30 @@ final readonly class DynamoAgendaRetriever implements AgendaRetriever
         return $this->plannedAt($this->prospectingTable->queryBetween(ExchangeKeys::agenda($holder->id->value), Table::BY_GSI1, ExchangeKeys::positionAfter($from), ExchangeKeys::positionBefore($until)), $holder);
     }
 
+    /**
+     * Returns the exchanges the prospector planned that happen in the period, soonest first. The period's start is
+     * included.
+     *
+     * @return list<ExchangeInTimeline>
+     */
     public function plannedIn(Prospector $holder, CalendarPeriod $period): array
     {
         return $this->plannedAt($this->prospectingTable->queryBetween(ExchangeKeys::agenda($holder->id->value), Table::BY_GSI1, ExchangeKeys::positionBefore($period->from), ExchangeKeys::positionBefore($period->until)), $holder);
     }
 
+    /**
+     * Returns the first `count` exchanges the prospector planned that happen at `from` or later, soonest first.
+     *
+     * @return list<ExchangeInTimeline>
+     */
     public function firstPlannedFrom(Prospector $holder, \DateTimeImmutable $from, int $count): array
     {
         return $this->plannedAt($this->prospectingTable->queryAfter(ExchangeKeys::agenda($holder->id->value), Table::BY_GSI1, ExchangeKeys::positionBefore($from), $count), $holder);
     }
 
+    /**
+     * Counts the exchanges the prospector planned that start after `from`.
+     */
     public function countPlannedAfter(Prospector $holder, \DateTimeImmutable $from): int
     {
         return $this->prospectingTable->countAfter(ExchangeKeys::agenda($holder->id->value), Table::BY_GSI1, ExchangeKeys::positionAfter($from));

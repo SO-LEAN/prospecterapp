@@ -96,8 +96,9 @@ final readonly class AgendaComposition
 
     public function readMyDay(string $holder, \DateTimeImmutable $from, \DateTimeImmutable $until, \DateTimeImmutable $at): MyDayResource
     {
-        $presenter = new MyDayPresenter($this->timelines, new MyDayLinksResource($this->links->to('api_me_day', self::period($from, $until)), $this->searchContacts()));
-        $this->viewMyDay->__invoke(new ViewMyDay(prospectorId: $holder, from: $from, until: $until, at: $at), $presenter);
+        $query = new ViewMyDay(prospectorId: $holder, from: $from, until: $until, at: $at);
+        $presenter = new MyDayPresenter($this->timelines, new MyDayLinksResource($this->links->to('api_me_day', self::period($from, $until)), $this->searchContacts()), $query);
+        $this->viewMyDay->__invoke($query, $presenter);
         $myDay = $presenter->myDay;
         $persons = $this->personsOfAView->shownTo($holder, self::contactsOf([...$myDay->today, ...$myDay->next]));
 

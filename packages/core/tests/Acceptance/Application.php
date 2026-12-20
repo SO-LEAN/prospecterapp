@@ -338,6 +338,7 @@ use Prospecter\Core\PersonalData\Domain\Service\DuplicateSuspicion as ContactDup
 use Prospecter\Core\PersonalData\Domain\Service\EmailUniqueness as PersonalDataEmailUniqueness;
 use Prospecter\Core\PersonalData\Domain\Service\ReferenceUniqueness as PersonReferenceUniqueness;
 use Prospecter\Core\Prospecting\Application\Agenda\AgendaInterlocutors;
+use Prospecter\Core\Prospecting\Application\Agenda\MyDay;
 use Prospecter\Core\Prospecting\Application\Agenda\OverlappingExchanges;
 use Prospecter\Core\Prospecting\Application\Agenda\PublishedHeldExchanges;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\Calendar;
@@ -346,7 +347,6 @@ use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\ViewCalendar;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\ViewCalendarHandler;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewHeldExchanges\ViewHeldExchangesHandler;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewMyDay\KeptMyDay;
-use Prospecter\Core\Prospecting\Application\Agenda\ViewMyDay\MyDay;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewMyDay\ViewMyDay;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewMyDay\ViewMyDayHandler;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewOverlappingExchanges\KeptOverlappingExchanges;
@@ -761,6 +761,7 @@ use Tests\Core\Double\InMemoryMemberRetriever;
 use Tests\Core\Double\InMemoryMyAccountRetriever;
 use Tests\Core\Double\InMemoryMyBookingPageRetriever;
 use Tests\Core\Double\InMemoryMyConnectionsRetriever;
+use Tests\Core\Double\InMemoryMyDayRetriever;
 use Tests\Core\Double\InMemoryMyPlatformsRetriever;
 use Tests\Core\Double\InMemoryMyRemindersRetriever;
 use Tests\Core\Double\InMemoryMySalesCalendarRetriever;
@@ -1829,7 +1830,7 @@ final class Application
     {
         $kept = new KeptMyDay();
 
-        return $this->ask(new ViewMyDayHandler($this->agendaRetriever, $this->prospectors, $this->agendaInterlocutors), $query, $kept) ? $kept->myDay : null;
+        return $this->ask(new ViewMyDayHandler(new InMemoryMyDayRetriever($this->agendaRetriever, $this->agendaInterlocutors), $this->prospectors), $query, $kept) ? $kept->myDay : null;
     }
 
     public function viewWhatIsToProcess(ViewWhatIsToProcess $query): ?WhatIsToProcess

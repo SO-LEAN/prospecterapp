@@ -59,7 +59,7 @@ class DynamoAgendaRetrieverTest extends ApiTestCase
         $this->plannedBy($this->me, '2026-11-18 00:00 UTC');
         $this->plannedBy($this->me, '2026-11-16 23:59 UTC');
 
-        $inTheDay = self::service(AgendaRetriever::class)->plannedIn($this->me, new CalendarPeriod(new \DateTimeImmutable('2026-11-17 00:00 UTC'), new \DateTimeImmutable('2026-11-18 00:00 UTC')));
+        $inTheDay = self::service(DynamoAgendaRetriever::class)->plannedIn($this->me, new CalendarPeriod(new \DateTimeImmutable('2026-11-17 00:00 UTC'), new \DateTimeImmutable('2026-11-18 00:00 UTC')));
 
         $this->assertSame([self::idOf($atMidnight), self::idOf($atNoon)], self::idsOf($inTheDay));
     }
@@ -72,7 +72,7 @@ class DynamoAgendaRetrieverTest extends ApiTestCase
         $second = $this->plannedBy($this->me, '2026-11-19 09:00 UTC');
         $this->plannedBy($this->me, '2026-11-21 09:00 UTC');
 
-        $next = self::service(AgendaRetriever::class)->firstPlannedFrom($this->me, new \DateTimeImmutable('2026-11-18 00:00 UTC'), 3);
+        $next = self::service(DynamoAgendaRetriever::class)->firstPlannedFrom($this->me, new \DateTimeImmutable('2026-11-18 00:00 UTC'), 3);
 
         $this->assertSame([self::idOf($first), self::idOf($second), self::idOf($third)], self::idsOf($next));
     }
@@ -96,7 +96,7 @@ class DynamoAgendaRetrieverTest extends ApiTestCase
         $this->plannedBy($this->me, '2026-11-24 09:00 UTC');
         $this->plannedBy(new Prospector(new MemberId(self::newIdentity()), $this->me->accountId, managesPersonalData: true), '2026-11-18 09:00 UTC');
 
-        $this->assertSame(2, self::service(AgendaRetriever::class)->countPlannedAfter($this->me, new \DateTimeImmutable('2026-11-17 14:00 UTC')));
+        $this->assertSame(2, self::service(DynamoAgendaRetriever::class)->countPlannedAfter($this->me, new \DateTimeImmutable('2026-11-17 14:00 UTC')));
     }
 
     public function testTheExchangesPlannedByAColleagueAreNotInMyAgenda(): void
