@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Campaigns\Application;
 
+use Prospecter\Core\Campaigns\Contract\Service\WhichRecipientsArePending\PendingRecipientsResponse;
+
 /**
- * A campaign as the team reads it (ADR 0144).
+ * A campaign as the team reads it (ADR 0144). It tells another context which of some contacts it keeps as recipients,
+ * and which of them it still has to handle (ADR 0145).
  */
 final readonly class CampaignSheet
 {
@@ -51,5 +54,22 @@ final readonly class CampaignSheet
         public ?\DateTimeImmutable $endedAt,
         public ?int $dailyCap = null,
     ) {
+    }
+
+    /**
+     * @param list<string> $personIds
+     */
+    #[\NoDiscard]
+    public function recipientsAmong(array $personIds): PendingRecipientsResponse
+    {
+        $recipients = array_values(array_filter($personIds, fn (string $id): bool => isset($this->recipients[$id])));
+
+        return new PendingRecipientsResponse(
+            $this->id,
+            $this->channel,
+            $this->running,
+            $recipients,
+            array_values(array_filter($recipients, fn (string $id): bool => $this->recipients[$id]->pending)),
+        );
     }
 }
