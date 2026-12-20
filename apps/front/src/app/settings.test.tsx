@@ -219,6 +219,7 @@ describe('the settings', () => {
     expect(theSectionShown()).toBe('Équipe')
     expect(within(team).getByText('Grace Hopper')).toBeInTheDocument()
     expect(within(team).getByText('grace@babbage.example')).toBeInTheDocument()
+    expect(theCardsShown()).toEqual(['Équipe', 'Double authentification'])
   })
 
   it('shows my organization in « Réglages › Société »: its identity, its address and its logo', async () => {
