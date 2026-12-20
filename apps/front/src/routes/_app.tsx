@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { createFileRoute, Outlet, redirect, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Outlet, redirect, useNavigate, useRouter } from '@tanstack/react-router'
 import { zodValidator } from '@tanstack/zod-adapter'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AppShell } from '@/app/layout/app-shell'
 import { theBannersReads } from '@/app/layout/banners-reads'
@@ -97,6 +98,7 @@ function WithTheSecondFactorTheAccountRequires({ account }: { account: Account }
   const impersonating = useImpersonation((state) => state.member !== null)
   const checked = account.twoFactorRequired && !impersonating
   const { data: isOn, error } = useQuery({ ...authenticatorAppQuery(), enabled: checked })
+  useReadAgainOnceTheAppIsOn(checked && isOn === false)
 
   if (error) {
     throw error
@@ -114,6 +116,24 @@ function WithTheSecondFactorTheAccountRequires({ account }: { account: Account }
   }
 
   return <WithMyProfileCompleted account={account} />
+}
+
+/**
+ * While I was stopped, the API refused what the page reads. Once my app is on, the page reads it again. A member who
+ * was never stopped reads nothing twice.
+ */
+function useReadAgainOnceTheAppIsOn(stopped: boolean) {
+  const router = useRouter()
+  const wasStopped = useRef(false)
+
+  useEffect(() => {
+    if (stopped) {
+      wasStopped.current = true
+    } else if (wasStopped.current) {
+      wasStopped.current = false
+      void router.invalidate()
+    }
+  }, [stopped, router])
 }
 
 /** A newcomer completes their profile before they reach Prospecter, once their account lets them in. */
