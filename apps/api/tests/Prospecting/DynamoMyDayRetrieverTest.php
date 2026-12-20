@@ -40,24 +40,46 @@ class DynamoMyDayRetrieverTest extends ApiTestCase
         $this->me = new Prospector(new MemberId(self::newIdentity()), new AccountId(self::newIdentity()), managesPersonalData: true);
     }
 
-    public function testTheDaysExchangesThenTheFirstOnesAfterItWithAKnownInterlocutor(): void
+    public function testTheDayLeavesOutAnExchangeWithAnOrganizationNoLongerKnown(): void
     {
-        $this->planned('2026-11-16 23:59 UTC', self::withAContact());
-        $atMidnight = $this->planned('2026-11-17 00:00 UTC', self::withAContact());
-        $this->planned('2026-11-17 12:00 UTC', new OrganizationCorrespondent(new OrganizationId(self::newIdentity())));
+        $known = $this->planned('2026-11-17 10:00 UTC', self::withAContact());
+        $this->planned('2026-11-17 12:00 UTC', self::withAnOrganizationNoLongerKnown());
+
+        $this->assertSame([self::idOf($known)], self::idsOf($this->myDay('2026-11-17 09:00 UTC')->today));
+    }
+
+    public function testTheNextExchangesLeaveOutAnExchangeWithAnOrganizationNoLongerKnown(): void
+    {
+        $this->planned('2026-11-18 09:00 UTC', self::withAnOrganizationNoLongerKnown());
+        $known = $this->planned('2026-11-19 09:00 UTC', self::withAContact());
+
+        $this->assertSame([self::idOf($known)], self::idsOf($this->myDay('2026-11-17 09:00 UTC')->next));
+    }
+
+    public function testTheNextExchangesStopAtTheirLimit(): void
+    {
         $next = array_map(fn (int $day): Exchange => $this->planned(sprintf('2026-11-%d 09:00 UTC', $day), self::withAContact()), range(18, 23));
 
-        $myDay = $this->myDay('2026-11-17 09:00 UTC');
+        $this->assertSame(array_map(self::idOf(...), array_slice($next, 0, 5)), self::idsOf($this->myDay('2026-11-17 09:00 UTC')->next));
+    }
 
-        $this->assertSame(
-            [[self::idOf($atMidnight)], array_map(self::idOf(...), array_slice($next, 0, MyDay::NEXT_EXCHANGES)), 7],
-            [self::idsOf($myDay->today), self::idsOf($myDay->next), $myDay->upcoming],
-        );
+    public function testItCountsTheExchangesPlannedAfterTheTimeOfReading(): void
+    {
+        $this->planned('2026-11-17 08:59 UTC', self::withAContact());
+        $this->planned('2026-11-17 09:01 UTC', self::withAContact());
+        $this->planned('2026-11-18 09:00 UTC', self::withAContact());
+
+        $this->assertSame(2, $this->myDay('2026-11-17 09:00 UTC')->upcoming);
     }
 
     private function myDay(string $at): MyDay
     {
         return self::service(MyDayRetriever::class)->of($this->me, new CalendarPeriod(new \DateTimeImmutable('2026-11-17 00:00 UTC'), new \DateTimeImmutable('2026-11-18 00:00 UTC')), new \DateTimeImmutable($at));
+    }
+
+    private static function withAnOrganizationNoLongerKnown(): OrganizationCorrespondent
+    {
+        return new OrganizationCorrespondent(new OrganizationId(self::newIdentity()));
     }
 
     private static function withAContact(): ContactCorrespondent

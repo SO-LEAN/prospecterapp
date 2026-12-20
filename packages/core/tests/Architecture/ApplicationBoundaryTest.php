@@ -54,11 +54,27 @@ class ApplicationBoundaryTest extends TestCase
      * @param class-string $readModel
      */
     #[DataProvider('readModels')]
-    public function testAReadModelOnlyReads(string $readModel): void
+    public function testAReadModelIsReadonly(string $readModel): void
     {
-        $class = new \ReflectionClass($readModel);
+        $this->assertTrue(new \ReflectionClass($readModel)->isReadOnly());
+    }
 
-        $this->assertSame([true, [], []], [$class->isReadOnly(), self::methodsChangingState($class), self::servicesHeldBy($class)]);
+    /**
+     * @param class-string $readModel
+     */
+    #[DataProvider('readModels')]
+    public function testAReadModelHasNoMethodThatChangesState(string $readModel): void
+    {
+        $this->assertSame([], self::methodsChangingState(new \ReflectionClass($readModel)));
+    }
+
+    /**
+     * @param class-string $readModel
+     */
+    #[DataProvider('readModels')]
+    public function testAReadModelHoldsNoService(string $readModel): void
+    {
+        $this->assertSame([], self::servicesHeldBy(new \ReflectionClass($readModel)));
     }
 
     /**
@@ -104,7 +120,7 @@ class ApplicationBoundaryTest extends TestCase
     }
 
     /**
-     * The data structures a client reads, but the presenters that keep an answer, the refusals and the enums.
+     * The data structures a client reads, except the presenters that keep an answer, the refusals and the enums.
      *
      * @return iterable<string, array{class-string}>
      */
@@ -128,7 +144,7 @@ class ApplicationBoundaryTest extends TestCase
     /**
      * @param \ReflectionClass<object> $class
      *
-     * @return list<string> the methods that answer nothing, so that only a change of state would be their reason
+     * @return list<string> the public methods that return nothing: only a change of state would justify them
      */
     private static function methodsChangingState(\ReflectionClass $class): array
     {

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\App\Prospecting;
 
-use Prospecter\Core\Prospecting\Application\Agenda\OverlappingExchanges;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\Port\OverlappingExchangesRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
@@ -40,22 +39,37 @@ class DynamoOverlappingExchangesRetrieverTest extends ApiTestCase
         $this->me = new Prospector(new MemberId(self::newIdentity()), new AccountId(self::newIdentity()), managesPersonalData: true);
     }
 
-    public function testTheExchangesPlannedFromTheEarliestStartOfAnOverlapToTheSlotsEndWithAKnownInterlocutor(): void
+    public function testTheExchangesPlannedFromTheEarliestStartOfAnOverlapToTheSlotsEnd(): void
     {
         $this->planned('2026-11-17 05:59 UTC', self::withAContact());
         $earliest = $this->planned('2026-11-17 06:01 UTC', self::withAContact());
         $sooner = $this->planned('2026-11-17 13:50 UTC', self::withAContact());
-        $this->planned('2026-11-17 14:10 UTC', new OrganizationCorrespondent(new OrganizationId(self::newIdentity())));
         $this->planned('2026-11-17 14:30 UTC', self::withAContact());
 
-        $near = $this->near('2026-11-17 14:00 UTC');
-
-        $this->assertSame([$earliest->id()->value, $sooner->id()->value], array_map(static fn (ExchangeInTimeline $exchange): string => $exchange->id, $near->planned));
+        $this->assertSame([self::idOf($earliest), self::idOf($sooner)], $this->idsNear('2026-11-17 14:00 UTC'));
     }
 
-    private function near(string $startsAt): OverlappingExchanges
+    public function testTheyLeaveOutAnExchangeWithAnOrganizationNoLongerKnown(): void
     {
-        return self::service(OverlappingExchangesRetriever::class)->near($this->me, new Slot(new \DateTimeImmutable($startsAt), Duration::inMinutes(30)));
+        $known = $this->planned('2026-11-17 13:50 UTC', self::withAContact());
+        $this->planned('2026-11-17 14:10 UTC', new OrganizationCorrespondent(new OrganizationId(self::newIdentity())));
+
+        $this->assertSame([self::idOf($known)], $this->idsNear('2026-11-17 14:00 UTC'));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function idsNear(string $startsAt): array
+    {
+        $near = self::service(OverlappingExchangesRetriever::class)->near($this->me, new Slot(new \DateTimeImmutable($startsAt), Duration::inMinutes(30)));
+
+        return array_map(static fn (ExchangeInTimeline $exchange): string => $exchange->id, $near->planned);
+    }
+
+    private static function idOf(Exchange $exchange): string
+    {
+        return $exchange->id()->value;
     }
 
     private static function withAContact(): ContactCorrespondent
