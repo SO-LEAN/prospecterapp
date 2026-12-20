@@ -39,6 +39,6 @@ final readonly class ShowTimelineController
     #[OA\Response(response: 422, description: 'An unknown query parameter, or an invalid value', content: new ProblemContent())]
     public function __invoke(string $id, #[CurrentUser] User $user, #[MapQueryString(validationFailedStatusCode: Response::HTTP_UNPROCESSABLE_ENTITY)] TimelineQuery $query = new TimelineQuery()): JsonResponse
     {
-        return $this->jsonResponses->of($this->timelineReader->read($user->memberId(), $id, $query->after));
+        return $this->jsonResponses->of($this->timelineReader->read($user, $id, $query->after));
     }
 }

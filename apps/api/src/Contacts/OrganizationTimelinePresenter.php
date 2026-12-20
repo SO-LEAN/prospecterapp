@@ -13,8 +13,8 @@ use Prospecter\Core\Prospecting\Application\Timeline\OrganizationTimelineOutput;
 
 /**
  * Presents what Prospecting shows of a slice of an organization's timeline, or of its exchanges to redact: each
- * exchange with its links, who took part, by ids, and Prospecting's own links on the timeline. One presenter serves
- * one call (ADR 0085, 0217).
+ * exchange with its links, who took part, by ids, and Prospecting's own links on the timeline. The past timeline
+ * names its exchanges' campaigns as Campaigns named them for this call. One presenter serves one call (ADR 0085, 0217).
  */
 final class OrganizationTimelinePresenter implements OrganizationTimelineOutput
 {
@@ -30,18 +30,23 @@ final class OrganizationTimelinePresenter implements OrganizationTimelineOutput
     public private(set) OrganizationTimelineLinksResource $links;
 
     /**
-     * @param array{string, string, string} $routes the list's route, the route that logs an exchange and the route that plans one
+     * @param array{string, string, string} $routes        the list's route, the route that logs an exchange and the route that plans one
+     * @param array<string, string>         $campaignNames by campaign id
      */
     private function __construct(
         private readonly array $routes,
         private readonly TimelineResourceFactory $timelineResourceFactory,
         private readonly Links $routing,
+        private readonly array $campaignNames = [],
     ) {
     }
 
-    public static function ofTheTimeline(TimelineResourceFactory $timelines, Links $links): self
+    /**
+     * @param array<string, string> $campaignNames by campaign id, as Campaigns names them (`CampaignNames`)
+     */
+    public static function ofTheTimeline(TimelineResourceFactory $timelines, Links $links, array $campaignNames): self
     {
-        return new self(self::ROUTES, $timelines, $links);
+        return new self(self::ROUTES, $timelines, $links, $campaignNames);
     }
 
     public static function ofWhatIsToCome(TimelineResourceFactory $timelines, Links $links): self
@@ -61,7 +66,7 @@ final class OrganizationTimelinePresenter implements OrganizationTimelineOutput
         $subject = ['id' => $organizationTimeline->organization->id];
 
         foreach ($timeline->exchanges as $exchange) {
-            $this->exchanges[$exchange->id] = $this->timelineResourceFactory->createExchange($exchange, $timeline->exchangeIntents[$exchange->id] ?? []);
+            $this->exchanges[$exchange->id] = $this->timelineResourceFactory->createExchange($exchange, $timeline->exchangeIntents[$exchange->id] ?? [], $this->campaignNames);
         }
 
         $links = $this->timelineResourceFactory->createLinks($this->routes, $subject, $timeline);

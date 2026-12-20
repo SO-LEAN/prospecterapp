@@ -39,6 +39,6 @@ final readonly class ShowTimelineTool
         $this->access->denyUnlessGranted('ROLE_PROSPECTOR');
         $query = $this->inputs->valid(new TimelineQuery($after));
 
-        return $this->results->of($this->timelineReader->read($this->access->member()->memberId(), $id, $query->after));
+        return $this->results->of($this->timelineReader->read($this->access->member(), $id, $query->after));
     }
 }

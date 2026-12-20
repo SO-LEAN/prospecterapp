@@ -6,6 +6,8 @@ namespace App\Prospecting;
 
 use App\Prospecting\Presenter\TimelinePresenter;
 use App\Prospecting\Resource\TimelineResource;
+use App\Security\User;
+use Prospecter\Core\Prospecting\Application\Timeline\KeptTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewTimeline\ViewTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewUpcomingExchanges\ViewUpcomingExchanges;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
@@ -25,14 +27,20 @@ final readonly class TimelineReader
         #[Target]
         private QueryHandler $viewUpcomingExchanges,
         private TimelineResourceFactory $timelines,
+        private CampaignNames $campaignNames,
         private ClockInterface $clock,
     ) {
     }
 
-    public function read(string $prospector, string $contactId, ?string $after = null): TimelineResource
+    /**
+     * Campaigns names the campaigns of the slice's exchanges, once Prospecting has read them (ADR 0217).
+     */
+    public function read(User $reader, string $contactId, ?string $after = null): TimelineResource
     {
-        $presenter = TimelinePresenter::ofThePast($contactId, $this->timelines);
-        $this->viewTimeline->__invoke(new ViewTimeline(prospectorId: $prospector, personId: $contactId, asOf: $this->clock->now(), after: $after), $presenter);
+        $kept = new KeptTimeline();
+        $this->viewTimeline->__invoke(new ViewTimeline(prospectorId: $reader->memberId(), personId: $contactId, asOf: $this->clock->now(), after: $after), $kept);
+        $presenter = TimelinePresenter::ofThePast($contactId, $this->timelines, $this->campaignNames->of($reader->accountId(), $kept->timeline->campaignIds()));
+        $presenter->present($kept->timeline);
 
         return $presenter->resource;
     }

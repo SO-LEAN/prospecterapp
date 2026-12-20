@@ -66,6 +66,6 @@ final readonly class LogExchangeController
             noteOnce: false,
         ));
 
-        return $this->jsonResponses->of($this->timelineReader->read($user->memberId(), $id), Response::HTTP_CREATED, ['Location' => $this->urlGenerator->generate('api_exchanges_show', ['id' => $exchange])]);
+        return $this->jsonResponses->of($this->timelineReader->read($user, $id), Response::HTTP_CREATED, ['Location' => $this->urlGenerator->generate('api_exchanges_show', ['id' => $exchange])]);
     }
 }

@@ -12,8 +12,9 @@ use Prospecter\Core\Prospecting\Application\Timeline\Timeline;
 use Prospecter\Core\Prospecting\Application\Timeline\TimelineOutput;
 
 /**
- * Presents a slice of a contact's timeline, with a link for each intention the prospector may carry out on it. It is
- * built for one call and keeps the resource (ADR 0085).
+ * Presents a slice of a contact's timeline, with a link for each intention the prospector may carry out on it. The
+ * past timeline names its exchanges' campaigns as Campaigns named them for this call. It is built for one call and
+ * keeps the resource (ADR 0085).
  */
 final class TimelinePresenter implements TimelineOutput
 {
@@ -23,15 +24,23 @@ final class TimelinePresenter implements TimelineOutput
     public private(set) TimelineResource $resource;
 
     /**
-     * @param array{string, string, string} $routes the list's route, the route that logs an exchange and the route that plans one
+     * @param array{string, string, string} $routes        the list's route, the route that logs an exchange and the route that plans one
+     * @param array<string, string>         $campaignNames by campaign id
      */
-    private function __construct(private readonly array $routes, private readonly string $contactId, private readonly TimelineResourceFactory $timelineResourceFactory)
-    {
+    private function __construct(
+        private readonly array $routes,
+        private readonly string $contactId,
+        private readonly TimelineResourceFactory $timelineResourceFactory,
+        private readonly array $campaignNames = [],
+    ) {
     }
 
-    public static function ofThePast(string $contactId, TimelineResourceFactory $timelines): self
+    /**
+     * @param array<string, string> $campaignNames by campaign id, as Campaigns names them (`CampaignNames`)
+     */
+    public static function ofThePast(string $contactId, TimelineResourceFactory $timelines, array $campaignNames): self
     {
-        return new self(self::ROUTES, $contactId, $timelines);
+        return new self(self::ROUTES, $contactId, $timelines, $campaignNames);
     }
 
     public static function ofWhatIsToCome(string $contactId, TimelineResourceFactory $timelines): self
@@ -42,7 +51,7 @@ final class TimelinePresenter implements TimelineOutput
     public function present(Timeline $timeline): void
     {
         $this->resource = new TimelineResource(
-            items: array_map(fn (ExchangeInTimeline $exchange): ExchangeResource => $this->timelineResourceFactory->createExchange($exchange, $timeline->exchangeIntents[$exchange->id] ?? []), $timeline->exchanges),
+            items: array_map(fn (ExchangeInTimeline $exchange): ExchangeResource => $this->timelineResourceFactory->createExchange($exchange, $timeline->exchangeIntents[$exchange->id] ?? [], $this->campaignNames), $timeline->exchanges),
             links: $this->timelineResourceFactory->createLinks($this->routes, ['id' => $this->contactId], $timeline),
         );
     }

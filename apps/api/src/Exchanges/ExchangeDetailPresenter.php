@@ -8,6 +8,7 @@ use App\Contacts\Resource\InterlocutorResource;
 use App\Exchanges\Resource\AttachmentLinksResource;
 use App\Exchanges\Resource\AttachmentResource;
 use App\Exchanges\Resource\ExchangeDetailLinksResource;
+use App\Prospecting\Resource\CampaignOfExchangeResource;
 use App\Security\IntentLinks;
 use App\Security\User;
 use App\Shared\Links;
@@ -26,8 +27,9 @@ use Prospecter\Core\Prospecting\Application\OrganizationSheet;
  *   moment is still in the future (ADR 0135);
  * - the other intents need the right to manage personal data.
  *
- * Each link names its intent, its route, and the role its controller requires beyond reaching the exchange. Those who
- * read the campaigns get a link to the campaign the exchange was logged in, while the campaign exists (ADR 0152).
+ * Each link names its intent, its route, and the role its controller requires beyond reaching the exchange. The
+ * exchange shows the campaign it was logged in under the name Campaigns gave it for this call. Those who read the
+ * campaigns get a link to it, while Campaigns still names it (ADR 0152).
  * Those who manage personal data get a link that opens an imported exchange's message in Gmail (ADR 0174). The
  * presenter is built for one call. It keeps what Prospecting shows: the exchange, its links and the organization
  * itself when the exchange has no contact (ADR 0085, 0217).
@@ -62,7 +64,12 @@ final class ExchangeDetailPresenter implements ViewExchangeOutput
     /** @var list<AttachmentResource> */
     public private(set) array $attachments = [];
 
-    public function __construct(private readonly Links $routes, private readonly IntentLinks $intentLinks)
+    public private(set) ?CampaignOfExchangeResource $campaign = null;
+
+    /**
+     * @param array<string, string> $campaignNames by campaign id, as Campaigns names them (`CampaignNames`)
+     */
+    public function __construct(private readonly Links $routes, private readonly IntentLinks $intentLinks, private readonly array $campaignNames)
     {
     }
 
@@ -70,6 +77,7 @@ final class ExchangeDetailPresenter implements ViewExchangeOutput
     {
         $this->exchange = $exchange;
         $this->organizationItself = $organizationItself;
+        $this->campaign = null === $exchange->campaignId ? null : new CampaignOfExchangeResource($exchange->campaignId, $this->campaignNames[$exchange->campaignId] ?? null);
         $this->attachments = array_map(fn (AttachmentDetail $attachment): AttachmentResource => $this->presentAttachment($exchange, $attachment), $exchange->attachments);
         $this->links = $this->linksOf($exchange, $organizationItself);
     }
@@ -117,7 +125,7 @@ final class ExchangeDetailPresenter implements ViewExchangeOutput
      */
     private function campaignOf(ExchangeDetail $exchange): ?LinkResource
     {
-        if (null === $exchange->campaignId || null === $exchange->campaignName || !$this->intentLinks->holds(User::PERSONAL_DATA)) {
+        if (null === $exchange->campaignId || !isset($this->campaignNames[$exchange->campaignId]) || !$this->intentLinks->holds(User::PERSONAL_DATA)) {
             return null;
         }
 

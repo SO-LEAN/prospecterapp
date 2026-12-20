@@ -20,7 +20,7 @@ use Prospecter\Core\Prospecting\Application\Timeline\Timeline;
 
 /**
  * Creates what a contact's timeline and an organization's timeline show alike: their exchanges and their links. An
- * exchange's links include its campaign (ADR 0152).
+ * exchange shows its campaign under the name Campaigns gives it, and links it (ADR 0152).
  */
 final readonly class TimelineResourceFactory
 {
@@ -52,9 +52,10 @@ final readonly class TimelineResourceFactory
      * The reader handles an exchange from its line: they mark it done or missed, move it or cancel it, as its state
      * allows.
      *
-     * @param list<string> $offered the names of what the exchange offers its reader
+     * @param list<string>          $offered       the names of what the exchange offers its reader
+     * @param array<string, string> $campaignNames by campaign id, as Campaigns names them (`CampaignNames`)
      */
-    public function createExchange(ExchangeInTimeline $exchange, array $offered = []): ExchangeResource
+    public function createExchange(ExchangeInTimeline $exchange, array $offered = [], array $campaignNames = []): ExchangeResource
     {
         $link = fn (string $intent, string $route): ?LinkResource => $this->intents->shows($intent, $offered) ? $this->links->to($route, ['id' => $exchange->id]) : null;
 
@@ -64,8 +65,8 @@ final readonly class TimelineResourceFactory
             markDone: $link('MarkExchangeDone', 'api_exchanges_mark_done'),
             markMissed: $link('MarkExchangeMissed', 'api_exchanges_mark_missed'),
             cancel: $link('CancelExchange', 'api_exchanges_cancel'),
-            campaign: $this->campaignOf($exchange),
-        ));
+            campaign: $this->campaignOf($exchange, $campaignNames),
+        ), $campaignNames);
     }
 
     /**
@@ -104,17 +105,22 @@ final readonly class TimelineResourceFactory
     /**
      * Links the campaign the exchange was logged in, while Campaigns still names it. Only members who read the
      * campaigns get the link (ADR 0152).
+     *
+     * @param array<string, string> $campaignNames by campaign id
      */
-    private function campaignOf(ExchangeInTimeline $exchange): ?LinkResource
+    private function campaignOf(ExchangeInTimeline $exchange, array $campaignNames = []): ?LinkResource
     {
-        if (null === $exchange->campaignId || null === $exchange->campaignName || !$this->intents->holds(User::PERSONAL_DATA)) {
+        if (null === $exchange->campaignId || !isset($campaignNames[$exchange->campaignId]) || !$this->intents->holds(User::PERSONAL_DATA)) {
             return null;
         }
 
         return $this->links->to('api_campaigns_show', ['id' => $exchange->campaignId]);
     }
 
-    private function exchangeWith(ExchangeInTimeline $exchange, ExchangeLinksResource $links): ExchangeResource
+    /**
+     * @param array<string, string> $campaignNames by campaign id
+     */
+    private function exchangeWith(ExchangeInTimeline $exchange, ExchangeLinksResource $links, array $campaignNames = []): ExchangeResource
     {
         return new ExchangeResource(
             id: $exchange->id,
@@ -132,7 +138,7 @@ final readonly class TimelineResourceFactory
             toRedact: $exchange->toRedact,
             organizationIds: $exchange->organizationIds,
             attachmentCount: $exchange->attachmentCount,
-            campaign: null === $exchange->campaignId ? null : new CampaignOfExchangeResource($exchange->campaignId, $exchange->campaignName),
+            campaign: null === $exchange->campaignId ? null : new CampaignOfExchangeResource($exchange->campaignId, $campaignNames[$exchange->campaignId] ?? null),
             contactToAttach: $exchange->withAContactToAttach,
             bookedByLink: $exchange->bookedByLink,
             importedFrom: $exchange->importedFrom,
