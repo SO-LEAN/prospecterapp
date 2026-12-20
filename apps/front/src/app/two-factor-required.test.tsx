@@ -129,6 +129,24 @@ describe('a second factor the account requires', () => {
     expect(screen.queryByText(THE_BANNER)).not.toBeInTheDocument()
   })
 
+  it('has a newcomer add their second factor before they complete their profile', async () => {
+    theApiAnswers({
+      ...myAccount(true),
+      name: { firstName: null, lastName: null },
+      _links: { ...myAccount(true)._links, changeMyContactDetails: link('/api/me/contact-details', 'PATCH') },
+    })
+    await renderTheSpaAt('/settings/profile')
+
+    const section = await screen.findByRole('region', { name: 'Double authentification' })
+    expect(screen.getByText(THE_BANNER)).toBeInTheDocument()
+    expect(screen.queryByText('Complétez votre profil')).not.toBeInTheDocument()
+    await userEvent.click(within(section).getByRole('button', { name: 'Activer' }))
+    await userEvent.type(await screen.findByLabelText('Code de l’application d’authentification'), '123456')
+    await userEvent.click(screen.getByRole('button', { name: 'Activer la double authentification' }))
+
+    expect(await screen.findByText('Complétez votre profil')).toBeInTheDocument()
+  })
+
   it('lets a member who signs in with a second factor through', async () => {
     theUserPool.authenticatorAppIsOn.mockResolvedValue(true)
     theApiAnswers(myAccount(true))
