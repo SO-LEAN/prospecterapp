@@ -63,6 +63,11 @@ function theApiAnswers(me: Account) {
       '/api/me/sign-in': mySignIn,
       '/api/me/connections': { connections: [], _links: { self: link('/api/me/connections', 'GET') } },
       '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
+      '/api/me/reminders': {
+        enabled: true,
+        minutesBefore: 10,
+        _links: { self: link('/api/me/reminders', 'GET') },
+      },
     }
     return Response.json(answers[pathname] ?? { items: [], _links: {} })
   })
@@ -74,6 +79,9 @@ const SETUP: AuthenticatorAppSetup = {
 }
 
 const THE_BANNER = 'Votre compte exige la double authentification : activez-la pour continuer.'
+
+/** The page reads again once the app is on: the gate opens, then the router runs the page's reads again. */
+const THE_PAGE_READ_AGAIN = { timeout: 3_000 }
 
 /** My profile's page, as it opens once nothing stops me. */
 const myProfileOpens = () => screen.findByText('Photo de profil')
@@ -145,6 +153,32 @@ describe('a second factor the account requires', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Activer la double authentification' }))
 
     expect(await screen.findByText('Complétez votre profil')).toBeInTheDocument()
+  })
+
+  it('reads again what the API refused while the member had no second factor', async () => {
+    theApiAnswers(myAccount(true))
+    const answerAsUsual = theApi.getMockImplementation()
+    theApi.mockImplementation(async (input, init) => {
+      const { pathname } = new URL(input instanceof Request ? input.url : String(input))
+      const refused =
+        !['/api/me', '/api/me/sign-in'].includes(pathname) && !(await theUserPool.authenticatorAppIsOn())
+      return refused
+        ? Response.json(
+            { title: 'Forbidden', status: 403, reason: 'secondFactorRequired', violations: [] },
+            { status: 403 },
+          )
+        : (answerAsUsual?.(input, init) ?? Response.error())
+    })
+    await renderTheSpaAt('/settings/reminders')
+
+    const section = await screen.findByRole('region', { name: 'Double authentification' })
+    await userEvent.click(within(section).getByRole('button', { name: 'Activer' }))
+    await userEvent.type(await screen.findByLabelText('Code de l’application d’authentification'), '123456')
+    await userEvent.click(screen.getByRole('button', { name: 'Activer la double authentification' }))
+
+    expect(
+      await screen.findByRole('switch', { name: 'Me rappeler mes échanges planifiés' }, THE_PAGE_READ_AGAIN),
+    ).toBeChecked()
   })
 
   it('lets a member who signs in with a second factor through', async () => {
