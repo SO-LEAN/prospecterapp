@@ -72,6 +72,12 @@ final class MyDayContext implements Context
         Expect::same($table->getColumnsHash(), array_map(fn (ExchangeInTimeline $exchange): array => ['échange' => self::describe($exchange), ...$this->shownInterlocutorOf($exchange, $this->myDay()->interlocutors)], $this->myDay()->today));
     }
 
+    #[Then('il montre ensuite, avec :')]
+    public function itShowsNextWith(TableNode $table): void
+    {
+        Expect::same($table->getColumnsHash(), array_map(fn (ExchangeInTimeline $exchange): array => ['échange' => self::describe($exchange), ...$this->shownInterlocutorOf($exchange, $this->myDay()->interlocutors)], $this->myDay()->next));
+    }
+
     #[Then('/^les (?<count>\d+) prochains rendez-vous, du plus proche au plus lointain$/')]
     public function theNextMeetings(int $count): void
     {
