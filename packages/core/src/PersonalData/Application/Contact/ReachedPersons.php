@@ -2,15 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Prospecter\Core\PersonalData\Application;
+namespace Prospecter\Core\PersonalData\Application\Contact;
 
+use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\PersonalData\Contract\Service\NameContacts\ContactNameResponse;
 use Prospecter\Core\SharedKernel\Domain\Contact\InvalidPhoneNumber;
 use Prospecter\Core\SharedKernel\Domain\Contact\PhoneNumber;
 
 /**
- * The persons a reader reaches among the ids asked, each on the card the reader reads, unmasked or masked. A masked
- * card gives neither its e-mail nor its phone.
+ * The persons a reader reaches among the ids asked. Each one comes as a card, unmasked or masked, as the reader reads
+ * it. A masked card gives neither its e-mail nor its phone.
  */
 final readonly class ReachedPersons
 {
