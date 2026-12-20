@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mutationsToastingTheirRefusals } from '@/app/query-client'
+import { useImpersonation } from '@/shared/auth/impersonation'
 import { Toaster } from '@/shared/ui/sonner'
 import type { Account } from '../mutations'
 import { accountQuery } from '../queries'
@@ -14,11 +15,21 @@ const theApi = vi.hoisted(() => {
   return fetch
 })
 
+const myAuthenticatorAppIsOn = vi.hoisted(() => vi.fn<() => Promise<boolean>>())
+
 vi.mock('@/shared/auth/session', () => ({
-  session: { accessToken: async () => null, renewedAccessToken: async () => null },
+  session: {
+    accessToken: async () => null,
+    renewedAccessToken: async () => null,
+    authenticatorAppIsOn: myAuthenticatorAppIsOn,
+  },
 }))
 
-afterEach(() => theApi.mockReset())
+beforeEach(() => myAuthenticatorAppIsOn.mockResolvedValue(true))
+afterEach(() => {
+  theApi.mockReset()
+  useImpersonation.getState().stop()
+})
 
 const REQUIRE = { href: '/api/me/two-factor-requirement', method: 'PUT' }
 const STOP_REQUIRING = { href: '/api/me/two-factor-requirement', method: 'DELETE' }
@@ -84,11 +95,58 @@ describe('TwoFactorRequirementSection', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
-  it('requires it for every member, then keeps the account the API answers', async () => {
+  it('asks to confirm the requirement, and says what the members without it will do', async () => {
+    const user = renderTheRequirement(anAccount(false, AN_ADMINISTRATORS_LINKS))
+
+    await user.click(screen.getByRole('button', { name: 'Exiger pour tous les membres' }))
+
+    const confirmation = screen.getByRole('dialog', {
+      name: 'Exiger la double authentification pour tous les membres ?',
+    })
+    expect(confirmation).toHaveAccessibleDescription(
+      'Les membres sans double authentification devront l’activer avant de continuer.',
+    )
+    expect(theApi).not.toHaveBeenCalled()
+  })
+
+  it('tells me that I turn it on at once when my own authenticator app is off', async () => {
+    myAuthenticatorAppIsOn.mockResolvedValue(false)
+    const user = renderTheRequirement(anAccount(false, AN_ADMINISTRATORS_LINKS))
+
+    await user.click(screen.getByRole('button', { name: 'Exiger pour tous les membres' }))
+
+    expect(
+      await screen.findByText('Vous ne l’avez pas activée : vous devrez l’activer tout de suite.'),
+    ).toBeInTheDocument()
+  })
+
+  it('tells me nothing about my own authenticator app once it is on', async () => {
+    const user = renderTheRequirement(anAccount(false, AN_ADMINISTRATORS_LINKS))
+
+    await user.click(screen.getByRole('button', { name: 'Exiger pour tous les membres' }))
+
+    await vi.waitFor(() => expect(myAuthenticatorAppIsOn).toHaveBeenCalled())
+    expect(screen.queryByText(/vous devrez l’activer tout de suite/)).not.toBeInTheDocument()
+  })
+
+  it('tells the super administrator in a member’s place nothing about their own authenticator app', async () => {
+    myAuthenticatorAppIsOn.mockResolvedValue(false)
+    useImpersonation.getState().start({ id: 'a-member', loginEmail: 'camille.martin@example.com' })
+    const user = renderTheRequirement(anAccount(false, AN_ADMINISTRATORS_LINKS))
+
+    await user.click(screen.getByRole('button', { name: 'Exiger pour tous les membres' }))
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(myAuthenticatorAppIsOn).not.toHaveBeenCalled()
+    expect(screen.queryByText(/vous devrez l’activer tout de suite/)).not.toBeInTheDocument()
+  })
+
+  it('requires it for every member once confirmed, then keeps the account the API answers', async () => {
     theApi.mockResolvedValue(Response.json(anAccount(true, AN_ADMINISTRATORS_LINKS)))
     const user = renderTheRequirement(anAccount(false, AN_ADMINISTRATORS_LINKS))
 
     await user.click(screen.getByRole('button', { name: 'Exiger pour tous les membres' }))
+    await user.click(screen.getByRole('button', { name: 'Exiger' }))
 
     await vi.waitFor(() => expect(theChangeSent()).toBe('PUT /api/me/two-factor-requirement'))
     await vi.waitFor(() =>
@@ -96,6 +154,16 @@ describe('TwoFactorRequirementSection', () => {
         anAccount(true, AN_ADMINISTRATORS_LINKS),
       ),
     )
+  })
+
+  it('changes nothing when the requirement is cancelled', async () => {
+    const user = renderTheRequirement(anAccount(false, AN_ADMINISTRATORS_LINKS))
+
+    await user.click(screen.getByRole('button', { name: 'Exiger pour tous les membres' }))
+    await user.click(screen.getByRole('button', { name: 'Annuler' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(theApi).not.toHaveBeenCalled()
   })
 
   it('stops requiring it, once required', async () => {
