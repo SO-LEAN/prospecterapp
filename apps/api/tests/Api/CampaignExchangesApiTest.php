@@ -9,6 +9,7 @@ use Prospecter\Core\Accounts\Domain\Model\Role;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tests\App\Base\ApiTestCase;
+use Tests\App\Base\DeliversThroughTheOutbox;
 use Tests\App\Base\ReadsResources;
 
 /**
@@ -18,10 +19,12 @@ use Tests\App\Base\ReadsResources;
 #[Group('api')]
 class CampaignExchangesApiTest extends ApiTestCase
 {
+    use DeliversThroughTheOutbox;
     use ReadsResources;
 
     private const string TAG = '#CAMPAIGN_155';
 
+    private string $organization;
     private string $ada;
     private string $alan;
 
@@ -29,10 +32,16 @@ class CampaignExchangesApiTest extends ApiTestCase
     {
         parent::setUp();
         $this->login();
-        $organization = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'ACME']]), 'id');
-        $this->requestJson('POST', '/api/organizations/'.$organization.'/tags', ['tags' => [self::TAG]]);
-        $this->ada = $this->aContactOf($organization, 'Ada', 'Lovelace', 'ada@acme.test');
-        $this->alan = $this->aContactOf($organization, 'Alan', 'Turing', 'alan@acme.test');
+        $this->organization = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'ACME']]), 'id');
+        $this->requestJson('POST', '/api/organizations/'.$this->organization.'/tags', ['tags' => [self::TAG]]);
+        $this->ada = $this->aContactOf($this->organization, 'Ada', 'Lovelace', 'ada@acme.test');
+        $this->alan = $this->aContactOf($this->organization, 'Alan', 'Turing', 'alan@acme.test');
+    }
+
+    protected function tearDown(): void
+    {
+        $this->deliverAsTheTestsDo();
+        parent::tearDown();
     }
 
     public function testARecipientProcessedLinksTheExchangeNotedForThem(): void
@@ -132,6 +141,40 @@ class CampaignExchangesApiTest extends ApiTestCase
         $this->assertArrayNotHasKey('campaign', self::recordAt($this->inTheTimelineOf($this->ada), '_links'));
     }
 
+    public function testAnExchangeOfAnOrganizationTimelineNamesItsCampaignAndLinksIt(): void
+    {
+        $campaign = $this->aStartedCampaign();
+        $this->anExchangeNotedFor($campaign, $this->ada);
+
+        $exchange = self::recordAt($this->requestJson('GET', '/api/organizations/'.$this->organization.'/exchanges'), 'items', 0, 'exchange');
+
+        $this->assertSame([['id' => $campaign, 'name' => 'Relance'], ['href' => '/api/campaigns/'.$campaign, 'method' => 'GET']], [$exchange['campaign'], self::valueAt($exchange, '_links', 'campaign')]);
+    }
+
+    public function testAnExchangeOfATimelineShowsACampaignErasedSinceUnnamedAndUnlinked(): void
+    {
+        $campaign = $this->aStartedCampaign();
+        $this->anExchangeNotedFor($campaign, $this->ada);
+        $this->eraseBeforeItsExchangesForgetIt($campaign);
+
+        $exchange = $this->inTheTimelineOf($this->ada);
+
+        $this->assertSame(['id' => $campaign, 'name' => null], $exchange['campaign']);
+        $this->assertArrayNotHasKey('campaign', self::recordAt($exchange, '_links'));
+    }
+
+    public function testAnExchangeShowsACampaignErasedSinceUnnamedAndUnlinked(): void
+    {
+        $campaign = $this->aStartedCampaign();
+        $path = $this->anExchangeNotedFor($campaign, $this->ada);
+        $this->eraseBeforeItsExchangesForgetIt($campaign);
+
+        $exchange = $this->requestJson('GET', $path);
+
+        $this->assertSame(['id' => $campaign, 'name' => null], $exchange['campaign']);
+        $this->assertArrayNotHasKey('campaign', self::recordAt($exchange, '_links'));
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -171,6 +214,15 @@ class CampaignExchangesApiTest extends ApiTestCase
     private function aContactOf(string $organization, string $firstName, string $lastName, string $email): string
     {
         return self::stringAt($this->requestJson('POST', '/api/contacts', ['name' => ['firstName' => $firstName, 'lastName' => $lastName], 'contactDetails' => ['email' => $email], 'organizationIds' => [$organization]]), 'id');
+    }
+
+    /**
+     * The erasure stays in the outbox, so the exchanges still keep the campaign's id that Campaigns no longer names.
+     */
+    private function eraseBeforeItsExchangesForgetIt(string $campaign): void
+    {
+        $this->deliverThroughTheOutbox();
+        $this->eraseByTheOperations($campaign);
     }
 
     private function eraseByTheOperations(string $campaign): void
