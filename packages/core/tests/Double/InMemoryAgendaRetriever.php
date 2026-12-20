@@ -35,16 +35,30 @@ final readonly class InMemoryAgendaRetriever implements AgendaRetriever
         return $this->planned($holder, static fn (\DateTimeImmutable $at): bool => $at > $from && $at < $until);
     }
 
+    /**
+     * Returns the exchanges the prospector planned that happen in the period, soonest first. The period's start is
+     * included.
+     *
+     * @return list<ExchangeInTimeline>
+     */
     public function plannedIn(Prospector $holder, CalendarPeriod $period): array
     {
         return $this->planned($holder, static fn (\DateTimeImmutable $at): bool => $at >= $period->from && $at < $period->until);
     }
 
+    /**
+     * Returns the first `count` exchanges the prospector planned that happen at `from` or later, soonest first.
+     *
+     * @return list<ExchangeInTimeline>
+     */
     public function firstPlannedFrom(Prospector $holder, \DateTimeImmutable $from, int $count): array
     {
         return array_slice($this->planned($holder, static fn (\DateTimeImmutable $at): bool => $at >= $from), 0, $count);
     }
 
+    /**
+     * Counts the exchanges the prospector planned that start after `from`.
+     */
     public function countPlannedAfter(Prospector $holder, \DateTimeImmutable $from): int
     {
         return count($this->planned($holder, static fn (\DateTimeImmutable $at): bool => $at > $from));

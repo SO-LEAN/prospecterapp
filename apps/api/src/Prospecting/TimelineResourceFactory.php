@@ -13,7 +13,6 @@ use App\Security\User;
 use App\Shared\Links;
 use App\Shared\Resource\LinkResource;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\Calendar;
-use Prospecter\Core\Prospecting\Application\Agenda\ViewMyDay\MyDay;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewWhatIsToProcess\WhatIsToProcess;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\Timeline;
@@ -82,10 +81,8 @@ final readonly class TimelineResourceFactory
     /**
      * In its holder's day, the holder marks an exchange done or missed once its time has come.
      */
-    public function createDayExchange(ExchangeInTimeline $exchange, MyDay $myDay): ExchangeResource
+    public function createDayExchange(ExchangeInTimeline $exchange, bool $toHandle): ExchangeResource
     {
-        $toHandle = in_array($exchange->id, $myDay->toHandle, true);
-
         return $this->exchangeWith($exchange, new ExchangeLinksResource(
             $this->links->to('api_exchanges_show', ['id' => $exchange->id]),
             markDone: $toHandle ? $this->links->to('api_exchanges_mark_done', ['id' => $exchange->id]) : null,

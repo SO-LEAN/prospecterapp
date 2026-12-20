@@ -9,7 +9,7 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Prospecting\Application\Agenda\ViewMyDay\MyDay;
+use Prospecter\Core\Prospecting\Application\Agenda\MyDay;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewMyDay\ViewMyDay;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanExchange\PlanExchange;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
@@ -36,6 +36,8 @@ final class MyDayContext implements Context
 
     private ?MyDay $myDay = null;
 
+    private \DateTimeImmutable $readAt;
+
     /** @var list<\DateTimeImmutable> the meetings planned on the following days, the soonest first */
     private array $meetingsToCome = [];
 
@@ -57,7 +59,8 @@ final class MyDayContext implements Context
     public function iViewMyDashboard(): void
     {
         $today = $this->application->now()->setTime(0, 0);
-        $this->myDay = $this->application->viewMyDay(new ViewMyDay($this->application->signedIn(), $today, $today->modify('+1 day'), $this->application->now()));
+        $this->readAt = $this->application->now();
+        $this->myDay = $this->application->viewMyDay(new ViewMyDay($this->application->signedIn(), $today, $today->modify('+1 day'), $this->readAt));
     }
 
     #[Then('/^il montre aujourd\'hui (?<exchanges>.+)$/')]
@@ -96,7 +99,7 @@ final class MyDayContext implements Context
     #[Then('/^(?<toHandle>'.self::ANY_SHOWN.') de (?<toHandleTime>\S+) est à traiter, (?<notToHandle>'.self::ANY_SHOWN.') de (?<notToHandleTime>\S+) ne l\'est pas$/')]
     public function oneIsToHandle(string $toHandle, string $toHandleTime, string $notToHandle, string $notToHandleTime): void
     {
-        $toHandleNow = array_map(self::describe(...), array_filter($this->myDay()->today, fn (ExchangeInTimeline $exchange): bool => in_array($exchange->id, $this->myDay()->toHandle, true)));
+        $toHandleNow = array_map(self::describe(...), array_filter($this->myDay()->today, fn (ExchangeInTimeline $exchange): bool => in_array($exchange->id, $this->myDay()->toHandleAt($this->readAt), true)));
 
         Expect::same([sprintf('%s de %s', $toHandle, $toHandleTime)], array_values($toHandleNow));
         Expect::that(!in_array(sprintf('%s de %s', $notToHandle, $notToHandleTime), $toHandleNow, true), sprintf('%s de %s is not to handle', $notToHandle, $notToHandleTime));
