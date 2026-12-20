@@ -8,6 +8,7 @@ use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Prospecter\Core\Campaigns\Application\Port\OrganizationTagSources;
 use Prospecter\Core\Campaigns\Application\Port\TagsRetriever;
+use Prospecter\Core\Campaigns\Application\Tagging\SuggestedTags;
 use Prospecter\Core\Campaigns\Domain\Model\HolderKind;
 use Prospecter\Core\Campaigns\Domain\Model\OrganizationId;
 use Prospecter\Core\Campaigns\Domain\Model\Tag;
@@ -50,14 +51,25 @@ final readonly class DynamoTagsRetriever implements TagsRetriever
         return array_map(static fn (OrganizationId $organization): OrganizationTagSources => new OrganizationTagSources($organization->value, $tags[$organization->value] ?? [], $localities[$organization->value] ?? null), $organizations);
     }
 
-    public function carriedIn(AccountId $accountId): array
+    public function suggestedIn(AccountId $accountId): SuggestedTags
+    {
+        return new SuggestedTags($this->carriedIn($accountId), $this->localitiesIn($accountId));
+    }
+
+    /**
+     * @return list<string> every tag that the account's organizations and contacts carry, once each
+     */
+    private function carriedIn(AccountId $accountId): array
     {
         $taggings = Typed::documents(array_column($this->campaignsTable->queryBetween(CampaignsKeys::account($accountId->value), null, ...CampaignsKeys::taggings()), 'tagging'));
 
         return array_values(array_unique(self::marked(array_merge([], ...array_map(static fn (array $tagging): array => Typed::strings($tagging['tags']), $taggings)))));
     }
 
-    public function localitiesIn(AccountId $accountId): array
+    /**
+     * @return list<array{municipalityCode: ?string, country: ?string}> where each organization the account prospects is
+     */
+    private function localitiesIn(AccountId $accountId): array
     {
         $facts = $this->campaignsTable->queryBetween(CampaignsKeys::account($accountId->value), null, ...CampaignsKeys::organizationFacts());
 

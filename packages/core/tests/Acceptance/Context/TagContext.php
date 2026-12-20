@@ -107,13 +107,13 @@ final class TagContext implements Context
     #[Then('les tags automatiques proposés de mon compte sont :tags')]
     public function theProposedAutomaticTagsAre(string $tags): void
     {
-        Expect::same($tags, implode(' ', $this->suggested()->automatic));
+        Expect::same($tags, implode(' ', $this->suggested()->automatic()));
     }
 
     #[Then('les tags automatiques proposés pour chercher mes organisations sont :tags')]
     public function theProposedAutomaticTagsOfTheOrganizationsAre(string $tags): void
     {
-        Expect::same($tags, implode(' ', $this->suggested()->ofOrganizations));
+        Expect::same($tags, implode(' ', $this->suggested()->ofOrganizations()));
     }
 
     #[Then('les tags de :holder sont :tags')]
@@ -142,18 +142,18 @@ final class TagContext implements Context
         $read = [];
 
         foreach ($table->getColumnsHash() as $row) {
-            $tags = self::MINE === $row['famille'] ? $suggested->own : ($suggested->predefined[self::FAMILIES[$row['famille']]] ?? []);
+            $tags = self::MINE === $row['famille'] ? $suggested->own() : ($suggested->predefined()[self::FAMILIES[$row['famille']]] ?? []);
             $read[] = ['famille' => $row['famille'], 'tags' => implode(' ', $tags)];
         }
 
         Expect::same(array_map(static fn (array $row): array => ['famille' => $row['famille'], 'tags' => trim($row['tags'])], $table->getColumnsHash()), $read);
-        Expect::same(array_values(self::FAMILIES), array_keys($suggested->predefined));
+        Expect::same(array_values(self::FAMILIES), array_keys($suggested->predefined()));
     }
 
     #[Then('les tags proposés de mon compte sont, parmi les miens, :tags')]
     public function myOwnProposedTagsAre(string $tags): void
     {
-        Expect::same($tags, implode(' ', $this->suggested()->own));
+        Expect::same($tags, implode(' ', $this->suggested()->own()));
     }
 
     #[Then('aucun tag n\'est gardé pour :holder')]
@@ -209,7 +209,7 @@ final class TagContext implements Context
     {
         $suggested = $this->suggested();
 
-        return [...array_merge(...array_values($suggested->predefined)), ...$suggested->own];
+        return [...array_merge(...array_values($suggested->predefined())), ...$suggested->own()];
     }
 
     private function suggested(): SuggestedTags

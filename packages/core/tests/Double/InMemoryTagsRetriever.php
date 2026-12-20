@@ -6,6 +6,7 @@ namespace Tests\Core\Double;
 
 use Prospecter\Core\Campaigns\Application\Port\OrganizationTagSources;
 use Prospecter\Core\Campaigns\Application\Port\TagsRetriever;
+use Prospecter\Core\Campaigns\Application\Tagging\SuggestedTags;
 use Prospecter\Core\Campaigns\Domain\Model\Holder;
 use Prospecter\Core\Campaigns\Domain\Model\OrganizationFact;
 use Prospecter\Core\Campaigns\Domain\Model\OrganizationId;
@@ -31,12 +32,23 @@ final readonly class InMemoryTagsRetriever implements TagsRetriever
         return array_map(fn (OrganizationId $organization): OrganizationTagSources => $this->sourcesOf($accountId, $organization), $organizations);
     }
 
-    public function carriedIn(AccountId $accountId): array
+    public function suggestedIn(AccountId $accountId): SuggestedTags
+    {
+        return new SuggestedTags($this->carriedIn($accountId), $this->localitiesIn($accountId));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function carriedIn(AccountId $accountId): array
     {
         return array_values(array_unique(array_merge([], ...array_map(self::tagsOf(...), $this->database->taggingsOf($accountId->value)))));
     }
 
-    public function localitiesIn(AccountId $accountId): array
+    /**
+     * @return list<array{municipalityCode: ?string, country: ?string}>
+     */
+    private function localitiesIn(AccountId $accountId): array
     {
         $present = array_filter($this->database->campaignsFactsOf($accountId->value), static fn (object $fact): bool => $fact instanceof OrganizationFact && $fact->present);
 

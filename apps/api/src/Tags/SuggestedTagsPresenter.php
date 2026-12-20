@@ -18,10 +18,10 @@ final class SuggestedTagsPresenter implements ViewSuggestedTagsOutput
     {
         $families = [];
 
-        foreach ($suggested->predefined as $family => $tags) {
+        foreach ($suggested->predefined() as $family => $tags) {
             $families[] = new TagFamilyResource($family, $tags);
         }
 
-        $this->resource = new SuggestedTagsResource($families, $suggested->own, $suggested->automatic, $suggested->geographic, $suggested->ofOrganizations);
+        $this->resource = new SuggestedTagsResource($families, $suggested->own(), $suggested->automatic(), $suggested->geographic(), $suggested->ofOrganizations());
     }
 }

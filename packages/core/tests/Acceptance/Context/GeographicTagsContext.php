@@ -156,7 +156,7 @@ final class GeographicTagsContext implements Context
     {
         $suggested = $this->application->viewSuggestedTags(new ViewSuggestedTags($this->application->signedIn()));
 
-        Expect::same($tags, implode(' ', $suggested->automatic ?? []));
+        Expect::same($tags, implode(' ', $suggested?->automatic() ?? []));
     }
 
     #[Then('les tags géographiques de mon compte sont :tags')]
@@ -164,7 +164,7 @@ final class GeographicTagsContext implements Context
     {
         $suggested = $this->application->viewSuggestedTags(new ViewSuggestedTags($this->application->signedIn()));
 
-        Expect::same($tags, implode(' ', $suggested->geographic ?? []));
+        Expect::same($tags, implode(' ', $suggested?->geographic() ?? []));
     }
 
     #[Then('aucune organisation n\'a été géocodée à nouveau')]
