@@ -41,15 +41,6 @@ final readonly class Timeline
     }
 
     /**
-     * @param array<string, string> $names the campaigns' names, by id
-     */
-    #[\NoDiscard]
-    public function withCampaignsNamed(array $names): self
-    {
-        return clone ($this, ['exchanges' => array_map(static fn (ExchangeInTimeline $exchange): ExchangeInTimeline => $exchange->withCampaignNamed($names), $this->exchanges)]);
-    }
-
-    /**
      * @param list<string> $possibleIntents what the timeline offers its reader, by name
      */
     #[\NoDiscard]

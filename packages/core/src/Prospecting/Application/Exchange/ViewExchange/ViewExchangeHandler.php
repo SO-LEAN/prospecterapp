@@ -8,24 +8,21 @@ use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\Prospecting\Application\Port\ExchangeDetailRetriever;
 use Prospecter\Core\Prospecting\Application\Port\OrganizationSheetRetriever;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
-use Prospecter\Core\Prospecting\Domain\Model\CampaignId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
-use Prospecter\Core\Prospecting\Domain\Model\Prospector;
-use Prospecter\Core\Prospecting\Domain\Port\CampaignNames;
 use Prospecter\Core\Prospecting\Domain\Port\Prospectors;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Reads an exchange's detail. The campaign it was logged in has the name Campaigns gives it now (ADR 0145, 0152).
+ * Reads an exchange's detail. It gives its campaign's id, and the API asks Campaigns for the campaign's name
+ * (ADR 0145, 0217).
  */
 final readonly class ViewExchangeHandler implements QueryHandler
 {
     public function __construct(
         private ExchangeDetailRetriever $exchangeDetailRetriever,
         private Prospectors $prospectors,
-        private CampaignNames $campaignNames,
         private OrganizationSheetRetriever $organizationSheetRetriever,
     ) {
     }
@@ -35,7 +32,7 @@ final readonly class ViewExchangeHandler implements QueryHandler
         $prospector = $this->prospectors->prospectorFrom(new MemberId($query->prospectorId));
         $exchange = $this->exchangeDetailRetriever->get(new ExchangeId($query->id), $prospector, $query->asOf, $query->movedFrom);
 
-        $output->present($this->withItsCampaignNamed($exchange, $prospector), $this->organizationItselfOf($exchange));
+        $output->present($exchange, $this->organizationItselfOf($exchange));
     }
 
     /**
@@ -54,10 +51,5 @@ final readonly class ViewExchangeHandler implements QueryHandler
         } catch (UnknownOrganization) {
             return null;
         }
-    }
-
-    private function withItsCampaignNamed(ExchangeDetail $exchange, Prospector $reader): ExchangeDetail
-    {
-        return null === $exchange->campaignId ? $exchange : $exchange->withCampaignNamed($this->campaignNames->of([new CampaignId($exchange->campaignId)], $reader->accountId));
     }
 }

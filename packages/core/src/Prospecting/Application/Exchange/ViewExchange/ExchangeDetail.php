@@ -15,8 +15,7 @@ namespace Prospecter\Core\Prospecting\Application\Exchange\ViewExchange;
  * - the files attached to it. A reader without the right to manage personal data gets the text flagged and the
  *   files hidden, only counted;
  * - once its contact is forgotten, what still needs redacting, and who declared it redacted;
- * - the campaign it was logged in, with the name Campaigns gives it now, or none once the campaign is erased
- *   (ADR 0152);
+ * - the id of the campaign it was logged in, or none once the campaign is erased (ADR 0152, 0235);
  * - whether its contact booked it through its holder's public link (ADR 0164);
  * - for every reader, the provider of the mailbox it was imported from, or none when it was not imported;
  * - the id the provider gives its message in the importing mailbox, which opens the message there. An exchange
@@ -60,20 +59,10 @@ final readonly class ExchangeDetail
         public int $hiddenAttachments,
         public array $possibleIntents,
         public ?string $campaignId = null,
-        public ?string $campaignName = null,
         public bool $bookedByLink = false,
         public ?string $importedFrom = null,
         public ?string $providerMessageId = null,
         public bool $createdByAnAI = false,
     ) {
-    }
-
-    /**
-     * @param array<string, string> $names the campaigns' names, by identity
-     */
-    #[\NoDiscard]
-    public function withCampaignNamed(array $names): self
-    {
-        return clone ($this, ['campaignName' => $names[(string) $this->campaignId] ?? null]);
     }
 }

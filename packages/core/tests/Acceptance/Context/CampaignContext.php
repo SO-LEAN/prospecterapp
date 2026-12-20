@@ -551,7 +551,7 @@ final class CampaignContext implements Context
     {
         $exchange = $this->notedExchange();
 
-        Expect::same(['call', $this->campaignIds[$name], $name], [$exchange->channel, $exchange->campaignId, $exchange->campaignName]);
+        Expect::same(['call', $this->campaignIds[$name]], [$exchange->channel, $exchange->campaignId]);
     }
 
     #[Then('le fait publié de cet échange nomme la campagne :name et le contact :contact')]
@@ -611,12 +611,12 @@ final class CampaignContext implements Context
         Expect::same([], array_map(static fn (\Throwable $failure): string => $failure->getMessage(), $this->application->events->failuresOf(ExchangeFactsChanged::class)));
     }
 
-    #[Then('il vient de la campagne :name, avec un lien vers elle')]
+    #[Then('il vient de la campagne :name')]
     public function itComesFromTheCampaign(string $name): void
     {
         $detail = $this->detail ?? throw new \LogicException(sprintf('The exchange was refused: %s', $this->application->refusal()?->getMessage()));
 
-        Expect::same([$this->campaignIdOf($name), $name], [$detail->campaignId, $detail->campaignName]);
+        Expect::same($this->campaignIdOf($name), $detail->campaignId);
     }
 
     #[When('je supprime l\'échange de :contact')]
@@ -695,7 +695,7 @@ final class CampaignContext implements Context
     {
         $exchange = $this->notedExchange();
 
-        Expect::same([$contact, null, null], [$this->notedWith, $exchange->campaignId, $exchange->campaignName]);
+        Expect::same([$contact, null], [$this->notedWith, $exchange->campaignId]);
     }
 
     #[Then('le fait publié de cet échange, absent, nomme la campagne :name et le contact :contact')]

@@ -20,7 +20,7 @@ Fonctionnalité: Le lien entre une campagne et ses échanges
 
   Scénario: L'échange mène à sa campagne
     Quand je consulte l'échange de "Ada Lovelace"
-    Alors il vient de la campagne "Relance", avec un lien vers elle
+    Alors il vient de la campagne "Relance"
 
   Scénario: Supprimer l'échange remet le destinataire à traiter
     Quand je supprime l'échange de "Ada Lovelace"

@@ -553,7 +553,6 @@ use Prospecter\Core\Prospecting\Application\Policy\TrackContactFollowUpPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\TrackFollowUpPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\TrackOpportunityPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\TransferToDoOfTransferredContactPolicy;
-use Prospecter\Core\Prospecting\Application\Timeline\CampaignsOfTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\KeptOrganizationTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\KeptTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\OrganizationTimeline;
@@ -713,7 +712,6 @@ use Tests\Core\Double\AccountsTaggedAccounts;
 use Tests\Core\Double\AccountsTaggers;
 use Tests\Core\Double\BookingBookedAppointments;
 use Tests\Core\Double\BookingBookers;
-use Tests\Core\Double\CampaignsCampaignNames;
 use Tests\Core\Double\CampaignsCampaignRecipients;
 use Tests\Core\Double\CampaignsTaggedOrganizations;
 use Tests\Core\Double\ConnectorsConnectedCalendars;
@@ -979,8 +977,6 @@ final class Application
     private readonly WhichRecipientsArePendingHandler $whichRecipientsArePendingService;
     private readonly NameCampaignsHandler $nameCampaignsService;
     private readonly CampaignsCampaignRecipients $campaignRecipients;
-    private readonly CampaignsOfTimeline $campaignsOfTimeline;
-    private readonly CampaignsCampaignNames $campaignNames;
     private readonly AccountsCampaigners $campaigners;
     private readonly Addressees $addressees;
     private readonly ProspectingCampaignExchanges $campaignExchanges;
@@ -1140,8 +1136,6 @@ final class Application
         $this->whichRecipientsArePendingService = new WhichRecipientsArePendingHandler($this->campaignSheetRetriever);
         $this->nameCampaignsService = new NameCampaignsHandler($this->campaignSheetRetriever);
         $this->campaignRecipients = new CampaignsCampaignRecipients($this->whichRecipientsArePendingService);
-        $this->campaignNames = new CampaignsCampaignNames($this->nameCampaignsService);
-        $this->campaignsOfTimeline = new CampaignsOfTimeline($this->campaignNames);
         $this->campaigners = new AccountsCampaigners($this->viewMembersService);
         $this->addressees = new Addressees(new PersonalDataAddresseeNames($this->nameContactsService), new ProspectingAddresseeOrganizations($this->nameOrganizationsOfContactsService));
         $this->campaignExchanges = new ProspectingCampaignExchanges(new WhichContactsHaveExchangesOfCampaignHandler($this->exchanges));
@@ -1727,14 +1721,14 @@ final class Application
     {
         $kept = new KeptTimeline();
 
-        return $this->ask(new ViewTimelineHandler($this->timelineRetriever, $this->prospectors, $this->campaignsOfTimeline, $this->contactOrganizations), $query, $kept) ? $kept->timeline : null;
+        return $this->ask(new ViewTimelineHandler($this->timelineRetriever, $this->prospectors, $this->contactOrganizations), $query, $kept) ? $kept->timeline : null;
     }
 
     public function viewOrganizationTimeline(ViewOrganizationTimeline $query): ?OrganizationTimeline
     {
         $kept = new KeptOrganizationTimeline();
 
-        return $this->ask(new ViewOrganizationTimelineHandler($this->timelineRetriever, $this->organizationSheetRetriever, $this->prospectors, $this->campaignsOfTimeline), $query, $kept) ? $kept->timeline : null;
+        return $this->ask(new ViewOrganizationTimelineHandler($this->timelineRetriever, $this->organizationSheetRetriever, $this->prospectors), $query, $kept) ? $kept->timeline : null;
     }
 
     public function viewExchangesToRedact(ViewExchangesToRedact $query): ?OrganizationTimeline
@@ -1945,7 +1939,7 @@ final class Application
     {
         $kept = new KeptExchange();
 
-        return $this->ask(new ViewExchangeHandler($this->exchangeDetailRetriever, $this->prospectors, $this->campaignNames, $this->organizationSheetRetriever), $query, $kept) ? $kept->exchange : null;
+        return $this->ask(new ViewExchangeHandler($this->exchangeDetailRetriever, $this->prospectors, $this->organizationSheetRetriever), $query, $kept) ? $kept->exchange : null;
     }
 
     /**
@@ -1955,7 +1949,7 @@ final class Application
     {
         $kept = new KeptExchange();
 
-        return $this->ask(new ViewExchangeHandler($this->exchangeDetailRetriever, $this->prospectors, $this->campaignNames, $this->organizationSheetRetriever), $query, $kept) ? $kept->organizationItself : null;
+        return $this->ask(new ViewExchangeHandler($this->exchangeDetailRetriever, $this->prospectors, $this->organizationSheetRetriever), $query, $kept) ? $kept->organizationItself : null;
     }
 
     public function downloadAttachment(DownloadAttachment $query): ?AttachmentDownloadResponse
