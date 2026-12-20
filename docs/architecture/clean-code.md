@@ -102,7 +102,7 @@ This guide is alive: rules get added and sharpened as the code is improved, iter
 
 - **The dependency rule**: source code dependencies point inwards, towards the business rules. The core knows nothing of the API, the API nothing of the front (ADR 0005).
 - **Policy and details**: the database, the web, the frameworks are details. The business rules do not know them. Use cases are the application's policy, entities the enterprise's.
-- **Boundaries cross with simple data**: requests and responses are plain data structures, never entities, value objects or framework objects (ADR 0035, guarded by `ApplicationBoundaryTest` in the core and `DomainBehindTheApplicationTest` in the API).
+- **Boundaries cross with simple data**: requests and responses are plain data structures, never entities, value objects or framework objects. A query's read model also crosses with its methods that only read (section 5): they are pure, change no state, ask no port and never read the clock. An aggregate, or a method that changes state, never crosses (ADR 0035, 0088, guarded by `ApplicationBoundaryTest` in the core and `DomainBehindTheApplicationTest` in the API).
 - **Component cohesion**: classes released together are reused together (REP), change together (CCP), and nobody depends on what they do not use (CRP).
 - **Component coupling**:
   - No cycle between packages (ADP).
