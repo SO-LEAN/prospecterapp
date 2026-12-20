@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Core\Double;
 
+use Prospecter\Core\Sales\Application\Opportunity\HistoryFilter;
+use Prospecter\Core\Sales\Application\Opportunity\OpportunityHistory;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\StageInSheet;
 use Prospecter\Core\Sales\Application\Port\OpportunitySheetRetriever;
@@ -45,11 +47,11 @@ final readonly class InMemoryOpportunitySheetRetriever implements OpportunityShe
         return array_values(array_map(self::sheetOf(...), $open));
     }
 
-    public function closedOf(AccountId $accountId): array
+    public function historyOf(AccountId $accountId, HistoryFilter $filter, ?string $after, int $max): OpportunityHistory
     {
         $closed = array_filter($this->database->opportunities(), static fn (Opportunity $opportunity): bool => $opportunity->accountId()->equals($accountId) && null !== StateOf::the($opportunity)->objectOrNull('outcome', Outcome::class));
 
-        return array_values(array_map(self::sheetOf(...), $closed));
+        return OpportunityHistory::lastClosedFirst(array_values(array_map(self::sheetOf(...), $closed)), $filter, $after, $max);
     }
 
     public function involving(AccountId $accountId, OrganizationId $organization): array

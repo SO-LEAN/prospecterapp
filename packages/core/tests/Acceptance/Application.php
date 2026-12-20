@@ -656,6 +656,7 @@ use Prospecter\Core\Sales\Application\Opportunity\LoseOpportunity\LoseOpportunit
 use Prospecter\Core\Sales\Application\Opportunity\LoseOpportunityOfUnprospectedOrganization\LoseOpportunityOfUnprospectedOrganizationHandler;
 use Prospecter\Core\Sales\Application\Opportunity\MoveOpportunity\MoveOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunity\OpenOpportunityHandler;
+use Prospecter\Core\Sales\Application\Opportunity\OpportunityHistory;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\ReviseOpportunity\ReviseOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\SleepingDays;
@@ -669,7 +670,6 @@ use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunity\KeptOpportunit
 use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunity\ViewOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunity\ViewOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunityHistory\KeptOpportunityHistory;
-use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunityHistory\OpportunityHistory;
 use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunityHistory\ViewOpportunityHistory;
 use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunityHistory\ViewOpportunityHistoryHandler;
 use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\KeptPipeline;

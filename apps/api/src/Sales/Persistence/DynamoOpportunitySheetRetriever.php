@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Sales\Persistence;
 
 use App\Shared\Persistence\Table;
+use Prospecter\Core\Sales\Application\Opportunity\HistoryFilter;
+use Prospecter\Core\Sales\Application\Opportunity\OpportunityHistory;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Port\OpportunitiesOfExchangeRetriever;
 use Prospecter\Core\Sales\Application\Port\OpportunitiesOfInterlocutorRetriever;
@@ -40,9 +42,11 @@ final readonly class DynamoOpportunitySheetRetriever implements OpportunitySheet
         return array_values(array_filter($this->ofAccount($accountId), static fn (OpportunitySheet $opportunity): bool => null === $opportunity->outcome));
     }
 
-    public function closedOf(AccountId $accountId): array
+    public function historyOf(AccountId $accountId, HistoryFilter $filter, ?string $after, int $max): OpportunityHistory
     {
-        return array_values(array_filter($this->ofAccount($accountId), static fn (OpportunitySheet $opportunity): bool => null !== $opportunity->outcome));
+        $closed = array_values(array_filter($this->ofAccount($accountId), static fn (OpportunitySheet $opportunity): bool => null !== $opportunity->outcome));
+
+        return OpportunityHistory::lastClosedFirst($closed, $filter, $after, $max);
     }
 
     public function involving(AccountId $accountId, OrganizationId $organization): array
