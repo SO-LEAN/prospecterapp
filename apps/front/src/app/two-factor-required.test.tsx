@@ -105,6 +105,17 @@ describe('a second factor the account requires', () => {
     expect(screen.queryByRole('navigation', { name: 'Sections des réglages' })).not.toBeInTheDocument()
   })
 
+  it('shows neither the banner nor the page while the user pool has not said whether the member has a second factor', async () => {
+    theUserPool.authenticatorAppIsOn.mockReturnValue(new Promise(() => {}))
+    theApiAnswers(myAccount(true))
+
+    await renderTheSpaAt('/settings/profile')
+
+    await vi.waitFor(() => expect(theUserPool.authenticatorAppIsOn).toHaveBeenCalled())
+    expect(screen.queryByText(THE_BANNER)).not.toBeInTheDocument()
+    expect(screen.queryByText('Photo de profil')).not.toBeInTheDocument()
+  })
+
   it('opens the page once the member adds their second factor', async () => {
     theApiAnswers(myAccount(true))
     await renderTheSpaAt('/settings/profile')

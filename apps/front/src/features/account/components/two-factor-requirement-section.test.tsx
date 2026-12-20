@@ -54,6 +54,14 @@ function theChangeSent() {
 }
 
 describe('TwoFactorRequirementSection', () => {
+  it('says what two-factor authentication asks for', () => {
+    renderTheRequirement(anAccount(false))
+
+    expect(
+      screen.getByText('Le code d’une application d’authentification, demandé après le mot de passe.'),
+    ).toBeInTheDocument()
+  })
+
   it('says that each member chooses while the account does not require it', () => {
     renderTheRequirement(anAccount(false))
 
