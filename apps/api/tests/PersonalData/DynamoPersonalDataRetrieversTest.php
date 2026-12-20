@@ -125,6 +125,15 @@ class DynamoPersonalDataRetrieversTest extends ApiTestCase
         $this->assertSame([$ada->id()->value], array_map(static fn (PersonCard $card): string => $card->id, $cards));
     }
 
+    public function testThePersonsReachedAmongSeveralIdsAreThoseThatExist(): void
+    {
+        $ada = $this->aContact('Ada', 'Lovelace');
+
+        $reached = $this->cards()->reachedAmong([$ada->id(), new PersonId(self::newIdentity())], $this->readerWithTheRight());
+
+        $this->assertSame([$ada->id()->value], array_map(static fn (PersonCard $card): string => $card->id, $reached->cards));
+    }
+
     public function testACallingContactIsRecognizedByTheirPhoneNumberInTheAccount(): void
     {
         $ada = $this->aContact('Ada', 'Lovelace');

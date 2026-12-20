@@ -7,6 +7,7 @@ namespace Tests\Core\Double;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\PersonalData\Application\Port\PersonCardRetriever;
 use Prospecter\Core\PersonalData\Application\PossibleDuplicate;
+use Prospecter\Core\PersonalData\Application\ReachedPersons;
 use Prospecter\Core\PersonalData\Domain\Exception\UnknownPerson;
 use Prospecter\Core\PersonalData\Domain\Model\Person;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
@@ -50,6 +51,14 @@ final readonly class InMemoryPersonCardRetriever implements PersonCardRetriever
     public function ofIds(array $ids, Reader $reader): array
     {
         return self::reachableCardsOf(array_filter(array_map(fn (PersonId $id): ?Person => $this->database->person((string) $id), $ids)), $reader);
+    }
+
+    /**
+     * @param list<PersonId> $ids
+     */
+    public function reachedAmong(array $ids, Reader $reader): ReachedPersons
+    {
+        return new ReachedPersons($this->ofIds($ids, $reader));
     }
 
     public function contactsWithPhoneNumber(PhoneNumber $phoneNumber, Reader $reader): array

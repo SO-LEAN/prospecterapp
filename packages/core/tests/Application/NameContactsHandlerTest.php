@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Prospecter\Core\PersonalData\Application\Contact\NameContacts\NameContactsHandler;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\PersonalData\Application\Port\PersonCardRetriever;
+use Prospecter\Core\PersonalData\Application\ReachedPersons;
 use Prospecter\Core\PersonalData\Contract\Service\NameContacts\ContactNameResponse;
 use Prospecter\Core\PersonalData\Contract\Service\NameContacts\KeptContactNames;
 use Prospecter\Core\PersonalData\Contract\Service\NameContacts\NameContacts;
@@ -69,6 +70,14 @@ final class NameContactsHandlerTest extends TestCase
             public function ofIds(array $ids, Reader $reader): array
             {
                 return array_map(fn (PersonId $id): PersonCard => $this->get($id, $reader), $ids);
+            }
+
+            /**
+             * @param list<PersonId> $ids
+             */
+            public function reachedAmong(array $ids, Reader $reader): ReachedPersons
+            {
+                return new ReachedPersons($this->ofIds($ids, $reader));
             }
 
             public function contactsWithPhoneNumber(PhoneNumber $phoneNumber, Reader $reader): array
