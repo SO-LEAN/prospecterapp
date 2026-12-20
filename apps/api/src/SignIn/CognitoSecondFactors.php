@@ -12,12 +12,12 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
  */
 final readonly class CognitoSecondFactors implements SecondFactors
 {
-    public function __construct(private Credentials $credentials)
+    public function __construct(private AuthenticatorApps $authenticatorApps)
     {
     }
 
     public function reset(MemberId $member): void
     {
-        $this->credentials->turnAuthenticatorAppOff($member->value);
+        $this->authenticatorApps->turnOff($member->value);
     }
 }

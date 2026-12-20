@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\App\SignIn;
 
+use App\SignIn\AuthenticatorApps;
 use App\SignIn\CognitoSecondFactors;
 use App\SignIn\Credentials;
 use App\SignIn\UserPool;
@@ -26,7 +27,7 @@ final class CognitoSecondFactorsTest extends ApiTestCase
             'SoftwareTokenMfaSettings' => ['Enabled' => true, 'PreferredMfa' => true],
         ]);
 
-        new CognitoSecondFactors(self::service(Credentials::class))->reset(new MemberId($member));
+        new CognitoSecondFactors(self::service(AuthenticatorApps::class))->reset(new MemberId($member));
 
         $this->assertFalse(self::service(Credentials::class)->authenticatorAppIsOn($member));
     }

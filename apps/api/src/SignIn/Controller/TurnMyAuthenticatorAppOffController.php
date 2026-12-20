@@ -6,7 +6,7 @@ namespace App\SignIn\Controller;
 
 use App\Security\User;
 use App\Shared\Resource\ProblemContent;
-use App\SignIn\Credentials;
+use App\SignIn\AuthenticatorApps;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -18,7 +18,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(AuthenticatedVoter::IS_IMPERSONATOR)]
 final readonly class TurnMyAuthenticatorAppOffController
 {
-    public function __construct(private Credentials $credentials)
+    public function __construct(private AuthenticatorApps $authenticatorApps)
     {
     }
 
@@ -29,7 +29,7 @@ final readonly class TurnMyAuthenticatorAppOffController
     #[OA\Response(response: 403, description: 'Not the super administrator in a member\'s place: a member turns their app off on the user pool', content: new ProblemContent())]
     public function __invoke(#[CurrentUser] User $user): Response
     {
-        $this->credentials->turnAuthenticatorAppOff($user->memberId());
+        $this->authenticatorApps->turnOff($user->memberId());
 
         return new Response(status: Response::HTTP_NO_CONTENT);
     }
