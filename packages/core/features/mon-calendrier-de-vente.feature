@@ -14,11 +14,13 @@ Fonctionnalité: Mon calendrier de vente
     Alors le vendredi 3 avril 2026 est férié : Vendredi saint (Alsace-Moselle)
     Et le lundi 6 avril 2026 est férié : Lundi de Pâques
     Et il compte deux jours fériés
+    Et il suit les jours fériés d'Alsace-Moselle
 
   Scénario: Ailleurs, onze jours fériés
     Soit le compte est à Paris
     Quand je consulte mon calendrier de vente pour 2026
     Alors il compte onze jours fériés, sans le Vendredi saint ni la Saint-Étienne
+    Et il suit les jours fériés nationaux
 
   Scénario: Les ponts probables
     Quand je consulte mon calendrier de vente pour mai 2026

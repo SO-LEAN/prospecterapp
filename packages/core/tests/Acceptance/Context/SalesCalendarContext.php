@@ -69,6 +69,7 @@ final class SalesCalendarContext implements Context
     ];
 
     private const array NUMBERS = ['deux' => 2, 'onze' => 11, 'treize' => 13];
+    private const array HOLIDAY_CALENDARS = ['d\'Alsace-Moselle' => 'alsaceMoselle', 'nationaux' => 'national'];
 
     private ?MySalesCalendar $calendar = null;
 
@@ -115,6 +116,12 @@ final class SalesCalendarContext implements Context
 
         Expect::same(self::NUMBERS[$count], count($names));
         Expect::same([], array_values(array_intersect([$first, $second], $names)));
+    }
+
+    #[Then('/^il suit les jours fériés (?<calendar>d\'Alsace-Moselle|nationaux)$/')]
+    public function itFollowsTheHolidayCalendar(string $calendar): void
+    {
+        Expect::same(self::HOLIDAY_CALENDARS[$calendar], $this->calendar()->holidayCalendar);
     }
 
     #[Then('/^le (?<day>\S+ \d{1,2} \S+ \d{4}) est un pont probable après (?:l\'|le |la )(?<holiday>.+)$/')]
