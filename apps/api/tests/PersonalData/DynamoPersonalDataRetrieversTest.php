@@ -102,7 +102,7 @@ class DynamoPersonalDataRetrieversTest extends ApiTestCase
         $this->assertEqualsCanonicalizing([
             [$me->id()->value, 'Grace', 'Hopper', 'https://static.test/grace.png', 'membership'],
             [$ada->id()->value, 'Ada', 'Lovelace', 'https://static.test/Lovelace.png', 'prospecting'],
-        ], array_map(static fn (MemberPresentation $person): array => [$person->personId, $person->firstName, $person->lastName, $person->picture?->url, $person->purpose], $presented));
+        ], array_map(static fn (MemberPresentation $person): array => [$person->personId, $person->firstName, $person->lastName, $person->picture?->url, $person->purpose], $presented->persons));
     }
 
     public function testAnotherAccountDoesNotEvenLearnThatThePersonExists(): void

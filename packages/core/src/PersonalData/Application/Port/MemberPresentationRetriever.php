@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\PersonalData\Application\Port;
 
-use Prospecter\Core\PersonalData\Application\Profile\MemberPresentation;
+use Prospecter\Core\PersonalData\Application\Profile\MemberPresentations;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 
 /**
@@ -16,8 +16,6 @@ interface MemberPresentationRetriever
      * Returns the persons who exist among these ids, in no particular order.
      *
      * @param list<PersonId> $ids
-     *
-     * @return list<MemberPresentation>
      */
-    public function ofIds(array $ids): array;
+    public function ofIds(array $ids): MemberPresentations;
 }
