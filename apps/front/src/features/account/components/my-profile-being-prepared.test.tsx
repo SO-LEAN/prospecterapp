@@ -19,6 +19,7 @@ const myAccount: Account = {
   name: { firstName: null, lastName: null },
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
+  twoFactorRequired: false,
   _links: { self: { href: '/api/me', method: 'GET' } },
 }
 

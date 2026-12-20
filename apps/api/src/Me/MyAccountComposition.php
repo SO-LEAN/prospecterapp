@@ -56,6 +56,7 @@ final readonly class MyAccountComposition
             contactDetails: PersonContactDetailsResource::of($card),
             picture: $this->images->create($card->picture?->url),
             organization: $this->organizationOf($organization->account),
+            twoFactorRequired: $organization->account->twoFactorRequired,
             links: new AccountLinksResource(
                 self: $this->links->to('api_me_show'),
                 changeMyName: $profile->links->changeMyName,
@@ -65,6 +66,7 @@ final readonly class MyAccountComposition
                 changeMyOrganizationLogo: $organization->links->changeMyOrganizationLogo,
                 removeMyOrganizationLogo: $organization->links->removeMyOrganizationLogo,
                 relocateMyOrganization: $organization->links->relocateMyOrganization,
+                requireTwoFactor: $organization->links->requireTwoFactor,
                 dashboard: $sections->dashboard,
                 organizations: $sections->organizations,
                 contacts: $sections->contacts,

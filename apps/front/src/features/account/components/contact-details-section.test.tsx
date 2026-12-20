@@ -11,6 +11,7 @@ function myAccount(contactDetails: Account['contactDetails']): Account {
     name: { firstName: 'Ada', lastName: 'Lovelace' },
     contactDetails,
     organization: { legalIdentity: { corporateName: 'SO-LEAN' } },
+    twoFactorRequired: false,
     _links: {
       self: { href: '/api/me', method: 'GET' },
       changeMyContactDetails: { href: '/api/me/contact-details', method: 'PATCH' },

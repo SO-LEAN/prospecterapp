@@ -22,6 +22,8 @@ final readonly class MyOrganizationLinksResource
         public ?LinkResource $removeMyOrganizationLogo = null,
         #[Offers('api_me_relocate_organization')]
         public ?LinkResource $relocateMyOrganization = null,
+        #[Offers('api_me_require_two_factor')]
+        public ?LinkResource $requireTwoFactor = null,
     ) {
     }
 }

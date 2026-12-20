@@ -21,6 +21,7 @@ final class MyOrganizationPresenter implements ViewMyAccountOutput
         'ChangeLogo' => ['changeMyOrganizationLogo', 'api_me_change_organization_logo'],
         'RemoveLogo' => ['removeMyOrganizationLogo', 'api_me_remove_organization_logo'],
         'Relocate' => ['relocateMyOrganization', 'api_me_relocate_organization'],
+        'RequireTwoFactor' => ['requireTwoFactor', 'api_me_require_two_factor'],
     ];
 
     public private(set) MyAccount $account;
