@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\PersonalData\Application\Contact\WhichEmailsHaveTheseContacts;
 
-use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\PersonalData\Application\Port\PersonCardRetriever;
 use Prospecter\Core\PersonalData\Contract\Service\WhichEmailsHaveTheseContacts\WhichEmailsHaveTheseContacts;
 use Prospecter\Core\PersonalData\Contract\Service\WhichEmailsHaveTheseContacts\WhichEmailsHaveTheseContactsOutput;
@@ -40,9 +39,6 @@ final readonly class WhichEmailsHaveTheseContactsHandler implements QueryHandler
             return;
         }
 
-        $cards = $this->personCardRetriever->ofIds(array_map(static fn (string $id): PersonId => new PersonId($id), $query->contactIds), $reader);
-        $inClear = array_filter($cards, static fn (PersonCard $card): bool => !$card->masked);
-
-        $output->present(array_column(array_map(static fn (PersonCard $card): array => [$card->id, $card->email], $inClear), 1, 0));
+        $output->present($this->personCardRetriever->reachedAmong(array_map(static fn (string $id): PersonId => new PersonId($id), $query->contactIds), $reader)->emailsInClear());
     }
 }
