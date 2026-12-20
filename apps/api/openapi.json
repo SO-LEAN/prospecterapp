@@ -787,7 +787,7 @@
                         }
                     },
                     "401": {
-                        "description": "Missing or invalid access token, or a member removed from their account (reason removedMember)",
+                        "description": "Missing or invalid access token, or a member removed from their account (reason memberRemoved)",
                         "content": {
                             "application/problem+json": {
                                 "schema": {

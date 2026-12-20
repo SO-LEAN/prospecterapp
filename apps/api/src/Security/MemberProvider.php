@@ -55,7 +55,7 @@ final readonly class MemberProvider implements AttributesBasedUserProviderInterf
         } catch (UseCaseRefused $refusal) {
             throw match (true) {
                 ErrorType::NotFound === $refusal->type => $this->noMember($identifier, $refusal),
-                AccessRemoved::REASON === $refusal->reason => new AccessRemoved(previous: $refusal),
+                AccessRemoved::REFUSED_AS === $refusal->reason => new AccessRemoved(previous: $refusal),
                 default => $refusal,
             };
         }

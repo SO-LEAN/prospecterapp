@@ -40,7 +40,7 @@ final readonly class Members
         try {
             $this->viewMyAccount->__invoke(new ViewMyAccount($user), new KeptAccount());
         } catch (UseCaseRefused $refusal) {
-            return ErrorType::NotFound === $refusal->type || AccessRemoved::REASON === $refusal->reason ? false : throw $refusal;
+            return ErrorType::NotFound === $refusal->type || AccessRemoved::REFUSED_AS === $refusal->reason ? false : throw $refusal;
         }
 
         return true;

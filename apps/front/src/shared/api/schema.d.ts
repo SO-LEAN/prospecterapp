@@ -6174,7 +6174,7 @@ export interface operations {
                     "application/json": components["schemas"]["AccountResource"];
                 };
             };
-            /** @description Missing or invalid access token, or a member removed from their account (reason removedMember) */
+            /** @description Missing or invalid access token, or a member removed from their account (reason memberRemoved) */
             401: {
                 headers: {
                     [name: string]: unknown;

@@ -56,7 +56,7 @@ class TeamRemovalApiTest extends ApiTestCase
         $problem = $this->requestJson('GET', '/api/me');
 
         $this->assertResponseStatusCodeSame(401);
-        $this->assertSame(['Unauthorized', 'The member was removed from the account.', 'removedMember'], [$problem['title'], $problem['detail'], $problem['reason']]);
+        $this->assertSame(['Unauthorized', 'The member was removed from the account.', 'memberRemoved'], [$problem['title'], $problem['detail'], $problem['reason']]);
     }
 
     public function testARemovedMembersUserStaysEnabledSoThatTheyLearnWhyAtSignIn(): void
