@@ -51,10 +51,10 @@ use Prospecter\Core\Accounts\Application\Reminders\MyReminders;
 use Prospecter\Core\Accounts\Application\Reminders\ViewMyReminders\KeptReminders;
 use Prospecter\Core\Accounts\Application\Reminders\ViewMyReminders\ViewMyReminders;
 use Prospecter\Core\Accounts\Application\Reminders\ViewMyReminders\ViewMyRemindersHandler;
+use Prospecter\Core\Accounts\Application\SalesCalendar\MySalesCalendar;
 use Prospecter\Core\Accounts\Application\SalesCalendar\RenewSchoolHolidays\RenewSchoolHolidaysHandler;
 use Prospecter\Core\Accounts\Application\SalesCalendar\SynchronizeSchoolHolidays\SynchronizeSchoolHolidaysHandler;
 use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\KeptSalesCalendar;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\MySalesCalendar;
 use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\ViewMySalesCalendar;
 use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\ViewMySalesCalendarHandler;
 use Prospecter\Core\Accounts\Application\SalesCalendar\ViewPublicHolidays\ViewPublicHolidaysHandler;
@@ -763,6 +763,7 @@ use Tests\Core\Double\InMemoryMyBookingPageRetriever;
 use Tests\Core\Double\InMemoryMyConnectionsRetriever;
 use Tests\Core\Double\InMemoryMyPlatformsRetriever;
 use Tests\Core\Double\InMemoryMyRemindersRetriever;
+use Tests\Core\Double\InMemoryMySalesCalendarRetriever;
 use Tests\Core\Double\InMemoryMySignUpRetriever;
 use Tests\Core\Double\InMemoryMyTeamRetriever;
 use Tests\Core\Double\InMemoryOpportunitiesRetriever;
@@ -862,6 +863,7 @@ final class Application
     private readonly InMemoryAgendaRetriever $agendaRetriever;
     private readonly InMemoryCalendarRetriever $calendarRetriever;
     private readonly InMemoryMyAccountRetriever $myAccountRetriever;
+    private readonly InMemoryMySalesCalendarRetriever $mySalesCalendarRetriever;
     private readonly InMemoryMyRemindersRetriever $myRemindersRetriever;
     private readonly InMemoryMySignUpRetriever $mySignUpRetriever;
     private readonly InMemoryListedSignUpRetriever $listedSignUpRetriever;
@@ -1032,6 +1034,7 @@ final class Application
         $this->members = new InMemoryMemberRepository($database);
         $this->myAccountRetriever = new InMemoryMyAccountRetriever($database);
         $this->synchronizedSchoolHolidays = new InMemorySynchronizedSchoolHolidays();
+        $this->mySalesCalendarRetriever = new InMemoryMySalesCalendarRetriever($this->myAccountRetriever, $this->synchronizedSchoolHolidays);
         $this->schoolCalendar = new PublishedSchoolCalendar();
         $this->myRemindersRetriever = new InMemoryMyRemindersRetriever($database);
         $this->mySignUpRetriever = new InMemoryMySignUpRetriever($database);
@@ -1153,7 +1156,7 @@ final class Application
         $this->publicBookingPageRetriever = new InMemoryPublicBookingPageRetriever($database);
         $this->hostAgendas = new ProspectingHostAgendas($this->viewPlannedExchangesService);
         $this->busyPeriods = new BusyPeriods($this->hostAgendas, $this->appointments);
-        $this->hostHolidays = new HostHolidays(new AccountsHolidays(new ViewPublicHolidaysHandler($this->myAccountRetriever)));
+        $this->hostHolidays = new HostHolidays(new AccountsHolidays(new ViewPublicHolidaysHandler($this->mySalesCalendarRetriever)));
         $this->viewAppointmentsService = new ViewAppointmentsHandler($this->appointments);
 
         $this->opportunities = new InMemoryOpportunityRepository($database);
@@ -1398,7 +1401,7 @@ final class Application
     {
         $kept = new KeptSalesCalendar();
 
-        return $this->ask(new ViewMySalesCalendarHandler($this->myAccountRetriever, $this->synchronizedSchoolHolidays), new ViewMySalesCalendar($this->signedIn(), $year, $month), $kept) ? $kept->calendar : null;
+        return $this->ask(new ViewMySalesCalendarHandler($this->mySalesCalendarRetriever), new ViewMySalesCalendar($this->signedIn(), $year, $month), $kept) ? $kept->calendar : null;
     }
 
     public function viewMySignUp(string $id): ?MySignUp
@@ -2223,7 +2226,7 @@ final class Application
     public function viewPublicHolidays(ViewPublicHolidays $query): array
     {
         $kept = new KeptPublicHolidays();
-        (new ViewPublicHolidaysHandler($this->myAccountRetriever))($query, $kept);
+        (new ViewPublicHolidaysHandler($this->mySalesCalendarRetriever))($query, $kept);
 
         return $kept->days;
     }

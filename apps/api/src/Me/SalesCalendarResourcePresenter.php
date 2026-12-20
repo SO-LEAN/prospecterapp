@@ -10,10 +10,10 @@ use App\Me\Resource\SalesCalendarLinksResource;
 use App\Me\Resource\SalesCalendarResource;
 use App\Me\Resource\SchoolHolidaysResource;
 use App\Shared\Links;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\HolidayInCalendar;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\LikelyBridge;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\MySalesCalendar;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\SchoolHolidaysInCalendar;
+use Prospecter\Core\Accounts\Application\SalesCalendar\HolidayInCalendar;
+use Prospecter\Core\Accounts\Application\SalesCalendar\LikelyBridge;
+use Prospecter\Core\Accounts\Application\SalesCalendar\MySalesCalendar;
+use Prospecter\Core\Accounts\Application\SalesCalendar\SchoolHolidaysInCalendar;
 use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\ViewMySalesCalendarOutput;
 
 /**
@@ -30,10 +30,10 @@ final class SalesCalendarResourcePresenter implements ViewMySalesCalendarOutput
     public function present(MySalesCalendar $calendar): void
     {
         $this->resource = new SalesCalendarResource(
-            $calendar->holidayCalendar,
-            array_map(static fn (HolidayInCalendar $holiday): PublicHolidayResource => new PublicHolidayResource($holiday->day, $holiday->holiday, $holiday->regional), $calendar->publicHolidays),
-            array_map(static fn (LikelyBridge $bridge): LikelyBridgeResource => new LikelyBridgeResource($bridge->day, $bridge->holiday), $calendar->likelyBridges),
-            array_map(static fn (SchoolHolidaysInCalendar $holidays): SchoolHolidaysResource => new SchoolHolidaysResource($holidays->holidays, strtoupper($holidays->zone), $holidays->from, $holidays->until), $calendar->schoolHolidays),
+            $calendar->holidayCalendar(),
+            array_map(static fn (HolidayInCalendar $holiday): PublicHolidayResource => new PublicHolidayResource($holiday->day, $holiday->holiday, $holiday->regional), $calendar->publicHolidaysIn($this->year, $this->month)),
+            array_map(static fn (LikelyBridge $bridge): LikelyBridgeResource => new LikelyBridgeResource($bridge->day, $bridge->holiday), $calendar->likelyBridgesIn($this->year, $this->month)),
+            array_map(static fn (SchoolHolidaysInCalendar $holidays): SchoolHolidaysResource => new SchoolHolidaysResource($holidays->holidays, strtoupper($holidays->zone), $holidays->from, $holidays->until), $calendar->schoolHolidaysDuring($this->year, $this->month)),
             new SalesCalendarLinksResource($this->links->to('api_me_sales_calendar', $this->period())),
         );
     }
