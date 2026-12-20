@@ -418,10 +418,10 @@ Fonctionnalité: Le langage publié des contextes
     Et la campagne "Relance" démarrée, canal "E-mail", avec "Ada Lovelace" et "Alan Turing"
     Et "Alan Turing" est écarté de la campagne "Relance"
     Quand un autre contexte demande à Campaigns, de "SOLEAN IT", lesquels sont des destinataires à traiter de "Relance" :
-      | Ada Lovelace |
-      | Alan Turing  |
       | Grace Hopper |
-    Alors Campaigns répond que "Relance" est démarrée, par "email", avec les destinataires "Ada Lovelace" et "Alan Turing", "Ada Lovelace" à traiter
+      | Alan Turing  |
+      | Ada Lovelace |
+    Alors Campaigns répond que "Relance" est démarrée, par "email", avec les destinataires "Alan Turing" et "Ada Lovelace", "Ada Lovelace" à traiter
     Quand un autre contexte demande à Campaigns, de "Concurrent", lesquels sont des destinataires à traiter de "Relance" :
       | Ada Lovelace |
     Alors Campaigns ne répond aucune campagne
