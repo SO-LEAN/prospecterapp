@@ -99,7 +99,7 @@ Fonctionnalité: Le langage publié des contextes
     Quand un autre contexte demande à PersonalData de présenter :
       | moi          |
       | Ada Lovelace |
-    Alors PersonalData présente seulement "Grace Hopper", avec la photo "https://storage.test/grace.jpg"
+    Alors PersonalData présente seulement "moi", sous le nom "Grace Hopper", avec la photo "https://storage.test/grace.jpg"
 
   Scénario: PersonalData dit la fonction des contacts qu'il nomme
     Soit "Grace Hopper" est membre de "SOLEAN IT" avec le droit aux données personnelles
