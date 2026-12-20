@@ -77,7 +77,7 @@ class TeamRemovalApiTest extends ApiTestCase
 
         $this->assertSame(['href' => sprintf('/api/me/team/members/%s', $this->memberIdOf('assistant-user')), 'method' => 'DELETE'], self::valueAt($team, 'members', 1, '_links', 'remove'));
         $this->assertSame(['href' => sprintf('/api/me/team/members/%s/removal', $this->memberIdOf('assistant-user')), 'method' => 'GET'], self::valueAt($team, 'members', 1, '_links', 'removal'));
-        $this->assertSame(['changeRoles'], array_keys(Typed::array(self::valueAt($team, 'members', 4, '_links'))));
+        $this->assertSame(['changeRoles', 'resetSecondFactor'], array_keys(Typed::array(self::valueAt($team, 'members', 4, '_links'))));
     }
 
     public function testAnAdministratorReadsWhatTheMemberStillHasInProgress(): void

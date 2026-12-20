@@ -768,6 +768,61 @@
                 }
             }
         },
+        "/api/me/team/members/{member}/second-factor": {
+            "delete": {
+                "tags": [
+                    "My account"
+                ],
+                "summary": "Reset the second factor a member of my account lost. They sign in with their password alone, then add a new one.",
+                "operationId": "delete_api_me_team_reset_second_factor",
+                "parameters": [
+                    {
+                        "name": "member",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "My team",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "I am not an administrator of my account (`administratorsOnly`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No member of my account has this id, or they are removed (`unknownMember`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/me/organization/legal-identity": {
             "patch": {
                 "tags": [
@@ -13658,6 +13713,9 @@
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "removal": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "resetSecondFactor": {
                         "$ref": "#/components/schemas/LinkResource"
                     }
                 },

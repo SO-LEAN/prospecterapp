@@ -22,6 +22,8 @@ final class MyTeamPresenter implements ViewMyTeamOutput
 
     private const string REMOVE = 'RemoveAMember';
 
+    private const string RESET_SECOND_FACTOR = 'ResetASecondFactor';
+
     private const array ROUTES = [
         'RegisterAMember' => ['registerMember', 'api_me_team_register_member'],
     ];
@@ -55,6 +57,7 @@ final class MyTeamPresenter implements ViewMyTeamOutput
             changeRoles: in_array(self::CHANGE_ROLES, $member->intents, true) ? $this->routes->to('api_me_team_change_member_roles', ['member' => $member->memberId]) : null,
             remove: $removable ? $this->routes->to('api_me_team_remove_member', ['member' => $member->memberId]) : null,
             removal: $removable ? $this->routes->to('api_me_team_member_removal', ['member' => $member->memberId]) : null,
+            resetSecondFactor: in_array(self::RESET_SECOND_FACTOR, $member->intents, true) ? $this->routes->to('api_me_team_reset_second_factor', ['member' => $member->memberId]) : null,
         );
     }
 
