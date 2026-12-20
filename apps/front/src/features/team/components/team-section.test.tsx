@@ -65,6 +65,21 @@ const LOUIS_TO_REMOVE: Team['members'][number] = {
   },
 }
 
+/** Louis as an administrator reads him: his lost second factor may be reset. */
+const LOUIS_TO_RESET: Team['members'][number] = {
+  ...LOUIS,
+  _links: { resetSecondFactor: { href: '/api/me/team/members/0190-louis/second-factor', method: 'DELETE' } },
+}
+
+/** Opens the reset of a member's second factor from their row. */
+async function openTheResetOf(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await user.click(
+    screen.getByRole('button', { name: `Réinitialiser la double authentification de ${name}` }),
+  )
+
+  return screen.findByRole('dialog', { name: `Réinitialiser la double authentification de ${name} ?` })
+}
+
 /** The API reading Louis's removal, with what he still has in progress, then answering his removal with this team. */
 function theApiRemovingLouis(inProgress: { upcomingExchanges: number; openToDos: number }, teamAfter: Team) {
   theApi.mockImplementation(async (input) => {
@@ -465,5 +480,51 @@ describe('TeamSection', () => {
       .find(({ method }) => method === 'DELETE')
     expect(new URL(deletion?.url ?? '').pathname).toBe('/api/me/team/members/0190-louis')
     await vi.waitFor(() => expect(myTeamKept()).toEqual(team(CAMILLE)))
+  })
+
+  it('offers an administrator to reset a member’s second factor, from the member’s row', () => {
+    renderTheTeam(team(CAMILLE, LOUIS_TO_RESET))
+
+    expect(
+      within(theMemberAt(1)).getByRole('button', {
+        name: 'Réinitialiser la double authentification de Louis Petit',
+      }),
+    ).toHaveAttribute('title', 'Réinitialiser la double authentification de Louis Petit')
+  })
+
+  it('offers no reset on a member whose links do not offer it', () => {
+    renderTheTeam(team(CAMILLE, LOUIS))
+
+    expect(screen.queryAllByRole('button', { name: /Réinitialiser/ })).toHaveLength(0)
+  })
+
+  it('says what the reset does before it is confirmed', async () => {
+    const user = renderTheTeam(team(CAMILLE, LOUIS_TO_RESET))
+
+    const reset = await openTheResetOf(user, 'Louis Petit')
+
+    expect(
+      within(reset).getByText(
+        'À sa prochaine connexion, ce membre se connecte avec son seul mot de passe, puis active une nouvelle application d’authentification.',
+      ),
+    ).toBeInTheDocument()
+    expect(theApi).not.toHaveBeenCalled()
+  })
+
+  it('resets the member’s second factor once confirmed, then keeps the team the API answers', async () => {
+    theApi.mockResolvedValue(Response.json(team(CAMILLE, LOUIS)))
+    const user = renderTheTeam(team(CAMILLE, LOUIS_TO_RESET))
+
+    const reset = await openTheResetOf(user, 'Louis Petit')
+    await user.click(within(reset).getByRole('button', { name: 'Réinitialiser' }))
+
+    const deletion = theApi.mock.calls
+      .map(([request]) => request as Request)
+      .find(({ method }) => method === 'DELETE')
+    expect(new URL(deletion?.url ?? '').pathname).toBe('/api/me/team/members/0190-louis/second-factor')
+    await vi.waitFor(() => expect(myTeamKept()).toEqual(team(CAMILLE, LOUIS)))
+    expect(
+      await screen.findByText('La double authentification de Louis Petit est réinitialisée.'),
+    ).toBeInTheDocument()
   })
 })

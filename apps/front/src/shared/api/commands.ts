@@ -81,6 +81,7 @@ type Commands = Table<{
   registerMember: ['post', '/api/me/team/members']
   removeMember: ['delete', '/api/me/team/members/{member}']
   requestMyEmailChange: ['post', '/api/me/sign-in/email-change']
+  resetSecondFactor: ['delete', '/api/me/team/members/{member}/second-factor']
   reimportContactGmail: ['post', '/api/contacts/{id}/gmail-reimports']
   reimportOrganizationGmail: ['post', '/api/organizations/{id}/gmail-reimports']
   relocate: ['patch', '/api/organizations/{id}/address']
