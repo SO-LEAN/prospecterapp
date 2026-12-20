@@ -11,6 +11,7 @@ use App\Connectors\Persistence\ConnectorsKeys;
 use App\PersonalData\Persistence\PersonalDataKeys;
 use App\Prospecting\Persistence\DynamoContactToAttachRepository;
 use App\Prospecting\Persistence\ExchangeKeys;
+use App\Prospecting\Persistence\FollowUpKeys;
 use App\Prospecting\Persistence\OrganizationKeys;
 use App\Reporting\Persistence\ReportingKeys;
 use App\Shared\Persistence\Table;
@@ -92,6 +93,14 @@ final readonly class ContextTables
     }
 
     /**
+     * @return list<string> the account's members' ids
+     */
+    public function membersOf(string $accountId): array
+    {
+        return array_column(array_filter($this->members(), static fn (array $member): bool => $accountId === $member['accountId']), 'id');
+    }
+
+    /**
      * @param array<string, mixed> $member
      *
      * @return array{id: string, accountId: string, personId: string}
@@ -145,6 +154,19 @@ final readonly class ContextTables
     public function countOrganizationsOf(string $accountId): int
     {
         return $this->prospectingTable->count(OrganizationKeys::ofAccount($accountId), Table::BY_GSI1);
+    }
+
+    /**
+     * @return list<array<string, mixed>> the items of the follow-ups of the organizations that the account prospects
+     */
+    public function followUpsOf(string $accountId): array
+    {
+        return $this->prospectingTable->query(FollowUpKeys::ofAccount($accountId));
+    }
+
+    public function countFollowUpsOf(string $accountId): int
+    {
+        return $this->prospectingTable->count(FollowUpKeys::ofAccount($accountId));
     }
 
     /**

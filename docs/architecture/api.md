@@ -259,6 +259,8 @@ It lists each discrepancy with its account, what it concerns (a figure, an ident
 
 It corrects nothing. It counts with direct requests on the tables, never through the services that the contexts publish or their retrievers, which would hide their own bugs. `Consistency\ContextTables` is the only code that reads the tables of several contexts, and it only reads them (`tests/Architecture/TablePerContextTest`).
 
+`app:follow-ups:measure` (`Consistency\MeasureFollowUpReadsCommand`) reads through `ContextTables` too, to count each account's organizations and follow-ups without reading them. It then runs the lists that load the largest account's follow-ups, through their use cases, as one of its members. `Consistency\ReadMeter` measures each read: it adds a middleware to the DynamoDB client for that read only, counts its requests and adds up the capacity each one consumed (`ReturnConsumedCapacity`).
+
 ## Hosts
 
 - `APP_API_HOST` (`api.prospecter.localhost`) serves the routes in `src/{Me,Prospecting,PersonalData,SignIn,Dashboard,Contacts,Exchanges,ToDos,Connectors,Tags,Campaigning,Booking,Identification}/Controller` (`config/routes.yaml`). It also serves `src/Doc` (`/favicon.ico`, `config/routes/nelmio_api_doc.yaml`). `VersionedNelmioAssets` requests the Swagger UI files from the CDN at the installed NelmioApiDocBundle version. Locally, nginx passes `/cognito/` on the same host to MiniStack's Cognito, for the SPA.
