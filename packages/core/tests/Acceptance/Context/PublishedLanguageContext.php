@@ -193,10 +193,10 @@ final class PublishedLanguageContext implements Context
         $this->presented = $this->application->presentMembers(new PresentMembers(array_map($this->scenario->personIdOf(...), $persons->getColumn(0))));
     }
 
-    #[Then('PersonalData présente seulement :name, avec la photo :picture')]
-    public function personalDataPresentsOnly(string $name, string $picture): void
+    #[Then('PersonalData présente seulement :person, sous le nom :name, avec la photo :picture')]
+    public function personalDataPresentsOnly(string $person, string $name, string $picture): void
     {
-        Expect::same([[$name, $picture]], array_map(static fn (MemberPresentationResponse $presented): array => [trim(sprintf('%s %s', $presented->firstName, $presented->lastName)), $presented->pictureUrl], $this->presented));
+        Expect::same([[$this->scenario->personIdOf($person), $name, $picture]], array_map(static fn (MemberPresentationResponse $presented): array => [$presented->personId, trim(sprintf('%s %s', $presented->firstName, $presented->lastName)), $presented->pictureUrl], $this->presented));
     }
 
     #[Then('Accounts répond que :name est membre du compte nommé :account')]
