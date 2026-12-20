@@ -80,6 +80,7 @@ final class Vocabulary
         'RegisterAMember' => 'inscrire un membre',
         'ChangeAMembersRoles' => 'changer ses rôles',
         'RemoveAMember' => 'le retirer',
+        'ResetASecondFactor' => 'réinitialiser son second facteur',
         'Accept' => 'accepter',
         'Attach' => 'rattacher à un compte',
         'Refuse' => 'refuser',

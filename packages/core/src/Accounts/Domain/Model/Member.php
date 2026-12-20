@@ -10,6 +10,7 @@ use Prospecter\Core\Accounts\Domain\Event\MemberRemoved;
 use Prospecter\Core\Accounts\Domain\Event\MemberRolesChanged;
 use Prospecter\Core\Accounts\Domain\Event\PlatformsChanged;
 use Prospecter\Core\Accounts\Domain\Event\RemindersChanged;
+use Prospecter\Core\Accounts\Domain\Event\SecondFactorReset;
 use Prospecter\Core\Accounts\Domain\Exception\AdministratorsOnly;
 use Prospecter\Core\Accounts\Domain\Exception\LoginEmailTaken;
 use Prospecter\Core\Accounts\Domain\Exception\MemberWithoutRole;
@@ -135,6 +136,17 @@ final class Member implements ReleasesEvents
         self::ensureAWorkingRoleAmong($roles);
         $this->roles = self::signingInWith($roles);
         $this->recordThat(new MemberRolesChanged($this->accountId, $administrator->id, $this->id, array_map(static fn (Role $role): string => $role->value, $this->roles), $at));
+    }
+
+    /**
+     * An administrator resets the second factor the member lost. The member signs in with their password alone until
+     * they add a new one.
+     */
+    public function resetSecondFactorBy(self $administrator, \DateTimeImmutable $at): void
+    {
+        $this->ensureKnownTo($administrator);
+        $administrator->ensureAdministratorTo('reset a member\'s second factor');
+        $this->recordThat(new SecondFactorReset($this->accountId, $administrator->id, $this->id, $at));
     }
 
     /**

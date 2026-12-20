@@ -79,6 +79,7 @@ class DomainBehindTheApplicationTest extends TestCase
         'SignIn/CognitoLoginEmails.php',
         'SignIn/CognitoLoginEmailHolders.php',
         'SignIn/CognitoLoginEmailVerifications.php',
+        'SignIn/CognitoSecondFactors.php',
         'Prospecting/Storage/PrivateStorageClient.php',
         'Demo/DemoData.php',
         'Demo/DemoSchoolHolidays.php',

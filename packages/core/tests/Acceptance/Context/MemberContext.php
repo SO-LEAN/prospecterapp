@@ -14,6 +14,7 @@ use Prospecter\Core\Accounts\Application\Member\MyTeam;
 use Prospecter\Core\Accounts\Application\Member\RegisterAMember\RegisterAMember;
 use Prospecter\Core\Accounts\Application\Member\RemoveAMember\RemoveAMember;
 use Prospecter\Core\Accounts\Application\Member\RequestMyEmailChange\RequestMyEmailChange;
+use Prospecter\Core\Accounts\Application\Member\ResetAMembersSecondFactor\ResetAMembersSecondFactor;
 use Prospecter\Core\Accounts\Application\Member\Teammate;
 use Prospecter\Core\Accounts\Contract\Event\MemberRemoved;
 use Prospecter\Core\Accounts\Contract\Service\ViewMembers\ViewMembers;
@@ -76,6 +77,24 @@ final class MemberContext implements Context
         }
 
         $this->application->dispatch(new RegisterAMember($this->application->signedIn(), $newcomer, $this->application->newIdentity(), $loginEmail, Vocabulary::roles($values['rôles']), $this->application->now()));
+    }
+
+    #[When('je réinitialise le second facteur de :name')]
+    public function iResetTheSecondFactorOf(string $name): void
+    {
+        $this->application->dispatch(new ResetAMembersSecondFactor($this->application->signedIn(), $this->scenario->memberIdOf($name)->value, $this->application->now()));
+    }
+
+    #[Then(':name active un nouveau second facteur à sa prochaine connexion')]
+    public function heAddsANewSecondFactorAtHisNextSignIn(string $name): void
+    {
+        Expect::that($this->application->secondFactors->wasReset($this->scenario->memberIdOf($name)), sprintf('The second factor of %s was expected to be reset', $name));
+    }
+
+    #[Then('le second facteur de :name reste le même')]
+    public function hisSecondFactorStaysTheSame(string $name): void
+    {
+        Expect::that(!$this->application->secondFactors->wasReset($this->scenario->memberIdOf($name)), sprintf('The second factor of %s was expected to stay', $name));
     }
 
     #[Given('j\'ai retiré :name du compte')]
