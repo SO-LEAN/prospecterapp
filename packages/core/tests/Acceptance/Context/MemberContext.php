@@ -188,13 +188,13 @@ final class MemberContext implements Context
     public function iMayOnMyTeam(TableNode $table): void
     {
         $team = Expect::present($this->team, 'My team was expected');
-        Expect::same($table->getColumn(0), Vocabulary::describeIntents($team->teamIntents));
+        Expect::same($table->getColumn(0), Vocabulary::describeIntents($team->teamIntentsOf($this->scenario->me()->id()->value)));
     }
 
     #[Then('je ne peux rien sur mon équipe')]
     public function iMayDoNothingOnMyTeam(): void
     {
-        Expect::same([], Expect::present($this->team, 'My team was expected')->teamIntents);
+        Expect::same([], Expect::present($this->team, 'My team was expected')->teamIntentsOf($this->scenario->me()->id()->value));
     }
 
     #[Then('je peux sur les membres de mon équipe :')]
@@ -204,14 +204,16 @@ final class MemberContext implements Context
 
         Expect::same($table->getColumnsHash(), array_map(fn (Teammate $teammate): array => [
             'membre' => $this->scenario->nameOfMember(new MemberId($teammate->memberId)),
-            'gestes' => implode(', ', Vocabulary::describeIntents($teammate->intents)),
+            'gestes' => implode(', ', Vocabulary::describeIntents($team->intentsOn($teammate, $this->scenario->me()->id()->value))),
         ], $team->members));
     }
 
     #[Then('je ne peux rien sur les membres de mon équipe')]
     public function iMayDoNothingOnMyTeammates(): void
     {
-        Expect::same([], array_merge(...array_map(static fn (Teammate $teammate): array => $teammate->intents, Expect::present($this->team, 'My team was expected')->members)));
+        $team = Expect::present($this->team, 'My team was expected');
+
+        Expect::same([], array_merge(...array_map(fn (Teammate $teammate): array => $team->intentsOn($teammate, $this->scenario->me()->id()->value), $team->members)));
     }
 
     #[Then(':name est membre de :account avec les rôles :roles')]

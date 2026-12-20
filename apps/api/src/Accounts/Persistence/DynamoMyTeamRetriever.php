@@ -6,6 +6,7 @@ namespace App\Accounts\Persistence;
 
 use App\Shared\Persistence\Table;
 use App\Shared\Typed;
+use Prospecter\Core\Accounts\Application\Member\MyTeam;
 use Prospecter\Core\Accounts\Application\Member\Teammate;
 use Prospecter\Core\Accounts\Application\Port\MyTeamRetriever;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
@@ -23,12 +24,12 @@ final readonly class DynamoMyTeamRetriever implements MyTeamRetriever
     {
     }
 
-    public function of(MemberId $me): array
+    public function of(MemberId $me): MyTeam
     {
         $member = Typed::document(($this->accountsTable->item(AccountsKeys::member($me->value), AccountsKeys::MEMBER) ?? throw UnknownMember::identifiedBy($me))['member']);
         $items = $this->accountsTable->query(AccountsKeys::membersOf(Typed::string($member['accountId'])), Table::BY_GSI1);
 
-        return array_map(self::teammateOf(...), array_reverse($items));
+        return new MyTeam(array_map(self::teammateOf(...), array_reverse($items)));
     }
 
     /**

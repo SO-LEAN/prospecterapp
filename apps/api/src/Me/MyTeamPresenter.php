@@ -35,14 +35,14 @@ final class MyTeamPresenter implements ViewMyTeamOutput
     /** @var array<string, TeammateLinksResource> by member id */
     public private(set) array $teammateLinks;
 
-    public function __construct(private readonly Links $routes)
+    public function __construct(private readonly Links $routes, private readonly string $reader)
     {
     }
 
     public function present(MyTeam $team): void
     {
         $this->team = $team;
-        $this->links = new MyTeamLinksResource(...$this->possible($team->teamIntents));
+        $this->links = new MyTeamLinksResource(...$this->possible($team->teamIntentsOf($this->reader)));
         $this->teammateLinks = array_combine(
             array_map(static fn (Teammate $member): string => $member->memberId, $team->members),
             array_map($this->linksOn(...), $team->members),
@@ -51,13 +51,14 @@ final class MyTeamPresenter implements ViewMyTeamOutput
 
     private function linksOn(Teammate $member): TeammateLinksResource
     {
-        $removable = in_array(self::REMOVE, $member->intents, true);
+        $intents = $this->team->intentsOn($member, $this->reader);
+        $removable = in_array(self::REMOVE, $intents, true);
 
         return new TeammateLinksResource(
-            changeRoles: in_array(self::CHANGE_ROLES, $member->intents, true) ? $this->routes->to('api_me_team_change_member_roles', ['member' => $member->memberId]) : null,
+            changeRoles: in_array(self::CHANGE_ROLES, $intents, true) ? $this->routes->to('api_me_team_change_member_roles', ['member' => $member->memberId]) : null,
             remove: $removable ? $this->routes->to('api_me_team_remove_member', ['member' => $member->memberId]) : null,
             removal: $removable ? $this->routes->to('api_me_team_member_removal', ['member' => $member->memberId]) : null,
-            resetSecondFactor: in_array(self::RESET_SECOND_FACTOR, $member->intents, true) ? $this->routes->to('api_me_team_reset_second_factor', ['member' => $member->memberId]) : null,
+            resetSecondFactor: in_array(self::RESET_SECOND_FACTOR, $intents, true) ? $this->routes->to('api_me_team_reset_second_factor', ['member' => $member->memberId]) : null,
         );
     }
 

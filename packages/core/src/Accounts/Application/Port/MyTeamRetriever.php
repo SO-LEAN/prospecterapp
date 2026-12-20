@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Accounts\Application\Port;
 
-use Prospecter\Core\Accounts\Application\Member\Teammate;
+use Prospecter\Core\Accounts\Application\Member\MyTeam;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
@@ -14,9 +14,9 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 interface MyTeamRetriever
 {
     /**
-     * @return list<Teammate> the members of my account, me included, in the order they were registered
+     * The members of my account, me included, in the order they were registered.
      *
      * @throws UnknownMember
      */
-    public function of(MemberId $me): array;
+    public function of(MemberId $me): MyTeam;
 }
