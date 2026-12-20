@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Campaigns\Application\Port;
 
+use Prospecter\Core\Campaigns\Application\Tagging\SuggestedTags;
 use Prospecter\Core\Campaigns\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
@@ -21,12 +22,8 @@ interface TagsRetriever
     public function sourcesOfOrganizations(AccountId $accountId, array $organizations): array;
 
     /**
-     * @return list<string> every tag that the account's organizations and contacts carry, once each, in no particular order
+     * The tags proposed to the account, from every tag that its organizations and contacts carry and from where each
+     * organization it prospects is.
      */
-    public function carriedIn(AccountId $accountId): array;
-
-    /**
-     * @return list<array{municipalityCode: ?string, country: ?string}> where each organization the account prospects is
-     */
-    public function localitiesIn(AccountId $accountId): array;
+    public function suggestedIn(AccountId $accountId): SuggestedTags;
 }
