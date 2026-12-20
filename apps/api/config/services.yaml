@@ -246,6 +246,7 @@ services:
     Prospecter\Core\Prospecting\Application\Port\ContactsWithExchangesRetriever: '@App\Prospecting\Persistence\DynamoContactsWithExchangesRetriever'
     Prospecter\Core\Prospecting\Application\Port\ExchangeFactsRetriever: '@App\Prospecting\Persistence\DynamoExchangeFactsRetriever'
     Prospecter\Core\Prospecting\Application\Port\HeldExchangeRetriever: '@App\Prospecting\Persistence\DynamoHeldExchangeRetriever'
+    Prospecter\Core\Prospecting\Application\Port\WorkInProgressRetriever: '@App\Prospecting\Persistence\DynamoWorkInProgressRetriever'
     Prospecter\Core\Prospecting\Application\Port\FollowUpSourceRetriever: '@App\Prospecting\Persistence\DynamoFollowUpSourceRetriever'
     Prospecter\Core\Prospecting\Application\Port\ContactFollowUpSourceRetriever: '@App\Prospecting\Persistence\DynamoContactFollowUpSourceRetriever'
     Prospecter\Core\Prospecting\Application\Port\ExchangeIdsRetriever: '@App\Prospecting\Persistence\DynamoExchangeIdsRetriever'

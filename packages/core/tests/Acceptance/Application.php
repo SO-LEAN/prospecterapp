@@ -800,6 +800,7 @@ use Tests\Core\Double\InMemoryTimelineRetriever;
 use Tests\Core\Double\InMemoryToDoListRetriever;
 use Tests\Core\Double\InMemoryToDoRepository;
 use Tests\Core\Double\InMemoryUnitOfWork;
+use Tests\Core\Double\InMemoryWorkInProgressRetriever;
 use Tests\Core\Double\Invocable;
 use Tests\Core\Double\KnownEstablishmentsDirectory;
 use Tests\Core\Double\KnownPlacesGeoLocation;
@@ -1820,7 +1821,7 @@ final class Application
     {
         $kept = new KeptWorkInProgress();
 
-        return $this->ask(new ViewWorkInProgressHandler($this->heldExchangeRetriever, $this->toDoListRetriever), $query, $kept) ? $kept->workInProgress : null;
+        return $this->ask(new ViewWorkInProgressHandler(new InMemoryWorkInProgressRetriever($this->heldExchangeRetriever, $this->toDoListRetriever)), $query, $kept) ? $kept->workInProgress : null;
     }
 
     public function viewMyDay(ViewMyDay $query): ?MyDay
