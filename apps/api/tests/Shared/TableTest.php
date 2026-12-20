@@ -36,6 +36,17 @@ class TableTest extends ApiTestCase
         $this->assertSame(['Ada'], self::namesOf($found));
     }
 
+    public function testThePartitionsItemsAreCountedWithoutAnIndex(): void
+    {
+        $this->table->transact([
+            $this->table->putting(['PK' => 'TEST#names', 'SK' => 'ada', 'name' => 'Ada']),
+            $this->table->putting(['PK' => 'TEST#names', 'SK' => 'grace', 'name' => 'Grace']),
+            $this->table->putting(['PK' => 'TEST#others', 'SK' => 'alan', 'name' => 'Alan']),
+        ]);
+
+        $this->assertSame(2, $this->table->count('TEST#names'));
+    }
+
     /**
      * @param list<array<string, mixed>> $items
      *

@@ -319,9 +319,10 @@ final readonly class Table
     }
 
     /**
-     * How many items an index lists in a partition. DynamoDB counts them without reading them.
+     * How many items an index lists in a partition, or the table without an index. DynamoDB counts them without
+     * reading them.
      */
-    public function count(string $partition, string $index): int
+    public function count(string $partition, ?string $index = null): int
     {
         return $this->countIn(SortKeyRange::below(null), $partition, $index);
     }
@@ -334,12 +335,9 @@ final readonly class Table
         return $this->countIn(SortKeyRange::above($after), $partition, $index);
     }
 
-    private function countIn(SortKeyRange $range, string $partition, string $index): int
+    private function countIn(SortKeyRange $range, string $partition, ?string $index): int
     {
-        $request = $this->keyConditionOn($range, $partition, $index) + [
-            'IndexName' => $index,
-            'Select' => 'COUNT',
-        ];
+        $request = $this->keyConditionOn($range, $partition, $index) + ['Select' => 'COUNT'] + (null === $index ? [] : ['IndexName' => $index]);
         $count = 0;
         $last = null;
 
