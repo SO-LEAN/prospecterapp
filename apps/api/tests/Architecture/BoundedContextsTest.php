@@ -43,7 +43,7 @@ class BoundedContextsTest extends TestCase
      */
     private const array NOT_A_CONTEXT = [
         'Campaigning' => 'composes Campaigns with Accounts and PersonalData, which name the campaigns\' authors, and with the contexts that show their recipients',
-        'Consistency' => 'checks the tables of every context against each other',
+        'Consistency' => 'checks the tables of every context against each other, and measures them',
         'Contacts' => 'composes PersonalData\'s contacts with Prospecting, Campaigns and Connectors, and Prospecting\'s agenda and timelines with the persons Accounts and PersonalData name',
         'Dashboard' => 'composes Accounts, Prospecting and Reporting',
         'Demo' => 'writes the demonstration data of every context',

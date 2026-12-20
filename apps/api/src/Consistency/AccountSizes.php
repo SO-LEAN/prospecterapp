@@ -17,6 +17,11 @@ final readonly class AccountSizes
     {
     }
 
+    public function count(): int
+    {
+        return count($this->sizes);
+    }
+
     public function largest(): ?AccountSize
     {
         return array_reduce($this->sizes, static fn (?AccountSize $largest, AccountSize $size): AccountSize => null === $largest || $size->followUps > $largest->followUps ? $size : $largest);
