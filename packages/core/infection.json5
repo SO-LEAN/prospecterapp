@@ -8,7 +8,7 @@
     "mutators": {"@default": true},
     // Infection skips a mutant whose covering tests took longer than this in its first run, under Xdebug: above that
     // whole run, none is skipped, and a mutant's own run, without Xdebug, stops at its first failing test
-    "timeout": 600,
+    "timeout": 900,
     "tmpDir": "var/infection",
     // the summary counts the skipped mutants, and make mutation fails when there is one; the JSON report lists every
     // mutant, which make mutation-summary sums up
