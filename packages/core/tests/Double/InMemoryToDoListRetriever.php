@@ -46,6 +46,11 @@ final readonly class InMemoryToDoListRetriever implements ToDoListRetriever
         return $this->inList(static fn (State $state): bool => null === $state->objectOrNull('doneAt', \DateTimeImmutable::class) && $state->object('holder', MemberId::class)->equals($holder));
     }
 
+    /**
+     * Returns the to-dos the member holds that are due on a day of the period, done or not, by their due as written.
+     *
+     * @return list<ToDoInList>
+     */
     public function dueIn(MemberId $holder, CalendarPeriod $period): array
     {
         $due = $this->inList(static fn (State $state): bool => $state->object('holder', MemberId::class)->equals($holder) && $state->object('due', Due::class)->day >= $period->firstDay() && $state->object('due', Due::class)->day <= $period->lastDay());

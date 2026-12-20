@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\App\Prospecting;
 
+use App\Prospecting\Persistence\DynamoToDoListRetriever;
 use App\Prospecting\Persistence\DynamoToDoRepository;
 use App\Prospecting\Persistence\ToDoKeys;
-use Prospecter\Core\Prospecting\Application\Port\ToDoListRetriever;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 use Prospecter\Core\Prospecting\Domain\Model\CalendarPeriod;
 use Prospecter\Core\Prospecting\Domain\Model\ContactCorrespondent;
@@ -114,7 +114,7 @@ class DynamoToDoCalendarTest extends ApiTestCase
      */
     private function calendarOf(MemberId $holder, string $from, string $until): array
     {
-        return self::service(ToDoListRetriever::class)->dueIn($holder, new CalendarPeriod(new \DateTimeImmutable($from), new \DateTimeImmutable($until)));
+        return self::service(DynamoToDoListRetriever::class)->dueIn($holder, new CalendarPeriod(new \DateTimeImmutable($from), new \DateTimeImmutable($until)));
     }
 
     /**

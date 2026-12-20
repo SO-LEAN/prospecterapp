@@ -80,8 +80,9 @@ final readonly class AgendaComposition
 
     public function readCalendar(string $holder, \DateTimeImmutable $from, \DateTimeImmutable $until, \DateTimeImmutable $at): CalendarResource
     {
-        $presenter = new CalendarPresenter($this->timelines, new CalendarLinksResource($this->links->to('api_me_calendar', self::period($from, $until)), $this->searchContacts()), $this->toDoResourceFactory, $this->managesPersonalData());
-        $this->viewCalendar->__invoke(new ViewCalendar(prospectorId: $holder, from: $from, until: $until, at: $at), $presenter);
+        $query = new ViewCalendar(prospectorId: $holder, from: $from, until: $until, at: $at);
+        $presenter = new CalendarPresenter($this->timelines, new CalendarLinksResource($this->links->to('api_me_calendar', self::period($from, $until)), $this->searchContacts()), $this->toDoResourceFactory, $this->managesPersonalData(), $query);
+        $this->viewCalendar->__invoke($query, $presenter);
         $calendar = $presenter->calendar;
         $persons = $this->personsOfAView->shownTo($holder, [...self::contactsOf($calendar->exchanges), ...self::contactsOfToDos($presenter->toDos)], self::holdersOf($presenter->toDos));
 
@@ -89,7 +90,7 @@ final readonly class AgendaComposition
             $this->ofTheDay($calendar->exchanges, $presenter->exchanges, $calendar->interlocutors, $persons),
             array_map(fn (ToDoInList $toDo): ToDoResource => $this->toDoResourceFactory->of($toDo, $presenter->toDoLinks[$toDo->id], $persons), $presenter->toDos),
             $presenter->late,
-            null === $calendar->month ? null : CalendarMonthResource::of($calendar->month),
+            null === $presenter->month ? null : CalendarMonthResource::of($presenter->month),
             $presenter->links,
         );
     }

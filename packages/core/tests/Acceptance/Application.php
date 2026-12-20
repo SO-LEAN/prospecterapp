@@ -338,10 +338,10 @@ use Prospecter\Core\PersonalData\Domain\Service\DuplicateSuspicion as ContactDup
 use Prospecter\Core\PersonalData\Domain\Service\EmailUniqueness as PersonalDataEmailUniqueness;
 use Prospecter\Core\PersonalData\Domain\Service\ReferenceUniqueness as PersonReferenceUniqueness;
 use Prospecter\Core\Prospecting\Application\Agenda\AgendaInterlocutors;
+use Prospecter\Core\Prospecting\Application\Agenda\Calendar;
 use Prospecter\Core\Prospecting\Application\Agenda\MyDay;
 use Prospecter\Core\Prospecting\Application\Agenda\OverlappingExchanges;
 use Prospecter\Core\Prospecting\Application\Agenda\PublishedHeldExchanges;
-use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\Calendar;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\KeptCalendar;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\ViewCalendar;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\ViewCalendarHandler;
@@ -863,7 +863,6 @@ final class Application
     private readonly InMemoryExchangeDetailRetriever $exchangeDetailRetriever;
     private readonly InMemoryTimelineRetriever $timelineRetriever;
     private readonly InMemoryAgendaRetriever $agendaRetriever;
-    private readonly InMemoryCalendarRetriever $calendarRetriever;
     private readonly InMemoryMyAccountRetriever $myAccountRetriever;
     private readonly InMemoryMyRemindersRetriever $myRemindersRetriever;
     private readonly InMemoryMySignUpRetriever $mySignUpRetriever;
@@ -1025,7 +1024,6 @@ final class Application
         $this->exchangeDetailRetriever = new InMemoryExchangeDetailRetriever($database);
         $this->timelineRetriever = new InMemoryTimelineRetriever($database);
         $this->agendaRetriever = new InMemoryAgendaRetriever($database);
-        $this->calendarRetriever = new InMemoryCalendarRetriever($database);
         $this->exchanges = new InMemoryExchangeRepository($database);
         $this->toDos = new InMemoryToDoRepository($database);
         $this->contactsToAttach = new InMemoryContactToAttachRepository($database);
@@ -1810,7 +1808,7 @@ final class Application
     {
         $kept = new KeptCalendar();
 
-        return $this->ask(new ViewCalendarHandler($this->calendarRetriever, $this->toDoListRetriever, $this->prospectors, $this->agendaInterlocutors), $query, $kept) ? $kept->calendar : null;
+        return $this->ask(new ViewCalendarHandler(new InMemoryCalendarRetriever($this->database, $this->toDoListRetriever, $this->agendaInterlocutors), $this->prospectors), $query, $kept) ? $kept->calendar : null;
     }
 
     /**

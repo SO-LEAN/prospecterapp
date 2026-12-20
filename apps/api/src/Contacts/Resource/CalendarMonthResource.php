@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Contacts\Resource;
 
 use OpenApi\Attributes as OA;
-use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\MonthInCalendar;
+use Prospecter\Core\Prospecting\Application\Agenda\MonthInCalendar;
 
 /**
  * The month a calendar period holds whole, summed up on the reader's clock.

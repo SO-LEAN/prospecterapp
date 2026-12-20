@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Core\Double;
 
+use Prospecter\Core\Prospecting\Application\Agenda\AgendaInterlocutors;
+use Prospecter\Core\Prospecting\Application\Agenda\Calendar;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\Port\CalendarRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\CalendarPeriod;
@@ -17,15 +19,26 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 /**
  * Reads the exchanges that the in-memory repository saved, as the adapter reads a prospector's calendar. The
  * calendar holds the exchanges the prospector holds that happen in the period, whatever their status. It sorts
- * them by their moment, then by their id.
+ * them by their moment, then by their id. It then reads the to-dos due in the period, and who the exchanges are with.
  */
 final readonly class InMemoryCalendarRetriever implements CalendarRetriever
 {
-    public function __construct(private InMemoryDatabase $database)
+    public function __construct(private InMemoryDatabase $database, private InMemoryToDoListRetriever $toDos, private AgendaInterlocutors $agendaInterlocutors)
     {
     }
 
-    public function heldBy(Prospector $holder, CalendarPeriod $period): array
+    public function of(Prospector $holder, CalendarPeriod $period): Calendar
+    {
+        $held = $this->heldBy($holder, $period);
+        $interlocutors = $this->agendaInterlocutors->of($holder, $held);
+
+        return new Calendar($period->from, $period->until, $interlocutors->known($held), $this->toDos->dueIn($holder->id, $period), $interlocutors);
+    }
+
+    /**
+     * @return list<ExchangeInTimeline>
+     */
+    private function heldBy(Prospector $holder, CalendarPeriod $period): array
     {
         $held = array_values(array_filter($this->database->exchanges(), static function (Exchange $exchange) use ($holder, $period): bool {
             $state = StateOf::the($exchange);

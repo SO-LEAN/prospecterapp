@@ -12,7 +12,6 @@ use App\Security\IntentLinks;
 use App\Security\User;
 use App\Shared\Links;
 use App\Shared\Resource\LinkResource;
-use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\Calendar;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewWhatIsToProcess\WhatIsToProcess;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\Timeline;
@@ -71,9 +70,9 @@ final readonly class TimelineResourceFactory
     /**
      * In its holder's calendar, the holder moves an exchange by dragging it, when the calendar allows it.
      */
-    public function createCalendarExchange(ExchangeInTimeline $exchange, Calendar $calendar): ExchangeResource
+    public function createCalendarExchange(ExchangeInTimeline $exchange, bool $movable): ExchangeResource
     {
-        $move = in_array($exchange->id, $calendar->movable, true) ? $this->links->to('api_exchanges_move', ['id' => $exchange->id]) : null;
+        $move = $movable ? $this->links->to('api_exchanges_move', ['id' => $exchange->id]) : null;
 
         return $this->exchangeWith($exchange, new ExchangeLinksResource($this->links->to('api_exchanges_show', ['id' => $exchange->id]), $move, campaign: $this->campaignOf($exchange)));
     }
