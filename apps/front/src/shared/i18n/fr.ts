@@ -1018,6 +1018,14 @@ export const fr = {
       rolesOf: 'Rôles de {{name}}',
       removeMember: 'Retirer {{name}}',
       resetSecondFactorOf: 'Réinitialiser la double authentification de {{name}}',
+      twoFactor: {
+        title: 'Double authentification',
+        description: 'Le code d’une application d’authentification, demandé après le mot de passe.',
+        required: 'Chaque membre se connecte avec un code de son application d’authentification.',
+        notRequired: 'Chaque membre choisit d’activer ou non la double authentification.',
+        require: 'Exiger pour tous les membres',
+        lift: 'Ne plus exiger',
+      },
       secondFactorReset: {
         title: 'Réinitialiser la double authentification de {{name}} ?',
         description:

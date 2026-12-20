@@ -102,6 +102,11 @@ export function useRelocateMyOrganization() {
   return useCommand('relocateMyOrganization', { ...formIntention, onSuccess: useStoreAccount() })
 }
 
+/** Requires every member of my account to sign in with a second factor, or no longer. */
+export function useRequireTwoFactor() {
+  return useCommand('requireTwoFactor', { onSuccess: useStoreAccount() })
+}
+
 export function useChangeMyPicture() {
   return useCommand('changeMyPicture', { onSuccess: useStoreAccount() })
 }

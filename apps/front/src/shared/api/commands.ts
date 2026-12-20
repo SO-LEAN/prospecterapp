@@ -80,6 +80,7 @@ type Commands = Table<{
   refuseSignUp: ['post', '/api/sign-ups/{id}/refusal']
   registerMember: ['post', '/api/me/team/members']
   removeMember: ['delete', '/api/me/team/members/{member}']
+  requireTwoFactor: ['put', '/api/me/two-factor-requirement']
   requestMyEmailChange: ['post', '/api/me/sign-in/email-change']
   resetSecondFactor: ['delete', '/api/me/team/members/{member}/second-factor']
   reimportContactGmail: ['post', '/api/contacts/{id}/gmail-reimports']
