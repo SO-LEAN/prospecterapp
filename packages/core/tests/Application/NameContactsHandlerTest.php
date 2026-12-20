@@ -20,7 +20,8 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
  * A person card shows a contact's phone number as it was typed, when it was kept before numbers were checked. No
- * scenario can write such a number, because the value objects refuse it.
+ * scenario can write such a number, because the value objects refuse it. Nor can a scenario mask a number that stays
+ * dialable: the masking leaves only its last two digits.
  */
 final class NameContactsHandlerTest extends TestCase
 {
@@ -34,27 +35,32 @@ final class NameContactsHandlerTest extends TestCase
         $this->assertSame([null], array_map(static fn (ContactNameResponse $named): ?string => $named->phoneNumber, $this->namesOfAContactWithThePhone('12 34')));
     }
 
+    public function testTheDialablePhoneOfAMaskedContactIsNone(): void
+    {
+        $this->assertSame([null], array_map(static fn (ContactNameResponse $named): ?string => $named->phoneNumber, $this->namesOfAContactWithThePhone('+33 6 12 34 56 78', masked: true)));
+    }
+
     /**
      * @return list<ContactNameResponse>
      */
-    private function namesOfAContactWithThePhone(string $phoneNumber): array
+    private function namesOfAContactWithThePhone(string $phoneNumber, bool $masked = false): array
     {
         $kept = new KeptContactNames();
-        new NameContactsHandler(self::cardsWithThePhone($phoneNumber), self::aReaderOfTheClear())(new NameContacts(self::MEMBER, [self::PERSON]), $kept);
+        new NameContactsHandler(self::cardsWithThePhone($phoneNumber, $masked), self::aReaderOfTheClear())(new NameContacts(self::MEMBER, [self::PERSON]), $kept);
 
         return $kept->names;
     }
 
-    private static function cardsWithThePhone(string $phoneNumber): PersonCardRetriever
+    private static function cardsWithThePhone(string $phoneNumber, bool $masked): PersonCardRetriever
     {
-        return new readonly class($phoneNumber) implements PersonCardRetriever {
-            public function __construct(private string $phoneNumber)
+        return new readonly class($phoneNumber, $masked) implements PersonCardRetriever {
+            public function __construct(private string $phoneNumber, private bool $masked)
             {
             }
 
             public function get(PersonId $id, Reader $reader): PersonCard
             {
-                return new PersonCard($id->value, false, 'Ada', 'Lovelace', 'ms', null, 'ada@acme.fr', $this->phoneNumber, null, [], [], null, [], new \DateTimeImmutable('2026-11-21 10:00 UTC'), new \DateTimeImmutable('2026-11-21 10:00 UTC'));
+                return new PersonCard($id->value, $this->masked, 'Ada', 'Lovelace', 'ms', null, 'ada@acme.fr', $this->phoneNumber, null, [], [], null, [], new \DateTimeImmutable('2026-11-21 10:00 UTC'), new \DateTimeImmutable('2026-11-21 10:00 UTC'));
             }
 
             /**
