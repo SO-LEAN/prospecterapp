@@ -6,6 +6,8 @@ The aggregates live in DynamoDB, one table per bounded context (ADR 0038, 0048).
 
 ## Ports and adapters
 
+A retriever is the port of one view (ADR 0088). Its adapter returns the view whole: it may read several of its context's aggregates, in their tables, and joins them itself. It never reads another context's table. It only fills the read model's facts: the rules applied on reading stay in the core, which the read model asks (`core.md`). Because the retriever is a port, a materialized view or another database can later replace its adapter without changing the core. Such a projection holds only its context's data, and is plugged in only after a measure.
+
 | Core port | Adapter |
 |---|---|
 | `Accounts\Domain\Repository\AccountRepository`, `Accounts\Domain\Repository\MemberRepository` | `Accounts\Persistence\DynamoAccountRepository`, `DynamoMemberRepository` |

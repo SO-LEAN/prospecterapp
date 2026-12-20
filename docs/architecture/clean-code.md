@@ -54,7 +54,7 @@ This guide is alive: rules get added and sharpened as the code is improved, iter
 - **Objects hide their data and expose behaviour; data structures expose data and have no behaviour.** Do not mix both halves in one class.
 - **Tell, don't ask**: ask an object to do something rather than reading its state to decide for it (`$organization->removeLogo()` refuses when there is no logo).
 - **Law of Demeter**: a method talks to its own fields, its parameters and the objects it creates, not to objects returned by them. No train wrecks: `$user->getOrganization()->getId()` became `$member->accountId()` (aggregates reference each other by identity, ADR 0023). An argument object is a parameter too: the aggregate reads its fields, never the fields of the objects it holds. It offers what the aggregate needs instead (`Candidate::name()` rather than `$candidate->addressee->name()`), or the aggregate hands the inner object to a method of its own (`Person` builds itself from the `ContactCard` of a `NewContact`).
-- **Requests, responses and value objects are data structures**: `final readonly` with public properties, no behaviour except their invariants (`File` validates its URL). A response is built by a named constructor from what it answers (`FileResponse::orNone()`), an exception too (`UnknownOrganization::identifiedBy()`).
+- **Requests, responses and value objects are data structures**: `final readonly` with public properties, no behaviour except their invariants (`File` validates its URL). A query's read model is the one exception: its methods ask a rule of the domain what the reading offers, from its facts and, when the rule needs them, the moment or the reader they receive (`isLateAt($at)`, `core.md`, ADR 0088). A response is built by a named constructor from what it answers (`FileResponse::orNone()`), an exception too (`UnknownOrganization::identifiedBy()`).
 - **Prefer immutability**: `readonly` classes and properties; a change produces a new value object.
 
 ## 6. Error handling
@@ -110,6 +110,9 @@ This guide is alive: rules get added and sharpened as the code is improved, iter
   - The more stable a component, the more abstract it is (SAP): the core exposes ports.
 - **Screaming architecture**: the folders say what the application does, not which framework it uses (`Prospecting/Application/Organization/StartProspecting`, `Accounts/Domain/Model/Account`, `features/organizations`). They are grouped by bounded context first, by layer inside (ADR 0030).
 - **Keep options open**: decisions on frameworks, databases and delivery are deferred and isolated behind boundaries (ADR 0029, 0048, 0052).
+
+**Known debt**
+- Many queries do not build their answer as `core.md` says yet. Some handlers assemble several ports of their context, or sort, filter, slice or compute in the handler. Some retrievers ask a rule themselves (`DynamoOrganizationSheetRetriever` and its double ask `OrganizationPossibilities`). Some queries restore an aggregate outside the exceptions of ADR 0177 and 0186. They move to the rule one scope at a time.
 
 ## 12. Simplicity
 
