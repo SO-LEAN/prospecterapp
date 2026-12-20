@@ -9,7 +9,7 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Prospecting\Application\Agenda\ViewOverlappingExchanges\OverlappingExchanges;
+use Prospecter\Core\Prospecting\Application\Agenda\OverlappingExchanges;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewOverlappingExchanges\ViewOverlappingExchanges;
 use Prospecter\Core\Prospecting\Application\Exchange\EraseExchangeOfContactLeftUnattached\EraseExchangeOfContactLeftUnattached;
 use Prospecter\Core\Prospecting\Application\Exchange\KeepExchangeOfAttachedContact\KeepExchangeOfAttachedContact;
@@ -74,6 +74,9 @@ final class ExchangeContext implements Context
     private ?InMemoryPrivateStorage $privateStorageBeforeDeliveredAgain = null;
     private string $timelineOf = '';
     private ?OverlappingExchanges $overlapping = null;
+
+    /** @var array{\DateTimeImmutable, ?int} the slot looked at, by its start and its duration in minutes */
+    private array $overlappingSlot;
 
     /**
      * @var list<string>|null
@@ -254,7 +257,9 @@ final class ExchangeContext implements Context
     public function iLookAtWhatOverlaps(string $day, string $time, string $duration = ''): void
     {
         $startsAt = Vocabulary::frenchMoment(sprintf('%s à %s', $day, $time));
-        $this->overlapping = $this->application->viewOverlappingExchanges(new ViewOverlappingExchanges($this->application->signedIn(), $startsAt, '' === $duration ? null : Vocabulary::minutes($duration)));
+        $durationInMinutes = '' === $duration ? null : Vocabulary::minutes($duration);
+        $this->overlapping = $this->application->viewOverlappingExchanges(new ViewOverlappingExchanges($this->application->signedIn(), $startsAt, $durationInMinutes));
+        $this->overlappingSlot = [$startsAt, $durationInMinutes];
     }
 
     #[Then('je vois ces échanges qui le chevauchent :')]
@@ -263,13 +268,13 @@ final class ExchangeContext implements Context
         $overlapping = Expect::present($this->overlapping, sprintf('The overlapping exchanges were expected, got: %s', $this->application->refusal()?->getMessage()));
         $columns = array_flip($table->getRow(0));
 
-        Expect::same($table->getColumnsHash(), array_map(fn (ExchangeInTimeline $exchange): array => array_replace($columns, array_intersect_key([...$this->describe($exchange, ''), ...$this->shownInterlocutorOf($exchange, $overlapping->interlocutors)], $columns)), $overlapping->exchanges));
+        Expect::same($table->getColumnsHash(), array_map(fn (ExchangeInTimeline $exchange): array => array_replace($columns, array_intersect_key([...$this->describe($exchange, ''), ...$this->shownInterlocutorOf($exchange, $overlapping->interlocutors)], $columns)), $overlapping->overlapping(...$this->overlappingSlot)));
     }
 
     #[Then('rien ne le chevauche')]
     public function nothingOverlapsIt(): void
     {
-        Expect::same([], $this->overlapping?->exchanges);
+        Expect::same([], $this->overlapping?->overlapping(...$this->overlappingSlot));
     }
 
     #[Then('/^je vois ces échanges qui chevauchent le (?<day>\S+) à (?<time>\S+) pour (?<duration>.+) :$/')]

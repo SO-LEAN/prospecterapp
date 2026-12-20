@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Agenda\ViewOverlappingExchanges;
 
+use Prospecter\Core\Prospecting\Application\Agenda\OverlappingExchanges;
+
 /**
  * Keeps the answer unchanged, for a client that reads it instead of showing it (ADR 0085).
  */
