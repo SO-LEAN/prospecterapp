@@ -19,6 +19,7 @@ use Prospecter\Core\Accounts\Application\Account\RelocateMyOrganization\Relocate
 use Prospecter\Core\Accounts\Application\Account\RemoveMyOrganizationLogo\RemoveMyOrganizationLogoHandler;
 use Prospecter\Core\Accounts\Application\Account\RequireTwoFactor\RequireTwoFactorHandler;
 use Prospecter\Core\Accounts\Application\Account\ReviseMyOrganizationIdentity\ReviseMyOrganizationIdentityHandler;
+use Prospecter\Core\Accounts\Application\Account\StopRequiringTwoFactor\StopRequiringTwoFactorHandler;
 use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\KeptAccount;
 use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\ViewMyAccount;
 use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\ViewMyAccountHandler;
@@ -2101,6 +2102,7 @@ final class Application
             new ChangeMyOrganizationLogoHandler($this->accounts, $this->members, $this->events, $this->files),
             new RemoveMyOrganizationLogoHandler($this->accounts, $this->members, $this->events),
             new RequireTwoFactorHandler($this->accounts, $this->members, $this->events),
+            new StopRequiringTwoFactorHandler($this->accounts, $this->members, $this->events),
             new DiscardRemovedAccountLogoHandler($this->storage),
             new OpenAccountHandler($this->accounts, $this->events),
             new SignUpMyOrganizationHandler($this->signUps, $this->events),

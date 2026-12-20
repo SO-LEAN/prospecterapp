@@ -81,7 +81,8 @@ class AccountIntentsTest extends TestCase
                 AccountIntent::ChangeLogo => $account->changeLogo($this->logo(), $by, new \DateTimeImmutable(self::AT)),
                 AccountIntent::RemoveLogo => $account->removeLogo($by, new \DateTimeImmutable(self::AT)),
                 AccountIntent::Relocate => $account->relocateTo(new Address(city: 'Strasbourg'), null, $by, new \DateTimeImmutable(self::AT)),
-                AccountIntent::RequireTwoFactor => $account->requireTwoFactor(true, $by, new \DateTimeImmutable(self::AT)),
+                AccountIntent::RequireTwoFactor => $account->requireTwoFactor($by, new \DateTimeImmutable(self::AT)),
+                AccountIntent::StopRequiringTwoFactor => $account->stopRequiringTwoFactor($by, new \DateTimeImmutable(self::AT)),
             };
         } catch (NotFound|NotPossibleInItsState|NotAllowed) {
             return false;

@@ -113,6 +113,7 @@ type Commands = Table<{
   stopCampaign: ['post', '/api/campaigns/{id}/stop']
   stopGmailImport: ['delete', '/api/me/connections/google/gmail-import']
   stopProspecting: ['delete', '/api/organizations/{id}']
+  stopRequiringTwoFactor: ['delete', '/api/me/two-factor-requirement']
   synchronizeSchoolHolidays: ['post', '/api/school-holidays/synchronize']
   tagContact: ['post', '/api/contacts/{id}/tags']
   tagOrganization: ['post', '/api/organizations/{id}/tags']

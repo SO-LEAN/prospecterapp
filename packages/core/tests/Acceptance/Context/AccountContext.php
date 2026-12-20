@@ -18,6 +18,7 @@ use Prospecter\Core\Accounts\Application\Account\RelocateMyOrganization\Relocate
 use Prospecter\Core\Accounts\Application\Account\RemoveMyOrganizationLogo\RemoveMyOrganizationLogo;
 use Prospecter\Core\Accounts\Application\Account\RequireTwoFactor\RequireTwoFactor;
 use Prospecter\Core\Accounts\Application\Account\ReviseMyOrganizationIdentity\ReviseMyOrganizationIdentity;
+use Prospecter\Core\Accounts\Application\Account\StopRequiringTwoFactor\StopRequiringTwoFactor;
 use Prospecter\Core\Accounts\Contract\Event\MemberRegistered;
 use Prospecter\Core\Accounts\Domain\Model\Account;
 use Prospecter\Core\Accounts\Domain\Model\Member;
@@ -155,13 +156,13 @@ final class AccountContext implements Context
     #[When('j\'exige la double authentification pour le compte')]
     public function iRequireTwoFactor(): void
     {
-        $this->application->dispatch(new RequireTwoFactor($this->application->signedIn(), true, $this->application->now()));
+        $this->application->dispatch(new RequireTwoFactor($this->application->signedIn(), $this->application->now()));
     }
 
     #[When('je n\'exige plus la double authentification pour le compte')]
     public function iNoLongerRequireTwoFactor(): void
     {
-        $this->application->dispatch(new RequireTwoFactor($this->application->signedIn(), false, $this->application->now()));
+        $this->application->dispatch(new StopRequiringTwoFactor($this->application->signedIn(), $this->application->now()));
     }
 
     #[When('je déménage mon organisation à l\'adresse :')]

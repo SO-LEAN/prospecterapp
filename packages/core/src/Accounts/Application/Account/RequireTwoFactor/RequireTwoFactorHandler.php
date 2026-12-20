@@ -26,7 +26,7 @@ final readonly class RequireTwoFactorHandler implements CommandHandler
     {
         $me = $this->members->get(new MemberId($command->memberId));
         $myAccount = $this->accounts->get($me->accountId());
-        $myAccount->requireTwoFactor($command->required, by: $me, at: $command->executedAt);
+        $myAccount->requireTwoFactor(by: $me, at: $command->executedAt);
         $this->accounts->save($myAccount);
         $this->publishWhatHappenedTo($myAccount);
     }

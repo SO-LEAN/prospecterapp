@@ -3,9 +3,9 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mutationsToastingTheirRefusals } from '@/app/query-client'
-import type { Account } from '@/features/account/mutations'
-import { accountQuery } from '@/features/account/queries'
 import { Toaster } from '@/shared/ui/sonner'
+import type { Account } from '../mutations'
+import { accountQuery } from '../queries'
 import { TwoFactorRequirementSection } from './two-factor-requirement-section'
 
 const theApi = vi.hoisted(() => {
@@ -21,6 +21,8 @@ vi.mock('@/shared/auth/session', () => ({
 afterEach(() => theApi.mockReset())
 
 const REQUIRE = { href: '/api/me/two-factor-requirement', method: 'PUT' }
+const STOP_REQUIRING = { href: '/api/me/two-factor-requirement', method: 'DELETE' }
+const AN_ADMINISTRATORS_LINKS = { requireTwoFactor: REQUIRE, stopRequiringTwoFactor: STOP_REQUIRING }
 
 const anAccount = (twoFactorRequired: boolean, links: Partial<Account['_links']> = {}): Account => ({
   name: { firstName: 'Camille', lastName: 'Martin' },
@@ -43,12 +45,12 @@ function renderTheRequirement(account: Account) {
   return userEvent.setup()
 }
 
-/** The body of the requirement the API received. */
-async function theRequirementSent() {
-  const request = theApi.mock.calls.map(([sent]) => sent as Request).find(({ method }) => method === 'PUT')
-  if (!request) throw new Error('No requirement sent')
+/** The request that changed the requirement: its method and path. */
+function theChangeSent() {
+  const request = theApi.mock.calls.map(([sent]) => sent as Request).at(-1)
+  if (!request) throw new Error('No change sent')
 
-  return { path: new URL(request.url).pathname, body: await request.json() }
+  return `${request.method} ${new URL(request.url).pathname}`
 }
 
 describe('TwoFactorRequirementSection', () => {
@@ -68,38 +70,38 @@ describe('TwoFactorRequirementSection', () => {
     ).toBeInTheDocument()
   })
 
-  it('offers no change to a member whose account does not link it', () => {
-    renderTheRequirement(anAccount(false))
+  it('offers no requirement to a member whose account does not link it', () => {
+    renderTheRequirement(anAccount(false, { stopRequiringTwoFactor: STOP_REQUIRING }))
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
   it('requires it for every member, then keeps the account the API answers', async () => {
-    theApi.mockResolvedValue(Response.json(anAccount(true, { requireTwoFactor: REQUIRE })))
-    const user = renderTheRequirement(anAccount(false, { requireTwoFactor: REQUIRE }))
+    theApi.mockResolvedValue(Response.json(anAccount(true, AN_ADMINISTRATORS_LINKS)))
+    const user = renderTheRequirement(anAccount(false, AN_ADMINISTRATORS_LINKS))
 
     await user.click(screen.getByRole('button', { name: 'Exiger pour tous les membres' }))
 
-    expect(await theRequirementSent()).toEqual({
-      path: '/api/me/two-factor-requirement',
-      body: { required: true },
-    })
+    await vi.waitFor(() => expect(theChangeSent()).toBe('PUT /api/me/two-factor-requirement'))
     await vi.waitFor(() =>
       expect(theCache.getQueryData(accountQuery().queryKey)).toEqual(
-        anAccount(true, { requireTwoFactor: REQUIRE }),
+        anAccount(true, AN_ADMINISTRATORS_LINKS),
       ),
     )
   })
 
-  it('no longer requires it, once required', async () => {
-    theApi.mockResolvedValue(Response.json(anAccount(false, { requireTwoFactor: REQUIRE })))
-    const user = renderTheRequirement(anAccount(true, { requireTwoFactor: REQUIRE }))
+  it('stops requiring it, once required', async () => {
+    theApi.mockResolvedValue(Response.json(anAccount(false, AN_ADMINISTRATORS_LINKS)))
+    const user = renderTheRequirement(anAccount(true, AN_ADMINISTRATORS_LINKS))
 
     await user.click(screen.getByRole('button', { name: 'Ne plus exiger' }))
 
-    expect(await theRequirementSent()).toEqual({
-      path: '/api/me/two-factor-requirement',
-      body: { required: false },
-    })
+    await vi.waitFor(() => expect(theChangeSent()).toBe('DELETE /api/me/two-factor-requirement'))
+  })
+
+  it('offers no stop to a member whose account does not link it', () => {
+    renderTheRequirement(anAccount(true, { requireTwoFactor: REQUIRE }))
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 })

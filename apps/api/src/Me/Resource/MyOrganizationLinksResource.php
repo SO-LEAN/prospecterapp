@@ -24,6 +24,8 @@ final readonly class MyOrganizationLinksResource
         public ?LinkResource $relocateMyOrganization = null,
         #[Offers('api_me_require_two_factor')]
         public ?LinkResource $requireTwoFactor = null,
+        #[Offers('api_me_stop_requiring_two_factor')]
+        public ?LinkResource $stopRequiringTwoFactor = null,
     ) {
     }
 }

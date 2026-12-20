@@ -67,6 +67,7 @@ final readonly class MyAccountComposition
                 removeMyOrganizationLogo: $organization->links->removeMyOrganizationLogo,
                 relocateMyOrganization: $organization->links->relocateMyOrganization,
                 requireTwoFactor: $organization->links->requireTwoFactor,
+                stopRequiringTwoFactor: $organization->links->stopRequiringTwoFactor,
                 dashboard: $sections->dashboard,
                 organizations: $sections->organizations,
                 contacts: $sections->contacts,
