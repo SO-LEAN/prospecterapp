@@ -8,20 +8,27 @@ use App\Prospecting\Persistence\DynamoExchangeRepository;
 use App\Prospecting\Persistence\ExchangeKeys;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\Port\CalendarRetriever;
+use Prospecter\Core\Prospecting\Application\ToDoInList;
 use Prospecter\Core\Prospecting\Domain\Model\CalendarPeriod;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\ContactCorrespondent;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\Direction;
+use Prospecter\Core\Prospecting\Domain\Model\Due;
 use Prospecter\Core\Prospecting\Domain\Model\Duration;
 use Prospecter\Core\Prospecting\Domain\Model\Exchange;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeFacts;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Prospecting\Domain\Model\Noting;
+use Prospecter\Core\Prospecting\Domain\Model\OrganizationCorrespondent;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
+use Prospecter\Core\Prospecting\Domain\Model\Task;
+use Prospecter\Core\Prospecting\Domain\Model\ToDo;
+use Prospecter\Core\Prospecting\Domain\Model\ToDoId;
 use Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository;
+use Prospecter\Core\Prospecting\Domain\Repository\ToDoRepository;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -29,7 +36,8 @@ use Tests\App\Base\ApiTestCase;
 
 /**
  * The calendar of a member, read from the links `DynamoExchangeRepository` writes with every exchange
- * (`CALENDAR#<member>`): the exchanges of a period, whatever their status, at the moment they happen.
+ * (`CALENDAR#<member>`): the exchanges of a period, whatever their status, at the moment they happen, with who they
+ * are with, and the to-dos due in the period.
  */
 class DynamoCalendarRetrieverTest extends ApiTestCase
 {
@@ -97,12 +105,30 @@ class DynamoCalendarRetrieverTest extends ApiTestCase
         $this->assertSame([[$exchange->id()->value, 'done']], self::described($this->calendarOf($this->prospector, '2026-11-09 00:00 UTC', '2026-11-16 00:00 UTC')));
     }
 
+    public function testAnExchangeWithAnOrganizationNoLongerKnownLeavesTheCalendar(): void
+    {
+        $exchange = Exchange::planned(new Gesture($this->prospector->accountId, $this->prospector->id, new \DateTimeImmutable(self::NOW)), new ExchangeId(self::newIdentity()), new OrganizationCorrespondent(new OrganizationId(self::newIdentity())), ExchangeFacts::planned(Channel::Meeting, new \DateTimeImmutable('2026-11-17 13:00 UTC'), Duration::inMinutes(null), null));
+        $this->exchanges()->save($exchange);
+
+        $this->assertSame([], $this->calendarOf($this->prospector, '2026-11-16 00:00 UTC', '2026-11-23 00:00 UTC'));
+    }
+
+    public function testThePeriodHoldsTheToDosDueOnItsDays(): void
+    {
+        $toDo = ToDo::noted(new Gesture($this->prospector->accountId, $this->prospector->id, new \DateTimeImmutable(self::NOW)), new ToDoId(self::newIdentity()), new ContactCorrespondent(new ContactId(self::newIdentity()), [new OrganizationId(self::newIdentity())]), new Task('Rappeler', new Due('2026-11-18')));
+        self::service(ToDoRepository::class)->save($toDo);
+
+        $calendar = self::service(CalendarRetriever::class)->of($this->prospector, new CalendarPeriod(new \DateTimeImmutable('2026-11-16 00:00 UTC'), new \DateTimeImmutable('2026-11-23 00:00 UTC')));
+
+        $this->assertSame([$toDo->id()->value], array_map(static fn (ToDoInList $toDo): string => $toDo->id, $calendar->toDos));
+    }
+
     /**
      * @return list<ExchangeInTimeline>
      */
     private function calendarOf(Prospector $holder, string $from, string $until): array
     {
-        return self::service(CalendarRetriever::class)->heldBy($holder, new CalendarPeriod(new \DateTimeImmutable($from), new \DateTimeImmutable($until)));
+        return self::service(CalendarRetriever::class)->of($holder, new CalendarPeriod(new \DateTimeImmutable($from), new \DateTimeImmutable($until)))->exchanges;
     }
 
     /**

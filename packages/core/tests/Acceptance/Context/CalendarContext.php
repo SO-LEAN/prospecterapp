@@ -11,7 +11,7 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
-use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\Calendar;
+use Prospecter\Core\Prospecting\Application\Agenda\Calendar;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\ViewCalendar;
 use Prospecter\Core\Prospecting\Application\Exchange\CancelExchange\CancelExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\LogExchange\LogExchange;
@@ -35,6 +35,8 @@ final class CalendarContext implements Context
     private const string ANY_PLANNED = 'un appel|un rendez-vous|une visio';
 
     private ?Calendar $calendar = null;
+
+    private \DateTimeImmutable $readAt;
 
     #[Given('/^j\'ai noté (?<exchange>'.ExchangeContext::ANY_EXCHANGE.') avec "(?<contact>[^"]+)" le (?<day>\S+) à (?<time>\S+)$/')]
     public function iNotedAnExchange(string $exchange, string $contact, string $day, string $time): void
@@ -61,7 +63,8 @@ final class CalendarContext implements Context
     #[When('/^je consulte mon calendrier du (?<first>\S+) au (?<last>\S+)$/')]
     public function iViewMyCalendar(string $first, string $last): void
     {
-        $this->calendar = $this->application->viewCalendar(new ViewCalendar($this->application->signedIn(), $this->startOf($first), $this->startOf($last)->modify('+1 day'), $this->application->readingNow()));
+        $this->readAt = $this->application->readingNow();
+        $this->calendar = $this->application->viewCalendar(new ViewCalendar($this->application->signedIn(), $this->startOf($first), $this->startOf($last)->modify('+1 day'), $this->readAt));
     }
 
     #[Then('il montre, dans l\'ordre :')]
@@ -87,7 +90,7 @@ final class CalendarContext implements Context
         Expect::same([self::dayOf($day), '' === $time ? null : self::timeOf($time)], [$toDo->dueOn, $toDo->dueAt]);
         match ($state) {
             'faite, que je peux décocher' => Expect::same([true, true], [$toDo->isDone(), in_array('UntickToDo', $toDo->possibleIntents, true)]),
-            'en retard', 'pas en retard' => Expect::same('en retard' === $state, in_array($toDo->id, $this->calendar()->late, true)),
+            'en retard', 'pas en retard' => Expect::same('en retard' === $state, in_array($toDo->id, $this->calendar()->lateAt($this->readAt), true)),
             default => null,
         };
     }
@@ -98,7 +101,7 @@ final class CalendarContext implements Context
         $shown = array_find($this->calendar()->exchanges, fn (ExchangeInTimeline $shown): bool => $shown->personId === $this->scenario->personIdOf($contact) && $shown->occurredAt == self::moment($day, $time));
         $shown = Expect::present($shown, sprintf('The calendar does not show %s with %s on %s at %s', $exchange, $contact, $day, $time));
 
-        Expect::same('en retard' === $state, in_array($shown->id, $this->calendar()->late, true));
+        Expect::same('en retard' === $state, in_array($shown->id, $this->calendar()->lateAt($this->readAt), true));
     }
 
     #[Then('/^il montre (?:l\'appel|le rendez-vous|la visio) du (?<day>\S+) à (?<time>\S+), (?<origin>réservée? par mon lien public|que j\'ai planifiée?)$/')]
@@ -113,7 +116,7 @@ final class CalendarContext implements Context
     #[Then('/^il résume le mois (?<month>\\d{2}\\/\\d{4}) : (?<exchanges>\\d+) échanges?, dont (?<upcoming>\\d+) à venir$/')]
     public function itSumsUpTheMonth(string $month, string $exchanges, string $upcoming): void
     {
-        $summed = Expect::present($this->calendar()->month, 'The calendar sums up no month');
+        $summed = Expect::present($this->calendar()->monthAt($this->readAt), 'The calendar sums up no month');
 
         Expect::same([self::monthOf($month), (int) $exchanges, (int) $upcoming], [$summed->month, $summed->exchanges, $summed->upcoming]);
     }
@@ -121,7 +124,7 @@ final class CalendarContext implements Context
     #[Then('il ne résume aucun mois')]
     public function itSumsUpNoMonth(): void
     {
-        Expect::same(null, $this->calendar()->month);
+        Expect::same(null, $this->calendar()->monthAt($this->readAt));
     }
 
     private function calendar(): Calendar
@@ -184,7 +187,7 @@ final class CalendarContext implements Context
             'de' => $this->scenario->nameOf(new OrganizationId($exchange->organizationIds[0])),
             'signalé' => $exchange->textFlagged ? 'oui' : 'non',
             'statut' => Vocabulary::describeStatus($exchange->status),
-            'déplaçable' => in_array($exchange->id, $this->calendar()->movable, true) ? 'oui' : 'non',
+            'déplaçable' => in_array($exchange->id, $this->calendar()->movableAt($this->readAt), true) ? 'oui' : 'non',
             ...$this->shownInterlocutorOf($exchange, $this->calendar()->interlocutors),
         ];
     }

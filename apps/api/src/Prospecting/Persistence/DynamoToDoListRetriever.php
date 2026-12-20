@@ -49,8 +49,12 @@ final readonly class DynamoToDoListRetriever implements ToDoListRetriever
     }
 
     /**
-     * Reads the links in the holder's calendar between the period's first and last days, in one query. It leaves out a
-     * to-do erased meanwhile.
+     * Returns the to-dos the member holds that are due on a day of the period, done or not. The days are read on the
+     * reader's clock. The to-dos are sorted by their due as written: by day, a to-do without an hour before those of
+     * the same day with one, then by id (ADR 0134). It reads the links in the holder's calendar between the period's
+     * first and last days, in one query, and leaves out a to-do erased meanwhile.
+     *
+     * @return list<ToDoInList>
      */
     public function dueIn(MemberId $holder, CalendarPeriod $period): array
     {
