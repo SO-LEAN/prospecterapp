@@ -26,8 +26,7 @@ final readonly class MyDay
     }
 
     /**
-     * `ExchangePossibilities` offers to mark an exchange done or missed under the same condition: once its time has
-     * come.
+     * `ExchangePossibilities` offers to mark an exchange done or missed once its time has come.
      *
      * @return list<string> the ids of the day's exchanges to mark done or missed at that time
      */

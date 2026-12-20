@@ -13,7 +13,7 @@ use Prospecter\Core\Prospecting\Application\Agenda\ViewOverlappingExchanges\View
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 
 /**
- * Presents what Prospecting shows of the signed-in member's exchanges that overlap the slot of the query: each exchange
+ * Presents what Prospecting shows of the signed-in member's exchanges that overlap the query's slot: each exchange
  * with its links, and who it is with, by ids. One presenter serves one call (ADR 0085, 0217).
  */
 final class OverlappingExchangesPresenter implements ViewOverlappingExchangesOutput
