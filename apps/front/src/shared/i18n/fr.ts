@@ -1317,6 +1317,7 @@ export const fr = {
       confirm: 'Confirmer',
     },
     authenticatorApp: {
+      requiredByTheAccount: 'Votre compte exige la double authentification : activez-la pour continuer.',
       on: 'Activée : la connexion demande aussi le code de votre application.',
       off: 'Désactivée : la connexion ne demande que votre mot de passe.',
       turnOn: 'Activer',

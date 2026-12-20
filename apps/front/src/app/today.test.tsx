@@ -74,6 +74,7 @@ const myAnswers: Record<string, unknown> = {
       legalIdentity: { corporateName: 'Babbage & Co' },
       address: { street: null, postalCode: '67000', city: 'Strasbourg', country: 'FR' },
     },
+    twoFactorRequired: false,
     _links: self('/api/me'),
   },
   '/api/dashboard': {
