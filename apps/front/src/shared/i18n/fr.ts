@@ -1025,6 +1025,13 @@ export const fr = {
         notRequired: 'Chaque membre choisit d’activer ou non la double authentification.',
         require: 'Exiger pour tous les membres',
         lift: 'Ne plus exiger',
+        requirement: {
+          title: 'Exiger la double authentification pour tous les membres ?',
+          description: 'Les membres sans double authentification devront l’activer avant de continuer.',
+          mine: 'Vous ne l’avez pas activée : vous devrez l’activer tout de suite.',
+          keep: 'Annuler',
+          confirm: 'Exiger',
+        },
       },
       secondFactorReset: {
         title: 'Réinitialiser la double authentification de {{name}} ?',
