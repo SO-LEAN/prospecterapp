@@ -64,6 +64,7 @@ AI (Claude)                         API (api.<domain>)                          
     - the identity, address and logo of the account's organization (`api_me_revise_organization_identity`, `api_me_relocate_organization`, `api_me_change_organization_logo`, `api_me_remove_organization_logo`) (those three kinds, ADR 0183);
     - the upload form (`api_uploads_prepare`): the tool that attaches a file prepares its own form (ADR 0172);
     - the members and their roles: inviting a member, changing their roles, and removing them after reading what they still have in progress (`api_me_team_register_member`, `api_me_team_change_member_roles`, `api_me_team_remove_member`, `api_me_team_member_removal`);
+    - the members' second factor: requiring it from every member and resetting a member's (`api_me_require_two_factor`, `api_me_team_reset_second_factor`), because both change how the members sign in;
     - the super administrator's review of the sign-ups (ADR 0262) and the accounts they attach one to (`api_sign_ups_list`, `api_sign_ups_show`, `api_sign_ups_awaiting_validation`, `api_sign_ups_accept`, `api_sign_ups_attach`, `api_sign_ups_refuse`, `api_sign_ups_freeze`, `api_accounts_list`): it stays on the super administrator's screen, and no member's AI decides on a sign-up;
     - the school holidays' synchronization (`api_school_holidays_synchronize`, ADR 0248): the holidays belong to the platform, and only the super administrator takes them at once.
   - `NEVER_TAKEN_BACK`, the writes that nothing undoes (below).
