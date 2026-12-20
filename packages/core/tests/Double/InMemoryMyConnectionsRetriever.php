@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Core\Double;
 
 use Prospecter\Core\Connectors\Application\Connection\MyConnection;
+use Prospecter\Core\Connectors\Application\Connection\MyConnections;
 use Prospecter\Core\Connectors\Application\Port\MyConnectionsRetriever;
 use Prospecter\Core\Connectors\Domain\Model\CalendarEntry;
 use Prospecter\Core\Connectors\Domain\Model\Connection;
@@ -13,6 +14,7 @@ use Prospecter\Core\Connectors\Domain\Model\MailImport;
 use Prospecter\Core\Connectors\Domain\Model\Provider;
 use Prospecter\Core\Connectors\Domain\Model\SyncState;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
@@ -21,13 +23,18 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
  */
 final readonly class InMemoryMyConnectionsRetriever implements MyConnectionsRetriever
 {
-    public function __construct(private InMemoryDatabase $database)
+    public function __construct(private InMemoryDatabase $database, private InMemoryAccountClientsRetriever $accountClients)
     {
     }
 
     public function of(MemberId $me, \DateTimeImmutable $from): array
     {
         return array_map(fn (Connection $connection): MyConnection => $this->asMine($connection, $from), $this->database->connectionsOf($me->value));
+    }
+
+    public function mine(MemberId $me, AccountId $myAccount, \DateTimeImmutable $from): MyConnections
+    {
+        return new MyConnections($this->of($me, $from), $this->accountClients->of($myAccount));
     }
 
     private function asMine(Connection $connection, \DateTimeImmutable $from): MyConnection

@@ -250,7 +250,7 @@ final class ConnectorContext implements Context
 
     private function myGoogleConnection(): ?MyConnection
     {
-        return array_find($this->myConnections()->connections ?? [], static fn (MyConnection $connection): bool => self::GOOGLE === $connection->provider);
+        return array_find($this->myConnections()?->mine->connections ?? [], static fn (MyConnection $connection): bool => self::GOOGLE === $connection->provider);
     }
 
     private function myConnections(): ?KeptConnections
@@ -288,7 +288,7 @@ final class ConnectorContext implements Context
      */
     private static function providersOffered(?KeptConnections $connections): ?array
     {
-        return null === $connections ? null : array_map(static fn (AccountClient $client): string => $client->provider, $connections->offered);
+        return null === $connections?->mine ? null : array_map(static fn (AccountClient $client): string => $client->provider, $connections->mine->offered);
     }
 
     #[Then('Google est proposé à un prospecteur de :account')]
@@ -321,7 +321,7 @@ final class ConnectorContext implements Context
     #[Then('la connexion Google du prospecteur de :account est :state')]
     public function theConnectionOfTheProspectorIs(string $account, string $state): void
     {
-        $connections = $this->application->viewMyConnections($this->prospectorOf($account))->connections ?? [];
+        $connections = $this->application->viewMyConnections($this->prospectorOf($account))?->mine->connections ?? [];
         $connection = array_find($connections, static fn (MyConnection $connection): bool => self::GOOGLE === $connection->provider);
 
         Expect::same(self::STATES[$state], $connection?->state);

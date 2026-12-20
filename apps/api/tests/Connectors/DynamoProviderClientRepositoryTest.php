@@ -10,7 +10,9 @@ use App\Shared\Typed;
 use Aws\Ssm\Exception\SsmException;
 use Aws\Ssm\SsmClient;
 use Prospecter\Core\Connectors\Application\AccountClient;
+use Prospecter\Core\Connectors\Application\Connection\MyConnections;
 use Prospecter\Core\Connectors\Application\Port\AccountClientsRetriever;
+use Prospecter\Core\Connectors\Application\Port\MyConnectionsRetriever;
 use Prospecter\Core\Connectors\Domain\Model\ClientCredentials;
 use Prospecter\Core\Connectors\Domain\Model\MailboxNotifications;
 use Prospecter\Core\Connectors\Domain\Model\Provider;
@@ -113,6 +115,17 @@ class DynamoProviderClientRepositoryTest extends ApiTestCase
 
         $this->assertEquals($notifications, $this->clients()->get($account, Provider::Google)->mailboxNotifications());
         $this->assertEquals([new AccountClient('google', 'the-client', 'projects/solean/topics/gmail', 'push@solean.iam.gserviceaccount.com')], self::service(AccountClientsRetriever::class)->of($account));
+    }
+
+    public function testMyConnectionsOfferTheProvidersOfMyAccountsClients(): void
+    {
+        $account = $this->anAccount();
+        $this->clients()->save($this->clientOf($account, 'the-client', 'its-secret'));
+        $this->clients()->save($this->clientOf($this->anAccount(), 'another-client', 'its-secret'));
+
+        $mine = self::service(MyConnectionsRetriever::class)->mine(new MemberId(self::newIdentity()), $account, new \DateTimeImmutable(self::AT));
+
+        $this->assertEquals(new MyConnections([], [new AccountClient('google', 'the-client')]), $mine);
     }
 
     private function anAccount(): AccountId

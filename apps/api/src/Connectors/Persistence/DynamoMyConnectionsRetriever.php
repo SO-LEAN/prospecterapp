@@ -8,9 +8,12 @@ use App\Shared\Persistence\Documents;
 use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Prospecter\Core\Connectors\Application\Connection\MyConnection;
+use Prospecter\Core\Connectors\Application\Connection\MyConnections;
+use Prospecter\Core\Connectors\Application\Port\AccountClientsRetriever;
 use Prospecter\Core\Connectors\Application\Port\MyConnectionsRetriever;
 use Prospecter\Core\Connectors\Domain\Model\MailImport;
 use Prospecter\Core\Connectors\Domain\Model\SyncState;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
@@ -21,7 +24,7 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
  */
 final readonly class DynamoMyConnectionsRetriever implements MyConnectionsRetriever
 {
-    public function __construct(#[Target] private Table $connectorsTable)
+    public function __construct(#[Target] private Table $connectorsTable, private AccountClientsRetriever $accountClients)
     {
     }
 
@@ -30,6 +33,11 @@ final readonly class DynamoMyConnectionsRetriever implements MyConnectionsRetrie
         $upcoming = Typed::documents(array_column($this->connectorsTable->queryAfter(ConnectorsKeys::entriesOf($me->value), Table::BY_GSI1, Documents::moment($from)), 'entry'));
 
         return array_map(static fn (array $connection): MyConnection => self::connectionOf($connection, $upcoming), Typed::documents(array_column($this->connectorsTable->query(ConnectorsKeys::member($me->value)), 'connection')));
+    }
+
+    public function mine(MemberId $me, AccountId $myAccount, \DateTimeImmutable $from): MyConnections
+    {
+        return new MyConnections($this->of($me, $from), $this->accountClients->of($myAccount));
     }
 
     /**

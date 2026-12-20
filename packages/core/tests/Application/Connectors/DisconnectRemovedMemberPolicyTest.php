@@ -18,6 +18,7 @@ use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Tests\Core\Double\InMemoryAccountClientsRetriever;
 use Tests\Core\Double\InMemoryConnectionRepository;
 use Tests\Core\Double\InMemoryDatabase;
 use Tests\Core\Double\InMemoryMyConnectionsRetriever;
@@ -61,7 +62,7 @@ class DisconnectRemovedMemberPolicyTest extends TestCase
 
     private function policy(): DisconnectRemovedMemberPolicy
     {
-        return new DisconnectRemovedMemberPolicy(new InMemoryMyConnectionsRetriever($this->database));
+        return new DisconnectRemovedMemberPolicy(new InMemoryMyConnectionsRetriever($this->database, new InMemoryAccountClientsRetriever($this->database)));
     }
 
     private function memberRemoved(): MemberRemoved
