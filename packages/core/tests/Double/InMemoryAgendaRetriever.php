@@ -25,6 +25,11 @@ final readonly class InMemoryAgendaRetriever implements AgendaRetriever
     {
     }
 
+    /**
+     * Returns the exchanges the prospector planned that start after `from` and before `until`, soonest first.
+     *
+     * @return list<ExchangeInTimeline>
+     */
     public function plannedBy(Prospector $holder, \DateTimeImmutable $from, \DateTimeImmutable $until): array
     {
         return $this->planned($holder, static fn (\DateTimeImmutable $at): bool => $at > $from && $at < $until);

@@ -338,6 +338,7 @@ use Prospecter\Core\PersonalData\Domain\Service\DuplicateSuspicion as ContactDup
 use Prospecter\Core\PersonalData\Domain\Service\EmailUniqueness as PersonalDataEmailUniqueness;
 use Prospecter\Core\PersonalData\Domain\Service\ReferenceUniqueness as PersonReferenceUniqueness;
 use Prospecter\Core\Prospecting\Application\Agenda\AgendaInterlocutors;
+use Prospecter\Core\Prospecting\Application\Agenda\OverlappingExchanges;
 use Prospecter\Core\Prospecting\Application\Agenda\PublishedHeldExchanges;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\Calendar;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\KeptCalendar;
@@ -349,7 +350,6 @@ use Prospecter\Core\Prospecting\Application\Agenda\ViewMyDay\MyDay;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewMyDay\ViewMyDay;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewMyDay\ViewMyDayHandler;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewOverlappingExchanges\KeptOverlappingExchanges;
-use Prospecter\Core\Prospecting\Application\Agenda\ViewOverlappingExchanges\OverlappingExchanges;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewOverlappingExchanges\ViewOverlappingExchanges;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewOverlappingExchanges\ViewOverlappingExchangesHandler;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewPlannedExchanges\ViewPlannedExchangesHandler;
@@ -774,6 +774,7 @@ use Tests\Core\Double\InMemoryOrganizationOfContactRetriever;
 use Tests\Core\Double\InMemoryOrganizationRepository;
 use Tests\Core\Double\InMemoryOrganizationSheetRetriever;
 use Tests\Core\Double\InMemoryOrganizationsToLocateAgainRetriever;
+use Tests\Core\Double\InMemoryOverlappingExchangesRetriever;
 use Tests\Core\Double\InMemoryPersonCardRetriever;
 use Tests\Core\Double\InMemoryPersonRepository;
 use Tests\Core\Double\InMemoryPrivateStorage;
@@ -1801,7 +1802,7 @@ final class Application
     {
         $kept = new KeptOverlappingExchanges();
 
-        return $this->ask(new ViewOverlappingExchangesHandler($this->agendaRetriever, $this->prospectors, $this->agendaInterlocutors), $query, $kept) ? $kept->overlapping : null;
+        return $this->ask(new ViewOverlappingExchangesHandler(new InMemoryOverlappingExchangesRetriever($this->agendaRetriever, $this->agendaInterlocutors), $this->prospectors), $query, $kept) ? $kept->overlapping : null;
     }
 
     public function viewCalendar(ViewCalendar $query): ?Calendar

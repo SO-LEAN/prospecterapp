@@ -15,13 +15,6 @@ use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 interface AgendaRetriever
 {
     /**
-     * Returns the exchanges the prospector planned that start after `from` and before `until`, soonest first.
-     *
-     * @return list<ExchangeInTimeline>
-     */
-    public function plannedBy(Prospector $holder, \DateTimeImmutable $from, \DateTimeImmutable $until): array;
-
-    /**
      * Returns the exchanges the prospector planned that happen in the period, soonest first. The period's start is
      * included.
      *

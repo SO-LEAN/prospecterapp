@@ -6,29 +6,36 @@ namespace App\Contacts;
 
 use App\Prospecting\Resource\ExchangeResource;
 use App\Prospecting\TimelineResourceFactory;
-use Prospecter\Core\Prospecting\Application\Agenda\ViewOverlappingExchanges\OverlappingExchanges;
+use Prospecter\Core\Prospecting\Application\Agenda\Interlocutors;
+use Prospecter\Core\Prospecting\Application\Agenda\OverlappingExchanges;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewOverlappingExchanges\ViewOverlappingExchanges;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewOverlappingExchanges\ViewOverlappingExchangesOutput;
+use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 
 /**
- * Presents what Prospecting shows of the signed-in member's exchanges that overlap a slot: each exchange with its
- * links, and who it is with, by ids. One presenter serves one call (ADR 0085, 0217).
+ * Presents what Prospecting shows of the signed-in member's exchanges that overlap the slot of the query: each exchange
+ * with its links, and who it is with, by ids. One presenter serves one call (ADR 0085, 0217).
  */
 final class OverlappingExchangesPresenter implements ViewOverlappingExchangesOutput
 {
-    public private(set) OverlappingExchanges $overlapping;
+    /** @var list<ExchangeInTimeline> the soonest first */
+    public private(set) array $overlapping = [];
+
+    public private(set) Interlocutors $interlocutors;
 
     /** @var array<string, ExchangeResource> by exchange id */
     public private(set) array $exchanges = [];
 
-    public function __construct(private readonly TimelineResourceFactory $timelineResourceFactory)
+    public function __construct(private readonly TimelineResourceFactory $timelineResourceFactory, private readonly ViewOverlappingExchanges $query)
     {
     }
 
-    public function present(OverlappingExchanges $overlapping): void
+    public function present(OverlappingExchanges $near): void
     {
-        $this->overlapping = $overlapping;
+        $this->overlapping = $near->overlapping($this->query->startsAt, $this->query->durationInMinutes);
+        $this->interlocutors = $near->interlocutors;
 
-        foreach ($overlapping->exchanges as $exchange) {
+        foreach ($this->overlapping as $exchange) {
             $this->exchanges[$exchange->id] = $this->timelineResourceFactory->createExchange($exchange);
         }
     }

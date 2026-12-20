@@ -70,12 +70,12 @@ final readonly class AgendaComposition
 
     public function readOverlapping(string $holder, \DateTimeImmutable $startsAt, ?int $durationInMinutes): PlannedExchangesResource
     {
-        $presenter = new OverlappingExchangesPresenter($this->timelines);
-        $this->viewOverlappingExchanges->__invoke(new ViewOverlappingExchanges($holder, $startsAt, $durationInMinutes), $presenter);
-        $overlapping = $presenter->overlapping;
-        $persons = $this->personsOfAView->shownTo($holder, self::contactsOf($overlapping->exchanges));
+        $query = new ViewOverlappingExchanges($holder, $startsAt, $durationInMinutes);
+        $presenter = new OverlappingExchangesPresenter($this->timelines, $query);
+        $this->viewOverlappingExchanges->__invoke($query, $presenter);
+        $persons = $this->personsOfAView->shownTo($holder, self::contactsOf($presenter->overlapping));
 
-        return new PlannedExchangesResource(self::withTheirInterlocutors($overlapping->exchanges, $presenter->exchanges, $overlapping->interlocutors, $persons));
+        return new PlannedExchangesResource(self::withTheirInterlocutors($presenter->overlapping, $presenter->exchanges, $presenter->interlocutors, $persons));
     }
 
     public function readCalendar(string $holder, \DateTimeImmutable $from, \DateTimeImmutable $until, \DateTimeImmutable $at): CalendarResource

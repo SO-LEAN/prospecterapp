@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\App\Prospecting;
 
+use App\Prospecting\Persistence\DynamoAgendaRetriever;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\Port\AgendaRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\CalendarPeriod;
@@ -136,7 +137,7 @@ class DynamoAgendaRetrieverTest extends ApiTestCase
      */
     private function idsInMyAgendaBetween(string $from, string $until): array
     {
-        return self::idsOf(self::service(AgendaRetriever::class)->plannedBy($this->me, new \DateTimeImmutable($from), new \DateTimeImmutable($until)));
+        return self::idsOf(self::service(DynamoAgendaRetriever::class)->plannedBy($this->me, new \DateTimeImmutable($from), new \DateTimeImmutable($until)));
     }
 
     /**

@@ -23,6 +23,11 @@ final readonly class DynamoAgendaRetriever implements AgendaRetriever
     {
     }
 
+    /**
+     * Returns the exchanges the prospector planned that start after `from` and before `until`, soonest first.
+     *
+     * @return list<ExchangeInTimeline>
+     */
     public function plannedBy(Prospector $holder, \DateTimeImmutable $from, \DateTimeImmutable $until): array
     {
         return $this->plannedAt($this->prospectingTable->queryBetween(ExchangeKeys::agenda($holder->id->value), Table::BY_GSI1, ExchangeKeys::positionAfter($from), ExchangeKeys::positionBefore($until)), $holder);
