@@ -132,6 +132,8 @@ AI (Claude)                         API (api.<domain>)                          
   - an unreachable service (`Shared\UnavailabilityProblems`, like `ServiceUnavailableListener`: `directoryUnreachable`, `googleUnreachable`, `secretsUnavailable`, `privateFilesUnavailable` 503). Its cause is logged at the error level, as Symfony logs it for the SPA;
   - the arguments' violations (422).
 
+  While the member's account requires a second factor and they have no authenticator app, `Security\SecondFactorGate` refuses the request to `/mcp` itself, before any tool runs: 403 `secondFactorRequired` (`auth.md`, ADR 0260).
+
   Any other exception stays a server failure. A refusal reaches the AI as the SPA gets it: its `reason`, its `context` and its `detail` in English (ADR 0073). The AI words it for its member, in their language. The pass reads the tool locator that the bundle gives the builder (`setContainer`), and sets its runner (`setReferenceHandler`). A bundle app (`#[AsMcpApp]`) has a pass that sets a runner of its own, so it would need the two runners composed.
 - The tools:
   - `get-me` (`Me\Mcp\WhoAmITool`, no endpoint) returns the member served, as `/api/me` reads them, and their account. It also says whether they read the personal data in clear (`readsPersonalData`, the `ROLE_PERSONAL_DATA` role).

@@ -3,7 +3,7 @@
 - Date: 2026-12-08
 - Type: architecture
 - Status: Accepted
-- Implemented by: `apps/api/infra/cognito.tf`, `apps/api/src/SignIn/UserPool.php`, `apps/api/src/Demo/DemoMembers.php`, `apps/front/src/shared/auth/session.ts` (`signIn`, `signInWithCode`), `apps/front/src/features/sign-in/components/sign-in-code-form.tsx`, `apps/front/src/routes/auth/sign-in.tsx`, `apps/front/src/routes/auth/forgotten-password.tsx`
+- Implemented by: `apps/api/infra/cognito.tf`, `apps/api/src/SignIn/UserPool.php`, `apps/api/src/Demo/DemoMembers.php`, `apps/front/src/shared/auth/session.ts` (`signIn`, `signInWithCode`), `apps/front/src/features/sign-in/components/sign-in-code-form.tsx`, `apps/front/src/routes/auth/sign-in.tsx`, `apps/front/src/routes/auth/forgotten-password.tsx`, `apps/api/src/Security/SecondFactorGate.php`, `apps/api/src/SignIn/{AuthenticatorApps,CognitoSecondFactors}.php`, `apps/front/src/routes/_app.tsx`
 
 ## Context
 
@@ -30,3 +30,14 @@ None. The investigation settled the tier and MiniStack's support, and the mainta
 ## Revisit when
 
 An account must require the second factor, or a member loses their app: the pool's MFA and the recovery then change.
+
+## Amendment of 2026-12-20
+
+The maintainer amends this record, under the exception ADR 0090 allows, rather than superseding it.
+
+- An administrator may require a second factor from every member of the account. Accounts keeps the requirement on the account, and the pool's MFA stays optional.
+- The API enforces the requirement. While the account requires it, `Security\SecondFactorGate` asks Cognito whether the member has an authenticator app, and refuses a member without one with 403 `secondFactorRequired`. Only `GET /api/me` and `GET /api/me/sign-in` stay open to them, so the SPA can have them add the app. The gate covers the SPA, the MCP server and any other client. Accounts without the requirement are never checked. The super administrator in a member's place passes (ADR 0262).
+- `SignIn\AuthenticatorApps` keeps a yes for five minutes, and never keeps a no. Once every member has added the app, a member costs one call to Cognito every five minutes. A member who just added the app is let in at once. An app turned off through the API is forgotten at once. An app turned off on the pool itself may still read as on for those five minutes. On AWS, each Lambda instance keeps its own answers in its `/tmp`: an app turned off through one instance may still read as on in another, for those five minutes as well.
+- An administrator resets a lost second factor. `SignIn\CognitoSecondFactors` turns the member's app off (`AdminSetUserMFAPreference`), and the member adds a new one at their next sign-in.
+- An API test turns an app on with `AdminSetUserMFAPreference` alone when it only needs the app to be on, to satisfy the requirement or to be reset. A test of the sign-in itself still enrols it the way a member does.
+- Revisit this amendment when a member must sign in with a security key (WebAuthn), or when the gate's calls to Cognito cost too much.
