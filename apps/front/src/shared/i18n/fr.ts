@@ -2060,7 +2060,8 @@ export const fr = {
     notPossibleInItsState: 'Ce n’est pas possible pour le moment.',
     unknownAccount: 'Compte introuvable.',
     unknownMember: 'Membre introuvable.',
-    removedMember:
+    removedMember: 'Ce membre a été retiré du compte.',
+    memberRemoved:
       'Votre accès à ce compte a été retiré : demandez à son administrateur de vous inviter à nouveau.',
     unknownSignUp: 'Inscription introuvable.',
     signUpRefused: 'Votre inscription a été refusée : votre compte ne sera pas ouvert.',

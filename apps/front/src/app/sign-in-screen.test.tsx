@@ -31,7 +31,7 @@ const CODE_REQUIRED = { code: 'CodeRequired', message: "An authenticator app's c
 /** What my account answers once I signed in, when my sign-up was refused (ADR 0262). */
 const SIGN_UP_REFUSED = { type: 'about:blank', title: 'Forbidden', status: 403, reason: 'signUpRefused' }
 /** What my account answers once I signed in, when an administrator removed me from it (ADR 0075). */
-const ACCESS_REMOVED = { type: 'about:blank', title: 'Unauthorized', status: 401, reason: 'removedMember' }
+const ACCESS_REMOVED = { type: 'about:blank', title: 'Unauthorized', status: 401, reason: 'memberRemoved' }
 const THE_CODE_FIELD = 'Code de l’application d’authentification'
 
 async function signInWithMyPassword() {

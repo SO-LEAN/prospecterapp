@@ -6,7 +6,7 @@ import { isUserPoolRefusal } from '@/shared/auth/user-pool-refusal'
 import type { CodeRequestValues, NewPasswordValues, SignInCodeValues, SignInValues } from './schema'
 
 /** Why my account refuses me once the pool signed me in: my sign-up was refused (ADR 0262), or I was removed from it (ADR 0075). */
-const REFUSALS_AT_SIGN_IN = ['signUpRefused', 'removedMember']
+const REFUSALS_AT_SIGN_IN = ['signUpRefused', 'memberRemoved']
 
 const isARefusalAtSignIn = (problem: unknown) =>
   isProblem(problem) && REFUSALS_AT_SIGN_IN.includes(problem.reason ?? '')
