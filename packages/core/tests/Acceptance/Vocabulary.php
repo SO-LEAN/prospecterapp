@@ -46,6 +46,7 @@ final class Vocabulary
         'ChangeLogo' => 'changer le logo',
         'RemoveLogo' => 'retirer le logo',
         'RequireTwoFactor' => 'exiger la double authentification',
+        'StopRequiringTwoFactor' => 'ne plus exiger la double authentification',
         'Rename' => 'changer le nom',
         'ChangePicture' => 'changer la photo',
         'ChangeJobTitle' => 'changer la fonction',

@@ -719,18 +719,8 @@
                 "tags": [
                     "My account"
                 ],
-                "summary": "Require every member of my account to sign in with a second factor, or let them sign in with their password alone again",
+                "summary": "Require every member of my account to sign in with a second factor",
                 "operationId": "put_api_me_require_two_factor",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/TwoFactorRequirementInput"
-                            }
-                        }
-                    }
-                },
                 "responses": {
                     "200": {
                         "description": "My account",
@@ -754,9 +744,31 @@
                                 }
                             }
                         }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "My account"
+                ],
+                "summary": "Let every member of my account sign in with their password alone again",
+                "operationId": "delete_api_me_stop_requiring_two_factor",
+                "responses": {
+                    "200": {
+                        "description": "My account",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountResource"
+                                }
+                            }
+                        }
                     },
-                    "422": {
-                        "description": "The body does not say whether it is required",
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "I am not an administrator of my account (`administratorsOnly`)",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -11870,16 +11882,6 @@
                 },
                 "type": "object"
             },
-            "TwoFactorRequirementInput": {
-                "properties": {
-                    "required": {
-                        "type": "boolean",
-                        "nullable": true,
-                        "default": null
-                    }
-                },
-                "type": "object"
-            },
             "LegalIdentityInput": {
                 "properties": {
                     "corporateName": {
@@ -14047,6 +14049,9 @@
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "requireTwoFactor": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "stopRequiringTwoFactor": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "dashboard": {

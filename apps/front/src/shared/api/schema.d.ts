@@ -185,10 +185,11 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Require every member of my account to sign in with a second factor, or let them sign in with their password alone again */
+        /** Require every member of my account to sign in with a second factor */
         put: operations["put_api_me_require_two_factor"];
         post?: never;
-        delete?: never;
+        /** Let every member of my account sign in with their password alone again */
+        delete: operations["delete_api_me_stop_requiring_two_factor"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2622,10 +2623,6 @@ export interface components {
             /** @default null */
             country: string | null;
         };
-        TwoFactorRequirementInput: {
-            /** @default null */
-            required: boolean | null;
-        };
         LegalIdentityInput: {
             /** @default null */
             corporateName: string | null;
@@ -3772,6 +3769,7 @@ export interface components {
             removeMyOrganizationLogo?: components["schemas"]["LinkResource"];
             relocateMyOrganization?: components["schemas"]["LinkResource"];
             requireTwoFactor?: components["schemas"]["LinkResource"];
+            stopRequiringTwoFactor?: components["schemas"]["LinkResource"];
             dashboard?: components["schemas"]["LinkResource"];
             organizations?: components["schemas"]["LinkResource"];
             contacts?: components["schemas"]["LinkResource"];
@@ -6156,11 +6154,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TwoFactorRequirementInput"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description My account */
             200: {
@@ -6187,8 +6181,35 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description The body does not say whether it is required */
-            422: {
+        };
+    };
+    delete_api_me_stop_requiring_two_factor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description I am not an administrator of my account (`administratorsOnly`) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

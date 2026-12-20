@@ -264,31 +264,33 @@ class AccountApiTest extends ApiTestCase
         $this->signInAsAnAdministrator();
         $this->assertFalse($this->requestJson('GET', '/api/me')['twoFactorRequired'], 'not required at first');
 
-        $account = $this->requestJson('PUT', '/api/me/two-factor-requirement', ['required' => true]);
+        $account = $this->requestJson('PUT', '/api/me/two-factor-requirement');
 
         $this->assertResponseIsSuccessful();
         $this->assertTrue($account['twoFactorRequired']);
         $this->assertTrue($this->requestJson('GET', '/api/me')['twoFactorRequired']);
     }
 
-    public function testAnAdministratorNoLongerRequiresASecondFactor(): void
+    public function testAnAdministratorStopsRequiringASecondFactor(): void
     {
         $this->signInAsAnAdministrator();
-        $this->requestJson('PUT', '/api/me/two-factor-requirement', ['required' => true]);
+        $this->requestJson('PUT', '/api/me/two-factor-requirement');
 
-        $account = $this->requestJson('PUT', '/api/me/two-factor-requirement', ['required' => false]);
+        $account = $this->requestJson('DELETE', '/api/me/two-factor-requirement');
 
         $this->assertResponseIsSuccessful();
         $this->assertFalse($account['twoFactorRequired']);
+        $this->assertFalse($this->requestJson('GET', '/api/me')['twoFactorRequired']);
     }
 
-    public function testMyAccountOffersAnAdministratorToRequireASecondFactor(): void
+    public function testMyAccountOffersAnAdministratorToRequireASecondFactorAndToStopRequiringIt(): void
     {
         $this->signInAsAnAdministrator();
 
         $links = self::recordAt($this->requestJson('GET', '/api/me'), '_links');
 
         $this->assertSame(['href' => '/api/me/two-factor-requirement', 'method' => 'PUT'], $links['requireTwoFactor']);
+        $this->assertSame(['href' => '/api/me/two-factor-requirement', 'method' => 'DELETE'], $links['stopRequiringTwoFactor']);
     }
 
     /**
@@ -300,7 +302,7 @@ class AccountApiTest extends ApiTestCase
         $this->login($this->aMemberOfTheFixtures($member, ...$roles));
         $this->assertArrayNotHasKey('requireTwoFactor', self::recordAt($this->requestJson('GET', '/api/me'), '_links'));
 
-        $problem = $this->requestJson('PUT', '/api/me/two-factor-requirement', ['required' => true]);
+        $problem = $this->requestJson('PUT', '/api/me/two-factor-requirement');
 
         $this->assertResponseStatusCodeSame(403);
         $this->assertSame('administratorsOnly', $problem['reason']);
@@ -308,14 +310,23 @@ class AccountApiTest extends ApiTestCase
         $this->assertFalse($this->requestJson('GET', '/api/me')['twoFactorRequired']);
     }
 
-    public function testARequirementSaysWhetherItIsRequired(): void
+    /**
+     * @param list<Role> $roles
+     */
+    #[DataProvider('everyMemberButAnAdministrator')]
+    public function testOnlyAnAdministratorStopsRequiringASecondFactor(string $member, array $roles): void
     {
         $this->signInAsAnAdministrator();
+        $this->requestJson('PUT', '/api/me/two-factor-requirement');
+        $this->login($this->aMemberOfTheFixtures($member, ...$roles));
+        $this->assertArrayNotHasKey('stopRequiringTwoFactor', self::recordAt($this->requestJson('GET', '/api/me'), '_links'));
 
-        $problem = $this->requestJson('PUT', '/api/me/two-factor-requirement', []);
+        $problem = $this->requestJson('DELETE', '/api/me/two-factor-requirement');
 
-        $this->assertResponseStatusCodeSame(422);
-        $this->assertSame(['required'], $this->violatedFields($problem));
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSame('administratorsOnly', $problem['reason']);
+        $this->assertSame('Only the account\'s administrators can stop requiring two-factor authentication', $problem['detail']);
+        $this->assertTrue($this->requestJson('GET', '/api/me')['twoFactorRequired']);
     }
 
     private function signInAsAnAdministrator(): void

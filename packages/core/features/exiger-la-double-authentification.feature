@@ -1,5 +1,5 @@
 # language: fr
-@RequireTwoFactor
+@RequireTwoFactor @StopRequiringTwoFactor
 Fonctionnalité: Exiger la double authentification
   En tant qu'administrateur d'un compte
   Je veux exiger la double authentification de tous ses membres
@@ -40,3 +40,12 @@ Fonctionnalité: Exiger la double authentification
     Et le refus est réservé aux administrateurs
     Et mon compte est enregistré avec :
       | double authentification exigée | non |
+
+  Scénario: Seul un administrateur cesse de l'exiger
+    Soit j'exige la double authentification pour le compte
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Quand je n'exige plus la double authentification pour le compte
+    Alors c'est refusé : "Only the account's administrators can stop requiring two-factor authentication"
+    Et le refus est réservé aux administrateurs
+    Et mon compte est enregistré avec :
+      | double authentification exigée | oui |

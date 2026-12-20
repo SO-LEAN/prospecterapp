@@ -118,19 +118,30 @@ final class Account implements ReleasesEvents
     }
 
     /**
-     * Every member of the account signs in with a second factor, or with their password alone again.
+     * Every member of the account signs in with a second factor.
      */
-    public function requireTwoFactor(bool $required, Member $by, \DateTimeImmutable $at): void
+    public function requireTwoFactor(Member $by, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(AccountIntent::RequireTwoFactor, $by);
-        $this->twoFactorRequired = $required;
+        $this->twoFactorRequired = true;
         $this->modifiedAt = $at;
-        $this->recordThat($required ? new TwoFactorRequired($this->id, $by->id(), $at) : new TwoFactorNoLongerRequired($this->id, $by->id(), $at));
+        $this->recordThat(new TwoFactorRequired($this->id, $by->id(), $at));
+    }
+
+    /**
+     * Every member of the account may sign in with their password alone again.
+     */
+    public function stopRequiringTwoFactor(Member $by, \DateTimeImmutable $at): void
+    {
+        $this->ensurePossible(AccountIntent::StopRequiringTwoFactor, $by);
+        $this->twoFactorRequired = false;
+        $this->modifiedAt = $at;
+        $this->recordThat(new TwoFactorNoLongerRequired($this->id, $by->id(), $at));
     }
 
     /**
      * An account is unknown to anyone who does not belong to it. Only its administrators change or remove its logo, and
-     * require a second factor.
+     * require a second factor or stop requiring it.
      * Its members are refused what its state does not offer.
      *
      * @throws UnknownAccount
@@ -163,6 +174,7 @@ final class Account implements ReleasesEvents
             AccountIntent::ChangeLogo => 'Only the account\'s administrators can change its logo',
             AccountIntent::RemoveLogo => 'Only the account\'s administrators can remove its logo',
             AccountIntent::RequireTwoFactor => 'Only the account\'s administrators can require two-factor authentication',
+            AccountIntent::StopRequiringTwoFactor => 'Only the account\'s administrators can stop requiring two-factor authentication',
             default => throw new \LogicException(sprintf('%s is open to every member', $intent->name)),
         });
     }

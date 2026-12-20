@@ -11,4 +11,5 @@ enum AccountIntent
     case RemoveLogo;
     case Relocate;
     case RequireTwoFactor;
+    case StopRequiringTwoFactor;
 }
