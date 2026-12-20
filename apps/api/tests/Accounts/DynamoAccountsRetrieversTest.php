@@ -95,6 +95,27 @@ class DynamoAccountsRetrieversTest extends ApiTestCase
         $this->assertFalse($myAccount->twoFactorRequired);
     }
 
+    public function testAnAccountWrittenBeforeTheRequirementDoesNotRequireASecondFactor(): void
+    {
+        $account = $this->anAccount();
+        $me = $this->aMemberOf($account, Role::User, Role::Prospector);
+        $this->writtenBeforeTheRequirement($account);
+
+        $myAccount = self::service(MyAccountRetriever::class)->of($me->id());
+
+        $this->assertFalse($myAccount->twoFactorRequired);
+    }
+
+    public function testAnAccountWrittenBeforeTheRequirementIsRestoredWithoutIt(): void
+    {
+        $account = $this->anAccount();
+        $this->writtenBeforeTheRequirement($account);
+
+        $restored = self::service(AccountRepository::class)->get($account->id());
+
+        $this->assertFalse(Hydrator::stateOf($restored)['twoFactorRequired']);
+    }
+
     public function testAMemberNeverRegisteredHasNoAccount(): void
     {
         $this->expectException(UnknownMember::class);
@@ -285,5 +306,17 @@ class DynamoAccountsRetrieversTest extends ApiTestCase
         $document = Typed::document($item['member']);
         unset($document[$field]);
         $table->transact([$table->putting(['PK' => AccountsKeys::member($member->id()->value), 'SK' => AccountsKeys::MEMBER, 'member' => $document] + $item)]);
+    }
+
+    /**
+     * Its item as written before an account could require a second factor.
+     */
+    private function writtenBeforeTheRequirement(Account $account): void
+    {
+        $table = self::tableOf('accounts');
+        $item = self::storedItem($table, AccountsKeys::account($account->id()->value), AccountsKeys::ACCOUNT);
+        $document = Typed::document($item['account']);
+        unset($document['twoFactorRequired']);
+        $table->batch([['account' => $document] + $item]);
     }
 }
