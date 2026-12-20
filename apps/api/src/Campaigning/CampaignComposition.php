@@ -50,7 +50,7 @@ final readonly class CampaignComposition
         $presenter = new CampaignPresenter($this->links, $this->intentLinks);
         $query = new ViewCampaign(memberId: $reader, campaignId: $id, timeZone: $timeZone ?? self::NO_CLOCK, at: $this->clock->now());
         $this->viewCampaign->__invoke($query, $presenter);
-        $campaign = $presenter->campaign->campaign;
+        $campaign = $presenter->campaign->sheet;
         $authors = $this->personsOfAView->shownTo($reader, [], [$campaign->authorId])->members;
         $processedToday = $presenter->campaign->processedOnTheDayOf($query->at, new \DateTimeZone($query->timeZone));
 
@@ -61,7 +61,7 @@ final readonly class CampaignComposition
     {
         $presenter = new CampaignListPresenter($this->links, new CampaignPresenter($this->links, $this->intentLinks));
         $this->listCampaigns->__invoke(new ListCampaigns($reader), $presenter);
-        $campaigns = $presenter->campaigns;
+        $campaigns = $presenter->list;
         $authors = $this->personsOfAView->shownTo($reader, [], array_map(static fn (CampaignSheet $campaign): string => $campaign->authorId, $campaigns->campaigns))->members;
         $targeted = $campaigns->targeted();
 

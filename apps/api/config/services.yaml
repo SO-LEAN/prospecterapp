@@ -111,7 +111,6 @@ services:
     Prospecter\Core\Campaigns\Application\Tagging\FactRecorder: ~
     Prospecter\Core\Campaigns\Application\Tagging\ProspectingStatusRecorder: ~
     Prospecter\Core\Campaigns\Application\TagsOfEveryContact: ~
-    Prospecter\Core\Campaigns\Application\Campaign\CampaignTargets: ~
     Prospecter\Core\Prospecting\Application\Agenda\AgendaInterlocutors: ~
     Prospecter\Core\PersonalData\Application\Identification\PersonIdentifier: ~
     Prospecter\Core\Booking\Application\BookingPage\BookingPages: ~

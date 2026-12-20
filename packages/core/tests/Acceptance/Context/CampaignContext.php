@@ -1100,7 +1100,7 @@ final class CampaignContext implements Context
 
         $viewing = Expect::present($this->viewing, 'The campaign was not read');
 
-        Expect::same([$processed, $cap], [$campaign->processedOnTheDayOf($viewing->at, new \DateTimeZone($viewing->timeZone)), $campaign->campaign->dailyCap]);
+        Expect::same([$processed, $cap], [$campaign->processedOnTheDayOf($viewing->at, new \DateTimeZone($viewing->timeZone)), $campaign->sheet->dailyCap]);
     }
 
     #[Then('sa fiche compte :count contact ciblé')]
@@ -1351,7 +1351,7 @@ final class CampaignContext implements Context
 
     private function sheet(): CampaignSheet
     {
-        return $this->application->viewCampaign($this->campaignQuery())->campaign->campaign
+        return $this->application->viewCampaign($this->campaignQuery())->campaign->sheet
             ?? throw new \LogicException(sprintf('The campaign was refused: %s', $this->application->refusal()?->getMessage()));
     }
 

@@ -20,7 +20,7 @@ final readonly class CampaignDetail
      *                                          tags
      */
     public function __construct(
-        public CampaignSheet $campaign,
+        public CampaignSheet $sheet,
         private array $contacts,
     ) {
     }
@@ -28,7 +28,7 @@ final readonly class CampaignDetail
     #[\NoDiscard]
     public function targeted(): int
     {
-        return CampaignTargets::counted([$this->campaign], $this->contacts)[$this->campaign->id];
+        return CampaignTargets::counted([$this->sheet], $this->contacts)[$this->sheet->id];
     }
 
     /**
@@ -37,6 +37,6 @@ final readonly class CampaignDetail
     #[\NoDiscard]
     public function processedOnTheDayOf(\DateTimeImmutable $at, \DateTimeZone $clock): int
     {
-        return CampaignProgress::processedOnTheDayOf($at, $clock, array_values(array_map(static fn (RecipientInSheet $recipient): ?\DateTimeImmutable => $recipient->processedAt, $this->campaign->recipients)));
+        return CampaignProgress::processedOnTheDayOf($at, $clock, array_values(array_map(static fn (RecipientInSheet $recipient): ?\DateTimeImmutable => $recipient->processedAt, $this->sheet->recipients)));
     }
 }
