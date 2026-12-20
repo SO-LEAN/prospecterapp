@@ -229,7 +229,7 @@ class DynamoAccountsRetrieversTest extends ApiTestCase
         $this->assertEquals([
             new Teammate($administrator->id()->value, Typed::object(Hydrator::stateOf($administrator)['personId'], ProfileId::class)->value, ['ROLE_USER', 'ROLE_PROSPECTOR', 'ROLE_PERSONAL_DATA', 'ROLE_ADMIN']),
             new Teammate($me->id()->value, Typed::object(Hydrator::stateOf($me)['personId'], ProfileId::class)->value, ['ROLE_USER', 'ROLE_PROSPECTOR']),
-        ], $team);
+        ], $team->members);
     }
 
     public function testAMemberWrittenBeforeTheTeamsIsInTheirTeamOnceTheKeysAreWrittenAgain(): void
@@ -239,11 +239,11 @@ class DynamoAccountsRetrieversTest extends ApiTestCase
         $item = self::storedItem($table, AccountsKeys::member($me->id()->value), AccountsKeys::MEMBER);
         unset($item['GSI1PK'], $item['GSI1SK']);
         $table->batch([$item]);
-        $this->assertSame([], self::service(MyTeamRetriever::class)->of($me->id()));
+        $this->assertSame([], self::service(MyTeamRetriever::class)->of($me->id())->members);
 
         self::service(DynamoMemberRepository::class)->writeTheKeysAgain();
 
-        $this->assertSame([$me->id()->value], array_column(self::service(MyTeamRetriever::class)->of($me->id()), 'memberId'));
+        $this->assertSame([$me->id()->value], array_column(self::service(MyTeamRetriever::class)->of($me->id())->members, 'memberId'));
     }
 
     public function testARemovedMemberLeavesMyTeam(): void
@@ -252,7 +252,7 @@ class DynamoAccountsRetrieversTest extends ApiTestCase
         $me = $this->aMemberOf($account, Role::User, Role::Prospector);
         $removed = $this->removedFrom($account);
 
-        $this->assertNotContains($removed->id()->value, array_column(self::service(MyTeamRetriever::class)->of($me->id()), 'memberId'));
+        $this->assertNotContains($removed->id()->value, array_column(self::service(MyTeamRetriever::class)->of($me->id())->members, 'memberId'));
     }
 
     public function testAMemberNeverRegisteredHasNoTeam(): void

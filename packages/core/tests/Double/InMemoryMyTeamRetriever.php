@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Core\Double;
 
+use Prospecter\Core\Accounts\Application\Member\MyTeam;
 use Prospecter\Core\Accounts\Application\Member\Teammate;
 use Prospecter\Core\Accounts\Application\Port\MyTeamRetriever;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
@@ -22,11 +23,11 @@ final readonly class InMemoryMyTeamRetriever implements MyTeamRetriever
     {
     }
 
-    public function of(MemberId $me): array
+    public function of(MemberId $me): MyTeam
     {
         $member = $this->database->member($me->value) ?? throw UnknownMember::identifiedBy($me);
 
-        return array_map(self::teammateOf(...), $this->database->membersOf($member->accountId()->value));
+        return new MyTeam(array_map(self::teammateOf(...), $this->database->membersOf($member->accountId()->value)));
     }
 
     private static function teammateOf(Member $member): Teammate

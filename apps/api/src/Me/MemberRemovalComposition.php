@@ -47,7 +47,7 @@ final readonly class MemberRemovalComposition
         $team = new KeptTeam();
         $this->viewMyTeam->__invoke(new ViewMyTeam($me), $team);
 
-        if (!array_any($team->team->members, static fn (Teammate $teammate): bool => $member === $teammate->memberId && in_array(self::REMOVE, $teammate->intents, true))) {
+        if (!array_any($team->team->members, static fn (Teammate $teammate): bool => $member === $teammate->memberId && in_array(self::REMOVE, $team->team->intentsOn($teammate, $me), true))) {
             throw new AccessDeniedException();
         }
     }

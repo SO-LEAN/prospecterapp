@@ -38,7 +38,7 @@ final readonly class MyTeamComposition
 
     public function read(string $me): TeamResource
     {
-        $team = new MyTeamPresenter($this->links);
+        $team = new MyTeamPresenter($this->links, $me);
         $this->viewMyTeam->__invoke(new ViewMyTeam($me), $team);
         $profiles = $this->profilesOf($me, $team->team->members);
 
