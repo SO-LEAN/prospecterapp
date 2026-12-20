@@ -16,9 +16,9 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Tests\App\Base\ApiTestCase;
 
 /**
- * `app:follow-ups:measure` tells how large the accounts are and what the reads of the largest one cost, those that
- * read its follow-ups whole. The demonstration: SOLEAN IT prospects Babbage & Co; each test adds Initech, an account
- * without an organization.
+ * `app:follow-ups:measure` tells how large the accounts are, and what it costs to read the largest account's follow-ups,
+ * alone and through the lists that load them all. The demonstration: SOLEAN IT prospects Babbage & Co; each test adds
+ * Initech, an account without an organization.
  */
 class MeasureFollowUpReadsCommandTest extends ApiTestCase
 {
@@ -71,6 +71,7 @@ class MeasureFollowUpReadsCommandTest extends ApiTestCase
         $display = $this->measure();
 
         $this->assertStringContainsString('the largest is '.self::INITECH, $display);
+        $this->assertMatchesRegularExpression('/ Its follow-ups \d+\.\d 1 1 /', $display, 'one consistent query of two small follow-ups: one request, one capacity unit');
         $this->assertStringContainsString('No member of the largest account to read its lists as.', $display);
         $this->assertStringNotContainsString('Who to follow up', $display);
     }
