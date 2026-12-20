@@ -76,4 +76,10 @@ describe('the reason of a refusal', () => {
       'Organisation introuvable.',
     )
   })
+
+  it('tells a member without a second factor that their account requires it', () => {
+    expect(messageOf({ ...problem([], 'secondFactorRequired'), status: 403 })).toBe(
+      'Votre compte exige la double authentification : activez-la pour continuer.',
+    )
+  })
 })
