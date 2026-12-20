@@ -10,6 +10,7 @@ use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Accounts\Domain\Model\Role;
+use Prospecter\Core\Campaigns\Application\Campaign\CampaignList;
 use Prospecter\Core\Campaigns\Application\Campaign\DiscardCampaign\DiscardCampaign;
 use Prospecter\Core\Campaigns\Application\Campaign\EraseCampaign\EraseCampaign;
 use Prospecter\Core\Campaigns\Application\Campaign\FreezeCampaign\FreezeCampaign;
@@ -103,13 +104,9 @@ final class CampaignContext implements Context
     private ?CampaignMessage $rendered = null;
     private ?RecipientToHandle $next = null;
     private ?KeptCampaign $viewed = null;
+    private ?ViewCampaign $viewing = null;
     private ?SendingNoted $lastSending = null;
-    /** @var list<CampaignSheet> */
-    private array $listed = [];
-    /** @var array<string, int> */
-    private array $targeted = [];
-    /** @var list<string> */
-    private array $messageVariables = [];
+    private ?CampaignList $campaignList = null;
 
     #[When('je prépare la campagne :name :')]
     public function iPrepareTheCampaign(string $name, TableNode $table): void
@@ -866,7 +863,7 @@ final class CampaignContext implements Context
     public function itIsStillListed(): void
     {
         $this->iListTheCampaigns();
-        Expect::same([$this->currentName()], array_map(static fn (CampaignSheet $campaign): string => $campaign->name, $this->listed));
+        Expect::same([$this->currentName()], array_map(static fn (CampaignSheet $campaign): string => $campaign->name, $this->campaignList()->campaigns));
     }
 
     #[Then('dans la campagne :name, un contact effacé n\'est plus à traiter')]
@@ -1079,38 +1076,38 @@ final class CampaignContext implements Context
     #[When('je liste les campagnes')]
     public function iListTheCampaigns(): void
     {
-        $kept = $this->application->listCampaigns(new ListCampaigns($this->application->signedIn()));
-        $this->listed = $kept->campaigns ?? [];
-        $this->targeted = $kept->targeted ?? [];
-        $this->messageVariables = $kept->messageVariables ?? [];
+        $this->campaignList = $this->application->listCampaigns(new ListCampaigns($this->application->signedIn()))?->campaigns;
     }
 
     #[Then('un message type peut porter les variables :placeholders')]
     public function aMessageCanHoldTheVariables(string $placeholders): void
     {
-        Expect::same($placeholders, implode(', ', array_map(static fn (string $name): string => sprintf('{%s}', $name), $this->messageVariables)));
+        Expect::same($placeholders, implode(', ', array_map(static fn (string $name): string => sprintf('{%s}', $name), $this->campaignList()->messageVariables())));
     }
 
     #[When('je consulte la campagne :name')]
     public function iViewTheCampaign(string $name): void
     {
         $this->current = $name;
-        $this->viewed = $this->application->viewCampaign($this->campaignQuery());
+        $this->viewing = $this->campaignQuery();
+        $this->viewed = $this->application->viewCampaign($this->viewing);
     }
 
     #[Then('elle montre :processed traité aujourd\'hui sur un plafond de :cap')]
     public function itShowsTheProcessedTodayOutOfItsDailyCap(int $processed, int $cap): void
     {
-        $viewed = Expect::present($this->viewed, sprintf('The campaign was refused: %s', $this->application->refusal()?->getMessage()));
+        $campaign = Expect::present($this->viewed?->campaign, sprintf('The campaign was refused: %s', $this->application->refusal()?->getMessage()));
 
-        Expect::same([$processed, $cap], [$viewed->processedToday, $viewed->campaign?->dailyCap]);
+        $viewing = Expect::present($this->viewing, 'The campaign was not read');
+
+        Expect::same([$processed, $cap], [$campaign->processedOnTheDayOf($viewing->at, new \DateTimeZone($viewing->timeZone)), $campaign->campaign->dailyCap]);
     }
 
     #[Then('sa fiche compte :count contact ciblé')]
     #[Then('sa fiche compte :count contacts ciblés')]
     public function itsSheetCountsTheTargetedContacts(int $count): void
     {
-        Expect::same($count, Expect::present($this->viewed, sprintf('The campaign was refused: %s', $this->application->refusal()?->getMessage()))->targeted);
+        Expect::same($count, Expect::present($this->viewed?->campaign, sprintf('The campaign was refused: %s', $this->application->refusal()?->getMessage()))->targeted());
     }
 
     #[Then('la campagne :name est en brouillon')]
@@ -1192,13 +1189,13 @@ final class CampaignContext implements Context
     public function iHaveNoCampaignAnyMore(): void
     {
         $this->iListTheCampaigns();
-        Expect::same([], $this->listed);
+        Expect::same([], $this->campaignList()->campaigns);
     }
 
     #[Then('j\'y vois :name, préparée par lui')]
     public function iSeeItPreparedByThem(string $name): void
     {
-        $listed = array_find($this->listed, static fn (CampaignSheet $campaign): bool => $campaign->name === $name);
+        $listed = array_find($this->campaignList()->campaigns, static fn (CampaignSheet $campaign): bool => $campaign->name === $name);
         $listed = Expect::present($listed, sprintf('%s is not listed', $name));
         Expect::same($this->scenario->memberIdOf('un autre prospecteur')->value, $listed->authorId);
     }
@@ -1206,15 +1203,21 @@ final class CampaignContext implements Context
     #[Then('les campagnes listées sont :')]
     public function theListedCampaignsAre(TableNode $table): void
     {
-        $listed = array_map(fn (CampaignSheet $campaign): array => [
+        $targeted = $this->campaignList()->targeted();
+        $listed = array_map(static fn (CampaignSheet $campaign): array => [
             'nom' => $campaign->name,
             'canal' => (string) array_search($campaign->channel, self::CHANNELS, true),
             'statut' => self::STATUSES[$campaign->status],
             'contactés' => (string) ($campaign->processed + $campaign->dismissed),
-            'ciblés' => (string) ($this->targeted[$campaign->id] ?? 0),
-        ], $this->listed);
+            'ciblés' => (string) $targeted[$campaign->id],
+        ], $this->campaignList()->campaigns);
 
         Expect::same($table->getColumnsHash(), $listed);
+    }
+
+    private function campaignList(): CampaignList
+    {
+        return $this->campaignList ?? throw new \LogicException(sprintf('The campaigns were refused: %s', $this->application->refusal()?->getMessage()));
     }
 
     private function noteForTheRecipient(string $contact, string $name, \DateTimeImmutable $occurredAt, ?string $text, bool $missed): void
@@ -1348,7 +1351,7 @@ final class CampaignContext implements Context
 
     private function sheet(): CampaignSheet
     {
-        return $this->application->viewCampaign($this->campaignQuery())->campaign
+        return $this->application->viewCampaign($this->campaignQuery())->campaign->campaign
             ?? throw new \LogicException(sprintf('The campaign was refused: %s', $this->application->refusal()?->getMessage()));
     }
 

@@ -347,7 +347,7 @@ describe('the wall of a context', () => {
       add?.step.offers.map((offer) => offer.view),
       add?.step.gap,
     ]).toEqual([
-      [['Offered by “Campaign sheet” · Campaign', true]],
+      [['Offered by “Campaign detail” · Campaign', true]],
       [['Offers “Add recipient” · Recipient', false]],
       [list, sheet],
       null,

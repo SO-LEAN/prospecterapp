@@ -48,22 +48,26 @@ final readonly class CampaignComposition
     public function read(string $reader, string $id, ?string $timeZone = null): CampaignResource
     {
         $presenter = new CampaignPresenter($this->links, $this->intentLinks);
-        $this->viewCampaign->__invoke(new ViewCampaign(memberId: $reader, campaignId: $id, timeZone: $timeZone ?? self::NO_CLOCK, at: $this->clock->now()), $presenter);
-        $campaign = $presenter->campaign;
+        $query = new ViewCampaign(memberId: $reader, campaignId: $id, timeZone: $timeZone ?? self::NO_CLOCK, at: $this->clock->now());
+        $this->viewCampaign->__invoke($query, $presenter);
+        $campaign = $presenter->campaign->campaign;
         $authors = $this->personsOfAView->shownTo($reader, [], [$campaign->authorId])->members;
+        $processedToday = $presenter->campaign->processedOnTheDayOf($query->at, new \DateTimeZone($query->timeZone));
 
-        return self::resourceOf($campaign, $presenter->targeted, $authors[$campaign->authorId] ?? null, $presenter->links, $presenter->processedToday);
+        return self::resourceOf($campaign, $presenter->campaign->targeted(), $authors[$campaign->authorId] ?? null, $presenter->links, $processedToday);
     }
 
     public function list(string $reader): CampaignListResource
     {
         $presenter = new CampaignListPresenter($this->links, new CampaignPresenter($this->links, $this->intentLinks));
         $this->listCampaigns->__invoke(new ListCampaigns($reader), $presenter);
-        $authors = $this->personsOfAView->shownTo($reader, [], array_map(static fn (CampaignSheet $campaign): string => $campaign->authorId, $presenter->campaigns))->members;
+        $campaigns = $presenter->campaigns;
+        $authors = $this->personsOfAView->shownTo($reader, [], array_map(static fn (CampaignSheet $campaign): string => $campaign->authorId, $campaigns->campaigns))->members;
+        $targeted = $campaigns->targeted();
 
         return new CampaignListResource(
-            array_map(static fn (CampaignSheet $campaign): CampaignResource => self::resourceOf($campaign, $presenter->targeted[$campaign->id] ?? 0, $authors[$campaign->authorId] ?? null, $presenter->links[$campaign->id]), $presenter->campaigns),
-            $presenter->messageVariables,
+            array_map(static fn (CampaignSheet $campaign): CampaignResource => self::resourceOf($campaign, $targeted[$campaign->id], $authors[$campaign->authorId] ?? null, $presenter->links[$campaign->id]), $campaigns->campaigns),
+            $campaigns->messageVariables(),
             $presenter->listLinks,
         );
     }
