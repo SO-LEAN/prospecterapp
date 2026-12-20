@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Campaigns\Application\Recipient\WhichRecipientsArePending;
 
-use Prospecter\Core\Campaigns\Application\CampaignSheet;
 use Prospecter\Core\Campaigns\Application\Port\CampaignSheetRetriever;
-use Prospecter\Core\Campaigns\Contract\Service\WhichRecipientsArePending\PendingRecipientsResponse;
 use Prospecter\Core\Campaigns\Contract\Service\WhichRecipientsArePending\WhichRecipientsArePending;
 use Prospecter\Core\Campaigns\Contract\Service\WhichRecipientsArePending\WhichRecipientsArePendingOutput;
 use Prospecter\Core\Campaigns\Contract\Service\WhichRecipientsArePending\WhichRecipientsArePendingService;
@@ -25,23 +23,7 @@ final readonly class WhichRecipientsArePendingHandler implements QueryHandler, W
         $campaign = $this->campaignSheetRetriever->find(new AccountId($query->accountId), new CampaignId($query->campaignId));
 
         if (null !== $campaign) {
-            $output->present(self::answered($campaign, $query->personIds));
+            $output->present($campaign->recipientsAmong($query->personIds));
         }
-    }
-
-    /**
-     * @param list<string> $personIds
-     */
-    private static function answered(CampaignSheet $campaign, array $personIds): PendingRecipientsResponse
-    {
-        $recipients = array_values(array_filter($personIds, static fn (string $id): bool => isset($campaign->recipients[$id])));
-
-        return new PendingRecipientsResponse(
-            $campaign->id,
-            $campaign->channel,
-            $campaign->running,
-            $recipients,
-            array_values(array_filter($recipients, static fn (string $id): bool => $campaign->recipients[$id]->pending)),
-        );
     }
 }
