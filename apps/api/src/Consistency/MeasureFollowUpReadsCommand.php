@@ -47,16 +47,14 @@ final readonly class MeasureFollowUpReadsCommand
         $sizes = new AccountSizes(array_map($this->sizeOf(...), $this->tables->accounts()));
         $largest = $sizes->largest();
 
-        $io->writeln(sprintf('%d account(s); the largest is %s.', $sizes->count(), $largest?->accountId));
+        $io->writeln(sprintf('%d account(s); the largest is %s.', $sizes->count(), $largest->accountId));
         $io->table(self::SIZE_COLUMNS, [
-            ['Largest', $largest?->organizations, $largest?->followUps],
+            ['Largest', $largest->organizations, $largest->followUps],
             ['Median', $sizes->medianOrganizations(), $sizes->medianFollowUps()],
             ['Total', $sizes->totalOrganizations(), $sizes->totalFollowUps()],
         ]);
 
-        if (null !== $largest) {
-            $this->measureTheReadsOf($largest->accountId, $io);
-        }
+        $this->measureTheReadsOf($largest->accountId, $io);
 
         return Command::SUCCESS;
     }

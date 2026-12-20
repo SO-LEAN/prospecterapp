@@ -39,4 +39,11 @@ class AccountSizesTest extends TestCase
 
         $this->assertSame([9 + 5 + 1, 2 + 4 + 1], [$sizes->totalOrganizations(), $sizes->totalFollowUps()]);
     }
+
+    public function testNoAccountIsNothingToMeasure(): void
+    {
+        $this->expectExceptionObject(new \InvalidArgumentException('No account to measure.'));
+
+        new AccountSizes([]);
+    }
 }

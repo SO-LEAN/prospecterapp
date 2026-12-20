@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Consistency;
 
 /**
- * Every account's size, summed up: the largest account, the median and the total. The largest is the account with the
- * most follow-ups, since the lists ordered by their follow-up read them whole.
+ * The sizes of one or more accounts, summed up: the largest account, the median and the total. The largest is the
+ * account with the most follow-ups, since the lists ordered by follow-up read them all.
  */
 final readonly class AccountSizes
 {
@@ -15,6 +15,9 @@ final readonly class AccountSizes
      */
     public function __construct(private array $sizes)
     {
+        if ([] === $sizes) {
+            throw new \InvalidArgumentException('No account to measure.');
+        }
     }
 
     public function count(): int
@@ -22,9 +25,9 @@ final readonly class AccountSizes
         return count($this->sizes);
     }
 
-    public function largest(): ?AccountSize
+    public function largest(): AccountSize
     {
-        return array_reduce($this->sizes, static fn (?AccountSize $largest, AccountSize $size): AccountSize => null === $largest || $size->followUps > $largest->followUps ? $size : $largest);
+        return array_reduce($this->sizes, static fn (AccountSize $largest, AccountSize $size): AccountSize => $size->followUps > $largest->followUps ? $size : $largest, $this->sizes[0]);
     }
 
     public function medianOrganizations(): float
