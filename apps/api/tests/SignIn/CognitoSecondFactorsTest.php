@@ -27,8 +27,11 @@ final class CognitoSecondFactorsTest extends ApiTestCase
             'SoftwareTokenMfaSettings' => ['Enabled' => true, 'PreferredMfa' => true],
         ]);
 
+        $this->assertTrue(self::service(AuthenticatorApps::class)->isOn($member), 'the app kept on before');
+
         new CognitoSecondFactors(self::service(AuthenticatorApps::class))->reset(new MemberId($member));
 
         $this->assertFalse(self::service(Credentials::class)->authenticatorAppIsOn($member));
+        $this->assertFalse(self::service(AuthenticatorApps::class)->isOn($member), 'the app kept on is forgotten');
     }
 }
