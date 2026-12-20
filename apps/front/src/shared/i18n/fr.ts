@@ -2029,6 +2029,7 @@ export const fr = {
     codeExpired: 'Ce code a expiré : inscrivez-vous de nouveau pour en recevoir un autre.',
     emailCodeExpired: 'Ce code a expiré : demandez de nouveau à changer d’e-mail pour en recevoir un autre.',
     roleNotAllowed: 'Votre rôle ne vous permet pas cette action.',
+    secondFactorRequired: 'Votre compte exige la double authentification : activez-la pour continuer.',
     accountWithoutCorporateName: 'Un compte a besoin de la raison sociale de son organisation.',
     signUpWithoutCorporateName: 'Indiquez la raison sociale de votre organisation.',
     administratorsOnly: 'Seul un administrateur du compte peut le faire.',
