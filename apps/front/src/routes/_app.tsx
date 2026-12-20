@@ -45,8 +45,8 @@ const noAccountWhileMyProfileIsPrepared = (error: unknown) => {
 
 /**
  * Every page below requires a signed-in member. Anonymous visitors sign in, then come back. A member whose profile
- * is being prepared waits for it. A member whose profile has no name completes it first. A member whose account
- * requires a second factor adds it first. Any page opens the exchange its address names in the exchange's panel.
+ * is being prepared waits for it. A member whose account requires a second factor adds it first. A member whose
+ * profile has no name then completes it. Any page opens the exchange its address names in the exchange's panel.
  */
 export const Route = createFileRoute('/_app')({
   validateSearch: zodValidator(openedExchangeSearch),
@@ -85,17 +85,13 @@ function SignedIn() {
     )
   }
 
-  if (hasAProfileToComplete(account)) {
-    return <CompleteMyProfile account={account} />
-  }
-
   return <WithTheSecondFactorTheAccountRequires account={account} />
 }
 
 /**
- * While my account requires a second factor, I reach Prospecter once my authenticator app is on. Until the user pool
- * says whether it is, nothing shows, and the page's error shows when it cannot say. The super administrator in my
- * place is not me, and passes.
+ * While my account requires a second factor, I go further once my authenticator app is on: the API refuses anything
+ * else until then, my profile's completion included. Until the user pool says whether it is, nothing shows, and the
+ * page's error shows when it cannot say. The super administrator in my place is not me, and passes.
  */
 function WithTheSecondFactorTheAccountRequires({ account }: { account: Account }) {
   const impersonating = useImpersonation((state) => state.member !== null)
@@ -115,6 +111,15 @@ function WithTheSecondFactorTheAccountRequires({ account }: { account: Account }
         <SignOutButton />
       </SecondFactorToAdd>
     )
+  }
+
+  return <WithMyProfileCompleted account={account} />
+}
+
+/** A newcomer completes their profile before they reach Prospecter, once their account lets them in. */
+function WithMyProfileCompleted({ account }: { account: Account }) {
+  if (hasAProfileToComplete(account)) {
+    return <CompleteMyProfile account={account} />
   }
 
   return <MyApplication />
