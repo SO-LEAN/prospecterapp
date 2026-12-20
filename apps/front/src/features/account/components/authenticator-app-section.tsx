@@ -181,7 +181,8 @@ function TheAppToAdd({ setup, onClose }: { setup: AuthenticatorAppSetup; onClose
       <p className="text-muted-foreground text-sm">{t('account.authenticatorApp.scan')}</p>
       {image && <img src={image} alt={t('account.authenticatorApp.qrCode')} className="size-48" />}
       <p className="text-muted-foreground text-sm">
-        {t('account.authenticatorApp.orTypeTheSecret')} <code className="font-mono">{setup.secret}</code>
+        {t('account.authenticatorApp.orTypeTheSecret')}{' '}
+        <code className="font-mono break-all">{setup.secret}</code>
       </p>
       <form onSubmit={submit} noValidate className="grid max-w-sm gap-4">
         {form.formState.errors.root && (
