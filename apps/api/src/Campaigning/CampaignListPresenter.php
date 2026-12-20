@@ -16,7 +16,7 @@ use Prospecter\Core\Campaigns\Application\Campaign\ListCampaigns\ListCampaignsOu
  */
 final class CampaignListPresenter implements ListCampaignsOutput
 {
-    public private(set) CampaignList $campaigns;
+    public private(set) CampaignList $list;
 
     /** @var array<string, CampaignLinksResource> by campaign id */
     public private(set) array $links = [];
@@ -31,7 +31,7 @@ final class CampaignListPresenter implements ListCampaignsOutput
 
     public function present(CampaignList $campaigns): void
     {
-        $this->campaigns = $campaigns;
+        $this->list = $campaigns;
 
         foreach ($campaigns->campaigns as $campaign) {
             $this->links[$campaign->id] = $this->campaignPresenter->linksOf($campaign);

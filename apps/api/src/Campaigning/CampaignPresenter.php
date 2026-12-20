@@ -36,7 +36,7 @@ final class CampaignPresenter implements ViewCampaignOutput
     public function present(CampaignDetail $campaign): void
     {
         $this->campaign = $campaign;
-        $this->links = $this->linksOf($campaign->campaign);
+        $this->links = $this->linksOf($campaign->sheet);
     }
 
     public function linksOf(CampaignSheet $campaign): CampaignLinksResource
