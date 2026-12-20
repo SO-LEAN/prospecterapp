@@ -8,9 +8,10 @@ import { CardPage } from '@/app/layout/card-page'
 import { SignOutButton } from '@/app/layout/sign-out'
 import { CompleteMyProfileForm } from '@/features/account/components/complete-my-profile-form'
 import { MyProfileBeingPrepared } from '@/features/account/components/my-profile-being-prepared'
+import { SecondFactorToAdd } from '@/features/account/components/second-factor-to-add'
 import { hasAProfileToComplete, isMyProfileBeingPrepared } from '@/features/account/me'
 import type { Account } from '@/features/account/mutations'
-import { accountQuery, myAccountBeingPreparedQuery } from '@/features/account/queries'
+import { accountQuery, authenticatorAppQuery, myAccountBeingPreparedQuery } from '@/features/account/queries'
 import { BookingSuspendedBanner } from '@/features/booking/components/booking-suspended-banner'
 import { ReconnectBanner } from '@/features/connectors/components/reconnect-banner'
 import { ContactSummary } from '@/features/contacts/components/contact-summary'
@@ -25,6 +26,7 @@ import { OpenAnOpportunityFromTheExchange } from '@/features/opportunities/compo
 import { myPlatformsQuery } from '@/features/platforms/queries'
 import { remindersQuery } from '@/features/settings/queries'
 import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
+import { useImpersonation } from '@/shared/auth/impersonation'
 import { session } from '@/shared/auth/session'
 import { readMySalesCalendarAround } from '@/shared/hooks/use-sales-calendar'
 import { openedExchangeSearch } from '@/shared/lib/route-params'
@@ -43,8 +45,8 @@ const noAccountWhileMyProfileIsPrepared = (error: unknown) => {
 
 /**
  * Every page below requires a signed-in member. Anonymous visitors sign in, then come back. A member whose profile
- * is being prepared waits for it. A member whose profile has no name completes it first. Any page opens the exchange
- * its address names in the exchange's panel.
+ * is being prepared waits for it. A member whose profile has no name completes it first. A member whose account
+ * requires a second factor adds it first. Any page opens the exchange its address names in the exchange's panel.
  */
 export const Route = createFileRoute('/_app')({
   validateSearch: zodValidator(openedExchangeSearch),
@@ -87,6 +89,38 @@ function SignedIn() {
     return <CompleteMyProfile account={account} />
   }
 
+  return <WithTheSecondFactorTheAccountRequires account={account} />
+}
+
+/**
+ * While my account requires a second factor, I reach Prospecter once my authenticator app is on. Until the user pool
+ * says whether it is, nothing shows, and the page's error shows when it cannot say. The super administrator in my
+ * place is not me, and passes.
+ */
+function WithTheSecondFactorTheAccountRequires({ account }: { account: Account }) {
+  const impersonating = useImpersonation((state) => state.member !== null)
+  const checked = account.twoFactorRequired && !impersonating
+  const { data: isOn, error } = useQuery({ ...authenticatorAppQuery(), enabled: checked })
+
+  if (error) {
+    throw error
+  }
+  if (checked && isOn === undefined) {
+    return null
+  }
+
+  if (checked && !isOn) {
+    return (
+      <SecondFactorToAdd>
+        <SignOutButton />
+      </SecondFactorToAdd>
+    )
+  }
+
+  return <MyApplication />
+}
+
+function MyApplication() {
   return (
     <AppShell>
       <ReconnectBanner />
