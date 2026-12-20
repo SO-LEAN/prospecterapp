@@ -10,8 +10,8 @@ use App\Contacts\Resource\InterlocutorResource;
 use App\Exchanges\Resource\ExchangeDetailResource;
 use App\Exchanges\Resource\StampResource;
 use App\Opportunities\OpportunitiesOfAnExchange;
+use App\Prospecting\CampaignNames;
 use App\Prospecting\Persistence\ExchangeRevisions;
-use App\Prospecting\Resource\CampaignOfExchangeResource;
 use App\Security\IntentLinks;
 use App\Shared\Links;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
@@ -24,11 +24,11 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Composes an exchange's detail (ADR 0217). Prospecting's query reads the exchange, its links, and the organization
- * itself when the exchange has no contact. Accounts and PersonalData name its contact and the members who logged,
- * corrected and redacted it, joined by their ids. Sales gives the opportunities of the exchange's organizations. A
- * command returns nothing, so a controller calls this composition after it to answer with the fresh resource. After a
- * move, the controller passes the moment the exchange was moved from, so that the resource offers to move it back
- * there.
+ * itself when the exchange has no contact. Campaigns names the campaign it was logged in. Accounts and PersonalData
+ * name its contact and the members who logged, corrected and redacted it, joined by their ids. Sales gives the
+ * opportunities of the exchange's organizations. A command returns nothing, so a controller calls this composition
+ * after it to answer with the fresh resource. After a move, the controller passes the moment the exchange was moved
+ * from, so that the resource offers to move it back there.
  */
 final readonly class ExchangeComposition
 {
@@ -41,25 +41,27 @@ final readonly class ExchangeComposition
         private ClockInterface $clock,
         private ExchangeRevisions $revisions,
         private OpportunitiesOfAnExchange $opportunities,
+        private CampaignNames $campaignNames,
     ) {
     }
 
     public function read(string $reader, string $id, ?\DateTimeImmutable $movedFrom = null): ExchangeDetailResource
     {
-        $presenter = new ExchangeDetailPresenter($this->links, $this->intents);
+        $kept = new KeptExchange();
         $this->revisions->watch($id);
-        $this->viewExchange->__invoke(new ViewExchange(prospectorId: $reader, id: $id, asOf: $this->clock->now(), movedFrom: $movedFrom), $presenter);
+        $this->viewExchange->__invoke(new ViewExchange(prospectorId: $reader, id: $id, asOf: $this->clock->now(), movedFrom: $movedFrom), $kept);
 
-        return $this->resourceOf($reader, $presenter);
+        return $this->ofKept($reader, $kept);
     }
 
     /**
-     * Composes an exchange already read for its voter, without reading it again.
+     * Composes an exchange already read for its voter, without reading it again. Campaigns names its campaign.
      */
     public function ofKept(string $reader, KeptExchange $exchange): ExchangeDetailResource
     {
-        $presenter = new ExchangeDetailPresenter($this->links, $this->intents);
-        $presenter->present($exchange->exchange, $exchange->organizationItself);
+        $detail = $exchange->exchange;
+        $presenter = new ExchangeDetailPresenter($this->links, $this->intents, $this->campaignNames->of($detail->accountId, null === $detail->campaignId ? [] : [$detail->campaignId]));
+        $presenter->present($detail, $exchange->organizationItself);
 
         return $this->resourceOf($reader, $presenter);
     }
@@ -92,7 +94,7 @@ final readonly class ExchangeComposition
             redacted: null === $exchange->redactedAt || null === $exchange->redactedBy ? null : new StampResource($exchange->redactedAt->format(\DateTimeInterface::ATOM), $persons->author($exchange->redactedBy)),
             attachments: $presenter->attachments,
             hiddenAttachments: $exchange->hiddenAttachments,
-            campaign: null === $exchange->campaignId ? null : new CampaignOfExchangeResource($exchange->campaignId, $exchange->campaignName),
+            campaign: $presenter->campaign,
             bookedByLink: $exchange->bookedByLink,
             importedFrom: $exchange->importedFrom,
             createdByAnAI: $exchange->createdByAnAI,

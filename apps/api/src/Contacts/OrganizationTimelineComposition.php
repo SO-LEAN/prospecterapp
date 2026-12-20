@@ -7,6 +7,7 @@ namespace App\Contacts;
 use App\Contacts\Resource\InterlocutorResource;
 use App\Contacts\Resource\OrganizationExchangeResource;
 use App\Contacts\Resource\OrganizationTimelineResource;
+use App\Prospecting\CampaignNames;
 use App\Prospecting\Resource\TimelineLinksResource;
 use App\Prospecting\TimelineResourceFactory;
 use App\Security\IntentLinks;
@@ -15,6 +16,7 @@ use App\Shared\Resource\LinkResource;
 use Prospecter\Core\Connectors\Application\MailImport\ViewMailCatchUpIntents\ViewMailCatchUpIntents;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
+use Prospecter\Core\Prospecting\Application\Timeline\KeptOrganizationTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewExchangesToRedact\ViewExchangesToRedact;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationTimeline\ViewOrganizationTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationUpcomingExchanges\ViewOrganizationUpcomingExchanges;
@@ -24,11 +26,12 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Composes an organization's timeline (ADR 0076, 0217). Each read is one query of Prospecting, which gives the slice's
- * exchanges and Prospecting's links. PersonalData names the persons the exchanges were with, joined by their ids. Each
- * person may still be the organization's contact, or may be removed or forgotten. On the past timeline, Connectors
- * offers to catch up the e-mails exchanged with the organization itself. The composition copies each piece's links
- * into the timeline's links. A command returns nothing, so a controller calls this composition after it to answer
- * with the fresh resource.
+ * exchanges and Prospecting's links. On the past timeline, Campaigns names the campaigns the exchanges were logged
+ * in, once per slice. PersonalData names the persons the exchanges were with, joined by their ids. Each person may
+ * still be the organization's contact, or may be removed or forgotten. On the past timeline, Connectors offers to
+ * catch up the e-mails exchanged with the organization itself. The composition copies each piece's links into the
+ * timeline's links. A command returns nothing, so a controller calls this composition after it to answer with the
+ * fresh resource.
  */
 final readonly class OrganizationTimelineComposition
 {
@@ -42,6 +45,7 @@ final readonly class OrganizationTimelineComposition
         #[Target]
         private QueryHandler $viewMailCatchUpIntents,
         private TimelineResourceFactory $timelines,
+        private CampaignNames $campaignNames,
         private PersonsOfAViewComposition $personsOfAView,
         private Links $links,
         private IntentLinks $intentLinks,
@@ -51,8 +55,11 @@ final readonly class OrganizationTimelineComposition
 
     public function read(string $reader, OrganizationSheet $organization, ?string $after = null): OrganizationTimelineResource
     {
-        $presenter = OrganizationTimelinePresenter::ofTheTimeline($this->timelines, $this->links);
-        $this->viewOrganizationTimeline->__invoke(new ViewOrganizationTimeline(prospectorId: $reader, organizationId: $organization->id, asOf: $this->clock->now(), after: $after), $presenter);
+        $kept = new KeptOrganizationTimeline();
+        $this->viewOrganizationTimeline->__invoke(new ViewOrganizationTimeline(prospectorId: $reader, organizationId: $organization->id, asOf: $this->clock->now(), after: $after), $kept);
+        $timeline = $kept->timeline ?? throw new \LogicException('The organization timeline presented nothing');
+        $presenter = OrganizationTimelinePresenter::ofTheTimeline($this->timelines, $this->links, $this->campaignNames->of($organization->accountId, $timeline->timeline->campaignIds()));
+        $presenter->present($timeline);
         $mail = new OrganizationMailPresenter($this->links, $this->intentLinks, $organization->id);
         $this->viewMailCatchUpIntents->__invoke(ViewMailCatchUpIntents::ofOrganization($reader, $organization->id), $mail);
 

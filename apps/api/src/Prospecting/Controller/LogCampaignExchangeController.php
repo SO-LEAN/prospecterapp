@@ -68,6 +68,6 @@ final readonly class LogCampaignExchangeController
             linkedInConversation: $input->linkedInConversation,
         ));
 
-        return $this->jsonResponses->of($this->timelineReader->read($user->memberId(), $contactId), Response::HTTP_CREATED, ['Location' => $this->urlGenerator->generate('api_exchanges_show', ['id' => $exchange])]);
+        return $this->jsonResponses->of($this->timelineReader->read($user, $contactId), Response::HTTP_CREATED, ['Location' => $this->urlGenerator->generate('api_exchanges_show', ['id' => $exchange])]);
     }
 }
