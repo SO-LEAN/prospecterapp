@@ -3,7 +3,7 @@
 - Date: 2026-11-18
 - Type: architecture
 - Status: Accepted
-- Implemented by: `packages/core/src/Prospecting/Application/NoteCampaignExchange`, `packages/core/src/Prospecting/Domain/Model/RecipientInCampaign.php`, `packages/core/src/Prospecting/Domain/Port/{CampaignRecipients,CampaignNames}.php`, `packages/core/src/Prospecting/Application/CampaignsOfTimeline.php`, `packages/core/src/Campaigns/Contract/Service/{WhichRecipientsArePending,NameCampaigns}`, `packages/core/src/Campaigns/Application/{DismissRecipient,ProcessRecipientOfCampaignExchange}`, `packages/core/src/SharedKernel/Domain/CampaignId.php`, `packages/core/features/mener-une-campagne.feature`, `apps/api/src/Prospecting/AntiCorruption/{CampaignsCampaignRecipients,CampaignsCampaignNames}.php`, `apps/api/src/Prospecting/Controller/NoteCampaignExchangeController.php`, `apps/api/src/Campaigning/Controller/DismissRecipientController.php`, `apps/api/config/subscriptions.json` (`campaigns-process-recipient`), `apps/front/src/features/campaigns/components/campaign-run.tsx`
+- Implemented by: `packages/core/src/Prospecting/Application/NoteCampaignExchange`, `packages/core/src/Prospecting/Domain/Model/RecipientInCampaign.php`, `packages/core/src/Prospecting/Domain/Port/CampaignRecipients.php`, `packages/core/src/Campaigns/Contract/Service/{WhichRecipientsArePending,NameCampaigns}`, `packages/core/src/Campaigns/Application/{DismissRecipient,ProcessRecipientOfCampaignExchange}`, `packages/core/src/SharedKernel/Domain/CampaignId.php`, `packages/core/features/mener-une-campagne.feature`, `apps/api/src/Prospecting/AntiCorruption/CampaignsCampaignRecipients.php`, `apps/api/src/Prospecting/CampaignNames.php`, `apps/api/src/Prospecting/Controller/NoteCampaignExchangeController.php`, `apps/api/src/Campaigning/Controller/DismissRecipientController.php`, `apps/api/config/subscriptions.json` (`campaigns-process-recipient`), `apps/front/src/features/campaigns/components/campaign-run.tsx`
 
 ## Context
 
@@ -17,6 +17,8 @@ A started campaign is led contact by contact: the member contacts a recipient th
 - The timeline names the campaign of an exchange by a second published service of Campaigns, `NameCampaignsService`, asked once per slice; nothing of the campaign is copied onto the exchange but its identity.
 - Two exchanges noted for one recipient before the reaction ran are both kept: Prospecting refuses the second only once the first processed the recipient, and the reaction keeps the recipient processed by the first.
 - The screen does not wait for the reaction: once the exchange is noted, it holds the recipient handled and opens the next one to handle, the campaign and its recipients read again at once and once the reactions ran (`readAgainAfterTheReactions`, ADR 0101).
+
+Amended on 2026-12-20: the API names the campaigns, not Prospecting. A campaign's name only adds to a view, so Prospecting's queries answer with the campaign's id, and the API asks `NameCampaignsService` next to their answer, once per timeline slice and once for an exchange's detail (`App\Prospecting\CampaignNames`, ADR 0217). The port `CampaignNames`, its anticorruption layer and `CampaignsOfTimeline` are gone, so the first consequence below now holds for `CampaignRecipients` alone. This amendment is a deliberate exception to ADR 0090, which keeps the records immutable.
 
 ## Consequences
 

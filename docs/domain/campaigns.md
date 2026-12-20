@@ -143,7 +143,7 @@ Each lane alone: [Campaign](../event-storming/campaigns/campaign.svg), [Recipien
 ## What it publishes
 
 - The service `WhichRecipientsArePendingService`: whether an account's campaign has started, and its channel. It also tells which of the asked contacts the campaign keeps as recipients and still has to handle. An unknown campaign is absent. Prospecting asks it before logging a recipient's exchange (ADR 0145).
-- The service `NameCampaignsService`: the names of an account's campaigns. An unknown campaign is absent. Prospecting asks it to name the campaign of the exchanges in a timeline (ADR 0145).
+- The service `NameCampaignsService`: the names of an account's campaigns. An unknown campaign is absent. The API asks it to name the campaign of the exchanges in a timeline and in an exchange's detail (ADR 0145, 0217).
 
 - The integration event `CampaignErased`: the account and the campaign the operations erased. Prospecting forgets the campaign on its exchanges (ADR 0235).
 
