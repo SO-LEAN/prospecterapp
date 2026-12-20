@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\App\Api;
 
 use App\Demo\DemoCredentials;
+use App\SignIn\AuthenticatorApps;
 use App\SignIn\Credentials;
 use App\SignIn\UserPool;
 use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
@@ -146,6 +147,7 @@ class SignInInAMembersPlaceApiTest extends ApiTestCase
     {
         $member = $this->memberIdOf($this->aMemberOfAnotherAccount('member'));
         $this->anAuthenticatorAppIsOnFor($member);
+        $this->assertTrue(self::service(AuthenticatorApps::class)->isOn($member), 'the app kept on before');
         $this->login($this->aSuperAdministrator('super-administrator'));
         $this->inThePlaceOf('member');
 
@@ -153,6 +155,7 @@ class SignInInAMembersPlaceApiTest extends ApiTestCase
 
         $this->assertResponseStatusCodeSame(204);
         $this->assertFalse($this->asksACode($member.'@another.test'));
+        $this->assertFalse(self::service(AuthenticatorApps::class)->isOn($member), 'the app kept on is forgotten');
     }
 
     public function testTheMemberThemselvesTurnsTheirAuthenticatorAppOffOnTheUserPoolOnly(): void
