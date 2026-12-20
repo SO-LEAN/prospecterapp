@@ -140,6 +140,12 @@ describe('my authenticator app', () => {
     expect(screen.getByText(SETUP.secret)).toBeInTheDocument()
   })
 
+  it("breaks the secret anywhere, so that it fits a phone's width", async () => {
+    await startTurningItOn()
+
+    expect(await screen.findByText(SETUP.secret)).toHaveClass('break-all')
+  })
+
   it('turns it on with the first code of my app, and says so', async () => {
     await turnItOnWith('123456')
 
