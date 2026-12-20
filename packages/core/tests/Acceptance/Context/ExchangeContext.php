@@ -250,11 +250,11 @@ final class ExchangeContext implements Context
         Expect::same($this->application->signedIn(), null === $planned ? null : StateOf::the($planned)->object('createdBy', MemberId::class)->value);
     }
 
-    #[When('/^je regarde ce qui chevauche le (?<day>\S+) à (?<time>\S+) pour (?<duration>.+)$/')]
-    public function iLookAtWhatOverlaps(string $day, string $time, string $duration): void
+    #[When('/^je regarde ce qui chevauche le (?<day>\S+) à (?<time>\S+)(?: pour (?<duration>.+))?$/')]
+    public function iLookAtWhatOverlaps(string $day, string $time, string $duration = ''): void
     {
         $startsAt = Vocabulary::frenchMoment(sprintf('%s à %s', $day, $time));
-        $this->overlapping = $this->application->viewOverlappingExchanges(new ViewOverlappingExchanges($this->application->signedIn(), $startsAt, Vocabulary::minutes($duration)));
+        $this->overlapping = $this->application->viewOverlappingExchanges(new ViewOverlappingExchanges($this->application->signedIn(), $startsAt, '' === $duration ? null : Vocabulary::minutes($duration)));
     }
 
     #[Then('je vois ces échanges qui le chevauchent :')]
