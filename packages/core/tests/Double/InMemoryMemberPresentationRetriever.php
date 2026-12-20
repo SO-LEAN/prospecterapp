@@ -6,6 +6,7 @@ namespace Tests\Core\Double;
 
 use Prospecter\Core\PersonalData\Application\Port\MemberPresentationRetriever;
 use Prospecter\Core\PersonalData\Application\Profile\MemberPresentation;
+use Prospecter\Core\PersonalData\Application\Profile\MemberPresentations;
 use Prospecter\Core\PersonalData\Domain\Model\Person;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\PersonName;
@@ -25,11 +26,11 @@ final readonly class InMemoryMemberPresentationRetriever implements MemberPresen
     /**
      * @param list<PersonId> $ids
      */
-    public function ofIds(array $ids): array
+    public function ofIds(array $ids): MemberPresentations
     {
         $persons = array_filter(array_map(fn (PersonId $id): ?Person => $this->database->person($id->value), $ids));
 
-        return array_values(array_map(self::presentationOf(...), $persons));
+        return new MemberPresentations(array_values(array_map(self::presentationOf(...), $persons)));
     }
 
     private static function presentationOf(Person $person): MemberPresentation

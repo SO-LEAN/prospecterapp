@@ -9,6 +9,7 @@ use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Prospecter\Core\PersonalData\Application\Port\MemberPresentationRetriever;
 use Prospecter\Core\PersonalData\Application\Profile\MemberPresentation;
+use Prospecter\Core\PersonalData\Application\Profile\MemberPresentations;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\SharedKernel\Application\Response\FileResponse;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -27,11 +28,11 @@ final readonly class DynamoMemberPresentationRetriever implements MemberPresenta
     /**
      * @param list<PersonId> $ids
      */
-    public function ofIds(array $ids): array
+    public function ofIds(array $ids): MemberPresentations
     {
         $items = $this->personalDataTable->items(array_map(static fn (PersonId $id): array => [PersonalDataKeys::person($id->value), PersonalDataKeys::PERSON], $ids));
 
-        return array_map(static fn (array $item): MemberPresentation => self::presentationOf(Typed::document($item['person'])), $items);
+        return new MemberPresentations(array_map(static fn (array $item): MemberPresentation => self::presentationOf(Typed::document($item['person'])), $items));
     }
 
     /**
