@@ -1,6 +1,8 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
+import { accountQuery } from '@/features/account/queries'
 import { TeamSection } from '@/features/team/components/team-section'
+import { TwoFactorRequirementSection } from '@/features/team/components/two-factor-requirement-section'
 import { myTeamQuery } from '@/features/team/queries'
 import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
@@ -15,6 +17,12 @@ export const Route = createFileRoute('/_app/settings/team')({
 
 function MyTeam() {
   const { data: team } = useSuspenseQuery(myTeamQuery())
+  const { data: account } = useSuspenseQuery(accountQuery())
 
-  return <TeamSection team={team} />
+  return (
+    <div className="space-y-6">
+      <TeamSection team={team} />
+      <TwoFactorRequirementSection account={account} />
+    </div>
+  )
 }
