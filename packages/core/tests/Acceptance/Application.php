@@ -17,6 +17,7 @@ use Prospecter\Core\Accounts\Application\Account\OpenTheSignedUpAccount\OpenTheS
 use Prospecter\Core\Accounts\Application\Account\PublishAccountOpened\PublishAccountOpenedHandler;
 use Prospecter\Core\Accounts\Application\Account\RelocateMyOrganization\RelocateMyOrganizationHandler;
 use Prospecter\Core\Accounts\Application\Account\RemoveMyOrganizationLogo\RemoveMyOrganizationLogoHandler;
+use Prospecter\Core\Accounts\Application\Account\RequireTwoFactor\RequireTwoFactorHandler;
 use Prospecter\Core\Accounts\Application\Account\ReviseMyOrganizationIdentity\ReviseMyOrganizationIdentityHandler;
 use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\KeptAccount;
 use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\ViewMyAccount;
@@ -2095,6 +2096,7 @@ final class Application
             new RelocateMyOrganizationHandler($this->accounts, $this->members, $this->events, $this->geoLocalizer),
             new ChangeMyOrganizationLogoHandler($this->accounts, $this->members, $this->events, $this->files),
             new RemoveMyOrganizationLogoHandler($this->accounts, $this->members, $this->events),
+            new RequireTwoFactorHandler($this->accounts, $this->members, $this->events),
             new DiscardRemovedAccountLogoHandler($this->storage),
             new OpenAccountHandler($this->accounts, $this->events),
             new SignUpMyOrganizationHandler($this->signUps, $this->events),

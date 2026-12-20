@@ -36,6 +36,7 @@ class UserTest extends TestCase
             organizationLongitude: null,
             organizationLatitude: null,
             accountIntents: [],
+            twoFactorRequired: false,
             createdAt: new \DateTimeImmutable(self::AT),
             modifiedAt: new \DateTimeImmutable(self::AT),
         ));

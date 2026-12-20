@@ -8,7 +8,7 @@ use Prospecter\Core\Accounts\Domain\Model\AccountIntent;
 
 /**
  * What a member may change in an account (ADR 0088). A member of the account may revise its identity and relocate it.
- * Only an administrator changes its logo, and removes it while it has one. Anyone else may change nothing. The account
+ * Only an administrator changes its logo, removes it while it has one, and requires its members' second factor. Anyone else may change nothing. The account
  * refuses any other intent, and the member's view of their account lists these.
  */
 final class AccountPossibilities
@@ -24,7 +24,7 @@ final class AccountPossibilities
         }
 
         return array_values(array_filter(AccountIntent::cases(), static fn (AccountIntent $intent): bool => match ($intent) {
-            AccountIntent::ChangeLogo => $isAnAdministrator,
+            AccountIntent::ChangeLogo, AccountIntent::RequireTwoFactor => $isAnAdministrator,
             AccountIntent::RemoveLogo => $isAnAdministrator && $hasLogo,
             default => true,
         }));

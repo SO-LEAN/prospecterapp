@@ -59,7 +59,40 @@ class DynamoAccountsRetrieversTest extends ApiTestCase
 
         $myAccount = self::service(MyAccountRetriever::class)->of($me->id());
 
-        $this->assertSame(['ReviseLegalIdentity', 'ChangeLogo', 'Relocate'], $myAccount->accountIntents);
+        $this->assertSame(['ReviseLegalIdentity', 'ChangeLogo', 'Relocate', 'RequireTwoFactor'], $myAccount->accountIntents);
+    }
+
+    public function testMyAccountTellsWhetherItsMembersSignInWithASecondFactor(): void
+    {
+        $account = $this->anAccount();
+        $me = $this->aMemberOf($account, Role::User, Role::Admin);
+        $account->requireTwoFactor(true, $me, new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
+        self::service(AccountRepository::class)->save($account);
+
+        $myAccount = self::service(MyAccountRetriever::class)->of($me->id());
+
+        $this->assertTrue($myAccount->twoFactorRequired);
+    }
+
+    public function testAnAccountRestoredStillRequiresASecondFactor(): void
+    {
+        $account = $this->anAccount();
+        $account->requireTwoFactor(true, $this->aMemberOf($account, Role::User, Role::Admin), new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
+        self::service(AccountRepository::class)->save($account);
+
+        $restored = self::service(AccountRepository::class)->get($account->id());
+
+        $this->assertTrue(Hydrator::stateOf($restored)['twoFactorRequired']);
+    }
+
+    public function testAnAccountNeverAskedForASecondFactor(): void
+    {
+        $account = $this->anAccount();
+        $me = $this->aMemberOf($account, Role::User, Role::Prospector);
+
+        $myAccount = self::service(MyAccountRetriever::class)->of($me->id());
+
+        $this->assertFalse($myAccount->twoFactorRequired);
     }
 
     public function testAMemberNeverRegisteredHasNoAccount(): void

@@ -9,6 +9,8 @@ use Prospecter\Core\Accounts\Domain\Event\AccountLogoChanged;
 use Prospecter\Core\Accounts\Domain\Event\AccountLogoRemoved;
 use Prospecter\Core\Accounts\Domain\Event\AccountOpened;
 use Prospecter\Core\Accounts\Domain\Event\AccountRelocated;
+use Prospecter\Core\Accounts\Domain\Event\TwoFactorNoLongerRequired;
+use Prospecter\Core\Accounts\Domain\Event\TwoFactorRequired;
 use Prospecter\Core\Accounts\Domain\Exception\AccountWithoutCorporateName;
 use Prospecter\Core\Accounts\Domain\Exception\AdministratorsOnly;
 use Prospecter\Core\Accounts\Domain\Exception\NoLogoToRemove;
@@ -34,6 +36,7 @@ final class Account implements ReleasesEvents
     private ?File $logo = null;
     private ?Address $address = null;
     private ?GeoPoint $geoPoint = null;
+    private bool $twoFactorRequired = false;
     private \DateTimeImmutable $modifiedAt;
 
     private function __construct(
@@ -115,7 +118,19 @@ final class Account implements ReleasesEvents
     }
 
     /**
-     * An account is unknown to anyone who does not belong to it. Only its administrators change or remove its logo.
+     * Every member of the account signs in with a second factor, or with their password alone again.
+     */
+    public function requireTwoFactor(bool $required, Member $by, \DateTimeImmutable $at): void
+    {
+        $this->ensurePossible(AccountIntent::RequireTwoFactor, $by);
+        $this->twoFactorRequired = $required;
+        $this->modifiedAt = $at;
+        $this->recordThat($required ? new TwoFactorRequired($this->id, $by->id(), $at) : new TwoFactorNoLongerRequired($this->id, $by->id(), $at));
+    }
+
+    /**
+     * An account is unknown to anyone who does not belong to it. Only its administrators change or remove its logo, and
+     * require a second factor.
      * Its members are refused what its state does not offer.
      *
      * @throws UnknownAccount
@@ -147,6 +162,7 @@ final class Account implements ReleasesEvents
         return AdministratorsOnly::because(match ($intent) {
             AccountIntent::ChangeLogo => 'Only the account\'s administrators can change its logo',
             AccountIntent::RemoveLogo => 'Only the account\'s administrators can remove its logo',
+            AccountIntent::RequireTwoFactor => 'Only the account\'s administrators can require two-factor authentication',
             default => throw new \LogicException(sprintf('%s is open to every member', $intent->name)),
         });
     }
