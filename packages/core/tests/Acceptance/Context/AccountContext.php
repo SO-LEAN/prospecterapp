@@ -16,6 +16,7 @@ use Prospecter\Core\Accounts\Application\Account\MyAccount;
 use Prospecter\Core\Accounts\Application\Account\OpenAccount\OpenAccount;
 use Prospecter\Core\Accounts\Application\Account\RelocateMyOrganization\RelocateMyOrganization;
 use Prospecter\Core\Accounts\Application\Account\RemoveMyOrganizationLogo\RemoveMyOrganizationLogo;
+use Prospecter\Core\Accounts\Application\Account\RequireTwoFactor\RequireTwoFactor;
 use Prospecter\Core\Accounts\Application\Account\ReviseMyOrganizationIdentity\ReviseMyOrganizationIdentity;
 use Prospecter\Core\Accounts\Contract\Event\MemberRegistered;
 use Prospecter\Core\Accounts\Domain\Model\Account;
@@ -26,6 +27,7 @@ use Prospecter\Core\PersonalData\Application\Person\ChangePersonPicture\ChangePe
 use Prospecter\Core\PersonalData\Application\Person\RenamePerson\RenamePerson;
 use Prospecter\Core\PersonalData\Application\Person\ViewPerson\ViewPerson;
 use Prospecter\Core\PersonalData\Application\PersonCard;
+use Prospecter\Core\SharedKernel\Application\Exception\ErrorType;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
@@ -150,6 +152,18 @@ final class AccountContext implements Context
         $this->application->dispatch(new RemoveMyOrganizationLogo($this->application->signedIn(), $this->application->now()));
     }
 
+    #[When('j\'exige la double authentification pour le compte')]
+    public function iRequireTwoFactor(): void
+    {
+        $this->application->dispatch(new RequireTwoFactor($this->application->signedIn(), true, $this->application->now()));
+    }
+
+    #[When('je n\'exige plus la double authentification pour le compte')]
+    public function iNoLongerRequireTwoFactor(): void
+    {
+        $this->application->dispatch(new RequireTwoFactor($this->application->signedIn(), false, $this->application->now()));
+    }
+
     #[When('je déménage mon organisation à l\'adresse :')]
     public function iRelocateMyOrganization(TableNode $table): void
     {
@@ -218,6 +232,7 @@ final class AccountContext implements Context
             'ville de mon organisation' => (string) $account->organizationCity,
             'position de mon organisation' => Vocabulary::describePosition($account->organizationLongitude, $account->organizationLatitude),
             'mes rôles' => implode(', ', $account->roles),
+            'double authentification exigée' => $account->twoFactorRequired ? 'oui' : 'non',
         ]);
     }
 
@@ -241,6 +256,14 @@ final class AccountContext implements Context
         $me = $this->scenario->me();
 
         Expect::describes(Vocabulary::rows($table), Vocabulary::describeAccount($me, $this->application->accounts->get($me->accountId()), $this->scenario->myPerson()));
+    }
+
+    #[Then('le refus est réservé aux administrateurs')]
+    public function theRefusalIsForAdministratorsOnly(): void
+    {
+        $refusal = $this->application->refusal();
+
+        Expect::same([ErrorType::NotAllowed, 'administratorsOnly'], [$refusal?->type, $refusal?->reason]);
     }
 
     #[Then('le compte :name n\'a plus de logo')]

@@ -41,6 +41,7 @@ final readonly class DynamoAccountRepository implements AccountRepository
             'logo' => Documents::fileOf($document['logo']),
             'address' => Documents::addressOf($document['address'] ?? null),
             'geoPoint' => Documents::geoPointOf($document['geoPoint'] ?? null),
+            'twoFactorRequired' => Typed::bool($document['twoFactorRequired'] ?? false),
             'createdAt' => Documents::momentOf(Typed::string($document['createdAt'])),
             'modifiedAt' => Documents::momentOf(Typed::string($document['modifiedAt'])),
         ]);
@@ -57,6 +58,7 @@ final readonly class DynamoAccountRepository implements AccountRepository
             'logo' => Documents::file(Typed::objectOrNull($state['logo'], File::class)),
             'address' => Documents::address(Typed::objectOrNull($state['address'], Address::class)),
             'geoPoint' => Documents::geoPoint(Typed::objectOrNull($state['geoPoint'], GeoPoint::class)),
+            'twoFactorRequired' => Typed::bool($state['twoFactorRequired']),
             'createdAt' => Documents::moment(Typed::object($state['createdAt'], \DateTimeImmutable::class)),
             'modifiedAt' => Documents::moment(Typed::object($state['modifiedAt'], \DateTimeImmutable::class)),
         ]))]);

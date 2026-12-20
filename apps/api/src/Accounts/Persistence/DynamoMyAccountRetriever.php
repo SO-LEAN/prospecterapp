@@ -59,6 +59,7 @@ final readonly class DynamoMyAccountRetriever implements MyAccountRetriever
             organizationLongitude: $geoPoint?->longitude,
             organizationLatitude: $geoPoint?->latitude,
             accountIntents: array_map(static fn (AccountIntent $intent): string => $intent->name, AccountPossibilities::given(isAMember: $account['id'] === $accountId, isAnAdministrator: $administers, hasLogo: null !== $logo)),
+            twoFactorRequired: Typed::bool($account['twoFactorRequired'] ?? false),
             createdAt: Documents::momentOf(Typed::string($account['createdAt'])),
             modifiedAt: Documents::momentOf(Typed::string($account['modifiedAt'])),
         );

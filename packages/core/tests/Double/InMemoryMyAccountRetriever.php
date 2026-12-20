@@ -58,6 +58,7 @@ final readonly class InMemoryMyAccountRetriever implements MyAccountRetriever
             organizationLongitude: $geoPoint?->longitude,
             organizationLatitude: $geoPoint?->latitude,
             accountIntents: array_map(static fn (AccountIntent $intent): string => $intent->name, AccountPossibilities::given($account->id()->equals($member->accountId()), $member->administers(), null !== $state->objectOrNull('logo', File::class))),
+            twoFactorRequired: $state->bool('twoFactorRequired'),
             createdAt: $state->object('createdAt', \DateTimeImmutable::class),
             modifiedAt: $state->object('modifiedAt', \DateTimeImmutable::class),
         );

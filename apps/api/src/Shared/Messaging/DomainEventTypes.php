@@ -37,6 +37,8 @@ final readonly class DomainEventTypes extends EventTypes
             'SignUpConfirmed.v1' => Accounts\SignUpConfirmed::class,
             'SignUpFrozen.v1' => Accounts\SignUpFrozen::class,
             'SignUpRefused.v1' => Accounts\SignUpRefused::class,
+            'TwoFactorNoLongerRequired.v1' => Accounts\TwoFactorNoLongerRequired::class,
+            'TwoFactorRequired.v1' => Accounts\TwoFactorRequired::class,
         ],
         'prospecter.booking.internal' => [
             'AppointmentForgotten.v1' => Booking\AppointmentForgotten::class,

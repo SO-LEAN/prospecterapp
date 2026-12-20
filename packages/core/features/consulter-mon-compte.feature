@@ -32,20 +32,22 @@ Fonctionnalité: Consulter mon compte
       | réviser l'identité |
       | déménager          |
 
-  Scénario: Un administrateur peut changer le logo de son organisation
+  Scénario: Un administrateur peut changer le logo de son organisation et exiger la double authentification
     Soit je suis connecté en tant qu'administrateur de "SOLEAN IT"
     Quand je consulte mon compte
     Alors je peux sur mon organisation :
-      | réviser l'identité |
-      | changer le logo    |
-      | déménager          |
+      | réviser l'identité                |
+      | changer le logo                   |
+      | déménager                         |
+      | exiger la double authentification |
 
   Scénario: Un administrateur peut retirer le logo de son organisation quand elle en a un
     Soit le compte "SOLEAN IT" a le logo "solean.png"
     Et je suis connecté en tant qu'administrateur de "SOLEAN IT"
     Quand je consulte mon compte
     Alors je peux sur mon organisation :
-      | réviser l'identité |
-      | changer le logo    |
-      | retirer le logo    |
-      | déménager          |
+      | réviser l'identité                |
+      | changer le logo                   |
+      | retirer le logo                   |
+      | déménager                         |
+      | exiger la double authentification |

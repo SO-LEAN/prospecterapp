@@ -45,6 +45,7 @@ final class Vocabulary
         'DetachFromHolding' => 'détacher de la holding',
         'ChangeLogo' => 'changer le logo',
         'RemoveLogo' => 'retirer le logo',
+        'RequireTwoFactor' => 'exiger la double authentification',
         'Rename' => 'changer le nom',
         'ChangePicture' => 'changer la photo',
         'ChangeJobTitle' => 'changer la fonction',
@@ -383,6 +384,7 @@ final class Vocabulary
             'ville de mon organisation' => (string) StateOf::the($account)->objectOrNull('address', Address::class)?->city,
             'position de mon organisation' => self::describeGeoPoint(StateOf::the($account)->objectOrNull('geoPoint', GeoPoint::class)),
             'logo de mon organisation' => self::describeFile(StateOf::the($account)->objectOrNull('logo', File::class)),
+            'double authentification exigée' => StateOf::the($account)->bool('twoFactorRequired') ? 'oui' : 'non',
             'mon profil modifié le' => self::describeMoment(StateOf::the($myPerson)->object('modifiedAt', \DateTimeImmutable::class)),
             'mon organisation modifiée le' => self::describeMoment(StateOf::the($account)->object('modifiedAt', \DateTimeImmutable::class)),
         ];
