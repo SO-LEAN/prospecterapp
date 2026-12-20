@@ -9,8 +9,8 @@ use Prospecter\Core\Accounts\Application\Account\MyAccount;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
- * The member that an access token names, as Symfony security sees them: their roles, and their ids for the commands
- * and queries.
+ * The member that an access token names, as Symfony security sees them: their roles, their ids for the commands and
+ * queries, and whether their account requires them to sign in with a second factor.
  */
 final readonly class User implements UserInterface
 {
@@ -32,12 +32,13 @@ final readonly class User implements UserInterface
         private string $accountId,
         private string $personId,
         private array $roles,
+        private bool $secondFactorRequired = false,
     ) {
     }
 
     public static function from(MyAccount $myAccount, bool $superAdministrator = false): self
     {
-        return new self($myAccount->memberId, $myAccount->accountId, $myAccount->personId, [...$myAccount->roles, ...($superAdministrator ? [self::SUPER_ADMIN] : [])]);
+        return new self($myAccount->memberId, $myAccount->accountId, $myAccount->personId, [...$myAccount->roles, ...($superAdministrator ? [self::SUPER_ADMIN] : [])], $myAccount->twoFactorRequired);
     }
 
     public function getRoles(): array
@@ -63,5 +64,10 @@ final readonly class User implements UserInterface
     public function personId(): string
     {
         return $this->personId;
+    }
+
+    public function isRequiredASecondFactor(): bool
+    {
+        return $this->secondFactorRequired;
     }
 }
