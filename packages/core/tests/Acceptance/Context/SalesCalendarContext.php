@@ -8,10 +8,10 @@ use Behat\Behat\Context\Context;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\HolidayInCalendar;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\LikelyBridge;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\MySalesCalendar;
-use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\SchoolHolidaysInCalendar;
+use Prospecter\Core\Accounts\Application\SalesCalendar\HolidayInCalendar;
+use Prospecter\Core\Accounts\Application\SalesCalendar\LikelyBridge;
+use Prospecter\Core\Accounts\Application\SalesCalendar\MySalesCalendar;
+use Prospecter\Core\Accounts\Application\SalesCalendar\SchoolHolidaysInCalendar;
 use Prospecter\Core\Accounts\Domain\Model\Account;
 use Prospecter\Core\Accounts\Domain\Model\Member;
 use Prospecter\Core\Accounts\Domain\Model\Role;
@@ -72,6 +72,8 @@ final class SalesCalendarContext implements Context
     private const array HOLIDAY_CALENDARS = ['d\'Alsace-Moselle' => 'alsaceMoselle', 'nationaux' => 'national'];
 
     private ?MySalesCalendar $calendar = null;
+    private int $year = 0;
+    private ?int $month = null;
 
     #[Given('l\'organisation :name qui utilise Prospecter, à :city')]
     public function anOrganizationUsingProspecterIn(string $name, string $city): void
@@ -91,14 +93,16 @@ final class SalesCalendarContext implements Context
     #[When('/^je consulte mon calendrier de vente pour (?:(?<month>\S+) )?(?<year>\d{4})$/')]
     public function iViewMySalesCalendar(string $month, string $year): void
     {
-        $this->calendar = $this->application->viewMySalesCalendar((int) $year, '' === $month ? null : self::MONTHS[$month]);
+        $this->year = (int) $year;
+        $this->month = '' === $month ? null : self::MONTHS[$month];
+        $this->calendar = $this->application->viewMySalesCalendar($this->year, $this->month);
     }
 
     #[Then('/^le (?<day>\S+ \d{1,2} \S+ \d{4}) est férié : (?<holiday>.+)$/')]
     public function theDayIsAPublicHoliday(string $day, string $holiday): void
     {
         $date = self::frenchDay($day);
-        $found = array_find($this->calendar()->publicHolidays, static fn (HolidayInCalendar $publicHoliday): bool => $publicHoliday->day === $date);
+        $found = array_find($this->calendar()->publicHolidaysIn($this->year, $this->month), static fn (HolidayInCalendar $publicHoliday): bool => $publicHoliday->day === $date);
 
         Expect::same($holiday, null === $found ? 'ouvré' : self::describe($found));
     }
@@ -106,13 +110,13 @@ final class SalesCalendarContext implements Context
     #[Then('/^il compte (?<count>\S+) jours fériés$/')]
     public function itCountsPublicHolidays(string $count): void
     {
-        Expect::same(self::NUMBERS[$count], count($this->calendar()->publicHolidays));
+        Expect::same(self::NUMBERS[$count], count($this->calendar()->publicHolidaysIn($this->year, $this->month)));
     }
 
     #[Then('/^il compte (?<count>\S+) jours fériés, sans le (?<first>.+) ni la (?<second>.+)$/')]
     public function itCountsPublicHolidaysWithout(string $count, string $first, string $second): void
     {
-        $names = array_map(static fn (HolidayInCalendar $holiday): string => self::HOLIDAYS[$holiday->holiday], $this->calendar()->publicHolidays);
+        $names = array_map(static fn (HolidayInCalendar $holiday): string => self::HOLIDAYS[$holiday->holiday], $this->calendar()->publicHolidaysIn($this->year, $this->month));
 
         Expect::same(self::NUMBERS[$count], count($names));
         Expect::same([], array_values(array_intersect([$first, $second], $names)));
@@ -121,14 +125,14 @@ final class SalesCalendarContext implements Context
     #[Then('/^il suit les jours fériés (?<calendar>d\'Alsace-Moselle|nationaux)$/')]
     public function itFollowsTheHolidayCalendar(string $calendar): void
     {
-        Expect::same(self::HOLIDAY_CALENDARS[$calendar], $this->calendar()->holidayCalendar);
+        Expect::same(self::HOLIDAY_CALENDARS[$calendar], $this->calendar()->holidayCalendar());
     }
 
     #[Then('/^le (?<day>\S+ \d{1,2} \S+ \d{4}) est un pont probable après (?:l\'|le |la )(?<holiday>.+)$/')]
     public function theDayIsALikelyBridge(string $day, string $holiday): void
     {
         $date = self::frenchDay($day);
-        $bridge = array_find($this->calendar()->likelyBridges, static fn (LikelyBridge $bridge): bool => $bridge->day === $date);
+        $bridge = array_find($this->calendar()->likelyBridgesIn($this->year, $this->month), static fn (LikelyBridge $bridge): bool => $bridge->day === $date);
 
         Expect::same($holiday, null === $bridge ? 'pas un pont' : self::HOLIDAYS[$bridge->holiday]);
     }
@@ -136,7 +140,7 @@ final class SalesCalendarContext implements Context
     #[Then('/^du (?<first>\S+ \d{1,2} \S+) au (?<last>\S+ \d{1,2} \S+ (?<year>\d{4})) sont des vacances (?<holidays>.+), zone (?<zone>[ABC])$/')]
     public function theseDaysAreSchoolHolidays(string $first, string $last, string $year, string $holidays, string $zone): void
     {
-        $found = array_values(array_filter($this->calendar()->schoolHolidays, static fn (SchoolHolidaysInCalendar $each): bool => self::SCHOOL_BREAKS[$holidays] === $each->holidays && strtolower($zone) === $each->zone));
+        $found = array_values(array_filter($this->calendar()->schoolHolidaysDuring($this->year, $this->month), static fn (SchoolHolidaysInCalendar $each): bool => self::SCHOOL_BREAKS[$holidays] === $each->holidays && strtolower($zone) === $each->zone));
 
         Expect::same([[self::frenchDay($first.' '.$year), self::frenchDay($last)]], array_map(static fn (SchoolHolidaysInCalendar $each): array => [$each->from, $each->until], $found));
     }
