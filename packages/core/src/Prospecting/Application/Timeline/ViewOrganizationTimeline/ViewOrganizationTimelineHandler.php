@@ -6,7 +6,6 @@ namespace Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationTimel
 
 use Prospecter\Core\Prospecting\Application\Port\OrganizationSheetRetriever;
 use Prospecter\Core\Prospecting\Application\Port\TimelineRetriever;
-use Prospecter\Core\Prospecting\Application\Timeline\CampaignsOfTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\OrganizationTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\OrganizationTimelineOutput;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
@@ -20,7 +19,6 @@ final readonly class ViewOrganizationTimelineHandler implements QueryHandler
         private TimelineRetriever $timelineRetriever,
         private OrganizationSheetRetriever $organizationSheetRetriever,
         private Prospectors $prospectors,
-        private CampaignsOfTimeline $campaignsOfTimeline,
     ) {
     }
 
@@ -29,7 +27,7 @@ final readonly class ViewOrganizationTimelineHandler implements QueryHandler
         $prospector = $this->prospectors->prospectorFrom(new MemberId($query->prospectorId));
         $organization = $this->organizationSheetRetriever->get(new OrganizationId($query->organizationId));
 
-        $timeline = $this->campaignsOfTimeline->named($this->timelineRetriever->ofOrganization($organization, $prospector, $query->asOf, $query->after, $query->max)->offeringOnEachExchange($prospector->id, $query->asOf), $prospector->accountId);
+        $timeline = $this->timelineRetriever->ofOrganization($organization, $prospector, $query->asOf, $query->after, $query->max)->offeringOnEachExchange($prospector->id, $query->asOf);
 
         $output->present(new OrganizationTimeline($timeline, $organization));
     }

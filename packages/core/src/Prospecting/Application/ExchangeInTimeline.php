@@ -17,8 +17,8 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
  * Its text is flagged when the prospector reads it without the right to manage personal data.
  * Once its contact is forgotten, it says what still needs redacting.
  * It says whether its contact waits to be attached. Until then, the exchange is kept for no organization (ADR 0146).
- * It names the campaign it was logged in, under the campaign's current name in Campaigns. It names none once the
- * campaign is erased (ADR 0145). It says whether its contact booked it through its holder's public link (ADR 0164).
+ * It gives its campaign's id, or none once the campaign is erased (ADR 0145, 0235).
+ * It says whether its contact booked it through its holder's public link (ADR 0164).
  * It names the provider of the mailbox it was imported from, or none when it was not imported (ADR 0174).
  * It says whether an AI created it, and names the member who holds it.
  */
@@ -49,20 +49,10 @@ final readonly class ExchangeInTimeline
         public bool $withAContactToAttach,
         public string $holderId,
         public ?string $campaignId = null,
-        public ?string $campaignName = null,
         public bool $bookedByLink = false,
         public ?string $importedFrom = null,
         public bool $createdByAnAI = false,
     ) {
-    }
-
-    /**
-     * @param array<string, string> $names the campaigns' names, by campaign id
-     */
-    #[\NoDiscard]
-    public function withCampaignNamed(array $names): self
-    {
-        return null === $this->campaignId ? $this : clone ($this, ['campaignName' => $names[$this->campaignId] ?? null]);
     }
 
     /**

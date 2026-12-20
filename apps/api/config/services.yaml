@@ -112,7 +112,6 @@ services:
     Prospecter\Core\Campaigns\Application\Tagging\ProspectingStatusRecorder: ~
     Prospecter\Core\Campaigns\Application\TagsOfEveryContact: ~
     Prospecter\Core\Campaigns\Application\Campaign\CampaignTargets: ~
-    Prospecter\Core\Prospecting\Application\Timeline\CampaignsOfTimeline: ~
     Prospecter\Core\Prospecting\Application\Agenda\AgendaInterlocutors: ~
     Prospecter\Core\PersonalData\Application\Identification\PersonIdentifier: ~
     Prospecter\Core\Booking\Application\BookingPage\BookingPages: ~
@@ -314,7 +313,6 @@ services:
     Prospecter\Core\Prospecting\Application\Port\FoundContactRetriever: '@App\Prospecting\AntiCorruption\PersonalDataFoundContacts'
     Prospecter\Core\Prospecting\Domain\Port\KnownContacts: '@App\Prospecting\AntiCorruption\PersonalDataKnownContacts'
     Prospecter\Core\Prospecting\Domain\Port\CampaignRecipients: '@App\Prospecting\AntiCorruption\CampaignsCampaignRecipients'
-    Prospecter\Core\Prospecting\Domain\Port\CampaignNames: '@App\Prospecting\AntiCorruption\CampaignsCampaignNames'
     Prospecter\Core\Prospecting\Application\Port\TaggedOrganizations: '@App\Prospecting\AntiCorruption\CampaignsTaggedOrganizations'
     Prospecter\Core\PersonalData\Domain\Port\ProspectedOrganizations: '@App\PersonalData\AntiCorruption\ProspectingOrganizations'
     Prospecter\Core\PersonalData\Domain\Port\OrganizationsOfContacts: '@App\PersonalData\AntiCorruption\ProspectingOrganizationsOfContacts'
