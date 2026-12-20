@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\PersonalData\Application\Port;
 
 use Prospecter\Core\PersonalData\Application\PersonCard;
+use Prospecter\Core\PersonalData\Application\ReachedPersons;
 use Prospecter\Core\PersonalData\Domain\Exception\UnknownPerson;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\Reader;
@@ -29,6 +30,13 @@ interface PersonCardRetriever
      * @return list<PersonCard>
      */
     public function ofIds(array $ids, Reader $reader): array;
+
+    /**
+     * Returns the persons who exist among these ids and whom the reader reaches, as `ofIds()` does.
+     *
+     * @param list<PersonId> $ids
+     */
+    public function reachedAmong(array $ids, Reader $reader): ReachedPersons;
 
     /**
      * Returns the contacts of the reader's account who have this phone number.

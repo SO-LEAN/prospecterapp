@@ -10,6 +10,7 @@ use App\Shared\Typed;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\PersonalData\Application\Port\PersonCardRetriever;
 use Prospecter\Core\PersonalData\Application\PossibleDuplicate;
+use Prospecter\Core\PersonalData\Application\ReachedPersons;
 use Prospecter\Core\PersonalData\Domain\Exception\UnknownPerson;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\Purpose;
@@ -76,6 +77,14 @@ final readonly class DynamoPersonCardRetriever implements PersonCardRetriever
     public function ofIds(array $ids, Reader $reader): array
     {
         return $this->reachableCardsOf(array_map(static fn (PersonId $id): string => PersonalDataKeys::person($id->value), $ids), $reader);
+    }
+
+    /**
+     * @param list<PersonId> $ids
+     */
+    public function reachedAmong(array $ids, Reader $reader): ReachedPersons
+    {
+        return new ReachedPersons($this->ofIds($ids, $reader));
     }
 
     public function contactsWithPhoneNumber(PhoneNumber $phoneNumber, Reader $reader): array

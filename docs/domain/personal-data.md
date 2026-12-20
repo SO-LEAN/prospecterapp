@@ -121,7 +121,7 @@ Each lane alone: [Contact](../event-storming/personal-data/contact.svg), [Duplic
     - `IdentifyPersons`, read through the port `DesignatedContactRetriever` (ADR 0173), and `IdentifyPersonsAndOrganizations`, which asks Prospecting for the organizations through the port `OrganizationIdentificationRetriever` (ADR 0217). Both search a person through `PersonIdentifier`;
     - `RecognizeCallingContact`, which contact has a number, with the right to manage personal data;
     - `IdentifyBooker` and its translator `PublishBookerIdentified` (ADR 0164);
-  - at the application's root, `PersonCard` and its `PossibleDuplicate`, which several modules read, the policies in `Policy/` and the ports in `Port/`.
+  - at the application's root, `PersonCard` and its `PossibleDuplicate`, which several modules read, `ReachedPersons` (the cards a reader reaches among some ids: it names them, and gives the e-mail and phone of the cards read unmasked), the policies in `Policy/` and the ports in `Port/`.
 - Policies, in `Application/Policy`, turn the other contexts' events and PersonalData's own into commands (ADR 0203):
   - Prospecting's `ContactsLeftWithoutOrganization` sends one `ForgetContactLeftWithoutOrganization` per contact (ADR 0243). Its `UnattachedContactErased` sends `ForgetContactLeftUnattached`.
   - A member's registration, the founder's included, sends `CollectTheMemberProfile`, which collects the member's own profile with their login email, as the member who registered them (ADR 0075, 0239).
