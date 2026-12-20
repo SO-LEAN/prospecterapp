@@ -181,6 +181,11 @@ Fonctionnalité: Préparer une campagne
       | nom         | canal  | statut    | contactés | ciblés |
       | Relance ESN | E-mail | brouillon | 0         | 1      |
 
+  Scénario: La fiche d'une campagne en brouillon compte les contacts qu'elle cible
+    Soit la campagne "Relance ESN" en brouillon cible les tags "#ESN"
+    Quand je consulte la campagne "Relance ESN"
+    Alors sa fiche compte 1 contact ciblé
+
   Scénario: La campagne d'un autre compte m'est inconnue
     Soit l'organisation "Concurrent" qui utilise Prospecter
     Et un prospecteur de "Concurrent" a préparé la campagne "Secrète"

@@ -1106,6 +1106,13 @@ final class CampaignContext implements Context
         Expect::same([$processed, $cap], [$viewed->processedToday, $viewed->campaign?->dailyCap]);
     }
 
+    #[Then('sa fiche compte :count contact ciblé')]
+    #[Then('sa fiche compte :count contacts ciblés')]
+    public function itsSheetCountsTheTargetedContacts(int $count): void
+    {
+        Expect::same($count, Expect::present($this->viewed, sprintf('The campaign was refused: %s', $this->application->refusal()?->getMessage()))->targeted);
+    }
+
     #[Then('la campagne :name est en brouillon')]
     public function theCampaignIsADraft(string $name): void
     {

@@ -112,6 +112,16 @@ Fonctionnalité: Fixer un plafond d'envois par jour
     Quand je consulte la campagne "Relance PHP"
     Alors elle montre 1 traité aujourd'hui sur un plafond de 30
 
+  Scénario: La fiche de la campagne compte ses traités du jour au jour du membre
+    Soit je lis l'heure de "Europe/Paris"
+    Et nous sommes le "2026-11-16 22:30 UTC"
+    Et la campagne "Relance PHP" démarrée par e-mail avec "Ada Lovelace" puis "Grace Hopper", son message pour une IA "tel quel"
+    Et je fixe le plafond de "Relance PHP" à 30 envois par jour
+    Et "Ada Lovelace" est traitée dans la campagne "Relance PHP"
+    Quand nous sommes le "2026-11-16 23:30 UTC"
+    Et je consulte la campagne "Relance PHP"
+    Alors elle montre 0 traité aujourd'hui sur un plafond de 30
+
   Scénario: Dépasser le plafond du jour n'est pas refusé
     Soit la campagne "Relance PHP" démarrée par e-mail avec "Ada Lovelace" puis "Grace Hopper", son message pour une IA "tel quel"
     Et je fixe le plafond de "Relance PHP" à 1 envoi par jour
