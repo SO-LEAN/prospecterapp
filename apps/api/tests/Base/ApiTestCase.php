@@ -141,6 +141,19 @@ abstract class ApiTestCase extends WebTestCase
     }
 
     /**
+     * The member's authenticator app turned on, without the enrolment a member goes through: their account may then
+     * require it (ADR 0260). A token they already hold stays valid.
+     */
+    protected function turnTheAuthenticatorAppOnFor(string $reference): void
+    {
+        self::service(CognitoIdentityProviderClient::class)->adminSetUserMFAPreference([
+            'UserPoolId' => self::service(UserPool::class)->id(),
+            'Username' => $this->memberIdOf($reference),
+            'SoftwareTokenMfaSettings' => ['Enabled' => true, 'PreferredMfa' => true],
+        ]);
+    }
+
+    /**
      * The tokens the user pool gives a member signing in with the password of the demonstration, for its
      * client or another one.
      *

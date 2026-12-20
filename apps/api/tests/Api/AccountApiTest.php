@@ -274,6 +274,7 @@ class AccountApiTest extends ApiTestCase
     public function testAnAdministratorStopsRequiringASecondFactor(): void
     {
         $this->signInAsAnAdministrator();
+        $this->turnTheAuthenticatorAppOnFor('administrator');
         $this->requestJson('PUT', '/api/me/two-factor-requirement');
 
         $account = $this->requestJson('DELETE', '/api/me/two-factor-requirement');
@@ -319,6 +320,7 @@ class AccountApiTest extends ApiTestCase
         $this->signInAsAnAdministrator();
         $this->requestJson('PUT', '/api/me/two-factor-requirement');
         $this->login($this->aMemberOfTheFixtures($member, ...$roles));
+        $this->turnTheAuthenticatorAppOnFor($member);
         $this->assertArrayNotHasKey('stopRequiringTwoFactor', self::recordAt($this->requestJson('GET', '/api/me'), '_links'));
 
         $problem = $this->requestJson('DELETE', '/api/me/two-factor-requirement');
