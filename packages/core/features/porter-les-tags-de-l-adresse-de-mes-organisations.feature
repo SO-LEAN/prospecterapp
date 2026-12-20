@@ -128,6 +128,12 @@ Fonctionnalité: Les tags géographiques
     Et l'organisation "Globex" appartient à "SOLEAN IT", située à Toulouse
     Alors les tags géographiques de mon compte sont "#31 #67 #GRAND_EST #OCCITANIE #STRASBOURG #TOULOUSE"
 
+  Scénario: Deux organisations au même endroit en proposent les tags une fois, aussi pour chercher mes organisations
+    Soit "ACME" est située à Strasbourg
+    Et l'organisation "Globex" appartient à "SOLEAN IT", située à Strasbourg
+    Alors les tags géographiques de mon compte sont "#67 #GRAND_EST #STRASBOURG"
+    Et les tags automatiques proposés pour chercher mes organisations sont "#NEVER_CONTACTED #CONTACTED #IN_CONVERSATION #CUSTOMER #67 #GRAND_EST #STRASBOURG"
+
   Scénario: Je trouve mes contacts par la grande ville de leurs organisations
     Soit "ACME" est située à Strasbourg
     Et l'organisation "Globex" appartient à "SOLEAN IT", située à Paris

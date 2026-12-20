@@ -79,6 +79,11 @@ Fonctionnalité: Taguer mes organisations et mes contacts
     Et "Ada Lovelace" est tagué "#SALON_2026"
     Alors les tags proposés de mon compte sont, parmi les miens, "#SALON_2026"
 
+  Scénario: Mes tags proposés sont triés par nom
+    Soit "Ada Lovelace" est tagué "#SALON_2026"
+    Et "ACME" est tagué "#BETA"
+    Alors les tags proposés de mon compte sont, parmi les miens, "#BETA #SALON_2026"
+
   Plan du scénario: Un tag automatique ne se pose pas à la main
     Quand je tague "Ada Lovelace" avec "<tag>"
     Alors c'est refusé : "The tag <tag> is set automatically"
