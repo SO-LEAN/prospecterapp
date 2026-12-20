@@ -133,7 +133,7 @@ final class CalendarSyncContext implements Context
     #[Then('/^mes connecteurs comptent (?<synced>\d+) échanges? synchronisés? et (?<failed>\d+) en échec$/')]
     public function myConnectorsCount(int $synced, int $failed): void
     {
-        $connections = $this->application->viewMyConnections()->connections ?? [];
+        $connections = $this->application->viewMyConnections()?->mine->connections ?? [];
         $google = array_find($connections, static fn (MyConnection $connection): bool => 'google' === $connection->provider);
 
         Expect::same(['synced' => $synced, 'failed' => $failed], ['synced' => $google?->synced, 'failed' => $google?->failed]);

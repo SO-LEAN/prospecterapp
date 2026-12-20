@@ -1095,10 +1095,10 @@ final class Application
         $this->factRecorder = new FactRecorder(new InMemoryFactRepository($database), $this->projectionVersions);
         $this->connections = new InMemoryConnectionRepository($database);
         $this->authorizations = new InMemoryAuthorizationRepository($database);
-        $this->myConnectionsRetriever = new InMemoryMyConnectionsRetriever($database);
         $this->providerAccess = new InMemoryProviderAccess();
         $this->clients = new InMemoryProviderClientRepository($database);
         $this->accountClientsRetriever = new InMemoryAccountClientsRetriever($database);
+        $this->myConnectionsRetriever = new InMemoryMyConnectionsRetriever($database, $this->accountClientsRetriever);
         $this->calendars = new InMemoryProviderCalendar($this->providerAccess);
         $this->mailboxes = new InMemoryProviderMailbox($this->providerAccess, $this->privateStorage, fn (): \DateTimeImmutable => $this->now);
         $this->heldExchangeRetriever = $heldExchangeRetriever = new InMemoryHeldExchangeRetriever($database);
@@ -1453,7 +1453,7 @@ final class Application
     public function viewMyConnections(?string $member = null): ?KeptConnections
     {
         $kept = new KeptConnections();
-        $handler = new ViewMyConnectionsHandler($this->myConnectionsRetriever, $this->accountClientsRetriever, $this->connectingMembers);
+        $handler = new ViewMyConnectionsHandler($this->myConnectionsRetriever, $this->connectingMembers);
 
         return $this->ask($handler, new ViewMyConnections($member ?? $this->signedIn(), $this->now), $kept) ? $kept : null;
     }

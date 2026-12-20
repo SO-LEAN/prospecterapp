@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Connectors\Application\Connection\ViewMyConnections;
 
-use Prospecter\Core\Connectors\Application\Port\AccountClientsRetriever;
 use Prospecter\Core\Connectors\Application\Port\MyConnectionsRetriever;
 use Prospecter\Core\Connectors\Domain\Service\Members;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
@@ -18,7 +17,6 @@ final readonly class ViewMyConnectionsHandler implements QueryHandler
 {
     public function __construct(
         private MyConnectionsRetriever $myConnectionsRetriever,
-        private AccountClientsRetriever $accountClientsRetriever,
         private Members $members,
     ) {
     }
@@ -27,6 +25,6 @@ final readonly class ViewMyConnectionsHandler implements QueryHandler
     {
         $me = new MemberId($query->memberId);
 
-        $output->present($this->myConnectionsRetriever->of($me, $query->readAt), $this->accountClientsRetriever->of($this->members->get($me)->accountId));
+        $output->present($this->myConnectionsRetriever->mine($me, $this->members->get($me)->accountId, $query->readAt));
     }
 }

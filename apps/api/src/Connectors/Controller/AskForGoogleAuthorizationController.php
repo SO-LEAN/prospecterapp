@@ -63,7 +63,7 @@ final readonly class AskForGoogleAuthorizationController
     {
         $kept = new KeptConnections();
         $this->viewMyConnections->__invoke(new ViewMyConnections($user->memberId(), $this->clock->now()), $kept);
-        $google = array_find($kept->offered, static fn (AccountClient $client): bool => self::GOOGLE === $client->provider);
+        $google = array_find($kept->mine->offered ?? [], static fn (AccountClient $client): bool => self::GOOGLE === $client->provider);
 
         return $google->clientId ?? throw new \LogicException('The account\'s Google client was removed while the authorization was being requested');
     }

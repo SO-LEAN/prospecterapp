@@ -185,7 +185,7 @@ final class MailImportContext implements Context
 
     private function myGoogleConnection(): ?MyConnection
     {
-        $connections = $this->application->viewMyConnections()->connections ?? [];
+        $connections = $this->application->viewMyConnections()?->mine->connections ?? [];
 
         return array_find($connections, static fn (MyConnection $connection): bool => self::GOOGLE === $connection->provider);
     }
@@ -216,7 +216,7 @@ final class MailImportContext implements Context
 
     private function offeredGoogleClient(): ?AccountClient
     {
-        $offered = $this->application->viewMyConnections()->offered ?? [];
+        $offered = $this->application->viewMyConnections()?->mine->offered ?? [];
 
         return array_find($offered, static fn (AccountClient $client): bool => self::GOOGLE === $client->provider);
     }

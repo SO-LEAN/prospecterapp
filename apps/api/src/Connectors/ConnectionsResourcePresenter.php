@@ -14,6 +14,7 @@ use App\Shared\Links;
 use App\Shared\Resource\LinkResource;
 use Prospecter\Core\Connectors\Application\AccountClient;
 use Prospecter\Core\Connectors\Application\Connection\MyConnection;
+use Prospecter\Core\Connectors\Application\Connection\MyConnections;
 use Prospecter\Core\Connectors\Application\Connection\ViewMyConnections\ViewMyConnectionsOutput;
 
 /**
@@ -35,18 +36,14 @@ final class ConnectionsResourcePresenter implements ViewMyConnectionsOutput
     {
     }
 
-    /**
-     * @param list<MyConnection>  $connections
-     * @param list<AccountClient> $offered
-     */
-    public function present(array $connections, array $offered): void
+    public function present(MyConnections $mine): void
     {
-        $google = array_find($offered, static fn (AccountClient $client): bool => self::GOOGLE === $client->provider);
+        $google = array_find($mine->offered, static fn (AccountClient $client): bool => self::GOOGLE === $client->provider);
         $authorizeGoogle = null === $google ? null : $this->links->to('api_me_connections_google_authorize');
         $importGmail = null !== $google?->mailboxTopic && $this->intentLinks->holds(User::PERSONAL_DATA) ? $this->links->to('api_me_connections_google_import_gmail') : null;
 
         $this->resource = new ConnectionsResource(
-            array_map(fn (MyConnection $connection): ConnectionResource => $this->connection($connection, $authorizeGoogle, $importGmail), $connections),
+            array_map(fn (MyConnection $connection): ConnectionResource => $this->connection($connection, $authorizeGoogle, $importGmail), $mine->connections),
             new ConnectionsLinksResource(
                 $this->links->to('api_me_connections'),
                 $this->links->to('api_me_connections_check'),

@@ -14,6 +14,7 @@ use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Connectors\Application\AccountClient;
 use Prospecter\Core\Connectors\Application\Connection\MyConnection;
+use Prospecter\Core\Connectors\Application\Connection\MyConnections;
 use Prospecter\Core\Connectors\Application\Connection\ViewMyConnections\KeptConnections;
 use Prospecter\Core\Connectors\Application\Connection\ViewMyConnections\ViewMyConnections;
 use Prospecter\Core\Connectors\Application\MailImport\AskToImportMail\AskToImportMail;
@@ -59,18 +60,18 @@ final readonly class AskToImportGmailController
         return $this->jsonResponses->of(new AuthorizationResource($this->googleAuthorization->addressImportingGmailOf($request, self::clientOfMyAccount($mine), self::accountConnectedIn($mine))), Response::HTTP_CREATED);
     }
 
-    private function myConnections(User $user): KeptConnections
+    private function myConnections(User $user): MyConnections
     {
         $kept = new KeptConnections();
         $this->viewMyConnections->__invoke(new ViewMyConnections($user->memberId(), $this->clock->now()), $kept);
 
-        return $kept;
+        return $kept->mine ?? throw new \LogicException('My connections were not presented');
     }
 
     /**
      * My account's Google client id. It comes with the providers offered to me (ADR 0125).
      */
-    private static function clientOfMyAccount(KeptConnections $mine): string
+    private static function clientOfMyAccount(MyConnections $mine): string
     {
         $google = array_find($mine->offered, static fn (AccountClient $client): bool => self::GOOGLE === $client->provider);
 
@@ -81,7 +82,7 @@ final readonly class AskToImportGmailController
      * The account I connected at Google. Google asks this account to grant access to its mailbox, whatever account
      * the browser signed in to first.
      */
-    private static function accountConnectedIn(KeptConnections $mine): ?string
+    private static function accountConnectedIn(MyConnections $mine): ?string
     {
         return array_find($mine->connections, static fn (MyConnection $connection): bool => self::GOOGLE === $connection->provider)?->account;
     }

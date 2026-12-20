@@ -4,22 +4,17 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Connectors\Application\Connection\ViewMyConnections;
 
-use Prospecter\Core\Connectors\Application\AccountClient;
-use Prospecter\Core\Connectors\Application\Connection\MyConnection;
+use Prospecter\Core\Connectors\Application\Connection\MyConnections;
 
 /**
  * Keeps the answer as it is, for a client that reads it rather than shows it (ADR 0085).
  */
 final class KeptConnections implements ViewMyConnectionsOutput
 {
-    /** @var list<MyConnection> */
-    public private(set) array $connections = [];
-    /** @var list<AccountClient> */
-    public private(set) array $offered = [];
+    public private(set) ?MyConnections $mine = null;
 
-    public function present(array $connections, array $offered): void
+    public function present(MyConnections $mine): void
     {
-        $this->connections = $connections;
-        $this->offered = $offered;
+        $this->mine = $mine;
     }
 }
