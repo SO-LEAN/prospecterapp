@@ -12,6 +12,8 @@ A recipient of a campaign is processed by the exchange noted for them, from its 
 ## Decision
 
 - A recipient processed keeps the identity of the exchange that processed them (`Recipient::$exchangeId`, kept in the item of the campaign); the sheet of the campaign gives it, and the API links it (`exchange`). The detail of an exchange names its campaign as Campaigns names it now, through the port `CampaignNames` of ADR 0145, and links it (`campaign`) to those who read the campaigns, while the campaign is kept.
+
+Amended on 2026-12-20: the API, not Prospecting, names the campaign of an exchange's detail. Prospecting's query gives the campaign's id, and the API asks Campaigns for its name (amendment of ADR 0145). The port `CampaignNames` is gone. This amendment is a deliberate exception to ADR 0090, which keeps the records immutable.
 - `ExchangeErased` names the contact and the campaign of the exchange (`ExchangeErased.v2`, `.v1` still read without them), and its terminal fact, `ExchangeFactsChanged.v3` absent, names them too: Prospecting publishes them from the event, the exchange no longer being read.
 - The reaction `ReopenRecipientOfErasedExchange` of Campaigns (the subscription `campaigns-reopen-recipient`, the facts absent) brings back to handle the recipient this very exchange processed, an ended campaign started again (its end forgotten), a stopped one staying stopped. Idempotent, without inbox: delivered again, for an exchange of no campaign, a campaign erased, a recipient erased since or processed by another exchange, it changes nothing. A reaction of the system, `Campaign::reopenAfterErasureOf()` records no event, like `process()`.
 
