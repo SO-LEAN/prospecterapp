@@ -23,7 +23,9 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\Core\Double\InMemoryCampaignRepository;
 use Tests\Core\Double\InMemoryCampaignSheetRetriever;
+use Tests\Core\Double\InMemoryContactTagsRetriever;
 use Tests\Core\Double\InMemoryDatabase;
+use Tests\Core\Double\InMemoryTaggedContactsRetriever;
 
 class ForgetRecipientOfForgottenContactPolicyTest extends TestCase
 {
@@ -63,7 +65,7 @@ class ForgetRecipientOfForgottenContactPolicyTest extends TestCase
 
     private function policy(): ForgetRecipientOfForgottenContactPolicy
     {
-        return new ForgetRecipientOfForgottenContactPolicy(new InMemoryCampaignSheetRetriever($this->database));
+        return new ForgetRecipientOfForgottenContactPolicy(new InMemoryCampaignSheetRetriever($this->database, new InMemoryTaggedContactsRetriever($this->database, new InMemoryContactTagsRetriever($this->database))));
     }
 
     private function contactForgotten(): ContactForgotten

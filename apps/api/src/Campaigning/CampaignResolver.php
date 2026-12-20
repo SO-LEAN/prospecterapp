@@ -48,6 +48,6 @@ final readonly class CampaignResolver implements ValueResolverInterface
         $kept = new KeptCampaign();
         $this->viewCampaign->__invoke(new ViewCampaign(memberId: $member->memberId(), campaignId: $id, timeZone: self::ANY_CLOCK, at: $this->clock->now()), $kept);
 
-        return $kept->campaign ?? throw new \LogicException('The campaign was not presented');
+        return $kept->campaign->campaign ?? throw new \LogicException('The campaign was not presented');
     }
 }

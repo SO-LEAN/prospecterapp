@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Core\Double;
 
+use Prospecter\Core\Campaigns\Application\Campaign\CampaignDetail;
+use Prospecter\Core\Campaigns\Application\Campaign\CampaignList;
 use Prospecter\Core\Campaigns\Application\CampaignSheet;
 use Prospecter\Core\Campaigns\Application\Port\CampaignSheetRetriever;
+use Prospecter\Core\Campaigns\Application\Port\ContactTagSources;
 use Prospecter\Core\Campaigns\Application\RecipientInSheet;
 use Prospecter\Core\Campaigns\Domain\Exception\UnknownCampaign;
 use Prospecter\Core\Campaigns\Domain\Model\Campaign;
@@ -27,17 +30,26 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
  * The DynamoDB retriever in the scenarios: the campaigns that the repository saved, read without their getters, newest
- * first.
+ * first. With a campaign that follows the tags, it reads every contact's tag sources as the adapter does.
  */
 final readonly class InMemoryCampaignSheetRetriever implements CampaignSheetRetriever
 {
-    public function __construct(private InMemoryDatabase $database)
-    {
+    public function __construct(
+        private InMemoryDatabase $database,
+        private InMemoryTaggedContactsRetriever $taggedContactsRetriever,
+    ) {
     }
 
     public function get(AccountId $accountId, CampaignId $id): CampaignSheet
     {
         return self::sheetOf($this->database->campaign($accountId->value, $id->value) ?? throw UnknownCampaign::identifiedBy($id));
+    }
+
+    public function detail(AccountId $accountId, CampaignId $id): CampaignDetail
+    {
+        $campaign = $this->get($accountId, $id);
+
+        return new CampaignDetail($campaign, $this->contactsTargetedBy($accountId, [$campaign]));
     }
 
     public function find(AccountId $accountId, CampaignId $id): ?CampaignSheet
@@ -71,6 +83,23 @@ final readonly class InMemoryCampaignSheetRetriever implements CampaignSheetRetr
         usort($sheets, static fn (CampaignSheet $one, CampaignSheet $other): int => strcmp($other->id, $one->id));
 
         return $sheets;
+    }
+
+    public function listOf(AccountId $accountId): CampaignList
+    {
+        $sheets = $this->ofAccount($accountId);
+
+        return new CampaignList($sheets, $this->contactsTargetedBy($accountId, $sheets));
+    }
+
+    /**
+     * @param list<CampaignSheet> $campaigns
+     *
+     * @return list<ContactTagSources> every contact's tag sources when a campaign follows the tags, none otherwise
+     */
+    private function contactsTargetedBy(AccountId $accountId, array $campaigns): array
+    {
+        return array_any($campaigns, static fn (CampaignSheet $campaign): bool => $campaign->followsTheTags) ? $this->taggedContactsRetriever->sourcesOfEveryContact($accountId) : [];
     }
 
     private static function sheetOf(Campaign $campaign): CampaignSheet

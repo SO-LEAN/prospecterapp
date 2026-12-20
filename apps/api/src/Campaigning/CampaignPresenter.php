@@ -9,6 +9,7 @@ use App\Security\IntentLinks;
 use App\Security\User;
 use App\Shared\Links;
 use App\Shared\Resource\LinkResource;
+use Prospecter\Core\Campaigns\Application\Campaign\CampaignDetail;
 use Prospecter\Core\Campaigns\Application\Campaign\ViewCampaign\ViewCampaignOutput;
 use Prospecter\Core\Campaigns\Application\CampaignSheet;
 
@@ -22,11 +23,7 @@ final class CampaignPresenter implements ViewCampaignOutput
 {
     private const string TAG_MARK = '#';
 
-    public private(set) CampaignSheet $campaign;
-
-    public private(set) int $targeted;
-
-    public private(set) int $processedToday;
+    public private(set) CampaignDetail $campaign;
 
     public private(set) CampaignLinksResource $links;
 
@@ -36,12 +33,10 @@ final class CampaignPresenter implements ViewCampaignOutput
     ) {
     }
 
-    public function present(CampaignSheet $campaign, int $targeted, int $processedToday): void
+    public function present(CampaignDetail $campaign): void
     {
         $this->campaign = $campaign;
-        $this->targeted = $targeted;
-        $this->processedToday = $processedToday;
-        $this->links = $this->linksOf($campaign);
+        $this->links = $this->linksOf($campaign->campaign);
     }
 
     public function linksOf(CampaignSheet $campaign): CampaignLinksResource

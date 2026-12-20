@@ -123,7 +123,6 @@ use Prospecter\Core\Booking\Domain\Service\BusyPeriods;
 use Prospecter\Core\Booking\Domain\Service\HostHolidays;
 use Prospecter\Core\Booking\Domain\Service\HostIdentities;
 use Prospecter\Core\Booking\Domain\Service\LinkAvailability;
-use Prospecter\Core\Campaigns\Application\Campaign\CampaignTargets;
 use Prospecter\Core\Campaigns\Application\Campaign\DiscardCampaign\DiscardCampaignHandler;
 use Prospecter\Core\Campaigns\Application\Campaign\EraseCampaign\EraseCampaignHandler;
 use Prospecter\Core\Campaigns\Application\Campaign\FreezeCampaign\FreezeCampaignHandler;
@@ -985,7 +984,6 @@ final class Application
     private readonly Addressees $addressees;
     private readonly ProspectingCampaignExchanges $campaignExchanges;
     private readonly TagsOfEveryContact $tagsOfEveryContact;
-    private readonly CampaignTargets $campaignTargets;
     public readonly InMemoryBookingPageRepository $bookingPages;
     public readonly InMemoryAppointmentRepository $appointments;
     private readonly BookingPages $hostedPages;
@@ -1136,7 +1134,7 @@ final class Application
         $this->taggedContactsRetriever = new InMemoryTaggedContactsRetriever($database, $this->contactTagsRetriever);
         $this->taggedOrganizationsRetriever = new InMemoryTaggedOrganizationsRetriever($database, $this->tagsRetriever);
         $this->campaigns = new InMemoryCampaignRepository($database);
-        $this->campaignSheetRetriever = new InMemoryCampaignSheetRetriever($database);
+        $this->campaignSheetRetriever = new InMemoryCampaignSheetRetriever($database, $this->taggedContactsRetriever);
         $this->whichRecipientsArePendingService = new WhichRecipientsArePendingHandler($this->campaignSheetRetriever);
         $this->nameCampaignsService = new NameCampaignsHandler($this->campaignSheetRetriever);
         $this->campaignRecipients = new CampaignsCampaignRecipients($this->whichRecipientsArePendingService);
@@ -1144,7 +1142,6 @@ final class Application
         $this->addressees = new Addressees(new PersonalDataAddresseeNames($this->nameContactsService), new ProspectingAddresseeOrganizations($this->nameOrganizationsOfContactsService));
         $this->campaignExchanges = new ProspectingCampaignExchanges(new WhichContactsHaveExchangesOfCampaignHandler($this->exchanges));
         $this->tagsOfEveryContact = new TagsOfEveryContact($this->taggedContactsRetriever);
-        $this->campaignTargets = new CampaignTargets($this->tagsOfEveryContact);
 
         $this->bookingPages = new InMemoryBookingPageRepository($database);
         $this->appointments = new InMemoryAppointmentRepository($database);
@@ -1549,14 +1546,14 @@ final class Application
     {
         $kept = new KeptCampaigns();
 
-        return $this->ask(new ListCampaignsHandler($this->campaignSheetRetriever, $this->campaigners, $this->campaignTargets), $query, $kept) ? $kept : null;
+        return $this->ask(new ListCampaignsHandler($this->campaignSheetRetriever, $this->campaigners), $query, $kept) ? $kept : null;
     }
 
     public function viewCampaign(ViewCampaign $query): ?KeptCampaign
     {
         $kept = new KeptCampaign();
 
-        return $this->ask(new ViewCampaignHandler($this->campaignSheetRetriever, $this->campaigners, $this->campaignTargets), $query, $kept) ? $kept : null;
+        return $this->ask(new ViewCampaignHandler($this->campaignSheetRetriever, $this->campaigners), $query, $kept) ? $kept : null;
     }
 
     public function listCampaignRecipients(ListCampaignRecipients $query): ?CampaignRecipients
