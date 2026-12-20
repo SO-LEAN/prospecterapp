@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\PersonalData\Application\Port;
 
+use Prospecter\Core\PersonalData\Application\Contact\ReachedPersons;
 use Prospecter\Core\PersonalData\Application\PersonCard;
-use Prospecter\Core\PersonalData\Application\ReachedPersons;
 use Prospecter\Core\PersonalData\Domain\Exception\UnknownPerson;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\Reader;
