@@ -29,7 +29,7 @@ final readonly class ShowAccountController
     #[Route('/api/me', name: 'api_me_show', methods: ['GET'])]
     #[OA\Get(summary: 'Get my account and my organization')]
     #[OA\Response(response: 200, description: 'My account', content: new Model(type: AccountResource::class))]
-    #[OA\Response(response: 401, description: 'Missing or invalid access token, or a member removed from their account (reason removedMember)', content: new ProblemContent())]
+    #[OA\Response(response: 401, description: 'Missing or invalid access token, or a member removed from their account (reason memberRemoved)', content: new ProblemContent())]
     #[OA\Response(response: 403, description: 'The signed-in user is not a user, or a person whose sign-up is refused (reason signUpRefused)', content: new ProblemContent())]
     public function __invoke(#[CurrentUser] User $user): JsonResponse
     {

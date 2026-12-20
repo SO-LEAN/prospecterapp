@@ -12,8 +12,11 @@ use Symfony\Component\Security\Core\Exception\AuthenticationException;
  */
 final class AccessRemoved extends AuthenticationException
 {
-    /** The refusal's name, as the core names it, for the client to word in its language (ADR 0073). */
-    public const string REASON = 'removedMember';
+    /** The refusal's name, for the client to word in its language (ADR 0073). */
+    public const string REASON = 'memberRemoved';
+
+    /** The reason the core gives when it refuses a removed member (`RemovedMember`). */
+    public const string REFUSED_AS = 'removedMember';
 
     public function getMessageKey(): string
     {
