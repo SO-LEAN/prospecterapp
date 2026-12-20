@@ -146,6 +146,45 @@ test('on a phone, the sign-in screen fits the width without scrolling', async ({
   expect(overflow).toBeLessThanOrEqual(0)
 })
 
+/** A secret of the length AWS's user pool gives: MiniStack's has 32 characters, AWS's has 52. */
+const A_SECRET_OF_AWS_LENGTH = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXPJBSW'
+
+/** Gives the secret of AWS's length to the app the member adds, whatever MiniStack's user pool answers. */
+async function aSecretOfAwsLength(page: Page) {
+  await page.route(`${API_URL}/cognito/`, async (route) => {
+    if (
+      route.request().headers()['x-amz-target'] !== 'AWSCognitoIdentityProviderService.AssociateSoftwareToken'
+    ) {
+      return route.fallback()
+    }
+    const response = await route.fetch()
+    await route.fulfill({
+      response,
+      json: { ...(await response.json()), SecretCode: A_SECRET_OF_AWS_LENGTH },
+    })
+  })
+}
+
+test('on a phone, the card that turns the authenticator app on fits the width with its secret', async ({
+  page,
+}) => {
+  await page.setViewportSize(PHONE)
+  await aSecretOfAwsLength(page)
+  await submitTheSignInScreen(page, 'prospector@solean-it.io')
+  await page.goto('/settings/sign-in')
+  const card = page.getByRole('region', { name: 'Double authentification' })
+  await card.getByRole('button', { name: 'Activer' }).click()
+  await expect(
+    card.getByText('Ou saisissez cette clé dans l’application :'),
+    'the secret shown',
+  ).toBeVisible()
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+
+  expect(overflow).toBeLessThanOrEqual(0)
+  await card.getByRole('button', { name: 'Annuler' }).click()
+})
+
 test('rejects a wrong password', async ({ page }) => {
   await page.goto('/')
   await page.getByLabel('E-mail').fill('prospector@solean-it.io')
