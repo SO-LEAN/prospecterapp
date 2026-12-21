@@ -1483,7 +1483,7 @@ final class Application
     public function viewMailboxPusher(string $account): KeptMailboxPusher
     {
         $kept = new KeptMailboxPusher();
-        $this->ask(new ViewMailboxPusherHandler($this->clients), new ViewMailboxPusher($account, Provider::Google->value), $kept);
+        $this->ask(new ViewMailboxPusherHandler($this->accountClientsRetriever), new ViewMailboxPusher($account, Provider::Google->value), $kept);
 
         return $kept;
     }
