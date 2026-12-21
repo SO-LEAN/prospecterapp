@@ -192,8 +192,8 @@ It reacts to the exchanges' facts (`ExchangeFactsChanged`), to forgotten contact
     - `ProviderAccess`: exchange a code through a client's credentials, and tell whether a token still grants access through them. Revoke a token;
     - `ProviderCalendar`: create the calendar « Prospecter ». Put an event, and return the link of the conference it asked for. Remove an event, or cancel it for its guest (`AccessRevoked`, `CalendarGone`, `CalendarRefusedThePush`);
     - `ProviderMailbox`: watch a mailbox through a topic, and stop its watch. List the messages added since a history point (`HistoryExpired` once the history is no longer kept). List the messages received or sent after a moment, or exchanged with an address after a moment. Read a message. Send one of its attachments to the private storage;
-    - `ContactCorrespondents`, `OrganizationCorrespondents`, `ContactAddresses`, `OrganizationAddresses`, `AccountMembers`, `MemberFirstNames`, `HeldExchanges` and `ContactNames`, one context each (ADR 0223). The domain service `Members` puts a member and their first name together.
-  - the rule `LiveConnection`: a connection is live while its state is connected. The connection and `MemberConnectionStates` ask it (ADR 0088).
+    - `ContactCorrespondents`, `OrganizationCorrespondents`, `ContactAddresses`, `OrganizationAddresses`, `AccountMembers`, `MemberFirstNames`, `HeldExchanges` and `ContactNames`, one context each (ADR 0223). The domain service `Members` puts a member and their first name together, for the commands that name the member. The queries ask `AccountMembers` alone.
+  - the rule `LiveConnection`: a connection is live while its state is connected. The connection, `MemberConnectionStates` and `ExchangeInMyCalendar` ask it (ADR 0088).
 - `src/Connectors/Application`, in four modules (ADR 0206):
   - `Connection`, a member's connection at a provider: `AskForAuthorization`, `Connect`, `CheckMyConnection`, `Disconnect`, `DisconnectTheRemovedMember`, `ViewMyConnections` (`MyConnections`, its `MyConnection`s and the providers offered, read whole by the port `MyConnectionsRetriever`, which reads the account's clients through `AccountClientsRetriever`), and `WhichHaveAConnectedCalendar` (the service it publishes, ADR 0148, which reads the members' `MemberConnectionStates` through the port `ConnectionStateRetriever`);
   - `Client`, the account's client at the provider and its mailbox notifications: `ConfigureClient`, `RemoveClient`, `ViewMyAccountClients` (the port `AccountClientsRetriever`), and, for ADR 0154, `ConfigureMailboxNotifications`, `RemoveMailboxNotifications` and `ViewMailboxPusher` (which reads the account's client at the provider through `AccountClientsRetriever` too);
@@ -202,7 +202,7 @@ It reacts to the exchanges' facts (`ExchangeFactsChanged`), to forgotten contact
     - `UnnameForgottenContact`, which its policy sends for `ContactForgotten` (`connectors-unname-forgotten-contact`);
     - `PushUpcomingExchanges`, which its policy sends for `Connected`, `Reconnected` and `CalendarRecreated` (`connectors-push-upcoming-exchanges`);
     - `RetryPush`, `RetryFailedPushes`;
-    - `ViewExchangeSync` (`ExchangeSync`, the port `ExchangeSyncRetriever`);
+    - `ViewExchangeSync` (`ExchangeSync`, from `ExchangeInMyCalendar`, which the port `ExchangeSyncRetriever` reads whole with the member's connection; `HeldExchanges` decides whether an exchange never pushed is pending, ADR 0217);
     - `PublishVideoCallLinkCreated` (the created link's translator, ADR 0137);
   - `MailImport`, the import of e-mails from the members' mailboxes (ADR 0154):
     - `AskToImportMail`, `StopMailImport`;
@@ -210,6 +210,6 @@ It reacts to the exchanges' facts (`ExchangeFactsChanged`), to forgotten contact
     - `NoteMailboxNotification`;
     - `ReadMailboxHistory`, which its policy sends for `MailboxChanged` and `MailWatchRenewed` (the subscription `connectors-read-mailbox-history`);
     - `ImportMail`, which its policy sends for `MailboxMessageAdded` (`connectors-import-mail`);
-    - `CatchUpMailHistory` and `ViewMailCatchUpIntents`;
+    - `CatchUpMailHistory` and `ViewMailCatchUpIntents`. The query reads the reader's import through `MailImportsRetriever`, and asks `AccountMembers`, `ContactAddresses` and `OrganizationAddresses`, which decide the offer (ADR 0217);
   - at the application's root, `AccountClient`, which both `Connection` and `Client` read, the policies of `Policy/` and the ports of `Port/`.
 - In the API: the table and its items are in `docs/architecture/persistence.md`, and the endpoints in `docs/architecture/api.md`. Google and its double are in `docs/architecture/local-stack.md` and `infra.md`.
