@@ -4,6 +4,15 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Exchange\ViewExchange;
 
+use Prospecter\Core\Prospecting\Domain\Model\Channel;
+use Prospecter\Core\Prospecting\Domain\Model\ContactPresence;
+use Prospecter\Core\Prospecting\Domain\Model\Exchange;
+use Prospecter\Core\Prospecting\Domain\Model\ExchangeIntent;
+use Prospecter\Core\Prospecting\Domain\Model\ExchangeSituation;
+use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
+use Prospecter\Core\Prospecting\Domain\Rule\ExchangeConformity;
+use Prospecter\Core\Prospecting\Domain\Rule\ExchangePossibilities;
+
 /**
  * An exchange as its detail shows it. The detail holds:
  * - its channel, direction and status, with the values of `Channel`, `Direction` and `ExchangeStatus`;
@@ -64,5 +73,28 @@ final readonly class ExchangeDetail
         public ?string $providerMessageId = null,
         public bool $createdByAnAI = false,
     ) {
+    }
+
+    /**
+     * What the exchange offers its reader at the moment of reading, as its state allows it (`ExchangePossibilities`).
+     * Read just after a move, it offers to move the exchange back while the moment it was moved from is still to come
+     * (ADR 0135).
+     *
+     * @param string $readerId the id of the member who reads it
+     *
+     * @return list<string> the names of its `ExchangeIntent`s
+     */
+    #[\NoDiscard]
+    public function possibleIntentsFor(string $readerId, \DateTimeImmutable $at, ?\DateTimeImmutable $movedFrom = null): array
+    {
+        return array_map(static fn (ExchangeIntent $intent): string => $intent->name, ExchangePossibilities::given(new ExchangeSituation(
+            count($this->attachments) + $this->hiddenAttachments,
+            ExchangeConformity::awaitsRedaction(ContactPresence::Forgotten->value === $this->contactPresence, null !== $this->redactedBy),
+            ExchangeStatus::from($this->status),
+            $this->occurredAt <= $at,
+            $readerId === $this->createdBy,
+            Channel::from($this->channel),
+            null !== $movedFrom && Exchange::isAMomentToCome($movedFrom, $at),
+        )));
     }
 }
