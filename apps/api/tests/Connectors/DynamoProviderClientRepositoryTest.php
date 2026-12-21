@@ -117,6 +117,24 @@ class DynamoProviderClientRepositoryTest extends ApiTestCase
         $this->assertEquals([new AccountClient('google', 'the-client', 'projects/solean/topics/gmail', 'push@solean.iam.gserviceaccount.com')], self::service(AccountClientsRetriever::class)->of($account));
     }
 
+    public function testTheAccountsClientAtAProviderIsReadWithoutItsSecret(): void
+    {
+        $account = $this->anAccount();
+        $client = $this->clientOf($account, 'the-client', 'its-secret');
+        $client->notifyMailboxesThrough(new MailboxNotifications('projects/solean/topics/gmail', new Email('push@solean.iam.gserviceaccount.com')), new MemberId(self::newIdentity()), new \DateTimeImmutable(self::AT));
+        $this->clients()->save($client);
+        $this->clients()->save($this->clientOf($this->anAccount(), 'another-client', 'its-secret'));
+
+        $this->assertEquals(new AccountClient('google', 'the-client', 'projects/solean/topics/gmail', 'push@solean.iam.gserviceaccount.com'), self::service(AccountClientsRetriever::class)->at($account, Provider::Google));
+    }
+
+    public function testAnAccountWithoutAClientHasNoneAtAProvider(): void
+    {
+        $this->clients()->save($this->clientOf($this->anAccount(), 'another-client', 'its-secret'));
+
+        $this->assertNull(self::service(AccountClientsRetriever::class)->at($this->anAccount(), Provider::Google));
+    }
+
     public function testMyConnectionsOfferTheProvidersOfMyAccountsClients(): void
     {
         $account = $this->anAccount();

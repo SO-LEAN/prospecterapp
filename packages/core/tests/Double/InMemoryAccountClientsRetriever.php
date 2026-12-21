@@ -8,6 +8,7 @@ use Prospecter\Core\Connectors\Application\AccountClient;
 use Prospecter\Core\Connectors\Application\Port\AccountClientsRetriever;
 use Prospecter\Core\Connectors\Domain\Model\ClientCredentials;
 use Prospecter\Core\Connectors\Domain\Model\MailboxNotifications;
+use Prospecter\Core\Connectors\Domain\Model\Provider;
 use Prospecter\Core\Connectors\Domain\Model\ProviderClient;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
@@ -23,6 +24,11 @@ final readonly class InMemoryAccountClientsRetriever implements AccountClientsRe
     public function of(AccountId $account): array
     {
         return array_map(self::withoutItsSecret(...), $this->database->clientsOf($account->value));
+    }
+
+    public function at(AccountId $account, Provider $provider): ?AccountClient
+    {
+        return array_find($this->of($account), static fn (AccountClient $client): bool => $provider->value === $client->provider);
     }
 
     private static function withoutItsSecret(ProviderClient $client): AccountClient
