@@ -18,20 +18,24 @@ final class AccountFollowUpsTest extends TestCase
     private const string MISSED = '0193a000-0000-7000-8000-000000000002';
     private const string NO_LONGER_PROSPECTED = '0193a000-0000-7000-8000-000000000003';
 
-    public function testItKeepsTheOrganizationsStillProspectedToFollowUpInTheirOrder(): void
+    public function testItLeavesOutTheOrganizationsNoLongerProspected(): void
     {
-        $this->assertSame([self::MISSED, self::QUIET], array_map(static fn (FollowUpSheet $followUp): string => $followUp->organizationId, $this->followUps()->toFollowUpAt(new \DateTimeImmutable(self::READING), 14)));
+        $this->assertNotContains(self::NO_LONGER_PROSPECTED, $this->organizationsToFollowUp());
     }
 
-    public function testItSaysWhyEachIsToFollowUp(): void
+    public function testTheMissedCallsComeBeforeTheQuietOrganizations(): void
     {
-        $followUps = $this->followUps();
-        [$missed, $quiet] = $followUps->toFollowUpAt(new \DateTimeImmutable(self::READING), 14);
+        $this->assertSame([self::MISSED, self::QUIET], $this->organizationsToFollowUp());
+    }
 
-        $this->assertSame(['missedCall', 'quiet'], [
-            $followUps->reasonToFollowUp($missed, new \DateTimeImmutable(self::READING), 14),
-            $followUps->reasonToFollowUp($quiet, new \DateTimeImmutable(self::READING), 14),
-        ]);
+    public function testAMissedCallIsTheReasonToFollowUp(): void
+    {
+        $this->assertSame('missedCall', $this->reasonOf(self::MISSED));
+    }
+
+    public function testQuietIsTheReasonToFollowUpWithoutAMissedCall(): void
+    {
+        $this->assertSame('quiet', $this->reasonOf(self::QUIET));
     }
 
     public function testItNamesEachOrganization(): void
@@ -39,6 +43,23 @@ final class AccountFollowUpsTest extends TestCase
         $followUps = $this->followUps();
 
         $this->assertSame(['Kiabi', 'Safran'], array_map($followUps->nameOf(...), $followUps->toFollowUpAt(new \DateTimeImmutable(self::READING), 14)));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function organizationsToFollowUp(): array
+    {
+        return array_map(static fn (FollowUpSheet $followUp): string => $followUp->organizationId, $this->followUps()->toFollowUpAt(new \DateTimeImmutable(self::READING), 14));
+    }
+
+    private function reasonOf(string $organizationId): string
+    {
+        $followUps = $this->followUps();
+        $followUp = array_find($followUps->followUps, static fn (FollowUpSheet $followUp): bool => $organizationId === $followUp->organizationId);
+        self::assertNotNull($followUp);
+
+        return $followUps->reasonToFollowUp($followUp, new \DateTimeImmutable(self::READING), 14);
     }
 
     private function followUps(): AccountFollowUps
