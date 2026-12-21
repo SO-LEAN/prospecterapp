@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Port;
 
-use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\Prospecting\Application\Timeline\Timeline;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownContact;
+use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
+use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 
 /**
@@ -30,8 +31,10 @@ interface TimelineRetriever
     /**
      * Returns the exchanges kept for the organization, up to the moment. They are with the organization or with its
      * contacts. The timeline counts those still to be redacted.
+     *
+     * @throws UnknownOrganization
      */
-    public function ofOrganization(OrganizationSheet $organization, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline;
+    public function ofOrganization(OrganizationId $organization, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline;
 
     /**
      * Returns the exchanges with the contact in the reader's account, after the moment. The timeline names the holder
@@ -44,11 +47,15 @@ interface TimelineRetriever
     /**
      * Returns the exchanges kept for the organization, after the moment. They are with the organization or with its
      * contacts. The timeline counts those still to be redacted.
+     *
+     * @throws UnknownOrganization
      */
-    public function upcomingInOrganization(OrganizationSheet $organization, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline;
+    public function upcomingInOrganization(OrganizationId $organization, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline;
 
     /**
      * Returns only the exchanges still to be redacted in the organization's timeline.
+     *
+     * @throws UnknownOrganization
      */
-    public function toRedactIn(OrganizationSheet $organization, Prospector $reader, ?string $after, int $max): Timeline;
+    public function toRedactIn(OrganizationId $organization, Prospector $reader, ?string $after, int $max): Timeline;
 }

@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace Tests\App\Prospecting;
 
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
-use Prospecter\Core\Prospecting\Application\OrganizationSheet;
-use Prospecter\Core\Prospecting\Application\Port\OrganizationSheetRetriever;
 use Prospecter\Core\Prospecting\Application\Port\TimelineRetriever;
 use Prospecter\Core\Prospecting\Application\Timeline\Timeline;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownContact;
+use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\ContactCorrespondent;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
@@ -120,8 +119,8 @@ class DynamoTimelineRetrieverTest extends ApiTestCase
         $withTheOrganization = Exchange::planned(new Gesture($this->acme->accountId(), $this->prospector->id, new \DateTimeImmutable(self::NOW)), new ExchangeId(self::newIdentity()), new OrganizationCorrespondent($this->acme->id()), self::plannedFacts('2026-10-19 09:00 UTC'));
         $this->exchanges()->save($withTheOrganization);
 
-        $this->assertSame([self::idOf($withTheOrganization), self::idOf($withTheContact)], self::idsIn($this->timelines()->upcomingInOrganization($this->sheetOf($this->acme), $this->prospector, $this->asOf(), null, 20)));
-        $this->assertSame([self::idOf($withTheContact)], self::idsIn($this->timelines()->upcomingInOrganization($this->sheetOf($this->group), $this->prospector, $this->asOf(), null, 20)));
+        $this->assertSame([self::idOf($withTheOrganization), self::idOf($withTheContact)], self::idsIn($this->timelines()->upcomingInOrganization($this->acme->id(), $this->prospector, $this->asOf(), null, 20)));
+        $this->assertSame([self::idOf($withTheContact)], self::idsIn($this->timelines()->upcomingInOrganization($this->group->id(), $this->prospector, $this->asOf(), null, 20)));
     }
 
     public function testAnotherAccountDoesNotKnowTheContact(): void
@@ -151,6 +150,15 @@ class DynamoTimelineRetrieverTest extends ApiTestCase
         $this->expectExceptionObject(UnknownContact::identifiedBy($met));
 
         $this->timelines()->ofContact($met, new Prospector(new MemberId(self::newIdentity()), new AccountId(self::newIdentity())), $this->asOf(), null, 20);
+    }
+
+    public function testAnUnknownOrganizationHasNoTimeline(): void
+    {
+        $unknown = new OrganizationId(self::newIdentity());
+
+        $this->expectExceptionObject(UnknownOrganization::identifiedBy($unknown));
+
+        $this->timelines()->ofOrganization($unknown, $this->prospector, $this->asOf(), null, 20);
     }
 
     public function testTheTimelineOfAnAttachedContactNamesNoHolder(): void
@@ -186,8 +194,8 @@ class DynamoTimelineRetrieverTest extends ApiTestCase
         $withTheOrganization = $this->notedWithTheOrganization('2026-10-15 14:30 UTC');
         $oldest = $this->noted('2026-10-01 08:00 UTC');
 
-        $first = $this->timelines()->ofOrganization($this->sheetOf($this->acme), $this->prospector, $this->asOf(), null, 2);
-        $following = $this->timelines()->ofOrganization($this->sheetOf($this->acme), $this->prospector, $this->asOf(), $first->next, 2);
+        $first = $this->timelines()->ofOrganization($this->acme->id(), $this->prospector, $this->asOf(), null, 2);
+        $following = $this->timelines()->ofOrganization($this->acme->id(), $this->prospector, $this->asOf(), $first->next, 2);
 
         $this->assertSame([self::idOf($withTheOrganization), self::idOf($withTheContact)], self::idsIn($first));
         $this->assertSame([self::idOf($oldest)], self::idsIn($following));
@@ -259,8 +267,8 @@ class DynamoTimelineRetrieverTest extends ApiTestCase
             $this->exchanges()->save($exchange);
         }
 
-        $first = $this->timelines()->toRedactIn($this->sheetOf($this->acme), $this->prospector, null, 1);
-        $following = $this->timelines()->toRedactIn($this->sheetOf($this->acme), $this->prospector, $first->next, 1);
+        $first = $this->timelines()->toRedactIn($this->acme->id(), $this->prospector, null, 1);
+        $following = $this->timelines()->toRedactIn($this->acme->id(), $this->prospector, $first->next, 1);
         $this->assertSame([2, 2, 2], [$first->toRedact, $this->timelineOf($this->acme)->toRedact, $this->timelineOf($this->group)->toRedact]);
         $this->assertSame([[self::idOf($recent)], [self::idOf($older)]], [self::idsIn($first), self::idsIn($following)]);
         $this->assertSame([true, true, 'forgotten'], [$first->exchanges[0]->toRedact, $first->exchanges[0]->textToRedact, $first->exchanges[0]->contactPresence]);
@@ -276,7 +284,7 @@ class DynamoTimelineRetrieverTest extends ApiTestCase
         $this->exchanges()->save($exchange);
 
         $this->assertSame(0, $this->timelineOf($this->acme)->toRedact);
-        $this->assertSame([], $this->timelines()->toRedactIn($this->sheetOf($this->acme), $this->prospector, null, 20)->exchanges);
+        $this->assertSame([], $this->timelines()->toRedactIn($this->acme->id(), $this->prospector, null, 20)->exchanges);
     }
 
     private function prospectWithTheContact(string $corporateName): Organization
@@ -324,12 +332,7 @@ class DynamoTimelineRetrieverTest extends ApiTestCase
 
     private function timelineOf(Organization $organization): Timeline
     {
-        return $this->timelines()->ofOrganization($this->sheetOf($organization), $this->prospector, $this->asOf(), null, 20);
-    }
-
-    private function sheetOf(Organization $organization): OrganizationSheet
-    {
-        return self::service(OrganizationSheetRetriever::class)->get($organization->id());
+        return $this->timelines()->ofOrganization($organization->id(), $this->prospector, $this->asOf(), null, 20);
     }
 
     /**

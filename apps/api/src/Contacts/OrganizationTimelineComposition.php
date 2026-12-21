@@ -16,7 +16,7 @@ use App\Shared\Resource\LinkResource;
 use Prospecter\Core\Connectors\Application\MailImport\ViewMailCatchUpIntents\ViewMailCatchUpIntents;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
-use Prospecter\Core\Prospecting\Application\Timeline\KeptOrganizationTimeline;
+use Prospecter\Core\Prospecting\Application\Timeline\KeptTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewExchangesToRedact\ViewExchangesToRedact;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationTimeline\ViewOrganizationTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationUpcomingExchanges\ViewOrganizationUpcomingExchanges;
@@ -55,16 +55,15 @@ final readonly class OrganizationTimelineComposition
 
     public function read(string $reader, OrganizationSheet $organization, ?string $after = null): OrganizationTimelineResource
     {
-        $kept = new KeptOrganizationTimeline();
+        $kept = new KeptTimeline();
         $query = new ViewOrganizationTimeline(prospectorId: $reader, organizationId: $organization->id, asOf: $this->clock->now(), after: $after);
         $this->viewOrganizationTimeline->__invoke($query, $kept);
-        $timeline = $kept->timeline ?? throw new \LogicException('The organization timeline presented nothing');
-        $presenter = OrganizationTimelinePresenter::ofTheTimeline($this->timelines, $this->links, $query, $this->campaignNames->of($organization->accountId, $timeline->timeline->campaignIds()));
-        $presenter->present($timeline);
+        $presenter = OrganizationTimelinePresenter::ofTheTimeline($this->timelines, $this->links, $query, $this->campaignNames->of($organization->accountId, $kept->timeline->campaignIds()));
+        $presenter->present($kept->timeline);
         $mail = new OrganizationMailPresenter($this->links, $this->intentLinks, $organization->id);
         $this->viewMailCatchUpIntents->__invoke(ViewMailCatchUpIntents::ofOrganization($reader, $organization->id), $mail);
 
-        return $this->withItsPersons($reader, $presenter, $mail->links->reimportGmail);
+        return $this->withItsPersons($reader, $organization, $presenter, $mail->links->reimportGmail);
     }
 
     /**
@@ -76,7 +75,7 @@ final readonly class OrganizationTimelineComposition
         $presenter = OrganizationTimelinePresenter::ofWhatIsToCome($this->timelines, $this->links, $query);
         $this->viewOrganizationUpcomingExchanges->__invoke($query, $presenter);
 
-        return $this->withItsPersons($reader, $presenter);
+        return $this->withItsPersons($reader, $organization, $presenter);
     }
 
     /**
@@ -88,23 +87,23 @@ final readonly class OrganizationTimelineComposition
         $presenter = OrganizationTimelinePresenter::ofTheExchangesToRedact($this->timelines, $this->links, $query);
         $this->viewExchangesToRedact->__invoke($query, $presenter);
 
-        return $this->withItsPersons($reader, $presenter);
+        return $this->withItsPersons($reader, $organization, $presenter);
     }
 
-    private function withItsPersons(string $reader, OrganizationTimelinePresenter $presenter, ?LinkResource $reimportGmail = null): OrganizationTimelineResource
+    private function withItsPersons(string $reader, OrganizationSheet $organization, OrganizationTimelinePresenter $presenter, ?LinkResource $reimportGmail = null): OrganizationTimelineResource
     {
-        $organizationTimeline = $presenter->timeline;
-        $exchanges = $organizationTimeline->timeline->exchanges;
+        $timeline = $presenter->timeline;
+        $exchanges = $timeline->exchanges;
         $persons = $this->personsOfAView->shownTo($reader, array_values(array_filter(array_map(static fn (ExchangeInTimeline $exchange): ?string => $exchange->personId, $exchanges))));
 
         return new OrganizationTimelineResource(
             items: array_map(static fn (ExchangeInTimeline $exchange): OrganizationExchangeResource => new OrganizationExchangeResource(
                 $presenter->exchanges[$exchange->id],
                 null === $exchange->personId
-                    ? InterlocutorResource::ofTheOrganization($organizationTimeline->organization)
+                    ? InterlocutorResource::ofTheOrganization($organization)
                     : InterlocutorResource::ofPerson($exchange->personId, $persons->contact($exchange->personId), $exchange->contactPresence),
             ), $exchanges),
-            toRedact: $organizationTimeline->timeline->toRedact,
+            toRedact: $timeline->toRedact,
             links: new TimelineLinksResource(
                 $presenter->links->self,
                 $presenter->links->next,

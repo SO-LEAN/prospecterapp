@@ -552,9 +552,7 @@ use Prospecter\Core\Prospecting\Application\Policy\TrackContactFollowUpPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\TrackFollowUpPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\TrackOpportunityPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\TransferToDoOfTransferredContactPolicy;
-use Prospecter\Core\Prospecting\Application\Timeline\KeptOrganizationTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\KeptTimeline;
-use Prospecter\Core\Prospecting\Application\Timeline\OrganizationTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\Timeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewExchangesToRedact\ViewExchangesToRedact;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewExchangesToRedact\ViewExchangesToRedactHandler;
@@ -1729,18 +1727,18 @@ final class Application
         return $this->ask(new ViewTimelineHandler($this->timelineRetriever, $this->prospectors), $query, $kept) ? $kept->timeline : null;
     }
 
-    public function viewOrganizationTimeline(ViewOrganizationTimeline $query): ?OrganizationTimeline
+    public function viewOrganizationTimeline(ViewOrganizationTimeline $query): ?Timeline
     {
-        $kept = new KeptOrganizationTimeline();
+        $kept = new KeptTimeline();
 
-        return $this->ask(new ViewOrganizationTimelineHandler($this->timelineRetriever, $this->organizationSheetRetriever, $this->prospectors), $query, $kept) ? $kept->timeline : null;
+        return $this->ask(new ViewOrganizationTimelineHandler($this->timelineRetriever, $this->prospectors), $query, $kept) ? $kept->timeline : null;
     }
 
-    public function viewExchangesToRedact(ViewExchangesToRedact $query): ?OrganizationTimeline
+    public function viewExchangesToRedact(ViewExchangesToRedact $query): ?Timeline
     {
-        $kept = new KeptOrganizationTimeline();
+        $kept = new KeptTimeline();
 
-        return $this->ask(new ViewExchangesToRedactHandler($this->timelineRetriever, $this->organizationSheetRetriever, $this->prospectors), $query, $kept) ? $kept->timeline : null;
+        return $this->ask(new ViewExchangesToRedactHandler($this->timelineRetriever, $this->prospectors), $query, $kept) ? $kept->timeline : null;
     }
 
     public function viewUpcomingExchanges(ViewUpcomingExchanges $query): ?Timeline
@@ -1750,11 +1748,11 @@ final class Application
         return $this->ask(new ViewUpcomingExchangesHandler($this->timelineRetriever, $this->prospectors), $query, $kept) ? $kept->timeline : null;
     }
 
-    public function viewOrganizationUpcomingExchanges(ViewOrganizationUpcomingExchanges $query): ?OrganizationTimeline
+    public function viewOrganizationUpcomingExchanges(ViewOrganizationUpcomingExchanges $query): ?Timeline
     {
-        $kept = new KeptOrganizationTimeline();
+        $kept = new KeptTimeline();
 
-        return $this->ask(new ViewOrganizationUpcomingExchangesHandler($this->timelineRetriever, $this->organizationSheetRetriever, $this->prospectors), $query, $kept) ? $kept->timeline : null;
+        return $this->ask(new ViewOrganizationUpcomingExchangesHandler($this->timelineRetriever, $this->prospectors), $query, $kept) ? $kept->timeline : null;
     }
 
     /**
