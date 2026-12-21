@@ -23,6 +23,7 @@ use Prospecter\Core\PersonalData\Domain\Exception\MemberEmailVerifiedFirst;
 use Prospecter\Core\PersonalData\Domain\Exception\NotASuspectedDuplicateContact;
 use Prospecter\Core\PersonalData\Domain\Exception\ThePersonOrAPersonalDataManagerOnly;
 use Prospecter\Core\PersonalData\Domain\Exception\UnknownPerson;
+use Prospecter\Core\PersonalData\Domain\Rule\AccountContacts;
 use Prospecter\Core\PersonalData\Domain\Rule\PersonPossibilities;
 use Prospecter\Core\PersonalData\Domain\Rule\PersonReading;
 use Prospecter\Core\SharedKernel\Domain\Completion\Completion;
@@ -179,7 +180,7 @@ final class Person implements ReleasesEvents
 
     public function isAContactOf(AccountId $accountId): bool
     {
-        return $this->accountId->equals($accountId) && Purpose::Prospecting === $this->purpose;
+        return AccountContacts::include($accountId, $this->accountId, $this->purpose);
     }
 
     public function name(): PersonName
