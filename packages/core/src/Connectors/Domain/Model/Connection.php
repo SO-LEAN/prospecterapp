@@ -25,6 +25,7 @@ use Prospecter\Core\Connectors\Domain\Exception\MailImportNotActive;
 use Prospecter\Core\Connectors\Domain\Port\ProviderAccess;
 use Prospecter\Core\Connectors\Domain\Port\ProviderCalendar;
 use Prospecter\Core\Connectors\Domain\Port\ProviderMailbox;
+use Prospecter\Core\Connectors\Domain\Rule\LiveConnection;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
 use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
@@ -498,12 +499,9 @@ final class Connection implements ReleasesEvents
         return MailImport::Active === $this->mailImport;
     }
 
-    /**
-     * A connected connection reached its calendar at its last push. A connection to reconnect reached nothing.
-     */
     public function isConnected(): bool
     {
-        return ConnectionState::Connected === $this->state;
+        return LiveConnection::is($this->state);
     }
 
     /**
