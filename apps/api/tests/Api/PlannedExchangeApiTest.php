@@ -44,6 +44,13 @@ class PlannedExchangeApiTest extends ApiTestCase
         $this->assertSame([['videoCall', 'outbound', '2026-10-10T09:00:00+00:00', 'done', null, null, [$organization]]], array_map(self::described(...), self::recordsAt($this->requestJson('GET', '/api/contacts/'.$ada.'/exchanges'), 'items')));
     }
 
+    public function testTheExchangesToComeOfAPersonNoOrganizationOfMineNamesAreNotFound(): void
+    {
+        $problem = $this->requestJson('GET', '/api/contacts/'.self::newIdentity().'/upcoming-exchanges');
+
+        $this->assertSame([404, 'unknownContact'], [$this->client->getResponse()->getStatusCode(), $problem['reason']]);
+    }
+
     public function testAPlannedExchangeIsReadInItsDetailNotCorrected(): void
     {
         $ada = $this->aContactOf($this->anOrganization('ACME'), 'Ada', 'Lovelace');
