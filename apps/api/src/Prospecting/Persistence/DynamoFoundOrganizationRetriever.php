@@ -8,6 +8,7 @@ use App\Shared\Persistence\Documents;
 use App\Shared\Persistence\SearchIndexes;
 use App\Shared\Persistence\Table;
 use App\Shared\Typed;
+use Prospecter\Core\Prospecting\Application\Organization\NamedOrganizations;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\FoundOrganization;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\FoundOrganizationPage;
 use Prospecter\Core\Prospecting\Application\Port\FoundOrganizationRetriever;
@@ -73,6 +74,11 @@ final readonly class DynamoFoundOrganizationRetriever implements FoundOrganizati
         $account = OrganizationKeys::ofAccount($accountId->value);
 
         return $this->found(array_values(array_filter($items, static fn (array $item): bool => $account === $item['GSI1PK'])));
+    }
+
+    public function named(AccountId $accountId, array $organizations): NamedOrganizations
+    {
+        return new NamedOrganizations($this->summariesOf($accountId, $organizations));
     }
 
     /**

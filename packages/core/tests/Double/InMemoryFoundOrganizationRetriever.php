@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Core\Double;
 
+use Prospecter\Core\Prospecting\Application\Organization\NamedOrganizations;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\FoundOrganization;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\FoundOrganizationPage;
 use Prospecter\Core\Prospecting\Application\Port\FoundOrganizationRetriever;
@@ -61,6 +62,11 @@ final readonly class InMemoryFoundOrganizationRetriever implements FoundOrganiza
         $prospected = array_filter(array_map(fn (OrganizationId $id): ?Organization => $this->database->organization($id->value), $organizations), static fn (?Organization $organization): bool => $organization?->isProspectedBy($accountId) ?? false);
 
         return array_values(array_map($this->found(...), $prospected));
+    }
+
+    public function named(AccountId $accountId, array $organizations): NamedOrganizations
+    {
+        return new NamedOrganizations($this->summariesOf($accountId, $organizations));
     }
 
     /**
