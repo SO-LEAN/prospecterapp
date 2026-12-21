@@ -17,7 +17,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
  * Reads the to-dos without restoring them (ADR 0088). Each to-do says what its state offers (`ToDoPossibilities`).
- * `ToDoList` orders them.
+ * The lists the views read come in order (`ToDoInList::inOrder()`). The lists the reactions read come in no order.
  */
 interface ToDoListRetriever
 {
