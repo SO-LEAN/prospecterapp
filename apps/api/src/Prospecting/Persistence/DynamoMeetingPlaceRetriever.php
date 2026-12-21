@@ -7,12 +7,12 @@ namespace App\Prospecting\Persistence;
 use App\Shared\Persistence\Documents;
 use App\Shared\Persistence\Table;
 use App\Shared\Typed;
+use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\ContactMeetingPlace;
 use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\MeetingPlace;
 use Prospecter\Core\Prospecting\Application\Port\MeetingPlaceRetriever;
-use Prospecter\Core\Prospecting\Domain\Exception\ContactToAttachOfAnother;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownContact;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
-use Prospecter\Core\Prospecting\Domain\Model\Prospector;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 final readonly class DynamoMeetingPlaceRetriever implements MeetingPlaceRetriever
@@ -21,52 +21,48 @@ final readonly class DynamoMeetingPlaceRetriever implements MeetingPlaceRetrieve
     {
     }
 
-    public function proposedFor(ContactId $contact, Prospector $reader): ?MeetingPlace
+    public function proposedFor(ContactId $contact, AccountId $account): ContactMeetingPlace
     {
-        $organizationIds = $this->organizationsNaming($contact, $reader);
+        $organizationIds = $this->organizationsNaming($contact, $account);
 
         if ([] === $organizationIds) {
-            $this->ensureHeldBy($contact, $reader);
-
-            return null;
+            return new ContactMeetingPlace(null, $this->holderOf($contact, $account));
         }
 
         foreach ($organizationIds as $organizationId) {
             $place = $this->placeOf($organizationId);
 
             if (null !== $place) {
-                return $place;
+                return new ContactMeetingPlace($place);
             }
         }
 
-        return null;
+        return new ContactMeetingPlace(null);
     }
 
     /**
      * @return list<string>
      */
-    private function organizationsNaming(ContactId $contact, Prospector $reader): array
+    private function organizationsNaming(ContactId $contact, AccountId $account): array
     {
-        $links = array_filter($this->prospectingTable->query(OrganizationKeys::contact($contact->value)), static fn (array $link): bool => $reader->accountId->value === $link['accountId']);
+        $links = array_filter($this->prospectingTable->query(OrganizationKeys::contact($contact->value)), static fn (array $link): bool => $account->value === $link['accountId']);
 
         return array_values(array_map(static fn (array $link): string => Typed::string($link['organizationId']), $links));
     }
 
     /**
-     * @throws UnknownContact|ContactToAttachOfAnother
+     * @throws UnknownContact
      */
-    private function ensureHeldBy(ContactId $contact, Prospector $reader): void
+    private function holderOf(ContactId $contact, AccountId $account): string
     {
         $item = $this->prospectingTable->item(DynamoContactToAttachRepository::key($contact->value), DynamoContactToAttachRepository::CONTACT_TO_ATTACH);
         $toAttach = null === $item ? null : Typed::document($item['contactToAttach']);
 
-        if (null === $toAttach || $reader->accountId->value !== $toAttach['accountId']) {
+        if (null === $toAttach || $account->value !== $toAttach['accountId']) {
             throw UnknownContact::identifiedBy($contact);
         }
 
-        if ($reader->id->value !== $toAttach['holder']) {
-            throw ContactToAttachOfAnother::untilAttached();
-        }
+        return Typed::string($toAttach['holder']);
     }
 
     private function placeOf(string $organizationId): ?MeetingPlace

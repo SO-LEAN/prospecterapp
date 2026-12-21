@@ -278,7 +278,7 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
 - Correcting and erasing exchanges:
   - `CorrectExchangeText` corrects its text only, by every prospector of the account;
   - `CorrectExchangeVenue` corrects a meeting's place or a video call's link (`VideoCallLink`), by every prospector of the account;
-  - `ProposeMeetingPlace` proposes the address of a contact's first organization whose address points to a place: a street, a postal code or a city, never a country alone (`Address::pointsToAPlace()`). A contact to attach has none, and only its holder asks;
+  - `ProposeMeetingPlace` proposes the address of a contact's first organization whose address points to a place: a street, a postal code or a city, never a country alone (`Address::pointsToAPlace()`). A contact to attach gets no place, and only the member who holds them may ask for one (`ContactMeetingPlace::placeFor()`);
   - `CorrectExchange` corrects all its facts at once. Its contact stays. The last `Correction` is kept, and earlier versions are kept nowhere (ADR 0096);
   - `EraseExchange` erases one. Exchanges are erased with their last organization: `StopKeepingExchange`, then `ExchangeLeftWithoutOrganization` and the command `EraseExchangeLeftWithoutOrganization` its policy sends, one per exchange.
 - Attachments:

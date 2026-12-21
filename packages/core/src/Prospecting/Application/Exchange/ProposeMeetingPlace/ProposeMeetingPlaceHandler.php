@@ -20,6 +20,6 @@ final readonly class ProposeMeetingPlaceHandler implements QueryHandler
     {
         $prospector = $this->prospectors->prospectorFrom(new MemberId($query->prospectorId));
 
-        $output->present($this->meetingPlaceRetriever->proposedFor(new ContactId($query->personId), $prospector));
+        $output->present($this->meetingPlaceRetriever->proposedFor(new ContactId($query->personId), $prospector->accountId)->placeFor($prospector->id->value));
     }
 }

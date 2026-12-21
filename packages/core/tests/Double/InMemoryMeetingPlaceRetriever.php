@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Core\Double;
 
+use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\ContactMeetingPlace;
 use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\MeetingPlace;
 use Prospecter\Core\Prospecting\Application\Port\MeetingPlaceRetriever;
-use Prospecter\Core\Prospecting\Domain\Exception\ContactToAttachOfAnother;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownContact;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
-use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Prospecter\Core\SharedKernel\Domain\Contact\Address;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -25,19 +24,17 @@ final readonly class InMemoryMeetingPlaceRetriever implements MeetingPlaceRetrie
     {
     }
 
-    public function proposedFor(ContactId $contact, Prospector $reader): ?MeetingPlace
+    public function proposedFor(ContactId $contact, AccountId $account): ContactMeetingPlace
     {
-        $naming = $this->naming($contact, $reader->accountId);
+        $naming = $this->naming($contact, $account);
 
         if ([] === $naming) {
-            $this->ensureHeldBy($contact, $reader);
-
-            return null;
+            return new ContactMeetingPlace(null, $this->holderOf($contact, $account));
         }
 
         $located = array_find($naming, static fn (Organization $organization): bool => true === self::addressOf($organization)?->pointsToAPlace());
 
-        return null === $located ? null : self::placeOf($located);
+        return new ContactMeetingPlace(null === $located ? null : self::placeOf($located));
     }
 
     /**
@@ -50,19 +47,17 @@ final readonly class InMemoryMeetingPlaceRetriever implements MeetingPlaceRetrie
     }
 
     /**
-     * @throws UnknownContact|ContactToAttachOfAnother
+     * @throws UnknownContact
      */
-    private function ensureHeldBy(ContactId $contact, Prospector $reader): void
+    private function holderOf(ContactId $contact, AccountId $account): string
     {
         $toAttach = $this->database->contactToAttach($contact->value);
 
-        if (null === $toAttach || !StateOf::the($toAttach)->object('accountId', AccountId::class)->equals($reader->accountId)) {
+        if (null === $toAttach || !StateOf::the($toAttach)->object('accountId', AccountId::class)->equals($account)) {
             throw UnknownContact::identifiedBy($contact);
         }
 
-        if (!StateOf::the($toAttach)->object('holder', MemberId::class)->equals($reader->id)) {
-            throw ContactToAttachOfAnother::untilAttached();
-        }
+        return StateOf::the($toAttach)->object('holder', MemberId::class)->value;
     }
 
     private static function addressOf(Organization $organization): ?Address
