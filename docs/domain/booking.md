@@ -25,7 +25,7 @@ Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Book
 - **Slot duration** (`SlotDuration`): how long each slot of the page lasts, 15, 30 or 60 minutes. One duration holds for the whole page. Its slots last 15 minutes until its host chooses (ADR 0253).
 - **Slot**: a period when the host may be booked. It lasts the page's slot duration. The slots are cut from each window's start: a window from 14:15 offers one-hour slots at 14:15 and 15:15. What remains of a window, shorter than a slot, is not offered. Two windows that touch stay two windows: 09:00–11:30 and 11:30–14:00 offer one-hour slots at 09:00, 10:00, 11:30 and 12:30. A slot is **free** when no exchange the host still has planned overlaps it. Such an exchange is a **busy period** (`BusyPeriod`), half open: an exchange that ends as a slot starts leaves the slot free. A slot that a busy period overlaps is **taken** (`Slot`). The public page shows it, but nobody can book it, and nothing says why it is taken (ADR 0256).
 - **Suspended**: an open page whose calendar is not connected. It offers nothing until the calendar is connected again (`BookingSuspension`).
-- **Host identity** (`HostIdentity`): who the host is to the bookers: their name, their picture, and their account's corporate name and logo.
+- **Host identity**: who the host is to the bookers: their name, their picture, and their account's corporate name and logo. Booking names the host by their id, and the API composes their identity (ADR 0217).
 - **Booker** (`Booker`): the person who books a slot, as they describe themselves. They give their first name, last name, phone (E.164) and e-mail. All four are required (`IncompleteBooker`, « A booker must give their first name, last name, phone number and e-mail address »).
 - **Appointment** (`Appointment`): a host's slot that a booker booked through the public link, by a channel, about a subject if any. It lasts the page's slot duration at booking time, and keeps it when the host later chooses another. It holds its slot until the slot ends or the appointment's exchange is erased. It also holds the identity the client gives the booker, which the booker takes if nobody in the account is them.
 
@@ -50,12 +50,12 @@ Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Book
   - whether it is open, whether their calendar is connected, and whether it is suspended;
   - what it offers.
 - Anyone holding a link views the page it leads to at a given moment, without signing in (`ViewPublicBookingPage`). They see:
-  - who the host is, with their account's logo when it has one, their channels and their time zone;
+  - who the host is, with their account's logo when it has one, their channels and their time zone. Booking names the host by their id. The API composes who they are from Accounts and PersonalData (`PublicHostComposition`, ADR 0217);
   - the 14 days from the day after the viewing, on the host's clock, each with its slots (`Slots`), and how long each slot lasts. The slots are the windows cut by the page's slot duration, none on an inactive period's day or on a public holiday of the host's account. A slot that an exchange the host still has planned overlaps for any of its minutes is taken. A taken slot gives only its start and that it is taken: no exchange, appointment, name or reason (ADR 0153, 0253, 0256).
 
   A code no page currently has, a closed page and a suspended page all get the same answer: no slot, nothing about the host, not even why.
 
-- A link preview robot that reads a link gets its card (`ViewPublicBookingCard`, ADR 0259). The card of a link that offers slots presents its host: their name, picture and organization, their account's logo, the slots' duration and the channels. It shows no slot, since the platforms keep a preview for days. A link that offers nothing names nobody: it gets the site's card.
+- A link preview robot that reads a link gets its card (`ViewPublicBookingCard`, ADR 0259). The card of a link that offers slots presents its host: their name, picture and organization, their account's logo, the slots' duration and the channels. Booking names the host by their id, and the API composes who they are, as for the page. It shows no slot, since the platforms keep a preview for days. A link that offers nothing names nobody: it gets the site's card.
 
 - The link of a host who may not hold the contacts their bookers become, a member without the right to manage personal data, offers nothing and books nothing (`LinkAvailability`, ADR 0146, 0164).
 - Anyone holding a link books a slot without signing in (`BookSlot`, ADR 0164), through the page the link leads to (`BookingPage::book`, an `AppointmentRequest` against the `HostAgenda`):
@@ -73,7 +73,7 @@ Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Book
 
 It reads:
 
-- a member's account, its corporate name and its logo from Accounts, and how the member presents themselves from PersonalData (`Hosts`, `ViewMembersService`, `PresentMembersService`);
+- a member's account and their right on personal data from Accounts (`Hosts`, `ViewMembersService`);
 - whether their calendar is connected from Connectors (`ConnectedCalendars`, `WhichHaveAConnectedCalendarService`);
 - their account's public holidays from Accounts (`AccountHolidays`, `ViewPublicHolidaysService`), for the year of the viewing and the next: the 14 days never reach further (`HostHolidays`);
 - the exchanges they still have planned from Prospecting (`HostAgendas`, `ViewPlannedExchangesService`), asked from 8 hours before the viewing, the longest exchange Prospecting plans. Booking decides how long each one keeps the host busy: its duration, or 15 minutes when it has none (`PlannedExchange`).
@@ -87,17 +87,17 @@ It forgets an appointment on its exchange's terminal fact (`ExchangeFactsChanged
 ## In the code
 
 - `src/Booking/Domain`:
-  - `BookingPage`, `Window`, `WeeklyWindows`, `Weekday`, `WallClockTime`, `HostTimeZone`, `InactivePeriod`, `InactivePeriodId`, `BookerId`, `Channel`, `OfferedChannels`, `SlotDuration`, `BookingCode`, `BookingPageIntent`, `Availability`, `BusyPeriod`, `BookableDay`, `Slot`, `HostIdentity`, `Booker`, `Appointment`, `AppointmentId`; `AppointmentRequest`, `HostAgenda`;
+  - `BookingPage`, `Window`, `WeeklyWindows`, `Weekday`, `WallClockTime`, `HostTimeZone`, `InactivePeriod`, `InactivePeriodId`, `BookerId`, `Channel`, `OfferedChannels`, `SlotDuration`, `BookingCode`, `BookingPageIntent`, `Availability`, `BusyPeriod`, `BookableDay`, `Slot`, `Booker`, `Appointment`, `AppointmentId`; `AppointmentRequest`, `HostAgenda`;
   - the services `BusyPeriods`, `HostHolidays` and `LinkAvailability`;
   - the rules `BookingPagePossibilities`, `Slots`, `BookingSuspension`;
   - the repositories `BookingPageRepository` and `AppointmentRepository`;
-  - the ports `Hosts` and `AccountHolidays` (Accounts), `HostPresentations` (PersonalData), `ConnectedCalendars` and `HostAgendas`, implemented by the API, one context each (ADR 0223). `HostIdentities` puts the host's identity together, and `LinkAvailability` decides that a host may hold their bookers while Accounts gives them the right on personal data. A host Accounts does not know may not.
+  - the ports `Hosts` and `AccountHolidays` (Accounts), `ConnectedCalendars` and `HostAgendas`, implemented by the API, one context each (ADR 0223). `LinkAvailability` decides that a host may hold their bookers while Accounts gives them the right on personal data. A host Accounts does not know may not.
 - `src/Booking/Application`, in three modules (ADR 0206):
   - `BookingPage`, the host sets up their page:
     - `SetWeeklyWindows`, `ChooseSlotDuration`, `AddInactivePeriod`, `RemoveInactivePeriod`, `OfferChannels`, `OpenBooking`, `CloseBooking`, `ChangeBookingLink`, through `BookingPages` (a host's page, set up by their first action on it);
     - `ViewMyBookingPage` (`MyBookingPage`, the port `MyBookingPageRetriever`);
   - `PublicLink`, anyone holding the link:
-    - `ViewPublicBookingPage` (`PublicBookingPage`, `PublicHost`, the port `PublicBookingPageRetriever` reading a `BookingSchedule`);
+    - `ViewPublicBookingPage` (`PublicBookingPage`, the port `PublicBookingPageRetriever` reading a `BookingSchedule`);
     - `ViewPublicBookingCard` (`PublicBookingCard`, what a link's preview card shows, from the same retriever);
     - `BookSlot`;
   - `Appointment`, what was booked, until its exchange is erased:
