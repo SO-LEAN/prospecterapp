@@ -9,8 +9,7 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Campaigns\Application\Tagging\ContactTagsResponse;
-use Prospecter\Core\Campaigns\Application\Tagging\InheritedTagResponse;
+use Prospecter\Core\Campaigns\Application\Port\ContactTagSources;
 use Prospecter\Core\Campaigns\Application\Tagging\RebuildTags\RebuildTags;
 use Prospecter\Core\Campaigns\Application\Tagging\ViewContactTags\ViewContactTags;
 use Prospecter\Core\Campaigns\Application\Tagging\ViewTagsOfContacts\ViewTagsOfContacts;
@@ -22,7 +21,7 @@ final class ContactTagsContext implements Context
 {
     use SharesTheScenario;
 
-    /** @var list<ContactTagsResponse> the tags that a page's contacts carry */
+    /** @var list<ContactTagSources> the tags that a page's contacts carry */
     private array $page = [];
 
     #[Given('les tags calculés ont été reconstruits')]
@@ -55,20 +54,20 @@ final class ContactTagsContext implements Context
     public function iSeeTheTagsOfMyContacts(TableNode $expected): void
     {
         Expect::same(null, $this->application->refusal()?->getMessage());
-        Expect::same($expected->getColumnsHash(), array_map(fn (ContactTagsResponse $contact): array => [
+        Expect::same($expected->getColumnsHash(), array_map(fn (ContactTagSources $contact): array => [
             'contact' => $this->scenario->nameOfPerson(new ContactId($contact->contactId)),
-            'siens' => implode(' ', $contact->own),
-            'hérités' => implode(' ', self::namesOf($contact->inherited)),
-            'automatiques' => implode(' ', $contact->automatic),
+            'siens' => implode(' ', $contact->ownTags()),
+            'hérités' => implode(' ', self::namesOf($contact->inheritedTags())),
+            'automatiques' => implode(' ', $contact->automaticTags()),
         ], $this->page));
     }
 
     #[Then('parmi eux, seule :name est à rattacher')]
     public function amongThemOnlyIsToAttach(string $name): void
     {
-        $toAttach = array_filter($this->page, static fn (ContactTagsResponse $contact): bool => $contact->toAttach);
+        $toAttach = array_filter($this->page, static fn (ContactTagSources $contact): bool => $contact->waitsToBeAttached());
 
-        Expect::same([$this->scenario->personIdOf($name)], array_values(array_map(static fn (ContactTagsResponse $contact): string => $contact->contactId, $toAttach)));
+        Expect::same([$this->scenario->personIdOf($name)], array_values(array_map(static fn (ContactTagSources $contact): string => $contact->contactId, $toAttach)));
     }
 
     #[Then('je ne vois les tags d\'aucun contact')]
@@ -83,7 +82,7 @@ final class ContactTagsContext implements Context
     {
         $inherited = $this->inheritedFrom($contact, $tag, $organizations);
 
-        Expect::that(!$inherited->geographic, sprintf('%s inherits %s from where its organizations are', $contact, $tag));
+        Expect::that(!$inherited['geographic'], sprintf('%s inherits %s from where its organizations are', $contact, $tag));
     }
 
     #[Then('/^"(?<contact>[^"]+)" porte "(?<tag>[^"]+)", hérité de l\'adresse de (?<organizations>"[^"]+"(?: et "[^"]+")*)$/')]
@@ -91,15 +90,18 @@ final class ContactTagsContext implements Context
     {
         $inherited = $this->inheritedFrom($contact, $tag, $organizations);
 
-        Expect::that($inherited->geographic, sprintf('%s inherits %s from a tag put by hand', $contact, $tag));
+        Expect::that($inherited['geographic'], sprintf('%s inherits %s from a tag put by hand', $contact, $tag));
     }
 
-    private function inheritedFrom(string $contact, string $tag, string $organizations): InheritedTagResponse
+    /**
+     * @return array{name: string, from: list<string>, geographic: bool}
+     */
+    private function inheritedFrom(string $contact, string $tag, string $organizations): array
     {
-        $inherited = array_find($this->tagsOf($contact)->inherited, static fn (InheritedTagResponse $inherited): bool => $inherited->name === $tag);
+        $inherited = array_find($this->tagsOf($contact)->inheritedTags(), static fn (array $inherited): bool => $inherited['name'] === $tag);
 
         $inherited = Expect::present($inherited, sprintf('%s does not inherit %s', $contact, $tag));
-        Expect::same(self::listed($organizations), array_map(fn (string $id): string => $this->scenario->nameOf(new OrganizationId($id)), $inherited->from));
+        Expect::same(self::listed($organizations), array_map(fn (string $id): string => $this->scenario->nameOf(new OrganizationId($id)), $inherited['from']));
 
         return $inherited;
     }
@@ -109,8 +111,8 @@ final class ContactTagsContext implements Context
     {
         $tags = $this->tagsOf($contact);
 
-        Expect::that(in_array($tag, $tags->own, true), sprintf('%s does not carry %s as its own', $contact, $tag));
-        Expect::that(!in_array($tag, self::namesOf($tags->inherited), true), sprintf('%s is shown inherited too', $tag));
+        Expect::that(in_array($tag, $tags->ownTags(), true), sprintf('%s does not carry %s as its own', $contact, $tag));
+        Expect::that(!in_array($tag, self::namesOf($tags->inheritedTags()), true), sprintf('%s is shown inherited too', $tag));
     }
 
     #[Then(':contact ne porte plus :tag')]
@@ -118,21 +120,21 @@ final class ContactTagsContext implements Context
     {
         $tags = $this->tagsOf($contact);
 
-        Expect::that(!in_array($tag, [...$tags->own, ...self::namesOf($tags->inherited), ...$tags->automatic], true), sprintf('%s still carries %s', $contact, $tag));
+        Expect::that(!in_array($tag, [...$tags->ownTags(), ...self::namesOf($tags->inheritedTags()), ...$tags->automaticTags()], true), sprintf('%s still carries %s', $contact, $tag));
     }
 
     #[Then('les tags automatiques de :contact sont :tags')]
     public function theAutomaticTagsAre(string $contact, string $tags): void
     {
-        Expect::same($tags, implode(' ', $this->tagsOf($contact)->automatic));
+        Expect::same($tags, implode(' ', $this->tagsOf($contact)->automaticTags()));
     }
 
-    private function tagsOf(string $contact): ContactTagsResponse
+    private function tagsOf(string $contact): ContactTagSources
     {
         return $this->view($contact) ?? throw new \LogicException(sprintf('The tags of %s were refused: %s', $contact, $this->application->refusal()?->getMessage()));
     }
 
-    private function view(string $contact): ?ContactTagsResponse
+    private function view(string $contact): ?ContactTagSources
     {
         $kept = $this->application->viewContactTags(new ViewContactTags($this->application->signedIn(), $this->scenario->personIdOf($contact)));
 
@@ -140,13 +142,13 @@ final class ContactTagsContext implements Context
     }
 
     /**
-     * @param list<InheritedTagResponse> $inherited
+     * @param list<array{name: string, from: list<string>, geographic: bool}> $inherited
      *
      * @return list<string>
      */
     private static function namesOf(array $inherited): array
     {
-        return array_map(static fn (InheritedTagResponse $tag): string => $tag->name, $inherited);
+        return array_column($inherited, 'name');
     }
 
     /**

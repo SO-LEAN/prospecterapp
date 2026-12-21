@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Prospecter\Core\Campaigns\Application\Tagging\ViewTagsOfContacts;
 
 use Prospecter\Core\Campaigns\Application\Port\ContactTagsRetriever;
-use Prospecter\Core\Campaigns\Application\Tagging\ContactTagsResponse;
 use Prospecter\Core\Campaigns\Domain\Model\ContactId;
 use Prospecter\Core\Campaigns\Domain\Port\Taggers;
 use Prospecter\Core\Campaigns\Domain\Service\TaggableHolders;
@@ -31,6 +30,6 @@ final readonly class ViewTagsOfContactsHandler implements QueryHandler
         $accountId = $this->taggers->accountOf(new MemberId($query->memberId));
         $contacts = array_map(static fn (string $contact): ContactId => new ContactId($contact), $query->contactIds);
         $known = $this->holders->contactsAmong($accountId, $contacts);
-        $output->present(array_map(ContactTagsResponse::of(...), $this->contactTagsRetriever->sourcesOf($accountId, $known)));
+        $output->present($this->contactTagsRetriever->sourcesOf($accountId, $known));
     }
 }
