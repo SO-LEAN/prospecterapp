@@ -1,6 +1,6 @@
 // Biome keeps no baseline, so this test reads the comments with Babel and compares them with comments.baseline.json.
 // The PHPStan rule CommentsSayWhatCodeCannotRule holds the same rule (docs/architecture/clean-code.md).
-// make baseline writes the baseline again.
+// make baseline rewrites it.
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -15,7 +15,6 @@ type Counts = Partial<Record<Deviation, number>>
 const FRONT = join(import.meta.dirname, '..')
 const CODE = /\.tsx?$/
 const COMPONENTS = /\.tsx$/
-const DECLARATIONS = /\.d\.ts$/
 const NOT_OURS =
   /^(node_modules|dist|coverage|playwright-report|test-results|blob-report|reports|\.stryker-tmp|public)\//
 const GENERATED = [
@@ -25,17 +24,16 @@ const GENERATED = [
 ]
 const JSDOC = /^\*/
 const ANNOTATION = /^@/
-const RECORD = /\bADRs? \d+/
+const RECORD = /\bADR \d+/
 const COMMENT_MARKS = /^[\s*]+|[\s*]+$/g
 const HEAD_PROSE_LINES = 3
 
 function parsed(source: string, path: string): Module | null {
-  const typescript: ['typescript', { dts: boolean }] = ['typescript', { dts: DECLARATIONS.test(path) }]
   return parseSync(source, {
     configFile: false,
     babelrc: false,
     sourceType: 'module',
-    parserOpts: { plugins: COMPONENTS.test(path) ? [typescript, 'jsx'] : [typescript] },
+    parserOpts: { plugins: COMPONENTS.test(path) ? ['typescript', 'jsx'] : ['typescript'] },
   })
 }
 

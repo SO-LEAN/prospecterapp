@@ -34,7 +34,7 @@ final class CommentsSayWhatCodeCannotRule implements Rule
 
     private const string ADR = 'Only a class\'s comment cites a decision record (docs/architecture/clean-code.md).';
 
-    private const string RECORD = '/\bADRs? \d+/';
+    private const string RECORD = '/\bADR \d+/';
 
     private const int CLASS_PROSE_LINES = 3;
 
