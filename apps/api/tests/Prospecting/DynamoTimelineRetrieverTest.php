@@ -168,14 +168,16 @@ class DynamoTimelineRetrieverTest extends ApiTestCase
 
     public function testTheTimelineOfAContactToAttachNamesTheirHolder(): void
     {
-        $met = new ContactId(self::newIdentity());
-        self::service(ContactToAttachRepository::class)->save(ContactToAttach::metBy($this->prospector, $met, $this->asOf(), $this->asOf()));
-        $colleague = new Prospector(new MemberId(self::newIdentity()), $this->prospector->accountId);
+        $met = $this->contactToAttachMetByTheProspector();
 
-        $this->assertSame(
-            [$this->prospector->id->value, $this->prospector->id->value],
-            [$this->timelines()->ofContact($met, $colleague, $this->asOf(), null, 20)->contactToAttachHolderId, $this->timelines()->upcomingWithContact($met, $colleague, $this->asOf(), null, 20)->contactToAttachHolderId],
-        );
+        $this->assertSame($this->prospector->id->value, $this->timelines()->ofContact($met, $this->colleague(), $this->asOf(), null, 20)->contactToAttachHolderId);
+    }
+
+    public function testWhatIsToComeWithAContactToAttachNamesTheirHolder(): void
+    {
+        $met = $this->contactToAttachMetByTheProspector();
+
+        $this->assertSame($this->prospector->id->value, $this->timelines()->upcomingWithContact($met, $this->colleague(), $this->asOf(), null, 20)->contactToAttachHolderId);
     }
 
     public function testARemovedExchangeIsInNoTimeline(): void
@@ -328,6 +330,19 @@ class DynamoTimelineRetrieverTest extends ApiTestCase
         $this->exchanges()->save($exchange);
 
         return $exchange;
+    }
+
+    private function contactToAttachMetByTheProspector(): ContactId
+    {
+        $met = new ContactId(self::newIdentity());
+        self::service(ContactToAttachRepository::class)->save(ContactToAttach::metBy($this->prospector, $met, $this->asOf(), $this->asOf()));
+
+        return $met;
+    }
+
+    private function colleague(): Prospector
+    {
+        return new Prospector(new MemberId(self::newIdentity()), $this->prospector->accountId);
     }
 
     private function timelineOf(Organization $organization): Timeline
