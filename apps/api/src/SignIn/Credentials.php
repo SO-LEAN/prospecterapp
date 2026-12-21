@@ -90,7 +90,7 @@ final readonly class Credentials
     }
 
     /**
-     * Off while the member has no credentials yet.
+     * The app is off while the member has no credentials yet.
      */
     public function authenticatorAppIsOn(string $memberId): bool
     {

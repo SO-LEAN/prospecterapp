@@ -13,7 +13,8 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\App\Base\ApiTestCase;
 
 /**
- * Accounts asks Cognito whether a member turned their authenticator app on, and to forget a member's second factor: the member signs in with their password alone again.
+ * Accounts asks Cognito whether a member's authenticator app is on, and has Cognito forget a member's second factor.
+ * The member then signs in with their password alone again.
  */
 final class CognitoSecondFactorsTest extends ApiTestCase
 {
