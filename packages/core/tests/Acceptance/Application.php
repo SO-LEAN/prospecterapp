@@ -728,6 +728,7 @@ use Tests\Core\Double\InMemoryCampaignRepository;
 use Tests\Core\Double\InMemoryCampaignsFactRepository;
 use Tests\Core\Double\InMemoryCampaignSheetRetriever;
 use Tests\Core\Double\InMemoryConnectionRepository;
+use Tests\Core\Double\InMemoryConnectionStateRetriever;
 use Tests\Core\Double\InMemoryContactFactsRetriever;
 use Tests\Core\Double\InMemoryContactFollowUpRepository;
 use Tests\Core\Double\InMemoryContactPageRetriever;
@@ -1150,7 +1151,7 @@ final class Application
         $this->hosts = new AccountsHosts($this->viewMembersService);
         $this->hostIdentities = new HostIdentities($this->hosts, new PersonalDataHostPresentations($this->presentMembersService));
         $this->hostedPages = new BookingPages($this->bookingPages, $this->hosts);
-        $this->whichHaveAConnectedCalendarService = new WhichHaveAConnectedCalendarHandler($this->connections);
+        $this->whichHaveAConnectedCalendarService = new WhichHaveAConnectedCalendarHandler(new InMemoryConnectionStateRetriever($database));
         $this->connectedCalendars = new ConnectorsConnectedCalendars($this->whichHaveAConnectedCalendarService);
         $this->myBookingPageRetriever = new InMemoryMyBookingPageRetriever($database);
         $this->publicBookingPageRetriever = new InMemoryPublicBookingPageRetriever($database);
