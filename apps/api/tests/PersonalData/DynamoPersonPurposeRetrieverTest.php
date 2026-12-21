@@ -18,7 +18,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\App\Base\ApiTestCase;
 
 /**
- * The account and the purpose persons are kept for, read in what the repository writes, without restoring them
+ * The retriever reads each person's account and purpose from the repository's items, without restoring the person
  * (ADR 0088).
  */
 class DynamoPersonPurposeRetrieverTest extends ApiTestCase
