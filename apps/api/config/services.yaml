@@ -275,6 +275,7 @@ services:
     Prospecter\Core\Connectors\Application\Port\MyConnectionsRetriever: '@App\Connectors\Persistence\DynamoMyConnectionsRetriever'
     Prospecter\Core\Connectors\Application\Port\ExchangeSyncRetriever: '@App\Connectors\Persistence\DynamoExchangeSyncRetriever'
     Prospecter\Core\Connectors\Application\Port\MailImportsRetriever: '@App\Connectors\Persistence\DynamoMailImportsRetriever'
+    Prospecter\Core\Connectors\Application\Port\ConnectionStateRetriever: '@App\Connectors\Persistence\DynamoConnectionStateRetriever'
     Prospecter\Core\Connectors\Domain\Repository\ProviderClientRepository: '@App\Connectors\Persistence\DynamoProviderClientRepository'
     Prospecter\Core\Connectors\Application\Port\AccountClientsRetriever: '@App\Connectors\Persistence\DynamoAccountClientsRetriever'
     Prospecter\Core\Connectors\Domain\Port\AccountMembers: '@App\Connectors\AntiCorruption\AccountsMembers'
