@@ -62,7 +62,7 @@ interface ToDoListRetriever
     public function ofOrganization(OrganizationId $organization): array;
 
     /**
-     * Returns the to-dos the member holds that are still to do.
+     * Returns the to-dos the member holds that are still to do, in their list's order: the soonest due first.
      *
      * @return list<ToDoInList>
      */

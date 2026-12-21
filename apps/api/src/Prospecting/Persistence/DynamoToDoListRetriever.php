@@ -67,7 +67,7 @@ final readonly class DynamoToDoListRetriever implements ToDoListRetriever
 
     public function stillToDoBy(MemberId $holder): array
     {
-        return self::inList($this->prospectingTable->query(ToDoKeys::stillToDoBy($holder->value), Table::BY_GSI2));
+        return ToDoInList::inOrder(self::inList($this->prospectingTable->query(ToDoKeys::stillToDoBy($holder->value), Table::BY_GSI2)));
     }
 
     /**

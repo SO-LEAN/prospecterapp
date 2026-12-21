@@ -78,7 +78,7 @@ final readonly class ViewWhatIsToProcessHandler implements QueryHandler
     {
         $due = array_filter($this->toDoListRetriever->stillToDoBy($holder->id), static fn (ToDoInList $toDo): bool => Overdue::daysSince($toDo, $at) >= 0);
 
-        return ToDoInList::inOrder(array_values($due));
+        return array_values($due);
     }
 
     /**
