@@ -7,6 +7,7 @@ namespace App\Booking\Persistence;
 use App\Shared\Persistence\Documents;
 use App\Shared\Persistence\Hydrator;
 use App\Shared\Typed;
+use Prospecter\Core\Booking\Contract\Service\ViewAppointments\AppointmentResponse;
 use Prospecter\Core\Booking\Domain\Model\Appointment;
 use Prospecter\Core\Booking\Domain\Model\AppointmentId;
 use Prospecter\Core\Booking\Domain\Model\Booker;
@@ -63,8 +64,8 @@ final class AppointmentDocument
             'accountId' => new AccountId(Typed::string($document['accountId'])),
             'host' => new MemberId(Typed::string($document['host'])),
             'bookerId' => new BookerId(Typed::string($document['bookerId'])),
-            'slot' => Documents::momentOf(Typed::string($document['slot']))->setTimezone(new \DateTimeZone(Typed::string($document['timeZone']))),
-            'duration' => SlotDuration::from(Typed::intOrNull($document['minutes'] ?? null) ?? SlotDuration::FifteenMinutes->value),
+            'slot' => self::slotOf($document),
+            'duration' => self::durationOf($document),
             'channel' => Channel::from(Typed::string($document['channel'])),
             'booker' => Hydrator::restore(Booker::class, [
                 'firstName' => Typed::string($document['firstName']),
@@ -75,5 +76,42 @@ final class AppointmentDocument
             'subject' => Typed::stringOrNull($document['subject']),
             'createdAt' => Documents::momentOf(Typed::string($document['createdAt'])),
         ]);
+    }
+
+    /**
+     * Reads the appointment as the other contexts know it, from its item's untyped document, without restoring it.
+     */
+    public static function response(mixed $document): AppointmentResponse
+    {
+        $document = Typed::document($document);
+
+        return new AppointmentResponse(
+            Typed::string($document['id']),
+            Typed::string($document['host']),
+            self::slotOf($document),
+            self::durationOf($document)->value,
+            Typed::string($document['channel']),
+            Typed::string($document['firstName']),
+            Typed::string($document['lastName']),
+            Typed::string($document['phone']),
+            Typed::string($document['email']),
+            Typed::stringOrNull($document['subject']),
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $document
+     */
+    private static function slotOf(array $document): \DateTimeImmutable
+    {
+        return Documents::momentOf(Typed::string($document['slot']))->setTimezone(new \DateTimeZone(Typed::string($document['timeZone'])));
+    }
+
+    /**
+     * @param array<string, mixed> $document
+     */
+    private static function durationOf(array $document): SlotDuration
+    {
+        return SlotDuration::from(Typed::intOrNull($document['minutes'] ?? null) ?? SlotDuration::FifteenMinutes->value);
     }
 }

@@ -719,6 +719,7 @@ use Tests\Core\Double\InMemoryAccountListRetriever;
 use Tests\Core\Double\InMemoryAccountRepository;
 use Tests\Core\Double\InMemoryAgendaRetriever;
 use Tests\Core\Double\InMemoryAppointmentRepository;
+use Tests\Core\Double\InMemoryAppointmentRetriever;
 use Tests\Core\Double\InMemoryAuthorizationRepository;
 use Tests\Core\Double\InMemoryBookingPageRepository;
 use Tests\Core\Double\InMemoryCalendarEntryRepository;
@@ -1156,7 +1157,7 @@ final class Application
         $this->hostAgendas = new ProspectingHostAgendas($this->viewPlannedExchangesService);
         $this->busyPeriods = new BusyPeriods($this->hostAgendas, $this->appointments);
         $this->hostHolidays = new HostHolidays(new AccountsHolidays(new ViewPublicHolidaysHandler($this->mySalesCalendarRetriever)));
-        $this->viewAppointmentsService = new ViewAppointmentsHandler($this->appointments);
+        $this->viewAppointmentsService = new ViewAppointmentsHandler(new InMemoryAppointmentRetriever($database));
 
         $this->opportunities = new InMemoryOpportunityRepository($database);
         $this->opportunitiesRetriever = new InMemoryOpportunitiesRetriever($database);
