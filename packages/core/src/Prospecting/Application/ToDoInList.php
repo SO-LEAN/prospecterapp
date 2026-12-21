@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\Prospecting\Application;
 
 /**
- * A to-do as a list shows it.
+ * A to-do as a list shows it. Each list has a handful, read whole (ADR 0113).
  */
 final readonly class ToDoInList
 {
@@ -34,5 +34,36 @@ final readonly class ToDoInList
     public function isDone(): bool
     {
         return null !== $this->doneAt;
+    }
+
+    /**
+     * Those to do come first, soonest due first, and a day without an hour comes before that day's hours. Those done
+     * follow, last done first.
+     *
+     * @param list<self> $toDos
+     *
+     * @return list<self>
+     */
+    #[\NoDiscard]
+    public static function inOrder(array $toDos): array
+    {
+        usort($toDos, static fn (self $a, self $b): int => $a->isDone() <=> $b->isDone() ?: self::lastDoneFirst($a, $b) ?: self::soonestDueFirst($a, $b));
+
+        return $toDos;
+    }
+
+    private static function lastDoneFirst(self $a, self $b): int
+    {
+        return $b->doneAt <=> $a->doneAt;
+    }
+
+    private static function soonestDueFirst(self $a, self $b): int
+    {
+        return $a->due() <=> $b->due();
+    }
+
+    private function due(): string
+    {
+        return sprintf('%s %s', $this->dueOn, $this->dueAt ?? '');
     }
 }

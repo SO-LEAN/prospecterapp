@@ -7,7 +7,7 @@ namespace Prospecter\Core\Prospecting\Application\ToDo\ViewOrganizationToDos;
 use Prospecter\Core\Prospecting\Application\Port\OrganizationSheetRetriever;
 use Prospecter\Core\Prospecting\Application\Port\ToDoListRetriever;
 use Prospecter\Core\Prospecting\Application\ToDo\ToDoListOutput;
-use Prospecter\Core\Prospecting\Application\ToDoList;
+use Prospecter\Core\Prospecting\Application\ToDoInList;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 
@@ -23,6 +23,6 @@ final readonly class ViewOrganizationToDosHandler implements QueryHandler
     {
         $organization = $this->organizationSheetRetriever->get(new OrganizationId($query->organizationId));
 
-        $output->present(ToDoList::inOrder($this->toDoListRetriever->keptFor(new OrganizationId($organization->id))));
+        $output->present(ToDoInList::inOrder($this->toDoListRetriever->keptFor(new OrganizationId($organization->id))));
     }
 }

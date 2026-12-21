@@ -8,7 +8,6 @@ use App\ToDos\Resource\ToDoLinksResource;
 use App\ToDos\Resource\ToDoListLinksResource;
 use Prospecter\Core\Prospecting\Application\ToDo\ToDoListOutput;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
-use Prospecter\Core\Prospecting\Application\ToDoList;
 
 /**
  * Presents what Prospecting shows of a list of to-dos: each to-do with its links, under the links its client gives
@@ -16,7 +15,8 @@ use Prospecter\Core\Prospecting\Application\ToDoList;
  */
 final class ToDoListPresenter implements ToDoListOutput
 {
-    public private(set) ToDoList $toDos;
+    /** @var list<ToDoInList> */
+    public private(set) array $toDos;
 
     /** @var array<string, ToDoLinksResource> by to-do id */
     public private(set) array $links = [];
@@ -27,12 +27,15 @@ final class ToDoListPresenter implements ToDoListOutput
     ) {
     }
 
-    public function present(ToDoList $toDos): void
+    /**
+     * @param list<ToDoInList> $toDos
+     */
+    public function present(array $toDos): void
     {
         $this->toDos = $toDos;
         $this->links = array_combine(
-            array_map(static fn (ToDoInList $toDo): string => $toDo->id, $toDos->toDos),
-            array_map($this->toDoResourceFactory->linksOf(...), $toDos->toDos),
+            array_map(static fn (ToDoInList $toDo): string => $toDo->id, $toDos),
+            array_map($this->toDoResourceFactory->linksOf(...), $toDos),
         );
     }
 }
