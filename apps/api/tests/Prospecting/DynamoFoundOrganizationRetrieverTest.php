@@ -160,6 +160,17 @@ class DynamoFoundOrganizationRetrieverTest extends ApiTestCase
         $this->assertSame([[$globex->id()->value, 'Globex', 'Strasbourg', 48.58], [$acme->id()->value, 'Acme SAS', null, null]], array_map(static fn (FoundOrganization $organization): array => [$organization->id, $organization->fullName, $organization->city, $organization->latitude], $summaries));
     }
 
+    public function testTheOrganizationsNamedAreTheSummariesAskedFor(): void
+    {
+        $prospector = $this->aProspector();
+        $acme = $this->prospect($prospector, 'Acme SAS');
+        $umbrella = $this->prospect($this->aProspector(), 'Umbrella');
+
+        $named = self::service(OrganizationSummaryRetriever::class)->named($prospector->accountId, [$umbrella->id(), $acme->id()]);
+
+        $this->assertSame([[$acme->id()->value, 'Acme SAS']], array_map(static fn (FoundOrganization $organization): array => [$organization->id, $organization->fullName], $named->organizations));
+    }
+
     private function aProspector(): Prospector
     {
         return new Prospector(new MemberId(self::newIdentity()), new AccountId(self::newIdentity()));
