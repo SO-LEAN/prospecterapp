@@ -755,6 +755,7 @@ use Tests\Core\Double\InMemoryLoginEmailHolders;
 use Tests\Core\Double\InMemoryLoginEmails;
 use Tests\Core\Double\InMemoryLoginEmailVerifications;
 use Tests\Core\Double\InMemoryMailImportsRetriever;
+use Tests\Core\Double\InMemoryMeetingPlaceRetriever;
 use Tests\Core\Double\InMemoryMemberPresentationRetriever;
 use Tests\Core\Double\InMemoryMemberRepository;
 use Tests\Core\Double\InMemoryMemberRetriever;
@@ -1796,7 +1797,7 @@ final class Application
     {
         $kept = new KeptMeetingPlace();
 
-        return $this->ask(new ProposeMeetingPlaceHandler($this->organizationSheetRetriever, $this->prospectors, $this->contactOrganizations), $query, $kept) ? $kept->place : null;
+        return $this->ask(new ProposeMeetingPlaceHandler(new InMemoryMeetingPlaceRetriever($this->database), $this->prospectors), $query, $kept) ? $kept->place : null;
     }
 
     public function viewOverlappingExchanges(ViewOverlappingExchanges $query): ?OverlappingExchanges
