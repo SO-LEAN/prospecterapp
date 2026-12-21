@@ -79,6 +79,12 @@ final class MemberContext implements Context
         $this->application->dispatch(new RegisterAMember($this->application->signedIn(), $newcomer, $this->application->newIdentity(), $loginEmail, Vocabulary::roles($values['rôles']), $this->application->now()));
     }
 
+    #[Given(':name a activé un second facteur')]
+    public function heTurnedASecondFactorOn(string $name): void
+    {
+        $this->application->secondFactors->turnOn($this->scenario->memberIdOf($name));
+    }
+
     #[When('je réinitialise le second facteur de :name')]
     public function iResetTheSecondFactorOf(string $name): void
     {
@@ -241,6 +247,17 @@ final class MemberContext implements Context
     public function theRefusalSaysTheMemberIsUnknown(string $name): void
     {
         Expect::same([ErrorType::NotFound, sprintf('Member %s not found', $this->scenario->memberIdOf($name))], [$this->application->refusal()?->type, $this->application->refusal()?->getMessage()]);
+    }
+
+    #[Then('le refus dit que :name n\'a pas de second facteur à réinitialiser')]
+    public function theRefusalSaysThereIsNoSecondFactorToReset(string $name): void
+    {
+        $refusal = $this->application->refusal();
+
+        Expect::same(
+            [ErrorType::NotPossibleInItsState, 'noSecondFactorToReset', 'The member has no second factor to reset', UseCaseRefused::WHOLE_REQUEST, ['member' => (string) $this->scenario->memberIdOf($name)]],
+            [$refusal?->type, $refusal?->reason, $refusal?->getMessage(), $refusal?->field, $refusal?->context],
+        );
     }
 
     #[Then('le refus dit que le membre :name est retiré du compte')]

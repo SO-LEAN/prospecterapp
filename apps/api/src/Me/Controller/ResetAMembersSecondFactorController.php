@@ -42,6 +42,7 @@ final readonly class ResetAMembersSecondFactorController
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
     #[OA\Response(response: 403, description: 'I am not an administrator of my account (`administratorsOnly`)', content: new ProblemContent())]
     #[OA\Response(response: 404, description: 'No member of my account has this id, or they are removed (`unknownMember`)', content: new ProblemContent())]
+    #[OA\Response(response: 409, description: 'The member never turned a second factor on, or it was already reset (`noSecondFactorToReset`)', content: new ProblemContent())]
     public function __invoke(string $member, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new ResetAMembersSecondFactor(administratorId: $user->memberId(), memberId: $member, executedAt: $this->clock->now()));

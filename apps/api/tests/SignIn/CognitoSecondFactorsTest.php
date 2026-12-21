@@ -13,11 +13,38 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\App\Base\ApiTestCase;
 
 /**
- * Accounts asks Cognito to forget a member's second factor: the member signs in with their password alone again.
+ * Accounts asks Cognito whether a member turned their authenticator app on, and to forget a member's second factor: the member signs in with their password alone again.
  */
 final class CognitoSecondFactorsTest extends ApiTestCase
 {
+    public function testAMemberWhoTurnedTheirAuthenticatorAppOnHasASecondFactor(): void
+    {
+        $member = $this->aMemberWithTheirAuthenticatorAppOn();
+
+        $this->assertTrue(new CognitoSecondFactors(self::service(AuthenticatorApps::class))->isOn(new MemberId($member)));
+    }
+
+    public function testAMemberWhoNeverTurnedTheirAuthenticatorAppOnHasNoSecondFactor(): void
+    {
+        $member = self::newIdentity();
+        self::service(Credentials::class)->register($member, 'camille@exemple.fr', 'analytical-engine');
+
+        $this->assertFalse(new CognitoSecondFactors(self::service(AuthenticatorApps::class))->isOn(new MemberId($member)));
+    }
+
     public function testAResetSecondFactorIsNoLongerAskedForAtSignIn(): void
+    {
+        $member = $this->aMemberWithTheirAuthenticatorAppOn();
+
+        $this->assertTrue(self::service(AuthenticatorApps::class)->isOn($member), 'the app kept on before');
+
+        new CognitoSecondFactors(self::service(AuthenticatorApps::class))->reset(new MemberId($member));
+
+        $this->assertFalse(self::service(Credentials::class)->authenticatorAppIsOn($member));
+        $this->assertFalse(self::service(AuthenticatorApps::class)->isOn($member), 'the app kept on is forgotten');
+    }
+
+    private function aMemberWithTheirAuthenticatorAppOn(): string
     {
         $member = self::newIdentity();
         self::service(Credentials::class)->register($member, 'camille@exemple.fr', 'analytical-engine');
@@ -27,11 +54,6 @@ final class CognitoSecondFactorsTest extends ApiTestCase
             'SoftwareTokenMfaSettings' => ['Enabled' => true, 'PreferredMfa' => true],
         ]);
 
-        $this->assertTrue(self::service(AuthenticatorApps::class)->isOn($member), 'the app kept on before');
-
-        new CognitoSecondFactors(self::service(AuthenticatorApps::class))->reset(new MemberId($member));
-
-        $this->assertFalse(self::service(Credentials::class)->authenticatorAppIsOn($member));
-        $this->assertFalse(self::service(AuthenticatorApps::class)->isOn($member), 'the app kept on is forgotten');
+        return $member;
     }
 }

@@ -6264,6 +6264,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
+            /** @description The member never turned a second factor on, or it was already reset (`noSecondFactorToReset`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
         };
     };
     patch_api_me_revise_organization_identity: {

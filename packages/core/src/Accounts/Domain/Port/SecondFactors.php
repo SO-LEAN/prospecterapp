@@ -11,6 +11,9 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
  */
 interface SecondFactors
 {
+    #[\NoDiscard]
+    public function isOn(MemberId $member): bool;
+
     /**
      * The member signs in with their password alone until they add a new second factor.
      */

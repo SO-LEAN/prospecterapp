@@ -14,8 +14,10 @@ use Prospecter\Core\Accounts\Domain\Event\SecondFactorReset;
 use Prospecter\Core\Accounts\Domain\Exception\AdministratorsOnly;
 use Prospecter\Core\Accounts\Domain\Exception\LoginEmailTaken;
 use Prospecter\Core\Accounts\Domain\Exception\MemberWithoutRole;
+use Prospecter\Core\Accounts\Domain\Exception\NoSecondFactorToReset;
 use Prospecter\Core\Accounts\Domain\Exception\OwnRemoval;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
+use Prospecter\Core\Accounts\Domain\Port\SecondFactors;
 use Prospecter\Core\Accounts\Domain\Rule\AdministrationRight;
 use Prospecter\Core\Accounts\Domain\Rule\WorkingRole;
 use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
@@ -141,11 +143,15 @@ final class Member implements ReleasesEvents
     /**
      * An administrator resets the second factor the member lost. The member signs in with their password alone until
      * they add a new one.
+     *
+     * @throws NoSecondFactorToReset
      */
-    public function resetSecondFactorBy(self $administrator, \DateTimeImmutable $at): void
+    public function resetSecondFactorBy(self $administrator, SecondFactors $secondFactors, \DateTimeImmutable $at): void
     {
         $this->ensureKnownTo($administrator);
         $administrator->ensureAdministratorTo('reset a member\'s second factor');
+        $this->ensureASecondFactorTurnedOnIn($secondFactors);
+        $secondFactors->reset($this->id);
         $this->recordThat(new SecondFactorReset($this->accountId, $administrator->id, $this->id, $at));
     }
 
@@ -239,6 +245,13 @@ final class Member implements ReleasesEvents
     {
         if (null === $this->removedAt || !$this->accountId->equals($account)) {
             throw LoginEmailTaken::byAMember();
+        }
+    }
+
+    private function ensureASecondFactorTurnedOnIn(SecondFactors $secondFactors): void
+    {
+        if (!$secondFactors->isOn($this->id)) {
+            throw NoSecondFactorToReset::of($this->id);
         }
     }
 

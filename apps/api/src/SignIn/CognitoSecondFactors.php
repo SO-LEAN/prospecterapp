@@ -16,6 +16,11 @@ final readonly class CognitoSecondFactors implements SecondFactors
     {
     }
 
+    public function isOn(MemberId $member): bool
+    {
+        return $this->authenticatorApps->isOn($member->value);
+    }
+
     public function reset(MemberId $member): void
     {
         $this->authenticatorApps->turnOff($member->value);

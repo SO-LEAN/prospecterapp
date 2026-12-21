@@ -9,6 +9,7 @@ Fonctionnalité: Réinitialiser le second facteur d'un membre
     Soit l'organisation "SOLEAN IT" qui utilise Prospecter
     Et "Michel" est administrateur de "SOLEAN IT"
     Et "Alan" est membre de "SOLEAN IT" sans le droit aux données personnelles
+    Et "Alan" a activé un second facteur
 
   Scénario: Un second facteur perdu
     Soit je suis connecté en tant que "Michel"
@@ -40,3 +41,10 @@ Fonctionnalité: Réinitialiser le second facteur d'un membre
     Et j'ai retiré "Alan" du compte
     Quand je réinitialise le second facteur de "Alan"
     Alors le refus dit que le membre "Alan" est inconnu
+
+  Scénario: Un membre sans second facteur n'a rien à réinitialiser
+    Soit "Ada" est membre de "SOLEAN IT" avec le droit aux données personnelles
+    Et je suis connecté en tant que "Michel"
+    Quand je réinitialise le second facteur de "Ada"
+    Alors le refus dit que "Ada" n'a pas de second facteur à réinitialiser
+    Et le second facteur de "Ada" reste le même
