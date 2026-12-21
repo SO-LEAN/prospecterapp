@@ -345,3 +345,24 @@ describe('the commits the CI judges', () => {
     expect(ciJudges(repository, 'HEAD').output).toMatch(/^Commit a1b2c3d: .*\nCommit c7d8e9f: .*\n$/)
   })
 })
+
+/** What the CI says of a pull request's title. */
+function ciJudgesTheTitle(title: string): Judgement {
+  const run = spawnSync('sh', [COMMIT_SUBJECT, '--title', title], { encoding: 'utf8' })
+  return { status: run.status, output: run.stdout + run.stderr }
+}
+
+describe("a pull request's title", () => {
+  it('is accepted when it follows the rule, though it has no body', () => {
+    expect(ciJudgesTheTitle('fix: refuse an empty name')).toEqual({ status: 0, output: '' })
+  })
+
+  it('is refused like a commit subject, the rule named', () => {
+    expect(ciJudgesTheTitle('feat: the opportunity has no notes')).toEqual({
+      status: 1,
+      output:
+        "The pull request's title breaks the rule of a commit's subject: the subject's first word, \"the\", is not a " +
+        'verb in the imperative: write the subject as an order, as in "fix: refuse an empty name".\n',
+    })
+  })
+})

@@ -1,0 +1,37 @@
+# A pull request's title follows the rule of a commit's subject (docs/architecture/workflow.md). The script that the
+# commit-msg hook and the CI run on the commits judges it when the pull request is opened, and again when its title or
+# its commits change. The title, written by anyone, is only read from the environment. dev's merge queue requires the
+# check too, so a group passes it at once: its pull requests' titles were judged before they were queued.
+name: Pull request title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+    branches: [dev]
+  merge_group:
+    types: [checks_requested]
+
+concurrency:
+  group: pull-request-title-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Judged before the queue
+        if: github.event_name == 'merge_group'
+        run: echo "Each pull request's title was judged before it was queued"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+
+      - name: Judge the title as a commit's subject
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: make/commit-subject.sh --title "$TITLE"

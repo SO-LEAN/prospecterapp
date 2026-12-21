@@ -4,6 +4,7 @@
 # commits of a branch. The messages git writes itself need neither.
 #   make/commit-subject.sh <message file>           the hook: the message git is about to commit
 #   make/commit-subject.sh --commits <revisions>    the CI: each commit these revisions list (git log), merges aside
+#   make/commit-subject.sh --title <title>          the CI: a pull request's title, as a commit's subject
 TYPES="feat fix refactor chore docs test"
 MAX_LENGTH=72
 # the words a statement starts with, never an order: its determiners and its conjunctions
@@ -146,9 +147,11 @@ EOF
 	return $broken
 }
 
-if [ "$1" = --commits ]; then
+case $1 in
+--commits)
 	shift
 	check_commits "$@"
-else
-	check_message "$1"
-fi
+	;;
+--title) check_subject "$2" "The pull request's title breaks the rule of a commit's subject: " ;;
+*) check_message "$1" ;;
+esac
