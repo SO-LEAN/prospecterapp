@@ -21,6 +21,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\Core\Double\AccountsHosts;
 use Tests\Core\Double\ConnectorsConnectedCalendars;
 use Tests\Core\Double\InMemoryConnectionRepository;
+use Tests\Core\Double\InMemoryConnectionStateRetriever;
 use Tests\Core\Double\InMemoryDatabase;
 use Tests\Core\Double\InMemoryMemberRetriever;
 
@@ -39,7 +40,7 @@ final class LinkAvailabilityTest extends TestCase
         $database = new InMemoryDatabase();
         self::connectTheCalendarOfTheHost($database);
         $links = new LinkAvailability(
-            new ConnectorsConnectedCalendars(new WhichHaveAConnectedCalendarHandler(new InMemoryConnectionRepository($database))),
+            new ConnectorsConnectedCalendars(new WhichHaveAConnectedCalendarHandler(new InMemoryConnectionStateRetriever($database))),
             new AccountsHosts(new ViewMembersHandler(new InMemoryMemberRetriever($database))),
         );
 

@@ -515,6 +515,21 @@ Fonctionnalité: Le langage publié des contextes
       | moi |
     Alors Connectors ne répond aucun
 
+  Scénario: Connectors répond sans compter un agenda à reconnecter demandé avant un agenda connecté
+    Soit le client Google "client-solean" de secret "secret-solean" sert "SOLEAN IT"
+    Et "Ada Lovelace" est membre de "SOLEAN IT" sans le droit aux données personnelles
+    Et "Alan Turing" est membre de "SOLEAN IT" sans le droit aux données personnelles
+    Et je suis connecté en tant que "Ada Lovelace"
+    Et mon compte Google est connecté
+    Et Google refuse mon jeton
+    Et je suis connecté en tant que "Alan Turing"
+    Et mon compte Google est connecté
+    Quand un autre contexte demande à Connectors lesquels ont un agenda connecté :
+      | Ada Lovelace |
+      | Alan Turing  |
+    Alors Connectors répond :
+      | Alan Turing |
+
   Scénario: Un compte inconnu n'a aucun fait
     Quand un autre contexte demande à Prospecting 10 faits des organisations d'un compte inconnu
     Alors Prospecting ne répond aucun fait
