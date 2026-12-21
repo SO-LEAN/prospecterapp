@@ -63,6 +63,15 @@ class DynamoDesignatedContactRetrieverTest extends ApiTestCase
         $this->assertSame($ada->id()->value, $this->retriever()->withEmail($this->account, new Email('ada@acme.test'))?->value);
     }
 
+    public function testEmailsDesignateTheContactsHavingThemByTheirReservations(): void
+    {
+        $ada = $this->aContact('Ada', 'Lovelace', new ContactDetails(new Email('ada@acme.test')));
+
+        $designated = $this->retriever()->withEmails($this->account, [new Email('ada@acme.test'), new Email('nobody@acme.test')]);
+
+        $this->assertEquals(['ada@acme.test' => $ada->id()], $designated);
+    }
+
     public function testAPhoneNumberDesignatesEveryContactHavingIt(): void
     {
         $grace = $this->aContact('Grace', 'Hopper', new ContactDetails(phoneNumber: PhoneNumber::of('06 12 34 56 78')));
@@ -89,7 +98,7 @@ class DynamoDesignatedContactRetrieverTest extends ApiTestCase
 
         $anotherAccount = new AccountId(self::newIdentity());
 
-        $this->assertSame([null, null], [$this->retriever()->withReference($anotherAccount, self::profile()), $this->retriever()->withEmail($anotherAccount, new Email('ada@acme.test'))]);
+        $this->assertSame([null, null, []], [$this->retriever()->withReference($anotherAccount, self::profile()), $this->retriever()->withEmail($anotherAccount, new Email('ada@acme.test')), $this->retriever()->withEmails($anotherAccount, [new Email('ada@acme.test')])]);
     }
 
     private function retriever(): DesignatedContactRetriever

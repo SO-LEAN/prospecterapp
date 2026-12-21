@@ -37,6 +37,21 @@ final readonly class DynamoDesignatedContactRetriever implements DesignatedConta
         return $this->holderOf(PersonalDataKeys::email($accountId, Purpose::Prospecting, $email->value), PersonalDataKeys::EMAIL);
     }
 
+    /**
+     * @param list<Email> $emails
+     */
+    public function withEmails(AccountId $accountId, array $emails): array
+    {
+        $emailsByReservation = array_combine(array_map(static fn (Email $email): string => PersonalDataKeys::email($accountId, Purpose::Prospecting, $email->value), $emails), array_map(static fn (Email $email): string => $email->value, $emails));
+        $reservations = $this->personalDataTable->items(array_map(static fn (string $reservation): array => [$reservation, PersonalDataKeys::EMAIL], array_keys($emailsByReservation)));
+        $contacts = [];
+        foreach ($reservations as $reservation) {
+            $contacts[$emailsByReservation[Typed::string($reservation['PK'])]] = new PersonId(Typed::string($reservation['ownerId']));
+        }
+
+        return $contacts;
+    }
+
     public function withPhoneNumber(AccountId $accountId, PhoneNumber $phoneNumber): array
     {
         $keys = SearchIndexes::withPhoneNumber($this->personalDataTable, PersonalDataKeys::scopeOf($accountId, Purpose::Prospecting), $phoneNumber);

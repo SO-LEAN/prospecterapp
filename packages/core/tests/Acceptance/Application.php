@@ -1053,7 +1053,7 @@ final class Application
         $this->contactPageRetriever = new InMemoryContactPageRetriever($database);
         $this->viewMembersService = new ViewMembersHandler($this->memberRetriever);
         $this->whichAreContactsService = new WhichAreContactsHandler($this->persons);
-        $this->whichContactsHaveTheseEmailsService = new WhichContactsHaveTheseEmailsHandler($this->persons);
+        $this->whichContactsHaveTheseEmailsService = new WhichContactsHaveTheseEmailsHandler($this->designatedContactRetriever);
         $this->whichAreProspectedService = new WhichAreProspectedHandler($this->organizations);
         $this->nameOrganizationsService = new NameOrganizationsHandler($this->foundOrganizationRetriever);
         $this->whichOrganizationsHaveTheseEmailsService = new WhichOrganizationsHaveTheseEmailsHandler($this->organizations);

@@ -46,15 +46,6 @@ interface PersonRepository
     public function isEmailUsed(AccountId $accountId, Purpose $purpose, Email $email, PersonId $except): bool;
 
     /**
-     * The account's contacts who have these emails.
-     *
-     * @param list<Email> $emails
-     *
-     * @return array<string, PersonId> the contact who has each email, keyed by the email; an email no contact has is absent
-     */
-    public function contactsHavingEmails(AccountId $accountId, array $emails): array;
-
-    /**
      * The account's other contact who holds this link, as a current or a former link, if any.
      */
     public function contactHoldingReference(AccountId $accountId, ExternalReference $reference, PersonId $except): ?Person;
