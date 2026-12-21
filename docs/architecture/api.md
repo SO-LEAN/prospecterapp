@@ -119,7 +119,7 @@ This document states the rules in force. The decision records (`docs/adr`) expla
     - its erasure;
     - its `attachments`: attached, downloaded through a link signed for a short time, and removed. The browser first sends the file with the `POST /api/uploads` form (ADR 0077).
 
-    `ExchangeComposition` composes an exchange (ADR 0217). Prospecting's query gives the exchange and the organization itself when it has no contact. Campaigns names its campaign (`CampaignNames`). Accounts and PersonalData name its contact and the members who logged, corrected and redacted it. `NotedOnceAnswers` names the same way the member who erased an exchange that a member logs again.
+    `ExchangeComposition` composes an exchange (ADR 0217). Prospecting's query gives the exchange, with the organization itself when it has no contact. Its presenter asks the exchange what it offers the reader at the query's moment, and after a move at the moment it was moved from. Campaigns names its campaign (`CampaignNames`). Accounts and PersonalData name its contact and the members who logged, corrected and redacted it. `NotedOnceAnswers` names the same way the member who erased an exchange that a member logs again.
   - A contact is collected with its `organizationIds` (ADR 0042).
 - A controller is a `final readonly` class that extends nothing (ADR 0198). It receives its dependencies through its constructor (ADR 0044). `tests/Architecture/ControllersExtendNothingTest` fails otherwise.
   - It answers JSON (the link preview page apart, ADR 0259) through `Shared\JsonResponses`, which writes the data with the Serializer and the encoding options of a `JsonResponse`. No controller builds a `JsonResponse` itself, which would write it with `json_encode`. The same test fails otherwise.
