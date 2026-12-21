@@ -11,14 +11,14 @@ use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 
 /**
  * Reads an exchange's detail without restoring it (ADR 0088). The detail reads as its reader may read it
- * (`ExchangeReading`). It says what still needs redacting (`ExchangeConformity`). It also says what the exchange's
- * state offers its reader at the moment of reading (`ExchangePossibilities`). When the exchange was just moved, the detail
- * says whether it can move back to the moment it was moved from (`Exchange::isAMomentToCome`).
+ * (`ExchangeReading`). It says what still needs redacting (`ExchangeConformity`). An exchange without a contact comes
+ * with the sheet of the organization itself, while it is still known: stopping prospecting erases the organization at
+ * once and its exchanges later.
  */
 interface ExchangeDetailRetriever
 {
     /**
      * @throws UnknownExchange
      */
-    public function get(ExchangeId $id, Prospector $reader, \DateTimeImmutable $asOf, ?\DateTimeImmutable $movedFrom = null): ExchangeDetail;
+    public function get(ExchangeId $id, Prospector $reader): ExchangeDetail;
 }

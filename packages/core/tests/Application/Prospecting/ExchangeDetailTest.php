@@ -134,7 +134,6 @@ final class ExchangeDetailTest extends TestCase
             redactedAt: $redactedAt,
             attachments: $attachments,
             hiddenAttachments: $hiddenAttachments,
-            possibleIntents: [],
         );
     }
 }

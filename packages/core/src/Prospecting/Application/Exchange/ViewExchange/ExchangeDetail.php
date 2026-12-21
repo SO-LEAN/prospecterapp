@@ -30,15 +30,16 @@ use Prospecter\Core\Prospecting\Domain\Rule\ExchangePossibilities;
  * - for every reader, the provider of the mailbox it was imported from, or none when it was not imported;
  * - the id the provider gives its message in the importing mailbox, which opens the message there. An exchange
  *   imported before Prospecter kept that id has none (ADR 0174);
- * - whether an AI created it.
+ * - whether an AI created it;
+ * - for an exchange without a contact, the organization itself while it is still known.
  */
 final readonly class ExchangeDetail
 {
     /**
-     * @param string|null            $contactPresence by the values of `ContactPresence`, none for the organization itself
-     * @param list<string>           $organizationIds the organizations it is kept for
-     * @param list<AttachmentDetail> $attachments     the files attached to it, in the order they were attached
-     * @param list<string>           $possibleIntents names of what its state offers its reader now: CorrectExchange, CorrectText, CorrectVenue, Redact, EraseExchange, AttachFile, RemoveAttachment, MarkExchangeDone, MarkExchangeMissed, MoveExchange, MoveExchangeBack, CancelExchange
+     * @param string|null            $contactPresence    by the values of `ContactPresence`, none for the organization itself
+     * @param list<string>           $organizationIds    the organizations it is kept for
+     * @param list<AttachmentDetail> $attachments        the files attached to it, in the order they were attached
+     * @param OrganizationSheet|null $organizationItself the organization an exchange without a contact is held with, while it is still known
      */
     public function __construct(
         public string $id,
@@ -67,7 +68,6 @@ final readonly class ExchangeDetail
         public ?\DateTimeImmutable $redactedAt,
         public array $attachments,
         public int $hiddenAttachments,
-        public array $possibleIntents,
         public ?string $campaignId = null,
         public bool $bookedByLink = false,
         public ?string $importedFrom = null,

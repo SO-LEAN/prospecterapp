@@ -14,24 +14,21 @@ use Prospecter\Core\Prospecting\Application\Port\ExchangeDetailRetriever;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownExchange;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
 use Prospecter\Core\Prospecting\Domain\Model\Attachment;
-use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\ContactPresence;
 use Prospecter\Core\Prospecting\Domain\Model\Exchange;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
-use Prospecter\Core\Prospecting\Domain\Model\ExchangeIntent;
-use Prospecter\Core\Prospecting\Domain\Model\ExchangeSituation;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangeConformity;
-use Prospecter\Core\Prospecting\Domain\Rule\ExchangePossibilities;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangeReading;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Origin;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads an exchange's detail from the item `EXCHANGE#<id>` / `EXCHANGE` that `DynamoExchangeRepository` writes,
- * without restoring the exchange (ADR 0088). It reads the exchange as its reader may read it. It adds what is to
- * redact, and what the exchange's state offers the reader at the moment of reading. The core's rules decide both.
+ * without restoring the exchange (ADR 0088). It reads the exchange as its reader may read it, and adds what is to
+ * redact. The core's rules decide both. For an exchange without a contact, it also reads the sheet of the organization
+ * itself.
  */
 final readonly class DynamoExchangeDetailRetriever implements ExchangeDetailRetriever
 {
@@ -39,12 +36,12 @@ final readonly class DynamoExchangeDetailRetriever implements ExchangeDetailRetr
     {
     }
 
-    public function get(ExchangeId $id, Prospector $reader, \DateTimeImmutable $asOf, ?\DateTimeImmutable $movedFrom = null): ExchangeDetail
+    public function get(ExchangeId $id, Prospector $reader): ExchangeDetail
     {
         $item = $this->prospectingTable->item(ExchangeKeys::exchange($id->value), ExchangeKeys::EXCHANGE) ?? throw UnknownExchange::identifiedBy($id);
         $document = Typed::document($item['exchange']);
 
-        return self::detailOf($document, $reader, $asOf, $movedFrom, $this->organizationItselfOf($document));
+        return self::detailOf($document, $reader, $this->organizationItselfOf($document));
     }
 
     /**
@@ -69,15 +66,12 @@ final readonly class DynamoExchangeDetailRetriever implements ExchangeDetailRetr
     /**
      * @param array<string, mixed> $document
      */
-    private static function detailOf(array $document, Prospector $reader, \DateTimeImmutable $asOf, ?\DateTimeImmutable $movedFrom, ?OrganizationSheet $organizationItself): ExchangeDetail
+    private static function detailOf(array $document, Prospector $reader, ?OrganizationSheet $organizationItself): ExchangeDetail
     {
         $facts = Typed::document($document['facts']);
-        $occurredAt = Documents::momentOf(Typed::string($facts['occurredAt']));
-        $channel = Typed::string($facts['channel']);
         $status = ExchangeDocument::statusOf($document);
         $text = Typed::stringOrNull($facts['text']);
         $contact = Typed::stringOrNull($document['contact']);
-        $createdBy = Typed::string($document['createdBy']);
         $correction = ExchangeDocument::correctionOf($document['lastCorrection'] ?? null);
         $redacted = ExchangeDocument::correctionOf($document['redacted'] ?? null);
         $contactForgotten = Typed::bool($document['contactForgotten'] ?? false);
@@ -91,9 +85,9 @@ final readonly class DynamoExchangeDetailRetriever implements ExchangeDetailRetr
             accountId: Typed::string($document['accountId']),
             personId: $contact,
             contactPresence: ContactPresence::ofTheContact(null !== $contact, $contactForgotten)?->value,
-            channel: $channel,
+            channel: Typed::string($facts['channel']),
             direction: Typed::string($facts['direction']),
-            occurredAt: $occurredAt,
+            occurredAt: Documents::momentOf(Typed::string($facts['occurredAt'])),
             status: $status->value,
             canceller: ExchangeDocument::cancellerOf($document),
             durationInMinutes: ExchangeDocument::durationInMinutesOf($facts),
@@ -105,7 +99,7 @@ final readonly class DynamoExchangeDetailRetriever implements ExchangeDetailRetr
             textToRedact: ExchangeConformity::isTextToRedact(null !== $text, $contactForgotten, null !== $redacted),
             toRedact: ExchangeConformity::isToRedact($contactForgotten, null !== $redacted, [] !== $attachments),
             organizationIds: Typed::strings($document['keptFor']),
-            createdBy: $createdBy,
+            createdBy: Typed::string($document['createdBy']),
             createdAt: Documents::momentOf(Typed::string($document['createdAt'])),
             correctedBy: $correction?->by->value,
             correctedAt: $correction?->at,
@@ -113,7 +107,6 @@ final readonly class DynamoExchangeDetailRetriever implements ExchangeDetailRetr
             redactedAt: $redacted?->at,
             attachments: array_map(static fn (Attachment $attachment): AttachmentDetail => new AttachmentDetail($attachment->id->value, $attachment->name, $attachment->size, $attachment->mediaType, $attachmentsToRedact), $read),
             hiddenAttachments: count($attachments) - count($read),
-            possibleIntents: array_map(static fn (ExchangeIntent $intent): string => $intent->name, ExchangePossibilities::given(new ExchangeSituation(count($attachments), ExchangeConformity::awaitsRedaction($contactForgotten, null !== $redacted), $status, $occurredAt <= $asOf, $createdBy === $reader->id->value, Channel::from($channel), null !== $movedFrom && Exchange::isAMomentToCome($movedFrom, $asOf)))),
             campaignId: Typed::stringOrNull($document['campaignId'] ?? null),
             bookedByLink: Typed::bool($document['bookedByLink'] ?? false),
             importedFrom: null === $importedFrom ? null : Typed::string($importedFrom['provider']),

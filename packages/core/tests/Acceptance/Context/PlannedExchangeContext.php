@@ -86,7 +86,7 @@ final class PlannedExchangeContext implements Context
         $detail = $this->application->viewExchange(new ViewExchange($this->application->signedIn(), $this->scenario->theExchange(), $this->application->now(), $this->movedFrom));
         $detail = Expect::present($detail, sprintf('The exchange was expected, got: %s', $this->application->refusal()?->getMessage()));
 
-        Expect::same('peux' === $may, in_array('MoveExchangeBack', $detail->possibleIntents, true));
+        Expect::same('peux' === $may, in_array('MoveExchangeBack', $detail->possibleIntentsFor($this->application->signedIn(), $this->application->now(), $this->movedFrom), true));
     }
 
     #[Then('elle n\'est plus dans ses échanges à venir')]
