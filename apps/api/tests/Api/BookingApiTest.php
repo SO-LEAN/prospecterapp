@@ -156,6 +156,17 @@ class BookingApiTest extends ApiTestCase
         $this->assertSame('Europe/Paris', $page['timeZone']);
     }
 
+    public function testAPublicPageShowsItsHostsPicture(): void
+    {
+        $code = $this->anOpenPage();
+        $picture = self::recordAt($this->uploadImage('/api/me/picture'), 'picture');
+
+        $this->signOut();
+        $page = $this->requestJson('GET', '/api/booking-pages/'.$code);
+
+        $this->assertSame($picture, self::recordAt($page, 'host', 'picture'));
+    }
+
     public function testAPublicPageShowsTheLogoOfItsHostsAccount(): void
     {
         $administrator = $this->bearerOf($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
