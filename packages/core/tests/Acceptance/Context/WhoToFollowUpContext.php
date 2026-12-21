@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Core\Acceptance\Context;
 
 use Behat\Behat\Context\Context;
+use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Prospecting\Application\Organization\ViewWhoToFollowUp\OrganizationToFollowUp;
@@ -63,6 +64,12 @@ final class WhoToFollowUpContext implements Context
         $organization = $this->toFollowUp($name);
 
         Expect::same(['missedCall', sprintf('%s à %s', $day, $time)], [$organization->reason, $organization->missedCallAt?->setTimezone($this->application->readerClock())->format('d/m/Y à G\hi')]);
+    }
+
+    #[Then('je relance dans cet ordre :')]
+    public function iFollowUpInThisOrder(TableNode $organizations): void
+    {
+        Expect::same($organizations->getColumn(0), array_map(static fn (OrganizationToFollowUp $organization): string => $organization->name, $this->answer()->organizations));
     }
 
     #[Then(':name n\'est pas à relancer')]
