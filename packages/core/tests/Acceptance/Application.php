@@ -1709,7 +1709,7 @@ final class Application
     {
         $kept = new KeptToDoList();
 
-        return $this->ask(new ViewOrganizationToDosHandler($this->toDoListRetriever, $this->organizationSheetRetriever), $query, $kept) ? $kept->toDos : null;
+        return $this->ask(new ViewOrganizationToDosHandler($this->toDoListRetriever), $query, $kept) ? $kept->toDos : null;
     }
 
     public function listOrganizationContacts(ListOrganizationContacts $query): ?OrganizationContacts

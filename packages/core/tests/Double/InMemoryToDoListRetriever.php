@@ -6,6 +6,7 @@ namespace Tests\Core\Double;
 
 use Prospecter\Core\Prospecting\Application\Port\ToDoListRetriever;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
+use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownToDo;
 use Prospecter\Core\Prospecting\Domain\Model\CalendarPeriod;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
@@ -39,6 +40,15 @@ final readonly class InMemoryToDoListRetriever implements ToDoListRetriever
     public function keptFor(OrganizationId $organization): array
     {
         return $this->inList(static fn (State $state): bool => array_any($state->listOf('keptFor', OrganizationId::class), $organization->equals(...)));
+    }
+
+    public function ofOrganization(OrganizationId $organization): array
+    {
+        if (null === $this->database->organization($organization->value)) {
+            throw UnknownOrganization::identifiedBy($organization);
+        }
+
+        return ToDoInList::inOrder($this->keptFor($organization));
     }
 
     public function stillToDoBy(MemberId $holder): array
