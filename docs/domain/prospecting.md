@@ -234,7 +234,7 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
   - `Attachment`, an exchange's files: `AttachFile`, `RemoveAttachment`, `DownloadAttachment`, `KeepImportedAttachment`, `DiscardAttachmentsOfErasedExchange`, `DiscardRemovedAttachment`;
   - `ToDo`, the to-dos: `NoteToDo`, `NoteOrganizationToDo`, `ReviseToDo`, `TickOffToDo`, `UntickToDo`, `EraseToDo`, `ViewToDo`, `ViewToDos`, `ViewOrganizationToDos`, `ViewMyToDos`, `StopKeepingToDo`, `EraseToDoLeftWithoutOrganization`, `EraseToDoOfForgottenContact`, `KeepToDoOfAttachedContact`, `TransferToDo`. The output port its lists share, `ToDoListOutput`, and its presenter `KeptToDoList` sit at its root;
   - `Facts`, the facts published to the other contexts (ADR 0099): `ListExchangeFacts`, `ListOrganizationFacts`, `PublishExchangeFacts`, `PublishOrganizationFacts`;
-  - at the application's root, what several modules read: `OrganizationSheet` and its `PossibleDuplicate`, `ExchangeInTimeline`, `ToDoList` and its `ToDoInList`, `ContactToAttachInList`. The policies are in `Policy/` and the ports in `Port/`.
+  - at the application's root, what several modules read: `OrganizationSheet` and its `PossibleDuplicate`, `ExchangeInTimeline`, `ToDoInList`, `ContactToAttachInList`. The policies are in `Policy/` and the ports in `Port/`.
 - The reactions are policies, in `Application/Policy`: each one turns an event into the command named below, `<Intent>Policy` for the command `<Intent>` (ADR 0203).
 - Organizations and contacts:
   - the organizations an account prospects (`Organization`), and `StopProspecting`;
@@ -292,5 +292,5 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
   - in an organization's timeline, an exchange's contact is present, removed from it or forgotten (`ContactPresence`). The timeline counts those to redact. `ViewExchangesToRedact` lists them alone.
 - To-dos (`ToDo`, `Due`, ADR 0113). `ToDo::noted()` creates one from the member's `Gesture`, a contact or organization correspondent, and a `Task` (its text and when it is due):
   - `NoteToDo` for a contact, kept for its organizations, and `NoteOrganizationToDo` for the organization itself. Then `ReviseToDo`, `TickOffToDo`, `UntickToDo` and `EraseToDo`;
-  - `ViewToDo`, `ViewToDos` (a contact), `ViewOrganizationToDos` (an organization and its contacts) and `ViewMyToDos` (those a member still has to do). `ToDoList` orders them, read through the `ToDoListRetriever` port;
+  - `ViewToDo`, `ViewToDos` (a contact), `ViewOrganizationToDos` (an organization and its contacts) and `ViewMyToDos` (those a member still has to do). Each one's retriever returns the list whole, in order (`ToDoInList::inOrder()`, the `ToDoListRetriever` port). It refuses a person who is no contact of the reader's account, and an organization no longer prospected;
   - they are erased with their last organization (`StopKeepingToDo`, `ToDoLeftWithoutOrganization`, `EraseToDoLeftWithoutOrganization`). They are also erased with their contact (`ContactForgotten` sends one `EraseToDoOfForgottenContact` per to-do).
