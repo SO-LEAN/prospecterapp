@@ -40,6 +40,15 @@ Fonctionnalité: Joindre des fichiers à un échange
     Quand je joins "un-de-trop.pdf" à cet échange
     Alors c'est refusé : "An exchange can hold at most 10 attachments"
 
+  Scénario: Un échange plein ne propose plus de joindre un fichier
+    Soit 10 fichiers sont joints à cet échange
+    Quand je consulte cet échange
+    Alors je peux sur l'échange :
+      | corriger l'échange       |
+      | corriger le texte        |
+      | supprimer l'échange      |
+      | retirer une pièce jointe |
+
   Scénario: Un envoi est joint une seule fois
     Soit "planning.xlsx" est joint à cet échange
     Quand je joins encore le même envoi à cet échange

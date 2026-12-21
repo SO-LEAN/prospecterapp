@@ -21,7 +21,6 @@ use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ViewExchange;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeFacts;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
-use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\Core\Acceptance\Expect;
 use Tests\Core\Acceptance\Vocabulary;
@@ -152,11 +151,7 @@ final class ExchangeDetailContext implements Context
     #[Then('il est avec :')]
     public function itIsWith(TableNode $table): void
     {
-        $exchange = $this->viewed();
-        $organizationItself = $this->application->viewExchangeOrganizationItself(new ViewExchange($this->application->signedIn(), $this->scenario->theExchange(), $this->application->now()));
-        $interlocutor = null === $exchange->personId ? (string) $organizationItself?->fullName : $this->scenario->nameOfPersonAsRead(new PersonId($exchange->personId));
-
-        Expect::same(Vocabulary::rows($table), ['interlocuteur' => $interlocutor]);
+        Expect::same(Vocabulary::rows($table), ['interlocuteur' => $this->interlocutorOf($this->viewed())]);
     }
 
     #[Then('je peux sur l\'échange :')]
@@ -204,12 +199,13 @@ final class ExchangeDetailContext implements Context
     }
 
     /**
-     * The contact the exchange was with. Otherwise, the organization itself, the only one the exchange is kept for.
+     * The contact the exchange was with. Otherwise, the organization itself, as the detail names it while it is still
+     * known.
      */
     private function interlocutorOf(ExchangeDetail $exchange): string
     {
         return null === $exchange->personId
-            ? $this->scenario->nameOf(new OrganizationId($exchange->organizationIds[0] ?? ''))
+            ? (string) $this->application->viewExchangeOrganizationItself(new ViewExchange($this->application->signedIn(), $exchange->id, $this->application->now()))?->fullName
             : $this->scenario->nameOfPersonAsRead(new PersonId($exchange->personId));
     }
 }
