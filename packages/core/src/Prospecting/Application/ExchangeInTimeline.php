@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Prospecter\Core\Prospecting\Application;
 
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
+use Prospecter\Core\Prospecting\Domain\Model\ExchangeIntent;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeSituation;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
+use Prospecter\Core\Prospecting\Domain\Rule\ExchangePossibilities;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
@@ -53,6 +55,19 @@ final readonly class ExchangeInTimeline
         public ?string $importedFrom = null,
         public bool $createdByAnAI = false,
     ) {
+    }
+
+    /**
+     * What the exchange offers its reader at the moment of reading, as its state allows it (`ExchangePossibilities`).
+     *
+     * @param string $readerId the id of the member who reads it
+     *
+     * @return list<string> the names of its `ExchangeIntent`s
+     */
+    #[\NoDiscard]
+    public function possibleIntentsFor(string $readerId, \DateTimeImmutable $at): array
+    {
+        return array_map(static fn (ExchangeIntent $intent): string => $intent->name, ExchangePossibilities::given($this->situationFor(new MemberId($readerId), $at)));
     }
 
     /**

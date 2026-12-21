@@ -27,7 +27,7 @@ final readonly class ViewOrganizationTimelineHandler implements QueryHandler
         $prospector = $this->prospectors->prospectorFrom(new MemberId($query->prospectorId));
         $organization = $this->organizationSheetRetriever->get(new OrganizationId($query->organizationId));
 
-        $timeline = $this->timelineRetriever->ofOrganization($organization, $prospector, $query->asOf, $query->after, $query->max)->offeringOnEachExchange($prospector->id, $query->asOf);
+        $timeline = $this->timelineRetriever->ofOrganization($organization, $prospector, $query->asOf, $query->after, $query->max);
 
         $output->present(new OrganizationTimeline($timeline, $organization));
     }

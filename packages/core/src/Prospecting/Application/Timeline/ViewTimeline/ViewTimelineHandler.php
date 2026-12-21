@@ -31,6 +31,6 @@ final readonly class ViewTimelineHandler implements QueryHandler
         $timeline = $this->timelineRetriever->ofContact($contact, $prospector, $query->asOf, $query->after, $query->max);
         $offered = array_map(static fn (TimelineIntent $intent): string => $intent->name, $this->contactOrganizations->timelineIntentsOf($contact, $prospector));
 
-        $output->present($timeline->offering($offered)->offeringOnEachExchange($prospector->id, $query->asOf));
+        $output->present($timeline->offering($offered));
     }
 }

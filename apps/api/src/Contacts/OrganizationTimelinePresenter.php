@@ -8,13 +8,18 @@ use App\Contacts\Resource\OrganizationTimelineLinksResource;
 use App\Prospecting\Resource\ExchangeResource;
 use App\Prospecting\TimelineResourceFactory;
 use App\Shared\Links;
+use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\OrganizationTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\OrganizationTimelineOutput;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationTimeline\ViewOrganizationTimeline;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationUpcomingExchanges\ViewOrganizationUpcomingExchanges;
 
 /**
  * Presents what Prospecting shows of a slice of an organization's timeline, or of its exchanges to redact: each
- * exchange with its links, who took part, by ids, and Prospecting's own links on the timeline. The past timeline
- * names its exchanges' campaigns as Campaigns named them for this call. One presenter serves one call (ADR 0085, 0217).
+ * exchange with its links, who took part, by ids, and Prospecting's own links on the timeline. On the timeline and
+ * what is to come, each exchange offers what its state allows its reader at the query's moment. A line to redact
+ * offers nothing. The past timeline names its exchanges' campaigns as Campaigns named them for this call. One
+ * presenter serves one call (ADR 0085, 0217).
  */
 final class OrganizationTimelinePresenter implements OrganizationTimelineOutput
 {
@@ -30,13 +35,15 @@ final class OrganizationTimelinePresenter implements OrganizationTimelineOutput
     public private(set) OrganizationTimelineLinksResource $links;
 
     /**
-     * @param array{string, string, string} $routes        the list's route, the route that logs an exchange and the route that plans one
-     * @param array<string, string>         $campaignNames by campaign id
+     * @param array{string, string, string}              $routes        the list's route, the route that logs an exchange and the route that plans one
+     * @param \Closure(ExchangeInTimeline): list<string> $offered       what each exchange offers its reader, by name
+     * @param array<string, string>                      $campaignNames by campaign id
      */
     private function __construct(
         private readonly array $routes,
         private readonly TimelineResourceFactory $timelineResourceFactory,
         private readonly Links $routing,
+        private readonly \Closure $offered,
         private readonly array $campaignNames = [],
     ) {
     }
@@ -44,19 +51,27 @@ final class OrganizationTimelinePresenter implements OrganizationTimelineOutput
     /**
      * @param array<string, string> $campaignNames by campaign id, as Campaigns names them (`CampaignNames`)
      */
-    public static function ofTheTimeline(TimelineResourceFactory $timelines, Links $links, array $campaignNames): self
+    public static function ofTheTimeline(TimelineResourceFactory $timelines, Links $links, ViewOrganizationTimeline $query, array $campaignNames): self
     {
-        return new self(self::ROUTES, $timelines, $links, $campaignNames);
+        return new self(self::ROUTES, $timelines, $links, self::offeredTo($query->prospectorId, $query->asOf), $campaignNames);
     }
 
-    public static function ofWhatIsToCome(TimelineResourceFactory $timelines, Links $links): self
+    public static function ofWhatIsToCome(TimelineResourceFactory $timelines, Links $links, ViewOrganizationUpcomingExchanges $query): self
     {
-        return new self(self::UPCOMING_ROUTES, $timelines, $links);
+        return new self(self::UPCOMING_ROUTES, $timelines, $links, self::offeredTo($query->prospectorId, $query->asOf));
     }
 
     public static function ofTheExchangesToRedact(TimelineResourceFactory $timelines, Links $links): self
     {
-        return new self(self::TO_REDACT_ROUTES, $timelines, $links);
+        return new self(self::TO_REDACT_ROUTES, $timelines, $links, static fn (): array => []);
+    }
+
+    /**
+     * @return \Closure(ExchangeInTimeline): list<string>
+     */
+    private static function offeredTo(string $readerId, \DateTimeImmutable $at): \Closure
+    {
+        return static fn (ExchangeInTimeline $exchange): array => $exchange->possibleIntentsFor($readerId, $at);
     }
 
     public function present(OrganizationTimeline $organizationTimeline): void
@@ -66,7 +81,7 @@ final class OrganizationTimelinePresenter implements OrganizationTimelineOutput
         $subject = ['id' => $organizationTimeline->organization->id];
 
         foreach ($timeline->exchanges as $exchange) {
-            $this->exchanges[$exchange->id] = $this->timelineResourceFactory->createExchange($exchange, $timeline->exchangeIntents[$exchange->id] ?? [], $this->campaignNames);
+            $this->exchanges[$exchange->id] = $this->timelineResourceFactory->createExchange($exchange, ($this->offered)($exchange), $this->campaignNames);
         }
 
         $links = $this->timelineResourceFactory->createLinks($this->routes, $subject, $timeline);

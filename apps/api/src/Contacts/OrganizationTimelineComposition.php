@@ -56,9 +56,10 @@ final readonly class OrganizationTimelineComposition
     public function read(string $reader, OrganizationSheet $organization, ?string $after = null): OrganizationTimelineResource
     {
         $kept = new KeptOrganizationTimeline();
-        $this->viewOrganizationTimeline->__invoke(new ViewOrganizationTimeline(prospectorId: $reader, organizationId: $organization->id, asOf: $this->clock->now(), after: $after), $kept);
+        $query = new ViewOrganizationTimeline(prospectorId: $reader, organizationId: $organization->id, asOf: $this->clock->now(), after: $after);
+        $this->viewOrganizationTimeline->__invoke($query, $kept);
         $timeline = $kept->timeline ?? throw new \LogicException('The organization timeline presented nothing');
-        $presenter = OrganizationTimelinePresenter::ofTheTimeline($this->timelines, $this->links, $this->campaignNames->of($organization->accountId, $timeline->timeline->campaignIds()));
+        $presenter = OrganizationTimelinePresenter::ofTheTimeline($this->timelines, $this->links, $query, $this->campaignNames->of($organization->accountId, $timeline->timeline->campaignIds()));
         $presenter->present($timeline);
         $mail = new OrganizationMailPresenter($this->links, $this->intentLinks, $organization->id);
         $this->viewMailCatchUpIntents->__invoke(ViewMailCatchUpIntents::ofOrganization($reader, $organization->id), $mail);
@@ -71,8 +72,9 @@ final readonly class OrganizationTimelineComposition
      */
     public function readUpcoming(string $reader, OrganizationSheet $organization, ?string $after = null): OrganizationTimelineResource
     {
-        $presenter = OrganizationTimelinePresenter::ofWhatIsToCome($this->timelines, $this->links);
-        $this->viewOrganizationUpcomingExchanges->__invoke(new ViewOrganizationUpcomingExchanges(prospectorId: $reader, organizationId: $organization->id, asOf: $this->clock->now(), after: $after), $presenter);
+        $query = new ViewOrganizationUpcomingExchanges(prospectorId: $reader, organizationId: $organization->id, asOf: $this->clock->now(), after: $after);
+        $presenter = OrganizationTimelinePresenter::ofWhatIsToCome($this->timelines, $this->links, $query);
+        $this->viewOrganizationUpcomingExchanges->__invoke($query, $presenter);
 
         return $this->withItsPersons($reader, $presenter);
     }
