@@ -54,6 +54,11 @@ final class FollowUpSheetTest extends TestCase
         $this->assertFalse($this->sheet(plannedAt: [new \DateTimeImmutable('2026-11-26 09:00 UTC')])->hasNextStepAsOf(new \DateTimeImmutable(self::READING)));
     }
 
+    public function testAnExchangePlannedAtTheMomentIsNoNextStep(): void
+    {
+        $this->assertFalse($this->sheet(plannedAt: [new \DateTimeImmutable(self::READING)])->hasNextStepAsOf(new \DateTimeImmutable(self::READING)));
+    }
+
     public function testAnOpenToDoIsANextStep(): void
     {
         $this->assertTrue($this->sheet(openToDos: 1)->hasNextStepAsOf(new \DateTimeImmutable(self::READING)));
