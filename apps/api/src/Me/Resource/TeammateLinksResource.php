@@ -23,7 +23,7 @@ final readonly class TeammateLinksResource
         #[OA\Property(description: 'Read what they still have in progress, before removing them. Offered with `remove`', nullable: false)]
         #[Offers('api_me_team_member_removal')]
         public ?LinkResource $removal = null,
-        #[OA\Property(description: 'Reset the second factor they lost. Only an administrator gets it, on every member', nullable: false)]
+        #[OA\Property(description: 'Reset the second factor they lost. Only an administrator gets it, on every member but themselves who turned a second factor on', nullable: false)]
         #[Offers('api_me_team_reset_second_factor')]
         public ?LinkResource $resetSecondFactor = null,
     ) {

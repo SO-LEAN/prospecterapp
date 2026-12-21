@@ -27,19 +27,22 @@ Fonctionnalité: Voir mon équipe
       | inscrire un membre |
 
   Scénario: Seul un administrateur inscrit un membre, change les rôles d'un membre, réinitialise son second facteur et le retire
-    Soit je suis connecté en tant que "Alan"
+    Soit "Michel" a activé un second facteur
+    Et je suis connecté en tant que "Alan"
     Quand je consulte mon équipe
     Alors je ne peux rien sur mon équipe
     Et je ne peux rien sur les membres de mon équipe
 
-  Scénario: Un administrateur change les rôles et réinitialise le second facteur de chaque membre, les siens compris, et retire chaque autre membre
-    Soit je suis connecté en tant que "Michel"
+  Scénario: Un administrateur change les rôles de chaque membre, les siens compris, retire chaque autre membre et réinitialise le second facteur des autres membres qui l'ont activé
+    Soit "Michel" a activé un second facteur
+    Et "Ada" a activé un second facteur
+    Et je suis connecté en tant que "Michel"
     Quand je consulte mon équipe
     Alors je peux sur les membres de mon équipe :
       | membre | gestes                                                         |
-      | Michel | changer ses rôles, réinitialiser son second facteur             |
+      | Michel | changer ses rôles                                               |
       | Ada    | changer ses rôles, le retirer, réinitialiser son second facteur |
-      | Alan   | changer ses rôles, le retirer, réinitialiser son second facteur |
+      | Alan   | changer ses rôles, le retirer                                   |
 
   Scénario: Les membres d'un autre compte ne sont pas de mon équipe
     Soit l'organisation "ACME" qui utilise Prospecter
