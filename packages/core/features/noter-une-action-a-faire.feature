@@ -76,3 +76,22 @@ Fonctionnalité: Noter une action à faire
       | texte            | faite |
       | Envoyer mon CV   | oui   |
       | Préparer la démo | oui   |
+
+  Scénario: Les actions à faire d'une personne qui n'est pas un contact du compte sont introuvables
+    Soit l'organisation "Concurrent" qui utilise Prospecter
+    Et l'organisation "Initech" appartient à "Concurrent"
+    Et le contact "Linus Torvalds" de "Initech"
+    Quand je consulte les actions à faire de "Linus Torvalds"
+    Alors c'est introuvable, pour la raison "unknownContact"
+
+  Scénario: Les actions à faire d'un contact à rattacher d'un autre compte sont introuvables
+    Soit "Grace Hopper" (grace@initech.test) a pris une visio avec moi le 20/11/2026 à 14h00
+    Et l'organisation "Concurrent" qui utilise Prospecter
+    Et je suis connecté en tant que prospecteur de "Concurrent"
+    Quand je consulte les actions à faire de "Grace Hopper"
+    Alors c'est introuvable, pour la raison "unknownContact"
+
+  Scénario: Les actions à faire d'une organisation qu'on ne prospecte plus sont introuvables
+    Soit j'arrête de prospecter "ACME"
+    Quand je consulte les actions à faire de "ACME"
+    Alors c'est introuvable, pour la raison "unknownOrganization"
