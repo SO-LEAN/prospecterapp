@@ -113,6 +113,21 @@ class TaggedContactsApiTest extends ApiTestCase
         $this->assertSame([$this->grace], array_column(self::recordsAt($this->requestJson('GET', '/api/tagged-contacts?tags=CAMPAIGN_149'), 'items'), 'id'));
     }
 
+    public function testAPageWhoseContactsWereAllJustErasedGivesWayToTheNextOne(): void
+    {
+        $erased = array_map(fn (int $rank): string => $this->aContact('Contact', 'N'.$rank, []), range(1, self::PAGE));
+        $this->deliverThroughTheOutbox();
+
+        foreach ($erased as $contact) {
+            $this->requestJson('DELETE', '/api/contacts/'.$contact);
+        }
+
+        $found = $this->requestJson('GET', '/api/tagged-contacts?tags=CAMPAIGN_149');
+        $this->assertSame([$this->grace, $this->ada], array_column(self::recordsAt($found, 'items'), 'id'));
+        $this->assertSame(self::PAGE + 2, $found['found']);
+        $this->assertArrayNotHasKey('next', self::recordAt($found, '_links'));
+    }
+
     #[DataProvider('refusedSelections')]
     public function testASelectionOfTagsThatMakesNoSearchIsRefused(string $tags, string $reason): void
     {
