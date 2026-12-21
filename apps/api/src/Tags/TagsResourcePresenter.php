@@ -9,7 +9,7 @@ use App\Tags\Resource\TagLinksResource;
 use App\Tags\Resource\TagResource;
 use App\Tags\Resource\TagsLinksResource;
 use App\Tags\Resource\TagsResource;
-use Prospecter\Core\Campaigns\Application\Tagging\ViewOrganizationTags\OrganizationTagsResponse;
+use Prospecter\Core\Campaigns\Application\Port\OrganizationTagSources;
 use Prospecter\Core\Campaigns\Application\Tagging\ViewOrganizationTags\ViewOrganizationTagsOutput;
 
 /**
@@ -27,7 +27,7 @@ final class TagsResourcePresenter implements ViewOrganizationTagsOutput
     }
 
     /**
-     * @param list<OrganizationTagsResponse> $organizations the requested organization, which the voter found prospected
+     * @param list<OrganizationTagSources> $organizations the requested organization, which the voter found prospected
      */
     public function present(array $organizations): void
     {
@@ -36,7 +36,7 @@ final class TagsResourcePresenter implements ViewOrganizationTagsOutput
 
         $this->resource = new TagsResource(
             array_map(fn (string $name): TagResource => new TagResource($name, new TagLinksResource($this->links->to('api_organizations_take_off_tag', [...$id, 'tag' => ltrim($name, self::MARK)]))), $organization->tags),
-            $organization->automatic,
+            $organization->geographicTags(),
             new TagsLinksResource($this->links->to('api_organizations_tags', $id), $this->links->to('api_organizations_tag', $id)),
         );
     }

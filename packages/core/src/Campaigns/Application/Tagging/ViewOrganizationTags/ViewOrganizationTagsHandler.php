@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Campaigns\Application\Tagging\ViewOrganizationTags;
 
-use Prospecter\Core\Campaigns\Application\Port\OrganizationTagSources;
 use Prospecter\Core\Campaigns\Application\Port\TagsRetriever;
-use Prospecter\Core\Campaigns\Domain\Model\Locality;
 use Prospecter\Core\Campaigns\Domain\Model\OrganizationId;
 use Prospecter\Core\Campaigns\Domain\Port\Taggers;
 use Prospecter\Core\Campaigns\Domain\Service\TaggableHolders;
@@ -33,11 +31,6 @@ final readonly class ViewOrganizationTagsHandler implements QueryHandler
         $accountId = $this->taggers->accountOf(new MemberId($query->memberId));
         $organizations = array_map(static fn (string $organization): OrganizationId => new OrganizationId($organization), $query->organizationIds);
         $prospected = $this->holders->prospectedAmong($accountId, $organizations);
-        $output->present(array_map(self::responseOf(...), $this->tagsRetriever->sourcesOfOrganizations($accountId, $prospected)));
-    }
-
-    private static function responseOf(OrganizationTagSources $sources): OrganizationTagsResponse
-    {
-        return new OrganizationTagsResponse($sources->organizationId, $sources->tags, array_map(strval(...), Locality::read($sources->locality)->geographicTags()));
+        $output->present($this->tagsRetriever->sourcesOfOrganizations($accountId, $prospected));
     }
 }
