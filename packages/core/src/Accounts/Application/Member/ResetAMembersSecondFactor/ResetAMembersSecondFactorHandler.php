@@ -23,8 +23,7 @@ final readonly class ResetAMembersSecondFactorHandler implements CommandHandler
     {
         $administrator = $this->members->get(new MemberId($command->administratorId));
         $member = $this->members->get(new MemberId($command->memberId));
-        $member->resetSecondFactorBy($administrator, $command->executedAt);
-        $this->secondFactors->reset($member->id());
+        $member->resetSecondFactorBy($administrator, $this->secondFactors, $command->executedAt);
         $this->publishWhatHappenedTo($member);
     }
 }

@@ -35,6 +35,19 @@ class TeamSecondFactorResetApiTest extends ApiTestCase
         $this->assertFalse(self::service(Credentials::class)->authenticatorAppIsOn($member));
     }
 
+    public function testAMemberWhoNeverTurnedASecondFactorOnHasNoneToReset(): void
+    {
+        $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
+        $member = $this->memberIdOf($this->aMemberOfTheFixtures('member', Role::User, Role::Prospector));
+
+        $problem = $this->requestJson('DELETE', sprintf('/api/me/team/members/%s/second-factor', $member));
+
+        $this->assertResponseStatusCodeSame(409);
+        $this->assertSame('noSecondFactorToReset', $problem['reason']);
+        $this->assertSame('The member has no second factor to reset', $problem['detail']);
+        $this->assertSame(['member' => $member], self::valueAt($problem, 'violations', 0, 'context'));
+    }
+
     /**
      * @param list<Role> $roles
      */

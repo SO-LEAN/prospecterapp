@@ -2044,6 +2044,8 @@ export const fr = {
     lastAdministrator:
       'Le compte garde au moins un administrateur : donnez d’abord ce rôle à un autre membre.',
     ownRemoval: 'Un administrateur ne se retire pas lui-même du compte : il en est le propriétaire.',
+    noSecondFactorToReset:
+      'Ce membre n’a pas activé la double authentification : il n’y a rien à réinitialiser.',
     organizationWithoutNameNorEmail: 'Renseignez au moins une raison sociale ou un e-mail.',
     contactToAttachOfAnother:
       'Seul le membre qui a rendez-vous avec ce contact s’en occupe jusqu’à son rattachement.',

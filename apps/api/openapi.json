@@ -831,6 +831,16 @@
                                 }
                             }
                         }
+                    },
+                    "409": {
+                        "description": "The member never turned a second factor on, or it was already reset (`noSecondFactorToReset`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
                     }
                 }
             }
