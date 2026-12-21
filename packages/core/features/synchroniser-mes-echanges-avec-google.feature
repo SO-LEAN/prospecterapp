@@ -70,7 +70,7 @@ Fonctionnalité: L'état de synchronisation de mes échanges planifiés
   Scénario: Une connexion à reconnecter laisse les échanges en attente
     Soit Google refuse désormais mon jeton
     Quand je planifie une visio avec "Ada Lovelace" le 17/11/2026 à 14h00
-    Alors elle est "en attente" de synchronisation
+    Alors elle attend que je reconnecte mon compte Google
     Quand je reconnecte mon compte Google
     Alors elle est "synchronisée"
 
@@ -78,7 +78,7 @@ Fonctionnalité: L'état de synchronisation de mes échanges planifiés
     Soit j'ai planifié une visio avec "Ada Lovelace" le 17/11/2026 à 14h00
     Et Google refuse désormais mon jeton
     Quand je la déplace au 18/11/2026 à 9h00
-    Alors elle est "en attente" de synchronisation
+    Alors elle attend que je reconnecte mon compte Google
 
   Scénario: Mon agenda « Prospecter » recréé reçoit de nouveau mes échanges à venir
     Soit j'ai planifié une visio avec "Ada Lovelace" le 17/11/2026 à 14h00
