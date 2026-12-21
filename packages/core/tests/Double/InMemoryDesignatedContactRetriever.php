@@ -33,6 +33,19 @@ final readonly class InMemoryDesignatedContactRetriever implements DesignatedCon
         return array_find($this->contactsOf($accountId), static fn (Person $person): bool => $person->contactDetails()->email?->value === $email->value)?->id();
     }
 
+    public function withEmails(AccountId $accountId, array $emails): array
+    {
+        $contacts = [];
+        foreach ($this->contactsOf($accountId) as $contact) {
+            $email = $contact->contactDetails()->email;
+            if (null !== $email && in_array($email, $emails, false)) {
+                $contacts[$email->value] = $contact->id();
+            }
+        }
+
+        return $contacts;
+    }
+
     public function withPhoneNumber(AccountId $accountId, PhoneNumber $phoneNumber): array
     {
         $calling = array_filter($this->contactsOf($accountId), static fn (Person $person): bool => $person->contactDetails()->phoneNumber?->value === $phoneNumber->value);

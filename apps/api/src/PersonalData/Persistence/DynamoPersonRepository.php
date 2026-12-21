@@ -93,23 +93,6 @@ final readonly class DynamoPersonRepository implements PersonRepository
         return null !== $holder && Typed::string($holder['ownerId']) !== $except->value;
     }
 
-    /**
-     * Finds the contacts through their emails' reservations among the account's contacts. It does not read the persons.
-     *
-     * @param list<Email> $emails
-     */
-    public function contactsHavingEmails(AccountId $accountId, array $emails): array
-    {
-        $emailsByKey = array_combine(array_map(static fn (Email $email): string => self::emailKey($accountId, Purpose::Prospecting, $email->value), $emails), array_map(static fn (Email $email): string => $email->value, $emails));
-        $reservations = $this->personalDataTable->items(array_map(static fn (string $key): array => [$key, self::EMAIL], array_keys($emailsByKey)));
-        $contacts = [];
-        foreach ($reservations as $reservation) {
-            $contacts[$emailsByKey[Typed::string($reservation['PK'])]] = new PersonId(Typed::string($reservation['ownerId']));
-        }
-
-        return $contacts;
-    }
-
     public function contactWithEmail(AccountId $accountId, Email $email): ?Person
     {
         $holder = Typed::stringOrNull($this->personalDataTable->item(self::emailKey($accountId, Purpose::Prospecting, $email->value), self::EMAIL)['ownerId'] ?? null);

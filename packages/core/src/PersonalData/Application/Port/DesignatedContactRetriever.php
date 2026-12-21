@@ -25,6 +25,13 @@ interface DesignatedContactRetriever
     public function withEmail(AccountId $accountId, Email $email): ?PersonId;
 
     /**
+     * @param list<Email> $emails
+     *
+     * @return array<string, PersonId> the contact who has each email, keyed by the email; an email no contact has is absent
+     */
+    public function withEmails(AccountId $accountId, array $emails): array;
+
+    /**
      * Returns the contacts who have this phone number. Several contacts may share it.
      *
      * @return list<PersonId>
