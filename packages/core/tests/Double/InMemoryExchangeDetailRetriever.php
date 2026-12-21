@@ -85,9 +85,6 @@ final readonly class InMemoryExchangeDetailRetriever implements ExchangeDetailRe
         );
     }
 
-    /**
-     * An exchange without a contact is held with the organization itself, read without it once it is no longer known.
-     */
     private function organizationItselfOf(Exchange $exchange): ?OrganizationSheet
     {
         $state = StateOf::the($exchange);
