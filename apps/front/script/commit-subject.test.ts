@@ -9,6 +9,9 @@ const COMMIT_SUBJECT = resolve('../../make/commit-subject.sh')
 
 const A_BODY = 'The member sees at once why the form refuses the name.'
 
+const TRAILERS =
+  'Refs SO-LEAN/prospecterapp-backlog#642\n\nCo-Authored-By: A developer <developer@example.com>\n'
+
 /**
  * Git's double for the CI's mode: a repository of commits, each a file named after its hash in $COMMITS, listed in the
  * file $COMMITS/order. It writes the arguments of each call on a line of the file $CALLS.
@@ -231,6 +234,49 @@ describe('an adverb before the verb', () => {
   })
 })
 
+describe('a message without a body', () => {
+  it('is refused by the hook, which asks for the why', () => {
+    expect(hookJudges('fix: refuse an empty name\n')).toEqual({
+      status: 1,
+      output: expect.stringMatching(
+        /^Commit refused: the message has no body: say in it why the commit is needed, after a blank line\.\n/,
+      ),
+    })
+  })
+
+  it('is refused when git shows the diff below the message (git commit --verbose)', () => {
+    const scissors =
+      '# ------------------------ >8 ------------------------\n# Do not modify or remove the line above.\n'
+
+    expect(
+      hookJudges(`fix: refuse an empty name\n\n${scissors}diff --git a/name.ts b/name.ts\n+refuse\n`).status,
+    ).toBe(1)
+  })
+
+  it('is refused when the subject is followed by its trailers only', () => {
+    expect(hookJudges(`fix: refuse an empty name\n\n${TRAILERS}`).status).toBe(1)
+  })
+
+  it('is refused by the CI, which names the commit', () => {
+    const repository = aRepository({ a1b2c3d: `fix: refuse an empty name\n\n${TRAILERS}` })
+
+    expect(ciJudges(repository, 'HEAD')).toEqual({
+      status: 1,
+      output:
+        'Commit a1b2c3d: the message has no body: say in it why the commit is needed, after a blank line.\n',
+    })
+  })
+})
+
+describe('a body followed by trailers', () => {
+  it('is accepted', () => {
+    expect(hookJudges(`fix: refuse an empty name\n\n${A_BODY}\n\n${TRAILERS}`)).toEqual({
+      status: 0,
+      output: '',
+    })
+  })
+})
+
 describe('a subject that breaks both rules', () => {
   it('is refused with both rules named', () => {
     expect(hookJudges(`refuse ${'a'.repeat(70)}\n\n${A_BODY}\n`).output).toMatch(
@@ -291,9 +337,9 @@ describe('the commits the CI judges', () => {
 
   it('are all judged, each named', () => {
     const repository = aRepository({
-      a1b2c3d: 'refuse an empty name\n',
+      a1b2c3d: `refuse an empty name\n\n${A_BODY}\n`,
       e4f5a6b: `fix: refuse an empty name\n\n${A_BODY}\n`,
-      c7d8e9f: 'refuse a blank name\n',
+      c7d8e9f: `refuse a blank name\n\n${A_BODY}\n`,
     })
 
     expect(ciJudges(repository, 'HEAD').output).toMatch(/^Commit a1b2c3d: .*\nCommit c7d8e9f: .*\n$/)
