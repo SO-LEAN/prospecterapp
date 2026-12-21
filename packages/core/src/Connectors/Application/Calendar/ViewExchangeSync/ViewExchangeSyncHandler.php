@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Connectors\Application\Calendar\ViewExchangeSync;
 
+use Prospecter\Core\Connectors\Application\Calendar\ExchangeInMyCalendar;
 use Prospecter\Core\Connectors\Application\Calendar\ExchangeSync;
 use Prospecter\Core\Connectors\Application\Port\ExchangeSyncRetriever;
-use Prospecter\Core\Connectors\Domain\Model\Connection;
 use Prospecter\Core\Connectors\Domain\Model\ExchangeId;
 use Prospecter\Core\Connectors\Domain\Model\Provider;
+use Prospecter\Core\Connectors\Domain\Port\AccountMembers;
 use Prospecter\Core\Connectors\Domain\Port\HeldExchanges;
-use Prospecter\Core\Connectors\Domain\Repository\ConnectionRepository;
-use Prospecter\Core\Connectors\Domain\Service\Members;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
@@ -25,32 +24,30 @@ final readonly class ViewExchangeSyncHandler implements QueryHandler
     private const Provider PROVIDER = Provider::Google;
 
     public function __construct(
-        private HeldExchanges $exchanges,
         private ExchangeSyncRetriever $exchangeSyncRetriever,
-        private ConnectionRepository $connections,
-        private Members $members,
+        private HeldExchanges $exchanges,
+        private AccountMembers $members,
     ) {
     }
 
     public function __invoke(ViewExchangeSync $query, ViewExchangeSyncOutput $output): void
     {
         $me = new MemberId($query->memberId);
-        $connection = $this->connections->find($me, self::PROVIDER);
+        $id = new ExchangeId($query->exchangeId);
+        $inMyCalendar = $this->exchangeSyncRetriever->inMyCalendar($id, $me, self::PROVIDER);
 
-        $output->present(null === $connection ? null : $this->syncOf(new ExchangeId($query->exchangeId), $me, $connection, $query->readAt));
+        $output->present(null === $inMyCalendar ? null : $this->syncOf($id, $me, $inMyCalendar, $query->readAt));
     }
 
-    private function syncOf(ExchangeId $id, MemberId $me, Connection $connection, \DateTimeImmutable $at): ?ExchangeSync
+    private function syncOf(ExchangeId $id, MemberId $me, ExchangeInMyCalendar $inMyCalendar, \DateTimeImmutable $at): ?ExchangeSync
     {
-        $kept = $this->exchangeSyncRetriever->find($id, $me);
+        $kept = $inMyCalendar->sync();
         if (null !== $kept) {
-            return $kept->withMyConnection($connection->isConnected());
+            return $kept;
         }
 
         $exchange = $this->exchanges->find($this->members->get($me)->accountId, $id);
 
-        return null !== $exchange && $exchange->isHeldBy($me) && $exchange->awaitsItsPushAt($at)
-            ? ExchangeSync::pending(self::PROVIDER->value, null, $connection->isConnected())
-            : null;
+        return null !== $exchange && $exchange->isHeldBy($me) && $exchange->awaitsItsPushAt($at) ? $inMyCalendar->pending() : null;
     }
 }

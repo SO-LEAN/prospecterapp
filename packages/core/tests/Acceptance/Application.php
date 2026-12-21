@@ -1472,7 +1472,7 @@ final class Application
     public function viewExchangeSync(string $exchange): ?KeptExchangeSync
     {
         $kept = new KeptExchangeSync();
-        $handler = new ViewExchangeSyncHandler($this->heldExchanges, new InMemoryExchangeSyncRetriever($this->database), $this->connections, $this->connectingMembers);
+        $handler = new ViewExchangeSyncHandler(new InMemoryExchangeSyncRetriever($this->database), $this->heldExchanges, $this->connectingAccountMembers);
 
         return $this->ask($handler, new ViewExchangeSync($this->signedIn(), $exchange, $this->now), $kept) ? $kept : null;
     }

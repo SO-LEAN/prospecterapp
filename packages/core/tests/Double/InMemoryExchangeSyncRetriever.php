@@ -23,7 +23,14 @@ final readonly class InMemoryExchangeSyncRetriever implements ExchangeSyncRetrie
     {
     }
 
-    public function find(ExchangeId $exchange, MemberId $member): ?ExchangeSync
+    public function inMyCalendar(ExchangeId $exchange, MemberId $member, Provider $provider): ?ExchangeInMyCalendar
+    {
+        $connection = $this->database->connectionsOf($member->value)[0] ?? null;
+
+        return null === $connection ? null : new ExchangeInMyCalendar($provider->value, StateOf::the($connection)->object('state', ConnectionState::class), $this->keptSync($exchange, $member));
+    }
+
+    private function keptSync(ExchangeId $exchange, MemberId $member): ?ExchangeSync
     {
         $entry = $this->database->calendarEntry($exchange->value);
         if (null === $entry || !$entry->member()->equals($member)) {
@@ -33,12 +40,5 @@ final readonly class InMemoryExchangeSyncRetriever implements ExchangeSyncRetrie
         $state = StateOf::the($entry);
 
         return new ExchangeSync($state->object('provider', Provider::class)->value, $state->object('state', SyncState::class)->value, $state->object('since', \DateTimeImmutable::class), $state->stringOrNull('reason'));
-    }
-
-    public function inMyCalendar(ExchangeId $exchange, MemberId $member, Provider $provider): ?ExchangeInMyCalendar
-    {
-        $connection = $this->database->connectionsOf($member->value)[0] ?? null;
-
-        return null === $connection ? null : new ExchangeInMyCalendar($provider->value, StateOf::the($connection)->object('state', ConnectionState::class), $this->find($exchange, $member));
     }
 }
