@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\App\Prospecting;
 
+use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\ContactMeetingPlace;
 use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\MeetingPlace;
 use Prospecter\Core\Prospecting\Application\Port\MeetingPlaceRetriever;
-use Prospecter\Core\Prospecting\Domain\Exception\ContactToAttachOfAnother;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownContact;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\ContactToAttach;
@@ -46,29 +46,29 @@ class DynamoMeetingPlaceRetrieverTest extends ApiTestCase
     {
         $acme = $this->prospectWithTheContact($this->prospector, new Address('12 rue de la Paix', '75002', 'Paris', 'FR'));
 
-        $this->assertEquals(new MeetingPlace($acme->id()->value, '12 rue de la Paix', '75002', 'Paris', 'FR'), $this->proposed());
+        $this->assertEquals(new ContactMeetingPlace(new MeetingPlace($acme->id()->value, '12 rue de la Paix', '75002', 'Paris', 'FR')), $this->proposed());
     }
 
     public function testAnOrganizationWithoutAnAddressIsPassedOver(): void
     {
-        $this->prospectWithTheContact($this->prospector, null);
-        $located = $this->prospectWithTheContact($this->prospector, new Address(city: 'Lyon'));
+        $this->prospectWithTheContact($this->prospector, null, new OrganizationId('01890000-0000-7000-8000-000000000002'));
+        $located = $this->prospectWithTheContact($this->prospector, new Address(city: 'Lyon'), new OrganizationId('01890000-0000-7000-8000-000000000001'));
 
-        $this->assertEquals(new MeetingPlace($located->id()->value, null, null, 'Lyon', null), $this->proposed());
+        $this->assertEquals(new ContactMeetingPlace(new MeetingPlace($located->id()->value, null, null, 'Lyon', null)), $this->proposed());
     }
 
     public function testNoPlaceIsProposedWhenNoOrganizationOfTheContactHasAnAddress(): void
     {
         $this->prospectWithTheContact($this->prospector, null);
 
-        $this->assertNull($this->proposed());
+        $this->assertEquals(new ContactMeetingPlace(null), $this->proposed());
     }
 
     public function testACountryAloneGivesNoPlace(): void
     {
         $this->prospectWithTheContact($this->prospector, new Address(country: 'FR'));
 
-        $this->assertNull($this->proposed());
+        $this->assertEquals(new ContactMeetingPlace(null), $this->proposed());
     }
 
     public function testAnotherAccountsOrganizationGivesNoPlace(): void
@@ -76,7 +76,7 @@ class DynamoMeetingPlaceRetrieverTest extends ApiTestCase
         $this->prospectWithTheContact($this->prospector, null);
         $this->prospectWithTheContact(new Prospector(new MemberId(self::newIdentity()), new AccountId(self::newIdentity())), new Address(city: 'Lyon'));
 
-        $this->assertNull($this->proposed());
+        $this->assertEquals(new ContactMeetingPlace(null), $this->proposed());
     }
 
     public function testAPersonNoOrganizationOfTheAccountNamesIsUnknown(): void
@@ -88,20 +88,12 @@ class DynamoMeetingPlaceRetrieverTest extends ApiTestCase
         $this->proposed();
     }
 
-    public function testNoPlaceIsProposedForAContactToAttachTheReaderHolds(): void
+    public function testAContactToAttachGivesNoPlaceAndTheirHolder(): void
     {
-        $this->contactToAttachMetBy($this->prospector);
+        $holder = new Prospector(new MemberId(self::newIdentity()), $this->prospector->accountId);
+        $this->contactToAttachMetBy($holder);
 
-        $this->assertNull($this->proposed());
-    }
-
-    public function testAContactToAttachAnotherMemberHoldsIsRefused(): void
-    {
-        $this->contactToAttachMetBy(new Prospector(new MemberId(self::newIdentity()), $this->prospector->accountId));
-
-        $this->expectExceptionObject(ContactToAttachOfAnother::untilAttached());
-
-        $this->proposed();
+        $this->assertEquals(new ContactMeetingPlace(null, $holder->id->value), $this->proposed());
     }
 
     public function testAnotherAccountsContactToAttachIsUnknown(): void
@@ -113,15 +105,15 @@ class DynamoMeetingPlaceRetrieverTest extends ApiTestCase
         $this->proposed();
     }
 
-    private function proposed(): ?MeetingPlace
+    private function proposed(): ContactMeetingPlace
     {
-        return self::service(MeetingPlaceRetriever::class)->proposedFor($this->contact, $this->prospector);
+        return self::service(MeetingPlaceRetriever::class)->proposedFor($this->contact, $this->prospector->accountId);
     }
 
-    private function prospectWithTheContact(Prospector $prospector, ?Address $address): Organization
+    private function prospectWithTheContact(Prospector $prospector, ?Address $address, ?OrganizationId $id = null): Organization
     {
         $at = new \DateTimeImmutable(self::NOW);
-        $organization = Organization::prospectedBy(new Gesture($prospector->accountId, $prospector->id, $at), new OrganizationId(self::newIdentity()), new StartingPoint(new LegalIdentity('ACME'), new ContactDetails()));
+        $organization = Organization::prospectedBy(new Gesture($prospector->accountId, $prospector->id, $at), $id ?? new OrganizationId(self::newIdentity()), new StartingPoint(new LegalIdentity('ACME'), new ContactDetails()));
         $organization->addContact($this->contact, $prospector->id, $at);
         $organization->relocateTo($address, null, $prospector->id, $at);
         self::service(OrganizationRepository::class)->save($organization);
