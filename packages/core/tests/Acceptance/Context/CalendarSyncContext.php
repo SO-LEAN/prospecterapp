@@ -105,6 +105,14 @@ final class CalendarSyncContext implements Context
         Expect::same(self::STATES[$state], $this->itsSync()?->state);
     }
 
+    #[Then('elle attend que je reconnecte mon compte Google')]
+    public function itWaitsForMyReconnection(): void
+    {
+        $sync = $this->itsSync();
+
+        Expect::same(['state' => 'pending', 'reason' => 'toReconnect'], ['state' => $sync?->state, 'reason' => $sync?->reason]);
+    }
+
     #[Then('/^Google a refusé son événement le (?<day>\S+) à (?<time>\S+)$/')]
     public function googleRefusedItsEvent(string $day, string $time): void
     {
