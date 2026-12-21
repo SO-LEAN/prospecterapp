@@ -94,6 +94,13 @@ final class BookSlotContext implements Context
         $this->expectBooked();
     }
 
+    #[Given('/^quelqu\'un vient de réserver par mon lien public le '.self::SLOT.' pour "(?<subject>[^"]+)"$/u')]
+    public function someoneJustBookedFor(string $day, string $time, string $subject): void
+    {
+        $this->book('call', $day, $time, email: 'quelqu.un@exemple.fr', subject: $subject);
+        $this->expectBooked();
+    }
+
     #[Given('/^on a réservé par mon lien public avec "(?<email>[^"]+)" le '.self::SLOT.'$/u')]
     public function someoneBookedWith(string $email, string $day, string $time): void
     {
@@ -181,11 +188,11 @@ final class BookSlotContext implements Context
         $this->answered = $this->application->viewAppointments(new ViewAppointments([$this->appointment ?? '', $this->application->newIdentity()]));
     }
 
-    #[Then('/^Booking répond (?<channel>un appel|une visio) avec moi le '.self::SLOT.' pour (?<minutes>\d+) minutes, réservé par "(?<firstName>\S+) (?<lastName>[^"]+)" au (?<phone>\S+) et à (?<email>\S+)$/u')]
-    public function bookingAnswers(string $channel, string $day, string $time, int $minutes, string $firstName, string $lastName, string $phone, string $email): void
+    #[Then('/^Booking répond (?<channel>un appel|une visio) avec moi le '.self::SLOT.' pour (?<minutes>\d+) minutes, réservé par "(?<firstName>\S+) (?<lastName>[^"]+)" au (?<phone>\S+) et à (?<email>\S+), pour "(?<subject>[^"]+)"$/u')]
+    public function bookingAnswers(string $channel, string $day, string $time, int $minutes, string $firstName, string $lastName, string $phone, string $email, string $subject): void
     {
         Expect::same(
-            [[$this->appointment, $this->application->signedIn(), $this->slot($day, $time)->format(\DATE_ATOM), $minutes, self::CHANNELS[$channel], $firstName, $lastName, $phone, $email, null]],
+            [[$this->appointment, $this->application->signedIn(), $this->slot($day, $time)->format(\DATE_ATOM), $minutes, self::CHANNELS[$channel], $firstName, $lastName, $phone, $email, $subject]],
             array_map(static fn (AppointmentResponse $answer): array => [$answer->appointmentId, $answer->hostId, $answer->startsAt->format(\DATE_ATOM), $answer->durationInMinutes, $answer->channel, $answer->firstName, $answer->lastName, $answer->phone, $answer->email, $answer->subject], $this->answered),
         );
     }
