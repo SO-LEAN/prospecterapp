@@ -44,7 +44,7 @@ This guide is alive: rules get added and sharpened as the code is improved, iter
   - A class's comment keeps three lines of prose at most, to say why: a constraint of the outside world, a business reason, a warning of consequences. It is the only comment that cites an ADR.
   - In a body, a why fits in one comment line, just above the line it explains.
   - In the front, a JSDoc block (on a function, a component, its props, a type, a constant) holds annotations only. A module's head keeps three lines of prose at most, and is the only comment that cites an ADR.
-- **A machine checks it.** PHPStan refuses the PHP deviations (`packages/phpstan-rules/CommentsSayWhatCodeCannotRule`, identifiers `prospecter.comment.*`). A Vitest test refuses the front's (`apps/front/lint/comments.test.ts`), because Biome keeps no baseline. The deviations written before the rule wait in baselines: each PHP project's `phpstan-baseline.neon` and the front's `lint/comments.baseline.json`. A new deviation fails, and so does a listed one that no longer occurs: run `make baseline` after removing one.
+- **A machine checks it.** PHPStan refuses the PHP deviations (`packages/phpstan-rules/CommentsSayWhatCodeCannotRule`, identifiers `prospecter.comment.*`). A Vitest test refuses the front's (`apps/front/lint/comments.test.ts`), because Biome keeps no baseline. The deviations older than the rule are listed in baselines: each PHP project's `phpstan-baseline.neon` and the front's `lint/comments.baseline.json`. A new deviation fails, and so does a listed one that no longer occurs: run `make baseline` after removing one.
 - A comment must be true: update or delete it with the code.
 
 ## 4. Formatting

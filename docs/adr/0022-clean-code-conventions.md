@@ -39,5 +39,5 @@ This accepted record is amended by the maintainer's decision, as an exception to
 - In a body, a why fits in one comment line, just above the line it explains.
 - The front follows the same rule: a JSDoc block holds annotations only, and a module's head keeps three lines of prose at most and is its only comment that cites an ADR.
 - PHPStan checks the PHP code (`packages/phpstan-rules/CommentsSayWhatCodeCannotRule`). Biome keeps no baseline, so a Vitest test checks the front (`apps/front/lint/comments.test.ts`).
-- The deviations written before the rule are listed in baselines: each PHP project's `phpstan-baseline.neon` and the front's `lint/comments.baseline.json`. A new deviation fails `make ci`, and so does a listed deviation that no longer occurs, so the baselines only shrink. `make baseline` writes them again.
+- The deviations older than the rule are listed in baselines: each PHP project's `phpstan-baseline.neon` and the front's `lint/comments.baseline.json`. A new deviation fails `make ci`, and so does a listed deviation that no longer occurs, so the baselines only shrink. `make baseline` rewrites them.
 - Implemented by: `packages/phpstan-rules/CommentsSayWhatCodeCannotRule.php`, `packages/core/tests/PHPStan/CommentsSayWhatCodeCannotRuleTest.php`, `apps/front/lint/comments.test.ts`, the baselines.

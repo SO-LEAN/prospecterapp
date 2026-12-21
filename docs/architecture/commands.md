@@ -58,7 +58,7 @@ Run these from the repository root. `make` alone lists the commands. A new targe
   - `make mutation-merge PART=<part> SHARDS=<folder> DIR=<folder>` writes in `DIR` the summary of a part's shards, from their artifacts, each in a folder of its own under `SHARDS`, and keeps those folders. The CI publishes it as the artifact `mutation-<part>`.
 - `make lint`: `FILTER=<paths from the root>` lints only those paths, each with its project's tools. The PHP lint caches live in each project's `var/cache/` and take a few seconds once warm (`docs/architecture/monorepo.md`).
 - `make fix`: fixes what the linters can fix, the spaces of the French labels included (`docs/architecture/front.md`). `FILTER=<paths from the root>` fixes only those paths, each with its project's tools and the rules that `make lint` checks. Without it, `make fix` fixes every project.
-- `make baseline`: writes again the lists of the comments written before the rule that refuses them (`docs/architecture/clean-code.md`, section 3): PHPStan's baseline of the core, the API and the storage, and the front's `lint/comments.baseline.json`. Run it after removing such a comment: a listed comment that no longer occurs fails the lint and the tests too.
+- `make baseline`: rewrites the baselines that list the comments older than their rule (`docs/architecture/clean-code.md`, section 3): PHPStan's baseline for the core, the API and the storage, and the front's `lint/comments.baseline.json`. Run it after removing such a comment: a listed comment that no longer occurs fails the lint and the tests too.
 
 ## Decision records and the API contract
 
