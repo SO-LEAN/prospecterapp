@@ -1,3 +1,4 @@
 #!/bin/sh
-# Refuses a commit whose subject has no conventional type or is over 72 characters (make/commit-subject.sh)
+# Refuses a commit whose message breaks the rule: a subject without a conventional type, not in the imperative or over
+# 72 characters, a message without a body (make/commit-subject.sh)
 exec "$(git rev-parse --show-toplevel)/make/commit-subject.sh" "$1"

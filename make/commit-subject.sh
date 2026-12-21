@@ -1,7 +1,8 @@
 #!/bin/sh
-# The rule of a commit's subject (docs/architecture/workflow.md): a conventional type, then an imperative subject of 72
-# characters at most. The commit-msg hook checks the message being written, the CI the commits of a branch.
-#   make/commit-subject.sh <message file>           the hook: the subject of the message git is about to commit
+# The rule of a commit's message (docs/architecture/workflow.md): a conventional type, then an imperative subject of 72
+# characters at most, then a body that gives the why. The commit-msg hook checks the message being written, the CI the
+# commits of a branch. The messages git writes itself need neither.
+#   make/commit-subject.sh <message file>           the hook: the message git is about to commit
 #   make/commit-subject.sh --commits <revisions>    the CI: each commit these revisions list (git log), merges aside
 TYPES="feat fix refactor chore docs test"
 MAX_LENGTH=72
@@ -86,16 +87,43 @@ check_subject() {
 	return $breaks
 }
 
-# the first line that is neither empty nor a comment of git's template
-subject_of_message() {
-	grep -v '^#' "$1" | grep -m 1 -v '^[[:space:]]*$'
+# the message in the file $1, without the comments of git's template nor the diff that git commit --verbose shows
+message_in() {
+	sed '/^# -* >8 -*$/,$d' "$1" | grep -v '^#'
+}
+
+# the first line of the message $1 that is not empty
+subject_of() {
+	printf '%s\n' "$1" | grep -m 1 -v '^[[:space:]]*$'
+}
+
+# whether the message $1 has a line after its subject that is neither empty nor a trailer (Refs, Co-Authored-By...)
+has_a_body() {
+	printf '%s\n' "$1" | awk '
+		/^([A-Za-z][A-Za-z0-9-]*: |Refs )/ && subject { next }
+		NF && subject { found = 1 }
+		NF { subject = 1 }
+		END { exit !found }'
+}
+
+# prints each rule the message $1 breaks, prefixed by $2
+check_commit_message() {
+	subject=$(subject_of "$1")
+	written_by_git "$subject" && return 0
+	refused=0
+	check_subject "$subject" "$2" || refused=1
+	if ! has_a_body "$1"; then
+		echo "${2}the message has no body: say in it why the commit is needed, after a blank line."
+		refused=1
+	fi
+	return $refused
 }
 
 # an empty message is git's to refuse
 check_message() {
-	subject=$(subject_of_message "$1")
-	[ -n "$subject" ] || return 0
-	check_subject "$subject" "Commit refused: " && return 0
+	message=$(message_in "$1")
+	[ -n "$(subject_of "$message")" ] || return 0
+	check_commit_message "$message" "Commit refused: " && return 0
 	echo "Your message is kept in $1."
 	return 1
 }
@@ -110,7 +138,7 @@ check_commits() {
 			echo "Commit $commit: \"$subject\" is still to squash: git rebase --autosquash origin/dev."
 			broken=1
 		else
-			check_subject "$subject" "Commit $commit: " || broken=1
+			check_commit_message "$(git log -1 --format=%B "$commit")" "Commit $commit: " || broken=1
 		fi
 	done <<EOF
 $commits

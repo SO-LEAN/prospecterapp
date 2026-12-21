@@ -485,5 +485,5 @@ secrets-branch: ## Fail when a commit of the branch since dev holds a secret or 
 
 # The CI catches the commits pushed without the commit-msg hook. It checks only the commits in neither dev nor main,
 # so a release or a hotfix already on main is not checked again.
-commit-subjects: ## Fail when a commit of the branch, in neither dev nor main, has no conventional type or a subject over 72 characters
+commit-subjects: ## Fail when a commit of the branch, in neither dev nor main, has no conventional type, a subject not in the imperative or over 72 characters, or no body
 	@make/commit-subject.sh --commits HEAD --not origin/dev origin/main
