@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Exchange\ViewExchange;
 
+use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\ContactPresence;
 use Prospecter\Core\Prospecting\Domain\Model\Exchange;
@@ -72,6 +73,7 @@ final readonly class ExchangeDetail
         public ?string $importedFrom = null,
         public ?string $providerMessageId = null,
         public bool $createdByAnAI = false,
+        public ?OrganizationSheet $organizationItself = null,
     ) {
     }
 

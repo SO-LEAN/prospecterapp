@@ -17,6 +17,7 @@ use Prospecter\Core\Prospecting\Domain\Model\Canceller;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\ContactCorrespondent;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
+use Prospecter\Core\Prospecting\Domain\Model\Correspondent;
 use Prospecter\Core\Prospecting\Domain\Model\Direction;
 use Prospecter\Core\Prospecting\Domain\Model\Duration;
 use Prospecter\Core\Prospecting\Domain\Model\Exchange;
@@ -25,11 +26,17 @@ use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeIntent;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Prospecting\Domain\Model\Noting;
+use Prospecter\Core\Prospecting\Domain\Model\Organization;
+use Prospecter\Core\Prospecting\Domain\Model\OrganizationCorrespondent;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Prospecter\Core\Prospecting\Domain\Model\RecipientCorrespondent;
 use Prospecter\Core\Prospecting\Domain\Model\RecipientInCampaign;
+use Prospecter\Core\Prospecting\Domain\Model\StartingPoint;
 use Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository;
+use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
+use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
+use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -160,6 +167,35 @@ class DynamoExchangeDetailRetrieverTest extends ApiTestCase
         yield 'done' => ['done'];
     }
 
+    public function testAnExchangeWithTheOrganizationItselfGivesItsSheet(): void
+    {
+        $organization = $this->prospected();
+
+        $organizationItself = $this->detailOf($this->notedWith(new OrganizationCorrespondent($organization->id())), $this->me)->organizationItself;
+
+        $this->assertSame([$organization->id()->value, 'ACME'], [$organizationItself?->id, $organizationItself?->fullName]);
+    }
+
+    public function testAnExchangeWithAnOrganizationNoLongerKnownGivesNone(): void
+    {
+        $this->assertNull($this->detailOf($this->notedWith(new OrganizationCorrespondent(new OrganizationId(self::newIdentity()))), $this->me)->organizationItself);
+    }
+
+    public function testAnExchangeWithAContactGivesNoOrganizationItself(): void
+    {
+        $exchange = $this->notedWith(new ContactCorrespondent(new ContactId(self::newIdentity()), [$this->prospected()->id()]));
+
+        $this->assertNull($this->detailOf($exchange, $this->me)->organizationItself);
+    }
+
+    private function prospected(): Organization
+    {
+        $organization = Organization::prospectedBy(new Gesture($this->me->accountId, $this->me->id, new \DateTimeImmutable(self::NOW)), new OrganizationId(self::newIdentity()), new StartingPoint(new LegalIdentity('ACME'), new ContactDetails()));
+        self::service(OrganizationRepository::class)->save($organization);
+
+        return $organization;
+    }
+
     public function testAnExchangeNotedInACampaignNamesItsCampaign(): void
     {
         $campaign = new CampaignId(self::newIdentity());
@@ -195,7 +231,12 @@ class DynamoExchangeDetailRetrieverTest extends ApiTestCase
 
     private function noted(): Exchange
     {
-        $exchange = Exchange::noted(new Gesture($this->me->accountId, $this->me->id, new \DateTimeImmutable(self::NOW)), new ExchangeId(self::newIdentity()), new ContactCorrespondent(new ContactId(self::newIdentity()), [new OrganizationId(self::newIdentity())]), Noting::of(new ExchangeFacts(Channel::Call, Direction::Inbound, new \DateTimeImmutable('2026-10-10 09:00 UTC'), 'Rappeler lundi'), ExchangeStatus::Done));
+        return $this->notedWith(new ContactCorrespondent(new ContactId(self::newIdentity()), [new OrganizationId(self::newIdentity())]));
+    }
+
+    private function notedWith(Correspondent $correspondent): Exchange
+    {
+        $exchange = Exchange::noted(new Gesture($this->me->accountId, $this->me->id, new \DateTimeImmutable(self::NOW)), new ExchangeId(self::newIdentity()), $correspondent, Noting::of(new ExchangeFacts(Channel::Call, Direction::Inbound, new \DateTimeImmutable('2026-10-10 09:00 UTC'), 'Rappeler lundi'), ExchangeStatus::Done));
         $this->exchanges()->save($exchange);
 
         return $exchange;
