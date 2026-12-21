@@ -23,6 +23,7 @@ final class InMemorySecondFactors implements SecondFactors
         $this->on[$member->value] = true;
     }
 
+    #[\NoDiscard]
     public function isOn(MemberId $member): bool
     {
         return isset($this->on[$member->value]);
