@@ -166,3 +166,19 @@ Fonctionnalité: Noter un échange avec un contact
     Et je suis connecté en tant que prospecteur de "SOLEAN IT"
     Quand je regarde ce que je peux faire de la timeline de "Linus Torvalds"
     Alors je ne peux rien sur la timeline
+
+  Scénario: La timeline d'une personne qui n'est pas un contact du compte est introuvable
+    Soit l'organisation "Concurrent" qui utilise Prospecter
+    Et l'organisation "Initech" appartient à "Concurrent"
+    Et le contact "Linus Torvalds" de "Initech"
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Quand je consulte la timeline de "Linus Torvalds"
+    Alors c'est introuvable, pour la raison "unknownContact"
+
+  Scénario: Les échanges à venir d'une personne qui n'est pas un contact du compte sont introuvables
+    Soit l'organisation "Concurrent" qui utilise Prospecter
+    Et l'organisation "Initech" appartient à "Concurrent"
+    Et le contact "Linus Torvalds" de "Initech"
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Quand je consulte les échanges à venir de "Linus Torvalds"
+    Alors c'est introuvable, pour la raison "unknownContact"
