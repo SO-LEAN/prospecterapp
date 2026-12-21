@@ -51,7 +51,7 @@ final readonly class ExchangeComposition
         $this->revisions->watch($id);
         $this->viewExchange->__invoke($query, $kept);
 
-        return $this->composed($kept->exchange, $query);
+        return $this->composed($kept->exchange, $reader, $query->asOf, $movedFrom);
     }
 
     /**
@@ -59,15 +59,15 @@ final readonly class ExchangeComposition
      */
     public function ofKept(string $reader, KeptExchange $exchange): ExchangeDetailResource
     {
-        return $this->composed($exchange->exchange, new ViewExchange(prospectorId: $reader, id: $exchange->exchange->id, asOf: $this->clock->now()));
+        return $this->composed($exchange->exchange, $reader, $this->clock->now());
     }
 
-    private function composed(ExchangeDetail $detail, ViewExchange $query): ExchangeDetailResource
+    private function composed(ExchangeDetail $detail, string $reader, \DateTimeImmutable $at, ?\DateTimeImmutable $movedFrom = null): ExchangeDetailResource
     {
-        $presenter = new ExchangeDetailPresenter($this->links, $this->intents, $this->campaignNames->of($detail->accountId, null === $detail->campaignId ? [] : [$detail->campaignId]), $query->prospectorId, $query->asOf, $query->movedFrom);
+        $presenter = new ExchangeDetailPresenter($this->links, $this->intents, $this->campaignNames->of($detail->accountId, null === $detail->campaignId ? [] : [$detail->campaignId]), $reader, $at, $movedFrom);
         $presenter->present($detail);
 
-        return $this->resourceOf($query->prospectorId, $presenter);
+        return $this->resourceOf($reader, $presenter);
     }
 
     private function resourceOf(string $reader, ExchangeDetailPresenter $presenter): ExchangeDetailResource
