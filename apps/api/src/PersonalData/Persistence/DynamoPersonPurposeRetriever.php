@@ -13,8 +13,8 @@ use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * Reads the account and the purpose of the persons in the items that `DynamoPersonRepository` writes, in one batch.
- * It does not restore the persons (ADR 0088).
+ * Reads the persons' account and purpose, in one batch, from the items that `DynamoPersonRepository` writes. It does
+ * not restore the persons (ADR 0088).
  */
 final readonly class DynamoPersonPurposeRetriever implements PersonPurposeRetriever
 {

@@ -9,13 +9,13 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
  * An account's contacts are the persons it keeps for its prospecting. A member of the account is not one of its
- * contacts. The person and the read model of the persons asked both ask this rule (ADR 0088).
+ * contacts. Both the person and WhichAreContacts' read model ask this rule (ADR 0088).
  */
-final class AccountContacts
+final readonly class AccountContacts
 {
     #[\NoDiscard]
-    public static function include(AccountId $account, AccountId $accountOfThePerson, Purpose $purposeOfThePerson): bool
+    public static function include(AccountId $account, AccountId $personAccount, Purpose $personPurpose): bool
     {
-        return $accountOfThePerson->equals($account) && Purpose::Prospecting === $purposeOfThePerson;
+        return $personAccount->equals($account) && Purpose::Prospecting === $personPurpose;
     }
 }
