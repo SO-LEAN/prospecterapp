@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Domain\Model;
 
+use Prospecter\Core\Prospecting\Domain\Rule\ToFollowUp;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
@@ -13,7 +14,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
  * them in no order, so the follow-up also keeps the opportunities lost and erased: an opportunity closed or erased is
  * never opened again, and an erased one is never won again.
  */
-final readonly class FollowUp
+final readonly class FollowUp implements FollowUpStanding
 {
     /**
      * @param list<Milestone>       $planned             the exchanges still planned, soonest first
@@ -179,6 +180,7 @@ final readonly class FollowUp
         return array_reduce($dues, static fn (?Due $earliest, Due $due): Due => null === $earliest || $due->comesBefore($earliest) ? $due : $earliest);
     }
 
+    #[\Override]
     public function organization(): OrganizationId
     {
         return $this->organization;
@@ -210,29 +212,21 @@ final readonly class FollowUp
         return $this->missedCall;
     }
 
-    /**
-     * The days since its last exchange held, from its day to the moment's day on the reader's clock. None without one.
-     */
+    #[\Override]
+    public function missedCallAt(): ?\DateTimeImmutable
+    {
+        return $this->missedCall?->at;
+    }
+
+    #[\Override]
     public function quietDaysAsOf(\DateTimeImmutable $asOf): ?int
     {
-        if (null === $this->lastExchange) {
-            return null;
-        }
-
-        return self::dayOf($this->lastExchange->at->setTimezone($asOf->getTimezone()))->diff(self::dayOf($asOf))->days;
+        return ToFollowUp::quietDaysSince($this->lastExchange?->at, $asOf);
     }
 
-    private static function dayOf(\DateTimeImmutable $moment): \DateTimeImmutable
-    {
-        return new \DateTimeImmutable($moment->format('Y-m-d'), new \DateTimeZone('UTC'));
-    }
-
-    /**
-     * An opportunity won with the organization makes it a client, whatever its exchanges.
-     */
     public function prospectingStatus(): ProspectingStatus
     {
-        return [] === $this->wonOpportunities ? $this->byExchanges : ProspectingStatus::Client;
+        return $this->byExchanges->unlessWon([] !== $this->wonOpportunities);
     }
 
     /**
@@ -244,13 +238,9 @@ final readonly class FollowUp
         return $this->prospectingStatus() !== ($kept?->prospectingStatus() ?? ProspectingStatus::NeverContacted);
     }
 
-    /**
-     * How warm the relation is: hot while an opportunity is open with the organization, otherwise its last
-     * conversation tells.
-     */
     public function temperatureAsOf(\DateTimeImmutable $asOf): Temperature
     {
-        return [] === $this->openOpportunities ? Temperature::since($this->lastConversation?->at, $asOf) : Temperature::Hot;
+        return Temperature::of([] !== $this->openOpportunities, $this->lastConversation?->at, $asOf);
     }
 
     public function openToDos(): int
@@ -266,11 +256,9 @@ final readonly class FollowUp
         return $this->nextDue;
     }
 
-    /**
-     * A next step is an exchange still to come or a to-do still open.
-     */
+    #[\Override]
     public function hasNextStepAsOf(\DateTimeImmutable $asOf): bool
     {
-        return null !== $this->nextExchangeAsOf($asOf) || $this->openToDos > 0;
+        return ToFollowUp::hasNextStep(array_map(static fn (Milestone $planned): \DateTimeImmutable => $planned->at, $this->planned), $this->openToDos, $asOf);
     }
 }
