@@ -35,6 +35,14 @@ Fonctionnalité: Consulter une organisation
       | raison sociale | ACME            |
       | statut         | En conversation |
 
+  Scénario: Sans échange, une organisation n'a jamais été contactée et n'a pas de température
+    Soit l'organisation "ACME" fait partie de mes organisations
+    Quand je consulte l'organisation "ACME"
+    Alors je vois l'organisation :
+      | raison sociale | ACME             |
+      | statut         | Jamais contactée |
+      | température    | gris             |
+
   Scénario: Je vois le SIRET d'une organisation
     Soit l'organisation "ACME" fait partie de mes organisations avec :
       | SIRET | 55210055400013 |
