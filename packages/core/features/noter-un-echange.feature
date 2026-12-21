@@ -182,3 +182,11 @@ Fonctionnalité: Noter un échange avec un contact
     Et je suis connecté en tant que prospecteur de "SOLEAN IT"
     Quand je consulte les échanges à venir de "Linus Torvalds"
     Alors c'est introuvable, pour la raison "unknownContact"
+
+  Scénario: La timeline d'un contact à rattacher d'un autre compte est introuvable
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et "Grace Hopper" (grace@initech.test) a pris une visio avec moi le 20/11/2026 à 14h00
+    Et l'organisation "Concurrent" qui utilise Prospecter
+    Et je suis connecté en tant que prospecteur de "Concurrent"
+    Quand je consulte la timeline de "Grace Hopper"
+    Alors c'est introuvable, pour la raison "unknownContact"
