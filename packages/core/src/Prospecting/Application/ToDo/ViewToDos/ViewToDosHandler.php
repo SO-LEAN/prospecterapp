@@ -6,7 +6,7 @@ namespace Prospecter\Core\Prospecting\Application\ToDo\ViewToDos;
 
 use Prospecter\Core\Prospecting\Application\Port\ToDoListRetriever;
 use Prospecter\Core\Prospecting\Application\ToDo\ToDoListOutput;
-use Prospecter\Core\Prospecting\Application\ToDoList;
+use Prospecter\Core\Prospecting\Application\ToDoInList;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Port\Prospectors;
 use Prospecter\Core\Prospecting\Domain\Service\ContactOrganizations;
@@ -28,6 +28,6 @@ final readonly class ViewToDosHandler implements QueryHandler
         $contact = new ContactId($query->personId);
         $this->contactOrganizations->ensureIsAContactOfTheAccount($contact, $prospector->accountId);
 
-        $output->present(ToDoList::inOrder($this->toDoListRetriever->forContact($contact, $prospector->accountId)));
+        $output->present(ToDoInList::inOrder($this->toDoListRetriever->forContact($contact, $prospector->accountId)));
     }
 }

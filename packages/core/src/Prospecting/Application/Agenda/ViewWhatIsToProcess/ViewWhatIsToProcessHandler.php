@@ -13,7 +13,6 @@ use Prospecter\Core\Prospecting\Application\Port\AgendaRetriever;
 use Prospecter\Core\Prospecting\Application\Port\ContactsToAttachRetriever;
 use Prospecter\Core\Prospecting\Application\Port\ToDoListRetriever;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
-use Prospecter\Core\Prospecting\Application\ToDoList;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Prospecter\Core\Prospecting\Domain\Port\KnownContacts;
@@ -79,7 +78,7 @@ final readonly class ViewWhatIsToProcessHandler implements QueryHandler
     {
         $due = array_filter($this->toDoListRetriever->stillToDoBy($holder->id), static fn (ToDoInList $toDo): bool => Overdue::daysSince($toDo, $at) >= 0);
 
-        return ToDoList::inOrder(array_values($due))->toDos;
+        return ToDoInList::inOrder(array_values($due));
     }
 
     /**

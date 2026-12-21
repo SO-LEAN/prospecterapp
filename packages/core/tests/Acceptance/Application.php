@@ -590,7 +590,6 @@ use Prospecter\Core\Prospecting\Application\ToDo\ViewToDo\ViewToDoHandler;
 use Prospecter\Core\Prospecting\Application\ToDo\ViewToDos\ViewToDos;
 use Prospecter\Core\Prospecting\Application\ToDo\ViewToDos\ViewToDosHandler;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
-use Prospecter\Core\Prospecting\Application\ToDoList;
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\IdentificationResponse;
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\IdentifyOrganizations;
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\KeptOrganizationIdentifications;
@@ -1693,14 +1692,20 @@ final class Application
         return $this->ask(new ViewToDoHandler($this->toDoListRetriever), $query, $kept) ? $kept->toDo : null;
     }
 
-    public function viewToDos(ViewToDos $query): ?ToDoList
+    /**
+     * @return list<ToDoInList>|null
+     */
+    public function viewToDos(ViewToDos $query): ?array
     {
         $kept = new KeptToDoList();
 
         return $this->ask(new ViewToDosHandler($this->toDoListRetriever, $this->prospectors, $this->contactOrganizations), $query, $kept) ? $kept->toDos : null;
     }
 
-    public function viewOrganizationToDos(ViewOrganizationToDos $query): ?ToDoList
+    /**
+     * @return list<ToDoInList>|null
+     */
+    public function viewOrganizationToDos(ViewOrganizationToDos $query): ?array
     {
         $kept = new KeptToDoList();
 
@@ -1714,7 +1719,10 @@ final class Application
         return $this->ask(new ListOrganizationContactsHandler($this->organizationSheetRetriever, $this->knownContacts), $query, $kept) ? $kept->contacts : null;
     }
 
-    public function viewMyToDos(ViewMyToDos $query): ?ToDoList
+    /**
+     * @return list<ToDoInList>|null
+     */
+    public function viewMyToDos(ViewMyToDos $query): ?array
     {
         $kept = new KeptToDoList();
 

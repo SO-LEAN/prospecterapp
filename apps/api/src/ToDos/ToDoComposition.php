@@ -91,10 +91,10 @@ final readonly class ToDoComposition
 
     private function listOf(string $reader, ToDoListPresenter $presenter): ToDoListResource
     {
-        $persons = $this->personsOf($reader, $presenter->toDos->toDos);
+        $persons = $this->personsOf($reader, $presenter->toDos);
 
         return new ToDoListResource(
-            array_map(fn (ToDoInList $toDo): ToDoResource => $this->factory->of($toDo, $presenter->links[$toDo->id], $persons), $presenter->toDos->toDos),
+            array_map(fn (ToDoInList $toDo): ToDoResource => $this->factory->of($toDo, $presenter->links[$toDo->id], $persons), $presenter->toDos),
             $presenter->listLinks,
         );
     }

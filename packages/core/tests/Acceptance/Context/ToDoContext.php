@@ -24,7 +24,6 @@ use Prospecter\Core\Prospecting\Application\ToDo\ViewOrganizationToDos\ViewOrgan
 use Prospecter\Core\Prospecting\Application\ToDo\ViewToDo\ViewToDo;
 use Prospecter\Core\Prospecting\Application\ToDo\ViewToDos\ViewToDos;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
-use Prospecter\Core\Prospecting\Application\ToDoList;
 use Prospecter\Core\Prospecting\Domain\Event\ToDoLeftWithoutOrganization;
 use Prospecter\Core\Prospecting\Domain\Event\ToDoTransferred;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -106,7 +105,7 @@ final class ToDoContext implements Context
     #[When('je consulte mes actions à faire')]
     public function iViewMyToDos(): void
     {
-        $this->mine = $this->application->viewMyToDos(new ViewMyToDos($this->application->signedIn()))?->toDos;
+        $this->mine = $this->application->viewMyToDos(new ViewMyToDos($this->application->signedIn()));
     }
 
     #[When('je consulte les actions à faire de :name')]
@@ -326,12 +325,13 @@ final class ToDoContext implements Context
      */
     private function toDosOf(string $name): array
     {
-        $toDos = Expect::present($this->viewToDosOf($name), sprintf('The to-dos were expected, got: %s', $this->application->refusal()?->getMessage()));
-
-        return $toDos->toDos;
+        return Expect::present($this->viewToDosOf($name), sprintf('The to-dos were expected, got: %s', $this->application->refusal()?->getMessage()));
     }
 
-    private function viewToDosOf(string $name): ?ToDoList
+    /**
+     * @return list<ToDoInList>|null
+     */
+    private function viewToDosOf(string $name): ?array
     {
         return $this->scenario->isAnOrganization($name)
             ? $this->application->viewOrganizationToDos(new ViewOrganizationToDos($this->scenario->idOf($name)))
