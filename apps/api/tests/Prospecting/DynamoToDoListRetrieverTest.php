@@ -54,17 +54,17 @@ class DynamoToDoListRetrieverTest extends ApiTestCase
     {
         $this->noted('Relancer pour le devis', new Due('2026-11-20'));
         $this->noted('Rappeler avant sa réunion', new Due('2026-11-14', '08:30'), forTheOrganization: true);
-        $this->doneAt('2026-11-16 10:00 UTC', $this->noted('Préparer la démo', new Due('2026-11-15')));
+        $this->doneAt('2026-11-16 11:00 UTC', $this->noted('Préparer la démo', new Due('2026-11-15')));
         $this->noted('Envoyer mon CV', new Due('2026-11-14'));
-        $this->doneAt('2026-11-16 11:00 UTC', $this->noted('Appeler la RH', new Due('2026-11-13')));
+        $this->doneAt('2026-11-16 10:00 UTC', $this->noted('Appeler la RH', new Due('2026-11-13')));
 
         $this->assertSame(
-            ['Envoyer mon CV', 'Rappeler avant sa réunion', 'Relancer pour le devis', 'Appeler la RH', 'Préparer la démo'],
+            ['Envoyer mon CV', 'Rappeler avant sa réunion', 'Relancer pour le devis', 'Préparer la démo', 'Appeler la RH'],
             self::texts($this->toDoLists()->ofOrganization($this->acme->id())),
         );
     }
 
-    public function testAnOrganizationNoLongerProspectedHasNoToDos(): void
+    public function testAnUnknownOrganizationHasNoToDos(): void
     {
         $unknown = new OrganizationId(self::newIdentity());
 
