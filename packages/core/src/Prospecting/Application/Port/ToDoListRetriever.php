@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\Prospecting\Application\Port;
 
 use Prospecter\Core\Prospecting\Application\ToDoInList;
+use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownToDo;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
@@ -36,6 +37,16 @@ interface ToDoListRetriever
      * @return list<ToDoInList>
      */
     public function keptFor(OrganizationId $organization): array;
+
+    /**
+     * Returns the to-dos kept for the organization, done or not, in their list's order (`ToDoInList::inOrder()`).
+     * They are for the organization or for its contacts.
+     *
+     * @return list<ToDoInList>
+     *
+     * @throws UnknownOrganization
+     */
+    public function ofOrganization(OrganizationId $organization): array;
 
     /**
      * Returns the to-dos the member holds that are still to do.

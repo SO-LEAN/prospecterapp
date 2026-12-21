@@ -8,6 +8,7 @@ use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Prospecter\Core\Prospecting\Application\Port\ToDoListRetriever;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
+use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownToDo;
 use Prospecter\Core\Prospecting\Domain\Model\CalendarPeriod;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
@@ -41,6 +42,19 @@ final readonly class DynamoToDoListRetriever implements ToDoListRetriever
     public function keptFor(OrganizationId $organization): array
     {
         return self::inList(DynamoToDoRepository::itemsKeptFor($this->prospectingTable, $organization->value));
+    }
+
+    /**
+     * Reads the organization's item `ORGANIZATION#<id>` / `ORGANIZATION` first, to refuse an organization no longer
+     * prospected.
+     */
+    public function ofOrganization(OrganizationId $organization): array
+    {
+        if (null === $this->prospectingTable->item(OrganizationKeys::organization($organization->value), OrganizationKeys::ORGANIZATION)) {
+            throw UnknownOrganization::identifiedBy($organization);
+        }
+
+        return ToDoInList::inOrder($this->keptFor($organization));
     }
 
     public function stillToDoBy(MemberId $holder): array
