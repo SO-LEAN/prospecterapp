@@ -159,6 +159,78 @@ describe('a subject over 72 characters', () => {
   })
 })
 
+describe('a subject that is not in the imperative', () => {
+  it('is refused by the hook, which names its first word and gives an example', () => {
+    expect(hookJudges(`test: the opportunity has no notes\n\n${A_BODY}\n`)).toEqual({
+      status: 1,
+      output: expect.stringMatching(
+        /^Commit refused: the subject's first word, "the", is not a verb in the imperative: write the subject as an order, as in "fix: refuse an empty name"\.\n/,
+      ),
+    })
+  })
+
+  it.each([
+    'a',
+    'an',
+    'one',
+    'each',
+    'every',
+    'no',
+    'its',
+    'their',
+    'this',
+    'that',
+    'these',
+    'those',
+    'all',
+    'some',
+    'any',
+    'my',
+    'our',
+    'your',
+    'when',
+    'if',
+    'what',
+    'how',
+    'The',
+  ])('is refused when its first word is "%s"', (word) => {
+    expect(hookJudges(`test: ${word} opportunity has no notes\n\n${A_BODY}\n`).status).toBe(1)
+  })
+
+  it.each(['refuses', 'refused', 'refusing'])('is refused when its first word is "%s"', (word) => {
+    expect(hookJudges(`fix: ${word} an empty name\n\n${A_BODY}\n`).output).toMatch(
+      new RegExp(`^Commit refused: the subject's first word, "${word}", is not a verb in the imperative`),
+    )
+  })
+})
+
+describe('a verb that ends like a conjugated form', () => {
+  it.each([
+    'process',
+    'address',
+    'pass',
+    'access',
+    'dismiss',
+    'focus',
+    'need',
+    'embed',
+    'proceed',
+    'bring',
+    'string',
+  ])('is accepted when the subject starts with "%s"', (verb) => {
+    expect(hookJudges(`fix: ${verb} the name\n\n${A_BODY}\n`)).toEqual({ status: 0, output: '' })
+  })
+})
+
+describe('an adverb before the verb', () => {
+  it('is accepted', () => {
+    expect(hookJudges(`fix: only disable a removed member's Cognito user\n\n${A_BODY}\n`)).toEqual({
+      status: 0,
+      output: '',
+    })
+  })
+})
+
 describe('a subject that breaks both rules', () => {
   it('is refused with both rules named', () => {
     expect(hookJudges(`refuse ${'a'.repeat(70)}\n\n${A_BODY}\n`).output).toMatch(
