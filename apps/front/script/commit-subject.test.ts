@@ -381,7 +381,7 @@ describe("a pull request's title", () => {
     expect(ciJudgesTheTitle('feat: the opportunity has no notes')).toEqual({
       status: 1,
       output:
-        "The pull request's title breaks the rule of a commit's subject: the subject's first word, \"the\", is not a " +
+        'The pull request\'s title breaks the commit subject rule: the subject\'s first word, "the", is not a ' +
         'verb in the imperative: write the subject as an order, as in "fix: refuse an empty name".\n',
     })
   })
