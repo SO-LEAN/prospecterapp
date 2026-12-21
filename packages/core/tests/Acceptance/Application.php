@@ -1726,7 +1726,7 @@ final class Application
     {
         $kept = new KeptTimeline();
 
-        return $this->ask(new ViewTimelineHandler($this->timelineRetriever, $this->prospectors, $this->contactOrganizations), $query, $kept) ? $kept->timeline : null;
+        return $this->ask(new ViewTimelineHandler($this->timelineRetriever, $this->prospectors), $query, $kept) ? $kept->timeline : null;
     }
 
     public function viewOrganizationTimeline(ViewOrganizationTimeline $query): ?OrganizationTimeline
@@ -1747,7 +1747,7 @@ final class Application
     {
         $kept = new KeptTimeline();
 
-        return $this->ask(new ViewUpcomingExchangesHandler($this->timelineRetriever, $this->prospectors, $this->contactOrganizations), $query, $kept) ? $kept->timeline : null;
+        return $this->ask(new ViewUpcomingExchangesHandler($this->timelineRetriever, $this->prospectors), $query, $kept) ? $kept->timeline : null;
     }
 
     public function viewOrganizationUpcomingExchanges(ViewOrganizationUpcomingExchanges $query): ?OrganizationTimeline

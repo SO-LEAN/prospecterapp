@@ -84,8 +84,9 @@ final readonly class OrganizationTimelineComposition
      */
     public function readToRedact(string $reader, OrganizationSheet $organization, ?string $after = null): OrganizationTimelineResource
     {
-        $presenter = OrganizationTimelinePresenter::ofTheExchangesToRedact($this->timelines, $this->links);
-        $this->viewExchangesToRedact->__invoke(new ViewExchangesToRedact($reader, $organization->id, $after), $presenter);
+        $query = new ViewExchangesToRedact($reader, $organization->id, $after);
+        $presenter = OrganizationTimelinePresenter::ofTheExchangesToRedact($this->timelines, $this->links, $query);
+        $this->viewExchangesToRedact->__invoke($query, $presenter);
 
         return $this->withItsPersons($reader, $presenter);
     }

@@ -8,6 +8,7 @@ use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\Prospecting\Application\Port\TimelineRetriever;
 use Prospecter\Core\Prospecting\Application\Timeline\Timeline;
+use Prospecter\Core\Prospecting\Domain\Exception\UnknownContact;
 use Prospecter\Core\Prospecting\Domain\Model\CampaignId;
 use Prospecter\Core\Prospecting\Domain\Model\Cancellation;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
@@ -17,13 +18,14 @@ use Prospecter\Core\Prospecting\Domain\Model\Exchange;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeFacts;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Prospecting\Domain\Model\ImportedEmail;
+use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
-use Prospecter\Core\Prospecting\Domain\Model\TimelineIntent;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangeChronology;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangeConformity;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangeReading;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Origin;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
@@ -40,7 +42,9 @@ final readonly class InMemoryTimelineRetriever implements TimelineRetriever
 
     public function ofContact(ContactId $contact, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
     {
-        return self::timelineOf(self::until($asOf, $this->withContact($contact, $reader)), $after, $max, 0, self::inTheTimelineOfTheContact($reader));
+        $holder = $this->contactToAttachHolderOf($contact, $reader->accountId);
+
+        return self::timelineOf(self::until($asOf, $this->withContact($contact, $reader)), $after, $max, 0, self::inTheTimelineOfTheContact($reader), $holder);
     }
 
     public function ofOrganization(OrganizationSheet $organization, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
@@ -50,7 +54,29 @@ final readonly class InMemoryTimelineRetriever implements TimelineRetriever
 
     public function upcomingWithContact(ContactId $contact, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
     {
-        return self::upcomingOf(self::after($asOf, $this->withContact($contact, $reader)), $after, $max, 0, self::inTheTimelineOfTheContact($reader));
+        $holder = $this->contactToAttachHolderOf($contact, $reader->accountId);
+
+        return self::upcomingOf(self::after($asOf, $this->withContact($contact, $reader)), $after, $max, 0, self::inTheTimelineOfTheContact($reader), $holder);
+    }
+
+    /**
+     * @throws UnknownContact
+     */
+    private function contactToAttachHolderOf(ContactId $contact, AccountId $account): ?string
+    {
+        $toAttach = $this->database->contactToAttach($contact->value);
+
+        if (null !== $toAttach && StateOf::the($toAttach)->object('accountId', AccountId::class)->equals($account)) {
+            return StateOf::the($toAttach)->object('holder', MemberId::class)->value;
+        }
+
+        return $this->isNamedInTheAccount($contact, $account) ? null : throw UnknownContact::identifiedBy($contact);
+    }
+
+    private function isNamedInTheAccount(ContactId $contact, AccountId $account): bool
+    {
+        return array_any($this->database->organizations(), static fn (Organization $organization): bool => StateOf::the($organization)->object('accountId', AccountId::class)->equals($account)
+            && array_any(StateOf::the($organization)->listOf('contacts', ContactId::class), $contact->equals(...)));
     }
 
     public function upcomingInOrganization(OrganizationSheet $organization, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
@@ -135,7 +161,7 @@ final readonly class InMemoryTimelineRetriever implements TimelineRetriever
      * @param array<Exchange>                        $exchanges
      * @param \Closure(Exchange): ExchangeInTimeline $read
      */
-    private static function timelineOf(array $exchanges, ?string $after, int $max, int $toRedact, \Closure $read): Timeline
+    private static function timelineOf(array $exchanges, ?string $after, int $max, int $toRedact, \Closure $read, ?string $contactToAttachHolderId = null): Timeline
     {
         $timeline = array_values(array_filter($exchanges, static fn (Exchange $exchange): bool => null === $after || strcmp(self::positionOf($exchange), $after) < 0));
         usort($timeline, static fn (Exchange $a, Exchange $b): int => strcmp(self::positionOf($b), self::positionOf($a)));
@@ -144,8 +170,8 @@ final readonly class InMemoryTimelineRetriever implements TimelineRetriever
         return new Timeline(
             array_map($read, $slice),
             count($timeline) > $max ? self::positionOf(self::lastOf($slice)) : null,
-            array_map(static fn (TimelineIntent $intent): string => $intent->name, TimelineIntent::cases()),
             $toRedact,
+            $contactToAttachHolderId,
         );
     }
 
@@ -155,7 +181,7 @@ final readonly class InMemoryTimelineRetriever implements TimelineRetriever
      * @param array<Exchange>                        $exchanges
      * @param \Closure(Exchange): ExchangeInTimeline $read
      */
-    private static function upcomingOf(array $exchanges, ?string $after, int $max, int $toRedact, \Closure $read): Timeline
+    private static function upcomingOf(array $exchanges, ?string $after, int $max, int $toRedact, \Closure $read, ?string $contactToAttachHolderId = null): Timeline
     {
         $upcoming = array_values(array_filter($exchanges, static fn (Exchange $exchange): bool => null === $after || strcmp(self::positionOf($exchange), $after) > 0));
         usort($upcoming, static fn (Exchange $a, Exchange $b): int => strcmp(self::positionOf($a), self::positionOf($b)));
@@ -164,8 +190,8 @@ final readonly class InMemoryTimelineRetriever implements TimelineRetriever
         return new Timeline(
             array_map($read, $slice),
             count($upcoming) > $max ? self::positionOf(self::lastOf($slice)) : null,
-            array_map(static fn (TimelineIntent $intent): string => $intent->name, TimelineIntent::cases()),
             $toRedact,
+            $contactToAttachHolderId,
         );
     }
 

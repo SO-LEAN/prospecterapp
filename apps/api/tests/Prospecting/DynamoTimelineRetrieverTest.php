@@ -9,9 +9,11 @@ use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\Prospecting\Application\Port\OrganizationSheetRetriever;
 use Prospecter\Core\Prospecting\Application\Port\TimelineRetriever;
 use Prospecter\Core\Prospecting\Application\Timeline\Timeline;
+use Prospecter\Core\Prospecting\Domain\Exception\UnknownContact;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\ContactCorrespondent;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
+use Prospecter\Core\Prospecting\Domain\Model\ContactToAttach;
 use Prospecter\Core\Prospecting\Domain\Model\Direction;
 use Prospecter\Core\Prospecting\Domain\Model\Duration;
 use Prospecter\Core\Prospecting\Domain\Model\Exchange;
@@ -24,6 +26,7 @@ use Prospecter\Core\Prospecting\Domain\Model\OrganizationCorrespondent;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Prospecter\Core\Prospecting\Domain\Model\StartingPoint;
+use Prospecter\Core\Prospecting\Domain\Repository\ContactToAttachRepository;
 use Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository;
 use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
 use Prospecter\Core\Prospecting\Domain\Service\OrphanContacts;
@@ -121,11 +124,50 @@ class DynamoTimelineRetrieverTest extends ApiTestCase
         $this->assertSame([self::idOf($withTheContact)], self::idsIn($this->timelines()->upcomingInOrganization($this->sheetOf($this->group), $this->prospector, $this->asOf(), null, 20)));
     }
 
-    public function testAnotherAccountHasItsOwnTimeline(): void
+    public function testAnotherAccountDoesNotKnowTheContact(): void
     {
         $this->noted('2026-10-10 09:00 UTC');
+        $stranger = new Prospector(new MemberId(self::newIdentity()), new AccountId(self::newIdentity()));
 
-        $this->assertSame([], $this->timelines()->ofContact($this->contact, new Prospector(new MemberId(self::newIdentity()), new AccountId(self::newIdentity())), $this->asOf(), null, 20)->exchanges);
+        $this->expectExceptionObject(UnknownContact::identifiedBy($this->contact));
+
+        $this->timelines()->ofContact($this->contact, $stranger, $this->asOf(), null, 20);
+    }
+
+    public function testWhatIsToComeWithAPersonNoOrganizationOfTheAccountNamesIsUnknown(): void
+    {
+        $stranger = new ContactId(self::newIdentity());
+
+        $this->expectExceptionObject(UnknownContact::identifiedBy($stranger));
+
+        $this->timelines()->upcomingWithContact($stranger, $this->prospector, $this->asOf(), null, 20);
+    }
+
+    public function testAnotherAccountDoesNotKnowTheContactToAttach(): void
+    {
+        $met = new ContactId(self::newIdentity());
+        self::service(ContactToAttachRepository::class)->save(ContactToAttach::metBy($this->prospector, $met, $this->asOf(), $this->asOf()));
+
+        $this->expectExceptionObject(UnknownContact::identifiedBy($met));
+
+        $this->timelines()->ofContact($met, new Prospector(new MemberId(self::newIdentity()), new AccountId(self::newIdentity())), $this->asOf(), null, 20);
+    }
+
+    public function testTheTimelineOfAnAttachedContactNamesNoHolder(): void
+    {
+        $this->assertNull($this->timelines()->ofContact($this->contact, $this->prospector, $this->asOf(), null, 20)->contactToAttachHolderId);
+    }
+
+    public function testTheTimelineOfAContactToAttachNamesTheirHolder(): void
+    {
+        $met = new ContactId(self::newIdentity());
+        self::service(ContactToAttachRepository::class)->save(ContactToAttach::metBy($this->prospector, $met, $this->asOf(), $this->asOf()));
+        $colleague = new Prospector(new MemberId(self::newIdentity()), $this->prospector->accountId);
+
+        $this->assertSame(
+            [$this->prospector->id->value, $this->prospector->id->value],
+            [$this->timelines()->ofContact($met, $colleague, $this->asOf(), null, 20)->contactToAttachHolderId, $this->timelines()->upcomingWithContact($met, $colleague, $this->asOf(), null, 20)->contactToAttachHolderId],
+        );
     }
 
     public function testARemovedExchangeIsInNoTimeline(): void

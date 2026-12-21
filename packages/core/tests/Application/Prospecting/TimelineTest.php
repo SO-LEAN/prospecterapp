@@ -33,6 +33,6 @@ final class TimelineTest extends TestCase
 
     private static function timeline(?string $contactToAttachHolderId): Timeline
     {
-        return new Timeline([], null, [], 0, $contactToAttachHolderId);
+        return new Timeline([], null, 0, $contactToAttachHolderId);
     }
 }
