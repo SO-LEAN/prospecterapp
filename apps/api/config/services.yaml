@@ -349,6 +349,7 @@ services:
     App\Booking\Persistence\DynamoAppointmentRepository:
         arguments: { $clock: '@app.commit_clock' }
     Prospecter\Core\Booking\Application\Port\MyBookingPageRetriever: '@App\Booking\Persistence\DynamoMyBookingPageRetriever'
+    Prospecter\Core\Booking\Application\Port\AppointmentRetriever: '@App\Booking\Persistence\DynamoAppointmentRetriever'
     Prospecter\Core\Booking\Application\Port\PublicBookingPageRetriever: '@App\Booking\Persistence\DynamoPublicBookingPageRetriever'
     Prospecter\Core\Booking\Domain\Port\Hosts: '@App\Booking\AntiCorruption\AccountsHosts'
     Prospecter\Core\Booking\Domain\Port\HostPresentations: '@App\Booking\AntiCorruption\PersonalDataHostPresentations'

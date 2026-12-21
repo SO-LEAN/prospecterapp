@@ -101,7 +101,7 @@ It forgets an appointment on its exchange's terminal fact (`ExchangeFactsChanged
     - `ViewPublicBookingCard` (`PublicBookingCard`, what a link's preview card shows, from the same retriever);
     - `BookSlot`;
   - `Appointment`, what was booked, until its exchange is erased:
-    - `ViewAppointments`, the published service;
+    - `ViewAppointments`, the published service, which reads the appointments through the port `AppointmentRetriever`;
     - `PublishSlotBooked`, its translator;
     - `ForgetAppointmentOfErasedExchange`, the command that `Policy/ForgetAppointmentOfErasedExchangePolicy` sends when an exchange is erased (ADR 0203);
   - at the application's root, the ports (`Port/`) and the policy (`Policy/`).
