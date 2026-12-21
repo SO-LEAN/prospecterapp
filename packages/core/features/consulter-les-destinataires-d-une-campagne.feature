@@ -46,15 +46,6 @@ Fonctionnalité: Consulter les destinataires d'une campagne
     Quand je consulte les destinataires de la campagne "Relance"
     Alors aucun destinataire n'est listé
 
-  Scénario: Un destinataire dont le contact vient d'être effacé n'est plus listé, sauf s'il est gardé comme effacé
-    Soit la campagne "Relance" est figée avec "Ada Lovelace" et "Alan Turing"
-    Et les réactions aux gestes n'ont pas encore suivi
-    Quand j'efface la fiche de "Alan Turing"
-    Et je consulte les destinataires de la campagne "Relance"
-    Alors les destinataires listés sont :
-      | destinataire | statut    | échange |
-      | Ada Lovelace | à traiter |         |
-
   Scénario: Un destinataire effacé d'une campagne démarrée reste listé, sans son contact
     Soit la campagne "Relance" est figée avec "Ada Lovelace" et "Alan Turing"
     Et la campagne "Relance" est démarrée

@@ -143,6 +143,7 @@ use Prospecter\Core\Campaigns\Application\Campaign\StopCampaign\StopCampaignHand
 use Prospecter\Core\Campaigns\Application\Campaign\ViewCampaign\KeptCampaign;
 use Prospecter\Core\Campaigns\Application\Campaign\ViewCampaign\ViewCampaign;
 use Prospecter\Core\Campaigns\Application\Campaign\ViewCampaign\ViewCampaignHandler;
+use Prospecter\Core\Campaigns\Application\CampaignSheet;
 use Prospecter\Core\Campaigns\Application\Policy\ForgetRecipientOfForgottenContactPolicy;
 use Prospecter\Core\Campaigns\Application\Policy\ForgetTagsOfForgottenContactPolicy;
 use Prospecter\Core\Campaigns\Application\Policy\ForgetTagsOfUnprospectedOrganizationPolicy;
@@ -155,7 +156,6 @@ use Prospecter\Core\Campaigns\Application\Recipient\AddRecipient\AddRecipientHan
 use Prospecter\Core\Campaigns\Application\Recipient\AddRecipientsByTags\AddRecipientsByTagsHandler;
 use Prospecter\Core\Campaigns\Application\Recipient\DismissRecipient\DismissRecipientHandler;
 use Prospecter\Core\Campaigns\Application\Recipient\ForgetRecipientOfForgottenContact\ForgetRecipientOfForgottenContactHandler;
-use Prospecter\Core\Campaigns\Application\Recipient\ListCampaignRecipients\CampaignRecipients;
 use Prospecter\Core\Campaigns\Application\Recipient\ListCampaignRecipients\KeptCampaignRecipients;
 use Prospecter\Core\Campaigns\Application\Recipient\ListCampaignRecipients\ListCampaignRecipients;
 use Prospecter\Core\Campaigns\Application\Recipient\ListCampaignRecipients\ListCampaignRecipientsHandler;
@@ -1559,11 +1559,11 @@ final class Application
         return $this->ask(new ViewCampaignHandler($this->campaignSheetRetriever, $this->campaigners), $query, $kept) ? $kept : null;
     }
 
-    public function listCampaignRecipients(ListCampaignRecipients $query): ?CampaignRecipients
+    public function listCampaignRecipients(ListCampaignRecipients $query): ?CampaignSheet
     {
         $kept = new KeptCampaignRecipients();
 
-        return $this->ask(new ListCampaignRecipientsHandler($this->campaignSheetRetriever, $this->campaigners, $this->taggableContacts), $query, $kept) ? $kept->recipients : null;
+        return $this->ask(new ListCampaignRecipientsHandler($this->campaignSheetRetriever, $this->campaigners), $query, $kept) ? $kept->campaign : null;
     }
 
     public function renderCampaignMessage(RenderCampaignMessage $query): ?CampaignMessage
