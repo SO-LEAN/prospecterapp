@@ -46,8 +46,9 @@ final readonly class ListOrganizationsToFollowUpTool
     {
         $this->access->denyUnlessGranted('ROLE_PROSPECTOR');
         $query = $this->inputs->valid(new WhoToFollowUpQuery($timeZone, $quietForDays));
-        $presenter = new WhoToFollowUpPresenter($this->links, $query->asked());
-        $this->viewWhoToFollowUp->__invoke(new ViewWhoToFollowUp($this->access->member()->memberId(), $query->read($this->clock->now()), $query->quietForDays), $presenter);
+        $view = new ViewWhoToFollowUp($this->access->member()->memberId(), $query->read($this->clock->now()), $query->quietForDays);
+        $presenter = new WhoToFollowUpPresenter($this->links, $query->asked(), $view->at, $view->quietForDays);
+        $this->viewWhoToFollowUp->__invoke($view, $presenter);
 
         return $this->results->of($presenter->resource);
     }

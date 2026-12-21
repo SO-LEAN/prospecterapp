@@ -467,6 +467,7 @@ use Prospecter\Core\Prospecting\Application\Identification\RecognizeCallingOrgan
 use Prospecter\Core\Prospecting\Application\Identification\RecognizeCallingOrganization\RecognizeCallingOrganization;
 use Prospecter\Core\Prospecting\Application\Identification\RecognizeCallingOrganization\RecognizeCallingOrganizationHandler;
 use Prospecter\Core\Prospecting\Application\LatestExchanges;
+use Prospecter\Core\Prospecting\Application\Organization\AccountFollowUps;
 use Prospecter\Core\Prospecting\Application\Organization\AttachToHolding\AttachToHoldingHandler;
 use Prospecter\Core\Prospecting\Application\Organization\ChangeContactDetails\ChangeContactDetailsHandler;
 use Prospecter\Core\Prospecting\Application\Organization\ChangeLogo\ChangeLogoHandler;
@@ -514,7 +515,6 @@ use Prospecter\Core\Prospecting\Application\Organization\ViewOrganization\ViewOr
 use Prospecter\Core\Prospecting\Application\Organization\ViewWhoToFollowUp\KeptWhoToFollowUp;
 use Prospecter\Core\Prospecting\Application\Organization\ViewWhoToFollowUp\ViewWhoToFollowUp;
 use Prospecter\Core\Prospecting\Application\Organization\ViewWhoToFollowUp\ViewWhoToFollowUpHandler;
-use Prospecter\Core\Prospecting\Application\Organization\ViewWhoToFollowUp\WhoToFollowUp;
 use Prospecter\Core\Prospecting\Application\Organization\WhichAreProspected\WhichAreProspectedHandler;
 use Prospecter\Core\Prospecting\Application\Organization\WhichEmailsHaveTheseOrganizations\WhichEmailsHaveTheseOrganizationsHandler;
 use Prospecter\Core\Prospecting\Application\Organization\WhichOrganizationsHaveTheseEmails\WhichOrganizationsHaveTheseEmailsHandler;
@@ -715,6 +715,7 @@ use Tests\Core\Double\CampaignsCampaignRecipients;
 use Tests\Core\Double\CampaignsTaggedOrganizations;
 use Tests\Core\Double\ConnectorsConnectedCalendars;
 use Tests\Core\Double\InMemoryAccountClientsRetriever;
+use Tests\Core\Double\InMemoryAccountFollowUpsRetriever;
 use Tests\Core\Double\InMemoryAccountListRetriever;
 use Tests\Core\Double\InMemoryAccountRepository;
 use Tests\Core\Double\InMemoryAgendaRetriever;
@@ -1369,11 +1370,11 @@ final class Application
         return $this->ask(new SearchProspectedOrganizationsHandler($this->foundOrganizationRetriever, $this->foundOrganizationRetriever, $this->followUps, $this->prospectors, new PersonalDataFoundContacts(new WhichContactsAreFoundByHandler($this->contactPageRetriever, $this->readers)), new InMemoryOrganizationOfContactRetriever($this->database), new CampaignsTaggedOrganizations(new WhichOrganizationsCarryTheseTagsHandler($this->taggedOrganizationsRetriever, $this->taggableHolders))), $query, $kept) ? $kept->page : null;
     }
 
-    public function viewWhoToFollowUp(ViewWhoToFollowUp $query): ?WhoToFollowUp
+    public function viewWhoToFollowUp(ViewWhoToFollowUp $query): ?AccountFollowUps
     {
         $kept = new KeptWhoToFollowUp();
 
-        return $this->ask(new ViewWhoToFollowUpHandler($this->followUps, $this->foundOrganizationRetriever, $this->prospectors), $query, $kept) ? $kept->toFollowUp : null;
+        return $this->ask(new ViewWhoToFollowUpHandler(new InMemoryAccountFollowUpsRetriever($this->database), $this->prospectors), $query, $kept) ? $kept->followUps : null;
     }
 
     public function listOrganizationsToLocate(ListOrganizationsToLocate $query): ?FoundOrganizationPage

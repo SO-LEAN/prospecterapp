@@ -45,8 +45,9 @@ final readonly class ShowOrganizationsToFollowUpController
     #[OA\Response(response: 422, description: 'An unknown time zone, or fewer than one quiet day', content: new ProblemContent())]
     public function __invoke(#[CurrentUser] User $user, #[MapQueryString(validationFailedStatusCode: Response::HTTP_UNPROCESSABLE_ENTITY, mapWhenEmpty: true)] WhoToFollowUpQuery $query): JsonResponse
     {
-        $presenter = new WhoToFollowUpPresenter($this->links, $query->asked());
-        $this->viewWhoToFollowUp->__invoke(new ViewWhoToFollowUp($user->memberId(), $query->read($this->clock->now()), $query->quietForDays), $presenter);
+        $view = new ViewWhoToFollowUp($user->memberId(), $query->read($this->clock->now()), $query->quietForDays);
+        $presenter = new WhoToFollowUpPresenter($this->links, $query->asked(), $view->at, $view->quietForDays);
+        $this->viewWhoToFollowUp->__invoke($view, $presenter);
 
         return $this->jsonResponses->of($presenter->resource);
     }
