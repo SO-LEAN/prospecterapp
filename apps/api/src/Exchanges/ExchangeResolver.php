@@ -53,9 +53,6 @@ final readonly class ExchangeResolver implements ValueResolverInterface
         return $this->kept($reader, $id)->exchange;
     }
 
-    /**
-     * The same, kept as the query answered it, so that the detail is composed without a second read.
-     */
     public function kept(User $reader, string $id): KeptExchange
     {
         $kept = new KeptExchange();

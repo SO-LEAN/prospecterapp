@@ -55,16 +55,13 @@ final readonly class ExchangeComposition
     }
 
     /**
-     * Composes an exchange already read for its voter, without reading it again, at the moment it is composed.
+     * Composes an exchange already read, without reading it again, at the moment it is composed.
      */
     public function ofKept(string $reader, KeptExchange $exchange): ExchangeDetailResource
     {
         return $this->composed($exchange->exchange, new ViewExchange(prospectorId: $reader, id: $exchange->exchange->id, asOf: $this->clock->now()));
     }
 
-    /**
-     * Campaigns names the exchange's campaign. The exchange offers what it offers the query's reader at its moments.
-     */
     private function composed(ExchangeDetail $detail, ViewExchange $query): ExchangeDetailResource
     {
         $presenter = new ExchangeDetailPresenter($this->links, $this->intents, $this->campaignNames->of($detail->accountId, null === $detail->campaignId ? [] : [$detail->campaignId]), $query->prospectorId, $query->asOf, $query->movedFrom);

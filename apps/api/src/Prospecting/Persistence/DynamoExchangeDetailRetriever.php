@@ -45,9 +45,6 @@ final readonly class DynamoExchangeDetailRetriever implements ExchangeDetailRetr
     }
 
     /**
-     * An exchange with no contact is held with the organization itself. Stopping prospecting erases the organization
-     * at once and its exchanges later: until then, the exchange is read without it.
-     *
      * @param array<string, mixed> $document
      */
     private function organizationItselfOf(array $document): ?OrganizationSheet
