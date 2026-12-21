@@ -15,11 +15,11 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
  * Reads the members that the in-memory repository saved, as the adapter reads an account's members in the table: by
- * their ids, which are ordered by time.
+ * their ids, which are ordered by time. Authentication tells whether each one turned a second factor on.
  */
 final readonly class InMemoryMyTeamRetriever implements MyTeamRetriever
 {
-    public function __construct(private InMemoryDatabase $database)
+    public function __construct(private InMemoryDatabase $database, private InMemorySecondFactors $secondFactors)
     {
     }
 
@@ -27,10 +27,10 @@ final readonly class InMemoryMyTeamRetriever implements MyTeamRetriever
     {
         $member = $this->database->member($me->value) ?? throw UnknownMember::identifiedBy($me);
 
-        return new MyTeam(array_map(self::teammateOf(...), $this->database->membersOf($member->accountId()->value)));
+        return new MyTeam(array_map($this->teammateOf(...), $this->database->membersOf($member->accountId()->value)));
     }
 
-    private static function teammateOf(Member $member): Teammate
+    private function teammateOf(Member $member): Teammate
     {
         $state = StateOf::the($member);
 
@@ -38,6 +38,7 @@ final readonly class InMemoryMyTeamRetriever implements MyTeamRetriever
             $member->id()->value,
             $state->object('personId', ProfileId::class)->value,
             array_map(static fn (Role $role): string => $role->value, $state->listOf('roles', Role::class)),
+            $this->secondFactors->isOn($member->id()),
         );
     }
 }

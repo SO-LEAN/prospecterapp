@@ -8,6 +8,9 @@ use App\Accounts\Persistence\AccountsKeys;
 use App\Accounts\Persistence\DynamoMemberRepository;
 use App\Shared\Persistence\Hydrator;
 use App\Shared\Typed;
+use App\SignIn\Credentials;
+use App\SignIn\UserPool;
+use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Prospecter\Core\Accounts\Application\Member\Teammate;
 use Prospecter\Core\Accounts\Application\Platforms\MyPlatform;
@@ -227,9 +230,22 @@ class DynamoAccountsRetrieversTest extends ApiTestCase
         $team = self::service(MyTeamRetriever::class)->of($me->id());
 
         $this->assertEquals([
-            new Teammate($administrator->id()->value, Typed::object(Hydrator::stateOf($administrator)['personId'], ProfileId::class)->value, ['ROLE_USER', 'ROLE_PROSPECTOR', 'ROLE_PERSONAL_DATA', 'ROLE_ADMIN']),
-            new Teammate($me->id()->value, Typed::object(Hydrator::stateOf($me)['personId'], ProfileId::class)->value, ['ROLE_USER', 'ROLE_PROSPECTOR']),
+            new Teammate($administrator->id()->value, Typed::object(Hydrator::stateOf($administrator)['personId'], ProfileId::class)->value, ['ROLE_USER', 'ROLE_PROSPECTOR', 'ROLE_PERSONAL_DATA', 'ROLE_ADMIN'], false),
+            new Teammate($me->id()->value, Typed::object(Hydrator::stateOf($me)['personId'], ProfileId::class)->value, ['ROLE_USER', 'ROLE_PROSPECTOR'], false),
         ], $team->members);
+    }
+
+    public function testMyTeamTellsWhichMembersTurnedASecondFactorOn(): void
+    {
+        $account = $this->anAccount();
+        $withTheApp = $this->aMemberOf($account, Role::User, Role::Prospector);
+        $withoutTheApp = $this->aMemberOf($account, Role::User, Role::Prospector);
+        $this->theAuthenticatorAppIsOnFor($withTheApp);
+        self::service(Credentials::class)->register($withoutTheApp->id()->value, 'grace@exemple.fr', 'analytical-engine');
+
+        $team = self::service(MyTeamRetriever::class)->of($withoutTheApp->id());
+
+        $this->assertSame([[$withTheApp->id()->value, true], [$withoutTheApp->id()->value, false]], array_map(static fn (Teammate $teammate): array => [$teammate->memberId, $teammate->secondFactorIsOn], $team->members));
     }
 
     public function testAMemberWrittenBeforeTheTeamsIsInTheirTeamOnceTheKeysAreWrittenAgain(): void
@@ -287,6 +303,16 @@ class DynamoAccountsRetrieversTest extends ApiTestCase
         self::service(MemberRepository::class)->save($member);
 
         return $member;
+    }
+
+    private function theAuthenticatorAppIsOnFor(Member $member): void
+    {
+        self::service(Credentials::class)->register($member->id()->value, 'ada@exemple.fr', 'analytical-engine');
+        self::service(CognitoIdentityProviderClient::class)->adminSetUserMFAPreference([
+            'UserPoolId' => self::service(UserPool::class)->id(),
+            'Username' => $member->id()->value,
+            'SoftwareTokenMfaSettings' => ['Enabled' => true, 'PreferredMfa' => true],
+        ]);
     }
 
     private function removedFrom(Account $account): Member

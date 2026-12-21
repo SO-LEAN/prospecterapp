@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Prospecter\Core\Accounts\Application\Member;
 
 /**
- * A member of my account, as my team shows them: their ids and their roles. Their name and e-mail are in their profile,
+ * A member of my account, as my team shows them: their ids, their roles and whether they turned a second factor on.
+ * Their name and e-mail are in their profile,
  * which PersonalData keeps under their person id.
  */
 final readonly class Teammate
@@ -17,6 +18,7 @@ final readonly class Teammate
         public string $memberId,
         public string $personId,
         public array $roles,
+        public bool $secondFactorIsOn,
     ) {
     }
 }

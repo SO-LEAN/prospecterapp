@@ -36,7 +36,19 @@ final readonly class MyTeam
     {
         $roles = $this->rolesOf($reader);
 
-        return self::namesOf($reader === $member->memberId ? TeamPossibilities::onMyselfGiven(...$roles) : TeamPossibilities::onAnotherTeammateGiven(...$roles));
+        return self::namesOf($reader === $member->memberId ? TeamPossibilities::onMyselfGiven(...$roles) : self::onAnother($member, $roles));
+    }
+
+    /**
+     * @param list<Role> $roles the reader's
+     *
+     * @return list<TeamIntent>
+     */
+    private static function onAnother(Teammate $member, array $roles): array
+    {
+        $intents = TeamPossibilities::onAnotherTeammateGiven(...$roles);
+
+        return $member->secondFactorIsOn ? [...$intents, ...TeamPossibilities::onASecondFactorTurnedOnGiven(...$roles)] : $intents;
     }
 
     /**

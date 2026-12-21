@@ -32,6 +32,11 @@ final class CognitoSecondFactorsTest extends ApiTestCase
         $this->assertFalse(new CognitoSecondFactors(self::service(AuthenticatorApps::class))->isOn(new MemberId($member)));
     }
 
+    public function testAMemberWithoutCredentialsYetHasNoSecondFactor(): void
+    {
+        $this->assertFalse(new CognitoSecondFactors(self::service(AuthenticatorApps::class))->isOn(new MemberId(self::newIdentity())));
+    }
+
     public function testAResetSecondFactorIsNoLongerAskedForAtSignIn(): void
     {
         $member = $this->aMemberWithTheirAuthenticatorAppOn();

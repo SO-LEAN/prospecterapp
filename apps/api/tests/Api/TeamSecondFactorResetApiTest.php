@@ -89,17 +89,28 @@ class TeamSecondFactorResetApiTest extends ApiTestCase
         $this->assertTrue(self::service(Credentials::class)->authenticatorAppIsOn($member));
     }
 
-    public function testAnAdministratorsTeamOffersToResetTheSecondFactorOfEachMemberThemselvesIncluded(): void
+    public function testAnAdministratorsTeamOffersToResetTheSecondFactorOfTheOtherMembersWhoTurnedItOn(): void
     {
         $administrator = $this->memberIdOf($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
+        $withTheApp = $this->memberIdOf($this->aMemberOfTheFixtures('member', Role::User, Role::Prospector));
+        $this->anAuthenticatorAppIsOnFor($withTheApp);
         $this->login('administrator');
+        $this->anAuthenticatorAppIsOnFor($administrator);
 
         $team = $this->requestJson('GET', '/api/me/team');
 
-        foreach (self::recordsAt($team, 'members') as $teammate) {
-            $this->assertSame(['href' => sprintf('/api/me/team/members/%s/second-factor', self::stringAt($teammate, 'id')), 'method' => 'DELETE'], self::valueAt($teammate, '_links', 'resetSecondFactor'));
-        }
-        $this->assertContains($administrator, array_column(self::recordsAt($team, 'members'), 'id'));
+        $this->assertSame([$withTheApp => sprintf('/api/me/team/members/%s/second-factor', $withTheApp)], self::resetLinksIn($team));
+    }
+
+    public function testTheTeamNoLongerOffersToResetASecondFactorOnceItIsReset(): void
+    {
+        $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
+        $member = $this->memberIdOf($this->aMemberOfTheFixtures('member', Role::User, Role::Prospector));
+        $this->anAuthenticatorAppIsOnFor($member);
+
+        $team = $this->requestJson('DELETE', sprintf('/api/me/team/members/%s/second-factor', $member));
+
+        $this->assertSame([], self::resetLinksIn($team));
     }
 
     public function testAMemberWhoIsNoAdministratorIsOfferedNoReset(): void
@@ -111,6 +122,24 @@ class TeamSecondFactorResetApiTest extends ApiTestCase
         foreach (self::recordsAt($team, 'members') as $teammate) {
             $this->assertArrayNotHasKey('resetSecondFactor', self::recordAt($teammate, '_links'));
         }
+    }
+
+    /**
+     * @param array<string, mixed> $team
+     *
+     * @return array<string, string> the reset links' addresses, by member id
+     */
+    private static function resetLinksIn(array $team): array
+    {
+        $links = [];
+
+        foreach (self::recordsAt($team, 'members') as $teammate) {
+            if (array_key_exists('resetSecondFactor', self::recordAt($teammate, '_links'))) {
+                $links[self::stringAt($teammate, 'id')] = self::stringAt($teammate, '_links', 'resetSecondFactor', 'href');
+            }
+        }
+
+        return $links;
     }
 
     private function anAuthenticatorAppIsOnFor(string $member): void

@@ -1043,12 +1043,12 @@ final class Application
         $this->listedAccountRetriever = new InMemoryListedAccountRetriever($database);
         $this->signUps = new InMemorySignUpRepository($database);
         $this->myPlatformsRetriever = new InMemoryMyPlatformsRetriever($database);
-        $this->myTeamRetriever = new InMemoryMyTeamRetriever($database);
         $this->memberRetriever = new InMemoryMemberRetriever($database);
         $this->persons = new InMemoryPersonRepository($database);
         $this->loginEmails = new InMemoryLoginEmails();
         $this->loginEmailVerifications = new InMemoryLoginEmailVerifications();
         $this->secondFactors = new InMemorySecondFactors();
+        $this->myTeamRetriever = new InMemoryMyTeamRetriever($database, $this->secondFactors);
         $this->personCardRetriever = new InMemoryPersonCardRetriever($database);
         $this->designatedOrganizationRetriever = new InMemoryDesignatedOrganizationRetriever($database);
         $this->designatedContactRetriever = new InMemoryDesignatedContactRetriever($database);

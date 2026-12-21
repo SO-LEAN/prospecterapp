@@ -89,9 +89,16 @@ final readonly class Credentials
         return Typed::string(array_column(Typed::array($attributes), 'Value', 'Name')['email']);
     }
 
+    /**
+     * Off while the member has no credentials yet.
+     */
     public function authenticatorAppIsOn(string $memberId): bool
     {
-        $factors = $this->cognito->adminGetUser(['UserPoolId' => $this->pool->id(), 'Username' => $memberId])['UserMFASettingList'] ?? [];
+        try {
+            $factors = $this->cognito->adminGetUser(['UserPoolId' => $this->pool->id(), 'Username' => $memberId])['UserMFASettingList'] ?? [];
+        } catch (CognitoIdentityProviderException $failure) {
+            return self::USER_NOT_FOUND === $failure->getAwsErrorCode() ? false : throw $failure;
+        }
 
         return in_array(self::AUTHENTICATOR_APP, Typed::strings($factors), true);
     }
