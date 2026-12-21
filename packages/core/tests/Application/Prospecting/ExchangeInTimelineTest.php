@@ -27,7 +27,10 @@ final class ExchangeInTimelineTest extends TestCase
 
     public function testItsTimeHasComeAtItsMoment(): void
     {
-        $this->assertContains('MarkExchangeDone', $this->plannedCall()->possibleIntentsFor(self::HOLDER, new \DateTimeImmutable(self::PLANNED_AT)));
+        $this->assertSame(
+            ['CorrectText', 'EraseExchange', 'AttachFile', 'RemoveAttachment', 'MarkExchangeDone', 'MarkExchangeMissed', 'MoveExchange', 'CancelExchange'],
+            $this->plannedCall()->possibleIntentsFor(self::HOLDER, new \DateTimeImmutable(self::PLANNED_AT)),
+        );
     }
 
     public function testBeforeItsTimeItsHolderOnlyMovesOrCancelsIt(): void
