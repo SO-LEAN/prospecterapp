@@ -8,9 +8,14 @@ use Prospecter\Core\Booking\Application\Port\AppointmentRetriever;
 use Prospecter\Core\Booking\Contract\Service\ViewAppointments\AppointmentResponse;
 use Prospecter\Core\Booking\Domain\Model\Appointment;
 use Prospecter\Core\Booking\Domain\Model\AppointmentId;
+use Prospecter\Core\Booking\Domain\Model\Booker;
+use Prospecter\Core\Booking\Domain\Model\Channel;
+use Prospecter\Core\Booking\Domain\Model\SlotDuration;
+use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Reads the appointments that the in-memory repository saved, as the adapter reads them from their items.
+ * Reads the appointments that the in-memory repository saved, without their getters, as the adapter reads them from
+ * their items.
  */
 final readonly class InMemoryAppointmentRetriever implements AppointmentRetriever
 {
@@ -28,19 +33,20 @@ final readonly class InMemoryAppointmentRetriever implements AppointmentRetrieve
 
     private static function responseOf(Appointment $appointment): AppointmentResponse
     {
-        $booker = $appointment->booker();
+        $state = StateOf::the($appointment);
+        $booker = $state->object('booker', Booker::class);
 
         return new AppointmentResponse(
-            $appointment->id()->value,
-            $appointment->host()->value,
-            $appointment->slot(),
-            $appointment->minutes(),
-            $appointment->channel()->value,
+            $state->object('id', AppointmentId::class)->value,
+            $state->object('host', MemberId::class)->value,
+            $state->object('slot', \DateTimeImmutable::class),
+            $state->object('duration', SlotDuration::class)->value,
+            $state->object('channel', Channel::class)->value,
             $booker->firstName,
             $booker->lastName,
             $booker->phone->value,
             $booker->email->value,
-            $appointment->subject(),
+            $state->stringOrNull('subject'),
         );
     }
 }

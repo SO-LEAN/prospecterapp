@@ -13,7 +13,7 @@ use Prospecter\Core\Booking\Domain\Model\AppointmentId;
 interface AppointmentRetriever
 {
     /**
-     * Returns those of the appointments that Booking still keeps among these ids, in no particular order.
+     * Returns the appointments with these ids that Booking still keeps, in no particular order.
      *
      * @param list<AppointmentId> $ids
      *
