@@ -41,3 +41,7 @@ A class needs the answers of two contexts and is neither a composition nor an or
 The maintainer amends this accepted record rather than adding a new one, on SO-LEAN/prospecterapp-backlog#648. A composition that asks a query again with the cursor that query returned does not fall under « When the answer of one query sets or filters another query of the same context, that context offers the read model instead ». It reads the next page of the same answer, as ADR 0217's amendment of the same day requires when a page comes back empty (`TaggedContactsComposition`).
 
 On the same ticket, Booking's `HostIdentities` and its port `HostPresentations`, named above, are gone. The API's `PublicHostComposition` now joins Accounts' and PersonalData's answers on a public link's host (ADR 0217, amended the same day).
+
+## Amendment of 2026-12-21, Connectors
+
+The maintainer amends this record on SO-LEAN/prospecterapp-backlog#648. Connectors' `ViewExchangeSync` and `ViewMailCatchUpIntents` assemble the answers of ports that decide, one context each (ADR 0217's amendment of the same day). The API still composes `ViewMailCatchUpIntents` with the contact's card and the organization's timeline.

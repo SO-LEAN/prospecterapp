@@ -70,3 +70,12 @@ For Booking, on the same ticket:
 
 - `ViewPublicBookingPage` and `ViewPublicBookingCard` answer with the host's id. The API composes who the host is (`PublicHostComposition`): Accounts gives the host's person and their account's organization and logo, and PersonalData presents that person. Booking's `HostIdentities`, the port `HostPresentations` and `Hosts::membershipOf`, which ADR 0223 names, are gone. A host whom PersonalData does not present keeps their account's organization and logo. A host whom Accounts no longer knows shows nobody. Only a race reaches this case, since `LinkAvailability` asked Accounts about the same member just before. The ports that decide stay: `ConnectedCalendars` in `ViewMyBookingPage`, because a disconnected calendar suspends an open page (ADR 0153), and `LinkAvailability`, `BusyPeriods` and `HostHolidays` in the public views, because they decide what the link offers.
 - Implemented by: `docs/architecture/api.md`, `core.md`, `contexts.md`, `persistence.md`, `tests.md`, `docs/domain/booking.md`, `docs/domain/personal-data.md`.
+
+## Amendment of 2026-12-21, Connectors
+
+The maintainer amends this record on SO-LEAN/prospecterapp-backlog#648, for Connectors' views of several contexts.
+
+- `ViewExchangeSync` and `ViewMailCatchUpIntents` keep their ports to other contexts, because these ports decide. Prospecting says whether an exchange never pushed is mine and still to come, which makes its push pending (`HeldExchanges`). Accounts says whether the reader manages personal data (`AccountMembers`), and PersonalData or Prospecting whether the correspondent has an address (`ContactAddresses`, `OrganizationAddresses`). Without them, the API would hold these rules.
+- Connectors' own part of each view comes from one retriever: `ExchangeSyncRetriever` reads the exchange's entry with the member's connection (`ExchangeInMyCalendar`), and `MailImportsRetriever` reads the reader's import. Neither query restores the connection any more.
+- Neither query asks PersonalData for the member's first name: they ask `AccountMembers` alone.
+- Implemented by: `docs/architecture/core.md`, `docs/architecture/persistence.md`, `docs/domain/connectors.md`.
