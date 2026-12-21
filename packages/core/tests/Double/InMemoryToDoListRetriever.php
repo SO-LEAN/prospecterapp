@@ -12,6 +12,7 @@ use Prospecter\Core\Prospecting\Domain\Model\CalendarPeriod;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\Due;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Prospecter\Core\Prospecting\Domain\Model\ToDoId;
 use Prospecter\Core\Prospecting\Domain\Model\ToDoIntent;
 use Prospecter\Core\Prospecting\Domain\Rule\ToDoPossibilities;
@@ -40,6 +41,13 @@ final readonly class InMemoryToDoListRetriever implements ToDoListRetriever
     public function keptFor(OrganizationId $organization): array
     {
         return $this->inList(static fn (State $state): bool => array_any($state->listOf('keptFor', OrganizationId::class), $organization->equals(...)));
+    }
+
+    public function ofContact(ContactId $contact, Prospector $reader): array
+    {
+        InMemoryAccountContacts::ensureIsAContact($this->database, $contact, $reader->accountId);
+
+        return ToDoInList::inOrder($this->forContact($contact, $reader->accountId));
     }
 
     public function ofOrganization(OrganizationId $organization): array

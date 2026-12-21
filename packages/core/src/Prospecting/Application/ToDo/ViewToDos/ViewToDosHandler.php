@@ -6,10 +6,8 @@ namespace Prospecter\Core\Prospecting\Application\ToDo\ViewToDos;
 
 use Prospecter\Core\Prospecting\Application\Port\ToDoListRetriever;
 use Prospecter\Core\Prospecting\Application\ToDo\ToDoListOutput;
-use Prospecter\Core\Prospecting\Application\ToDoInList;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Port\Prospectors;
-use Prospecter\Core\Prospecting\Domain\Service\ContactOrganizations;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
@@ -18,16 +16,13 @@ final readonly class ViewToDosHandler implements QueryHandler
     public function __construct(
         private ToDoListRetriever $toDoListRetriever,
         private Prospectors $prospectors,
-        private ContactOrganizations $contactOrganizations,
     ) {
     }
 
     public function __invoke(ViewToDos $query, ToDoListOutput $output): void
     {
         $prospector = $this->prospectors->prospectorFrom(new MemberId($query->prospectorId));
-        $contact = new ContactId($query->personId);
-        $this->contactOrganizations->ensureIsAContactOfTheAccount($contact, $prospector->accountId);
 
-        $output->present(ToDoInList::inOrder($this->toDoListRetriever->forContact($contact, $prospector->accountId)));
+        $output->present($this->toDoListRetriever->ofContact(new ContactId($query->personId), $prospector));
     }
 }

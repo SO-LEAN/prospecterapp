@@ -13,6 +13,7 @@ use Prospecter\Core\Prospecting\Domain\Exception\UnknownToDo;
 use Prospecter\Core\Prospecting\Domain\Model\CalendarPeriod;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Prospecter\Core\Prospecting\Domain\Model\ToDoId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -23,7 +24,7 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
  */
 final readonly class DynamoToDoListRetriever implements ToDoListRetriever
 {
-    public function __construct(#[Target] private Table $prospectingTable)
+    public function __construct(#[Target] private Table $prospectingTable, private DynamoAccountContacts $accountContacts)
     {
     }
 
@@ -42,6 +43,13 @@ final readonly class DynamoToDoListRetriever implements ToDoListRetriever
     public function keptFor(OrganizationId $organization): array
     {
         return self::inList(DynamoToDoRepository::itemsKeptFor($this->prospectingTable, $organization->value));
+    }
+
+    public function ofContact(ContactId $contact, Prospector $reader): array
+    {
+        $this->accountContacts->ensureIsAContact($contact, $reader->accountId);
+
+        return ToDoInList::inOrder($this->forContact($contact, $reader->accountId));
     }
 
     /**
