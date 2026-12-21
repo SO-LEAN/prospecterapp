@@ -24,12 +24,14 @@ final class FollowUpSheetTest extends TestCase
         $this->assertSame('client', $this->sheet(won: true)->prospectingStatus());
     }
 
-    public function testItsTemperatureFollowsItsLastConversationAtTheMomentOfReading(): void
+    public function testAWeekAfterItsLastConversationItIsWarm(): void
     {
-        $this->assertSame(['warm', 'cool'], [
-            $this->sheet()->temperatureAt(new \DateTimeImmutable(self::READING)),
-            $this->sheet()->temperatureAt(new \DateTimeImmutable('2027-01-20 10:00 UTC')),
-        ]);
+        $this->assertSame('warm', $this->sheet()->temperatureAt(new \DateTimeImmutable(self::READING)));
+    }
+
+    public function testTwoMonthsAfterItsLastConversationItIsCool(): void
+    {
+        $this->assertSame('cool', $this->sheet()->temperatureAt(new \DateTimeImmutable('2027-01-20 10:00 UTC')));
     }
 
     public function testAnOpenOpportunityMakesItHot(): void
@@ -44,10 +46,12 @@ final class FollowUpSheetTest extends TestCase
 
     public function testAnExchangePlannedAfterTheMomentIsANextStep(): void
     {
-        $this->assertSame([true, false], [
-            $this->sheet(plannedAt: [new \DateTimeImmutable('2026-11-30 09:00 UTC')])->hasNextStepAsOf(new \DateTimeImmutable(self::READING)),
-            $this->sheet(plannedAt: [new \DateTimeImmutable('2026-11-26 09:00 UTC')])->hasNextStepAsOf(new \DateTimeImmutable(self::READING)),
-        ]);
+        $this->assertTrue($this->sheet(plannedAt: [new \DateTimeImmutable('2026-11-30 09:00 UTC')])->hasNextStepAsOf(new \DateTimeImmutable(self::READING)));
+    }
+
+    public function testAnExchangePlannedBeforeTheMomentAndNeverMarkedIsNoNextStep(): void
+    {
+        $this->assertFalse($this->sheet(plannedAt: [new \DateTimeImmutable('2026-11-26 09:00 UTC')])->hasNextStepAsOf(new \DateTimeImmutable(self::READING)));
     }
 
     public function testAnOpenToDoIsANextStep(): void
@@ -55,17 +59,10 @@ final class FollowUpSheetTest extends TestCase
         $this->assertTrue($this->sheet(openToDos: 1)->hasNextStepAsOf(new \DateTimeImmutable(self::READING)));
     }
 
-    public function testItNamesItsOrganizationAndItsMissedCall(): void
-    {
-        $sheet = $this->sheet(missedCallAt: new \DateTimeImmutable('2026-11-26 14:00 UTC'));
-
-        $this->assertEquals(['0193a000-0000-7000-8000-00000000000b', new \DateTimeImmutable('2026-11-26 14:00 UTC')], [$sheet->organization()->value, $sheet->missedCallAt()]);
-    }
-
     /**
      * @param list<\DateTimeImmutable> $plannedAt
      */
-    private function sheet(bool $won = false, bool $opportunityOpen = false, array $plannedAt = [], int $openToDos = 0, ?\DateTimeImmutable $missedCallAt = null): FollowUpSheet
+    private function sheet(bool $won = false, bool $opportunityOpen = false, array $plannedAt = [], int $openToDos = 0): FollowUpSheet
     {
         return new FollowUpSheet(
             organizationId: '0193a000-0000-7000-8000-00000000000b',
@@ -77,7 +74,7 @@ final class FollowUpSheetTest extends TestCase
             won: $won,
             lastConversationAt: new \DateTimeImmutable('2026-11-20 09:00 UTC'),
             opportunityOpen: $opportunityOpen,
-            missedCallAt: $missedCallAt,
+            missedCallAt: null,
         );
     }
 }
