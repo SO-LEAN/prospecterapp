@@ -62,6 +62,34 @@ Fonctionnalité: Planifier un échange
     Quand je commence à planifier un rendez-vous avec "Grace Hopper"
     Alors aucun lieu n'est proposé
 
+  Plan du scénario: Une adresse qui n'a que sa <partie> donne le lieu
+    Soit l'organisation "Globex" appartient à "SOLEAN IT" avec :
+      | <partie> | <valeur> |
+    Et le contact "Grace Hopper" de "Globex"
+    Quand je commence à planifier un rendez-vous avec "Grace Hopper"
+    Alors le lieu proposé est "<valeur>"
+
+    Exemples:
+      | partie      | valeur            |
+      | rue         | 3 place Bellecour |
+      | code postal | 69002             |
+      | ville       | Lyon              |
+
+  Scénario: Le lieu est l'adresse de la première organisation du contact qui en a une
+    Soit l'organisation "Globex" appartient à "SOLEAN IT"
+    Et l'organisation "Initech" au "3 place Bellecour, 69002 Lyon" appartient à "SOLEAN IT"
+    Et le contact "Grace Hopper" de "Globex" est aussi contact de "Initech"
+    Quand je commence à planifier un rendez-vous avec "Grace Hopper"
+    Alors le lieu proposé est "3 place Bellecour, 69002 Lyon"
+
+  Scénario: Aucun lieu n'est proposé pour une personne qui n'est pas un contact du compte
+    Soit l'organisation "Concurrent" qui utilise Prospecter
+    Et l'organisation "Initech" appartient à "Concurrent"
+    Et le contact "Linus Torvalds" de "Initech"
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Quand je commence à planifier un rendez-vous avec "Linus Torvalds"
+    Alors c'est introuvable, pour la raison "unknownContact"
+
   Scénario: Un rendez-vous a son lieu
     Quand je planifie un rendez-vous avec "Ada Lovelace" le 17/11/2026 à 14h00 au lieu "Café de Flore"
     Alors le détail du rendez-vous propose l'itinéraire vers "Café de Flore"

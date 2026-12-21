@@ -1,5 +1,5 @@
 # language: fr
-@ViewContactToAttach @PushBackErasureOfContactToAttach @WhichContactsOthersHold
+@ViewContactToAttach @PushBackErasureOfContactToAttach @WhichContactsOthersHold @ProposeMeetingPlace
 Fonctionnalité: Les contacts à rattacher
   En tant que prospecteur
   Je veux qu'une personne qui a pris rendez-vous avec moi existe sans organisation jusqu'à ce que je la rattache
@@ -39,6 +39,17 @@ Fonctionnalité: Les contacts à rattacher
     Soit "Ada Lovelace" (ada@acme.fr) a pris une visio avec moi le 20/11/2026 à 14h00
     Et je suis connecté en tant qu'un autre prospecteur de "SOLEAN IT"
     Quand je planifie un appel avec "Ada Lovelace" le 25/11/2026 à 9h00
+    Alors c'est refusé : "Until a contact is attached, only the member who met them can deal with them"
+
+  Scénario: Aucun lieu n'est proposé pour rencontrer un contact à rattacher
+    Soit "Ada Lovelace" (ada@acme.fr) a pris une visio avec moi le 20/11/2026 à 14h00
+    Quand je commence à planifier un rendez-vous avec "Ada Lovelace"
+    Alors aucun lieu n'est proposé
+
+  Scénario: Seul le prospecteur qui a le rendez-vous demande où rencontrer un contact à rattacher
+    Soit "Ada Lovelace" (ada@acme.fr) a pris une visio avec moi le 20/11/2026 à 14h00
+    Et je suis connecté en tant qu'un autre prospecteur de "SOLEAN IT"
+    Quand je commence à planifier un rendez-vous avec "Ada Lovelace"
     Alors c'est refusé : "Until a contact is attached, only the member who met them can deal with them"
 
   Scénario: Le prospecteur qui a le rendez-vous note et planifie depuis la fiche d'un contact à rattacher

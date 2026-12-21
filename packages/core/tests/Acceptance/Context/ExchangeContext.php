@@ -184,7 +184,6 @@ final class ExchangeContext implements Context
     public function iStartPlanningAMeeting(string $contact): void
     {
         $this->proposedPlace = $this->application->proposeMeetingPlace(new ProposeMeetingPlace($this->application->signedIn(), $this->scenario->personIdOf($contact)));
-        Expect::that(null === $this->application->refusal(), sprintf('A place was expected to be proposed, got: %s', $this->application->refusal()?->getMessage()));
     }
 
     /**
@@ -193,13 +192,14 @@ final class ExchangeContext implements Context
     #[Then('le lieu proposé est :place')]
     public function theProposedPlaceIs(string $place): void
     {
-        $proposedPlace = Expect::present($this->proposedPlace, 'A place was expected to be proposed');
+        $proposedPlace = Expect::present($this->proposedPlace, sprintf('A place was expected to be proposed, got: %s', $this->application->refusal()?->getMessage()));
         Expect::same($place, implode(', ', array_filter([$proposedPlace->street, trim(sprintf('%s %s', $proposedPlace->postalCode, $proposedPlace->city)), $proposedPlace->country])));
     }
 
     #[Then('aucun lieu n\'est proposé')]
     public function noPlaceIsProposed(): void
     {
+        Expect::that(null === $this->application->refusal(), sprintf('No place was expected, without a refusal, got: %s', $this->application->refusal()?->getMessage()));
         Expect::same(null, $this->proposedPlace);
     }
 
