@@ -1699,7 +1699,7 @@ final class Application
     {
         $kept = new KeptToDoList();
 
-        return $this->ask(new ViewToDosHandler($this->toDoListRetriever, $this->prospectors, $this->contactOrganizations), $query, $kept) ? $kept->toDos : null;
+        return $this->ask(new ViewToDosHandler($this->toDoListRetriever, $this->prospectors), $query, $kept) ? $kept->toDos : null;
     }
 
     /**

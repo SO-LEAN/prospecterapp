@@ -6,9 +6,11 @@ namespace Tests\App\Prospecting;
 
 use Prospecter\Core\Prospecting\Application\Port\ToDoListRetriever;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
+use Prospecter\Core\Prospecting\Domain\Exception\UnknownContact;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
 use Prospecter\Core\Prospecting\Domain\Model\ContactCorrespondent;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
+use Prospecter\Core\Prospecting\Domain\Model\ContactToAttach;
 use Prospecter\Core\Prospecting\Domain\Model\Due;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationCorrespondent;
@@ -18,6 +20,7 @@ use Prospecter\Core\Prospecting\Domain\Model\StartingPoint;
 use Prospecter\Core\Prospecting\Domain\Model\Task;
 use Prospecter\Core\Prospecting\Domain\Model\ToDo;
 use Prospecter\Core\Prospecting\Domain\Model\ToDoId;
+use Prospecter\Core\Prospecting\Domain\Repository\ContactToAttachRepository;
 use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
 use Prospecter\Core\Prospecting\Domain\Repository\ToDoRepository;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
@@ -68,6 +71,69 @@ class DynamoToDoListRetrieverTest extends ApiTestCase
         $this->expectExceptionObject(UnknownOrganization::identifiedBy($unknown));
 
         $this->toDoLists()->ofOrganization($unknown);
+    }
+
+    public function testTheToDosOfAContactComeInOrder(): void
+    {
+        $this->noted('Relancer pour le devis', new Due('2026-11-20'));
+        $this->noted('Préparer la proposition', new Due('2026-11-13'), forTheOrganization: true);
+        $this->doneAt('2026-11-16 10:00 UTC', $this->noted('Préparer la démo', new Due('2026-11-15')));
+        $this->noted('Rappeler avant sa réunion', new Due('2026-11-14', '08:30'));
+        $this->noted('Envoyer mon CV', new Due('2026-11-14'));
+
+        $this->assertSame(
+            ['Envoyer mon CV', 'Rappeler avant sa réunion', 'Relancer pour le devis', 'Préparer la démo'],
+            self::texts($this->toDoLists()->ofContact($this->contact, $this->prospector)),
+        );
+    }
+
+    public function testAnotherAccountDoesNotKnowTheContact(): void
+    {
+        $this->noted('Envoyer mon CV', new Due('2026-11-14'));
+
+        $this->expectExceptionObject(UnknownContact::identifiedBy($this->contact));
+
+        $this->toDoLists()->ofContact($this->contact, $this->stranger());
+    }
+
+    public function testAPersonNoOrganizationOfTheAccountNamesIsUnknown(): void
+    {
+        $person = new ContactId(self::newIdentity());
+
+        $this->expectExceptionObject(UnknownContact::identifiedBy($person));
+
+        $this->toDoLists()->ofContact($person, $this->prospector);
+    }
+
+    public function testTheToDosOfAContactToAttachAreThoseOfTheirAccount(): void
+    {
+        $met = $this->contactToAttachMetByTheProspector();
+        $this->toDos()->save(ToDo::noted($this->gesture(), new ToDoId(self::newIdentity()), new ContactCorrespondent($met, []), new Task('Envoyer la proposition', new Due('2026-11-20'))));
+
+        $this->assertSame(['Envoyer la proposition'], self::texts($this->toDoLists()->ofContact($met, $this->prospector)));
+    }
+
+    public function testAnotherAccountDoesNotKnowTheContactToAttach(): void
+    {
+        $met = $this->contactToAttachMetByTheProspector();
+
+        $this->expectExceptionObject(UnknownContact::identifiedBy($met));
+
+        $this->toDoLists()->ofContact($met, $this->stranger());
+    }
+
+    private function contactToAttachMetByTheProspector(): ContactId
+    {
+        $met = new ContactId(self::newIdentity());
+        $now = new \DateTimeImmutable(self::NOW);
+        self::service(ContactToAttachRepository::class)->save(ContactToAttach::metBy($this->prospector, $met, $now, $now));
+
+        return $met;
+    }
+
+    private function stranger(): Prospector
+    {
+        return new Prospector(new MemberId(self::newIdentity()), new AccountId(self::newIdentity()));
     }
 
     private function prospectWithTheContact(string $corporateName): Organization
