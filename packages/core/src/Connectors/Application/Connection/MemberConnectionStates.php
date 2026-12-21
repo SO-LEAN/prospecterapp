@@ -8,8 +8,7 @@ use Prospecter\Core\Connectors\Domain\Model\ConnectionState;
 use Prospecter\Core\Connectors\Domain\Rule\LiveConnection;
 
 /**
- * The state of the connection each member asked has at a provider, in the order asked. A member without a connection
- * is absent.
+ * Each asked member's connection state at a provider, in the order asked. A member without a connection is left out.
  */
 final readonly class MemberConnectionStates
 {
