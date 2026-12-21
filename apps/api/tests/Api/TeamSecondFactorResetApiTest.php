@@ -113,15 +113,18 @@ class TeamSecondFactorResetApiTest extends ApiTestCase
         $this->assertSame([], self::resetLinksIn($team));
     }
 
-    public function testAMemberWhoIsNoAdministratorIsOfferedNoReset(): void
+    /**
+     * @param list<Role> $roles
+     */
+    #[DataProvider('everyMemberButAnAdministrator')]
+    public function testAMemberWhoIsNoAdministratorIsOfferedNoReset(string $reference, array $roles): void
     {
-        $this->login($this->aMemberOfTheFixtures('prospector', Role::User, Role::Prospector));
+        $this->anAuthenticatorAppIsOnFor($this->memberIdOf($this->aMemberOfTheFixtures('member', Role::User, Role::Prospector)));
+        $this->login($this->aMemberOfTheFixtures($reference, ...$roles));
 
         $team = $this->requestJson('GET', '/api/me/team');
 
-        foreach (self::recordsAt($team, 'members') as $teammate) {
-            $this->assertArrayNotHasKey('resetSecondFactor', self::recordAt($teammate, '_links'));
-        }
+        $this->assertSame([], self::resetLinksIn($team));
     }
 
     /**
