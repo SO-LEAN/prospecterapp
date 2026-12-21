@@ -5,6 +5,10 @@
 #   make/commit-subject.sh --commits <revisions>    the CI: each commit these revisions list (git log), merges aside
 TYPES="feat fix refactor chore docs test"
 MAX_LENGTH=72
+# the words a statement starts with, never an order: its determiners and its conjunctions
+NOT_VERBS="the a an one each every no its their this that these those all some any my our your when if what how"
+# the verbs that end like a conjugated form (-s, -ed, -ing), besides those in -ss (address, pass, process)
+VERBS_LIKE_A_FORM="focus need embed proceed bring string"
 
 # a commit that git rebase --autosquash folds into another
 to_squash() {
@@ -31,6 +35,29 @@ has_a_type() {
 	return 1
 }
 
+first_word_of() {
+	printf '%s' "${1#*: }" | cut -d ' ' -f 1
+}
+
+# whether the word $1 is one of the words of the list $2
+is_one_of() {
+	for listed in $2; do
+		[ "$1" = "$listed" ] && return 0
+	done
+	return 1
+}
+
+is_in_the_imperative() {
+	lowered=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
+	is_one_of "$lowered" "$NOT_VERBS" && return 1
+	is_one_of "$lowered" "$VERBS_LIKE_A_FORM" && return 0
+	case $lowered in
+	*ss) return 0 ;;
+	*s | *ed | *ing) return 1 ;;
+	esac
+	return 0
+}
+
 length_of() {
 	printf '%s' "$1" | LC_ALL=C.UTF-8 wc -m | tr -d ' '
 }
@@ -44,6 +71,12 @@ check_subject() {
 	if ! has_a_type "$subject"; then
 		echo "${prefix}the subject \"$subject\" has no conventional type: start it with one of $(echo "$TYPES" | sed 's/ /, /g'), then \": \"."
 		breaks=1
+	else
+		word=$(first_word_of "$subject")
+		if ! is_in_the_imperative "$word"; then
+			echo "${prefix}the subject's first word, \"$word\", is not a verb in the imperative: write the subject as an order, as in \"fix: refuse an empty name\"."
+			breaks=1
+		fi
 	fi
 	length=$(length_of "$subject")
 	if [ "$length" -gt "$MAX_LENGTH" ]; then
