@@ -83,6 +83,20 @@ Fonctionnalité: Savoir qui relancer
     Quand je consulte qui relancer
     Alors "Kiabi SAS" n'est pas à relancer
 
+  Scénario: Les appels manqués d'abord, puis les organisations les plus silencieuses
+    Soit l'organisation "Kiabi SAS" fait partie de mes organisations
+    Et le contact "Ada Lovelace" de "Kiabi SAS"
+    Et l'organisation "Globex" fait partie de mes organisations
+    Et le contact "Grace Hopper" de "Globex"
+    Et j'ai noté un appel envoyé à "Nicolas Bonnet" le 10/11/2026 à 9h00
+    Et j'ai noté un appel envoyé à "Grace Hopper" le 01/11/2026 à 9h00
+    Et j'ai noté un appel envoyé à "Ada Lovelace" le 26/11/2026 à 14h00 qui n'a pas abouti
+    Quand je consulte qui relancer
+    Alors je relance dans cet ordre :
+      | Kiabi SAS |
+      | Globex    |
+      | Safran SA |
+
   Scénario: Une autre durée de silence
     Soit j'ai noté un appel envoyé à "Nicolas Bonnet" le 17/11/2026 à 9h00
     Quand je consulte qui relancer après 7 jours de silence
