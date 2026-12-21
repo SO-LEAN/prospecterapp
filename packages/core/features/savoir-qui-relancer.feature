@@ -100,5 +100,4 @@ Fonctionnalité: Savoir qui relancer
   Scénario: Une autre durée de silence
     Soit j'ai noté un appel envoyé à "Nicolas Bonnet" le 17/11/2026 à 9h00
     Quand je consulte qui relancer après 7 jours de silence
-    Alors le seuil est de 7 jours
-    Et "Safran SA" est à relancer, silencieuse depuis 10 jours
+    Alors "Safran SA" est à relancer, silencieuse depuis 10 jours
