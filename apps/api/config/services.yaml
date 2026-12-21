@@ -217,6 +217,7 @@ services:
     Prospecter\Core\PersonalData\Application\Port\PersonCardRetriever: '@App\PersonalData\Persistence\DynamoPersonCardRetriever'
     Prospecter\Core\PersonalData\Application\Port\DesignatedContactRetriever: '@App\PersonalData\Persistence\DynamoDesignatedContactRetriever'
     Prospecter\Core\PersonalData\Application\Port\MemberPresentationRetriever: '@App\PersonalData\Persistence\DynamoMemberPresentationRetriever'
+    Prospecter\Core\PersonalData\Application\Port\PersonPurposeRetriever: '@App\PersonalData\Persistence\DynamoPersonPurposeRetriever'
     Prospecter\Core\PersonalData\Application\Port\ContactPageRetriever: '@App\PersonalData\Persistence\DynamoContactPageRetriever'
     Prospecter\Core\PersonalData\Application\Port\ContactFactsRetriever: '@App\PersonalData\Persistence\DynamoContactFactsRetriever'
     Prospecter\Core\PersonalData\Domain\Port\Readers: '@App\PersonalData\AntiCorruption\AccountsReaders'

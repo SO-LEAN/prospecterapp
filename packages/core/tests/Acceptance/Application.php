@@ -777,6 +777,7 @@ use Tests\Core\Double\InMemoryOrganizationSheetRetriever;
 use Tests\Core\Double\InMemoryOrganizationsToLocateAgainRetriever;
 use Tests\Core\Double\InMemoryOverlappingExchangesRetriever;
 use Tests\Core\Double\InMemoryPersonCardRetriever;
+use Tests\Core\Double\InMemoryPersonPurposeRetriever;
 use Tests\Core\Double\InMemoryPersonRepository;
 use Tests\Core\Double\InMemoryPrivateStorage;
 use Tests\Core\Double\InMemoryProjectionVersions;
@@ -1052,7 +1053,7 @@ final class Application
         $this->designatedContactRetriever = new InMemoryDesignatedContactRetriever($database);
         $this->contactPageRetriever = new InMemoryContactPageRetriever($database);
         $this->viewMembersService = new ViewMembersHandler($this->memberRetriever);
-        $this->whichAreContactsService = new WhichAreContactsHandler($this->persons);
+        $this->whichAreContactsService = new WhichAreContactsHandler(new InMemoryPersonPurposeRetriever($database));
         $this->whichContactsHaveTheseEmailsService = new WhichContactsHaveTheseEmailsHandler($this->designatedContactRetriever);
         $this->whichAreProspectedService = new WhichAreProspectedHandler($this->organizations);
         $this->nameOrganizationsService = new NameOrganizationsHandler($this->foundOrganizationRetriever);
