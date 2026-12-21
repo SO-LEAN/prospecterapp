@@ -28,4 +28,12 @@ enum ProspectingStatus: string
             default => self::NeverContacted,
         };
     }
+
+    /**
+     * An opportunity won with the organization makes it a client, whatever its exchanges.
+     */
+    public function unlessWon(bool $won): self
+    {
+        return $won ? self::Client : $this;
+    }
 }

@@ -22,6 +22,14 @@ enum Temperature: string
     private const string COOL_FOR = '-3 months';
 
     /**
+     * Hot while an opportunity is open, otherwise the last conversation tells.
+     */
+    public static function of(bool $opportunityOpen, ?\DateTimeImmutable $lastConversation, \DateTimeImmutable $asOf): self
+    {
+        return $opportunityOpen ? self::Hot : self::since($lastConversation, $asOf);
+    }
+
+    /**
      * The temperature the last conversation gives, counted in days on the reader's clock: warm under 15 days, mild up
      * to a month, cool up to three months, cold after. None without a conversation.
      */
