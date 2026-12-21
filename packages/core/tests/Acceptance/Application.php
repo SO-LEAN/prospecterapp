@@ -947,6 +947,7 @@ final class Application
     public readonly InMemoryProviderMailbox $mailboxes;
     public readonly InMemoryProviderClientRepository $clients;
     private readonly InMemoryAccountClientsRetriever $accountClientsRetriever;
+    private readonly AccountsMembers $connectingAccountMembers;
     private readonly Members $connectingMembers;
     public readonly InMemoryProviderCalendar $calendars;
     private readonly ViewHeldExchangesHandler $viewHeldExchangesService;
@@ -1112,7 +1113,8 @@ final class Application
         $this->nameContactsService = new NameContactsHandler($this->personCardRetriever, $this->readers);
         $this->agendaInterlocutors = new AgendaInterlocutors($this->organizationSheetRetriever, new InMemoryOrganizationOfContactRetriever($database));
         $this->presentMembersService = new PresentMembersHandler(new InMemoryMemberPresentationRetriever($database));
-        $this->connectingMembers = new Members(new AccountsMembers($this->viewMembersService), new PersonalDataMemberFirstNames($this->presentMembersService));
+        $this->connectingAccountMembers = new AccountsMembers($this->viewMembersService);
+        $this->connectingMembers = new Members($this->connectingAccountMembers, new PersonalDataMemberFirstNames($this->presentMembersService));
         $this->heldExchanges = new ProspectingHeldExchanges($this->viewHeldExchangesService, $this->viewPlannedExchangesService);
         $this->calendarEntries = new InMemoryCalendarEntryRepository($database);
         $this->calendarPusher = new CalendarPusher($this->heldExchanges, $this->calendarEntries, $this->connections, $this->clients, $this->connectingMembers, new PersonalDataContactNames($this->nameContactsService), $this->calendars, $this->events);
@@ -1464,7 +1466,7 @@ final class Application
     {
         $kept = new KeptMailCatchUpIntents();
 
-        return $this->ask(new ViewMailCatchUpIntentsHandler($this->connections, $this->connectingMembers, $this->contactAddresses, $this->organizationAddresses), $query, $kept) ? $kept->possibleIntents : null;
+        return $this->ask(new ViewMailCatchUpIntentsHandler(new InMemoryMailImportsRetriever($this->database), $this->connectingAccountMembers, $this->contactAddresses, $this->organizationAddresses), $query, $kept) ? $kept->possibleIntents : null;
     }
 
     public function viewExchangeSync(string $exchange): ?KeptExchangeSync

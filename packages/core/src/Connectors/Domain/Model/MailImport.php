@@ -13,4 +13,9 @@ enum MailImport: string
     case Off = 'off';
     case Active = 'active';
     case ToReconnect = 'toReconnect';
+
+    public function isActive(): bool
+    {
+        return self::Active === $this;
+    }
 }

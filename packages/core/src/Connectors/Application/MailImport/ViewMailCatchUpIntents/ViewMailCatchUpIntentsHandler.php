@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Connectors\Application\MailImport\ViewMailCatchUpIntents;
 
+use Prospecter\Core\Connectors\Application\Port\MailImportsRetriever;
 use Prospecter\Core\Connectors\Domain\Exception\UnknownContact;
 use Prospecter\Core\Connectors\Domain\Exception\UnknownOrganization;
 use Prospecter\Core\Connectors\Domain\Model\ContactId;
 use Prospecter\Core\Connectors\Domain\Model\Member;
 use Prospecter\Core\Connectors\Domain\Model\OrganizationId;
 use Prospecter\Core\Connectors\Domain\Model\Provider;
+use Prospecter\Core\Connectors\Domain\Port\AccountMembers;
 use Prospecter\Core\Connectors\Domain\Port\ContactAddresses;
 use Prospecter\Core\Connectors\Domain\Port\OrganizationAddresses;
-use Prospecter\Core\Connectors\Domain\Repository\ConnectionRepository;
-use Prospecter\Core\Connectors\Domain\Service\Members;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
@@ -27,8 +27,8 @@ final readonly class ViewMailCatchUpIntentsHandler implements QueryHandler
     private const string CATCH_UP = 'CatchUpGmail';
 
     public function __construct(
-        private ConnectionRepository $connections,
-        private Members $members,
+        private MailImportsRetriever $mailImports,
+        private AccountMembers $members,
         private ContactAddresses $contactAddresses,
         private OrganizationAddresses $organizationAddresses,
     ) {
@@ -37,7 +37,7 @@ final readonly class ViewMailCatchUpIntentsHandler implements QueryHandler
     public function __invoke(ViewMailCatchUpIntents $query, ViewMailCatchUpIntentsOutput $output): void
     {
         $reader = $this->members->get(new MemberId($query->readerId));
-        $importsMail = $this->connections->find($reader->id, Provider::Google)?->importsMail() ?? false;
+        $importsMail = $this->mailImports->of($reader->id, Provider::Google)->isActive();
 
         $output->present($reader->mayCatchUpMail() && $importsMail && $this->hasAnAddress($query, $reader) ? [self::CATCH_UP] : []);
     }

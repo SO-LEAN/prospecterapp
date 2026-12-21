@@ -496,7 +496,7 @@ final class Connection implements ReleasesEvents
      */
     public function importsMail(): bool
     {
-        return MailImport::Active === $this->mailImport;
+        return $this->mailImport->isActive();
     }
 
     public function isConnected(): bool
