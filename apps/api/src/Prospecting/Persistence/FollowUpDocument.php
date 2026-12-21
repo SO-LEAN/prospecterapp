@@ -7,6 +7,7 @@ namespace App\Prospecting\Persistence;
 use App\Shared\Persistence\Documents;
 use App\Shared\Persistence\Hydrator;
 use App\Shared\Typed;
+use Prospecter\Core\Prospecting\Application\FollowUpSheet;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\Due;
@@ -71,6 +72,28 @@ final class FollowUpDocument
             'lostOpportunities' => self::opportunities($document['lostOpportunities'] ?? []),
             'missedCall' => null === ($document['missedCall'] ?? null) ? null : self::milestone($document['missedCall']),
         ]);
+    }
+
+    /**
+     * Reads the facts a sheet shows without restoring the follow-up (ADR 0088).
+     */
+    public static function sheet(mixed $document): FollowUpSheet
+    {
+        $document = Typed::document($document);
+        $lastExchange = null === $document['lastExchange'] ? null : self::milestone($document['lastExchange']);
+
+        return new FollowUpSheet(
+            organizationId: Typed::string($document['organization']),
+            lastExchangeAt: $lastExchange?->at,
+            lastExchangeChannel: $lastExchange?->channel->value,
+            plannedAt: array_map(static fn (array $planned): \DateTimeImmutable => self::milestone($planned)->at, Typed::documents($document['planned'])),
+            openToDos: Typed::int($document['openToDos']),
+            statusByExchanges: Typed::string($document['statusByExchanges'] ?? ProspectingStatus::NeverContacted->value),
+            won: [] !== Typed::strings($document['wonOpportunities'] ?? []),
+            lastConversationAt: null === ($document['lastConversation'] ?? null) ? null : self::milestone($document['lastConversation'])->at,
+            opportunityOpen: [] !== Typed::documents($document['openOpportunities'] ?? []),
+            missedCallAt: null === ($document['missedCall'] ?? null) ? null : self::milestone($document['missedCall'])->at,
+        );
     }
 
     /**

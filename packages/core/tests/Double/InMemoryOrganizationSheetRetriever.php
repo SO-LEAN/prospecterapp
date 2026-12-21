@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Core\Double;
 
+use Prospecter\Core\Prospecting\Application\FollowUpSheet;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\Prospecting\Application\Port\OrganizationSheetRetriever;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
@@ -26,7 +27,8 @@ use Prospecter\Core\SharedKernel\Domain\Link\ExternalReferences;
 use Prospecter\Core\SharedKernel\Domain\Location\GeoPoint;
 
 /**
- * Reads the organizations that the in-memory repository saved, as the adapter reads the table's items.
+ * Reads the organizations that the in-memory repository saved, with their follow-ups, as the adapter reads the
+ * table's items.
  */
 final readonly class InMemoryOrganizationSheetRetriever implements OrganizationSheetRetriever
 {
@@ -87,6 +89,14 @@ final readonly class InMemoryOrganizationSheetRetriever implements OrganizationS
             possibleIntents: array_map(static fn (OrganizationIntent $intent): string => $intent->name, OrganizationPossibilities::given(hasLogo: null !== $state->objectOrNull('logo', File::class), hasHolding: null !== $state->objectOrNull('holdingId', OrganizationId::class), hasContacts: [] !== $state->listOf('contacts', ContactId::class), hasPossibleDuplicates: [] !== $possibleDuplicates)),
             possibleDuplicates: $possibleDuplicates,
             createdByAnAI: Origin::Ai === $state->object('origin', Origin::class),
+            followUp: $this->followUpOf($organization),
         );
+    }
+
+    private function followUpOf(Organization $organization): ?FollowUpSheet
+    {
+        $followUp = $this->database->followUp($organization->accountId(), $organization->id());
+
+        return null === $followUp ? null : FollowUpSheets::of($followUp);
     }
 }

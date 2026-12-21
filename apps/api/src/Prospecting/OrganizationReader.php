@@ -36,23 +36,24 @@ final readonly class OrganizationReader
 
     public function read(string $id): OrganizationResource
     {
-        $presenter = $this->presenter();
+        $query = new ViewOrganization($id, $this->clock->now());
+        $presenter = $this->presenter($query->asOf);
         $this->revisions->watch($id);
-        $this->viewOrganization->__invoke(new ViewOrganization($id, $this->clock->now()), $presenter);
+        $this->viewOrganization->__invoke($query, $presenter);
 
         return $presenter->resource;
     }
 
     public function resourceOf(OrganizationSheet $organization): OrganizationResource
     {
-        $presenter = $this->presenter();
+        $presenter = $this->presenter($this->clock->now());
         $presenter->present($organization);
 
         return $presenter->resource;
     }
 
-    private function presenter(): OrganizationResourcePresenter
+    private function presenter(\DateTimeImmutable $at): OrganizationResourcePresenter
     {
-        return new OrganizationResourcePresenter($this->images, $this->links, $this->intents, $this->revisions);
+        return new OrganizationResourcePresenter($this->images, $this->links, $this->intents, $this->revisions, $at);
     }
 }

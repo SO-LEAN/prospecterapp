@@ -61,6 +61,8 @@ final class OrganizationContext implements Context
     use SharesTheScenario;
 
     private ?OrganizationSheet $viewed = null;
+
+    private ?ViewOrganization $viewing = null;
     private ?FoundOrganizationPage $found = null;
     private ?SearchProspectedOrganizations $searchedByTags = null;
     private int $max = 20;
@@ -398,7 +400,8 @@ final class OrganizationContext implements Context
     #[When('je consulte l\'organisation :name')]
     public function iViewTheOrganization(string $name): void
     {
-        $this->viewed = $this->application->viewOrganization(new ViewOrganization($this->scenario->idOf($name), $this->application->now()));
+        $this->viewing = new ViewOrganization($this->scenario->idOf($name), $this->application->now());
+        $this->viewed = $this->application->viewOrganization($this->viewing);
     }
 
     #[Given('l\'historique des organisations est en retard sur leurs échanges')]
@@ -620,8 +623,8 @@ final class OrganizationContext implements Context
             'position' => Vocabulary::describePosition($organization->longitude, $organization->latitude),
             'logo' => null === $organization->logo ? 'aucun' : basename($organization->logo->url),
             'badge' => Vocabulary::describeBadge($organization->createdByAnAI),
-            'statut' => Vocabulary::describeProspectingStatus($organization->prospectingStatus),
-            'température' => Vocabulary::describeTemperature($organization->temperature),
+            'statut' => Vocabulary::describeProspectingStatus($organization->prospectingStatus()),
+            'température' => Vocabulary::describeTemperature($organization->temperatureAt(Expect::present($this->viewing, 'No organization was viewed')->asOf)),
         ]);
     }
 
