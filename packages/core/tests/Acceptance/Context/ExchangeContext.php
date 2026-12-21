@@ -299,6 +299,12 @@ final class ExchangeContext implements Context
         $this->timelineIntents = $this->timeline?->possibleIntents;
     }
 
+    #[When('je consulte les échanges à venir de :name')]
+    public function iViewTheUpcomingExchanges(string $name): void
+    {
+        $this->timelineIntents = $this->viewUpcomingOf($name)?->possibleIntents;
+    }
+
     #[When('je regarde ce que je peux faire de la timeline de :person')]
     public function iLookAtWhatIMayDoWithTheTimeline(string $person): void
     {
