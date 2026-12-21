@@ -9,7 +9,6 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Campaigns\Application\Tagging\InheritedTagResponse;
 use Prospecter\Core\Campaigns\Application\Tagging\ViewContactTags\ViewContactTags;
 use Prospecter\Core\Campaigns\Application\Tagging\ViewOrganizationTags\ViewOrganizationTags;
 use Prospecter\Core\Campaigns\Application\Tagging\ViewSuggestedTags\ViewSuggestedTags;
@@ -190,7 +189,7 @@ final class GeographicTagsContext implements Context
     {
         $kept = $this->application->viewContactTags(new ViewContactTags($this->application->signedIn(), $this->scenario->personIdOf($contact)));
         $response = $kept->contact ?? throw new \LogicException(sprintf('The tags of %s were refused', $contact));
-        $carried = [...$response->own, ...array_map(static fn (InheritedTagResponse $tag): string => $tag->name, $response->inherited), ...$response->automatic];
+        $carried = [...$response->ownTags(), ...array_column($response->inheritedTags(), 'name'), ...$response->automaticTags()];
         preg_match_all('/#\w+/', $tags, $expected);
 
         foreach ($expected[0] as $tag) {

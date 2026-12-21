@@ -6,8 +6,7 @@ namespace App\Contacts;
 
 use App\Contacts\Resource\TagsOfContactResource;
 use App\Tags\Resource\InheritedTagResource;
-use Prospecter\Core\Campaigns\Application\Tagging\ContactTagsResponse;
-use Prospecter\Core\Campaigns\Application\Tagging\InheritedTagResponse;
+use Prospecter\Core\Campaigns\Application\Port\ContactTagSources;
 use Prospecter\Core\Campaigns\Application\Tagging\ViewTagsOfContacts\KeptTagsOfContacts;
 use Prospecter\Core\Campaigns\Application\Tagging\ViewTagsOfContacts\ViewTagsOfContacts;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
@@ -33,16 +32,16 @@ final readonly class TagsOfContacts
         $kept = new KeptTagsOfContacts();
         $this->viewTagsOfContacts->__invoke(new ViewTagsOfContacts($reader, $contactIds), $kept);
 
-        return array_column(array_map(static fn (ContactTagsResponse $contact): array => [$contact->contactId, self::resourceOf($contact)], $kept->contacts), 1, 0);
+        return array_column(array_map(static fn (ContactTagSources $contact): array => [$contact->contactId, self::resourceOf($contact)], $kept->contacts), 1, 0);
     }
 
-    private static function resourceOf(ContactTagsResponse $contact): TagsOfContactResource
+    private static function resourceOf(ContactTagSources $contact): TagsOfContactResource
     {
         return new TagsOfContactResource(
-            $contact->own,
-            array_map(static fn (InheritedTagResponse $tag): InheritedTagResource => new InheritedTagResource($tag->name, $tag->from, $tag->geographic), $contact->inherited),
-            $contact->automatic,
-            $contact->toAttach,
+            $contact->ownTags(),
+            array_map(InheritedTagResource::of(...), $contact->inheritedTags()),
+            $contact->automaticTags(),
+            $contact->waitsToBeAttached(),
         );
     }
 }

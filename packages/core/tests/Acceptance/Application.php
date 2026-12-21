@@ -150,6 +150,7 @@ use Prospecter\Core\Campaigns\Application\Policy\ProcessRecipientOfCampaignExcha
 use Prospecter\Core\Campaigns\Application\Policy\RecordFactsPolicy as RecordFactsInCampaignsPolicy;
 use Prospecter\Core\Campaigns\Application\Policy\RecordProspectingStatusPolicy;
 use Prospecter\Core\Campaigns\Application\Policy\ReopenRecipientOfErasedExchangePolicy;
+use Prospecter\Core\Campaigns\Application\Port\ContactTagSources;
 use Prospecter\Core\Campaigns\Application\Recipient\AddRecipient\AddRecipientHandler;
 use Prospecter\Core\Campaigns\Application\Recipient\AddRecipientsByTags\AddRecipientsByTagsHandler;
 use Prospecter\Core\Campaigns\Application\Recipient\DismissRecipient\DismissRecipientHandler;
@@ -166,7 +167,6 @@ use Prospecter\Core\Campaigns\Application\Recipient\ProcessRecipientOfCampaignEx
 use Prospecter\Core\Campaigns\Application\Recipient\RemoveRecipient\RemoveRecipientHandler;
 use Prospecter\Core\Campaigns\Application\Recipient\ReopenRecipientOfErasedExchange\ReopenRecipientOfErasedExchangeHandler;
 use Prospecter\Core\Campaigns\Application\Recipient\WhichRecipientsArePending\WhichRecipientsArePendingHandler;
-use Prospecter\Core\Campaigns\Application\Tagging\ContactTagsResponse;
 use Prospecter\Core\Campaigns\Application\Tagging\FactRecorder as CampaignsFactRecorder;
 use Prospecter\Core\Campaigns\Application\Tagging\ForgetTagsOfForgottenContact\ForgetTagsOfForgottenContactHandler;
 use Prospecter\Core\Campaigns\Application\Tagging\ForgetTagsOfUnprospectedOrganization\ForgetTagsOfUnprospectedOrganizationHandler;
@@ -1534,7 +1534,7 @@ final class Application
     }
 
     /**
-     * @return ?list<ContactTagsResponse>
+     * @return ?list<ContactTagSources>
      */
     public function viewTagsOfContacts(ViewTagsOfContacts $query): ?array
     {

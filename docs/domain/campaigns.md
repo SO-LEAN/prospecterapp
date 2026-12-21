@@ -188,6 +188,6 @@ Its other domain events stay in the context: `OrganizationTaggingStarted`, `Orga
     - `CampaignSheetRetriever`: a campaign found or not, and the names of some (`RecipientInSheet`), the team's campaigns (`CampaignList`) and one campaign (`CampaignDetail`) with what counts their targets;
     - `ProspectingStatuses`: the current status of some organizations and contacts, which Prospecting gives (ADR 0138);
     - the repository `ProspectingStatusRepository`: the last status Prospecting reported for each holder;
-    - `ContactTagSources`: it derives its contact's tags. Among the inherited ones, these include the tags for where its organizations are. It holds the contact's status, whose tag only searches and targets count.
+    - `ContactTagSources`: it derives its contact's tags. Among the inherited ones, these include the tags for where its organizations are. It holds the contact's status, whose tag only searches and targets count. `ViewContactTags` and `ViewTagsOfContacts` present it, and the API reads its tags by kind: `ownTags()`, `inheritedTags()`, `automaticTags()` and `waitsToBeAttached()`.
     - `OrganizationTagSources`: `carried()` gives its organization's tags, those put by hand, then those for where it is, then the tag of its status, which only searches count.
 - In the API: its table and items in `docs/architecture/persistence.md`, its endpoints in `docs/architecture/api.md`, its subscriptions in `docs/architecture/contexts.md`, `app:tags:rebuild` in `docs/architecture/messaging.md`.

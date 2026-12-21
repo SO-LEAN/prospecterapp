@@ -20,4 +20,12 @@ final readonly class InheritedTagResource
         public bool $geographic,
     ) {
     }
+
+    /**
+     * @param array{name: string, from: list<string>, geographic: bool} $inherited
+     */
+    public static function of(array $inherited): self
+    {
+        return new self($inherited['name'], $inherited['from'], $inherited['geographic']);
+    }
 }

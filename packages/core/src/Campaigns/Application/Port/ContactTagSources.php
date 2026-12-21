@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Prospecter\Core\Campaigns\Application\Port;
 
 use Prospecter\Core\Campaigns\Domain\Model\ContactTags;
+use Prospecter\Core\Campaigns\Domain\Model\InheritedTag;
 use Prospecter\Core\Campaigns\Domain\Model\Locality;
+use Prospecter\Core\Campaigns\Domain\Model\OrganizationId;
 use Prospecter\Core\Campaigns\Domain\Model\ProspectingStatus;
 use Prospecter\Core\Campaigns\Domain\Model\Reach;
 use Prospecter\Core\Campaigns\Domain\Model\Tag;
@@ -42,6 +44,59 @@ final readonly class ContactTagSources
     {
         return ContactTags::of(self::tagsNamed($this->own), array_map(self::tagsNamed(...), $this->byOrganization), $this->reached(), $this->located())
             ->withStatus(ProspectingStatus::from($this->status ?? ProspectingStatus::NeverContacted->value));
+    }
+
+    /**
+     * @return list<string> put on it by hand, written with their `#`, sorted by name; only these are taken off
+     */
+    #[\NoDiscard]
+    public function ownTags(): array
+    {
+        return self::written($this->tags()->own);
+    }
+
+    /**
+     * The tags of the organizations that name it, sorted by name. Each comes with the ids of its organizations, and
+     * says whether their address sets it. Its own tags are left out.
+     *
+     * @return list<array{name: string, from: list<string>, geographic: bool}>
+     */
+    #[\NoDiscard]
+    public function inheritedTags(): array
+    {
+        return array_map(static fn (InheritedTag $inherited): array => [
+            'name' => (string) $inherited->tag,
+            'from' => array_map(static fn (OrganizationId $organization): string => $organization->value, $inherited->from),
+            'geographic' => $inherited->geographic,
+        ], $this->tags()->inherited);
+    }
+
+    /**
+     * @return list<string> set by Prospecter from how it is reached, sorted by name
+     */
+    #[\NoDiscard]
+    public function automaticTags(): array
+    {
+        return self::written($this->tags()->automatic);
+    }
+
+    /**
+     * No organization names it yet, so no campaign keeps it (ADR 0146).
+     */
+    #[\NoDiscard]
+    public function waitsToBeAttached(): bool
+    {
+        return $this->tags()->waitsToBeAttached();
+    }
+
+    /**
+     * @param list<Tag> $tags
+     *
+     * @return list<string>
+     */
+    private static function written(array $tags): array
+    {
+        return array_map(strval(...), $tags);
     }
 
     /**
