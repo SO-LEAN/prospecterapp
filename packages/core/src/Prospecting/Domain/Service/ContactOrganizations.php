@@ -91,16 +91,6 @@ final readonly class ContactOrganizations
         }
     }
 
-    /**
-     * @throws UnknownContact
-     */
-    public function ensureIsAContactOfTheAccount(ContactId $contact, AccountId $account): void
-    {
-        if (!$this->isAContactOfTheAccount($contact, $account)) {
-            throw UnknownContact::identifiedBy($contact);
-        }
-    }
-
     public function isAContactOfTheAccount(ContactId $person, AccountId $account): bool
     {
         return [] !== $this->naming($person, $account) || null !== $this->toAttach($person, $account);
