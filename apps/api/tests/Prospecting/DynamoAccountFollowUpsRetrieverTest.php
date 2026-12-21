@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\App\Prospecting;
 
+use App\Prospecting\Persistence\FollowUpKeys;
+use App\Shared\Typed;
 use Prospecter\Core\Prospecting\Application\FollowUpSheet;
 use Prospecter\Core\Prospecting\Application\Organization\AccountFollowUps;
 use Prospecter\Core\Prospecting\Application\Port\AccountFollowUpsRetriever;
@@ -12,6 +14,8 @@ use Prospecter\Core\Prospecting\Domain\Model\Direction;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
+use Prospecter\Core\Prospecting\Domain\Model\OpenOpportunity;
+use Prospecter\Core\Prospecting\Domain\Model\OpportunityId;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\StartingPoint;
@@ -56,6 +60,21 @@ class DynamoAccountFollowUpsRetrieverTest extends ApiTestCase
     public function testAnAccountWithoutAFollowUpReadsNone(): void
     {
         $this->assertEquals(new AccountFollowUps([], []), self::service(AccountFollowUpsRetriever::class)->of(new AccountId(self::newIdentity())));
+    }
+
+    public function testAFollowUpKeptBeforeItsStatusTemperatureAndMissedCallReadsWithoutThem(): void
+    {
+        $accountId = new AccountId(self::newIdentity());
+        $organization = new OrganizationId(self::newIdentity());
+        $missed = new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Missed, new \DateTimeImmutable('2026-11-18 14:00 UTC'), Channel::Call, Direction::Outbound);
+        $received = new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Done, new \DateTimeImmutable('2026-11-17 09:00 UTC'), Channel::Email, Direction::Inbound);
+        self::service(FollowUpRepository::class)->save(FollowUp::of($accountId, $organization, [$received, $missed], [])->winning(new OpportunityId(self::newIdentity()))->opening(new OpenOpportunity(new OpportunityId(self::newIdentity()))));
+        $item = self::tableOf('prospecting')->item(FollowUpKeys::ofAccount($accountId->value), FollowUpKeys::organization($organization->value)) ?? [];
+        $document = Typed::document($item['followUp'] ?? null);
+        unset($document['statusByExchanges'], $document['wonOpportunities'], $document['lastConversation'], $document['openOpportunities'], $document['missedCall']);
+        self::tableOf('prospecting')->batch([['followUp' => $document] + $item]);
+
+        $this->assertEquals([$this->sheet($organization->value, new \DateTimeImmutable('2026-11-18 14:00 UTC'), 'call', 'neverContacted')], self::service(AccountFollowUpsRetriever::class)->of($accountId)->followUps);
     }
 
     private function sheet(string $organizationId, ?\DateTimeImmutable $lastExchangeAt, ?string $lastExchangeChannel, string $status): FollowUpSheet
