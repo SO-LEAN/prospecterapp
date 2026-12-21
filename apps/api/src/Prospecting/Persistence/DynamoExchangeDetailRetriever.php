@@ -9,8 +9,10 @@ use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\AttachmentDetail;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
+use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\Prospecting\Application\Port\ExchangeDetailRetriever;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownExchange;
+use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
 use Prospecter\Core\Prospecting\Domain\Model\Attachment;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\ContactPresence;
@@ -18,6 +20,7 @@ use Prospecter\Core\Prospecting\Domain\Model\Exchange;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeIntent;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeSituation;
+use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangeConformity;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangePossibilities;
@@ -32,21 +35,41 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
  */
 final readonly class DynamoExchangeDetailRetriever implements ExchangeDetailRetriever
 {
-    public function __construct(#[Target] private Table $prospectingTable)
+    public function __construct(#[Target] private Table $prospectingTable, private DynamoOrganizationSheetRetriever $organizationSheets)
     {
     }
 
     public function get(ExchangeId $id, Prospector $reader, \DateTimeImmutable $asOf, ?\DateTimeImmutable $movedFrom = null): ExchangeDetail
     {
         $item = $this->prospectingTable->item(ExchangeKeys::exchange($id->value), ExchangeKeys::EXCHANGE) ?? throw UnknownExchange::identifiedBy($id);
+        $document = Typed::document($item['exchange']);
 
-        return self::detailOf(Typed::document($item['exchange']), $reader, $asOf, $movedFrom);
+        return self::detailOf($document, $reader, $asOf, $movedFrom, $this->organizationItselfOf($document));
+    }
+
+    /**
+     * An exchange with no contact is held with the organization itself. Stopping prospecting erases the organization
+     * at once and its exchanges later: until then, the exchange is read without it.
+     *
+     * @param array<string, mixed> $document
+     */
+    private function organizationItselfOf(array $document): ?OrganizationSheet
+    {
+        if (null !== $document['contact']) {
+            return null;
+        }
+
+        try {
+            return $this->organizationSheets->get(new OrganizationId(Typed::strings($document['keptFor'])[0]));
+        } catch (UnknownOrganization) {
+            return null;
+        }
     }
 
     /**
      * @param array<string, mixed> $document
      */
-    private static function detailOf(array $document, Prospector $reader, \DateTimeImmutable $asOf, ?\DateTimeImmutable $movedFrom): ExchangeDetail
+    private static function detailOf(array $document, Prospector $reader, \DateTimeImmutable $asOf, ?\DateTimeImmutable $movedFrom, ?OrganizationSheet $organizationItself): ExchangeDetail
     {
         $facts = Typed::document($document['facts']);
         $occurredAt = Documents::momentOf(Typed::string($facts['occurredAt']));
@@ -96,6 +119,7 @@ final readonly class DynamoExchangeDetailRetriever implements ExchangeDetailRetr
             importedFrom: null === $importedFrom ? null : Typed::string($importedFrom['provider']),
             providerMessageId: null === $importedFrom ? null : Typed::stringOrNull($importedFrom['providerMessageId'] ?? null),
             createdByAnAI: Origin::Ai === Documents::originOf($document),
+            organizationItself: $organizationItself,
         );
     }
 }
