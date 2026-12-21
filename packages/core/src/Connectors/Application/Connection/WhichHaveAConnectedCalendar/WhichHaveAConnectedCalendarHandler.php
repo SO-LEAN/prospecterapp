@@ -23,8 +23,8 @@ final readonly class WhichHaveAConnectedCalendarHandler implements QueryHandler,
 
     public function __invoke(WhichHaveAConnectedCalendar $query, WhichHaveAConnectedCalendarOutput $output): void
     {
-        $connections = $this->connections->ofMembers(array_map(static fn (string $member): MemberId => new MemberId($member), $query->memberIds), Provider::Google);
+        $states = $this->connections->ofMembers(array_map(static fn (string $member): MemberId => new MemberId($member), $query->memberIds), Provider::Google);
 
-        $output->present($connections->live());
+        $output->present($states->live());
     }
 }
