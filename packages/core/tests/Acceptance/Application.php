@@ -1023,7 +1023,7 @@ final class Application
         $this->organizations = new InMemoryOrganizationRepository($database);
         $this->foundOrganizationRetriever = new InMemoryFoundOrganizationRetriever($database);
         $this->organizationSheetRetriever = new InMemoryOrganizationSheetRetriever($database);
-        $this->exchangeDetailRetriever = new InMemoryExchangeDetailRetriever($database);
+        $this->exchangeDetailRetriever = new InMemoryExchangeDetailRetriever($database, $this->organizationSheetRetriever);
         $this->timelineRetriever = new InMemoryTimelineRetriever($database);
         $this->agendaRetriever = new InMemoryAgendaRetriever($database);
         $this->exchanges = new InMemoryExchangeRepository($database);
@@ -1942,17 +1942,7 @@ final class Application
     {
         $kept = new KeptExchange();
 
-        return $this->ask(new ViewExchangeHandler($this->exchangeDetailRetriever, $this->prospectors, $this->organizationSheetRetriever), $query, $kept) ? $kept->exchange : null;
-    }
-
-    /**
-     * The organization an exchange without a contact is held with, as the exchange's detail shows it.
-     */
-    public function viewExchangeOrganizationItself(ViewExchange $query): ?OrganizationSheet
-    {
-        $kept = new KeptExchange();
-
-        return $this->ask(new ViewExchangeHandler($this->exchangeDetailRetriever, $this->prospectors, $this->organizationSheetRetriever), $query, $kept) ? $kept->organizationItself : null;
+        return $this->ask(new ViewExchangeHandler($this->exchangeDetailRetriever, $this->prospectors), $query, $kept) ? $kept->exchange : null;
     }
 
     public function downloadAttachment(DownloadAttachment $query): ?AttachmentDownloadResponse

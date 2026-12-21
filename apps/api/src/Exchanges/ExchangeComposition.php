@@ -17,14 +17,13 @@ use App\Shared\Links;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\KeptExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ViewExchange;
-use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * Composes an exchange's detail (ADR 0217). Prospecting's query reads the exchange, its links, and the organization
- * itself when the exchange has no contact. Campaigns names the campaign it was logged in. Accounts and PersonalData
+ * Composes an exchange's detail (ADR 0217). Prospecting's query reads the exchange, with the organization itself when
+ * the exchange has no contact, and its presenter gives its links. Campaigns names the campaign it was logged in. Accounts and PersonalData
  * name its contact and the members who logged, corrected and redacted it, joined by their ids. Sales gives the
  * opportunities of the exchange's organizations. A command returns nothing, so a controller calls this composition
  * after it to answer with the fresh resource. After a move, the controller passes the moment the exchange was moved
@@ -48,22 +47,30 @@ final readonly class ExchangeComposition
     public function read(string $reader, string $id, ?\DateTimeImmutable $movedFrom = null): ExchangeDetailResource
     {
         $kept = new KeptExchange();
+        $query = new ViewExchange(prospectorId: $reader, id: $id, asOf: $this->clock->now(), movedFrom: $movedFrom);
         $this->revisions->watch($id);
-        $this->viewExchange->__invoke(new ViewExchange(prospectorId: $reader, id: $id, asOf: $this->clock->now(), movedFrom: $movedFrom), $kept);
+        $this->viewExchange->__invoke($query, $kept);
 
-        return $this->ofKept($reader, $kept);
+        return $this->composed($kept->exchange, $query);
     }
 
     /**
-     * Composes an exchange already read for its voter, without reading it again. Campaigns names its campaign.
+     * Composes an exchange already read for its voter, without reading it again, at the moment it is composed.
      */
     public function ofKept(string $reader, KeptExchange $exchange): ExchangeDetailResource
     {
-        $detail = $exchange->exchange;
-        $presenter = new ExchangeDetailPresenter($this->links, $this->intents, $this->campaignNames->of($detail->accountId, null === $detail->campaignId ? [] : [$detail->campaignId]));
-        $presenter->present($detail, $exchange->organizationItself);
+        return $this->composed($exchange->exchange, new ViewExchange(prospectorId: $reader, id: $exchange->exchange->id, asOf: $this->clock->now()));
+    }
 
-        return $this->resourceOf($reader, $presenter);
+    /**
+     * Campaigns names the exchange's campaign. The exchange offers what it offers the query's reader at its moments.
+     */
+    private function composed(ExchangeDetail $detail, ViewExchange $query): ExchangeDetailResource
+    {
+        $presenter = new ExchangeDetailPresenter($this->links, $this->intents, $this->campaignNames->of($detail->accountId, null === $detail->campaignId ? [] : [$detail->campaignId]), $query->prospectorId, $query->asOf, $query->movedFrom);
+        $presenter->present($detail);
+
+        return $this->resourceOf($query->prospectorId, $presenter);
     }
 
     private function resourceOf(string $reader, ExchangeDetailPresenter $presenter): ExchangeDetailResource
@@ -73,7 +80,7 @@ final readonly class ExchangeComposition
 
         return new ExchangeDetailResource(
             id: $exchange->id,
-            interlocutor: self::interlocutorOf($exchange, $presenter->organizationItself, $persons),
+            interlocutor: self::interlocutorOf($exchange, $persons),
             channel: $exchange->channel,
             direction: $exchange->direction,
             occurredAt: $exchange->occurredAt->format(\DateTimeInterface::ATOM),
@@ -84,7 +91,7 @@ final readonly class ExchangeComposition
             place: $exchange->place,
             link: $exchange->link,
             linkAwaited: $exchange->linkAwaited,
-            phoneNumber: self::numberToCall($exchange, $presenter->organizationItself, $persons),
+            phoneNumber: self::numberToCall($exchange, $persons),
             textFlagged: $exchange->textFlagged,
             textToRedact: $exchange->textToRedact,
             toRedact: $exchange->toRedact,
@@ -108,10 +115,10 @@ final readonly class ExchangeComposition
      * The organization itself when the exchange has no contact, unnamed once it is no longer known. Its contact
      * otherwise.
      */
-    private static function interlocutorOf(ExchangeDetail $exchange, ?OrganizationSheet $organizationItself, PersonsShown $persons): InterlocutorResource
+    private static function interlocutorOf(ExchangeDetail $exchange, PersonsShown $persons): InterlocutorResource
     {
         if (null === $exchange->personId) {
-            return null === $organizationItself ? InterlocutorResource::ofAnOrganizationNoLongerKnown($exchange->organizationIds[0]) : InterlocutorResource::ofTheOrganization($organizationItself);
+            return null === $exchange->organizationItself ? InterlocutorResource::ofAnOrganizationNoLongerKnown($exchange->organizationIds[0]) : InterlocutorResource::ofTheOrganization($exchange->organizationItself);
         }
 
         return InterlocutorResource::ofPerson($exchange->personId, $persons->contact($exchange->personId), $exchange->contactPresence);
@@ -120,10 +127,10 @@ final readonly class ExchangeComposition
     /**
      * The organization's own number, or the contact's number read in clear. A masked number calls nobody.
      */
-    private static function numberToCall(ExchangeDetail $exchange, ?OrganizationSheet $organizationItself, PersonsShown $persons): ?string
+    private static function numberToCall(ExchangeDetail $exchange, PersonsShown $persons): ?string
     {
-        if (null !== $organizationItself) {
-            return $organizationItself->phoneNumber;
+        if (null !== $exchange->organizationItself) {
+            return $exchange->organizationItself->phoneNumber;
         }
 
         $contact = $persons->contact($exchange->personId ?? '');

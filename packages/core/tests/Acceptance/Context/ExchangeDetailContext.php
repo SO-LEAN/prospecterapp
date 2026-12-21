@@ -157,7 +157,7 @@ final class ExchangeDetailContext implements Context
     #[Then('je peux sur l\'échange :')]
     public function iMayOnTheExchange(TableNode $table): void
     {
-        Expect::same($table->getColumn(0), Vocabulary::describeIntents($this->viewed()->possibleIntents));
+        Expect::same($table->getColumn(0), Vocabulary::describeIntents($this->viewed()->possibleIntentsFor($this->application->signedIn(), $this->application->now())));
     }
 
     /**
@@ -205,7 +205,7 @@ final class ExchangeDetailContext implements Context
     private function interlocutorOf(ExchangeDetail $exchange): string
     {
         return null === $exchange->personId
-            ? (string) $this->application->viewExchangeOrganizationItself(new ViewExchange($this->application->signedIn(), $exchange->id, $this->application->now()))?->fullName
+            ? (string) $exchange->organizationItself?->fullName
             : $this->scenario->nameOfPersonAsRead(new PersonId($exchange->personId));
     }
 }

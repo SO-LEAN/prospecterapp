@@ -6,8 +6,10 @@ namespace Tests\Core\Double;
 
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\AttachmentDetail;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
+use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\Prospecting\Application\Port\ExchangeDetailRetriever;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownExchange;
+use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
 use Prospecter\Core\Prospecting\Domain\Model\Attachment;
 use Prospecter\Core\Prospecting\Domain\Model\CampaignId;
 use Prospecter\Core\Prospecting\Domain\Model\Cancellation;
@@ -17,14 +19,11 @@ use Prospecter\Core\Prospecting\Domain\Model\Correction;
 use Prospecter\Core\Prospecting\Domain\Model\Exchange;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeFacts;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
-use Prospecter\Core\Prospecting\Domain\Model\ExchangeIntent;
-use Prospecter\Core\Prospecting\Domain\Model\ExchangeSituation;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Prospecting\Domain\Model\ImportedEmail;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangeConformity;
-use Prospecter\Core\Prospecting\Domain\Rule\ExchangePossibilities;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangeReading;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Origin;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -34,11 +33,11 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
  */
 final readonly class InMemoryExchangeDetailRetriever implements ExchangeDetailRetriever
 {
-    public function __construct(private InMemoryDatabase $database)
+    public function __construct(private InMemoryDatabase $database, private InMemoryOrganizationSheetRetriever $organizationSheets)
     {
     }
 
-    public function get(ExchangeId $id, Prospector $reader, \DateTimeImmutable $asOf, ?\DateTimeImmutable $movedFrom = null): ExchangeDetail
+    public function get(ExchangeId $id, Prospector $reader): ExchangeDetail
     {
         $exchange = $this->database->exchange((string) $id) ?? throw UnknownExchange::identifiedBy($id);
         $state = StateOf::the($exchange);
@@ -77,12 +76,30 @@ final readonly class InMemoryExchangeDetailRetriever implements ExchangeDetailRe
             redactedAt: $redacted?->at,
             attachments: array_map(static fn (Attachment $attachment): AttachmentDetail => new AttachmentDetail($attachment->id->value, $attachment->name, $attachment->size, $attachment->mediaType, $attachmentsToRedact), $read),
             hiddenAttachments: count($attachments) - count($read),
-            possibleIntents: array_map(static fn (ExchangeIntent $intent): string => $intent->name, ExchangePossibilities::given(new ExchangeSituation(count($attachments), ExchangeConformity::awaitsRedaction($contactForgotten, null !== $redacted), $state->object('status', ExchangeStatus::class), $facts->occurredAt <= $asOf, $state->object('createdBy', MemberId::class)->equals($reader->id), $facts->channel, null !== $movedFrom && Exchange::isAMomentToCome($movedFrom, $asOf)))),
             campaignId: $state->objectOrNull('campaign', CampaignId::class)?->value,
             bookedByLink: $state->bool('bookedByLink'),
             importedFrom: $state->objectOrNull('importedFrom', ImportedEmail::class)?->provider,
             providerMessageId: $state->objectOrNull('importedFrom', ImportedEmail::class)?->providerMessageId,
             createdByAnAI: Origin::Ai === $state->object('origin', Origin::class),
+            organizationItself: $this->organizationItselfOf($exchange),
         );
+    }
+
+    /**
+     * An exchange without a contact is held with the organization itself, read without it once it is no longer known.
+     */
+    private function organizationItselfOf(Exchange $exchange): ?OrganizationSheet
+    {
+        $state = StateOf::the($exchange);
+
+        if (null !== $state->objectOrNull('contact', ContactId::class)) {
+            return null;
+        }
+
+        try {
+            return $this->organizationSheets->get($state->listOf('keptFor', OrganizationId::class)[0]);
+        } catch (UnknownOrganization) {
+            return null;
+        }
     }
 }

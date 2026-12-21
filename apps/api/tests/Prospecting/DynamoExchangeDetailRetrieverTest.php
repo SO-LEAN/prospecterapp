@@ -86,7 +86,7 @@ class DynamoExchangeDetailRetrieverTest extends ApiTestCase
         $detail = $this->detailOf($this->withAnAttachment(), $this->me);
 
         $this->assertSame([false, false, 'present'], [$detail->toRedact, $detail->textToRedact, $detail->contactPresence]);
-        $this->assertNotContains(ExchangeIntent::Redact->name, $detail->possibleIntents);
+        $this->assertNotContains(ExchangeIntent::Redact->name, $detail->possibleIntentsFor($this->me->id->value, new \DateTimeImmutable(self::NOW)));
     }
 
     public function testItsContactForgottenItIsToRedactUntilDeclaredSo(): void
@@ -101,9 +101,9 @@ class DynamoExchangeDetailRetrieverTest extends ApiTestCase
         $declared = $this->detailOf($exchange, $this->me);
 
         $this->assertSame([true, true, true, 'forgotten'], [$forgotten->toRedact, $forgotten->textToRedact, $forgotten->attachments[0]->toRedact, $forgotten->contactPresence]);
-        $this->assertContains(ExchangeIntent::Redact->name, $forgotten->possibleIntents);
+        $this->assertContains(ExchangeIntent::Redact->name, $forgotten->possibleIntentsFor($this->me->id->value, new \DateTimeImmutable(self::NOW)));
         $this->assertSame([true, false, $this->me->id->value], [$declared->toRedact, $declared->textToRedact, $declared->redactedBy]);
-        $this->assertNotContains(ExchangeIntent::Redact->name, $declared->possibleIntents);
+        $this->assertNotContains(ExchangeIntent::Redact->name, $declared->possibleIntentsFor($this->me->id->value, new \DateTimeImmutable(self::NOW)));
     }
 
     public function testAFullExchangeOffersNoRoomForAnotherFile(): void
@@ -115,8 +115,8 @@ class DynamoExchangeDetailRetrieverTest extends ApiTestCase
         }
         $this->exchanges()->save($exchange);
 
-        $this->assertNotContains(ExchangeIntent::AttachFile->name, $this->detailOf($exchange, $this->me)->possibleIntents);
-        $this->assertContains(ExchangeIntent::AttachFile->name, $this->detailOf($this->withAnAttachment(), $this->me)->possibleIntents);
+        $this->assertNotContains(ExchangeIntent::AttachFile->name, $this->intentsOf($exchange, $this->me));
+        $this->assertContains(ExchangeIntent::AttachFile->name, $this->intentsOf($this->withAnAttachment(), $this->me));
     }
 
     public function testItsHolderMarksAPlannedExchangeOnceItsTimeHasComeAndMovesOrCancelsItBefore(): void
@@ -124,9 +124,9 @@ class DynamoExchangeDetailRetrieverTest extends ApiTestCase
         $planned = $this->planned('2026-10-20 14:00 UTC');
         $handling = ['MarkExchangeDone', 'MarkExchangeMissed', 'MoveExchange', 'CancelExchange'];
 
-        $this->assertSame(['MoveExchange', 'CancelExchange'], array_values(array_intersect($handling, $this->detailOf($planned, $this->me)->possibleIntents)));
-        $this->assertSame($handling, array_values(array_intersect($handling, $this->detailOf($planned, $this->me, '2026-10-20 14:00 UTC')->possibleIntents)));
-        $this->assertSame([], array_intersect($handling, $this->detailOf($planned, new Prospector(new MemberId(self::newIdentity()), $this->me->accountId, managesPersonalData: true), '2026-10-20 14:00 UTC')->possibleIntents));
+        $this->assertSame(['MoveExchange', 'CancelExchange'], array_values(array_intersect($handling, $this->intentsOf($planned, $this->me))));
+        $this->assertSame($handling, array_values(array_intersect($handling, $this->intentsOf($planned, $this->me, '2026-10-20 14:00 UTC'))));
+        $this->assertSame([], array_intersect($handling, $this->intentsOf($planned, new Prospector(new MemberId(self::newIdentity()), $this->me->accountId, managesPersonalData: true), '2026-10-20 14:00 UTC')));
     }
 
     public function testACancelledExchangeTellsWhoCalledItOff(): void
@@ -138,7 +138,7 @@ class DynamoExchangeDetailRetrieverTest extends ApiTestCase
         $detail = $this->detailOf($planned, $this->me);
 
         $this->assertSame(['cancelled', 'contact'], [$detail->status, $detail->canceller]);
-        $this->assertNotContains('CorrectExchange', $detail->possibleIntents);
+        $this->assertNotContains('CorrectExchange', $detail->possibleIntentsFor($this->me->id->value, new \DateTimeImmutable(self::NOW)));
     }
 
     /**
@@ -247,9 +247,17 @@ class DynamoExchangeDetailRetrieverTest extends ApiTestCase
         return new Attachment(new AttachmentId(self::newIdentity()), 'devis.pdf', 2048, 'application/pdf', bin2hex(random_bytes(16)));
     }
 
-    private function detailOf(Exchange $exchange, Prospector $reader, string $asOf = self::NOW): ExchangeDetail
+    private function detailOf(Exchange $exchange, Prospector $reader): ExchangeDetail
     {
-        return self::service(ExchangeDetailRetriever::class)->get($exchange->id(), $reader, new \DateTimeImmutable($asOf));
+        return self::service(ExchangeDetailRetriever::class)->get($exchange->id(), $reader);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function intentsOf(Exchange $exchange, Prospector $reader, string $at = self::NOW): array
+    {
+        return $this->detailOf($exchange, $reader)->possibleIntentsFor($reader->id->value, new \DateTimeImmutable($at));
     }
 
     private function exchanges(): ExchangeRepository
