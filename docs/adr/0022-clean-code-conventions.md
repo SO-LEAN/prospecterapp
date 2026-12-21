@@ -28,3 +28,16 @@ None were weighed: these are the user's rules for the code. A summary of clean c
 ## Revisit when
 
 Never as a principle; the guide is updated at each iteration, and the tooling that enforces it may change.
+
+## Amendment of 2026-12-21
+
+This accepted record is amended by the maintainer's decision, as an exception to the immutable journal of ADR 0090, rather than superseded by a new record.
+
+- The rule on comments was right, but no tool checked it, and its exception for "the why no name carries" grew to cover every class. About one PHP line in five was a comment, mostly prose, and agents copied it. The rule on comments is now stricter and a machine checks it.
+- A member's comment (a method, a property, a constant, an enum case, a function, a parameter) holds annotations only. An annotation's text stays, because a tool may read it: the MCP SDK reads `@param` text as a tool parameter's description. A comment made only of annotations, such as `@phpstan-ignore … (why)`, is accepted anywhere.
+- A class's comment keeps three lines of prose at most, to say why: an outside constraint, a business reason, a warning. It is the only comment that cites an ADR.
+- In a body, a why fits in one comment line, just above the line it explains.
+- The front follows the same rule: a JSDoc block holds annotations only, and a module's head keeps three lines of prose at most and is its only comment that cites an ADR.
+- PHPStan checks the PHP code (`packages/phpstan-rules/CommentsSayWhatCodeCannotRule`). Biome keeps no baseline, so a Vitest test checks the front (`apps/front/lint/comments.test.ts`).
+- The deviations written before the rule are listed in baselines: each PHP project's `phpstan-baseline.neon` and the front's `lint/comments.baseline.json`. A new deviation fails `make ci`, and so does a listed deviation that no longer occurs, so the baselines only shrink. `make baseline` writes them again.
+- Implemented by: `packages/phpstan-rules/CommentsSayWhatCodeCannotRule.php`, `packages/core/tests/PHPStan/CommentsSayWhatCodeCannotRuleTest.php`, `apps/front/lint/comments.test.ts`, the baselines.
