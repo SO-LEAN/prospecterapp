@@ -9,11 +9,11 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
+use Prospecter\Core\Campaigns\Application\Port\OrganizationTagSources;
 use Prospecter\Core\Campaigns\Application\Tagging\PutTags\PutTags;
 use Prospecter\Core\Campaigns\Application\Tagging\SuggestedTags;
 use Prospecter\Core\Campaigns\Application\Tagging\TakeOffTag\TakeOffTag;
 use Prospecter\Core\Campaigns\Application\Tagging\ViewContactTags\ViewContactTags;
-use Prospecter\Core\Campaigns\Application\Tagging\ViewOrganizationTags\OrganizationTagsResponse;
 use Prospecter\Core\Campaigns\Application\Tagging\ViewOrganizationTags\ViewOrganizationTags;
 use Prospecter\Core\Campaigns\Application\Tagging\ViewSuggestedTags\ViewSuggestedTags;
 use Prospecter\Core\Campaigns\Domain\Model\ContactId as CampaignsContactId;
@@ -45,7 +45,7 @@ final class TagContext implements Context
     ];
     private const string MINE = 'mes tags';
 
-    /** @var list<OrganizationTagsResponse> */
+    /** @var list<OrganizationTagSources> */
     private array $read = [];
 
     #[When('/^je tague "(?<holder>[^"]+)" avec (?<tags>"[^"]*"(?: et "[^"]*")*)$/')]
@@ -99,7 +99,7 @@ final class TagContext implements Context
     #[Then('les tags lus sont :')]
     public function theTagsReadAre(TableNode $table): void
     {
-        $read = array_map(fn (OrganizationTagsResponse $organization): array => ['organisation' => $this->scenario->nameOf(new OrganizationId($organization->organizationId)), 'tags' => implode(' ', $organization->tags)], $this->read);
+        $read = array_map(fn (OrganizationTagSources $organization): array => ['organisation' => $this->scenario->nameOf(new OrganizationId($organization->organizationId)), 'tags' => implode(' ', $organization->tags)], $this->read);
 
         Expect::same($table->getColumnsHash(), $read);
     }

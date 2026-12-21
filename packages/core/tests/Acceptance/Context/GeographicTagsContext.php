@@ -212,7 +212,7 @@ final class GeographicTagsContext implements Context
     {
         $kept = $this->application->viewOrganizationTags(new ViewOrganizationTags($this->application->signedIn(), [$this->scenario->idOf($name)]));
 
-        return $kept?->organizations[0]->automatic ?? throw new \LogicException(sprintf('The tags of %s were refused: %s', $name, $this->application->refusal()?->getMessage()));
+        return $kept?->organizations[0]->geographicTags() ?? throw new \LogicException(sprintf('The tags of %s were refused: %s', $name, $this->application->refusal()?->getMessage()));
     }
 
     private function relocate(string $name, ?string $street, ?string $postalCode, ?string $city, ?string $country): void

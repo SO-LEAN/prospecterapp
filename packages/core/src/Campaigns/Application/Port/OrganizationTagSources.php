@@ -39,6 +39,16 @@ final readonly class OrganizationTagSources
         return [...array_map(Tag::written(...), $this->tags), ...Locality::read($this->locality)->geographicTags(), $this->status()->tag()];
     }
 
+    /**
+     * @return list<string> set by Prospecter from where it is, written with their `#`: the big city, then its
+     *                      department and its region (ADR 0142)
+     */
+    #[\NoDiscard]
+    public function geographicTags(): array
+    {
+        return array_map(strval(...), Locality::read($this->locality)->geographicTags());
+    }
+
     private function status(): ProspectingStatus
     {
         return ProspectingStatus::from($this->status ?? ProspectingStatus::NeverContacted->value);

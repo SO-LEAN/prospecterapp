@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Organizations;
 
 use App\Organizations\Resource\TagsOfOrganizationResource;
+use Prospecter\Core\Campaigns\Application\Port\OrganizationTagSources;
 use Prospecter\Core\Campaigns\Application\Tagging\ViewOrganizationTags\KeptOrganizationTags;
-use Prospecter\Core\Campaigns\Application\Tagging\ViewOrganizationTags\OrganizationTagsResponse;
 use Prospecter\Core\Campaigns\Application\Tagging\ViewOrganizationTags\ViewOrganizationTags;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -28,6 +28,6 @@ final readonly class TagsOfOrganizations
         $kept = new KeptOrganizationTags();
         $this->viewOrganizationTags->__invoke(new ViewOrganizationTags($reader, $organizationIds), $kept);
 
-        return array_column(array_map(static fn (OrganizationTagsResponse $organization): array => [$organization->organizationId, new TagsOfOrganizationResource($organization->tags, $organization->automatic)], $kept->organizations), 1, 0);
+        return array_column(array_map(static fn (OrganizationTagSources $organization): array => [$organization->organizationId, new TagsOfOrganizationResource($organization->tags, $organization->geographicTags())], $kept->organizations), 1, 0);
     }
 }
