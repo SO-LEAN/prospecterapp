@@ -10,7 +10,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\OutputPort;
 interface ViewTagsOfContactsOutput extends OutputPort
 {
     /**
-     * @param list<ContactTagSources> $contacts those of the account, in the order requested
+     * @param list<ContactTagSources> $contacts one per contact requested, in the order requested
      */
     public function present(array $contacts): void;
 }

@@ -12,10 +12,6 @@ use Prospecter\Core\Campaigns\Application\Tagging\ViewTagsOfContacts\ViewTagsOfC
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the tags contacts carry in Campaigns, in one batch, by kind: their own tags, the inherited ones and the
- * automatic ones (ADR 0141). Campaigns leaves out a person who is not a contact of the reader's account.
- */
 final readonly class TagsOfContacts
 {
     public function __construct(#[Target] private QueryHandler $viewTagsOfContacts)
