@@ -1,5 +1,7 @@
 includes:
     - ../../packages/phpstan-rules/rules.neon
+    # the comments written before the rule that refuses them (#658 removes them)
+    - phpstan-baseline.neon
 
 # the core alone has a domain model (ADR 0191, 0193)
 rules:

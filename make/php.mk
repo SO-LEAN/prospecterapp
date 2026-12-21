@@ -2,7 +2,7 @@
 # that make -j runs them together, beside the tests; on its whole code or on the paths of FILTER (php-cs-fixer
 # keeping the exclusions of its finder). PHPStan analyses the whole project, a class reading its properties in traits
 # it may not be given.
-.PHONY: lint-phpstan lint-style lint-rector fix-style
+.PHONY: lint-phpstan lint-style lint-rector fix-style phpstan-baseline
 
 # the options of PHPUnit and Paratest: FAILED=1 the tests that failed last first (the cache of PHPUnit, .phpunit.cache),
 # FAIL_FAST=1 stopping at the first failure
@@ -19,6 +19,9 @@ PHPSTAN_MEMORY_LIMIT = 1G
 
 lint-phpstan:
 	@$(PHP) vendor/bin/phpstan analyse --no-progress --memory-limit=$(PHPSTAN_MEMORY_LIMIT)
+
+phpstan-baseline:
+	@$(PHP) vendor/bin/phpstan analyse --no-progress --memory-limit=$(PHPSTAN_MEMORY_LIMIT) --generate-baseline=phpstan-baseline.neon
 
 # php-cs-fixer with the project's rules and the given options. Without --config, it refuses several paths, and it looks
 # for a single path's rules in that path's folder first.

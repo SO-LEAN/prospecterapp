@@ -4,6 +4,7 @@ rules:
     - Prospecter\PHPStan\TestsReadNoRealClockRule
     - Prospecter\PHPStan\CommandsAndQueriesAreBuiltByNameRule
     - Prospecter\PHPStan\QueriesOfOneContextRule
+    - Prospecter\PHPStan\CommentsSayWhatCodeCannotRule
 
 services:
     -

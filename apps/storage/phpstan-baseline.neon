@@ -1,0 +1,73 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/BookingCardPainter.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 5
+			path: src/BookingCardPainter.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/BookingCards.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/BookingCards.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 4
+			path: src/Bucket.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 8
+			path: src/Canvas.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Files.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Kernel.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Kernel.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/PrivateFiles.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/SignedRequests.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 5
+			path: tests/BookingCardsTest.php

@@ -1,0 +1,3091 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: ../phpstan-rules/EventStorming/Board.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: ../phpstan-rules/EventStorming/Call.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: ../phpstan-rules/EventStorming/CallsCollector.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: ../phpstan-rules/EventStorming/ClassFacts.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 11
+			path: ../phpstan-rules/EventStorming/ClassFactsCollector.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: ../phpstan-rules/EventStorming/ClassFactsCollector.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: ../phpstan-rules/EventStorming/ClassName.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: ../phpstan-rules/EventStorming/ClassName.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 24
+			path: ../phpstan-rules/EventStorming/ContextStorming.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 2
+			path: ../phpstan-rules/EventStorming/ContextStorming.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: ../phpstan-rules/EventStorming/Link.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: ../phpstan-rules/EventStorming/Link.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: ../phpstan-rules/EventStorming/ModelDocument.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: ../phpstan-rules/EventStorming/Sticky.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 4
+			path: ../phpstan-rules/EventStorming/Wording.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: ../phpstan-rules/tests/EventStorming/ContextStormingTest.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: ../phpstan-rules/tests/EventStorming/EventStormingFactsRuleTest.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Accounts/Application/Member/RegisterAMember/RegisterAMemberHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Accounts/Application/Port/AccountListRetriever.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Accounts/Application/Port/AccountListRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Accounts/Application/Port/ListedAccountRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Accounts/Application/Port/ListedSignUpRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Accounts/Application/Port/MyTeamRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Accounts/Application/Port/SynchronizedSchoolHolidays.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Accounts/Application/SalesCalendar/MySalesCalendar.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Accounts/Contract/Service/ViewMembers/MemberResponse.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 5
+			path: src/Accounts/Domain/Model/Account.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Accounts/Domain/Model/HolidayCalendar.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 13
+			path: src/Accounts/Domain/Model/Member.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Accounts/Domain/Model/Member.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Accounts/Domain/Model/Platform.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Accounts/Domain/Model/Platforms.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Accounts/Domain/Model/SalesPeriod.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 9
+			path: src/Accounts/Domain/Model/SignUp.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Accounts/Domain/Port/LoginEmailHolders.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Accounts/Domain/Port/LoginEmailVerifications.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Accounts/Domain/Port/SecondFactors.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Accounts/Domain/Repository/MemberRepository.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Accounts/Domain/Rule/AccountPossibilities.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Accounts/Domain/Rule/LikelyBridges.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Accounts/Domain/Rule/PublicHolidays.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Accounts/Domain/Rule/TeamPossibilities.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Booking/Application/BookingPage/RemoveInactivePeriod/RemoveInactivePeriodHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Booking/Application/Port/AppointmentRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Booking/Application/PublicLink/ViewPublicBookingPage/ViewPublicBookingPageHandler.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Booking/Domain/Model/Appointment.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Booking/Domain/Model/Appointment.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Booking/Domain/Model/Appointment.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Booking/Domain/Model/BookingPage.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Booking/Domain/Model/BookingPageIntent.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Booking/Domain/Model/BusyPeriod.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Booking/Domain/Model/PlannedExchange.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Booking/Domain/Model/Window.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Booking/Domain/Port/Hosts.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Booking/Domain/Repository/AppointmentRepository.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Booking/Domain/Repository/BookingPageRepository.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Booking/Domain/Service/BusyPeriods.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Booking/Domain/Service/HostHolidays.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Booking/Domain/Service/LinkAvailability.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Booking/Domain/Service/LinkAvailability.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Campaigns/Application/Policy/ProcessRecipientOfCampaignExchangePolicy.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Campaigns/Application/Port/CampaignSheetRetriever.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 2
+			path: src/Campaigns/Application/Port/CampaignSheetRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Campaigns/Application/Port/ContactTagSources.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Campaigns/Application/Port/ContactTagSources.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 2
+			path: src/Campaigns/Application/Port/OrganizationTagSources.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Campaigns/Application/Port/TagsRetriever.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Campaigns/Application/Recipient/NextRecipient/NextRecipientHandler.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Campaigns/Application/Recipient/ReopenRecipientOfErasedExchange/ReopenRecipientOfErasedExchangeHandler.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Campaigns/Application/RecipientInSheet.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Campaigns/Application/Tagging/RebuildTags/RebuildTagsHandler.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Campaigns/Application/Tagging/SuggestedTags.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Campaigns/Application/Tagging/ViewOrganizationTags/ViewOrganizationTagsHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Campaigns/Contract/Service/WhichRecipientsArePending/WhichRecipientsArePendingOutput.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Campaigns/Domain/Model/Addressee.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Campaigns/Domain/Model/AddresseeOrganization.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Campaigns/Domain/Model/Campaign.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 16
+			path: src/Campaigns/Domain/Model/Campaign.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 5
+			path: src/Campaigns/Domain/Model/Campaign.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 9
+			path: src/Campaigns/Domain/Model/CampaignIntent.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Campaigns/Domain/Model/CampaignStatus.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Campaigns/Domain/Model/CampaignStatus.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Campaigns/Domain/Model/Candidate.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Campaigns/Domain/Model/Channel.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 5
+			path: src/Campaigns/Domain/Model/ContactTags.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 2
+			path: src/Campaigns/Domain/Model/ContactTags.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Campaigns/Domain/Model/DailyCap.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Campaigns/Domain/Model/MessageMode.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Campaigns/Domain/Model/MessageTemplate.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Campaigns/Domain/Model/MessageVariable.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 4
+			path: src/Campaigns/Domain/Model/ProspectingStatus.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Campaigns/Domain/Model/Reach.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Campaigns/Domain/Model/Recipient.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Campaigns/Domain/Model/Recipient.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Campaigns/Domain/Model/Recipient.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Campaigns/Domain/Model/RecipientStatus.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 9
+			path: src/Campaigns/Domain/Model/Recipients.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 2
+			path: src/Campaigns/Domain/Model/Recipients.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Campaigns/Domain/Model/Tagging.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Campaigns/Domain/Model/Tagging.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Campaigns/Domain/Model/Targeting.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Campaigns/Domain/Repository/CampaignRepository.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Campaigns/Domain/Repository/FactRepository.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Campaigns/Domain/Rule/CampaignPossibilities.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Campaigns/Domain/Rule/FactSuccession.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Campaigns/Domain/Rule/GeographicTags.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Campaigns/Domain/Rule/GeographicTags.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Connectors/Application/Calendar/CalendarPusher.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 6
+			path: src/Connectors/Application/Calendar/CalendarPusher.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Connectors/Application/Calendar/CalendarPusher.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Connectors/Application/Calendar/ExchangeSync.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Connectors/Application/Connection/Connect/ConnectHandler.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Connectors/Application/Connection/MyConnection.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Connectors/Application/MailImport/ImportMail/ImportMailHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Connectors/Application/MailImport/NoteMailboxNotification/NoteMailboxNotificationHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Connectors/Application/MailImport/RenewMailWatch/RenewMailWatchHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Connectors/Application/Port/AccountClientsRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Connectors/Application/Port/ExchangeSyncRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Connectors/Application/Port/MailImportsRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Connectors/Application/Port/MyConnectionsRetriever.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Connectors/Contract/Event/EmailExchanged.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Connectors/Domain/Model/CalendarEntry.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 6
+			path: src/Connectors/Domain/Model/CalendarEntry.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Connectors/Domain/Model/CalendarEvent.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Connectors/Domain/Model/Connection.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 22
+			path: src/Connectors/Domain/Model/Connection.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 6
+			path: src/Connectors/Domain/Model/Connection.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Connectors/Domain/Model/Correspondent.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Connectors/Domain/Model/Guest.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 7
+			path: src/Connectors/Domain/Model/HeldExchange.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Connectors/Domain/Model/HeldExchange.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Connectors/Domain/Model/MailCatchUpPeriod.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 7
+			path: src/Connectors/Domain/Model/MailboxMail.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 3
+			path: src/Connectors/Domain/Model/MailboxMail.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Connectors/Domain/Model/Member.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Connectors/Domain/Model/Member.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Connectors/Domain/Model/Member.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Connectors/Domain/Model/MessageId.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Connectors/Domain/Model/ProviderClient.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Connectors/Domain/Model/ProviderClient.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Connectors/Domain/Port/ContactAddresses.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Connectors/Domain/Port/ContactNames.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Connectors/Domain/Port/HeldExchanges.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Connectors/Domain/Port/MemberFirstNames.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Connectors/Domain/Port/OrganizationAddresses.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Connectors/Domain/Port/ProviderAccess.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Connectors/Domain/Port/ProviderCalendar.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Connectors/Domain/Port/ProviderCalendar.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Connectors/Domain/Port/ProviderCalendar.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Connectors/Domain/Port/ProviderMailbox.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 7
+			path: src/Connectors/Domain/Port/ProviderMailbox.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Connectors/Domain/Port/ProviderMailbox.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Connectors/Domain/Repository/CalendarEntryRepository.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Connectors/Domain/Repository/ConnectionRepository.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 2
+			path: src/Connectors/Domain/Repository/ConnectionRepository.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/PersonalData/Application/Contact/NameContacts/NameContactsHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/PersonalData/Application/Contact/ReachedPersons.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/PersonalData/Application/Contact/SearchContacts/SearchContacts.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 4
+			path: src/PersonalData/Application/Contact/SearchContacts/SearchContactsHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/PersonalData/Application/Contact/WhichContactsAreFoundBy/WhichContactsAreFoundByHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/PersonalData/Application/Contact/WhichEmailsHaveTheseContacts/WhichEmailsHaveTheseContactsHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/PersonalData/Application/Identification/PersonIdentifier.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/PersonalData/Application/Port/ContactFactsRetriever.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/PersonalData/Application/Port/ContactFactsRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/PersonalData/Application/Port/ContactPageRetriever.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/PersonalData/Application/Port/ContactPageRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/PersonalData/Application/Port/DesignatedContactRetriever.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/PersonalData/Application/Port/DesignatedContactRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/PersonalData/Application/Port/MemberPresentationRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/PersonalData/Application/Port/PersonCardRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/PersonalData/Application/Port/PersonPurposeRetriever.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/PersonalData/Contract/Event/ContactFactsChanged.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/PersonalData/Contract/Service/ListContactFacts/ContactFactsResponse.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/PersonalData/Contract/Service/NameContacts/ContactNameResponse.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/PersonalData/Domain/Exception/ReferenceAlreadyUsed.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/PersonalData/Domain/Exception/ReferenceAlreadyUsed.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 20
+			path: src/PersonalData/Domain/Model/Person.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 4
+			path: src/PersonalData/Domain/Model/Person.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 4
+			path: src/PersonalData/Domain/Model/PersonIntent.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/PersonalData/Domain/Model/PersonIntent.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/PersonalData/Domain/Model/PersonResemblanceKey.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 5
+			path: src/PersonalData/Domain/Model/Reader.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 2
+			path: src/PersonalData/Domain/Model/Reader.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/PersonalData/Domain/Port/Bookers.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/PersonalData/Domain/Port/LoginEmails.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 5
+			path: src/PersonalData/Domain/Repository/PersonRepository.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/PersonalData/Domain/Rule/Masking.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/PersonalData/Domain/Rule/PersonPossibilities.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/PersonalData/Domain/Rule/PersonReading.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/PersonalData/Domain/Rule/PersonReading.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/PersonalData/Domain/Rule/PersonReading.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/PersonalData/Domain/Service/DuplicateSuspicion.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/PersonalData/Domain/Service/ReferenceUniqueness.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Application/Agenda/Calendar.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Agenda/Calendar.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Agenda/Interlocutors.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Agenda/MonthInCalendar.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Agenda/MyDay.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Agenda/Overdue.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Agenda/OverlappingExchanges.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Application/Agenda/PublishedHeldExchanges.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Agenda/PublishedHeldExchanges.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Agenda/ViewHeldExchanges/HeldExchange.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Prospecting/Application/Agenda/ViewWhatIsToProcess/ViewWhatIsToProcessHandler.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Prospecting/Application/Agenda/ViewWhatIsToProcess/WhatIsToProcess.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Attachment/KeepImportedAttachment/KeepImportedAttachmentHandler.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Application/Contact/AttachCollectedContact/AttachCollectedContactHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Contact/ProposeOrganizationToAttach/ProposeOrganizationToAttachHandler.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Application/Exchange/EraseExchangeOfContactLeftUnattached/EraseExchangeOfContactLeftUnattachedHandler.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Application/Exchange/LogCampaignExchange/LogCampaignExchange.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Application/Exchange/LogCampaignExchange/LogCampaignExchangeHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 5
+			path: src/Prospecting/Application/Exchange/LogImportedEmail/LogImportedEmailHandler.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 4
+			path: src/Prospecting/Application/Exchange/LogImportedEmail/LogImportedEmailHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Exchange/LogOrganizationExchange/LogOrganizationExchangeHandler.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Application/Exchange/PlanBookedAppointment/PlanBookedAppointmentHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Exchange/PlanBookedAppointment/PlanBookedAppointmentHandler.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Prospecting/Application/Exchange/PlanBookedAppointment/PlanBookedAppointmentHandler.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Application/Exchange/PlanExchange/PlanExchange.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Application/Exchange/PlanOrganizationExchange/PlanOrganizationExchange.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Exchange/PlanOrganizationExchange/PlanOrganizationExchangeHandler.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Application/Exchange/ViewExchange/ExchangeDetail.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Exchange/ViewExchange/ViewExchangeHandler.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Application/ExchangeInTimeline.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Prospecting/Application/ExchangeInTimeline.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Facts/PublishExchangeFacts/PublishExchangeFactsHandler.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Prospecting/Application/Facts/PublishExchangeFacts/PublishExchangeFactsHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Prospecting/Application/Identification/IdentifyOrganizations/IdentifyOrganizationsHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Prospecting/Application/Organization/CompareWithDirectory/CompareWithDirectoryHandler.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Application/Organization/FollowUpTracker.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Prospecting/Application/Organization/FollowUpTracker.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Application/Organization/RebuildFollowUps/RebuildFollowUpsHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Organization/RebuildFollowUps/RebuildFollowUpsHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Organization/SearchEstablishments/FoundEstablishment.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Organization/SearchEstablishments/SearchEstablishmentsHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Prospecting/Application/Organization/SearchProspectedOrganizations/FoundOrganization.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Prospecting/Application/Organization/SearchProspectedOrganizations/FoundOrganizationPage.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Application/Organization/SearchProspectedOrganizations/SearchProspectedOrganizations.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Application/Organization/SearchProspectedOrganizations/SearchProspectedOrganizationsHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 4
+			path: src/Prospecting/Application/Organization/SearchProspectedOrganizations/SearchProspectedOrganizationsHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Policy/TrackContactFollowUpPolicy.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Policy/TrackOpportunityPolicy.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Port/AgendaRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Port/CalendarRetriever.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Prospecting/Application/Port/CalendarRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Port/ContactEmailRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Port/ContactFollowUpSourceRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 4
+			path: src/Prospecting/Application/Port/ContactsToAttachRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Port/DesignatedOrganizationRetriever.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Application/Port/ExchangeDetailRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Prospecting/Application/Port/ExchangeFactsRetriever.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Prospecting/Application/Port/ExchangeFactsRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Prospecting/Application/Port/ExchangeIdsRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Port/FollowUpSourceRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Prospecting/Application/Port/FoundOrganizationRetriever.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Prospecting/Application/Port/FoundOrganizationRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Prospecting/Application/Port/HeldExchangeRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Port/MyDayRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Prospecting/Application/Port/OrganizationFactsRetriever.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Prospecting/Application/Port/OrganizationFactsRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Port/OrganizationSheetRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Port/OrganizationSummaryRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Port/OrganizationsToLocateRetriever.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Prospecting/Application/Port/OrganizationsToLocateRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Port/OverlappingExchangesRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Prospecting/Application/Port/PrivateStorage.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Port/ProposedOrganizationRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Port/SubsidiaryIdsRetriever.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Application/Port/TimelineRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 5
+			path: src/Prospecting/Application/Port/TimelineRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Prospecting/Application/Port/ToDoListRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Port/WorkInProgressRetriever.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Prospecting/Application/Port/WorkInProgressRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Application/Timeline/Timeline.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Contract/Event/ExchangeFactsChanged.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Contract/Event/OrganizationFactsChanged.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Contract/Event/OrganizationStatusChanged.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Contract/Service/ListExchangeFacts/ExchangeFactsResponse.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Contract/Service/ListExchangeFacts/ExchangeFactsResponse.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Prospecting/Contract/Service/ListExchangeFacts/ExchangeFactsResponse.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Contract/Service/ListOrganizationFacts/OrganizationFactsResponse.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Contract/Service/ListOrganizationFacts/OrganizationFactsResponse.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Contract/Service/ViewHeldExchanges/HeldExchangeResponse.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Domain/Event/ExchangeErased.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Domain/Event/ProspectingStarted.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Domain/Model/AttachmentId.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Prospecting/Domain/Model/AttachmentId.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Domain/Model/BookedAppointment.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Prospecting/Domain/Model/CalendarPeriod.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Prospecting/Domain/Model/Channel.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Prospecting/Domain/Model/ContactFollowUp.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Prospecting/Domain/Model/ContactPresence.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Domain/Model/ContactToAttach.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 6
+			path: src/Prospecting/Domain/Model/ContactToAttach.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 2
+			path: src/Prospecting/Domain/Model/ContactToAttach.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Domain/Model/CorporateNameKey.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Domain/Model/Correspondent.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Domain/Model/DirectoryExcerpt.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Prospecting/Domain/Model/Due.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Domain/Model/Duration.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Domain/Model/Exchange.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 35
+			path: src/Prospecting/Domain/Model/Exchange.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 14
+			path: src/Prospecting/Domain/Model/Exchange.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Domain/Model/ExchangeFacts.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 6
+			path: src/Prospecting/Domain/Model/ExchangeFacts.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Prospecting/Domain/Model/ExchangeFacts.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 4
+			path: src/Prospecting/Domain/Model/ExchangeFingerprint.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Prospecting/Domain/Model/ExchangeFingerprint.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Domain/Model/ExchangeId.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Prospecting/Domain/Model/ExchangeId.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 12
+			path: src/Prospecting/Domain/Model/ExchangeIntent.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Domain/Model/ExchangeSituation.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Prospecting/Domain/Model/ExchangeStatus.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Domain/Model/FollowUp.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 10
+			path: src/Prospecting/Domain/Model/FollowUp.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Prospecting/Domain/Model/FollowUpStanding.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Domain/Model/MessageId.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Prospecting/Domain/Model/MessageReference.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Prospecting/Domain/Model/Milestone.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Prospecting/Domain/Model/Noting.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Prospecting/Domain/Model/Noting.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 20
+			path: src/Prospecting/Domain/Model/Organization.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 2
+			path: src/Prospecting/Domain/Model/Organization.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 6
+			path: src/Prospecting/Domain/Model/OrganizationIntent.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Prospecting/Domain/Model/OrganizationIntent.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Domain/Model/OrganizationKeys.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Prospecting/Domain/Model/ProspectingStatus.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Prospecting/Domain/Model/Prospector.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Prospecting/Domain/Model/Prospector.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Domain/Model/RecipientCorrespondent.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Prospecting/Domain/Model/RecipientInCampaign.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Prospecting/Domain/Model/RecipientInCampaign.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Domain/Model/ResemblanceKey.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Prospecting/Domain/Model/Slot.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Prospecting/Domain/Model/Temperature.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Prospecting/Domain/Model/TimelineIntent.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Domain/Model/ToDo.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 5
+			path: src/Prospecting/Domain/Model/ToDo.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Prospecting/Domain/Model/ToDo.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 4
+			path: src/Prospecting/Domain/Model/ToDoIntent.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Domain/Model/TrackedExchange.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Domain/Model/VideoCallLink.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Domain/Port/BookedAppointments.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Domain/Port/CampaignRecipients.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Prospecting/Domain/Port/EstablishmentDirectory.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Domain/Repository/ContactFollowUpRepository.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Domain/Repository/ContactToAttachRepository.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 4
+			path: src/Prospecting/Domain/Repository/ExchangeRepository.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 2
+			path: src/Prospecting/Domain/Repository/ExchangeRepository.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Prospecting/Domain/Repository/FollowUpRepository.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 8
+			path: src/Prospecting/Domain/Repository/OrganizationRepository.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Domain/Rule/AttachmentLeftOut.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Domain/Rule/ExchangeConformity.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Prospecting/Domain/Rule/FollowUpOrder.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Prospecting/Domain/Rule/FollowUpOrder.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 5
+			path: src/Prospecting/Domain/Rule/LegalForms.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 5
+			path: src/Prospecting/Domain/Rule/ToFollowUp.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Prospecting/Domain/Service/ContactOrganizations.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Prospecting/Domain/Service/NotedOnce.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Prospecting/Domain/Service/NotedOnce.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Reporting/Application/FactRecorder.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Reporting/Application/Port/FiguresRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 5
+			path: src/Reporting/Application/Port/ProjectionVersions.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Reporting/Application/Port/RecordingsInFlight.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Reporting/Application/RebuildFigures/RebuildFiguresHandler.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Reporting/Application/ViewFigures/FiguresResponse.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Reporting/Application/ViewFigures/OpportunityFigures.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Reporting/Domain/Model/ExchangeFact.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Reporting/Domain/Model/Fact.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Reporting/Domain/Repository/FactRepository.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Sales/Application/Facts/PublishOpportunityFacts/PublishOpportunityFactsHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Sales/Application/Opportunity/OpenOpportunity/OpenOpportunityHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Sales/Application/Opportunity/OpportunityHistory.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Sales/Application/Opportunity/ViewOpportunities/ViewOpportunitiesHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/Sales/Application/Opportunity/ViewPipeline/ViewPipelineHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Sales/Application/Opportunity/ViewSleepingOpportunities/ViewSleepingOpportunitiesHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/Sales/Application/Port/OpportunityFactsRetriever.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/Sales/Application/Port/OpportunityFactsRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Sales/Application/Port/OpportunitySheetRetriever.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Sales/Contract/Event/OpportunityFactsChanged.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/Sales/Contract/Service/ListOpportunityFacts/OpportunityFactsResponse.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Sales/Contract/Service/ListOpportunityFacts/OpportunityFactsResponse.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Sales/Domain/Model/Engagement.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 14
+			path: src/Sales/Domain/Model/Opportunity.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 7
+			path: src/Sales/Domain/Model/OpportunityIntent.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Sales/Domain/Model/Outcome.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Sales/Domain/Port/LinkableExchanges.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Sales/Domain/Port/OpeningExchanges.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Sales/Domain/Repository/OpportunityRepository.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/Sales/Domain/Rule/Asleep.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 4
+			path: src/SharedKernel/Application/Exception/ErrorType.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/SharedKernel/Application/Exception/UseCaseRefused.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/SharedKernel/Application/Exception/UseCaseRefused.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/SharedKernel/Application/Handler/CommandHandler.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/SharedKernel/Application/Handler/EventHandler.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/SharedKernel/Application/Handler/OutputPort.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/SharedKernel/Application/Handler/Policy.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/SharedKernel/Application/Handler/PublishesEvents.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/SharedKernel/Application/Handler/RefusalTranslatingQueryHandler.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/SharedKernel/Application/Port/GeoLocation.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/SharedKernel/Application/Port/Storage.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/SharedKernel/Application/Port/UnitOfWork.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/SharedKernel/Application/Response/ExternalLink.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/SharedKernel/Domain/Completion/Completion.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/SharedKernel/Domain/Contact/Email.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/SharedKernel/Domain/Contact/PhoneNumber.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/SharedKernel/Domain/Contact/PhoneNumber.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/SharedKernel/Domain/Event/DomainEvent.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/SharedKernel/Domain/Event/DomainEvent.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/SharedKernel/Domain/Identity/Uuid.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: src/SharedKernel/Domain/Identity/Uuid.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/SharedKernel/Domain/Link/ExternalReference.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: src/SharedKernel/Domain/Link/ExternalReference.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 4
+			path: src/SharedKernel/Domain/Link/ExternalReferences.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 2
+			path: src/SharedKernel/Domain/Link/ExternalReferences.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: src/SharedKernel/Domain/Link/KnownSource.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: src/SharedKernel/Domain/Location/InseeGeography.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/SharedKernel/Domain/Location/InseeGeography.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/SharedKernel/Domain/Search/SearchKey.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: src/SharedKernel/Domain/Search/SearchKeys.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: tests/Acceptance/Application.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 33
+			path: tests/Acceptance/Application.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 4
+			path: tests/Acceptance/Application.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Acceptance/Context/AccountContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Acceptance/Context/AllOrNothingContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: tests/Acceptance/Context/BookSlotContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Acceptance/Context/BookingCardContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: tests/Acceptance/Context/BookingContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Acceptance/Context/CalendarContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: tests/Acceptance/Context/CalendarPushContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: tests/Acceptance/Context/CalendarSyncContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 5
+			path: tests/Acceptance/Context/CampaignContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Acceptance/Context/CompletionContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: tests/Acceptance/Context/ConnectorContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 7
+			path: tests/Acceptance/Context/ContactToAttachContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 4
+			path: tests/Acceptance/Context/ExchangeContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: tests/Acceptance/Context/ExchangeDetailContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 5
+			path: tests/Acceptance/Context/GeographicTagsContext.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: tests/Acceptance/Context/GeographicTagsContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Acceptance/Context/GoogleClientContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Acceptance/Context/IdentificationContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Acceptance/Context/MailImportContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 11
+			path: tests/Acceptance/Context/MailboxMailContext.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 2
+			path: tests/Acceptance/Context/MailboxMailContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 4
+			path: tests/Acceptance/Context/MemberContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: tests/Acceptance/Context/MyDayContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Acceptance/Context/OpportunitiesContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 7
+			path: tests/Acceptance/Context/OpportunityContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: tests/Acceptance/Context/OpportunityExchangesContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 4
+			path: tests/Acceptance/Context/OpportunityHistoryContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 6
+			path: tests/Acceptance/Context/OrganizationContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 6
+			path: tests/Acceptance/Context/PersonalDataContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Acceptance/Context/PipelineContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: tests/Acceptance/Context/PlannedExchangeContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Acceptance/Context/PlatformContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 6
+			path: tests/Acceptance/Context/PublishedEventsContext.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: tests/Acceptance/Context/PublishedEventsContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 5
+			path: tests/Acceptance/Context/PublishedLanguageContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Acceptance/Context/ReminderContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: tests/Acceptance/Context/SalesCalendarContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 14
+			path: tests/Acceptance/Context/ScenarioContext.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: tests/Acceptance/Context/ScenarioContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Acceptance/Context/SchoolHolidaysContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Acceptance/Context/SignUpContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Acceptance/Context/ToDoContext.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Acceptance/Expect.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 25
+			path: tests/Acceptance/Vocabulary.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Application/Prospecting/SalesReportedOpportunitiesTest.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: tests/Architecture/ApplicationBoundaryTest.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: tests/Architecture/BoundedContextsTest.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: tests/Architecture/BoundedContextsTest.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: tests/Architecture/CommandHandlersChangeOneAggregateTest.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Architecture/CommandHandlersChangeOneAggregateTest.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: tests/Architecture/HandlerCode.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Architecture/NoFalseFriendTest.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Architecture/PermittedVendorsTest.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 1
+			path: tests/Architecture/PermittedVendorsTest.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Architecture/PoliciesOfTheCore.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: tests/Architecture/PoliciesOnlyReadTest.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: tests/Architecture/SharedKernelServesSeveralContextsTest.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Domain/BookingSettingsTest.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: tests/Domain/CampaignTest.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 5
+			path: tests/Domain/ExchangeTest.php
+
+		-
+			message: '#^Only a class''s comment cites a decision record \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.adr
+			count: 2
+			path: tests/Domain/ExchangeTest.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Domain/OrganizationIntentsTest.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Domain/PersonIntentsTest.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 4
+			path: tests/Double/InMemoryAgendaRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Double/InMemoryConnectionRepository.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Double/InMemoryContactPageRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 8
+			path: tests/Double/InMemoryDatabase.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: tests/Double/InMemoryExchangeRepository.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Double/InMemoryLoginEmails.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: tests/Double/InMemoryOpportunityRepository.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: tests/Double/InMemoryPersonCardRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 3
+			path: tests/Double/InMemoryPrivateStorage.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: tests/Double/InMemoryProjectionVersions.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: tests/Double/InMemoryProviderAccess.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Double/InMemoryProviderAccess.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: tests/Double/InMemoryProviderCalendar.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 5
+			path: tests/Double/InMemoryProviderCalendar.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: tests/Double/InMemoryProviderMailbox.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 6
+			path: tests/Double/InMemoryProviderMailbox.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: tests/Double/InMemoryTimelineRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Double/InMemoryTimelineRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Double/InMemoryToDoListRetriever.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Double/InMemoryToDoRepository.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: tests/Double/InMemoryUnitOfWork.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Double/InMemoryUnitOfWork.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: tests/Double/KnownEstablishmentsDirectory.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Double/KnownPlacesGeoLocation.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Double/State.php
+
+		-
+			message: '#^A class''s comment says why in three lines of prose at most \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.classProse
+			count: 1
+			path: tests/Double/SynchronousEvents.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 9
+			path: tests/Double/SynchronousEvents.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/Double/TimeOrderedUuids.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 2
+			path: tests/Mutation/ScenariosTest.php
+
+		-
+			message: '#^A member''s comment holds annotations only\: a name says what the code does \(docs/architecture/clean\-code\.md\)\.$#'
+			identifier: prospecter.comment.memberProse
+			count: 1
+			path: tests/PHPStan/ResultCacheTestCase.php
