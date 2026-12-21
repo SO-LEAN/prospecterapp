@@ -7,6 +7,7 @@ namespace App\Campaigning;
 use App\Campaigning\Resource\RecipientListResource;
 use App\Campaigning\Resource\RecipientResource;
 use App\Contacts\ContactsInList;
+use App\Contacts\Resource\ContactInListResource;
 use App\Security\IntentLinks;
 use App\Shared\Links;
 use Prospecter\Core\Campaigns\Application\Recipient\ListCampaignRecipients\ListCampaignRecipients;
@@ -14,11 +15,6 @@ use Prospecter\Core\Campaigns\Application\RecipientInSheet;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Composes a campaign's recipients (ADR 0217). Campaigns lists them, with their status and links. PersonalData,
- * Prospecting and Campaigns then give each one's contact in a list, joined by the contact's id. A recipient that a
- * started campaign keeps as erased has no contact.
- */
 final readonly class RecipientsComposition
 {
     public function __construct(
@@ -34,19 +30,27 @@ final readonly class RecipientsComposition
     {
         $presenter = new RecipientListPresenter($this->links, $this->intentLinks);
         $this->listCampaignRecipients->__invoke(new ListCampaignRecipients($reader, $campaignId), $presenter);
-        $recipients = $presenter->recipients->recipients;
-        $contactIds = array_map(strval(...), array_keys($recipients));
-        $contacts = $this->contactsInList->of($reader, $contactIds);
+        $recipients = $presenter->campaign->recipients;
+        $contacts = $this->contactsInList->of($reader, array_map(strval(...), array_keys($recipients)));
+        $shown = [];
 
-        return new RecipientListResource(
-            array_map(static fn (string $contactId, RecipientInSheet $recipient): RecipientResource => new RecipientResource(
-                $contacts[$contactId] ?? null,
-                $recipient->status,
-                $recipient->missed,
-                $recipient->reason,
-                $presenter->links[$contactId],
-            ), $contactIds, array_values($recipients)),
-            $presenter->listLinks,
-        );
+        foreach ($recipients as $contactId => $recipient) {
+            $contact = $contacts[(string) $contactId] ?? null;
+
+            if (self::isShown($recipient, $contact)) {
+                $shown[] = new RecipientResource($contact, $recipient->status, $recipient->missed, $recipient->reason, $presenter->links[(string) $contactId]);
+            }
+        }
+
+        return new RecipientListResource($shown, $presenter->listLinks);
+    }
+
+    /**
+     * A contact just erased stays a recipient until Campaigns reacts to their erasure: their missing card leaves them out
+     * meanwhile (ADR 0217). A recipient that a started campaign keeps as erased has no card (ADR 0145).
+     */
+    private static function isShown(RecipientInSheet $recipient, ?ContactInListResource $contact): bool
+    {
+        return $recipient->erased || null !== $contact;
     }
 }

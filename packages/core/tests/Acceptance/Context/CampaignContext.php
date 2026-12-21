@@ -29,7 +29,6 @@ use Prospecter\Core\Campaigns\Application\Recipient\AddRecipient\AddRecipient;
 use Prospecter\Core\Campaigns\Application\Recipient\AddRecipientsByTags\AddRecipientsByTags;
 use Prospecter\Core\Campaigns\Application\Recipient\DismissRecipient\DismissRecipient;
 use Prospecter\Core\Campaigns\Application\Recipient\ForgetRecipientOfForgottenContact\ForgetRecipientOfForgottenContact;
-use Prospecter\Core\Campaigns\Application\Recipient\ListCampaignRecipients\CampaignRecipients;
 use Prospecter\Core\Campaigns\Application\Recipient\ListCampaignRecipients\ListCampaignRecipients;
 use Prospecter\Core\Campaigns\Application\Recipient\NextRecipient\NextRecipient;
 use Prospecter\Core\Campaigns\Application\Recipient\NextRecipient\RecipientToHandle;
@@ -88,7 +87,7 @@ final class CampaignContext implements Context
     private const string REVISED_MESSAGE = 'Bonjour {firstName}, je reviens vers vous';
     private const string SOME_TAGS = '#ESN';
 
-    private ?CampaignRecipients $listedRecipients = null;
+    private ?CampaignSheet $listedRecipients = null;
 
     /** @var array<string, string> the campaigns' ids, by name */
     private array $campaignIds = [];
@@ -950,7 +949,7 @@ final class CampaignContext implements Context
         Expect::same($table->getColumn(0), $offered);
     }
 
-    private function recipientsListed(): CampaignRecipients
+    private function recipientsListed(): CampaignSheet
     {
         return $this->listedRecipients ?? throw new \LogicException(sprintf('The recipients were refused: %s', $this->application->refusal()?->getMessage()));
     }

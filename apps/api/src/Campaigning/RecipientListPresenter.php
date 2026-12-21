@@ -10,7 +10,7 @@ use App\Security\IntentLinks;
 use App\Security\User;
 use App\Shared\Links;
 use App\Shared\Resource\LinkResource;
-use Prospecter\Core\Campaigns\Application\Recipient\ListCampaignRecipients\CampaignRecipients;
+use Prospecter\Core\Campaigns\Application\CampaignSheet;
 use Prospecter\Core\Campaigns\Application\Recipient\ListCampaignRecipients\ListCampaignRecipientsOutput;
 use Prospecter\Core\Campaigns\Application\RecipientInSheet;
 
@@ -21,7 +21,7 @@ use Prospecter\Core\Campaigns\Application\RecipientInSheet;
  */
 final class RecipientListPresenter implements ListCampaignRecipientsOutput
 {
-    public private(set) CampaignRecipients $recipients;
+    public private(set) CampaignSheet $campaign;
 
     /** @var array<string, RecipientLinksResource> by contact id, in the order added */
     public private(set) array $links = [];
@@ -32,17 +32,17 @@ final class RecipientListPresenter implements ListCampaignRecipientsOutput
     {
     }
 
-    public function present(CampaignRecipients $recipients): void
+    public function present(CampaignSheet $campaign): void
     {
-        $this->recipients = $recipients;
-        $removable = $this->intentLinks->shows('RemoveRecipient', $recipients->possibleIntents, User::PERSONAL_DATA);
-        $running = $this->intentLinks->shows('RunCampaign', $recipients->possibleIntents, User::PERSONAL_DATA);
+        $this->campaign = $campaign;
+        $removable = $this->intentLinks->shows('RemoveRecipient', $campaign->possibleIntents, User::PERSONAL_DATA);
+        $running = $this->intentLinks->shows('RunCampaign', $campaign->possibleIntents, User::PERSONAL_DATA);
 
-        foreach ($recipients->recipients as $contactId => $recipient) {
-            $this->links[(string) $contactId] = $this->linksOf($recipients->campaignId, (string) $contactId, $recipient, $removable, $running && $recipient->pending);
+        foreach ($campaign->recipients as $contactId => $recipient) {
+            $this->links[(string) $contactId] = $this->linksOf($campaign->id, (string) $contactId, $recipient, $removable, $running && $recipient->pending);
         }
 
-        $this->listLinks = new RecipientListLinksResource($this->routes->to('api_campaigns_recipients', ['id' => $recipients->campaignId]));
+        $this->listLinks = new RecipientListLinksResource($this->routes->to('api_campaigns_recipients', ['id' => $campaign->id]));
     }
 
     private function linksOf(string $campaignId, string $contactId, RecipientInSheet $recipient, bool $removable, bool $toHandle): RecipientLinksResource
