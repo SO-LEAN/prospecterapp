@@ -27,22 +27,24 @@ final readonly class TimelineResourceFactory
     }
 
     /**
-     * Links the timeline itself and its next slice. It also links logging and planning an exchange when the signed-in
-     * member may do so (`IntentLinks`). Every prospector plans. Logging needs the right to manage personal data (ADR
-     * 0129).
+     * Links the timeline itself and its next slice. It also links logging and planning an exchange when the timeline
+     * offers it to its reader and the signed-in member may do so (`IntentLinks`). Every prospector plans. Logging needs
+     * the right to manage personal data (ADR 0129).
      *
-     * @param array{string, string, string} $routes  the timeline's route, the route that logs an exchange in it and the route that plans one
-     * @param array<string, string>         $subject the parameters that name whose timeline it is
+     * @param array{string, string, string} $routes   the timeline's route, the route that logs an exchange in it and the route that plans one
+     * @param array<string, string>         $subject  the parameters that name whose timeline it is
+     * @param string                        $readerId the member the query read it for
      */
-    public function createLinks(array $routes, array $subject, Timeline $response): TimelineLinksResource
+    public function createLinks(array $routes, array $subject, Timeline $response, string $readerId): TimelineLinksResource
     {
         [$timeline, $noteExchange, $planExchange] = $routes;
+        $offered = $response->possibleIntentsFor($readerId);
 
         return new TimelineLinksResource(
             $this->links->to($timeline, $subject),
             null === $response->next ? null : $this->links->to($timeline, $subject + ['after' => $response->next]),
-            $this->intents->shows('LogExchange', $response->possibleIntents, User::PERSONAL_DATA) ? $this->links->to($noteExchange, $subject) : null,
-            $this->intents->shows('PlanExchange', $response->possibleIntents) ? $this->links->to($planExchange, $subject) : null,
+            $this->intents->shows('LogExchange', $offered, User::PERSONAL_DATA) ? $this->links->to($noteExchange, $subject) : null,
+            $this->intents->shows('PlanExchange', $offered) ? $this->links->to($planExchange, $subject) : null,
         );
     }
 

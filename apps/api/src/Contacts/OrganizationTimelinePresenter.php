@@ -11,6 +11,7 @@ use App\Shared\Links;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\OrganizationTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\OrganizationTimelineOutput;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewExchangesToRedact\ViewExchangesToRedact;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationTimeline\ViewOrganizationTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationUpcomingExchanges\ViewOrganizationUpcomingExchanges;
 
@@ -43,6 +44,7 @@ final class OrganizationTimelinePresenter implements OrganizationTimelineOutput
         private readonly array $routes,
         private readonly TimelineResourceFactory $timelineResourceFactory,
         private readonly Links $routing,
+        private readonly string $readerId,
         private readonly \Closure $offered,
         private readonly array $campaignNames = [],
     ) {
@@ -53,17 +55,17 @@ final class OrganizationTimelinePresenter implements OrganizationTimelineOutput
      */
     public static function ofTheTimeline(TimelineResourceFactory $timelines, Links $links, ViewOrganizationTimeline $query, array $campaignNames): self
     {
-        return new self(self::ROUTES, $timelines, $links, self::offeredTo($query->prospectorId, $query->asOf), $campaignNames);
+        return new self(self::ROUTES, $timelines, $links, $query->prospectorId, self::offeredTo($query->prospectorId, $query->asOf), $campaignNames);
     }
 
     public static function ofWhatIsToCome(TimelineResourceFactory $timelines, Links $links, ViewOrganizationUpcomingExchanges $query): self
     {
-        return new self(self::UPCOMING_ROUTES, $timelines, $links, self::offeredTo($query->prospectorId, $query->asOf));
+        return new self(self::UPCOMING_ROUTES, $timelines, $links, $query->prospectorId, self::offeredTo($query->prospectorId, $query->asOf));
     }
 
-    public static function ofTheExchangesToRedact(TimelineResourceFactory $timelines, Links $links): self
+    public static function ofTheExchangesToRedact(TimelineResourceFactory $timelines, Links $links, ViewExchangesToRedact $query): self
     {
-        return new self(self::TO_REDACT_ROUTES, $timelines, $links, static fn (): array => []);
+        return new self(self::TO_REDACT_ROUTES, $timelines, $links, $query->prospectorId, static fn (): array => []);
     }
 
     /**
@@ -84,7 +86,7 @@ final class OrganizationTimelinePresenter implements OrganizationTimelineOutput
             $this->exchanges[$exchange->id] = $this->timelineResourceFactory->createExchange($exchange, ($this->offered)($exchange), $this->campaignNames);
         }
 
-        $links = $this->timelineResourceFactory->createLinks($this->routes, $subject, $timeline);
+        $links = $this->timelineResourceFactory->createLinks($this->routes, $subject, $timeline, $this->readerId);
         $this->links = new OrganizationTimelineLinksResource(
             $links->self,
             $links->next,

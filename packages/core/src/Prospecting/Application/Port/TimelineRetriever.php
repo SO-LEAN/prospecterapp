@@ -6,6 +6,7 @@ namespace Prospecter\Core\Prospecting\Application\Port;
 
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\Prospecting\Application\Timeline\Timeline;
+use Prospecter\Core\Prospecting\Domain\Exception\UnknownContact;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 
@@ -18,7 +19,11 @@ use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 interface TimelineRetriever
 {
     /**
-     * Returns the exchanges with the contact in the reader's account, up to the moment.
+     * Returns the exchanges with the contact in the reader's account, up to the moment. The timeline names the holder
+     * of a contact to attach.
+     *
+     * @throws UnknownContact when the person is no contact of the reader's account: no organization of it names them,
+     *                        and they wait to be attached in another account or nowhere
      */
     public function ofContact(ContactId $contact, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline;
 
@@ -29,7 +34,10 @@ interface TimelineRetriever
     public function ofOrganization(OrganizationSheet $organization, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline;
 
     /**
-     * Returns the exchanges with the contact in the reader's account, after the moment.
+     * Returns the exchanges with the contact in the reader's account, after the moment. The timeline names the holder
+     * of a contact to attach.
+     *
+     * @throws UnknownContact
      */
     public function upcomingWithContact(ContactId $contact, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline;
 

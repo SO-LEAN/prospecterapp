@@ -296,13 +296,13 @@ final class ExchangeContext implements Context
     {
         $this->timelineOf = $name;
         $this->timeline = $this->viewTimelineOf($name);
-        $this->timelineIntents = $this->timeline?->possibleIntents;
+        $this->timelineIntents = $this->timeline?->possibleIntentsFor($this->application->signedIn());
     }
 
     #[When('je consulte les échanges à venir de :name')]
     public function iViewTheUpcomingExchanges(string $name): void
     {
-        $this->timelineIntents = $this->viewUpcomingOf($name)?->possibleIntents;
+        $this->timelineIntents = $this->viewUpcomingOf($name)?->possibleIntentsFor($this->application->signedIn());
     }
 
     #[When('je regarde ce que je peux faire de la timeline de :person')]

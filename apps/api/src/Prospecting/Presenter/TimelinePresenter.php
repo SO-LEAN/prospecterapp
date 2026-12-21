@@ -56,7 +56,7 @@ final class TimelinePresenter implements TimelineOutput
     {
         $this->resource = new TimelineResource(
             items: array_map(fn (ExchangeInTimeline $exchange): ExchangeResource => $this->timelineResourceFactory->createExchange($exchange, $exchange->possibleIntentsFor($this->readerId, $this->at), $this->campaignNames), $timeline->exchanges),
-            links: $this->timelineResourceFactory->createLinks($this->routes, ['id' => $this->contactId], $timeline),
+            links: $this->timelineResourceFactory->createLinks($this->routes, ['id' => $this->contactId], $timeline, $this->readerId),
         );
     }
 }
