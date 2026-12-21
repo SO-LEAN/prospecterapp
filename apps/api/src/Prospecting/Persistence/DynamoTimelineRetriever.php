@@ -10,7 +10,6 @@ use App\Shared\Typed;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\Port\TimelineRetriever;
 use Prospecter\Core\Prospecting\Application\Timeline\Timeline;
-use Prospecter\Core\Prospecting\Domain\Exception\UnknownContact;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\ContactPresence;
@@ -20,7 +19,6 @@ use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangeConformity;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangeReading;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Origin;
-use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
@@ -31,13 +29,13 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
  */
 final readonly class DynamoTimelineRetriever implements TimelineRetriever
 {
-    public function __construct(#[Target] private Table $prospectingTable)
+    public function __construct(#[Target] private Table $prospectingTable, private DynamoAccountContacts $accountContacts)
     {
     }
 
     public function ofContact(ContactId $contact, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
     {
-        $holder = $this->contactToAttachHolderOf($contact, $reader->accountId);
+        $holder = $this->accountContacts->holderOfContactToAttach($contact, $reader->accountId);
         $items = $this->prospectingTable->query(ExchangeKeys::timeline($reader->accountId->value, $contact->value), Table::BY_GSI1, $after ?? ExchangeKeys::positionAfter($asOf), $max + 1);
 
         return $this->timelineOf($items, $max, 0, self::inTheTimelineOfTheContact($reader), $holder);
@@ -53,35 +51,10 @@ final readonly class DynamoTimelineRetriever implements TimelineRetriever
 
     public function upcomingWithContact(ContactId $contact, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
     {
-        $holder = $this->contactToAttachHolderOf($contact, $reader->accountId);
+        $holder = $this->accountContacts->holderOfContactToAttach($contact, $reader->accountId);
         $items = $this->prospectingTable->queryAfter(ExchangeKeys::timeline($reader->accountId->value, $contact->value), Table::BY_GSI1, $after ?? ExchangeKeys::positionAfter($asOf), $max + 1);
 
         return $this->timelineOf($items, $max, 0, self::inTheTimelineOfTheContact($reader), $holder);
-    }
-
-    /**
-     * Reads the person's contact to attach in the account, then the links `CONTACT#<person>` that the account's
-     * organizations write. A person who is neither is no contact of the account.
-     *
-     * @return string|null the holder of the contact to attach, none for a contact an organization names
-     *
-     * @throws UnknownContact
-     */
-    private function contactToAttachHolderOf(ContactId $contact, AccountId $account): ?string
-    {
-        $toAttach = $this->prospectingTable->item(DynamoContactToAttachRepository::key($contact->value), DynamoContactToAttachRepository::CONTACT_TO_ATTACH);
-        $toAttach = null === $toAttach ? null : Typed::document($toAttach['contactToAttach']);
-
-        if (null !== $toAttach && $account->value === $toAttach['accountId']) {
-            return Typed::string($toAttach['holder']);
-        }
-
-        return $this->isNamedInTheAccount($contact, $account) ? null : throw UnknownContact::identifiedBy($contact);
-    }
-
-    private function isNamedInTheAccount(ContactId $contact, AccountId $account): bool
-    {
-        return array_any($this->prospectingTable->query(OrganizationKeys::contact($contact->value)), static fn (array $link): bool => $account->value === $link['accountId']);
     }
 
     public function upcomingInOrganization(OrganizationId $organization, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline

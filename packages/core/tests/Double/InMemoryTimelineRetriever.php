@@ -7,7 +7,6 @@ namespace Tests\Core\Double;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\Port\TimelineRetriever;
 use Prospecter\Core\Prospecting\Application\Timeline\Timeline;
-use Prospecter\Core\Prospecting\Domain\Exception\UnknownContact;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
 use Prospecter\Core\Prospecting\Domain\Model\CampaignId;
 use Prospecter\Core\Prospecting\Domain\Model\Cancellation;
@@ -18,14 +17,12 @@ use Prospecter\Core\Prospecting\Domain\Model\Exchange;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeFacts;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Prospecting\Domain\Model\ImportedEmail;
-use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangeChronology;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangeConformity;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangeReading;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Origin;
-use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
@@ -42,7 +39,7 @@ final readonly class InMemoryTimelineRetriever implements TimelineRetriever
 
     public function ofContact(ContactId $contact, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
     {
-        $holder = $this->contactToAttachHolderOf($contact, $reader->accountId);
+        $holder = InMemoryAccountContacts::holderOfContactToAttach($this->database, $contact, $reader->accountId);
 
         return self::timelineOf(self::until($asOf, $this->withContact($contact, $reader)), $after, $max, 0, self::inTheTimelineOfTheContact($reader), $holder);
     }
@@ -56,29 +53,9 @@ final readonly class InMemoryTimelineRetriever implements TimelineRetriever
 
     public function upcomingWithContact(ContactId $contact, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
     {
-        $holder = $this->contactToAttachHolderOf($contact, $reader->accountId);
+        $holder = InMemoryAccountContacts::holderOfContactToAttach($this->database, $contact, $reader->accountId);
 
         return self::upcomingOf(self::after($asOf, $this->withContact($contact, $reader)), $after, $max, 0, self::inTheTimelineOfTheContact($reader), $holder);
-    }
-
-    /**
-     * @throws UnknownContact
-     */
-    private function contactToAttachHolderOf(ContactId $contact, AccountId $account): ?string
-    {
-        $toAttach = $this->database->contactToAttach($contact->value);
-
-        if (null !== $toAttach && StateOf::the($toAttach)->object('accountId', AccountId::class)->equals($account)) {
-            return StateOf::the($toAttach)->object('holder', MemberId::class)->value;
-        }
-
-        return $this->isNamedInTheAccount($contact, $account) ? null : throw UnknownContact::identifiedBy($contact);
-    }
-
-    private function isNamedInTheAccount(ContactId $contact, AccountId $account): bool
-    {
-        return array_any($this->database->organizations(), static fn (Organization $organization): bool => StateOf::the($organization)->object('accountId', AccountId::class)->equals($account)
-            && array_any(StateOf::the($organization)->listOf('contacts', ContactId::class), $contact->equals(...)));
     }
 
     public function upcomingInOrganization(OrganizationId $organization, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
