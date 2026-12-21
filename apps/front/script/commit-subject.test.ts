@@ -9,12 +9,20 @@ const COMMIT_SUBJECT = resolve('../../make/commit-subject.sh')
 
 const A_BODY = 'The member sees at once why the form refuses the name.'
 
+/** The hook's refusal of a message without a body. */
+const NO_BODY_REFUSED = {
+  status: 1,
+  output: expect.stringMatching(
+    /^Commit refused: the message has no body: say in it why the commit is needed/,
+  ),
+}
+
 const TRAILERS =
   'Refs SO-LEAN/prospecterapp-backlog#642\n\nCo-Authored-By: A developer <developer@example.com>\n'
 
 /**
  * Git's double for the CI's mode: a repository of commits, each a file named after its hash in $COMMITS, listed in the
- * file $COMMITS/order. It writes the arguments of each call on a line of the file $CALLS.
+ * file $COMMITS/order. It writes each call's arguments as a line of $CALLS.
  */
 const GIT = `#!/bin/sh
 echo "$@" >> "$CALLS"
@@ -118,11 +126,14 @@ describe('a subject without a conventional type', () => {
     'fix: ',
     'build: refuse an empty name',
   ])('is refused when it reads "%s"', (subject) => {
-    expect(hookJudges(`${subject}\n\n${A_BODY}\n`).status).toBe(1)
+    expect(hookJudges(`${subject}\n\n${A_BODY}\n`)).toEqual({
+      status: 1,
+      output: expect.stringMatching(/^Commit refused: the subject ".*" has no conventional type: /),
+    })
   })
 
   it.each(['feat', 'fix', 'refactor', 'chore', 'docs', 'test'])(
-    'is not the case of the type "%s"',
+    'leaves out a subject that starts with "%s: "',
     (type) => {
       expect(hookJudges(`${type}: refuse an empty name\n\n${A_BODY}\n`).status).toBe(0)
     },
@@ -157,7 +168,7 @@ describe('a subject over 72 characters', () => {
     expect(hookJudges(`fix: refuse ${'é'.repeat(60)}\n\n${A_BODY}\n`).status).toBe(0)
   })
 
-  it('is not the case of a subject of 72 characters', () => {
+  it('leaves out a 72-character subject', () => {
     expect(hookJudges(`fix: refuse ${'a'.repeat(60)}\n\n${A_BODY}\n`).status).toBe(0)
   })
 })
@@ -197,7 +208,12 @@ describe('a subject that is not in the imperative', () => {
     'how',
     'The',
   ])('is refused when its first word is "%s"', (word) => {
-    expect(hookJudges(`test: ${word} opportunity has no notes\n\n${A_BODY}\n`).status).toBe(1)
+    expect(hookJudges(`test: ${word} opportunity has no notes\n\n${A_BODY}\n`)).toEqual({
+      status: 1,
+      output: expect.stringMatching(
+        new RegExp(`^Commit refused: the subject's first word, "${word}", is not a verb in the imperative`),
+      ),
+    })
   })
 
   it.each(['refuses', 'refused', 'refusing'])('is refused when its first word is "%s"', (word) => {
@@ -249,12 +265,12 @@ describe('a message without a body', () => {
       '# ------------------------ >8 ------------------------\n# Do not modify or remove the line above.\n'
 
     expect(
-      hookJudges(`fix: refuse an empty name\n\n${scissors}diff --git a/name.ts b/name.ts\n+refuse\n`).status,
-    ).toBe(1)
+      hookJudges(`fix: refuse an empty name\n\n${scissors}diff --git a/name.ts b/name.ts\n+refuse\n`),
+    ).toEqual(NO_BODY_REFUSED)
   })
 
   it('is refused when the subject is followed by its trailers only', () => {
-    expect(hookJudges(`fix: refuse an empty name\n\n${TRAILERS}`).status).toBe(1)
+    expect(hookJudges(`fix: refuse an empty name\n\n${TRAILERS}`)).toEqual(NO_BODY_REFUSED)
   })
 
   it('is refused by the CI, which names the commit', () => {
@@ -355,6 +371,10 @@ function ciJudgesTheTitle(title: string): Judgement {
 describe("a pull request's title", () => {
   it('is accepted when it follows the rule, though it has no body', () => {
     expect(ciJudgesTheTitle('fix: refuse an empty name')).toEqual({ status: 0, output: '' })
+  })
+
+  it('is accepted when GitHub writes it to revert a pull request', () => {
+    expect(ciJudgesTheTitle('Revert "fix: refuse an empty name"')).toEqual({ status: 0, output: '' })
   })
 
   it('is refused like a commit subject, the rule named', () => {
