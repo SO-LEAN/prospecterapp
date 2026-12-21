@@ -23,7 +23,7 @@ interface TimelineRetriever
      * Returns the exchanges with the contact in the reader's account, up to the moment. The timeline names the holder
      * of a contact to attach.
      *
-     * @throws UnknownContact when the person is no contact of the reader's account: no organization of it names them,
+     * @throws UnknownContact when the person is no contact of the reader's account: none of its organizations names them,
      *                        and they wait to be attached in another account or nowhere
      */
     public function ofContact(ContactId $contact, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline;
