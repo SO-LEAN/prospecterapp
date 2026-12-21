@@ -1591,7 +1591,7 @@ final class Application
     {
         $kept = new KeptTaggedContactPage();
 
-        return $this->ask(new SearchContactsByTagsHandler($this->taggedContactsRetriever, $this->taggers, $this->taggableContacts), $query, $kept) ? $kept->page : null;
+        return $this->ask(new SearchContactsByTagsHandler($this->taggedContactsRetriever, $this->taggers), $query, $kept) ? $kept->page : null;
     }
 
     public function viewSuggestedTags(ViewSuggestedTags $query): ?SuggestedTags
