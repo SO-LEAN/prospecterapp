@@ -9,8 +9,8 @@ use App\Prospecting\Resource\ExchangeResource;
 use App\Prospecting\TimelineResourceFactory;
 use App\Shared\Links;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
-use Prospecter\Core\Prospecting\Application\Timeline\OrganizationTimeline;
-use Prospecter\Core\Prospecting\Application\Timeline\OrganizationTimelineOutput;
+use Prospecter\Core\Prospecting\Application\Timeline\Timeline;
+use Prospecter\Core\Prospecting\Application\Timeline\TimelineOutput;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewExchangesToRedact\ViewExchangesToRedact;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationTimeline\ViewOrganizationTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationUpcomingExchanges\ViewOrganizationUpcomingExchanges;
@@ -22,13 +22,13 @@ use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationUpcomingExc
  * offers nothing. The past timeline names its exchanges' campaigns as Campaigns named them for this call. One
  * presenter serves one call (ADR 0085, 0217).
  */
-final class OrganizationTimelinePresenter implements OrganizationTimelineOutput
+final class OrganizationTimelinePresenter implements TimelineOutput
 {
     private const array ROUTES = ['api_organizations_timeline', 'api_organizations_note_exchange', 'api_organizations_plan_exchange'];
     private const array UPCOMING_ROUTES = ['api_organizations_upcoming_exchanges', 'api_organizations_note_exchange', 'api_organizations_plan_exchange'];
     private const array TO_REDACT_ROUTES = ['api_organizations_exchanges_to_redact', 'api_organizations_note_exchange', 'api_organizations_plan_exchange'];
 
-    public private(set) OrganizationTimeline $timeline;
+    public private(set) Timeline $timeline;
 
     /** @var array<string, ExchangeResource> by exchange id */
     public private(set) array $exchanges = [];
@@ -36,14 +36,16 @@ final class OrganizationTimelinePresenter implements OrganizationTimelineOutput
     public private(set) OrganizationTimelineLinksResource $links;
 
     /**
-     * @param array{string, string, string}              $routes        the list's route, the route that logs an exchange and the route that plans one
-     * @param \Closure(ExchangeInTimeline): list<string> $offered       what each exchange offers its reader, by name
-     * @param array<string, string>                      $campaignNames by campaign id
+     * @param array{string, string, string}              $routes         the list's route, the route that logs an exchange and the route that plans one
+     * @param string                                     $organizationId the organization whose timeline it is
+     * @param \Closure(ExchangeInTimeline): list<string> $offered        what each exchange offers its reader, by name
+     * @param array<string, string>                      $campaignNames  by campaign id
      */
     private function __construct(
         private readonly array $routes,
         private readonly TimelineResourceFactory $timelineResourceFactory,
         private readonly Links $routing,
+        private readonly string $organizationId,
         private readonly string $readerId,
         private readonly \Closure $offered,
         private readonly array $campaignNames = [],
@@ -55,17 +57,17 @@ final class OrganizationTimelinePresenter implements OrganizationTimelineOutput
      */
     public static function ofTheTimeline(TimelineResourceFactory $timelines, Links $links, ViewOrganizationTimeline $query, array $campaignNames): self
     {
-        return new self(self::ROUTES, $timelines, $links, $query->prospectorId, self::offeredTo($query->prospectorId, $query->asOf), $campaignNames);
+        return new self(self::ROUTES, $timelines, $links, $query->organizationId, $query->prospectorId, self::offeredTo($query->prospectorId, $query->asOf), $campaignNames);
     }
 
     public static function ofWhatIsToCome(TimelineResourceFactory $timelines, Links $links, ViewOrganizationUpcomingExchanges $query): self
     {
-        return new self(self::UPCOMING_ROUTES, $timelines, $links, $query->prospectorId, self::offeredTo($query->prospectorId, $query->asOf));
+        return new self(self::UPCOMING_ROUTES, $timelines, $links, $query->organizationId, $query->prospectorId, self::offeredTo($query->prospectorId, $query->asOf));
     }
 
     public static function ofTheExchangesToRedact(TimelineResourceFactory $timelines, Links $links, ViewExchangesToRedact $query): self
     {
-        return new self(self::TO_REDACT_ROUTES, $timelines, $links, $query->prospectorId, static fn (): array => []);
+        return new self(self::TO_REDACT_ROUTES, $timelines, $links, $query->organizationId, $query->prospectorId, static fn (): array => []);
     }
 
     /**
@@ -76,11 +78,10 @@ final class OrganizationTimelinePresenter implements OrganizationTimelineOutput
         return static fn (ExchangeInTimeline $exchange): array => $exchange->possibleIntentsFor($readerId, $at);
     }
 
-    public function present(OrganizationTimeline $organizationTimeline): void
+    public function present(Timeline $timeline): void
     {
-        $this->timeline = $organizationTimeline;
-        $timeline = $organizationTimeline->timeline;
-        $subject = ['id' => $organizationTimeline->organization->id];
+        $this->timeline = $timeline;
+        $subject = ['id' => $this->organizationId];
 
         foreach ($timeline->exchanges as $exchange) {
             $this->exchanges[$exchange->id] = $this->timelineResourceFactory->createExchange($exchange, ($this->offered)($exchange), $this->campaignNames);

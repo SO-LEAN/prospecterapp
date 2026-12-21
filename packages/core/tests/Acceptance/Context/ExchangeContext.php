@@ -521,7 +521,7 @@ final class ExchangeContext implements Context
     #[When('je consulte les échanges à rendre conformes de :organization')]
     public function iViewTheExchangesToRedact(string $organization): void
     {
-        $this->timeline = $this->application->viewExchangesToRedact(new ViewExchangesToRedact($this->application->signedIn(), $this->scenario->idOf($organization)))?->timeline;
+        $this->timeline = $this->application->viewExchangesToRedact(new ViewExchangesToRedact($this->application->signedIn(), $this->scenario->idOf($organization)));
     }
 
     #[Then('les échanges à rendre conformes de :organization sont, du plus récent au plus ancien :')]
@@ -613,7 +613,7 @@ final class ExchangeContext implements Context
         $prospector = $this->application->signedIn();
 
         return $this->scenario->isAnOrganization($name)
-            ? $this->application->viewOrganizationUpcomingExchanges(new ViewOrganizationUpcomingExchanges($prospector, $this->scenario->idOf($name), $this->application->now()))?->timeline
+            ? $this->application->viewOrganizationUpcomingExchanges(new ViewOrganizationUpcomingExchanges($prospector, $this->scenario->idOf($name), $this->application->now()))
             : $this->application->viewUpcomingExchanges(new ViewUpcomingExchanges($prospector, $this->scenario->personIdOf($name), $this->application->now()));
     }
 
@@ -649,7 +649,7 @@ final class ExchangeContext implements Context
         $prospector = $this->application->signedIn();
 
         return $this->scenario->isAnOrganization($name)
-            ? $this->application->viewOrganizationTimeline(new ViewOrganizationTimeline($prospector, $this->scenario->idOf($name), $this->application->now(), $after))?->timeline
+            ? $this->application->viewOrganizationTimeline(new ViewOrganizationTimeline($prospector, $this->scenario->idOf($name), $this->application->now(), $after))
             : $this->application->viewTimeline(new ViewTimeline($prospector, $this->scenario->personIdOf($name), $this->application->now(), $after));
     }
 

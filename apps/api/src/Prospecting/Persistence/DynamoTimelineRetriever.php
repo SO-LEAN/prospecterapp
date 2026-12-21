@@ -8,13 +8,14 @@ use App\Shared\Persistence\Documents;
 use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
-use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\Prospecting\Application\Port\TimelineRetriever;
 use Prospecter\Core\Prospecting\Application\Timeline\Timeline;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownContact;
+use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\ContactPresence;
 use Prospecter\Core\Prospecting\Domain\Model\Exchange;
+use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangeConformity;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangeReading;
@@ -42,11 +43,12 @@ final readonly class DynamoTimelineRetriever implements TimelineRetriever
         return $this->timelineOf($items, $max, 0, self::inTheTimelineOfTheContact($reader), $holder);
     }
 
-    public function ofOrganization(OrganizationSheet $organization, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
+    public function ofOrganization(OrganizationId $organization, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
     {
-        $links = $this->prospectingTable->query(ExchangeKeys::organizationTimeline($organization->id), Table::BY_GSI1, $after ?? ExchangeKeys::positionAfter($asOf), $max + 1);
+        $contacts = $this->contactsOf($organization);
+        $links = $this->prospectingTable->query(ExchangeKeys::organizationTimeline($organization->value), Table::BY_GSI1, $after ?? ExchangeKeys::positionAfter($asOf), $max + 1);
 
-        return $this->timelineOf($this->itemsListedBy($links), $max, $this->countToRedact($organization), self::inTheTimelineOf($organization, $reader));
+        return $this->timelineOf($this->itemsListedBy($links), $max, $this->countToRedact($organization), self::inTheTimelineOf($contacts, $reader));
     }
 
     public function upcomingWithContact(ContactId $contact, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
@@ -82,23 +84,39 @@ final readonly class DynamoTimelineRetriever implements TimelineRetriever
         return array_any($this->prospectingTable->query(OrganizationKeys::contact($contact->value)), static fn (array $link): bool => $account->value === $link['accountId']);
     }
 
-    public function upcomingInOrganization(OrganizationSheet $organization, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
+    public function upcomingInOrganization(OrganizationId $organization, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
     {
-        $links = $this->prospectingTable->queryAfter(ExchangeKeys::organizationTimeline($organization->id), Table::BY_GSI1, $after ?? ExchangeKeys::positionAfter($asOf), $max + 1);
+        $contacts = $this->contactsOf($organization);
+        $links = $this->prospectingTable->queryAfter(ExchangeKeys::organizationTimeline($organization->value), Table::BY_GSI1, $after ?? ExchangeKeys::positionAfter($asOf), $max + 1);
 
-        return $this->timelineOf($this->itemsListedBy($links), $max, $this->countToRedact($organization), self::inTheTimelineOf($organization, $reader));
+        return $this->timelineOf($this->itemsListedBy($links), $max, $this->countToRedact($organization), self::inTheTimelineOf($contacts, $reader));
     }
 
-    public function toRedactIn(OrganizationSheet $organization, Prospector $reader, ?string $after, int $max): Timeline
+    public function toRedactIn(OrganizationId $organization, Prospector $reader, ?string $after, int $max): Timeline
     {
-        $links = $this->prospectingTable->query(ExchangeKeys::toRedact($organization->id), Table::BY_GSI2, $after, $max + 1);
+        $contacts = $this->contactsOf($organization);
+        $links = $this->prospectingTable->query(ExchangeKeys::toRedact($organization->value), Table::BY_GSI2, $after, $max + 1);
 
-        return $this->timelineOf($this->itemsListedBy($links), $max, $this->countToRedact($organization), self::inTheTimelineOf($organization, $reader));
+        return $this->timelineOf($this->itemsListedBy($links), $max, $this->countToRedact($organization), self::inTheTimelineOf($contacts, $reader));
     }
 
-    private function countToRedact(OrganizationSheet $organization): int
+    /**
+     * Reads the organization's contacts in its item `ORGANIZATION#<id>` / `ORGANIZATION`, without restoring it.
+     *
+     * @return list<string> the persons the organization names as its contacts
+     *
+     * @throws UnknownOrganization
+     */
+    private function contactsOf(OrganizationId $organization): array
     {
-        return $this->prospectingTable->count(ExchangeKeys::toRedact($organization->id), Table::BY_GSI2);
+        $item = $this->prospectingTable->item(OrganizationKeys::organization($organization->value), OrganizationKeys::ORGANIZATION) ?? throw UnknownOrganization::identifiedBy($organization);
+
+        return Typed::strings(Typed::document($item['organization'])['contacts']);
+    }
+
+    private function countToRedact(OrganizationId $organization): int
+    {
+        return $this->prospectingTable->count(ExchangeKeys::toRedact($organization->value), Table::BY_GSI2);
     }
 
     /**
@@ -142,14 +160,16 @@ final readonly class DynamoTimelineRetriever implements TimelineRetriever
     }
 
     /**
+     * @param list<string> $contacts the persons the organization names as its contacts
+     *
      * @return \Closure(array<string, mixed>): ExchangeInTimeline
      */
-    private static function inTheTimelineOf(OrganizationSheet $organization, Prospector $reader): \Closure
+    private static function inTheTimelineOf(array $contacts, Prospector $reader): \Closure
     {
-        return static function (array $exchange) use ($organization, $reader): ExchangeInTimeline {
+        return static function (array $exchange) use ($contacts, $reader): ExchangeInTimeline {
             $document = Typed::document($exchange);
             $contact = Typed::stringOrNull($document['contact']);
-            $presence = ContactPresence::inTheOrganization(null !== $contact, self::contactForgotten($document), in_array($contact, $organization->contactIds, true));
+            $presence = ContactPresence::inTheOrganization(null !== $contact, self::contactForgotten($document), in_array($contact, $contacts, true));
 
             return self::inTimeline($document, $presence, $reader);
         };

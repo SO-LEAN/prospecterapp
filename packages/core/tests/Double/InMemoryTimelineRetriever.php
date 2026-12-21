@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Core\Double;
 
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
-use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\Prospecting\Application\Port\TimelineRetriever;
 use Prospecter\Core\Prospecting\Application\Timeline\Timeline;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownContact;
+use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
 use Prospecter\Core\Prospecting\Domain\Model\CampaignId;
 use Prospecter\Core\Prospecting\Domain\Model\Cancellation;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
@@ -47,9 +47,11 @@ final readonly class InMemoryTimelineRetriever implements TimelineRetriever
         return self::timelineOf(self::until($asOf, $this->withContact($contact, $reader)), $after, $max, 0, self::inTheTimelineOfTheContact($reader), $holder);
     }
 
-    public function ofOrganization(OrganizationSheet $organization, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
+    public function ofOrganization(OrganizationId $organization, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
     {
-        return self::timelineOf(self::until($asOf, $this->keptFor($organization)), $after, $max, count($this->keptAndToRedact($organization)), self::inTheTimelineOf($organization, $reader));
+        $contacts = $this->contactsOf($organization);
+
+        return self::timelineOf(self::until($asOf, $this->keptFor($organization)), $after, $max, count($this->keptAndToRedact($organization)), self::inTheTimelineOf($contacts, $reader));
     }
 
     public function upcomingWithContact(ContactId $contact, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
@@ -79,16 +81,31 @@ final readonly class InMemoryTimelineRetriever implements TimelineRetriever
             && array_any(StateOf::the($organization)->listOf('contacts', ContactId::class), $contact->equals(...)));
     }
 
-    public function upcomingInOrganization(OrganizationSheet $organization, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
+    public function upcomingInOrganization(OrganizationId $organization, Prospector $reader, \DateTimeImmutable $asOf, ?string $after, int $max): Timeline
     {
-        return self::upcomingOf(self::after($asOf, $this->keptFor($organization)), $after, $max, count($this->keptAndToRedact($organization)), self::inTheTimelineOf($organization, $reader));
+        $contacts = $this->contactsOf($organization);
+
+        return self::upcomingOf(self::after($asOf, $this->keptFor($organization)), $after, $max, count($this->keptAndToRedact($organization)), self::inTheTimelineOf($contacts, $reader));
     }
 
-    public function toRedactIn(OrganizationSheet $organization, Prospector $reader, ?string $after, int $max): Timeline
+    public function toRedactIn(OrganizationId $organization, Prospector $reader, ?string $after, int $max): Timeline
     {
+        $contacts = $this->contactsOf($organization);
         $toRedact = $this->keptAndToRedact($organization);
 
-        return self::timelineOf($toRedact, $after, $max, count($toRedact), self::inTheTimelineOf($organization, $reader));
+        return self::timelineOf($toRedact, $after, $max, count($toRedact), self::inTheTimelineOf($contacts, $reader));
+    }
+
+    /**
+     * @return list<string> the persons the organization names as its contacts
+     *
+     * @throws UnknownOrganization
+     */
+    private function contactsOf(OrganizationId $organization): array
+    {
+        $saved = $this->database->organization($organization->value) ?? throw UnknownOrganization::identifiedBy($organization);
+
+        return array_map(static fn (ContactId $contact): string => $contact->value, StateOf::the($saved)->listOf('contacts', ContactId::class));
     }
 
     /**
@@ -130,28 +147,30 @@ final readonly class InMemoryTimelineRetriever implements TimelineRetriever
     /**
      * @return list<Exchange>
      */
-    private function keptFor(OrganizationSheet $organization): array
+    private function keptFor(OrganizationId $organization): array
     {
-        return array_values(array_filter($this->database->exchanges(), static fn (Exchange $exchange): bool => array_any(StateOf::the($exchange)->listOf('keptFor', OrganizationId::class), static fn (OrganizationId $keptFor): bool => $keptFor->value === $organization->id)));
+        return array_values(array_filter($this->database->exchanges(), static fn (Exchange $exchange): bool => array_any(StateOf::the($exchange)->listOf('keptFor', OrganizationId::class), $organization->equals(...))));
     }
 
     /**
      * @return list<Exchange>
      */
-    private function keptAndToRedact(OrganizationSheet $organization): array
+    private function keptAndToRedact(OrganizationId $organization): array
     {
         return array_values(array_filter($this->keptFor($organization), static fn (Exchange $exchange): bool => $exchange->isToRedact()));
     }
 
     /**
+     * @param list<string> $contacts the persons the organization names as its contacts
+     *
      * @return \Closure(Exchange): ExchangeInTimeline
      */
-    private static function inTheTimelineOf(OrganizationSheet $organization, Prospector $reader): \Closure
+    private static function inTheTimelineOf(array $contacts, Prospector $reader): \Closure
     {
-        return static function (Exchange $exchange) use ($organization, $reader): ExchangeInTimeline {
+        return static function (Exchange $exchange) use ($contacts, $reader): ExchangeInTimeline {
             $state = StateOf::the($exchange);
             $contact = $state->objectOrNull('contact', ContactId::class)?->value;
-            $presence = ContactPresence::inTheOrganization(null !== $contact, $state->bool('contactForgotten'), in_array($contact, $organization->contactIds, true));
+            $presence = ContactPresence::inTheOrganization(null !== $contact, $state->bool('contactForgotten'), in_array($contact, $contacts, true));
 
             return self::inTimeline($exchange, $presence, $reader);
         };
