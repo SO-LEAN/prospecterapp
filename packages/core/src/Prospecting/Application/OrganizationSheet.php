@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application;
 
+use Prospecter\Core\Prospecting\Domain\Model\ProspectingStatus;
+use Prospecter\Core\Prospecting\Domain\Model\Temperature;
 use Prospecter\Core\SharedKernel\Application\Response\ExternalLink;
 use Prospecter\Core\SharedKernel\Application\Response\FileResponse;
 
 /**
  * An account's organization as its sheet shows it. It says what the organization's state offers now, whether an AI
- * created it, and its prospecting status: without a follow-up yet, it was never contacted.
+ * created it, and where the account stands with it: without a follow-up yet, it was never contacted and has no
+ * temperature.
  */
 final readonly class OrganizationSheet
 {
@@ -49,17 +52,25 @@ final readonly class OrganizationSheet
         public array $possibleIntents,
         public array $possibleDuplicates,
         public bool $createdByAnAI = false,
-        public string $prospectingStatus = 'neverContacted',
-        public string $temperature = 'none',
+        public ?FollowUpSheet $followUp = null,
     ) {
     }
 
     /**
-     * The same sheet, with where the account stands with the organization: a value of `ProspectingStatus`, and how
-     * warm the relation is: a value of `Temperature`.
+     * @return string a value of `ProspectingStatus`
      */
-    public function followedUp(string $status, string $temperature): self
+    #[\NoDiscard]
+    public function prospectingStatus(): string
     {
-        return clone ($this, ['prospectingStatus' => $status, 'temperature' => $temperature]);
+        return $this->followUp?->prospectingStatus() ?? ProspectingStatus::NeverContacted->value;
+    }
+
+    /**
+     * @return string a value of `Temperature`, how warm the relation is at the moment of reading
+     */
+    #[\NoDiscard]
+    public function temperatureAt(\DateTimeImmutable $at): string
+    {
+        return $this->followUp?->temperatureAt($at) ?? Temperature::None->value;
     }
 }

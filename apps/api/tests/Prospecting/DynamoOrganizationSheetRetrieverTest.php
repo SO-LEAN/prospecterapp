@@ -4,17 +4,28 @@ declare(strict_types=1);
 
 namespace Tests\App\Prospecting;
 
+use Prospecter\Core\Prospecting\Application\FollowUpSheet;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\Prospecting\Application\Port\OrganizationSheetRetriever;
 use Prospecter\Core\Prospecting\Application\PossibleDuplicate;
+use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
+use Prospecter\Core\Prospecting\Domain\Model\Direction;
+use Prospecter\Core\Prospecting\Domain\Model\Due;
+use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
+use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
+use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
+use Prospecter\Core\Prospecting\Domain\Model\OpenOpportunity;
+use Prospecter\Core\Prospecting\Domain\Model\OpportunityId;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationIntent;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Prospecter\Core\Prospecting\Domain\Model\StartingPoint;
+use Prospecter\Core\Prospecting\Domain\Model\TrackedExchange;
 use Prospecter\Core\Prospecting\Domain\Model\WebPresence;
 use Prospecter\Core\Prospecting\Domain\Model\Website;
+use Prospecter\Core\Prospecting\Domain\Repository\FollowUpRepository;
 use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
 use Prospecter\Core\SharedKernel\Application\Response\ExternalLink;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
@@ -33,7 +44,8 @@ use Tests\App\Base\ApiTestCase;
 
 /**
  * The retriever builds the sheet from the item the repository wrote, with what its state offers: the
- * intentions its state forbids are absent, the aggregate refusing them (ADR 0088).
+ * intentions its state forbids are absent, the aggregate refusing them (ADR 0088). It adds the organization's follow-up
+ * in its account, as its item keeps it.
  */
 class DynamoOrganizationSheetRetrieverTest extends ApiTestCase
 {
@@ -104,6 +116,39 @@ class DynamoOrganizationSheetRetrieverTest extends ApiTestCase
         $this->organizations()->save($acme);
 
         $this->assertEquals([new PossibleDuplicate($duplicate->id()->value, 'Acme SAS')], $this->sheetOf($acme)->possibleDuplicates);
+    }
+
+    public function testTheSheetCarriesTheOrganizationsFollowUpInItsAccount(): void
+    {
+        $prospector = $this->aProspector();
+        $acme = $this->prospect($prospector, 'ACME');
+        $exchanges = [
+            new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Done, new \DateTimeImmutable('2026-11-17 09:00 UTC'), Channel::Email, Direction::Inbound),
+            new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Missed, new \DateTimeImmutable('2026-11-18 14:00 UTC'), Channel::Call, Direction::Outbound),
+            new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Planned, new \DateTimeImmutable('2026-11-29 18:45 UTC'), Channel::VideoCall, Direction::Outbound),
+        ];
+        $followUp = FollowUp::of($prospector->accountId, $acme->id(), $exchanges, [new Due('2026-11-25')])
+            ->wonThrough([new OpportunityId(self::newIdentity())])
+            ->opening(new OpenOpportunity(new OpportunityId(self::newIdentity()), null, 1));
+        self::service(FollowUpRepository::class)->save($followUp);
+
+        $this->assertEquals(new FollowUpSheet(
+            organizationId: $acme->id()->value,
+            lastExchangeAt: new \DateTimeImmutable('2026-11-18 14:00 UTC'),
+            lastExchangeChannel: 'call',
+            plannedAt: [new \DateTimeImmutable('2026-11-29 18:45 UTC')],
+            openToDos: 1,
+            statusByExchanges: 'inConversation',
+            won: true,
+            lastConversationAt: new \DateTimeImmutable('2026-11-17 09:00 UTC'),
+            opportunityOpen: true,
+            missedCallAt: new \DateTimeImmutable('2026-11-18 14:00 UTC'),
+        ), $this->sheetOf($acme)->followUp);
+    }
+
+    public function testTheSheetOfAnOrganizationWithoutAFollowUpCarriesNone(): void
+    {
+        $this->assertNull($this->sheetOf($this->prospect($this->aProspector(), 'ACME'))->followUp);
     }
 
     private function prospect(Prospector $prospector, string $corporateName, ?string $form = null): Organization

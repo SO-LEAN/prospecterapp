@@ -1359,7 +1359,7 @@ final class Application
     {
         $kept = new KeptOrganization();
 
-        return $this->ask(new ViewOrganizationHandler($this->organizationSheetRetriever, $this->followUps), $query, $kept) ? $kept->organization : null;
+        return $this->ask(new ViewOrganizationHandler($this->organizationSheetRetriever), $query, $kept) ? $kept->organization : null;
     }
 
     public function searchProspectedOrganizations(SearchProspectedOrganizations $query): ?FoundOrganizationPage

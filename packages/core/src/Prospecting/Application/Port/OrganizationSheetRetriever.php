@@ -12,7 +12,8 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
  * Reads the organizations' sheets without restoring the organizations (ADR 0088). Each sheet says what the
- * organization's state currently offers, as `OrganizationPossibilities` decides it.
+ * organization's state currently offers, as `OrganizationPossibilities` decides it, and carries the organization's
+ * follow-up in its account, when it has one.
  */
 interface OrganizationSheetRetriever
 {

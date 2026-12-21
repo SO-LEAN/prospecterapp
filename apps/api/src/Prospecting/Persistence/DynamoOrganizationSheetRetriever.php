@@ -8,6 +8,7 @@ use App\Shared\Persistence\Documents;
 use App\Shared\Persistence\SearchIndexes;
 use App\Shared\Persistence\Table;
 use App\Shared\Typed;
+use Prospecter\Core\Prospecting\Application\FollowUpSheet;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\Prospecting\Application\Port\OrganizationSheetRetriever;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
@@ -23,8 +24,8 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the items `ORGANIZATION#<id>` / `ORGANIZATION` that `DynamoOrganizationRepository` writes, as sheets. It does
- * not restore the organizations (ADR 0088). It finds a calling organization through the phone numbers' index (ADR
- * 0072).
+ * not restore the organizations (ADR 0088). Each sheet carries the follow-up `DynamoFollowUpRepository` keeps under
+ * `FOLLOW_UPS#<account>`. It finds a calling organization through the phone numbers' index (ADR 0072).
  */
 final readonly class DynamoOrganizationSheetRetriever implements OrganizationSheetRetriever
 {
@@ -92,6 +93,14 @@ final readonly class DynamoOrganizationSheetRetriever implements OrganizationShe
             possibleIntents: array_map(static fn (OrganizationIntent $intent): string => $intent->name, OrganizationPossibilities::given(hasLogo: null !== $logo, hasHolding: null !== $holdingId, hasContacts: [] !== $contactIds, hasPossibleDuplicates: [] !== $possibleDuplicates)),
             possibleDuplicates: $possibleDuplicates,
             createdByAnAI: Origin::Ai === Documents::originOf($document),
+            followUp: $this->followUpOf(Typed::string($document['accountId']), $id),
         );
+    }
+
+    private function followUpOf(string $accountId, string $organizationId): ?FollowUpSheet
+    {
+        $item = $this->prospectingTable->item(FollowUpKeys::ofAccount($accountId), FollowUpKeys::organization($organizationId));
+
+        return null === $item ? null : FollowUpDocument::sheet($item['followUp']);
     }
 }

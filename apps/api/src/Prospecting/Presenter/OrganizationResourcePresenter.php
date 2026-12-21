@@ -67,7 +67,10 @@ final class OrganizationResourcePresenter implements ViewOrganizationOutput
 
     public private(set) OrganizationResource $resource;
 
-    public function __construct(private readonly ImageResourceFactory $imageResourceFactory, private readonly Links $links, private readonly IntentLinks $intentLinks, private readonly OrganizationRevisions $revisions)
+    /**
+     * @param \DateTimeImmutable $at the moment of reading, at which the organization's temperature is read
+     */
+    public function __construct(private readonly ImageResourceFactory $imageResourceFactory, private readonly Links $links, private readonly IntentLinks $intentLinks, private readonly OrganizationRevisions $revisions, private readonly \DateTimeImmutable $at)
     {
     }
 
@@ -95,8 +98,8 @@ final class OrganizationResourcePresenter implements ViewOrganizationOutput
             possibleDuplicates: array_map(fn (PossibleDuplicate $duplicate): PossibleDuplicateResource => $this->possibleDuplicateOf($response, $duplicate), $response->possibleDuplicates),
             createdByAnAI: $response->createdByAnAI,
             revision: $this->revisions->lastRead($response->id),
-            prospectingStatus: $response->prospectingStatus,
-            temperature: $response->temperature,
+            prospectingStatus: $response->prospectingStatus(),
+            temperature: $response->temperatureAt($this->at),
         );
     }
 
