@@ -59,16 +59,21 @@ final class ExchangeDetailTest extends TestCase
         );
     }
 
-    public function testItsContactForgottenItIsToRedactUntilDeclaredSo(): void
+    public function testItsContactForgottenItIsToRedact(): void
+    {
+        $this->assertSame(
+            ['CorrectExchange', 'CorrectText', 'Redact', 'EraseExchange', 'AttachFile', 'RemoveAttachment'],
+            $this->doneEmail(contactPresence: 'forgotten')->possibleIntentsFor(self::HOLDER, new \DateTimeImmutable(self::PLANNED_AT)),
+        );
+    }
+
+    public function testItsContactForgottenItIsNoLongerToRedactOnceDeclaredSo(): void
     {
         $at = new \DateTimeImmutable(self::PLANNED_AT);
 
         $this->assertSame(
-            [['CorrectExchange', 'CorrectText', 'Redact', 'EraseExchange', 'AttachFile', 'RemoveAttachment'], ['CorrectExchange', 'CorrectText', 'EraseExchange', 'AttachFile', 'RemoveAttachment']],
-            [
-                $this->doneEmail(contactPresence: 'forgotten')->possibleIntentsFor(self::HOLDER, $at),
-                $this->doneEmail(contactPresence: 'forgotten', redactedBy: self::COLLEAGUE, redactedAt: $at)->possibleIntentsFor(self::HOLDER, $at),
-            ],
+            ['CorrectExchange', 'CorrectText', 'EraseExchange', 'AttachFile', 'RemoveAttachment'],
+            $this->doneEmail(contactPresence: 'forgotten', redactedBy: self::COLLEAGUE, redactedAt: $at)->possibleIntentsFor(self::HOLDER, $at),
         );
     }
 
