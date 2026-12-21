@@ -16,8 +16,9 @@ final readonly class Timeline
 {
     /**
      * @param list<ExchangeInTimeline> $exchanges
-     * @param string|null              $next      the next slice's cursor, null when this one is the last
-     * @param int                      $toRedact  how many of its exchanges still need redacting, counting all of them and not only the slice's. It is known while the timeline is read, and is zero in a contact's timeline
+     * @param string|null              $next                    the next slice's cursor, null when this one is the last
+     * @param int                      $toRedact                how many of its exchanges still need redacting, counting all of them and not only the slice's. It is known while the timeline is read, and is zero in a contact's timeline
+     * @param string|null              $contactToAttachHolderId the member who holds the contact to attach, null for an attached contact or an organization
      */
     public function __construct(
         public array $exchanges,
