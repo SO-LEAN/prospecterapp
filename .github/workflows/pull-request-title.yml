@@ -1,4 +1,4 @@
-# A pull request's title follows the rule of a commit's subject (docs/architecture/workflow.md). The script that the
+# A pull request's title follows the commit subject rule (docs/architecture/workflow.md). The script that the
 # commit-msg hook and the CI run on the commits judges it when the pull request is opened, and again when its title or
 # its commits change. The title, written by anyone, is only read from the environment. dev's merge queue requires the
 # check too, so a group passes it at once: its pull requests' titles were judged before they were queued.

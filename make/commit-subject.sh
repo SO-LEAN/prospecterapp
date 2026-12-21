@@ -4,7 +4,7 @@
 # commits of a branch. The messages git writes itself need neither.
 #   make/commit-subject.sh <message file>           the hook: the message git is about to commit
 #   make/commit-subject.sh --commits <revisions>    the CI: each commit these revisions list (git log), merges aside
-#   make/commit-subject.sh --title <title>          the CI: a pull request's title, as a commit's subject
+#   make/commit-subject.sh --title <title>          the CI: a pull request's title, as a commit subject
 TYPES="feat fix refactor chore docs test"
 MAX_LENGTH=72
 # the words a statement starts with, never an order: its determiners and its conjunctions
@@ -41,7 +41,7 @@ first_word_of() {
 	printf '%s' "${1#*: }" | cut -d ' ' -f 1
 }
 
-# whether the word $1 is one of the words of the list $2
+# whether the list $2 holds the word $1
 is_one_of() {
 	for listed in $2; do
 		[ "$1" = "$listed" ] && return 0
@@ -88,7 +88,7 @@ check_subject() {
 	return $breaks
 }
 
-# the message in the file $1, without the comments of git's template nor the diff that git commit --verbose shows
+# the message in the file $1, without git's template comments or the diff that git commit --verbose shows
 message_in() {
 	sed '/^# -* >8 -*$/,$d' "$1" | grep -v '^#'
 }
@@ -98,7 +98,7 @@ subject_of() {
 	printf '%s\n' "$1" | grep -m 1 -v '^[[:space:]]*$'
 }
 
-# whether the message $1 has a line after its subject that is neither empty nor a trailer (Refs, Co-Authored-By...)
+# whether the message $1 has a line after its subject that is neither empty nor a trailer: Refs, or any Token: value line
 has_a_body() {
 	printf '%s\n' "$1" | awk '
 		/^([A-Za-z][A-Za-z0-9-]*: |Refs )/ && subject { next }
@@ -152,6 +152,6 @@ case $1 in
 	shift
 	check_commits "$@"
 	;;
---title) check_subject "$2" "The pull request's title breaks the rule of a commit's subject: " ;;
+--title) check_subject "$2" "The pull request's title breaks the commit subject rule: " ;;
 *) check_message "$1" ;;
 esac
