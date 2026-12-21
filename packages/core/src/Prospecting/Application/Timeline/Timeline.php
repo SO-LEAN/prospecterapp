@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Prospecter\Core\Prospecting\Application\Timeline;
 
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
+use Prospecter\Core\Prospecting\Domain\Model\TimelineIntent;
+use Prospecter\Core\Prospecting\Domain\Rule\TimelinePossibilities;
 
 /**
  * A slice of the exchanges with a contact or with an organization. The past ones come most recent first, and those to
@@ -23,7 +25,23 @@ final readonly class Timeline
         public ?string $next,
         public array $possibleIntents,
         public int $toRedact,
+        public ?string $contactToAttachHolderId = null,
     ) {
+    }
+
+    /**
+     * What the timeline offers its reader (`TimelinePossibilities`).
+     *
+     * @param string $readerId the id of the member who reads it
+     *
+     * @return list<string> the names of its `TimelineIntent`s
+     */
+    #[\NoDiscard]
+    public function possibleIntentsFor(string $readerId): array
+    {
+        $toAttachByAnother = null !== $this->contactToAttachHolderId && $readerId !== $this->contactToAttachHolderId;
+
+        return array_map(static fn (TimelineIntent $intent): string => $intent->name, TimelinePossibilities::given($toAttachByAnother));
     }
 
     /**
