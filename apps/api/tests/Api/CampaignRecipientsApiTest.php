@@ -6,6 +6,7 @@ namespace Tests\App\Api;
 
 use PHPUnit\Framework\Attributes\Group;
 use Tests\App\Base\ApiTestCase;
+use Tests\App\Base\DeliversThroughTheOutbox;
 use Tests\App\Base\ReadsResources;
 
 /**
@@ -15,6 +16,7 @@ use Tests\App\Base\ReadsResources;
 #[Group('api')]
 class CampaignRecipientsApiTest extends ApiTestCase
 {
+    use DeliversThroughTheOutbox;
     use ReadsResources;
 
     private const string TAG = '#CAMPAIGN_152';
@@ -35,6 +37,12 @@ class CampaignRecipientsApiTest extends ApiTestCase
         $this->ada = $this->aContact('Ada', 'Lovelace', $acme, 'ada@acme.test');
         $this->alan = $this->aContact('Alan', 'Turing', $globex, 'alan@globex.test');
         $this->grace = $this->aContact('Grace', 'Hopper', $globex);
+    }
+
+    protected function tearDown(): void
+    {
+        $this->deliverAsTheTestsDo();
+        parent::tearDown();
     }
 
     public function testAFrozenCampaignKeepsTheContactsItsSearchFoundToHandle(): void
@@ -141,6 +149,17 @@ class CampaignRecipientsApiTest extends ApiTestCase
     {
         $id = $this->aFrozenCampaign();
         $this->requestJson('POST', '/api/campaigns/'.$id.'/recipients', ['contactId' => $this->alan]);
+
+        $this->requestJson('DELETE', '/api/contacts/'.$this->alan);
+
+        $this->assertSame([$this->ada], $this->recipientsOf($id));
+    }
+
+    public function testARecipientWhoseContactWasJustErasedIsLeftOutBeforeCampaignsForgetsThem(): void
+    {
+        $id = $this->aFrozenCampaign();
+        $this->requestJson('POST', '/api/campaigns/'.$id.'/recipients', ['contactId' => $this->alan]);
+        $this->deliverThroughTheOutbox();
 
         $this->requestJson('DELETE', '/api/contacts/'.$this->alan);
 
