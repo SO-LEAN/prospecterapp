@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Core\PHPStan;
 
+use PHPStan\Analyser\Error;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -56,6 +57,7 @@ final class CommentsSayWhatCodeCannotRuleTest extends RuleTestCase
     {
         yield 'a member\'s annotations' => ['annotations-on-a-member.php'];
         yield 'a tool directive above a member' => ['directive-on-a-member.php'];
+        yield 'a tool directive after a hash' => ['hash-directive-on-a-member.php'];
         yield 'a class\'s three lines of prose, citing an ADR' => ['three-lines-on-a-class.php'];
         yield 'one line just above a statement' => ['one-line-in-a-body.php'];
         yield 'an annotation in a body' => ['annotation-in-a-body.php'];
@@ -107,5 +109,25 @@ final class CommentsSayWhatCodeCannotRuleTest extends RuleTestCase
     public function testOnlyAClassCitesADecisionRecord(string $fixture, int $line): void
     {
         $this->analyse([self::FIXTURES.$fixture], [[self::ADR, $line]]);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function refusalsByKind(): iterable
+    {
+        yield 'a member\'s prose' => ['prose-on-a-member.php', 'prospecter.comment.memberProse'];
+        yield 'a class\'s prose' => ['four-lines-on-a-class.php', 'prospecter.comment.classProse'];
+        yield 'a body\'s comment' => ['two-lines-in-a-body.php', 'prospecter.comment.body'];
+        yield 'a record cited in a body' => ['adr-in-a-body.php', 'prospecter.comment.adr'];
+        yield 'a record cited on a member' => ['adr-on-a-member.php', 'prospecter.comment.adr'];
+    }
+
+    #[DataProvider('refusalsByKind')]
+    public function testARefusalIsIdentifiedByItsKind(string $fixture, string $identifier): void
+    {
+        $identifiers = array_map(static fn (Error $error): ?string => $error->getIdentifier(), $this->gatherAnalyserErrors([self::FIXTURES.$fixture]));
+
+        self::assertSame([$identifier], $identifiers);
     }
 }
