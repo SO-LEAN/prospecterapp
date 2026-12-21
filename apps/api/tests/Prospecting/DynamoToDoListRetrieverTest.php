@@ -122,6 +122,19 @@ class DynamoToDoListRetrieverTest extends ApiTestCase
         $this->toDoLists()->ofContact($met, $this->stranger());
     }
 
+    public function testTheToDosAMemberStillHasToDoComeSoonestDueFirst(): void
+    {
+        $this->noted('Rappeler avant sa réunion', new Due('2026-11-14', '08:30'), forTheOrganization: true);
+        $this->noted('Relancer pour le devis', new Due('2026-11-20'));
+        $this->doneAt('2026-11-16 10:00 UTC', $this->noted('Préparer la démo', new Due('2026-11-13')));
+        $this->noted('Envoyer mon CV', new Due('2026-11-14'));
+
+        $this->assertSame(
+            ['Envoyer mon CV', 'Rappeler avant sa réunion', 'Relancer pour le devis'],
+            self::texts($this->toDoLists()->stillToDoBy($this->prospector->id)),
+        );
+    }
+
     private function contactToAttachMetByTheProspector(): ContactId
     {
         $met = new ContactId(self::newIdentity());

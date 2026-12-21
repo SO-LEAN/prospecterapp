@@ -61,7 +61,7 @@ final readonly class InMemoryToDoListRetriever implements ToDoListRetriever
 
     public function stillToDoBy(MemberId $holder): array
     {
-        return $this->inList(static fn (State $state): bool => null === $state->objectOrNull('doneAt', \DateTimeImmutable::class) && $state->object('holder', MemberId::class)->equals($holder));
+        return ToDoInList::inOrder($this->inList(static fn (State $state): bool => null === $state->objectOrNull('doneAt', \DateTimeImmutable::class) && $state->object('holder', MemberId::class)->equals($holder)));
     }
 
     /**
