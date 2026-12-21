@@ -26,6 +26,12 @@ const CONTEXTS = readdirSync(WALLS, { withFileTypes: true })
   .map((entry) => JSON.parse(readFileSync(`${WALLS}/${entry.name}/model.json`, 'utf8')) as Model)
   .map((model) => [model.context, model] as const)
 
+function modelOf(context: string): Model {
+  const found = CONTEXTS.find(([name]) => name === context)
+  if (found === undefined) throw new Error(`No model of ${context}`)
+  return found[1]
+}
+
 function noteOf(slug: string, kind: Note['kind']): Note {
   const note = wall.notes.find((candidate) => candidate.slug === slug && candidate.kind === kind)
   if (note === undefined) throw new Error(`No post-it ${slug} on the wall`)
@@ -48,7 +54,8 @@ describe('the lettering of a post-it', () => {
   })
 
   it('names in words the contexts that answer a port', () => {
-    const answered = lettersOf(noteOf('externalSystem:HostPresentations', 'externalSystem')).find(
+    wall = wallOf(modelOf('Connectors'))
+    const answered = lettersOf(noteOf('externalSystem:ContactNames', 'externalSystem')).find(
       (letters) => letters.role === 'answered',
     )
 

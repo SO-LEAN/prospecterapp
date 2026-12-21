@@ -456,24 +456,10 @@ final class BookingContext implements Context
         Expect::same(get_object_vars(PublicBookingPage::unavailable()), null === $this->opened ? null : get_object_vars($this->opened));
     }
 
-    #[Then('il présente :name de :organization, avec la photo :picture')]
-    public function itPresents(string $name, string $organization, string $picture): void
+    #[Then('il présente son hôte, moi')]
+    public function itPresentsMe(): void
     {
-        $host = $this->opened?->host;
-        Expect::same([$name, $organization, $picture], [trim(sprintf('%s %s', $host?->firstName, $host?->lastName)), $host?->organization, $host?->pictureUrl]);
-    }
-
-    #[Then('il montre le logo :logo')]
-    public function itShowsTheLogo(string $logo): void
-    {
-        Expect::same($logo, $this->opened?->host?->organizationLogoUrl);
-    }
-
-    #[Then('il montre l\'organisation :organization, sans logo')]
-    public function itShowsTheOrganizationWithoutLogo(string $organization): void
-    {
-        $host = $this->opened?->host;
-        Expect::same([$organization, null], [$host?->organization, $host?->organizationLogoUrl]);
+        Expect::same($this->me(), $this->opened?->hostId);
     }
 
     #[Then('ses créneaux sont à l\'heure de :timeZone')]

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Prospecter\Core\Booking\Domain\Model;
+namespace App\Booking;
 
 /**
- * How a host presents themselves to the people they give their link to: their name, their picture, and the organization
- * they work for with its logo.
+ * Who a booker meets: the host's name and picture from PersonalData, and their account's organization and logo from
+ * Accounts (ADR 0153).
  */
-final readonly class HostIdentity
+final readonly class PublicHost
 {
     public function __construct(
         public ?string $firstName,

@@ -6,8 +6,6 @@ namespace Prospecter\Core\Booking\Application\PublicLink\ViewPublicBookingCard;
 
 use Prospecter\Core\Booking\Application\Port\PublicBookingPageRetriever;
 use Prospecter\Core\Booking\Application\PublicLink\PublicBookingCard;
-use Prospecter\Core\Booking\Application\PublicLink\PublicHost;
-use Prospecter\Core\Booking\Domain\Service\HostIdentities;
 use Prospecter\Core\Booking\Domain\Service\LinkAvailability;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -20,7 +18,6 @@ final readonly class ViewPublicBookingCardHandler implements QueryHandler
     public function __construct(
         private PublicBookingPageRetriever $pages,
         private LinkAvailability $links,
-        private HostIdentities $hosts,
     ) {
     }
 
@@ -33,13 +30,6 @@ final readonly class ViewPublicBookingCardHandler implements QueryHandler
             return;
         }
 
-        $output->present(new PublicBookingCard(true, $this->hostOf(new MemberId($schedule->host)), $schedule->channels, $schedule->slotMinutes));
-    }
-
-    private function hostOf(MemberId $host): PublicHost
-    {
-        $identity = $this->hosts->identityOf($host);
-
-        return new PublicHost($identity->firstName, $identity->lastName, $identity->pictureUrl, $identity->organization, $identity->organizationLogoUrl);
+        $output->present(new PublicBookingCard(true, $schedule->host, $schedule->channels, $schedule->slotMinutes));
     }
 }

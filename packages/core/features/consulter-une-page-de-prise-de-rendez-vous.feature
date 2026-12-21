@@ -29,42 +29,11 @@ Fonctionnalité: Consulter une page de prise de rendez-vous
       | lundi 30/11/2026 14:30 |
       | lundi 30/11/2026 14:45 |
 
-  Scénario: La page dit qui reçoit, de quelle organisation, et à l'heure de quel fuseau
-    Soit mon profil est :
-      | prénom | Grace                |
-      | nom    | Hopper               |
-      | e-mail | grace@solean-it.test |
-    Et j'ai une image "grace.jpg" de 4096 octets
-    Et je change ma photo avec "grace.jpg"
-    Et ma prise de rendez-vous est active
-    Quand on ouvre mon lien public
-    Alors il présente "Grace Hopper" de "SOLEAN IT", avec la photo "https://storage.test/grace.jpg"
-    Et ses créneaux sont à l'heure de "Europe/Paris"
-
-  Scénario: La page montre le logo du compte de son prospecteur
-    Soit le compte "SOLEAN IT" a le logo "solean.png"
-    Et ma prise de rendez-vous est active
-    Quand on ouvre mon lien public
-    Alors il montre le logo "https://storage.test/solean.png"
-
-  Scénario: Sans logo, la page montre le nom de l'organisation de son prospecteur
+  Scénario: La page dit qui reçoit, et à l'heure de quel fuseau
     Soit ma prise de rendez-vous est active
     Quand on ouvre mon lien public
-    Alors il montre l'organisation "SOLEAN IT", sans logo
-
-  Scénario: La page montre le nouveau logo du compte
-    Soit le compte "SOLEAN IT" a le logo "solean.png"
-    Et le compte "SOLEAN IT" a le logo "solean-2027.png"
-    Et ma prise de rendez-vous est active
-    Quand on ouvre mon lien public
-    Alors il montre le logo "https://storage.test/solean-2027.png"
-
-  Scénario: La page n'a plus le logo que le compte a retiré
-    Soit le compte "SOLEAN IT" a le logo "solean.png"
-    Et le logo du compte "SOLEAN IT" a été retiré
-    Et ma prise de rendez-vous est active
-    Quand on ouvre mon lien public
-    Alors il montre l'organisation "SOLEAN IT", sans logo
+    Alors il présente son hôte, moi
+    Et ses créneaux sont à l'heure de "Europe/Paris"
 
   Scénario: Pas de créneau le jour même
     Soit ma prise de rendez-vous est active

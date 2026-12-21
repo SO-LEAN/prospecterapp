@@ -19,7 +19,7 @@ final readonly class PublicBookingPage
      */
     public function __construct(
         public bool $open,
-        public ?PublicHost $host,
+        public ?string $hostId,
         public array $channels,
         public ?string $timeZone,
         public array $days,

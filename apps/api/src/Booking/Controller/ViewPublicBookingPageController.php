@@ -4,19 +4,13 @@ declare(strict_types=1);
 
 namespace App\Booking\Controller;
 
-use App\Booking\PublicBookingPageResourcePresenter;
+use App\Booking\PublicBookingPageComposition;
 use App\Booking\PublicBookingRoutes;
 use App\Booking\Resource\PublicBookingPageResource;
-use App\Shared\ImageResourceFactory;
 use App\Shared\JsonResponses;
 use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
-use Prospecter\Core\Booking\Application\PublicLink\PublicBookingPage;
-use Prospecter\Core\Booking\Application\PublicLink\ViewPublicBookingPage\ViewPublicBookingPage;
-use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
-use Symfony\Component\Clock\ClockInterface;
-use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -32,10 +26,7 @@ final readonly class ViewPublicBookingPageController
     private const int KEPT_SECONDS = 30;
 
     public function __construct(
-        #[Target]
-        private QueryHandler $viewPublicBookingPage,
-        private ClockInterface $clock,
-        private ImageResourceFactory $imageResourceFactory,
+        private PublicBookingPageComposition $publicBookingPageComposition,
         private JsonResponses $jsonResponses,
     ) {
     }
@@ -46,13 +37,6 @@ final readonly class ViewPublicBookingPageController
     #[OA\Response(response: 429, description: 'This link was opened too often in the last minute: `tooManyRequests`, try again after `Retry-After` seconds', content: new ProblemContent())]
     public function __invoke(string $code): JsonResponse
     {
-        $presenter = new PublicBookingPageResourcePresenter($this->imageResourceFactory);
-        if (PublicBookingRoutes::isOversized($code)) {
-            $presenter->present(PublicBookingPage::unavailable());
-        } else {
-            $this->viewPublicBookingPage->__invoke(new ViewPublicBookingPage($code, $this->clock->now()), $presenter);
-        }
-
-        return $this->jsonResponses->of($presenter->resource)->setPublic()->setMaxAge(self::KEPT_SECONDS);
+        return $this->jsonResponses->of($this->publicBookingPageComposition->read($code))->setPublic()->setMaxAge(self::KEPT_SECONDS);
     }
 }

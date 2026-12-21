@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Core\Acceptance\Context;
 
 use Behat\Behat\Context\Context;
-use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Booking\Application\BookingPage\ViewMyBookingPage\ViewMyBookingPage;
@@ -25,7 +24,6 @@ final class BookingCardContext implements Context
     private ?PublicBookingCard $card = null;
 
     #[When('un robot d\'aperçu lit mon lien public')]
-    #[Given('un robot d\'aperçu a lu mon lien public')]
     public function aPreviewRobotReadsMyPublicLink(): void
     {
         $this->aPreviewRobotReadsThePublicLink($this->myCode());
@@ -37,17 +35,10 @@ final class BookingCardContext implements Context
         $this->card = $this->application->viewPublicBookingCard(new ViewPublicBookingCard($code));
     }
 
-    #[Then('la carte présente :name de :organization, avec la photo :picture')]
-    public function theCardPresents(string $name, string $organization, string $picture): void
+    #[Then('la carte présente son hôte, moi')]
+    public function theCardPresentsMe(): void
     {
-        $host = $this->card?->host;
-        Expect::same([$name, $organization, $picture], [trim(sprintf('%s %s', $host?->firstName, $host?->lastName)), $host?->organization, $host?->pictureUrl]);
-    }
-
-    #[Then('la carte montre le logo :logo')]
-    public function theCardShowsTheLogo(string $logo): void
-    {
-        Expect::same($logo, $this->card?->host?->organizationLogoUrl);
+        Expect::same($this->application->signedIn(), $this->card?->hostId);
     }
 
     #[Then('/^elle annonce des créneaux de (?<minutes>\d+) minutes, par (?<channels>.+)$/u')]
@@ -63,7 +54,7 @@ final class BookingCardContext implements Context
     #[Then('la carte est celle du site')]
     public function theCardIsTheSites(): void
     {
-        Expect::same(['open' => false, 'host' => null, 'channels' => [], 'slotMinutes' => null], null === $this->card ? null : get_object_vars($this->card));
+        Expect::same(['open' => false, 'hostId' => null, 'channels' => [], 'slotMinutes' => null], null === $this->card ? null : get_object_vars($this->card));
     }
 
     private function myCode(): string
