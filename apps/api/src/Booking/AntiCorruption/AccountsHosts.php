@@ -9,14 +9,13 @@ use Prospecter\Core\Accounts\Contract\Service\ViewMembers\MemberResponse;
 use Prospecter\Core\Accounts\Contract\Service\ViewMembers\ViewMembers;
 use Prospecter\Core\Accounts\Contract\Service\ViewMembers\ViewMembersService;
 use Prospecter\Core\Booking\Domain\Exception\UnknownMember;
-use Prospecter\Core\Booking\Domain\Model\HostMembership;
 use Prospecter\Core\Booking\Domain\Port\Hosts;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Anticorruption layer (ADR 0045, 0089, 0153, 0223). Booking learns from Accounts a host's account, its organization's
- * name and logo, the person the host is and their right on personal data. It asks about a set of one.
+ * Anticorruption layer (ADR 0045, 0089, 0153, 0223). Booking learns from Accounts a host's account and their right on
+ * personal data. It asks about a set of one.
  */
 final readonly class AccountsHosts implements Hosts
 {
@@ -27,13 +26,6 @@ final readonly class AccountsHosts implements Hosts
     public function accountOf(MemberId $host): AccountId
     {
         return new AccountId($this->memberOf($host)->accountId);
-    }
-
-    public function membershipOf(MemberId $host): HostMembership
-    {
-        $member = $this->memberOf($host);
-
-        return new HostMembership($member->personId, $member->accountName, $member->accountLogoUrl);
     }
 
     public function readsPersonalData(MemberId $host): bool

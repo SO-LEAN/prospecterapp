@@ -6,15 +6,14 @@ namespace App\Booking;
 
 use App\Booking\Resource\LinkPreviewResource;
 use Prospecter\Core\Booking\Application\PublicLink\PublicBookingCard;
-use Prospecter\Core\Booking\Application\PublicLink\PublicHost;
-use Prospecter\Core\Booking\Application\PublicLink\ViewPublicBookingCard\ViewPublicBookingCardOutput;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Presents a booking link to the link preview robots, in French, as a per-call object (ADR 0085). An open page shows
- * its host's card, painted by the storage. A link that offers nothing shows the site's card, as `index.html` does
- * (docs/architecture/design-system.md, "Site card"), and names nobody.
+ * A booking link as the link preview robots read it, in French. An open page shows its host's card, painted by the
+ * storage. A link that offers nothing shows the site's card, as `index.html` does (docs/architecture/design-system.md,
+ * "Site card"), and names nobody.
  */
-final class LinkPreviewPresenter implements ViewPublicBookingCardOutput
+final readonly class LinkPreviewResourceFactory
 {
     private const string SITE_TITLE = 'Prospecter';
     private const string SITE_DESCRIPTION = 'Vos prospects, vos échanges et vos rendez-vous, au même endroit.';
@@ -30,26 +29,26 @@ final class LinkPreviewPresenter implements ViewPublicBookingCardOutput
      */
     private const array CARD_CHANNELS = ['videoCall' => 'Visio', 'call' => 'Téléphone'];
 
-    public private(set) LinkPreviewResource $resource;
-
     public function __construct(
-        private readonly BookingCards $bookingCards,
-        private readonly string $spaUrl,
-        private readonly string $path,
+        private BookingCards $bookingCards,
+        #[Autowire(env: 'APP_SPA_URL')]
+        private string $spaUrl,
     ) {
     }
 
-    public function present(PublicBookingCard $card): void
+    public function create(string $code, PublicBookingCard $card, ?PublicHost $host): LinkPreviewResource
     {
-        $this->resource = null === $card->host ? $this->siteCard() : $this->hostCard($card, $card->host);
+        $link = sprintf('%s/booking/%s', $this->spaUrl, rawurlencode($code));
+
+        return null === $host ? $this->siteCard($link) : $this->hostCard($link, $card, $host);
     }
 
-    private function siteCard(): LinkPreviewResource
+    private function siteCard(string $link): LinkPreviewResource
     {
-        return new LinkPreviewResource(self::SITE_TITLE, self::SITE_DESCRIPTION, $this->spaUrl.$this->path, $this->spaUrl.self::SITE_CARD, sprintf('%s : %s', self::SITE_TITLE, lcfirst(self::SITE_DESCRIPTION)));
+        return new LinkPreviewResource(self::SITE_TITLE, self::SITE_DESCRIPTION, $link, $this->spaUrl.self::SITE_CARD, sprintf('%s : %s', self::SITE_TITLE, lcfirst(self::SITE_DESCRIPTION)));
     }
 
-    private function hostCard(PublicBookingCard $card, PublicHost $host): LinkPreviewResource
+    private function hostCard(string $link, PublicBookingCard $card, PublicHost $host): LinkPreviewResource
     {
         $name = trim(sprintf('%s %s', $host->firstName, $host->lastName));
         $title = sprintf('%s %s%s%s', self::INVITATION, $name, self::SEPARATOR, $host->organization);
@@ -57,7 +56,7 @@ final class LinkPreviewPresenter implements ViewPublicBookingCardOutput
         $description = sprintf('%s, %s', $duration, self::inWords(self::wordsOf($card->channels, self::DESCRIBED_CHANNELS)));
         $picture = $this->bookingCards->urlOf(new BookingCard($name, self::initialsOf($host), (string) $host->organization, $duration, implode(self::SEPARATOR, self::wordsOf($card->channels, self::CARD_CHANNELS)), $host->pictureUrl, $host->organizationLogoUrl));
 
-        return new LinkPreviewResource($title, $description, $this->spaUrl.$this->path, $picture, sprintf('%s, %s', $title, $description));
+        return new LinkPreviewResource($title, $description, $link, $picture, sprintf('%s, %s', $title, $description));
     }
 
     /**

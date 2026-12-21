@@ -16,7 +16,7 @@ final readonly class PublicBookingCard
      */
     public function __construct(
         public bool $open,
-        public ?PublicHost $host,
+        public ?string $hostId,
         public array $channels,
         public ?int $slotMinutes,
     ) {

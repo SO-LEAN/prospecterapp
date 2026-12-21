@@ -121,7 +121,6 @@ use Prospecter\Core\Booking\Contract\Service\ViewAppointments\KeptAppointments;
 use Prospecter\Core\Booking\Contract\Service\ViewAppointments\ViewAppointments;
 use Prospecter\Core\Booking\Domain\Service\BusyPeriods;
 use Prospecter\Core\Booking\Domain\Service\HostHolidays;
-use Prospecter\Core\Booking\Domain\Service\HostIdentities;
 use Prospecter\Core\Booking\Domain\Service\LinkAvailability;
 use Prospecter\Core\Campaigns\Application\Campaign\DiscardCampaign\DiscardCampaignHandler;
 use Prospecter\Core\Campaigns\Application\Campaign\EraseCampaign\EraseCampaignHandler;
@@ -816,7 +815,6 @@ use Tests\Core\Double\PersonalDataContactNames;
 use Tests\Core\Double\PersonalDataContactsReach;
 use Tests\Core\Double\PersonalDataFactsFromPersonalData;
 use Tests\Core\Double\PersonalDataFoundContacts;
-use Tests\Core\Double\PersonalDataHostPresentations;
 use Tests\Core\Double\PersonalDataKnownContacts;
 use Tests\Core\Double\PersonalDataMemberFirstNames;
 use Tests\Core\Double\PersonalDataSalesContacts;
@@ -998,7 +996,6 @@ final class Application
     private readonly HostHolidays $hostHolidays;
     private readonly ViewAppointmentsHandler $viewAppointmentsService;
     private readonly AccountsHosts $hosts;
-    private readonly HostIdentities $hostIdentities;
     public readonly InMemoryOpportunityRepository $opportunities;
     private readonly InMemoryOpportunitiesRetriever $opportunitiesRetriever;
     private readonly InMemoryOpportunityFactsRetriever $opportunityFactsRetriever;
@@ -1148,7 +1145,6 @@ final class Application
         $this->bookingPages = new InMemoryBookingPageRepository($database);
         $this->appointments = new InMemoryAppointmentRepository($database);
         $this->hosts = new AccountsHosts($this->viewMembersService);
-        $this->hostIdentities = new HostIdentities($this->hosts, new PersonalDataHostPresentations($this->presentMembersService));
         $this->hostedPages = new BookingPages($this->bookingPages, $this->hosts);
         $this->whichHaveAConnectedCalendarService = new WhichHaveAConnectedCalendarHandler(new InMemoryConnectionStateRetriever($database));
         $this->connectedCalendars = new ConnectorsConnectedCalendars($this->whichHaveAConnectedCalendarService);
@@ -2384,14 +2380,14 @@ final class Application
     {
         $kept = new KeptPublicBookingPage();
 
-        return $this->ask(new ViewPublicBookingPageHandler($this->publicBookingPageRetriever, $this->busyPeriods, new LinkAvailability($this->connectedCalendars, $this->hosts), $this->hostIdentities, $this->hostHolidays), $query, $kept) ? $kept->page : null;
+        return $this->ask(new ViewPublicBookingPageHandler($this->publicBookingPageRetriever, $this->busyPeriods, new LinkAvailability($this->connectedCalendars, $this->hosts), $this->hostHolidays), $query, $kept) ? $kept->page : null;
     }
 
     public function viewPublicBookingCard(ViewPublicBookingCard $query): ?PublicBookingCard
     {
         $kept = new KeptPublicBookingCard();
 
-        return $this->ask(new ViewPublicBookingCardHandler($this->publicBookingPageRetriever, new LinkAvailability($this->connectedCalendars, $this->hosts), $this->hostIdentities), $query, $kept) ? $kept->card : null;
+        return $this->ask(new ViewPublicBookingCardHandler($this->publicBookingPageRetriever, new LinkAvailability($this->connectedCalendars, $this->hosts)), $query, $kept) ? $kept->card : null;
     }
 
     /**

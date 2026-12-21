@@ -139,14 +139,6 @@ final class AccountContext implements Context
         $this->application->accounts->save($account);
     }
 
-    #[Given('le logo du compte :name a été retiré')]
-    public function theAccountLogoWasRemoved(string $name): void
-    {
-        $account = $this->application->accounts->get($this->scenario->accountIdOf($name));
-        $account->removeLogo(by: $this->administratorOf($name), at: $this->application->now());
-        $this->application->accounts->save($account);
-    }
-
     #[When('je retire le logo de mon organisation')]
     public function iRemoveMyOrganizationLogo(): void
     {

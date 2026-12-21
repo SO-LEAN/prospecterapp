@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Prospecter\Core\Booking\Domain\Port;
 
 use Prospecter\Core\Booking\Domain\Exception\UnknownMember;
-use Prospecter\Core\Booking\Domain\Model\HostMembership;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
@@ -19,11 +18,6 @@ interface Hosts
      * @throws UnknownMember
      */
     public function accountOf(MemberId $host): AccountId;
-
-    /**
-     * @throws UnknownMember
-     */
-    public function membershipOf(MemberId $host): HostMembership;
 
     /**
      * Whether the host has the right to manage personal data, as Accounts says.

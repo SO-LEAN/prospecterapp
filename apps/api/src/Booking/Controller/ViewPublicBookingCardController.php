@@ -4,14 +4,8 @@ declare(strict_types=1);
 
 namespace App\Booking\Controller;
 
-use App\Booking\BookingCards;
-use App\Booking\LinkPreviewPresenter;
+use App\Booking\PublicBookingCardComposition;
 use App\Booking\PublicBookingRoutes;
-use Prospecter\Core\Booking\Application\PublicLink\PublicBookingCard;
-use Prospecter\Core\Booking\Application\PublicLink\ViewPublicBookingCard\ViewPublicBookingCard;
-use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Twig\Environment;
@@ -30,25 +24,14 @@ final readonly class ViewPublicBookingCardController
     private const string HTML = 'text/html; charset=UTF-8';
 
     public function __construct(
-        #[Target]
-        private QueryHandler $viewPublicBookingCard,
-        private BookingCards $bookingCards,
+        private PublicBookingCardComposition $publicBookingCardComposition,
         private Environment $twig,
-        #[Autowire(env: 'APP_SPA_URL')]
-        private string $spaUrl,
     ) {
     }
 
     #[Route('/booking/{code}', name: 'public_booking_card', defaults: [PublicBookingRoutes::LIMITED_BY_ITS_CODE => true], methods: ['GET'])]
     public function __invoke(string $code): Response
     {
-        $presenter = new LinkPreviewPresenter($this->bookingCards, $this->spaUrl, '/booking/'.rawurlencode($code));
-        if (PublicBookingRoutes::isOversized($code)) {
-            $presenter->present(PublicBookingCard::unavailable());
-        } else {
-            $this->viewPublicBookingCard->__invoke(new ViewPublicBookingCard($code), $presenter);
-        }
-
-        return new Response($this->twig->render('booking/link-preview.html.twig', ['preview' => $presenter->resource]), Response::HTTP_OK, ['Content-Type' => self::HTML])->setPublic()->setMaxAge(self::KEPT_SECONDS);
+        return new Response($this->twig->render('booking/link-preview.html.twig', ['preview' => $this->publicBookingCardComposition->read($code)]), Response::HTTP_OK, ['Content-Type' => self::HTML])->setPublic()->setMaxAge(self::KEPT_SECONDS);
     }
 }

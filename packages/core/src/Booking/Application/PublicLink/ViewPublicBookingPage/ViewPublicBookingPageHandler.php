@@ -6,7 +6,6 @@ namespace Prospecter\Core\Booking\Application\PublicLink\ViewPublicBookingPage;
 
 use Prospecter\Core\Booking\Application\Port\PublicBookingPageRetriever;
 use Prospecter\Core\Booking\Application\PublicLink\PublicBookingPage;
-use Prospecter\Core\Booking\Application\PublicLink\PublicHost;
 use Prospecter\Core\Booking\Domain\Model\Availability;
 use Prospecter\Core\Booking\Domain\Model\BookableDay;
 use Prospecter\Core\Booking\Domain\Model\HostTimeZone;
@@ -21,7 +20,6 @@ use Prospecter\Core\Booking\Domain\Model\Window;
 use Prospecter\Core\Booking\Domain\Rule\Slots;
 use Prospecter\Core\Booking\Domain\Service\BusyPeriods;
 use Prospecter\Core\Booking\Domain\Service\HostHolidays;
-use Prospecter\Core\Booking\Domain\Service\HostIdentities;
 use Prospecter\Core\Booking\Domain\Service\LinkAvailability;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -38,7 +36,6 @@ final readonly class ViewPublicBookingPageHandler implements QueryHandler
         private PublicBookingPageRetriever $pages,
         private BusyPeriods $busyPeriods,
         private LinkAvailability $links,
-        private HostIdentities $hosts,
         private HostHolidays $holidays,
     ) {
     }
@@ -52,14 +49,7 @@ final readonly class ViewPublicBookingPageHandler implements QueryHandler
             return;
         }
 
-        $output->present(new PublicBookingPage(true, $this->hostOf($schedule), $schedule->channels, $schedule->timeZone, $this->daysOf($schedule, $query->at), $schedule->slotMinutes));
-    }
-
-    private function hostOf(BookingSchedule $schedule): PublicHost
-    {
-        $identity = $this->hosts->identityOf(new MemberId($schedule->host));
-
-        return new PublicHost($identity->firstName, $identity->lastName, $identity->pictureUrl, $identity->organization, $identity->organizationLogoUrl);
+        $output->present(new PublicBookingPage(true, $schedule->host, $schedule->channels, $schedule->timeZone, $this->daysOf($schedule, $query->at), $schedule->slotMinutes));
     }
 
     /**

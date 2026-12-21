@@ -56,7 +56,6 @@ class DomainBehindTheApplicationTest extends TestCase
         'Campaigns/AntiCorruption/ProspectingCampaignExchanges.php',
         'Campaigns/AntiCorruption/ProspectingProspectingStatuses.php',
         'Booking/AntiCorruption/AccountsHosts.php',
-        'Booking/AntiCorruption/PersonalDataHostPresentations.php',
         'Booking/AntiCorruption/ConnectorsConnectedCalendars.php',
         'Booking/AntiCorruption/ProspectingHostAgendas.php',
         'Booking/AntiCorruption/AccountsHolidays.php',
