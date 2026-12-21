@@ -38,8 +38,9 @@ final readonly class TimelineReader
     public function read(User $reader, string $contactId, ?string $after = null): TimelineResource
     {
         $kept = new KeptTimeline();
-        $this->viewTimeline->__invoke(new ViewTimeline(prospectorId: $reader->memberId(), personId: $contactId, asOf: $this->clock->now(), after: $after), $kept);
-        $presenter = TimelinePresenter::ofThePast($contactId, $this->timelines, $this->campaignNames->of($reader->accountId(), $kept->timeline->campaignIds()));
+        $query = new ViewTimeline(prospectorId: $reader->memberId(), personId: $contactId, asOf: $this->clock->now(), after: $after);
+        $this->viewTimeline->__invoke($query, $kept);
+        $presenter = TimelinePresenter::ofThePast($contactId, $this->timelines, $query, $this->campaignNames->of($reader->accountId(), $kept->timeline->campaignIds()));
         $presenter->present($kept->timeline);
 
         return $presenter->resource;
@@ -47,8 +48,9 @@ final readonly class TimelineReader
 
     public function readUpcoming(string $prospector, string $contactId, ?string $after = null): TimelineResource
     {
-        $presenter = TimelinePresenter::ofWhatIsToCome($contactId, $this->timelines);
-        $this->viewUpcomingExchanges->__invoke(new ViewUpcomingExchanges(prospectorId: $prospector, personId: $contactId, asOf: $this->clock->now(), after: $after), $presenter);
+        $query = new ViewUpcomingExchanges(prospectorId: $prospector, personId: $contactId, asOf: $this->clock->now(), after: $after);
+        $presenter = TimelinePresenter::ofWhatIsToCome($contactId, $this->timelines, $query);
+        $this->viewUpcomingExchanges->__invoke($query, $presenter);
 
         return $presenter->resource;
     }

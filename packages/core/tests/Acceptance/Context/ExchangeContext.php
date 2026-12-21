@@ -546,7 +546,9 @@ final class ExchangeContext implements Context
         $timeline = 'la timeline' === $list ? $this->viewTimelineOf($name) : $this->viewUpcomingOf($name);
         $timeline = Expect::present($timeline, sprintf('The list was expected, got: %s', $this->application->refusal()?->getMessage()));
 
-        Expect::same($table->getColumn(0), Vocabulary::describeIntents($timeline->exchangeIntents[$this->scenario->theExchange()] ?? []));
+        $exchange = Expect::present(array_find($timeline->exchanges, fn (ExchangeInTimeline $exchange): bool => $exchange->id === $this->scenario->theExchange()), 'The exchange was expected in the list');
+
+        Expect::same($table->getColumn(0), Vocabulary::describeIntents($exchange->possibleIntentsFor($this->application->signedIn(), $this->application->now())));
     }
 
     #[Then('je ne peux rien sur la timeline')]
