@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Tests\App\Base\ApiTestCase;
+use Tests\App\Base\DeliversThroughTheOutbox;
 use Tests\App\Base\ReadsResources;
 
 /**
@@ -17,6 +18,7 @@ use Tests\App\Base\ReadsResources;
 #[Group('api')]
 class TaggedContactsApiTest extends ApiTestCase
 {
+    use DeliversThroughTheOutbox;
     use ReadsResources;
 
     /** The most contacts a slice of the search holds. */
@@ -34,6 +36,12 @@ class TaggedContactsApiTest extends ApiTestCase
         $this->requestJson('POST', '/api/organizations/'.$this->organization.'/tags', ['tags' => ['#CAMPAIGN_149']]);
         $this->ada = $this->aContact('Ada', 'Lovelace', ['email' => 'ada@acme.test']);
         $this->grace = $this->aContact('Grace', 'Hopper', []);
+    }
+
+    protected function tearDown(): void
+    {
+        $this->deliverAsTheTestsDo();
+        parent::tearDown();
     }
 
     public function testTheContactsCarryingEveryTagChosenAreFoundNewestFirstAndCounted(): void
@@ -91,6 +99,15 @@ class TaggedContactsApiTest extends ApiTestCase
 
     public function testAContactForgottenIsNoLongerFound(): void
     {
+        $this->requestJson('DELETE', '/api/contacts/'.$this->ada);
+
+        $this->assertSame([$this->grace], array_column(self::recordsAt($this->requestJson('GET', '/api/tagged-contacts?tags=CAMPAIGN_149'), 'items'), 'id'));
+    }
+
+    public function testAContactJustErasedIsLeftOutBeforeCampaignsForgetsTheirTags(): void
+    {
+        $this->deliverThroughTheOutbox();
+
         $this->requestJson('DELETE', '/api/contacts/'.$this->ada);
 
         $this->assertSame([$this->grace], array_column(self::recordsAt($this->requestJson('GET', '/api/tagged-contacts?tags=CAMPAIGN_149'), 'items'), 'id'));
