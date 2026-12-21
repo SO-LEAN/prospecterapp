@@ -70,13 +70,6 @@ final class ContactTagsContext implements Context
         Expect::same([$this->scenario->personIdOf($name)], array_values(array_map(static fn (ContactTagSources $contact): string => $contact->contactId, $toAttach)));
     }
 
-    #[Then('je ne vois les tags d\'aucun contact')]
-    public function iSeeTheTagsOfNoContact(): void
-    {
-        Expect::same(null, $this->application->refusal()?->getMessage());
-        Expect::same([], $this->page);
-    }
-
     #[Then('/^"(?<contact>[^"]+)" porte "(?<tag>[^"]+)", hérité de (?<organizations>"[^"]+"(?: et "[^"]+")*)$/')]
     public function carriesInheritedFrom(string $contact, string $tag, string $organizations): void
     {

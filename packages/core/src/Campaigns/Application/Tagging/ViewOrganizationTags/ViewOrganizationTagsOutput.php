@@ -10,7 +10,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\OutputPort;
 interface ViewOrganizationTagsOutput extends OutputPort
 {
     /**
-     * @param list<OrganizationTagSources> $organizations those the account prospects, in the order requested
+     * @param list<OrganizationTagSources> $organizations one per organization requested, in the order requested
      */
     public function present(array $organizations): void;
 }

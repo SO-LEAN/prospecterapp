@@ -34,21 +34,12 @@ Fonctionnalité: Les tags d'une page de contacts
       | Margaret Hamilton |
     Alors parmi eux, seule "Margaret Hamilton" est à rattacher
 
-  Scénario: Un contact que l'index liste encore est laissé de côté
-    Soit "Ada Lovelace" est tagué "#CLIENT"
-    Et "Grace Hopper" est tagué "#DECIDEUR"
-    Et j'ai effacé le contact "Grace Hopper"
-    Quand je consulte les tags de mes contacts :
-      | Grace Hopper |
-      | Ada Lovelace |
-    Alors je vois les tags de mes contacts :
-      | contact      | siens   | hérités | automatiques |
-      | Ada Lovelace | #CLIENT |         |              |
-
   Scénario: Le contact d'un autre compte ne me donne pas ses tags
     Soit l'organisation "Concurrent" qui utilise Prospecter
     Et l'organisation "Initech" appartient à "Concurrent"
     Et le contact "Linus Torvalds" de "Initech"
     Quand je consulte les tags de mes contacts :
       | Linus Torvalds |
-    Alors je ne vois les tags d'aucun contact
+    Alors je vois les tags de mes contacts :
+      | contact        | siens | hérités | automatiques |
+      | Linus Torvalds |       |         |              |

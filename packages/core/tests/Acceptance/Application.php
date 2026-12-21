@@ -1500,7 +1500,7 @@ final class Application
     {
         $kept = new KeptOrganizationTags();
 
-        return $this->ask(new ViewOrganizationTagsHandler($this->tagsRetriever, $this->taggers, $this->taggableHolders), $query, $kept) ? $kept : null;
+        return $this->ask(new ViewOrganizationTagsHandler($this->tagsRetriever, $this->taggers), $query, $kept) ? $kept : null;
     }
 
     /**
@@ -1542,7 +1542,7 @@ final class Application
     {
         $kept = new KeptTagsOfContacts();
 
-        return $this->ask(new ViewTagsOfContactsHandler($this->contactTagsRetriever, $this->taggers, $this->taggableHolders), $query, $kept) ? $kept->contacts : null;
+        return $this->ask(new ViewTagsOfContactsHandler($this->contactTagsRetriever, $this->taggers), $query, $kept) ? $kept->contacts : null;
     }
 
     public function listCampaigns(ListCampaigns $query): ?KeptCampaigns

@@ -130,13 +130,14 @@ Fonctionnalité: Taguer mes organisations et mes contacts
       | ACME         | #ESN            |
       | Globex       | #INDUSTRIE #PME |
 
-  Scénario: Parmi plusieurs organisations, celle que mon compte ne prospecte pas est laissée de côté
+  Scénario: Une organisation d'un autre compte ne me donne pas ses tags
     Soit l'organisation "Concurrent" qui utilise Prospecter
     Et l'organisation "Initech" appartient à "Concurrent", taguée "#SECRET"
     Et "ACME" est tagué "#ESN"
     Quand je consulte les tags de "Initech" et "ACME"
     Alors les tags lus sont :
       | organisation | tags |
+      | Initech      |      |
       | ACME         | #ESN |
 
   Scénario: Un contact d'un autre compte ne se tague pas
