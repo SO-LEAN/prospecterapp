@@ -75,7 +75,10 @@ class DynamoExchangeSyncRetrieverTest extends ApiTestCase
         $exchange = self::heldExchangeOf(new MemberId(self::newIdentity()));
         $this->pushed($exchange);
 
-        $this->assertNull($this->retriever()->inMyCalendar($exchange->id, $connection->member(), Provider::Google)?->sync());
+        $inMyCalendar = $this->retriever()->inMyCalendar($exchange->id, $connection->member(), Provider::Google);
+
+        $this->assertNotNull($inMyCalendar);
+        $this->assertNull($inMyCalendar->sync());
     }
 
     private function retriever(): ExchangeSyncRetriever
