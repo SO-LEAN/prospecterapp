@@ -14,6 +14,7 @@ use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Prospecter\Core\Prospecting\Domain\Model\TimelineIntent;
 use Prospecter\Core\Prospecting\Domain\Repository\ContactToAttachRepository;
 use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
+use Prospecter\Core\Prospecting\Domain\Rule\TimelinePossibilities;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
@@ -59,9 +60,8 @@ final readonly class ContactOrganizations
     }
 
     /**
-     * What a person's timeline offers a prospector. It offers nothing for a person who is no contact of the account. It
-     * offers only the reading for a contact who waits for another member to attach them, because only their holder
-     * meets them (ADR 0146).
+     * What a person's timeline offers a prospector. It offers nothing for a person who is no contact of the account,
+     * and what `TimelinePossibilities` gives for a contact.
      *
      * @return list<TimelineIntent>
      */
@@ -71,7 +71,7 @@ final readonly class ContactOrganizations
             return [];
         }
 
-        return $this->isToAttachByAnother($contact, $prospector) ? [TimelineIntent::ViewTimeline] : TimelineIntent::cases();
+        return TimelinePossibilities::given($this->isToAttachByAnother($contact, $prospector));
     }
 
     private function isToAttachByAnother(ContactId $contact, Prospector $prospector): bool
