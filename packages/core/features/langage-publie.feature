@@ -500,8 +500,8 @@ Fonctionnalité: Le langage publié des contextes
     Et je suis connecté en tant que prospecteur de "SOLEAN IT"
     Et mon compte Google est connecté
     Quand un autre contexte demande à Connectors lesquels ont un agenda connecté :
-      | moi         |
       | Alan Turing |
+      | moi         |
       | Personne    |
     Alors Connectors répond :
       | moi |
