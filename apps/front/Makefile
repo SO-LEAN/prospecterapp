@@ -1,6 +1,6 @@
 include ../../make/common.mk ../../make/aws.mk ../../make/mutation.mk
 
-.PHONY: install test mutation mutation-spa mutation-event-storming mutation-spa-shards mutation-event-storming-shards lint lint-event-storming fix build api-types event-storming-page e2e shell package release
+.PHONY: install test comments-baseline mutation mutation-spa mutation-event-storming mutation-spa-shards mutation-event-storming-shards lint lint-event-storming fix build api-types event-storming-page e2e shell package release
 
 ##@ Front
 install: ## Install the pnpm dependencies of the front
@@ -13,6 +13,9 @@ WITHOUT_THE_MODULE_CACHE = --fsModuleCache=false
 
 test: ## Run the tests of the front (Vitest); FILTER= a test file by its path or a part of it, read without Vitest's module cache; PROJECTS= only these Vitest projects (spa, tools, event-storming); FAIL_FAST=1 stops at the first failure; TEST_WORKERS= the workers (a number or a share of the processors; by default, one processor fewer than the container has)
 	@$(NODE) pnpm test --reporter=dot --silent=passed-only $(foreach project,$(PROJECTS),--project $(project)) $(if $(FAIL_FAST),--bail=1) $(if $(TEST_WORKERS),--maxWorkers=$(TEST_WORKERS)) $(if $(FILTER),$(WITHOUT_THE_MODULE_CACHE) '$(FILTER)')
+
+comments-baseline: ## Write again the comments the front keeps from before the rule that refuses them (lint/comments.baseline.json)
+	@$(NODE) pnpm test --project tools lint/comments.test.ts --update
 
 # the files a generator wrote and nobody changed since (mutation/generated-files): the router's tree, and the shadcn
 # components still as shadcn wrote them, whose class names no test reads

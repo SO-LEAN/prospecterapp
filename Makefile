@@ -389,10 +389,11 @@ fix: ## Fix the style of the code: php-cs-fixer, Biome and its rules (the spaces
 	@$(call fix-project,apps/storage)
 	@$(call fix-project,apps/front)
 
-baseline: ## Write again the comments each project keeps from before the rule that refuses them: PHPStan's baselines of the core, the API and the storage
+baseline: ## Write again the comments each project keeps from before the rule that refuses them: PHPStan's baselines of the core, the API and the storage, the front's comments.baseline.json
 	@$(MAKE) -C packages/core phpstan-baseline
 	@$(MAKE) -C apps/api phpstan-baseline
 	@$(MAKE) -C apps/storage phpstan-baseline
+	@$(MAKE) -C apps/front comments-baseline
 
 infra-lint: ## Check the Terraform of the apps: format, validity, tflint
 	$(call infra-lint,$(INFRA_APPS))

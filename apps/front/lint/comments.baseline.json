@@ -1,0 +1,2404 @@
+{
+  "checks/changed-checks.test.ts": {
+    "prose": 1,
+    "adr": 1
+  },
+  "e2e/app-shell.spec.ts": {
+    "prose": 38
+  },
+  "e2e/colors.ts": {
+    "prose": 2
+  },
+  "e2e/console-gestures.spec.ts": {
+    "prose": 1
+  },
+  "e2e/dashboard-figures.spec.ts": {
+    "prose": 7,
+    "adr": 1
+  },
+  "e2e/exchanges.spec.ts": {
+    "prose": 3
+  },
+  "e2e/fixtures.ts": {
+    "prose": 6
+  },
+  "e2e/journey.spec.ts": {
+    "prose": 3
+  },
+  "e2e/map-language.spec.ts": {
+    "prose": 1
+  },
+  "e2e/map-popup.spec.ts": {
+    "prose": 4
+  },
+  "e2e/mobile-zoom.spec.ts": {
+    "prose": 18
+  },
+  "e2e/sign-in-screen.spec.ts": {
+    "prose": 10
+  },
+  "e2e/sign-in.ts": {
+    "prose": 5,
+    "adr": 1
+  },
+  "e2e/stack.ts": {
+    "prose": 3,
+    "adr": 2
+  },
+  "e2e/stop-prospecting.spec.ts": {
+    "prose": 3
+  },
+  "e2e/unique.ts": {
+    "prose": 1
+  },
+  "e2e/wait-for-the-stack.ts": {
+    "prose": 6,
+    "adr": 1
+  },
+  "event-storming/generate.ts": {
+    "head": 1
+  },
+  "event-storming/generation.ts": {
+    "prose": 3
+  },
+  "event-storming/glyphs.ts": {
+    "prose": 1
+  },
+  "event-storming/grid.test.ts": {
+    "prose": 2
+  },
+  "event-storming/grid.ts": {
+    "prose": 27
+  },
+  "event-storming/html.ts": {
+    "prose": 1
+  },
+  "event-storming/ink.ts": {
+    "prose": 5
+  },
+  "event-storming/lettering.test.ts": {
+    "prose": 9
+  },
+  "event-storming/lettering.ts": {
+    "prose": 7
+  },
+  "event-storming/marker.ts": {
+    "prose": 11
+  },
+  "event-storming/model.ts": {
+    "prose": 16
+  },
+  "event-storming/overview.test.ts": {
+    "prose": 4
+  },
+  "event-storming/overview.ts": {
+    "prose": 11
+  },
+  "event-storming/page-data.test.ts": {
+    "prose": 3
+  },
+  "event-storming/page-data.ts": {
+    "prose": 5
+  },
+  "event-storming/page.test.ts": {
+    "prose": 8
+  },
+  "event-storming/page.ts": {
+    "prose": 10
+  },
+  "event-storming/pictograms.test.ts": {
+    "prose": 2
+  },
+  "event-storming/pictograms.ts": {
+    "prose": 7
+  },
+  "event-storming/story.test.ts": {
+    "prose": 8
+  },
+  "event-storming/story.ts": {
+    "prose": 16
+  },
+  "event-storming/svg.test.ts": {
+    "prose": 3
+  },
+  "event-storming/svg.ts": {
+    "prose": 5
+  },
+  "event-storming/test/gaps.ts": {
+    "prose": 2
+  },
+  "event-storming/test/scripted-walls.ts": {
+    "prose": 2
+  },
+  "event-storming/wall-arrival.test.ts": {
+    "prose": 2
+  },
+  "event-storming/wall-fold-link.test.ts": {
+    "prose": 1
+  },
+  "event-storming/wall-folded.test.ts": {
+    "prose": 2
+  },
+  "event-storming/wall-forty-one.test.ts": {
+    "prose": 1
+  },
+  "event-storming/wall-forty.test.ts": {
+    "prose": 1
+  },
+  "event-storming/wall-jump.test.ts": {
+    "prose": 2
+  },
+  "event-storming/wall-script.test.ts": {
+    "prose": 3
+  },
+  "event-storming/wall-script.ts": {
+    "prose": 4
+  },
+  "event-storming/wall.test.ts": {
+    "prose": 4
+  },
+  "event-storming/wall.ts": {
+    "prose": 76
+  },
+  "infra/functions/release.test.ts": {
+    "prose": 2
+  },
+  "lint/dates-written-once.test.ts": {
+    "prose": 1
+  },
+  "lint/french-spacing.test.ts": {
+    "prose": 4
+  },
+  "lint/labels-headroom.test.ts": {
+    "prose": 3
+  },
+  "lint/no-false-friend.test.ts": {
+    "prose": 2
+  },
+  "lint/real-clock.test.ts": {
+    "prose": 1
+  },
+  "lint/routes-by-pattern.test.ts": {
+    "prose": 1
+  },
+  "lint/translated-texts.test.ts": {
+    "prose": 1
+  },
+  "mutation/find-stale-artifacts.test.ts": {
+    "prose": 1
+  },
+  "mutation/find-stale-artifacts.ts": {
+    "head": 1
+  },
+  "mutation/screen-waits.ts": {
+    "prose": 1
+  },
+  "mutation/stale-artifacts.ts": {
+    "prose": 4
+  },
+  "mutation/style-ignorer.test.ts": {
+    "prose": 1
+  },
+  "mutation/style-ignorer.ts": {
+    "head": 1,
+    "prose": 2
+  },
+  "mutation/summarise.ts": {
+    "head": 1
+  },
+  "mutation/summary.ts": {
+    "prose": 4
+  },
+  "mutation/vitest-spa.config.test.ts": {
+    "prose": 5
+  },
+  "mutation/vitest-spa.config.ts": {
+    "prose": 2
+  },
+  "playwright.config.ts": {
+    "prose": 6,
+    "adr": 2
+  },
+  "script/refresh-autoload.test.ts": {
+    "prose": 7
+  },
+  "script/release.test.ts": {
+    "prose": 3
+  },
+  "src/app/a-record-opened-from-a-bookmark.test.tsx": {
+    "prose": 3,
+    "adr": 1
+  },
+  "src/app/already-known-on-creation.test.tsx": {
+    "prose": 3
+  },
+  "src/app/authenticator-app.test.tsx": {
+    "prose": 2
+  },
+  "src/app/booking-page.test.tsx": {
+    "prose": 14,
+    "adr": 1
+  },
+  "src/app/breadcrumb.test.tsx": {
+    "prose": 4
+  },
+  "src/app/calendar-in-the-url.test.tsx": {
+    "prose": 17
+  },
+  "src/app/calendar-to-do-moved.test.tsx": {
+    "prose": 2
+  },
+  "src/app/campaign-daily-cap.test.tsx": {
+    "prose": 1
+  },
+  "src/app/campaign-recipients.test.tsx": {
+    "prose": 2,
+    "adr": 1
+  },
+  "src/app/campaign-run.test.tsx": {
+    "prose": 3,
+    "adr": 1
+  },
+  "src/app/campaigns.test.tsx": {
+    "prose": 2,
+    "adr": 1
+  },
+  "src/app/cancelled-request.test.tsx": {
+    "prose": 9
+  },
+  "src/app/card-shortcuts.test.tsx": {
+    "prose": 5
+  },
+  "src/app/catalogue.test.tsx": {
+    "prose": 2
+  },
+  "src/app/command-palette.test.tsx": {
+    "prose": 20
+  },
+  "src/app/contact-opportunities.test.tsx": {
+    "prose": 2
+  },
+  "src/app/contact-page.test.tsx": {
+    "prose": 12
+  },
+  "src/app/contact-preview.test.tsx": {
+    "prose": 5
+  },
+  "src/app/contacts-by-tags.test.tsx": {
+    "prose": 3
+  },
+  "src/app/contacts-list.test.tsx": {
+    "prose": 5
+  },
+  "src/app/exchange-panel.test.tsx": {
+    "prose": 7
+  },
+  "src/app/forgotten-password-screen.test.tsx": {
+    "prose": 2
+  },
+  "src/app/gestures/card-gestures.tsx": {
+    "prose": 6
+  },
+  "src/app/gestures/gesture-on-the-result.tsx": {
+    "prose": 8
+  },
+  "src/app/global-shortcuts.test.tsx": {
+    "prose": 13
+  },
+  "src/app/impersonation.test.tsx": {
+    "prose": 5,
+    "adr": 1
+  },
+  "src/app/layout/app-shell.tsx": {
+    "prose": 1
+  },
+  "src/app/layout/banners-reads.test.ts": {
+    "prose": 1
+  },
+  "src/app/layout/banners-reads.ts": {
+    "prose": 2
+  },
+  "src/app/layout/brand.tsx": {
+    "prose": 1
+  },
+  "src/app/layout/breadcrumb.tsx": {
+    "prose": 6
+  },
+  "src/app/layout/card-page.tsx": {
+    "prose": 1
+  },
+  "src/app/layout/command-palette.tsx": {
+    "prose": 39
+  },
+  "src/app/layout/global-shortcuts.ts": {
+    "prose": 11
+  },
+  "src/app/layout/my-account-logo.tsx": {
+    "prose": 1
+  },
+  "src/app/layout/navigation.tsx": {
+    "prose": 9
+  },
+  "src/app/layout/new-menu.tsx": {
+    "prose": 3,
+    "adr": 1
+  },
+  "src/app/layout/plan-an-exchange.tsx": {
+    "prose": 3
+  },
+  "src/app/layout/recently-viewed.ts": {
+    "prose": 7
+  },
+  "src/app/layout/shortcuts-help.tsx": {
+    "prose": 1
+  },
+  "src/app/layout/sign-out.tsx": {
+    "prose": 4
+  },
+  "src/app/layout/super-administrator-shell.tsx": {
+    "prose": 3,
+    "adr": 1
+  },
+  "src/app/layout/tab-bar.tsx": {
+    "prose": 4
+  },
+  "src/app/layout/to-do-with-someone.tsx": {
+    "prose": 2
+  },
+  "src/app/layout/user-menu.tsx": {
+    "prose": 1
+  },
+  "src/app/new-contact.test.tsx": {
+    "prose": 2
+  },
+  "src/app/new-menu.test.tsx": {
+    "prose": 7
+  },
+  "src/app/new-organization.test.tsx": {
+    "prose": 3
+  },
+  "src/app/opportunity-history.test.tsx": {
+    "prose": 11
+  },
+  "src/app/organization-activity-feed.test.tsx": {
+    "prose": 10
+  },
+  "src/app/organization-card-gestures.test.tsx": {
+    "prose": 4
+  },
+  "src/app/organization-opportunities.test.tsx": {
+    "prose": 2
+  },
+  "src/app/organization-to-do-for-a-contact.test.tsx": {
+    "prose": 2
+  },
+  "src/app/organizations-by-tags.test.tsx": {
+    "prose": 9
+  },
+  "src/app/organizations-import.test.tsx": {
+    "prose": 11
+  },
+  "src/app/organizations-map-view.test.tsx": {
+    "prose": 13
+  },
+  "src/app/organizations-table.test.tsx": {
+    "prose": 10
+  },
+  "src/app/password-change.test.tsx": {
+    "prose": 1
+  },
+  "src/app/pipeline.test.tsx": {
+    "prose": 14
+  },
+  "src/app/preloading.ts": {
+    "prose": 2
+  },
+  "src/app/query-client.ts": {
+    "prose": 3
+  },
+  "src/app/reminders.test.tsx": {
+    "prose": 4
+  },
+  "src/app/settings-connectors.test.tsx": {
+    "prose": 3
+  },
+  "src/app/settings.test.tsx": {
+    "prose": 4
+  },
+  "src/app/shell.test.tsx": {
+    "prose": 11
+  },
+  "src/app/shortcuts.test.ts": {
+    "prose": 1
+  },
+  "src/app/shortcuts.ts": {
+    "prose": 1
+  },
+  "src/app/sign-in-in-a-members-place.test.tsx": {
+    "prose": 4,
+    "adr": 1
+  },
+  "src/app/sign-in-screen.test.tsx": {
+    "prose": 3,
+    "adr": 2
+  },
+  "src/app/sign-up-screen.test.tsx": {
+    "prose": 5
+  },
+  "src/app/signed-in.test.tsx": {
+    "prose": 3
+  },
+  "src/app/start-prospecting-with-a-holding.test.tsx": {
+    "prose": 2
+  },
+  "src/app/start-prospecting-with-tags.test.tsx": {
+    "prose": 2
+  },
+  "src/app/styles.test.ts": {
+    "prose": 19
+  },
+  "src/app/super-administrator-mode.test.tsx": {
+    "prose": 7,
+    "adr": 1
+  },
+  "src/app/tab-bar.test.tsx": {
+    "prose": 5
+  },
+  "src/app/to-dos-ticked-off-or-postponed.test.tsx": {
+    "prose": 6
+  },
+  "src/app/today.test.tsx": {
+    "prose": 15
+  },
+  "src/app/two-factor-required.test.tsx": {
+    "prose": 3
+  },
+  "src/features/account/components/account-sections.test.tsx": {
+    "prose": 6
+  },
+  "src/features/account/components/account-sections.tsx": {
+    "prose": 7
+  },
+  "src/features/account/components/authenticator-app-section.tsx": {
+    "prose": 6
+  },
+  "src/features/account/components/complete-my-profile-form.tsx": {
+    "prose": 1
+  },
+  "src/features/account/components/email-section.test.tsx": {
+    "prose": 1
+  },
+  "src/features/account/components/my-profile-being-prepared.test.tsx": {
+    "prose": 1
+  },
+  "src/features/account/components/my-profile-being-prepared.tsx": {
+    "prose": 1
+  },
+  "src/features/account/components/second-factor-to-add.tsx": {
+    "prose": 1
+  },
+  "src/features/account/components/two-factor-requirement-section.test.tsx": {
+    "prose": 1
+  },
+  "src/features/account/components/two-factor-requirement-section.tsx": {
+    "prose": 3
+  },
+  "src/features/account/me.ts": {
+    "prose": 6,
+    "adr": 1
+  },
+  "src/features/account/mutations.ts": {
+    "prose": 15,
+    "adr": 3
+  },
+  "src/features/account/queries.ts": {
+    "prose": 4
+  },
+  "src/features/booking/booking.ts": {
+    "prose": 2
+  },
+  "src/features/booking/components/booking-form.tsx": {
+    "prose": 2,
+    "adr": 1
+  },
+  "src/features/booking/components/booking-section.test.tsx": {
+    "prose": 3
+  },
+  "src/features/booking/components/booking-section.tsx": {
+    "prose": 2,
+    "adr": 1
+  },
+  "src/features/booking/components/booking-suspended-banner.tsx": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/features/booking/components/channels-card.tsx": {
+    "prose": 1
+  },
+  "src/features/booking/components/inactive-periods-card.tsx": {
+    "prose": 1
+  },
+  "src/features/booking/components/link-card.tsx": {
+    "prose": 2
+  },
+  "src/features/booking/components/public-booking-page.tsx": {
+    "prose": 13,
+    "adr": 1
+  },
+  "src/features/booking/components/slot-duration-card.tsx": {
+    "prose": 1
+  },
+  "src/features/booking/components/windows-card.tsx": {
+    "prose": 1
+  },
+  "src/features/booking/mutations.ts": {
+    "prose": 2
+  },
+  "src/features/booking/public-link.ts": {
+    "prose": 1
+  },
+  "src/features/booking/queries.ts": {
+    "prose": 2
+  },
+  "src/features/booking/slots.test.ts": {
+    "prose": 2
+  },
+  "src/features/booking/slots.ts": {
+    "prose": 4
+  },
+  "src/features/booking/weekly-windows.ts": {
+    "prose": 10
+  },
+  "src/features/campaigns/components/add-recipients.tsx": {
+    "prose": 2
+  },
+  "src/features/campaigns/components/campaign-daily-count.tsx": {
+    "prose": 1
+  },
+  "src/features/campaigns/components/campaign-ended.tsx": {
+    "prose": 1
+  },
+  "src/features/campaigns/components/campaign-form.tsx": {
+    "prose": 8
+  },
+  "src/features/campaigns/components/campaign-list.tsx": {
+    "prose": 1
+  },
+  "src/features/campaigns/components/campaign-menu.tsx": {
+    "prose": 1
+  },
+  "src/features/campaigns/components/campaign-pace.tsx": {
+    "prose": 1
+  },
+  "src/features/campaigns/components/campaign-progress.tsx": {
+    "prose": 1
+  },
+  "src/features/campaigns/components/campaign-recipients.tsx": {
+    "prose": 3
+  },
+  "src/features/campaigns/components/campaign-run.tsx": {
+    "prose": 6,
+    "adr": 1
+  },
+  "src/features/campaigns/components/campaign-status-badge.tsx": {
+    "prose": 1
+  },
+  "src/features/campaigns/components/campaign-summary.tsx": {
+    "prose": 1
+  },
+  "src/features/campaigns/components/campaign-target.tsx": {
+    "prose": 4
+  },
+  "src/features/campaigns/components/daily-cap-setting.tsx": {
+    "prose": 1
+  },
+  "src/features/campaigns/components/freeze-campaign.tsx": {
+    "prose": 1
+  },
+  "src/features/campaigns/components/message-variables.tsx": {
+    "prose": 4
+  },
+  "src/features/campaigns/components/open-the-exchange.tsx": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/features/campaigns/components/recipient-status-mark.tsx": {
+    "prose": 1
+  },
+  "src/features/campaigns/components/start-campaign.tsx": {
+    "prose": 1
+  },
+  "src/features/campaigns/components/to-attach.tsx": {
+    "prose": 3,
+    "adr": 1
+  },
+  "src/features/campaigns/mutations.ts": {
+    "prose": 8,
+    "adr": 1
+  },
+  "src/features/campaigns/progress.ts": {
+    "prose": 1
+  },
+  "src/features/campaigns/queries.ts": {
+    "prose": 4,
+    "adr": 1
+  },
+  "src/features/campaigns/reach.ts": {
+    "prose": 4
+  },
+  "src/features/campaigns/schema.ts": {
+    "prose": 7,
+    "adr": 2
+  },
+  "src/features/campaigns/status-filter.ts": {
+    "prose": 1
+  },
+  "src/features/campaigns/use-live-target.ts": {
+    "prose": 5,
+    "adr": 1
+  },
+  "src/features/catalogue/components/event-catalogue.tsx": {
+    "prose": 2
+  },
+  "src/features/connectors/check-my-connections.ts": {
+    "prose": 2,
+    "adr": 1
+  },
+  "src/features/connectors/components/connectors-section.tsx": {
+    "prose": 3
+  },
+  "src/features/connectors/components/gmail-import.tsx": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/features/connectors/components/gmail-notifications-form.tsx": {
+    "prose": 4,
+    "adr": 2
+  },
+  "src/features/connectors/components/google-answer.tsx": {
+    "prose": 1
+  },
+  "src/features/connectors/components/google-calendar-card.test.tsx": {
+    "prose": 1
+  },
+  "src/features/connectors/components/google-calendar-card.tsx": {
+    "prose": 5,
+    "adr": 1
+  },
+  "src/features/connectors/components/google-client-card.tsx": {
+    "prose": 3,
+    "adr": 1
+  },
+  "src/features/connectors/components/reconnect-banner.tsx": {
+    "prose": 1
+  },
+  "src/features/connectors/mutations.ts": {
+    "prose": 5,
+    "adr": 4
+  },
+  "src/features/connectors/queries.ts": {
+    "prose": 3,
+    "adr": 1
+  },
+  "src/features/contacts-to-attach/components/attach-dialog.tsx": {
+    "prose": 2,
+    "adr": 1
+  },
+  "src/features/contacts-to-attach/components/contact-to-attach-line.tsx": {
+    "prose": 2,
+    "adr": 1
+  },
+  "src/features/contacts-to-attach/components/erasure-reminders.tsx": {
+    "prose": 3,
+    "adr": 1
+  },
+  "src/features/contacts-to-attach/components/to-attach-banner.tsx": {
+    "prose": 3,
+    "adr": 1
+  },
+  "src/features/contacts-to-attach/components/transfer-dialog.tsx": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/features/contacts-to-attach/contacts-to-attach.test.tsx": {
+    "prose": 7
+  },
+  "src/features/contacts-to-attach/erasure.ts": {
+    "prose": 3,
+    "adr": 1
+  },
+  "src/features/contacts-to-attach/mutations.ts": {
+    "prose": 4,
+    "adr": 2
+  },
+  "src/features/contacts-to-attach/queries.ts": {
+    "prose": 4,
+    "adr": 1
+  },
+  "src/features/contacts/components/contact-menu.tsx": {
+    "prose": 1
+  },
+  "src/features/contacts/components/contact-picture.tsx": {
+    "prose": 1
+  },
+  "src/features/contacts/components/contact-preview.tsx": {
+    "prose": 4
+  },
+  "src/features/contacts/components/contact-reach.test.tsx": {
+    "prose": 2
+  },
+  "src/features/contacts/components/contact-reach.tsx": {
+    "prose": 4
+  },
+  "src/features/contacts/components/contact-sections.tsx": {
+    "prose": 2
+  },
+  "src/features/contacts/components/contact-summary.test.tsx": {
+    "prose": 1
+  },
+  "src/features/contacts/components/contact-summary.tsx": {
+    "prose": 1
+  },
+  "src/features/contacts/components/contact-tags.tsx": {
+    "prose": 2
+  },
+  "src/features/contacts/components/contacts-table-preview.test.tsx": {
+    "prose": 2
+  },
+  "src/features/contacts/components/contacts-table.tsx": {
+    "prose": 8
+  },
+  "src/features/contacts/components/forget-contact.tsx": {
+    "prose": 1
+  },
+  "src/features/contacts/components/possible-duplicates.test.tsx": {
+    "prose": 1
+  },
+  "src/features/contacts/components/possible-duplicates.tsx": {
+    "prose": 1
+  },
+  "src/features/contacts/mutations.ts": {
+    "prose": 5,
+    "adr": 1
+  },
+  "src/features/contacts/queries.ts": {
+    "prose": 4,
+    "adr": 1
+  },
+  "src/features/dashboard/components/dashboard-figures.test.tsx": {
+    "prose": 1
+  },
+  "src/features/dashboard/components/dashboard-figures.tsx": {
+    "prose": 2
+  },
+  "src/features/dashboard/components/exchanges-by-month.tsx": {
+    "prose": 2
+  },
+  "src/features/dashboard/components/france-sketch.tsx": {
+    "prose": 5
+  },
+  "src/features/dashboard/components/opportunity-figures.test.tsx": {
+    "prose": 1
+  },
+  "src/features/dashboard/components/opportunity-figures.tsx": {
+    "prose": 1
+  },
+  "src/features/dashboard/components/sales-climate.tsx": {
+    "prose": 11
+  },
+  "src/features/dashboard/components/terrain-preview.test.tsx": {
+    "prose": 1
+  },
+  "src/features/dashboard/components/terrain-preview.tsx": {
+    "prose": 3
+  },
+  "src/features/dashboard/queries.ts": {
+    "prose": 2
+  },
+  "src/features/dashboard/regions.test.ts": {
+    "prose": 1
+  },
+  "src/features/dashboard/regions.ts": {
+    "prose": 3
+  },
+  "src/features/exchanges/attachments.ts": {
+    "prose": 3,
+    "adr": 2
+  },
+  "src/features/exchanges/awaited-push.ts": {
+    "prose": 2,
+    "adr": 1
+  },
+  "src/features/exchanges/bookings/new-bookings.test.tsx": {
+    "prose": 3
+  },
+  "src/features/exchanges/bookings/new-bookings.tsx": {
+    "prose": 3,
+    "adr": 1
+  },
+  "src/features/exchanges/calendar/components/acting-from-the-calendar.test.tsx": {
+    "prose": 9
+  },
+  "src/features/exchanges/calendar/components/agenda-view.test.tsx": {
+    "prose": 1
+  },
+  "src/features/exchanges/calendar/components/agenda-view.tsx": {
+    "prose": 8
+  },
+  "src/features/exchanges/calendar/components/calendar-exchange.tsx": {
+    "prose": 6,
+    "adr": 1
+  },
+  "src/features/exchanges/calendar/components/calendar-legend.tsx": {
+    "prose": 5
+  },
+  "src/features/exchanges/calendar/components/calendar-page.test.tsx": {
+    "prose": 19
+  },
+  "src/features/exchanges/calendar/components/calendar-page.tsx": {
+    "prose": 8
+  },
+  "src/features/exchanges/calendar/components/calendar-skeleton.tsx": {
+    "prose": 1
+  },
+  "src/features/exchanges/calendar/components/calendar-to-do.tsx": {
+    "prose": 6
+  },
+  "src/features/exchanges/calendar/components/calendar-to-dos.test.tsx": {
+    "prose": 3
+  },
+  "src/features/exchanges/calendar/components/day-context.tsx": {
+    "prose": 7
+  },
+  "src/features/exchanges/calendar/components/mini-month.tsx": {
+    "prose": 1
+  },
+  "src/features/exchanges/calendar/components/month-summary.test.tsx": {
+    "prose": 1
+  },
+  "src/features/exchanges/calendar/components/month-summary.tsx": {
+    "prose": 3
+  },
+  "src/features/exchanges/calendar/components/month-view.tsx": {
+    "prose": 8
+  },
+  "src/features/exchanges/calendar/components/plan-in-a-slot.tsx": {
+    "prose": 1
+  },
+  "src/features/exchanges/calendar/components/the-whole-day.tsx": {
+    "prose": 5
+  },
+  "src/features/exchanges/calendar/components/time-grid-view.tsx": {
+    "prose": 15,
+    "adr": 1
+  },
+  "src/features/exchanges/calendar/components/watch-list.test.tsx": {
+    "prose": 1
+  },
+  "src/features/exchanges/calendar/components/watch-list.tsx": {
+    "prose": 2
+  },
+  "src/features/exchanges/calendar/dates.test.ts": {
+    "prose": 1
+  },
+  "src/features/exchanges/calendar/dates.ts": {
+    "prose": 10
+  },
+  "src/features/exchanges/calendar/days.ts": {
+    "prose": 5
+  },
+  "src/features/exchanges/calendar/gestures.test.ts": {
+    "prose": 1
+  },
+  "src/features/exchanges/calendar/gestures.ts": {
+    "prose": 12
+  },
+  "src/features/exchanges/calendar/legend.ts": {
+    "prose": 5
+  },
+  "src/features/exchanges/calendar/mutations.ts": {
+    "prose": 4
+  },
+  "src/features/exchanges/calendar/queries.ts": {
+    "prose": 4
+  },
+  "src/features/exchanges/calendar/shortcuts.ts": {
+    "prose": 4
+  },
+  "src/features/exchanges/calendar/time-grid.ts": {
+    "prose": 8
+  },
+  "src/features/exchanges/calendar/to-dos.ts": {
+    "prose": 4,
+    "adr": 1
+  },
+  "src/features/exchanges/calendar/use-gestures.ts": {
+    "prose": 9
+  },
+  "src/features/exchanges/calendar/use-lanes-that-fit.ts": {
+    "prose": 2
+  },
+  "src/features/exchanges/calendar/view.ts": {
+    "prose": 1
+  },
+  "src/features/exchanges/calendar/watch-list.ts": {
+    "prose": 6
+  },
+  "src/features/exchanges/components/activity-feed.tsx": {
+    "prose": 8,
+    "adr": 1
+  },
+  "src/features/exchanges/components/call-the-interlocutor.tsx": {
+    "prose": 1
+  },
+  "src/features/exchanges/components/campaign-of-the-exchange.tsx": {
+    "prose": 3,
+    "adr": 1
+  },
+  "src/features/exchanges/components/cancel-exchange-confirmation.tsx": {
+    "prose": 3
+  },
+  "src/features/exchanges/components/catch-up-gmail.test.tsx": {
+    "prose": 1
+  },
+  "src/features/exchanges/components/catch-up-gmail.tsx": {
+    "prose": 1
+  },
+  "src/features/exchanges/components/contact-activity-feed.test.tsx": {
+    "prose": 4
+  },
+  "src/features/exchanges/components/contact-activity-feed.tsx": {
+    "prose": 16,
+    "adr": 1
+  },
+  "src/features/exchanges/components/exchange-actions.tsx": {
+    "prose": 1
+  },
+  "src/features/exchanges/components/exchange-attachments.tsx": {
+    "prose": 2
+  },
+  "src/features/exchanges/components/exchange-detail.test.tsx": {
+    "prose": 1
+  },
+  "src/features/exchanges/components/exchange-detail.tsx": {
+    "prose": 17,
+    "adr": 1
+  },
+  "src/features/exchanges/components/exchange-dialogs.tsx": {
+    "prose": 8
+  },
+  "src/features/exchanges/components/exchange-form.test.tsx": {
+    "prose": 1
+  },
+  "src/features/exchanges/components/exchange-form.tsx": {
+    "prose": 5
+  },
+  "src/features/exchanges/components/exchange-gestures.test.tsx": {
+    "prose": 7
+  },
+  "src/features/exchanges/components/exchange-gestures.tsx": {
+    "prose": 10
+  },
+  "src/features/exchanges/components/exchange-interlocutor.tsx": {
+    "prose": 3
+  },
+  "src/features/exchanges/components/exchange-line.test.tsx": {
+    "prose": 1
+  },
+  "src/features/exchanges/components/exchange-line.tsx": {
+    "prose": 35
+  },
+  "src/features/exchanges/components/exchange-text.tsx": {
+    "prose": 4,
+    "adr": 1
+  },
+  "src/features/exchanges/components/exchange-with-someone.test.tsx": {
+    "prose": 11
+  },
+  "src/features/exchanges/components/exchange-with-someone.tsx": {
+    "prose": 5
+  },
+  "src/features/exchanges/components/exchanges-at-a-glance.test.tsx": {
+    "prose": 3
+  },
+  "src/features/exchanges/components/exchanges-at-a-glance.tsx": {
+    "prose": 5
+  },
+  "src/features/exchanges/components/follow-up.test.tsx": {
+    "prose": 3
+  },
+  "src/features/exchanges/components/follow-up.tsx": {
+    "prose": 14
+  },
+  "src/features/exchanges/components/google-sync.tsx": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/features/exchanges/components/join-the-video-call.tsx": {
+    "prose": 1
+  },
+  "src/features/exchanges/components/log-form.tsx": {
+    "prose": 11
+  },
+  "src/features/exchanges/components/next-exchange.tsx": {
+    "prose": 1
+  },
+  "src/features/exchanges/components/note-then-plan.test.tsx": {
+    "prose": 13
+  },
+  "src/features/exchanges/components/opened-exchange.tsx": {
+    "prose": 3
+  },
+  "src/features/exchanges/components/organization-activity-feed.test.tsx": {
+    "prose": 5
+  },
+  "src/features/exchanges/components/organization-activity-feed.tsx": {
+    "prose": 16,
+    "adr": 1
+  },
+  "src/features/exchanges/components/plan-form.test.tsx": {
+    "prose": 6
+  },
+  "src/features/exchanges/components/plan-form.tsx": {
+    "prose": 14
+  },
+  "src/features/exchanges/components/planned-exchange-handling.test.tsx": {
+    "prose": 17
+  },
+  "src/features/exchanges/components/planned-exchange-handling.tsx": {
+    "prose": 4
+  },
+  "src/features/exchanges/components/prospect-on-holiday.tsx": {
+    "prose": 2
+  },
+  "src/features/exchanges/components/quick-durations.tsx": {
+    "prose": 1
+  },
+  "src/features/exchanges/components/redacted-field.tsx": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/features/exchanges/components/text-correction-form.tsx": {
+    "prose": 2
+  },
+  "src/features/exchanges/components/venue-correction-form.tsx": {
+    "prose": 1
+  },
+  "src/features/exchanges/components/video-call-link-input.tsx": {
+    "prose": 2
+  },
+  "src/features/exchanges/components/with-the-chosen.tsx": {
+    "prose": 8
+  },
+  "src/features/exchanges/last-noted.ts": {
+    "prose": 5
+  },
+  "src/features/exchanges/mutations.test.tsx": {
+    "prose": 1
+  },
+  "src/features/exchanges/mutations.ts": {
+    "prose": 17,
+    "adr": 2
+  },
+  "src/features/exchanges/my-day/components/day-agenda.test.tsx": {
+    "prose": 4
+  },
+  "src/features/exchanges/my-day/components/day-agenda.tsx": {
+    "prose": 6
+  },
+  "src/features/exchanges/my-day/components/upcoming-figure.test.tsx": {
+    "prose": 2
+  },
+  "src/features/exchanges/my-day/components/upcoming-figure.tsx": {
+    "prose": 1
+  },
+  "src/features/exchanges/my-day/moments.test.ts": {
+    "prose": 1
+  },
+  "src/features/exchanges/my-day/moments.ts": {
+    "prose": 7
+  },
+  "src/features/exchanges/my-day/queries.ts": {
+    "prose": 2
+  },
+  "src/features/exchanges/planning.test.ts": {
+    "prose": 1
+  },
+  "src/features/exchanges/planning.ts": {
+    "prose": 13,
+    "adr": 2
+  },
+  "src/features/exchanges/prospect-holidays.test.ts": {
+    "prose": 2
+  },
+  "src/features/exchanges/prospect-holidays.ts": {
+    "prose": 4
+  },
+  "src/features/exchanges/queries.ts": {
+    "prose": 22,
+    "adr": 6
+  },
+  "src/features/exchanges/reminders/components/exchange-reminders.test.tsx": {
+    "prose": 8
+  },
+  "src/features/exchanges/reminders/components/exchange-reminders.tsx": {
+    "prose": 5
+  },
+  "src/features/exchanges/reminders/components/reminder-toast.tsx": {
+    "prose": 2
+  },
+  "src/features/exchanges/reminders/components/to-do-reminders.test.tsx": {
+    "prose": 2
+  },
+  "src/features/exchanges/reminders/components/to-do-reminders.tsx": {
+    "prose": 2,
+    "adr": 1
+  },
+  "src/features/exchanges/reminders/reminded.ts": {
+    "prose": 6
+  },
+  "src/features/exchanges/reminders/schedule.ts": {
+    "prose": 6
+  },
+  "src/features/exchanges/reminders/to-do-schedule.ts": {
+    "prose": 7,
+    "adr": 1
+  },
+  "src/features/exchanges/reminders/use-my-day-to-remind.ts": {
+    "prose": 3
+  },
+  "src/features/exchanges/schema.ts": {
+    "prose": 8
+  },
+  "src/features/exchanges/still-to-handle.ts": {
+    "prose": 2
+  },
+  "src/features/exchanges/to-process/active-line.ts": {
+    "prose": 4
+  },
+  "src/features/exchanges/to-process/components/day-summary.test.tsx": {
+    "prose": 3
+  },
+  "src/features/exchanges/to-process/components/day-summary.tsx": {
+    "prose": 1
+  },
+  "src/features/exchanges/to-process/components/exchanges-to-process-card.test.tsx": {
+    "prose": 16
+  },
+  "src/features/exchanges/to-process/components/exchanges-to-process-card.tsx": {
+    "prose": 18,
+    "adr": 1
+  },
+  "src/features/exchanges/to-process/components/to-process-count.tsx": {
+    "prose": 1
+  },
+  "src/features/exchanges/to-process/keys.ts": {
+    "prose": 5
+  },
+  "src/features/exchanges/to-process/leaving.ts": {
+    "prose": 4
+  },
+  "src/features/exchanges/to-process/queries.ts": {
+    "prose": 3,
+    "adr": 1
+  },
+  "src/features/exchanges/to-process/queue.test.ts": {
+    "prose": 2
+  },
+  "src/features/exchanges/to-process/queue.ts": {
+    "prose": 3
+  },
+  "src/features/exchanges/use-now.ts": {
+    "prose": 1
+  },
+  "src/features/exchanges/venue.ts": {
+    "prose": 5
+  },
+  "src/features/exchanges/video-call-link.ts": {
+    "prose": 6
+  },
+  "src/features/impersonation/components/impersonation-banner.tsx": {
+    "prose": 1
+  },
+  "src/features/impersonation/components/take-a-members-place-form.tsx": {
+    "prose": 1
+  },
+  "src/features/opportunities/components/card-opportunities.tsx": {
+    "prose": 7
+  },
+  "src/features/opportunities/components/closed-opportunity-list.tsx": {
+    "prose": 3
+  },
+  "src/features/opportunities/components/exchange-opportunities.test.tsx": {
+    "prose": 3
+  },
+  "src/features/opportunities/components/exchange-opportunities.tsx": {
+    "prose": 1
+  },
+  "src/features/opportunities/components/history-filters.tsx": {
+    "prose": 1
+  },
+  "src/features/opportunities/components/loss-dialog.tsx": {
+    "prose": 2
+  },
+  "src/features/opportunities/components/open-from-the-exchange.tsx": {
+    "prose": 2
+  },
+  "src/features/opportunities/components/open-opportunity-dialog.test.tsx": {
+    "prose": 1
+  },
+  "src/features/opportunities/components/open-opportunity-dialog.tsx": {
+    "prose": 4
+  },
+  "src/features/opportunities/components/opportunities-section.test.tsx": {
+    "prose": 1
+  },
+  "src/features/opportunities/components/opportunities-section.tsx": {
+    "prose": 3
+  },
+  "src/features/opportunities/components/opportunity-card.tsx": {
+    "prose": 2
+  },
+  "src/features/opportunities/components/opportunity-sheet.tsx": {
+    "prose": 8
+  },
+  "src/features/opportunities/components/pipeline-board.tsx": {
+    "prose": 12
+  },
+  "src/features/opportunities/mutations.ts": {
+    "prose": 6
+  },
+  "src/features/opportunities/queries.ts": {
+    "prose": 11
+  },
+  "src/features/opportunities/schema.ts": {
+    "prose": 8
+  },
+  "src/features/opportunities/sleeping/components/sleeping-opportunities-card.test.tsx": {
+    "prose": 3
+  },
+  "src/features/opportunities/sleeping/components/sleeping-opportunities-card.tsx": {
+    "prose": 1
+  },
+  "src/features/opportunities/sleeping/queries.ts": {
+    "prose": 1
+  },
+  "src/features/opportunities/use-whole-history.ts": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/features/opportunities/use-whole-stage.ts": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/features/organizations/components/address-section.tsx": {
+    "prose": 1
+  },
+  "src/features/organizations/components/already-known.test.tsx": {
+    "prose": 1
+  },
+  "src/features/organizations/components/already-known.tsx": {
+    "prose": 3
+  },
+  "src/features/organizations/components/collect-contact-form.test.tsx": {
+    "prose": 1
+  },
+  "src/features/organizations/components/collect-contact-form.tsx": {
+    "prose": 2
+  },
+  "src/features/organizations/components/contacts-section.test.tsx": {
+    "prose": 7
+  },
+  "src/features/organizations/components/contacts-section.tsx": {
+    "prose": 7,
+    "adr": 1
+  },
+  "src/features/organizations/components/directory-revision.test.tsx": {
+    "prose": 1
+  },
+  "src/features/organizations/components/directory-revision.tsx": {
+    "prose": 3
+  },
+  "src/features/organizations/components/establishment-search.tsx": {
+    "prose": 3
+  },
+  "src/features/organizations/components/follow-up.tsx": {
+    "prose": 3
+  },
+  "src/features/organizations/components/holding-field.tsx": {
+    "prose": 2
+  },
+  "src/features/organizations/components/holding-section.test.tsx": {
+    "prose": 1
+  },
+  "src/features/organizations/components/import-preview.tsx": {
+    "prose": 7
+  },
+  "src/features/organizations/components/interlocutor-search.test.tsx": {
+    "prose": 1
+  },
+  "src/features/organizations/components/interlocutor-search.tsx": {
+    "prose": 2,
+    "adr": 1
+  },
+  "src/features/organizations/components/organization-badges.tsx": {
+    "prose": 1
+  },
+  "src/features/organizations/components/organization-card.tsx": {
+    "prose": 1
+  },
+  "src/features/organizations/components/organization-choice.test.tsx": {
+    "prose": 1
+  },
+  "src/features/organizations/components/organization-choice.tsx": {
+    "prose": 2
+  },
+  "src/features/organizations/components/organization-list-preview.test.tsx": {
+    "prose": 2
+  },
+  "src/features/organizations/components/organization-list-preview.tsx": {
+    "prose": 4
+  },
+  "src/features/organizations/components/organization-logo.test.tsx": {
+    "prose": 1
+  },
+  "src/features/organizations/components/organization-logo.tsx": {
+    "prose": 1
+  },
+  "src/features/organizations/components/organization-menu.tsx": {
+    "prose": 1
+  },
+  "src/features/organizations/components/organization-on-the-web.tsx": {
+    "prose": 1
+  },
+  "src/features/organizations/components/organization-preview.tsx": {
+    "prose": 1
+  },
+  "src/features/organizations/components/organization-tags.tsx": {
+    "prose": 2
+  },
+  "src/features/organizations/components/organizations-map.test.tsx": {
+    "prose": 3
+  },
+  "src/features/organizations/components/organizations-map.tsx": {
+    "prose": 7
+  },
+  "src/features/organizations/components/organizations-table-preview.test.tsx": {
+    "prose": 2
+  },
+  "src/features/organizations/components/organizations-table.test.tsx": {
+    "prose": 8
+  },
+  "src/features/organizations/components/organizations-table.tsx": {
+    "prose": 15
+  },
+  "src/features/organizations/components/possible-duplicates.test.tsx": {
+    "prose": 1
+  },
+  "src/features/organizations/components/possible-duplicates.tsx": {
+    "prose": 1
+  },
+  "src/features/organizations/components/start-prospecting-form.test.tsx": {
+    "prose": 2
+  },
+  "src/features/organizations/components/start-prospecting-form.tsx": {
+    "prose": 3
+  },
+  "src/features/organizations/components/stop-prospecting.tsx": {
+    "prose": 1
+  },
+  "src/features/organizations/contact-schema.ts": {
+    "prose": 2,
+    "adr": 1
+  },
+  "src/features/organizations/identification.test.tsx": {
+    "prose": 1
+  },
+  "src/features/organizations/identification.ts": {
+    "prose": 15
+  },
+  "src/features/organizations/import.ts": {
+    "prose": 15
+  },
+  "src/features/organizations/locality.ts": {
+    "prose": 1
+  },
+  "src/features/organizations/mutations.test.tsx": {
+    "prose": 2
+  },
+  "src/features/organizations/mutations.ts": {
+    "prose": 12,
+    "adr": 1
+  },
+  "src/features/organizations/organization-contact-details.tsx": {
+    "prose": 1
+  },
+  "src/features/organizations/queries.ts": {
+    "prose": 18,
+    "adr": 1
+  },
+  "src/features/organizations/schema.ts": {
+    "prose": 3
+  },
+  "src/features/organizations/sections.ts": {
+    "prose": 1
+  },
+  "src/features/organizations/siret.ts": {
+    "prose": 2
+  },
+  "src/features/organizations/to-follow-up/components/to-follow-up-card.test.tsx": {
+    "prose": 5
+  },
+  "src/features/organizations/to-follow-up/components/to-follow-up-card.tsx": {
+    "prose": 3
+  },
+  "src/features/organizations/to-follow-up/queries.ts": {
+    "prose": 2
+  },
+  "src/features/platforms/components/platform-mark.test.tsx": {
+    "prose": 1
+  },
+  "src/features/platforms/components/platform-mark.tsx": {
+    "prose": 1
+  },
+  "src/features/platforms/components/platforms-section.tsx": {
+    "prose": 3
+  },
+  "src/features/platforms/known-platforms.ts": {
+    "prose": 4
+  },
+  "src/features/platforms/mutations.ts": {
+    "prose": 1
+  },
+  "src/features/platforms/queries.ts": {
+    "prose": 1
+  },
+  "src/features/school-holidays/mutations.ts": {
+    "prose": 1
+  },
+  "src/features/settings/components/reminders-section.tsx": {
+    "prose": 4
+  },
+  "src/features/settings/components/school-zones-section.tsx": {
+    "prose": 1
+  },
+  "src/features/settings/components/settings-navigation.tsx": {
+    "prose": 2
+  },
+  "src/features/settings/mutations.ts": {
+    "prose": 1
+  },
+  "src/features/settings/queries.ts": {
+    "prose": 1
+  },
+  "src/features/sign-in/components/code-request-form.tsx": {
+    "prose": 1
+  },
+  "src/features/sign-in/components/new-password-form.tsx": {
+    "prose": 2
+  },
+  "src/features/sign-in/components/refusal.tsx": {
+    "prose": 1
+  },
+  "src/features/sign-in/components/sign-in-code-form.tsx": {
+    "prose": 2
+  },
+  "src/features/sign-in/components/sign-in-form.tsx": {
+    "prose": 2
+  },
+  "src/features/sign-in/mutations.ts": {
+    "prose": 7,
+    "adr": 1
+  },
+  "src/features/sign-in/refusals.ts": {
+    "prose": 1
+  },
+  "src/features/sign-up/components/sign-up-code-form.tsx": {
+    "prose": 1
+  },
+  "src/features/sign-up/components/sign-up-form.tsx": {
+    "prose": 2
+  },
+  "src/features/sign-up/mutations.ts": {
+    "prose": 2
+  },
+  "src/features/sign-up/schema.ts": {
+    "prose": 1
+  },
+  "src/features/sign-ups/components/attachment-to-an-account.tsx": {
+    "prose": 3
+  },
+  "src/features/sign-ups/components/sign-up-reviews.tsx": {
+    "prose": 2
+  },
+  "src/features/sign-ups/mutations.ts": {
+    "prose": 1
+  },
+  "src/features/sign-ups/queries.ts": {
+    "prose": 4,
+    "adr": 1
+  },
+  "src/features/tags/components/explained-tag.tsx": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/features/tags/components/holder-tags.test.tsx": {
+    "prose": 5
+  },
+  "src/features/tags/components/holder-tags.tsx": {
+    "prose": 3
+  },
+  "src/features/tags/components/tag-picker.tsx": {
+    "prose": 3
+  },
+  "src/features/tags/components/tags-field.tsx": {
+    "prose": 1
+  },
+  "src/features/tags/components/tags-filter.tsx": {
+    "prose": 3
+  },
+  "src/features/tags/components/tags-line.tsx": {
+    "prose": 5,
+    "adr": 1
+  },
+  "src/features/tags/matching.ts": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/features/tags/mutations.ts": {
+    "prose": 3,
+    "adr": 1
+  },
+  "src/features/tags/queries.ts": {
+    "prose": 3,
+    "adr": 3
+  },
+  "src/features/team/components/invitation-dialog.tsx": {
+    "prose": 2
+  },
+  "src/features/team/components/removal-confirmation.tsx": {
+    "prose": 4
+  },
+  "src/features/team/components/roles-dialog.tsx": {
+    "prose": 4
+  },
+  "src/features/team/components/roles-fieldset.tsx": {
+    "prose": 2
+  },
+  "src/features/team/components/second-factor-reset-confirmation.tsx": {
+    "prose": 3
+  },
+  "src/features/team/components/team-section.test.tsx": {
+    "prose": 14
+  },
+  "src/features/team/components/team-section.tsx": {
+    "prose": 2
+  },
+  "src/features/team/mutations.ts": {
+    "prose": 4
+  },
+  "src/features/team/queries.ts": {
+    "prose": 2
+  },
+  "src/features/team/schema.ts": {
+    "prose": 1
+  },
+  "src/features/to-dos/components/due.tsx": {
+    "prose": 2
+  },
+  "src/features/to-dos/components/folds-once-ticked.tsx": {
+    "prose": 1
+  },
+  "src/features/to-dos/components/revise-to-do-dialog.tsx": {
+    "prose": 1
+  },
+  "src/features/to-dos/components/to-do-after-an-exchange.tsx": {
+    "prose": 3
+  },
+  "src/features/to-dos/components/to-do-box.test.tsx": {
+    "prose": 2
+  },
+  "src/features/to-dos/components/to-do-box.tsx": {
+    "prose": 2
+  },
+  "src/features/to-dos/components/to-do-for-the-contact.tsx": {
+    "prose": 4
+  },
+  "src/features/to-dos/components/to-do-for-the-organization.test.tsx": {
+    "prose": 1
+  },
+  "src/features/to-dos/components/to-do-for-the-organization.tsx": {
+    "prose": 4
+  },
+  "src/features/to-dos/components/to-do-form.tsx": {
+    "prose": 6
+  },
+  "src/features/to-dos/components/to-do-in-the-feed.test.tsx": {
+    "prose": 2
+  },
+  "src/features/to-dos/components/to-do-in-the-feed.tsx": {
+    "prose": 7
+  },
+  "src/features/to-dos/components/to-do-line.test.tsx": {
+    "prose": 8
+  },
+  "src/features/to-dos/components/to-do-line.tsx": {
+    "prose": 8
+  },
+  "src/features/to-dos/components/to-dos-section.test.tsx": {
+    "prose": 2
+  },
+  "src/features/to-dos/components/to-dos-section.tsx": {
+    "prose": 11
+  },
+  "src/features/to-dos/due.test.ts": {
+    "prose": 1
+  },
+  "src/features/to-dos/due.ts": {
+    "prose": 5
+  },
+  "src/features/to-dos/mutations.ts": {
+    "prose": 5
+  },
+  "src/features/to-dos/note-the-exchange.ts": {
+    "prose": 1
+  },
+  "src/features/to-dos/queries.ts": {
+    "prose": 4,
+    "adr": 1
+  },
+  "src/features/to-dos/schema.ts": {
+    "prose": 5
+  },
+  "src/features/to-dos/use-toggle.ts": {
+    "prose": 3
+  },
+  "src/routes/_app.tsx": {
+    "prose": 8,
+    "adr": 1
+  },
+  "src/routes/_app/account.tsx": {
+    "prose": 1
+  },
+  "src/routes/_app/calendar.tsx": {
+    "prose": 3
+  },
+  "src/routes/_app/campaigns/$campaignId.tsx": {
+    "prose": 3,
+    "adr": 1
+  },
+  "src/routes/_app/campaigns/index.tsx": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/routes/_app/campaigns/new.tsx": {
+    "prose": 2,
+    "adr": 1
+  },
+  "src/routes/_app/catalogue.tsx": {
+    "prose": 1
+  },
+  "src/routes/_app/contacts/$contactId/index.tsx": {
+    "prose": 6
+  },
+  "src/routes/_app/contacts/index.tsx": {
+    "prose": 10,
+    "adr": 1
+  },
+  "src/routes/_app/contacts/new.tsx": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/routes/_app/index.tsx": {
+    "prose": 1
+  },
+  "src/routes/_app/organizations/$organizationId/index.tsx": {
+    "prose": 6
+  },
+  "src/routes/_app/organizations/import.tsx": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/routes/_app/organizations/index.tsx": {
+    "prose": 20,
+    "adr": 1
+  },
+  "src/routes/_app/organizations/new.tsx": {
+    "prose": 2,
+    "adr": 1
+  },
+  "src/routes/_app/pipeline.tsx": {
+    "prose": 2
+  },
+  "src/routes/_app/pipeline_.history.tsx": {
+    "prose": 1
+  },
+  "src/routes/_app/settings.tsx": {
+    "prose": 1
+  },
+  "src/routes/_app/settings/calendar.tsx": {
+    "prose": 1
+  },
+  "src/routes/_app/settings/connectors.tsx": {
+    "prose": 1
+  },
+  "src/routes/_app/settings/index.tsx": {
+    "prose": 2
+  },
+  "src/routes/_app/settings/organization.tsx": {
+    "prose": 1
+  },
+  "src/routes/_app/settings/profile.tsx": {
+    "prose": 1
+  },
+  "src/routes/_app/settings/sign-in.tsx": {
+    "prose": 1
+  },
+  "src/routes/_app/settings_.connectors.google.tsx": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/routes/auth/forgotten-password.tsx": {
+    "prose": 2
+  },
+  "src/routes/auth/sign-in.tsx": {
+    "prose": 2,
+    "adr": 1
+  },
+  "src/routes/auth/sign-up.tsx": {
+    "prose": 1
+  },
+  "src/routes/booking.$code.tsx": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/routes/super-admin.tsx": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/routes/super-admin/index.tsx": {
+    "prose": 1
+  },
+  "src/routes/super-admin/members.tsx": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/routes/super-admin/school-holidays.tsx": {
+    "prose": 1
+  },
+  "src/routes/super-admin/sign-ups.index.tsx": {
+    "prose": 1
+  },
+  "src/routes/super-admin/sign-ups.refused.tsx": {
+    "prose": 1
+  },
+  "src/shared/api/busy.ts": {
+    "prose": 3
+  },
+  "src/shared/api/client.ts": {
+    "prose": 3
+  },
+  "src/shared/api/commands.test.tsx": {
+    "prose": 1
+  },
+  "src/shared/api/commands.ts": {
+    "prose": 7,
+    "adr": 1
+  },
+  "src/shared/api/ensure-shared-query-data.test.ts": {
+    "prose": 2
+  },
+  "src/shared/api/ensure-shared-query-data.ts": {
+    "prose": 2
+  },
+  "src/shared/api/exchanges.ts": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/shared/api/keys.ts": {
+    "prose": 1
+  },
+  "src/shared/api/problem.ts": {
+    "prose": 4,
+    "adr": 1
+  },
+  "src/shared/api/reactions.ts": {
+    "prose": 4,
+    "adr": 1
+  },
+  "src/shared/api/slices.ts": {
+    "prose": 2,
+    "adr": 1
+  },
+  "src/shared/api/tagged-contacts.ts": {
+    "prose": 2,
+    "adr": 1
+  },
+  "src/shared/api/temperatures.ts": {
+    "prose": 1
+  },
+  "src/shared/api/upload.ts": {
+    "prose": 1
+  },
+  "src/shared/auth/authenticator-code.ts": {
+    "prose": 2
+  },
+  "src/shared/auth/impersonation.ts": {
+    "prose": 4,
+    "adr": 1
+  },
+  "src/shared/auth/password-rule.ts": {
+    "prose": 3
+  },
+  "src/shared/auth/session.ts": {
+    "prose": 19,
+    "adr": 1
+  },
+  "src/shared/auth/sign-in-page.ts": {
+    "prose": 2
+  },
+  "src/shared/auth/user-pool-refusal.ts": {
+    "prose": 7
+  },
+  "src/shared/config/documents.ts": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/shared/config/env.ts": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/shared/forms/choices.tsx": {
+    "prose": 3
+  },
+  "src/shared/forms/contact-details.tsx": {
+    "prose": 2
+  },
+  "src/shared/forms/country-field.tsx": {
+    "prose": 1
+  },
+  "src/shared/forms/date-field.test.tsx": {
+    "prose": 1
+  },
+  "src/shared/forms/date-field.tsx": {
+    "prose": 14
+  },
+  "src/shared/forms/date-shortcut-list.tsx": {
+    "prose": 2
+  },
+  "src/shared/forms/date-time-field.tsx": {
+    "prose": 6
+  },
+  "src/shared/forms/form-field.tsx": {
+    "prose": 1
+  },
+  "src/shared/forms/form-layout.tsx": {
+    "prose": 3
+  },
+  "src/shared/forms/guarded-form.test.tsx": {
+    "prose": 2
+  },
+  "src/shared/forms/guarded-form.ts": {
+    "prose": 3
+  },
+  "src/shared/forms/links-field.tsx": {
+    "prose": 3
+  },
+  "src/shared/forms/month-grid.tsx": {
+    "prose": 11
+  },
+  "src/shared/forms/non-working-day-warning.tsx": {
+    "prose": 1
+  },
+  "src/shared/forms/past-moment-field.tsx": {
+    "prose": 3
+  },
+  "src/shared/forms/person-contact-details.tsx": {
+    "prose": 1
+  },
+  "src/shared/forms/phone.ts": {
+    "prose": 3
+  },
+  "src/shared/forms/sales-day-note.ts": {
+    "prose": 1
+  },
+  "src/shared/forms/section-form.tsx": {
+    "prose": 10,
+    "adr": 1
+  },
+  "src/shared/forms/sentence-token.tsx": {
+    "prose": 3
+  },
+  "src/shared/forms/spoken-date-input.tsx": {
+    "prose": 4
+  },
+  "src/shared/forms/text.ts": {
+    "prose": 2
+  },
+  "src/shared/forms/time-slots-list.tsx": {
+    "prose": 5
+  },
+  "src/shared/forms/title.tsx": {
+    "prose": 2
+  },
+  "src/shared/hooks/use-active-card.ts": {
+    "prose": 8
+  },
+  "src/shared/hooks/use-active-row.test.tsx": {
+    "prose": 2
+  },
+  "src/shared/hooks/use-active-row.ts": {
+    "prose": 13
+  },
+  "src/shared/hooks/use-chosen-row.ts": {
+    "prose": 4
+  },
+  "src/shared/hooks/use-debounced-value.ts": {
+    "prose": 1
+  },
+  "src/shared/hooks/use-go-back.ts": {
+    "prose": 1
+  },
+  "src/shared/hooks/use-matches-media.ts": {
+    "prose": 3
+  },
+  "src/shared/hooks/use-next-free-working-slot.ts": {
+    "prose": 2
+  },
+  "src/shared/hooks/use-next-slices.ts": {
+    "prose": 12,
+    "adr": 2
+  },
+  "src/shared/hooks/use-previewed-rows.ts": {
+    "prose": 18
+  },
+  "src/shared/hooks/use-reading-pane.test.tsx": {
+    "prose": 2
+  },
+  "src/shared/hooks/use-reading-pane.ts": {
+    "prose": 8
+  },
+  "src/shared/hooks/use-sales-calendar.test.tsx": {
+    "prose": 1
+  },
+  "src/shared/hooks/use-sales-calendar.ts": {
+    "prose": 3
+  },
+  "src/shared/hooks/use-search-as-you-type.test.tsx": {
+    "prose": 2
+  },
+  "src/shared/hooks/use-search-as-you-type.ts": {
+    "prose": 1
+  },
+  "src/shared/hooks/use-shortcuts.test.ts": {
+    "prose": 1
+  },
+  "src/shared/hooks/use-shortcuts.ts": {
+    "prose": 18
+  },
+  "src/shared/i18n/de.ts": {
+    "prose": 2
+  },
+  "src/shared/i18n/fr.ts": {
+    "prose": 4,
+    "adr": 2
+  },
+  "src/shared/i18n/index.ts": {
+    "prose": 1
+  },
+  "src/shared/lib/address.ts": {
+    "prose": 4
+  },
+  "src/shared/lib/blinking-title.ts": {
+    "prose": 1
+  },
+  "src/shared/lib/browser-notifications.ts": {
+    "prose": 3
+  },
+  "src/shared/lib/countries.ts": {
+    "prose": 3
+  },
+  "src/shared/lib/csv.ts": {
+    "prose": 3
+  },
+  "src/shared/lib/date-shortcuts.test.ts": {
+    "prose": 1
+  },
+  "src/shared/lib/date-shortcuts.ts": {
+    "prose": 4
+  },
+  "src/shared/lib/days-after.ts": {
+    "prose": 5
+  },
+  "src/shared/lib/device-position.ts": {
+    "prose": 1
+  },
+  "src/shared/lib/format.test.ts": {
+    "prose": 1
+  },
+  "src/shared/lib/format.ts": {
+    "prose": 37,
+    "adr": 1
+  },
+  "src/shared/lib/iso-day.ts": {
+    "prose": 2
+  },
+  "src/shared/lib/keep-the-page-from-zooming.ts": {
+    "prose": 1
+  },
+  "src/shared/lib/member-name.ts": {
+    "prose": 3
+  },
+  "src/shared/lib/non-working-day-warning.ts": {
+    "prose": 4
+  },
+  "src/shared/lib/route-params.ts": {
+    "prose": 5
+  },
+  "src/shared/lib/sales-calendar.test.ts": {
+    "prose": 2
+  },
+  "src/shared/lib/sales-calendar.ts": {
+    "prose": 11
+  },
+  "src/shared/lib/sales-weeks.ts": {
+    "prose": 6
+  },
+  "src/shared/lib/school-holidays.test.ts": {
+    "prose": 4
+  },
+  "src/shared/lib/school-holidays.ts": {
+    "prose": 5
+  },
+  "src/shared/lib/school-zones.test.ts": {
+    "prose": 1
+  },
+  "src/shared/lib/school-zones.ts": {
+    "prose": 3
+  },
+  "src/shared/lib/spoken-date.test.ts": {
+    "prose": 1
+  },
+  "src/shared/lib/spoken-date.ts": {
+    "prose": 16
+  },
+  "src/shared/lib/tile.test.ts": {
+    "prose": 1
+  },
+  "src/shared/lib/tile.ts": {
+    "prose": 2
+  },
+  "src/shared/lib/time-slots.ts": {
+    "prose": 8
+  },
+  "src/shared/lib/time-zone.ts": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/shared/lib/utils.ts": {
+    "prose": 2
+  },
+  "src/shared/lib/zones-on-holiday-names.ts": {
+    "prose": 4
+  },
+  "src/shared/stores/preferences.ts": {
+    "prose": 5
+  },
+  "src/shared/ui/account-logo.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/beside-the-list.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/card-with-keys.test.tsx": {
+    "prose": 5
+  },
+  "src/shared/ui/card-with-keys.tsx": {
+    "prose": 5
+  },
+  "src/shared/ui/card.test.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/command.tsx": {
+    "prose": 3
+  },
+  "src/shared/ui/confirmation.test.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/confirmation.tsx": {
+    "prose": 6
+  },
+  "src/shared/ui/contact-avatar.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/continuous-list.test.tsx": {
+    "prose": 4
+  },
+  "src/shared/ui/continuous-list.tsx": {
+    "prose": 7,
+    "adr": 1
+  },
+  "src/shared/ui/created-by-an-ai-badge.tsx": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/shared/ui/detail.tsx": {
+    "prose": 3
+  },
+  "src/shared/ui/directions-link.test.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/directions-link.tsx": {
+    "prose": 2
+  },
+  "src/shared/ui/editable-section.tsx": {
+    "prose": 6
+  },
+  "src/shared/ui/empty-value.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/event/event-pill.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/event/exchange-on-its-day.tsx": {
+    "prose": 3
+  },
+  "src/shared/ui/event/family.ts": {
+    "prose": 6
+  },
+  "src/shared/ui/event/markers.tsx": {
+    "prose": 9,
+    "adr": 3
+  },
+  "src/shared/ui/event/non-working-day-marker.test.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/event/non-working-day-marker.tsx": {
+    "prose": 3
+  },
+  "src/shared/ui/event/status-mark.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/event/sync-marker.tsx": {
+    "prose": 2,
+    "adr": 1
+  },
+  "src/shared/ui/event/to-do-pill.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/event/type-tile.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/external-links.tsx": {
+    "prose": 4
+  },
+  "src/shared/ui/feed-and-rail.tsx": {
+    "prose": 2
+  },
+  "src/shared/ui/feed-section.tsx": {
+    "prose": 4
+  },
+  "src/shared/ui/feedback/error-state.tsx": {
+    "prose": 3
+  },
+  "src/shared/ui/feedback/full-page-message.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/feedback/page-error.test.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/feedback/page-error.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/figure.tsx": {
+    "prose": 2
+  },
+  "src/shared/ui/file-drop-zone.tsx": {
+    "prose": 4
+  },
+  "src/shared/ui/filter-toggle.tsx": {
+    "prose": 2
+  },
+  "src/shared/ui/floating.test.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/form/field.test.tsx": {
+    "prose": 2
+  },
+  "src/shared/ui/form/field.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/form/image-upload.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/gesture-columns.tsx": {
+    "prose": 4
+  },
+  "src/shared/ui/gmail-logo.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/google-logo.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/held-by-mark.tsx": {
+    "prose": 1,
+    "adr": 1
+  },
+  "src/shared/ui/icons-provider.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/kbd.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/key-tooltip.tsx": {
+    "prose": 5
+  },
+  "src/shared/ui/land-on-the-linked-section.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/line-columns.ts": {
+    "head": 1,
+    "prose": 6
+  },
+  "src/shared/ui/line-keys.test.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/line-keys.tsx": {
+    "prose": 6
+  },
+  "src/shared/ui/linkedin-logo.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/map/geo-map.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/map/map-view.test.tsx": {
+    "prose": 3
+  },
+  "src/shared/ui/map/map-view.tsx": {
+    "prose": 4
+  },
+  "src/shared/ui/motion.ts": {
+    "prose": 4
+  },
+  "src/shared/ui/organization-avatar.tsx": {
+    "prose": 2
+  },
+  "src/shared/ui/page-skeleton.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/password-input.tsx": {
+    "prose": 2
+  },
+  "src/shared/ui/possible-duplicates-note.tsx": {
+    "prose": 3,
+    "adr": 1
+  },
+  "src/shared/ui/preview-button.tsx": {
+    "prose": 5
+  },
+  "src/shared/ui/school-zone-tints.ts": {
+    "prose": 1
+  },
+  "src/shared/ui/shown-on-hover.ts": {
+    "prose": 1
+  },
+  "src/shared/ui/sonner.test.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/sonner.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/temperature-badge.tsx": {
+    "prose": 4
+  },
+  "src/shared/ui/temperature-filter.tsx": {
+    "prose": 3
+  },
+  "src/shared/ui/title-mark.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/tooltip.tsx": {
+    "prose": 1
+  },
+  "src/shared/ui/undo-toast.test.tsx": {
+    "prose": 5
+  },
+  "src/shared/ui/undo-toast.tsx": {
+    "prose": 9
+  },
+  "src/shared/ui/unlocated-badge.tsx": {
+    "prose": 2
+  },
+  "src/test/a-screen.ts": {
+    "prose": 3
+  },
+  "src/test/contrast.ts": {
+    "prose": 2
+  },
+  "src/test/displayed-queries.ts": {
+    "prose": 3
+  },
+  "src/test/form-columns.ts": {
+    "prose": 2
+  },
+  "src/test/my-account.ts": {
+    "prose": 2
+  },
+  "src/test/my-sales-calendar.ts": {
+    "prose": 11
+  },
+  "src/test/no-command-to-a-written-path.test.ts": {
+    "prose": 4,
+    "adr": 1
+  },
+  "src/test/no-opportunity-figures.ts": {
+    "prose": 1
+  },
+  "src/test/planned-exchanges.ts": {
+    "prose": 2
+  },
+  "src/test/render-in-a-router.tsx": {
+    "prose": 1
+  },
+  "src/test/render-the-spa.tsx": {
+    "prose": 4,
+    "adr": 1
+  },
+  "src/test/sales-date-picker.ts": {
+    "prose": 2
+  },
+  "src/test/sentence.ts": {
+    "prose": 2
+  },
+  "src/test/the-dashboard.ts": {
+    "prose": 1
+  },
+  "src/test/the-end-of-a-list.ts": {
+    "prose": 4
+  },
+  "src/test/the-links-served.test.ts": {
+    "prose": 1
+  },
+  "src/test/the-links-served.ts": {
+    "prose": 3,
+    "adr": 1
+  },
+  "src/test/the-moment-of-the-tests.ts": {
+    "prose": 2
+  },
+  "src/test/the-temperatures.ts": {
+    "prose": 1
+  },
+  "vite.config.ts": {
+    "prose": 10,
+    "adr": 4
+  },
+  "vite/site-address.test.ts": {
+    "prose": 1
+  },
+  "vite/site-address.ts": {
+    "prose": 2,
+    "adr": 1
+  }
+}
