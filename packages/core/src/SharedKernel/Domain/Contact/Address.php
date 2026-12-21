@@ -19,6 +19,12 @@ final readonly class Address implements \Stringable
         return null === $this->street && null === $this->postalCode && null === $this->city && null === $this->country;
     }
 
+    #[\NoDiscard]
+    public function pointsToAPlace(): bool
+    {
+        return null !== $this->street || null !== $this->postalCode || null !== $this->city;
+    }
+
     public function __toString(): string
     {
         return implode(' ', array_filter([$this->street, $this->postalCode, $this->city, $this->country], static fn (?string $part): bool => null !== $part));
