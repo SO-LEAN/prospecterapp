@@ -35,3 +35,7 @@ The maintainer took these decisions on the ticket (27/11). The last one about th
 ## Revisit when
 
 A class needs the answers of two contexts and is neither a composition nor an orchestration of commands, or a query reaches a class other than through `new`.
+
+## Amendment of 2026-12-21
+
+The maintainer amends this accepted record rather than adding a new one, on SO-LEAN/prospecterapp-backlog#648. A composition that asks a query again with the cursor that query returned does not fall under « When the answer of one query sets or filters another query of the same context, that context offers the read model instead ». It reads the next page of the same answer, as ADR 0217's amendment of the same day requires when a page comes back empty (`TaggedContactsComposition`).
