@@ -10,6 +10,8 @@ use App\Shared\Persistence\ConditionFailed;
 use App\Shared\Persistence\DynamoUnitOfWork;
 use App\Shared\Persistence\Hydrator;
 use App\Shared\Typed;
+use Prospecter\Core\Prospecting\Application\Exchange\FirstCampaignExchange;
+use Prospecter\Core\Prospecting\Application\Port\CampaignExchangeRetriever;
 use Prospecter\Core\Prospecting\Application\Port\ExchangeIdsRetriever;
 use Prospecter\Core\Prospecting\Domain\Exception\ExchangeNotedMeanwhile;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownExchange;
@@ -26,7 +28,6 @@ use Prospecter\Core\Prospecting\Domain\Model\ExchangeFingerprint;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Prospecting\Domain\Model\Fingerprinted;
-use Prospecter\Core\Prospecting\Domain\Model\FirstCampaignExchange;
 use Prospecter\Core\Prospecting\Domain\Model\ImportedEmail;
 use Prospecter\Core\Prospecting\Domain\Model\Noting;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
@@ -136,7 +137,7 @@ class DynamoExchangeRepositoryTest extends ApiTestCase
         $exchanges->save($this->noted('2026-10-10 09:00 UTC'));
         $exchanges->save($this->notedIn($campaign, '2026-10-11 09:00 UTC'));
 
-        $this->assertEquals([new FirstCampaignExchange($this->contact, new \DateTimeImmutable('2026-10-11 09:00 UTC'))], $exchanges->firstExchangesOf($this->prospector->accountId, $campaign, [$other, $this->contact]));
+        $this->assertEquals([new FirstCampaignExchange($this->contact->value, new \DateTimeImmutable('2026-10-11 09:00 UTC'))], $this->campaignExchanges()->firstOf($this->prospector->accountId, $campaign, [$other, $this->contact]));
     }
 
     public function testTheFirstExchangesOfACampaignGiveTheMomentOfTheEarliestExchangeOfIt(): void
@@ -146,7 +147,7 @@ class DynamoExchangeRepositoryTest extends ApiTestCase
         $exchanges->save($this->notedIn($campaign, '2026-10-12 09:00 UTC'));
         $exchanges->save($this->notedIn($campaign, '2026-10-11 09:00 UTC'));
 
-        $this->assertEquals([new FirstCampaignExchange($this->contact, new \DateTimeImmutable('2026-10-11 09:00 UTC'))], $exchanges->firstExchangesOf($this->prospector->accountId, $campaign, [$this->contact]));
+        $this->assertEquals([new FirstCampaignExchange($this->contact->value, new \DateTimeImmutable('2026-10-11 09:00 UTC'))], $this->campaignExchanges()->firstOf($this->prospector->accountId, $campaign, [$this->contact]));
     }
 
     private function notedIn(CampaignId $campaign, string $occurredAt): Exchange
@@ -419,5 +420,10 @@ class DynamoExchangeRepositoryTest extends ApiTestCase
     private function ids(): ExchangeIdsRetriever
     {
         return self::service(ExchangeIdsRetriever::class);
+    }
+
+    private function campaignExchanges(): CampaignExchangeRetriever
+    {
+        return self::service(CampaignExchangeRetriever::class);
     }
 }
