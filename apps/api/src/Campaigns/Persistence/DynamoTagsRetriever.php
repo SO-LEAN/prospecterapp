@@ -15,11 +15,6 @@ use Prospecter\Core\Campaigns\Domain\Model\Tag;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the tags put by hand from the items of `DynamoTaggingRepository`, without restoring them (ADR 0088). It reads
- * organizations' tags by their keys in one `BatchGetItem`, or all of an account's tags by reading its partition at
- * once. It reads where the organizations are from their facts' items (`DynamoFactRepository`, ADR 0142).
- */
 final readonly class DynamoTagsRetriever implements TagsRetriever
 {
     public function __construct(#[Target] private Table $campaignsTable)
@@ -67,7 +62,7 @@ final readonly class DynamoTagsRetriever implements TagsRetriever
     }
 
     /**
-     * @return list<array{municipalityCode: ?string, country: ?string}> where each organization the account prospects is
+     * @return list<array{municipalityCode: ?string, country: ?string}>
      */
     private function localitiesIn(AccountId $accountId): array
     {

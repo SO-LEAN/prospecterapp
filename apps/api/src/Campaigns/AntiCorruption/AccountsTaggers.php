@@ -12,10 +12,6 @@ use Prospecter\Core\Campaigns\Domain\Port\Taggers;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089). Campaigns learns from Accounts the account of a member who tags. It asks about
- * a set of one.
- */
 final readonly class AccountsTaggers implements Taggers
 {
     public function __construct(private ViewMembersService $viewMembersService)

@@ -11,10 +11,6 @@ use Prospecter\Core\PersonalData\Contract\Service\WhichAreContacts\WhichAreConta
 use Prospecter\Core\PersonalData\Contract\Service\WhichAreContacts\WhichAreContactsService;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089). Campaigns tags the people that PersonalData says are contacts of an account.
- * It asks about a set.
- */
 final readonly class PersonalDataTaggableContacts implements TaggableContacts
 {
     public function __construct(private WhichAreContactsService $whichAreContactsService)

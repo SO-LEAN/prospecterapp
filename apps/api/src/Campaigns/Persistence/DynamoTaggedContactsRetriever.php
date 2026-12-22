@@ -12,12 +12,6 @@ use Prospecter\Core\Campaigns\Domain\Model\HolderKind;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads what the tags of every contact in an account are derived from, in the items of `DynamoFactRepository` and
- * `DynamoTaggingRepository`, without restoring them (ADR 0088, 0141). It reads the account's partition at once, in
- * four `Query` calls. They read the contacts' facts, each followed by its links, then the taggings, then the
- * organizations' facts, which say where they are (ADR 0142), then the contacts' statuses (ADR 0138).
- */
 final readonly class DynamoTaggedContactsRetriever implements TaggedContactsRetriever
 {
     public function __construct(#[Target] private Table $campaignsTable)
@@ -76,9 +70,6 @@ final readonly class DynamoTaggedContactsRetriever implements TaggedContactsRetr
         return [$facts, $links];
     }
 
-    /**
-     * @param string $key the key of a contact's fact, or of one of its links
-     */
     private static function contactOf(string $key): string
     {
         return explode('#', substr($key, strlen(CampaignsKeys::contactFact(''))), 2)[0];

@@ -30,18 +30,6 @@ use Prospecter\Core\Campaigns\Domain\Rule\CampaignProgress;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * A campaign as its item keeps it (ADR 0048, 0144):
- *
- * - its tags by name, without their `#`. The targeted tags are derived from them and from the channel, and are never
- *   kept;
- * - once frozen, its recipients in the order added, none in a draft. Each one has its id and status. A processed
- *   recipient records whether the call went through, the exchange that processed them (ADR 0145, 0152), and when.
- *   A dismissed one records the reason;
- * - when it was started, stopped and ended, null before;
- * - how an AI treats its message, `asIs` for an item written before the mode was kept;
- * - its daily cap.
- */
 final class CampaignDocument
 {
     /**
@@ -74,9 +62,6 @@ final class CampaignDocument
         ];
     }
 
-    /**
-     * Restores the campaign from its item's untyped document.
-     */
     public static function campaign(mixed $document): Campaign
     {
         $document = Typed::document($document);
@@ -103,9 +88,6 @@ final class CampaignDocument
         ]);
     }
 
-    /**
-     * The read model from its item's untyped document, without restoring the campaign (ADR 0088).
-     */
     public static function sheet(mixed $document): CampaignSheet
     {
         $document = Typed::document($document);
@@ -147,7 +129,7 @@ final class CampaignDocument
     /**
      * @param array<string, mixed> $document
      *
-     * @return list<array<string, mixed>> empty for a campaign saved before campaigns could be frozen
+     * @return list<array<string, mixed>>
      */
     private static function recipientsOf(array $document): array
     {
@@ -163,13 +145,6 @@ final class CampaignDocument
     }
 
     /**
-     * Reads a recipient. An item written by an older version lacks some fields:
-     *
-     * - saved before campaigns ran: without whether it was missed or why it was dismissed;
-     * - processed before recipients kept their exchange: without its exchange (ADR 0152);
-     * - saved before an erased recipient kept what the team did: erased by its status alone;
-     * - saved before campaigns had a daily cap: without when it was processed.
-     *
      * @param array<string, mixed> $document
      */
     private static function recipient(array $document): Recipient
@@ -180,8 +155,6 @@ final class CampaignDocument
     }
 
     /**
-     * Null for a campaign saved before campaigns had a daily cap.
-     *
      * @param array<string, mixed> $document
      */
     private static function dailyCapOf(array $document): ?int
@@ -190,8 +163,6 @@ final class CampaignDocument
     }
 
     /**
-     * `asIs` for a campaign saved before an AI could adapt its message.
-     *
      * @param array<string, mixed> $document
      */
     private static function messageModeOf(array $document): string
@@ -200,8 +171,6 @@ final class CampaignDocument
     }
 
     /**
-     * Null for a campaign saved before campaigns could be started.
-     *
      * @param array<string, mixed> $document
      */
     private static function momentOfOrNone(array $document, string $field): ?\DateTimeImmutable

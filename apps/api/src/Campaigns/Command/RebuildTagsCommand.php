@@ -14,12 +14,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Records again the facts that the contacts' tags are derived from, as Prospecting and PersonalData give them from
- * their state (ADR 0141). Run it once when Campaigns starts deriving them on an instance, then whenever
- * `app:consistency:check` finds them out of date. It runs from the command line, outside a function's time limit. Each
- * fact commits its own unit of work, so the command calls its handler without a command's unit of work. It writes only
- * Campaigns' table. When the worker records the same fact and cancels the write, it retries, three times at most. The
- * facts replace each other by revision, so nothing waits.
+ * Each fact commits its own unit of work, so the command calls the handler outside the command bus (ADR 0141).
  */
 #[AsCommand(name: 'app:tags:rebuild', description: 'Record again the facts that the contacts\' tags are derived from, for every account or for one')]
 final readonly class RebuildTagsCommand

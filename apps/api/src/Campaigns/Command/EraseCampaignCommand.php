@@ -13,10 +13,6 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-/**
- * Erases an account's campaign whatever its status. The operations run it to clean up a test, or on a person's
- * request. Only the operations run it, because the application never deletes a started campaign.
- */
 #[AsCommand(name: 'app:campaign:erase', description: 'Erase a campaign whatever its status, for the operations only')]
 final readonly class EraseCampaignCommand
 {

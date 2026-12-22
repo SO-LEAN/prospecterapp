@@ -12,10 +12,6 @@ use Prospecter\Core\Campaigns\Domain\Port\Campaigners;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089, 0144). Campaigns learns from Accounts the account of a member who runs
- * campaigns. It asks about a set of one.
- */
 final readonly class AccountsCampaigners implements Campaigners
 {
     public function __construct(private ViewMembersService $viewMembersService)

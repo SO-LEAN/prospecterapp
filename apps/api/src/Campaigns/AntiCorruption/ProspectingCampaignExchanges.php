@@ -14,10 +14,6 @@ use Prospecter\Core\Prospecting\Contract\Service\WhichContactsHaveExchangesOfCam
 use Prospecter\Core\Prospecting\Contract\Service\WhichContactsHaveExchangesOfCampaign\WhichContactsHaveExchangesOfCampaignService;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Anticorruption layer (ADR 0045, 0195): the recipients with whom Prospecting logged an exchange of their campaign,
- * before Campaigns' reaction processes them.
- */
 final readonly class ProspectingCampaignExchanges implements CampaignExchanges
 {
     public function __construct(private WhichContactsHaveExchangesOfCampaignService $whichContactsHaveExchangesOfCampaignService)

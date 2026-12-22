@@ -4,13 +4,6 @@ declare(strict_types=1);
 
 namespace App\Campaigns\Persistence;
 
-/**
- * The keys of the items in Campaigns' table. The repository writes them and the retriever reads them, so both share one
- * format (ADR 0088). An account's taggings share its partition, which is read at once to propose its tags. The facts
- * that its contacts' tags are derived from sit beside them (ADR 0141), and each contact's fact is followed by its
- * links. The partition also holds its campaigns, read at once (ADR 0144), and the prospecting status of each holder
- * Prospecting last reported, which sets the tag of its status (ADR 0138).
- */
 final class CampaignsKeys
 {
     private const string ACCOUNT = 'ACCOUNT';
@@ -51,19 +44,16 @@ final class CampaignsKeys
         return self::ORGANIZATION_FACT.'#'.$id;
     }
 
-    /** The organization whose fact has this key. */
     public static function organizationOfFact(string $key): string
     {
         return substr($key, strlen(self::organizationFact('')));
     }
 
-    /** A contact's fact, the first of its keys. Its links follow it. */
     public static function contactFact(string $id): string
     {
         return self::CONTACT_FACT.'#'.$id;
     }
 
-    /** An organization's fact names the contact, so the contact inherits the organization's tags. */
     public static function link(string $contact, string $organization): string
     {
         return self::contactFact($contact).'#'.self::ORGANIZATION.'#'.$organization;
@@ -106,7 +96,6 @@ final class CampaignsKeys
         return self::STATUS.'#'.$kind.'#'.$id;
     }
 
-    /** The holder whose status has this key. */
     public static function holderOfStatus(string $kind, string $key): string
     {
         return substr($key, strlen(self::status($kind, '')));
