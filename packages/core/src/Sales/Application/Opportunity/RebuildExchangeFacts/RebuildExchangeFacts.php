@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\Sales\Application\Opportunity\RebuildExchangeFacts;
 
 /**
- * Keeps again each exchange's fact, as Prospecting gives it from its state (ADR 0217).
+ * Keeps each exchange's fact again, as Prospecting's state gives it (ADR 0217).
  */
 final readonly class RebuildExchangeFacts
 {

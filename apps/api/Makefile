@@ -18,8 +18,8 @@ PURGE_FAILURES = echo "API/Emptying the failure queues, whose messages are about
 	&& $(call timed,API/queues of the failures emptied,$(DC) --progress quiet run --rm --build lambda-deploy purge)
 REBUILD_TAGS = echo "API/Rebuilding the tags of the contacts of the demonstration..." \
 	&& $(call timed,API/tags rebuilt,$(PHP) bin/console app:tags:rebuild)
-REBUILD_EXCHANGE_FACTS = echo "API/Keeping again in Sales the demonstration exchanges' facts..." \
-	&& $(call timed,API/exchanges' facts kept again in Sales,$(PHP) bin/console app:sales:exchange-facts:rebuild)
+REBUILD_EXCHANGE_FACTS = echo "API/Keeping the demonstration exchanges' facts in Sales again..." \
+	&& $(call timed,API/exchanges' facts kept in Sales again,$(PHP) bin/console app:sales:exchange-facts:rebuild)
 REBUILD_FOLLOW_UPS = echo "API/Rebuilding the demonstration organizations' follow-ups..." \
 	&& $(call timed,API/follow-ups rebuilt,$(PHP) bin/console app:follow-ups:rebuild)
 
