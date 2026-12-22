@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\App\Sales;
 
+use App\Sales\Persistence\DynamoExchangeFactRepository;
+use App\Shared\Persistence\ConditionFailed;
+use App\Shared\Persistence\DynamoUnitOfWork;
 use Prospecter\Core\Sales\Domain\Model\ExchangeFact;
 use Prospecter\Core\Sales\Domain\Model\ExchangeId;
 use Prospecter\Core\Sales\Domain\Repository\ExchangeFactRepository;
@@ -37,6 +40,26 @@ class DynamoExchangeFactRepositoryTest extends ApiTestCase
         $this->repository()->save(new ExchangeFact(new AccountId(self::newIdentity()), new ExchangeId(self::CALL), 1, true, 'planned', new \DateTimeImmutable('2026-12-08 10:00:00')));
 
         $this->assertNull($this->repository()->find(new AccountId(self::newIdentity()), new ExchangeId(self::CALL)));
+    }
+
+    public function testAFactKeptSinceItWasReadIsNotReplacedByTheOneRead(): void
+    {
+        $account = new AccountId(self::newIdentity());
+        $unitOfWork = self::service(DynamoUnitOfWork::class);
+        $unitOfWork->begin();
+        $this->repository()->find($account, new ExchangeId(self::CALL));
+        $later = new ExchangeFact($account, new ExchangeId(self::CALL), 3, true, 'cancelled', new \DateTimeImmutable('2026-12-08 10:00:00'));
+        new DynamoExchangeFactRepository($this->asAnotherRequest(self::tableOf('sales')))->save($later);
+        $this->repository()->save(new ExchangeFact($account, new ExchangeId(self::CALL), 2, true, 'planned', new \DateTimeImmutable('2026-12-08 10:00:00')));
+
+        try {
+            $unitOfWork->commit();
+            $this->fail('The save was expected to be cancelled');
+        } catch (ConditionFailed) {
+            $unitOfWork->discard();
+        }
+
+        $this->assertEquals($later, $this->repository()->find($account, new ExchangeId(self::CALL)));
     }
 
     private function repository(): ExchangeFactRepository
