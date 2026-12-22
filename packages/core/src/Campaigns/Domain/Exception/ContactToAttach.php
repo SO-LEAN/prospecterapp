@@ -7,8 +7,8 @@ namespace Prospecter\Core\Campaigns\Domain\Exception;
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
 
 /**
- * A contact to attach is never a recipient, whoever holds them: they are erased unless a member attaches them, and
- * only their holder logs an exchange with them (ADR 0146).
+ * A contact to attach is erased unless a member attaches them, and only their holder logs an exchange with them
+ * (ADR 0146).
  */
 final class ContactToAttach extends BusinessRuleViolation
 {
