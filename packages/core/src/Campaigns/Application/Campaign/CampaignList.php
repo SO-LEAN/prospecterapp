@@ -8,10 +8,6 @@ use Prospecter\Core\Campaigns\Application\CampaignSheet;
 use Prospecter\Core\Campaigns\Application\Port\ContactTagSources;
 use Prospecter\Core\Campaigns\Domain\Model\MessageVariable;
 
-/**
- * The team's campaigns, newest first (ADR 0144). It counts the contacts each one targets, and names the variables a
- * campaign's message can hold, even before any campaign exists.
- */
 final readonly class CampaignList
 {
     /**
@@ -25,7 +21,7 @@ final readonly class CampaignList
     }
 
     /**
-     * @return array<string, int> the count of contacts each campaign targets, by campaign id
+     * @return array<string, int> by campaign id
      */
     #[\NoDiscard]
     public function targeted(): array
@@ -34,7 +30,7 @@ final readonly class CampaignList
     }
 
     /**
-     * @return list<string> the names of the variables a campaign's message can hold
+     * @return list<string>
      */
     #[\NoDiscard]
     public function messageVariables(): array

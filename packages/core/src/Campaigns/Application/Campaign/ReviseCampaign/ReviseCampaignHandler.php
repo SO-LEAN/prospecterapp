@@ -18,7 +18,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/** A team member changes a draft campaign of their account, whoever prepared it. */
 final readonly class ReviseCampaignHandler implements CommandHandler
 {
     use PublishesEvents;

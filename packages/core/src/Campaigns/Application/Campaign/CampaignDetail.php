@@ -9,10 +9,6 @@ use Prospecter\Core\Campaigns\Application\Port\ContactTagSources;
 use Prospecter\Core\Campaigns\Application\RecipientInSheet;
 use Prospecter\Core\Campaigns\Domain\Rule\CampaignProgress;
 
-/**
- * A campaign as the member reads it alone. It counts the contacts it targets now, and asks `CampaignProgress` how many
- * recipients were processed on the reader's day.
- */
 final readonly class CampaignDetail
 {
     /**

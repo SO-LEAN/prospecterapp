@@ -13,7 +13,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/** A team member sets the daily cap of a campaign of their account, or takes it off, even while the campaign runs. */
 final readonly class SetDailyCapHandler implements CommandHandler
 {
     use PublishesEvents;

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Campaigns\Application\Campaign\ReviseCampaign;
 
-/** A whole draft, changed at once, as the member left it. */
 final readonly class ReviseCampaign
 {
     /**

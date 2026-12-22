@@ -12,7 +12,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/** A team member starts a frozen campaign of their account. Its recipients and message no longer change. */
 final readonly class StartCampaignHandler implements CommandHandler
 {
     use PublishesEvents;

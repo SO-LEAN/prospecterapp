@@ -10,10 +10,6 @@ use Prospecter\Core\Campaigns\Domain\Port\Campaigners;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * The campaign in the member's account. The client counts its recipients processed today with the query's time and
- * clock.
- */
 final readonly class ViewCampaignHandler implements QueryHandler
 {
     public function __construct(

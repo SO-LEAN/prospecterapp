@@ -9,11 +9,6 @@ use Prospecter\Core\Campaigns\Application\Port\ContactTagSources;
 use Prospecter\Core\Campaigns\Domain\Model\ContactTags;
 use Prospecter\Core\Campaigns\Domain\Model\TagSelection;
 
-/**
- * Counts the contacts each campaign targets (ADR 0144). A draft targets the contacts that carry its tags now, except
- * the contacts to attach, which no campaign keeps. Every contact's tags are derived once for all the campaigns counted.
- * A frozen campaign targets its recipients.
- */
 final class CampaignTargets
 {
     /**

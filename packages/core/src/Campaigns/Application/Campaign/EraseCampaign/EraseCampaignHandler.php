@@ -12,10 +12,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * The operations erase an account's campaign, whatever its status. They do so to clean up a test, or on a person's
- * request under the GDPR. No member does this, because the application never deletes a started campaign.
- */
+/** No member erases a campaign, because a started campaign is never discarded (ADR 0145, 0235). */
 final readonly class EraseCampaignHandler implements CommandHandler
 {
     use PublishesEvents;
