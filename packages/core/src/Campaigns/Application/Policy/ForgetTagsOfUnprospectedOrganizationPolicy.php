@@ -8,9 +8,6 @@ use Prospecter\Core\Campaigns\Application\Tagging\ForgetTagsOfUnprospectedOrgani
 use Prospecter\Core\Prospecting\Contract\Event\OrganizationFactsChanged;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When the account no longer prospects an organization, its terminal fact forgets its tags (ADR 0138).
- */
 final readonly class ForgetTagsOfUnprospectedOrganizationPolicy implements Policy
 {
     public function __invoke(OrganizationFactsChanged $event): ?ForgetTagsOfUnprospectedOrganization

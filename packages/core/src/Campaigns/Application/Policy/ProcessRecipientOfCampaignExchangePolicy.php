@@ -8,12 +8,8 @@ use Prospecter\Core\Campaigns\Application\Recipient\ProcessRecipientOfCampaignEx
 use Prospecter\Core\Prospecting\Contract\Event\ExchangeFactsChanged;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When Prospecting logs a recipient's exchange in a campaign, done or missed, the recipient is processed (ADR 0145).
- */
 final readonly class ProcessRecipientOfCampaignExchangePolicy implements Policy
 {
-    /** The statuses of an exchange that took place. A planned exchange processes nobody yet. */
     private const array TAKEN_PLACE = ['done', 'missed'];
 
     public function __invoke(ExchangeFactsChanged $event): ?ProcessRecipientOfCampaignExchange

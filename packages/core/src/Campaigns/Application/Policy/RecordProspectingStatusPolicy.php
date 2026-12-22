@@ -10,10 +10,6 @@ use Prospecter\Core\Prospecting\Contract\Event\ContactStatusChanged;
 use Prospecter\Core\Prospecting\Contract\Event\OrganizationStatusChanged;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When Prospecting says that the account's standing with an organization or a contact changed, Campaigns keeps the new
- * status, which sets the tag of that status (ADR 0138).
- */
 final readonly class RecordProspectingStatusPolicy implements Policy
 {
     public function __invoke(OrganizationStatusChanged|ContactStatusChanged $event): RecordProspectingStatus

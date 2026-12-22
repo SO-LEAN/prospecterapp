@@ -11,10 +11,6 @@ use Prospecter\Core\PersonalData\Contract\Event\ContactForgotten;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * When PersonalData forgets a contact, the contact leaves the campaigns that keep it as a recipient, one command per
- * campaign (ADR 0243).
- */
 final readonly class ForgetRecipientOfForgottenContactPolicy implements Policy
 {
     public function __construct(private CampaignSheetRetriever $campaigns)
@@ -41,7 +37,7 @@ final readonly class ForgetRecipientOfForgottenContactPolicy implements Policy
     }
 
     /**
-     * @return list<CampaignSheet> the account's campaigns that list the contact among their recipients
+     * @return list<CampaignSheet>
      */
     private function campaignsKeeping(ContactForgotten $event): array
     {
