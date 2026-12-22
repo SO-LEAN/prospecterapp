@@ -268,6 +268,9 @@ use Prospecter\Core\PersonalData\Application\Contact\PublishContactForgotten\Pub
 use Prospecter\Core\PersonalData\Application\Contact\SearchContacts\KeptContactPage;
 use Prospecter\Core\PersonalData\Application\Contact\SearchContacts\SearchContacts;
 use Prospecter\Core\PersonalData\Application\Contact\SearchContacts\SearchContactsHandler;
+use Prospecter\Core\PersonalData\Application\Contact\ViewContactsIntents\KeptContactsIntents;
+use Prospecter\Core\PersonalData\Application\Contact\ViewContactsIntents\ViewContactsIntents;
+use Prospecter\Core\PersonalData\Application\Contact\ViewContactsIntents\ViewContactsIntentsHandler;
 use Prospecter\Core\PersonalData\Application\Contact\WhichAreContacts\WhichAreContactsHandler;
 use Prospecter\Core\PersonalData\Application\Contact\WhichContactsAreFoundBy\WhichContactsAreFoundByHandler;
 use Prospecter\Core\PersonalData\Application\Contact\WhichContactsHaveTheseEmails\WhichContactsHaveTheseEmailsHandler;
@@ -1639,6 +1642,16 @@ final class Application
         $kept = new KeptArrangedContacts();
 
         return $this->ask(new ArrangeContactsHandler(new InMemoryContactStandingsRetriever($this->database), $this->prospectors), $query, $kept) ? $kept : null;
+    }
+
+    /**
+     * @return list<string>|null
+     */
+    public function viewContactsIntents(ViewContactsIntents $query): ?array
+    {
+        $kept = new KeptContactsIntents();
+
+        return $this->ask(new ViewContactsIntentsHandler($this->readers), $query, $kept) ? $kept->possibleIntents : null;
     }
 
     public function searchContacts(SearchContacts $query): ?ContactPage
