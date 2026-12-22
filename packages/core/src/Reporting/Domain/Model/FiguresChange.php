@@ -4,20 +4,14 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Reporting\Domain\Model;
 
-/**
- * How much each of an account's figures changes. The change is added to the current figures, so two changes written
- * at the same time both count.
- */
 final readonly class FiguresChange
 {
     /**
-     * @param array<string, int>     $exchangesByMonth each month's change in exchanges, keyed by the month (YYYY-MM)
-     * @param array<int|string, int> $locatedByRegion  each region's change in located organizations, keyed by the region's
-     *                                                 INSEE code (an int once PHP reads it as a number)
-     * @param array<string, int>     $lossReasons      each loss reason's change in lost opportunities, keyed by its code
-     * @param array<string, int>     $secondsByStage   each stage's change in the seconds the opportunities spent in it before
-     *                                                 they left it, keyed by the stage's code
-     * @param array<string, int>     $passagesByStage  each stage's change in the passages that ended, keyed by the stage's code
+     * @param array<string, int>     $exchangesByMonth
+     * @param array<int|string, int> $locatedByRegion  PHP turns a numeric INSEE code key into an int
+     * @param array<string, int>     $lossReasons
+     * @param array<string, int>     $secondsByStage
+     * @param array<string, int>     $passagesByStage
      */
     public function __construct(
         public int $activeOrganizations = 0,
@@ -60,10 +54,10 @@ final readonly class FiguresChange
     /**
      * @template K of array-key
      *
-     * @param array<K, int> $figures each key's figure
-     * @param array<K, int> $others  each key's figure to subtract
+     * @param array<K, int> $figures
+     * @param array<K, int> $others
      *
-     * @return array<K, int> the keys whose figure changes
+     * @return array<K, int>
      */
     private static function differences(array $figures, array $others): array
     {

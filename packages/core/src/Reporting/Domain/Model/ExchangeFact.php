@@ -6,13 +6,8 @@ namespace Prospecter\Core\Reporting\Domain\Model;
 
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * An exchange that an account keeps. Once the exchange is held (done or missed), it counts in its moment's month. An
- * erased exchange has no moment.
- */
 final readonly class ExchangeFact implements Fact
 {
-    /** The statuses that Prospecting publishes for an exchange that did not take place: still to come, or cancelled. */
     private const array NOT_HELD = ['planned', 'cancelled'];
 
     public function __construct(
@@ -25,10 +20,6 @@ final readonly class ExchangeFact implements Fact
     ) {
     }
 
-    /**
-     * Builds an exchange's fact from the status that Prospecting publishes. A fact published before exchanges had a
-     * status has none, and its exchange counts as held.
-     */
     // @phpstan-ignore prospecter.parameters (a value object lists its fields, as its constructor does)
     public static function withStatus(AccountId $accountId, ExchangeId $id, int $revision, bool $present, ?string $status, ?\DateTimeImmutable $notedAt): self
     {

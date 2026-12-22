@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Reporting\Domain\Model;
 
-/**
- * A calendar month, cut in UTC whatever the moment's time zone. So every account counts the same months.
- */
 final readonly class Month
 {
     private const string FORMAT = 'Y-m';
