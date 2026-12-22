@@ -14,10 +14,6 @@ use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\ListOpportunityF
 use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\OpportunityFactsResponse;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089, 0099). It lists the facts that Sales gives again, slice by slice, in
- * Reporting's terms.
- */
 final readonly class SalesFactsFromSales implements SalesFacts
 {
     private const int SLICE = 100;
