@@ -31,9 +31,9 @@ final readonly class SortKeyRange
     /**
      * Both bounds are included, as DynamoDB reads them.
      */
-    public static function between(string $lower, string $upper): self
+    public static function between(string $lower, string $upper, bool $ascending = true): self
     {
-        return new self($lower, $upper, true);
+        return new self($lower, $upper, $ascending);
     }
 
     /**
