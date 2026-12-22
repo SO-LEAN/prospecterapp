@@ -51,6 +51,7 @@ services:
             - '../vendor/prospecter/core/src/Reporting/Application/RebuildFigures/RebuildFiguresHandler.php'
             - '../vendor/prospecter/core/src/Campaigns/Application/Tagging/RebuildTags/RebuildTagsHandler.php'
             - '../vendor/prospecter/core/src/Prospecting/Application/Organization/RebuildFollowUps/RebuildFollowUpsHandler.php'
+            - '../vendor/prospecter/core/src/Sales/Application/Opportunity/RebuildExchangeFacts/RebuildExchangeFactsHandler.php'
     # its steps commit their own units (ADR 0103): called through App\Reporting\RebuildOfTheFigures, out of the command
     # bus. It waits for the worker's recordings in flight (ADR 0106)
     Prospecter\Core\Reporting\Application\RebuildFigures\RebuildFiguresHandler:
@@ -80,6 +81,9 @@ services:
     # command bus
     Prospecter\Core\Prospecting\Application\Organization\RebuildFollowUps\RebuildFollowUpsHandler:
         autoconfigure: false
+    # each fact commits its own unit (ADR 0141): called by app:sales:exchange-facts:rebuild, out of the command bus
+    Prospecter\Core\Sales\Application\Opportunity\RebuildExchangeFacts\RebuildExchangeFactsHandler:
+        autoconfigure: false
 
     # Services of the hexagon, injected in its handlers (ADR 0044)
     Prospecter\Core\SharedKernel\Application\Service\FileStore: ~
@@ -106,6 +110,7 @@ services:
     Prospecter\Core\Campaigns\Domain\Service\TaggableHolders: ~
     Prospecter\Core\Campaigns\Domain\Service\Addressees: ~
     Prospecter\Core\Campaigns\Application\Tagging\FactRecorder: ~
+    Prospecter\Core\Sales\Application\Opportunity\ExchangeFactKeeper: ~
     Prospecter\Core\Campaigns\Application\Tagging\ProspectingStatusRecorder: ~
     Prospecter\Core\Campaigns\Application\TagsOfEveryContact: ~
     Prospecter\Core\Prospecting\Application\Agenda\AgendaInterlocutors: ~
@@ -343,6 +348,8 @@ services:
     Prospecter\Core\Sales\Domain\Port\Interlocutors: '@App\Sales\AntiCorruption\ProspectingInterlocutors'
     Prospecter\Core\Sales\Domain\Port\OpeningExchanges: '@App\Sales\AntiCorruption\ProspectingOpeningExchanges'
     Prospecter\Core\Sales\Domain\Port\LinkableExchanges: '@App\Sales\AntiCorruption\ProspectingLinkableExchanges'
+    Prospecter\Core\Sales\Domain\Port\SalesAccounts: '@App\Sales\AntiCorruption\AccountsSalesAccounts'
+    Prospecter\Core\Sales\Domain\Port\PublishedExchangeFacts: '@App\Sales\AntiCorruption\ProspectingPublishedExchangeFacts'
     Prospecter\Core\Sales\Domain\Port\KnownContacts: '@App\Sales\AntiCorruption\PersonalDataContacts'
     Prospecter\Core\Booking\Domain\Repository\BookingPageRepository: '@App\Booking\Persistence\DynamoBookingPageRepository'
     Prospecter\Core\Booking\Domain\Repository\AppointmentRepository: '@App\Booking\Persistence\DynamoAppointmentRepository'

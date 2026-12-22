@@ -6,10 +6,12 @@ namespace Tests\Core\Acceptance\Context;
 
 use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\TableNode;
+use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunities;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
+use Prospecter\Core\Sales\Application\Opportunity\RebuildExchangeFacts\RebuildExchangeFacts;
 use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\ViewSleepingOpportunities;
 use Tests\Core\Acceptance\Expect;
 
@@ -30,6 +32,18 @@ final class SleepingOpportunitiesContext implements Context
 
     private ?OpenOpportunities $open = null;
     private ?ViewSleepingOpportunities $query = null;
+
+    #[Given('les ventes ont perdu les moments des échanges de :account')]
+    public function salesLostTheExchangesMomentsOf(string $account): void
+    {
+        $this->application->database->loseSalesExchangeFactsOf($this->scenario->accountIdOf($account)->value);
+    }
+
+    #[When('les moments des échanges des ventes sont reconstruits')]
+    public function theSalesExchangesMomentsAreRebuilt(): void
+    {
+        $this->application->dispatch(new RebuildExchangeFacts(null));
+    }
 
     #[When('je consulte les opportunités qui dorment')]
     public function iViewTheSleepingOpportunities(): void

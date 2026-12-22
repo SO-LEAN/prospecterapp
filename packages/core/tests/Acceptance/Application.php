@@ -643,6 +643,7 @@ use Prospecter\Core\Reporting\Domain\Model\Fact;
 use Prospecter\Core\Sales\Application\Facts\ListOpportunityFacts\ListOpportunityFactsHandler;
 use Prospecter\Core\Sales\Application\Facts\PublishOpportunityFacts\PublishOpportunityFactsHandler;
 use Prospecter\Core\Sales\Application\Opportunity\EraseOpportunity\EraseOpportunityHandler;
+use Prospecter\Core\Sales\Application\Opportunity\ExchangeFactKeeper;
 use Prospecter\Core\Sales\Application\Opportunity\ForgetInterlocutorOfForgottenContact\ForgetInterlocutorOfForgottenContactHandler;
 use Prospecter\Core\Sales\Application\Opportunity\KeepExchangeFact\KeepExchangeFactHandler;
 use Prospecter\Core\Sales\Application\Opportunity\LinkExchangeToItsOnlyOpenOpportunity\LinkExchangeToItsOnlyOpenOpportunityHandler;
@@ -654,6 +655,8 @@ use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunities;
 use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunity\OpenOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunityHistory;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
+use Prospecter\Core\Sales\Application\Opportunity\RebuildExchangeFacts\RebuildExchangeFacts;
+use Prospecter\Core\Sales\Application\Opportunity\RebuildExchangeFacts\RebuildExchangeFactsHandler;
 use Prospecter\Core\Sales\Application\Opportunity\ReviseOpportunity\ReviseOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\UnlinkErasedExchange\UnlinkErasedExchangeHandler;
 use Prospecter\Core\Sales\Application\Opportunity\UnlinkExchangeFromOpportunity\UnlinkExchangeFromOpportunityHandler;
@@ -701,6 +704,7 @@ use Tests\Core\Double\AccountsHosts;
 use Tests\Core\Double\AccountsMembers;
 use Tests\Core\Double\AccountsProspectors;
 use Tests\Core\Double\AccountsReaders;
+use Tests\Core\Double\AccountsSalesAccounts;
 use Tests\Core\Double\AccountsSellers;
 use Tests\Core\Double\AccountsSourceAccounts;
 use Tests\Core\Double\AccountsTaggedAccounts;
@@ -840,6 +844,7 @@ use Tests\Core\Double\ProspectingOrganizations;
 use Tests\Core\Double\ProspectingOrganizationsAndTheirContacts;
 use Tests\Core\Double\ProspectingOrganizationsOfContacts;
 use Tests\Core\Double\ProspectingProspectingStatuses;
+use Tests\Core\Double\ProspectingPublishedExchangeFacts;
 use Tests\Core\Double\ProspectingTaggableOrganizations;
 use Tests\Core\Double\PublishedSchoolCalendar;
 use Tests\Core\Double\SalesFactsFromSales;
@@ -1179,6 +1184,12 @@ final class Application
 
         $this->handlers[RebuildFigures::class] = new RefusalTranslatingCommandHandler($this->rebuildFigures());
         $this->handlers[RebuildFollowUps::class] = new RefusalTranslatingCommandHandler(new RebuildFollowUpsHandler(new InMemoryProspectedOrganizationsRetriever($this->database), $this->followUpTracker(), $this->unitOfWork, new SalesReportedOpportunities($this->listOpportunityFactsService), new InMemoryContactsWithExchangesRetriever($this->database), $this->contactFollowUpTracker()));
+        $this->handlers[RebuildExchangeFacts::class] = new RefusalTranslatingCommandHandler(new RebuildExchangeFactsHandler(
+            new AccountsSalesAccounts($this->listAccountsService),
+            new ProspectingPublishedExchangeFacts($this->listExchangeFactsService),
+            $this->exchangeFactKeeper(),
+            $this->unitOfWork,
+        ));
         $this->handlers[RebuildTags::class] = new RefusalTranslatingCommandHandler(new RebuildTagsHandler(
             new AccountsTaggedAccounts($this->listAccountsService),
             new ProspectingOrganizationsAndTheirContacts($this->listOrganizationFactsService),
@@ -2197,7 +2208,7 @@ final class Application
             new EraseOpportunityHandler($this->opportunities, $this->sellers, $this->events),
             new LoseOpportunityOfUnprospectedOrganizationHandler($this->opportunities, $this->events),
             new ForgetInterlocutorOfForgottenContactHandler($this->opportunities, $this->events),
-            new KeepExchangeFactHandler(new InMemoryExchangeFactRepository($this->database)),
+            new KeepExchangeFactHandler($this->exchangeFactKeeper()),
         ];
     }
 
@@ -2626,6 +2637,11 @@ final class Application
     /**
      * The rebuild commits each step in a unit of work of its own, so no unit of work wraps it (ADR 0103).
      */
+    private function exchangeFactKeeper(): ExchangeFactKeeper
+    {
+        return new ExchangeFactKeeper(new InMemoryExchangeFactRepository($this->database));
+    }
+
     private function rebuildFigures(): RebuildFiguresHandler
     {
         return new RebuildFiguresHandler(

@@ -321,6 +321,11 @@ final class InMemoryDatabase
         ));
     }
 
+    public function loseSalesExchangeFactsOf(string $account): void
+    {
+        unset($this->salesExchangeFacts[$account]);
+    }
+
     public function salesExchangeFact(string $account, string $exchange): ?SalesExchangeFact
     {
         return $this->salesExchangeFacts[$account][$exchange] ?? null;
