@@ -6273,6 +6273,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
+            /** @description I am the member: another administrator resets my second factor (`ownSecondFactorReset`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
         };
     };
     patch_api_me_revise_organization_identity: {

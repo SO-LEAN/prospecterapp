@@ -21,8 +21,8 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * An administrator resets the second factor a member lost. Cognito forgets the member's authenticator app, and the
- * member adds a new one at their next sign-in.
+ * An administrator resets the second factor another member lost. Cognito forgets the member's authenticator app, and
+ * the member adds a new one at their next sign-in.
  */
 #[OA\Tag('My account')]
 #[IsGranted('ROLE_USER')]
@@ -43,6 +43,7 @@ final readonly class ResetAMembersSecondFactorController
     #[OA\Response(response: 403, description: 'I am not an administrator of my account (`administratorsOnly`)', content: new ProblemContent())]
     #[OA\Response(response: 404, description: 'No member of my account has this id, or they are removed (`unknownMember`)', content: new ProblemContent())]
     #[OA\Response(response: 409, description: 'The member never turned a second factor on, or it was already reset (`noSecondFactorToReset`)', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'I am the member: another administrator resets my second factor (`ownSecondFactorReset`)', content: new ProblemContent())]
     public function __invoke(string $member, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new ResetAMembersSecondFactor(administratorId: $user->memberId(), memberId: $member, executedAt: $this->clock->now()));

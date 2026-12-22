@@ -841,6 +841,16 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "I am the member: another administrator resets my second factor (`ownSecondFactorReset`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
                     }
                 }
             }
