@@ -41,15 +41,6 @@ interface OrganizationRepository
     public function isEmailUsed(AccountId $accountId, Email $email, OrganizationId $except): bool;
 
     /**
-     * The organizations in the account's prospecting base that have these emails.
-     *
-     * @param list<Email> $emails
-     *
-     * @return array<string, OrganizationId> the organization having each email, by the email; one none has absent
-     */
-    public function havingEmails(AccountId $accountId, array $emails): array;
-
-    /**
      * The other organization in the account's prospecting base that has this SIRET, if any.
      */
     public function withSiret(AccountId $accountId, Siret $siret, OrganizationId $except): ?Organization;
