@@ -147,7 +147,7 @@ final readonly class AgendaComposition
         $kept = new KeptSleepingOpportunities();
         $this->viewSleepingOpportunities->__invoke(new ViewSleepingOpportunities($holder, $at), $kept);
 
-        return count($kept->sleeping->opportunities ?? []);
+        return count($kept->open?->sleepingAt($at, ViewSleepingOpportunities::ASLEEP_AFTER_DAYS) ?? []);
     }
 
     /**

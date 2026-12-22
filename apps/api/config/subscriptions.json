@@ -349,6 +349,13 @@
     "policy": "Prospecter\\Core\\Sales\\Application\\Policy\\UnlinkErasedExchangePolicy",
     "inbox": true
   },
+  "sales-keep-exchange-fact": {
+    "context": "sales",
+    "sources": ["prospecter.prospecting"],
+    "events": ["ExchangeFactsChanged.v4"],
+    "policy": "Prospecter\\Core\\Sales\\Application\\Policy\\KeepExchangeFactPolicy",
+    "inbox": false
+  },
   "booking-forget-appointment-of-erased-exchange": {
     "context": "booking",
     "sources": ["prospecter.prospecting"],

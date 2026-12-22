@@ -1,5 +1,5 @@
 # language: fr
-@ViewSleepingOpportunities
+@ViewSleepingOpportunities @KeepExchangeFact
 Fonctionnalité: Les opportunités qui dorment
   En tant que prospecteur
   Je veux voir les affaires que je laisse s'endormir
@@ -93,6 +93,17 @@ Fonctionnalité: Les opportunités qui dorment
       | nom           | jours sans activité |
       | Audit SI 2027 | 21                  |
 
+  Scénario: La création d'un échange annulé, publiée de nouveau, ne la garde pas éveillée
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Et j'ai planifié une visio avec "Nicolas Bonnet" le 08/12/2026 à 10h00
+    Et j'ai annulé cette visio
+    Et nous sommes le 01/12/2026 à 10h00
+    Quand la création de cet échange est publiée de nouveau
+    Et je consulte les opportunités qui dorment
+    Alors les opportunités qui dorment sont :
+      | nom           | jours sans activité |
+      | Audit SI 2027 | 21                  |
+
   Scénario: Elle s'endort avec le temps, sans nouveau fait
     Soit nous sommes le 25/11/2026 à 10h00
     Et j'ai ouvert l'opportunité "TMA 2027" avec "Safran SA"
@@ -132,6 +143,18 @@ Fonctionnalité: Les opportunités qui dorment
       | nom           | jours sans activité |
       | Audit SI 2027 | 21                  |
       | TMA 2027      | 21                  |
+
+  Scénario: Le même jour, la plus ancienne activité d'abord
+    Soit nous sommes le 10/11/2026 à 9h00
+    Et j'ai ouvert l'opportunité "TMA 2027" avec "Safran SA"
+    Et nous sommes le 10/11/2026 à 11h00
+    Et j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Et nous sommes le 01/12/2026 à 10h00
+    Quand je consulte les opportunités qui dorment
+    Alors les opportunités qui dorment sont :
+      | nom           | jours sans activité |
+      | TMA 2027      | 21                  |
+      | Audit SI 2027 | 21                  |
 
   Scénario: Seuls ses propres échanges liés la gardent éveillée
     Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"

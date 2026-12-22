@@ -17,6 +17,7 @@ use Prospecter\Core\Sales\Domain\Exception\UnknownOpportunity;
 use Prospecter\Core\Sales\Domain\Model\ContactId;
 use Prospecter\Core\Sales\Domain\Model\Deal;
 use Prospecter\Core\Sales\Domain\Model\Engagement;
+use Prospecter\Core\Sales\Domain\Model\ExchangeFact;
 use Prospecter\Core\Sales\Domain\Model\ExchangeId;
 use Prospecter\Core\Sales\Domain\Model\LinkableExchange;
 use Prospecter\Core\Sales\Domain\Model\LossReason;
@@ -27,6 +28,7 @@ use Prospecter\Core\Sales\Domain\Model\OpportunityStage;
 use Prospecter\Core\Sales\Domain\Model\OrganizationId;
 use Prospecter\Core\Sales\Domain\Model\Revision;
 use Prospecter\Core\Sales\Domain\Port\DealOrganizations;
+use Prospecter\Core\Sales\Domain\Repository\ExchangeFactRepository;
 use Prospecter\Core\Sales\Domain\Repository\OpportunityRepository;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -154,7 +156,25 @@ class DynamoOpportunityRepositoryTest extends ApiTestCase
         $elsewhere = $this->anOpportunity('Mission PLM', account: new AccountId(self::newIdentity()));
         array_map($this->repository()->save(...), [$open, $won, $elsewhere]);
 
-        $this->assertSame(['TMA 2027'], array_column($this->retriever()->openOf($this->account), 'name'));
+        $this->assertSame(['TMA 2027'], array_column($this->retriever()->openOf($this->account)->opportunities, 'name'));
+    }
+
+    public function testTheOpenOnesKeepTheirLinkedExchangesFactsFromSalesTable(): void
+    {
+        $this->anOpportunityLinkingTheCall('Audit SI 2027');
+        $this->facts()->save(new ExchangeFact($this->account, new ExchangeId(self::CALL), 2, true, 'planned', new \DateTimeImmutable('2027-01-15 09:00:00')));
+
+        $open = $this->retriever()->openOf($this->account);
+
+        $this->assertEquals(new \DateTimeImmutable('2027-01-15 09:00:00'), $open->lastActivityOf($open->opportunities[0]));
+    }
+
+    public function testTheOpenOnesComeTheOldestLastActivityFirst(): void
+    {
+        $this->repository()->save($this->anOpportunity('Audit SI 2027'));
+        $this->anOpportunityLinkingTheCall('TMA 2027');
+
+        $this->assertSame(['Audit SI 2027', 'TMA 2027'], array_column($this->retriever()->openOf($this->account)->opportunities, 'name'));
     }
 
     public function testTheHistoryReadsTheClosedOnesOfTheAccountOnlyTheLastClosedFirst(): void
@@ -381,6 +401,11 @@ class DynamoOpportunityRepositoryTest extends ApiTestCase
     private function repository(): OpportunityRepository
     {
         return self::service(OpportunityRepository::class);
+    }
+
+    private function facts(): ExchangeFactRepository
+    {
+        return self::service(ExchangeFactRepository::class);
     }
 
     private function retriever(): OpportunitySheetRetriever

@@ -19,7 +19,8 @@ use Symfony\Component\DependencyInjection\ServiceLocator;
  * events to the worker: a subscription naming the payloads it listens to (`payload`, a pattern of EventBridge on the
  * payload of the detail) reacts to those only (ADR 0127). The push into Google listens to the facts of the exchanges
  * planned, cancelled or erased; a recipient of a campaign is processed by the facts of an exchange done or missed
- * (ADR 0145), and to handle again by those of an exchange erased (ADR 0152).
+ * (ADR 0145), and to handle again by those of an exchange erased (ADR 0152). Sales keeps every fact of an exchange
+ * (ADR 0217).
  */
 class SubscriptionsTest extends TestCase
 {
@@ -30,6 +31,7 @@ class SubscriptionsTest extends TestCase
     private const string FORGET_APPOINTMENT = 'booking-forget-appointment-of-erased-exchange';
     private const string LINK = 'sales-link-exchange-to-its-only-open-opportunity';
     private const string UNLINK = 'sales-unlink-erased-exchange';
+    private const string KEEP = 'sales-keep-exchange-fact';
 
     /**
      * @param array<string, mixed> $payload
@@ -46,13 +48,13 @@ class SubscriptionsTest extends TestCase
      */
     public static function factsOfExchanges(): iterable
     {
-        yield 'planned, or moved' => [self::fact(present: true, status: 'planned'), [self::FIGURES, self::PUSH]];
-        yield 'cancelled' => [self::fact(present: true, status: 'cancelled'), [self::FIGURES, self::PUSH]];
-        yield 'erased' => [self::fact(present: false, status: null), [self::FIGURES, self::PUSH, self::REOPEN, self::UNLINK, self::FORGET_APPOINTMENT]];
-        yield 'done, or noted once it happened' => [self::fact(present: true, status: 'done'), [self::FIGURES, self::PROCESS]];
-        yield 'missed' => [self::fact(present: true, status: 'missed'), [self::FIGURES, self::PROCESS]];
-        yield 'logged, at its first revision' => [self::fact(present: true, status: 'done', revision: 1), [self::FIGURES, self::PROCESS, self::LINK]];
-        yield 'planned, at its first revision' => [self::fact(present: true, status: 'planned', revision: 1), [self::FIGURES, self::PUSH, self::LINK]];
+        yield 'planned, or moved' => [self::fact(present: true, status: 'planned'), [self::FIGURES, self::PUSH, self::KEEP]];
+        yield 'cancelled' => [self::fact(present: true, status: 'cancelled'), [self::FIGURES, self::PUSH, self::KEEP]];
+        yield 'erased' => [self::fact(present: false, status: null), [self::FIGURES, self::PUSH, self::REOPEN, self::UNLINK, self::KEEP, self::FORGET_APPOINTMENT]];
+        yield 'done, or noted once it happened' => [self::fact(present: true, status: 'done'), [self::FIGURES, self::PROCESS, self::KEEP]];
+        yield 'missed' => [self::fact(present: true, status: 'missed'), [self::FIGURES, self::PROCESS, self::KEEP]];
+        yield 'logged, at its first revision' => [self::fact(present: true, status: 'done', revision: 1), [self::FIGURES, self::PROCESS, self::LINK, self::KEEP]];
+        yield 'planned, at its first revision' => [self::fact(present: true, status: 'planned', revision: 1), [self::FIGURES, self::PUSH, self::LINK, self::KEEP]];
     }
 
     public function testAContactForgottenReachesTheEventsNamingThem(): void
