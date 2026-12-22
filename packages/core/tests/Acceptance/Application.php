@@ -740,7 +740,6 @@ use Tests\Core\Double\InMemoryContactTagsRetriever;
 use Tests\Core\Double\InMemoryContactToAttachRepository;
 use Tests\Core\Double\InMemoryDatabase;
 use Tests\Core\Double\InMemoryDesignatedContactRetriever;
-use Tests\Core\Double\InMemoryDesignatedOrganizationRetriever;
 use Tests\Core\Double\InMemoryExchangeDetailRetriever;
 use Tests\Core\Double\InMemoryExchangeFactRepository;
 use Tests\Core\Double\InMemoryExchangeFactsRetriever;
@@ -753,6 +752,7 @@ use Tests\Core\Double\InMemoryFollowUpRepository;
 use Tests\Core\Double\InMemoryFollowUpSourceRetriever;
 use Tests\Core\Double\InMemoryFoundOrganizationRetriever;
 use Tests\Core\Double\InMemoryHeldExchangeRetriever;
+use Tests\Core\Double\InMemoryIdentifiedOrganizationsRetriever;
 use Tests\Core\Double\InMemoryListedAccountRetriever;
 use Tests\Core\Double\InMemoryListedSignUpRetriever;
 use Tests\Core\Double\InMemoryLoginEmailHolders;
@@ -881,7 +881,7 @@ final class Application
     private readonly InMemoryMyTeamRetriever $myTeamRetriever;
     private readonly InMemoryMemberRetriever $memberRetriever;
     private readonly InMemoryPersonCardRetriever $personCardRetriever;
-    private readonly InMemoryDesignatedOrganizationRetriever $designatedOrganizationRetriever;
+    private readonly InMemoryIdentifiedOrganizationsRetriever $identifiedOrganizationsRetriever;
     private readonly InMemoryDesignatedContactRetriever $designatedContactRetriever;
     private readonly InMemoryContactPageRetriever $contactPageRetriever;
     private readonly ViewMembersHandler $viewMembersService;
@@ -1054,7 +1054,7 @@ final class Application
         $this->secondFactors = new InMemorySecondFactors();
         $this->myTeamRetriever = new InMemoryMyTeamRetriever($database, $this->secondFactors);
         $this->personCardRetriever = new InMemoryPersonCardRetriever($database);
-        $this->designatedOrganizationRetriever = new InMemoryDesignatedOrganizationRetriever($database);
+        $this->identifiedOrganizationsRetriever = new InMemoryIdentifiedOrganizationsRetriever($database);
         $this->designatedContactRetriever = new InMemoryDesignatedContactRetriever($database);
         $this->contactPageRetriever = new InMemoryContactPageRetriever($database);
         $this->viewMembersService = new ViewMembersHandler($this->memberRetriever);
@@ -1129,7 +1129,7 @@ final class Application
         $this->tagsRetriever = new InMemoryTagsRetriever($database);
         $this->taggers = new AccountsTaggers($this->viewMembersService);
         $this->taggableContacts = new PersonalDataTaggableContacts($this->whichAreContactsService);
-        $this->identifyOrganizationsService = new IdentifyOrganizationsHandler($this->designatedOrganizationRetriever, $this->foundOrganizationRetriever, $this->prospectors);
+        $this->identifyOrganizationsService = new IdentifyOrganizationsHandler($this->identifiedOrganizationsRetriever, $this->prospectors);
         $this->personIdentifier = new PersonIdentifier($this->designatedContactRetriever, $this->personCardRetriever, new ProspectingOrganizationsOfContacts($this->whichOrganizationsNameTheseContactsService));
         $this->taggableHolders = new TaggableHolders(new ProspectingTaggableOrganizations($this->whichAreProspectedService), $this->taggableContacts);
         $this->campaignsFacts = new InMemoryCampaignsFactRepository($database);
@@ -1691,7 +1691,7 @@ final class Application
     {
         $kept = new KeptOrganizationIdentifications();
 
-        return $this->ask(new IdentifyOrganizationsHandler($this->designatedOrganizationRetriever, $this->foundOrganizationRetriever, $this->prospectors), $query, $kept) ? $kept->identifications : null;
+        return $this->ask(new IdentifyOrganizationsHandler($this->identifiedOrganizationsRetriever, $this->prospectors), $query, $kept) ? $kept->identifications : null;
     }
 
     public function viewToDo(ViewToDo $query): ?ToDoInList
