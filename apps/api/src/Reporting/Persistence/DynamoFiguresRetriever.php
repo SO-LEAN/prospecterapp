@@ -13,10 +13,6 @@ use Prospecter\Core\Reporting\Domain\Model\Month;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads an account's figures in a version from the items that `DynamoFactRepository` adds to (ADR 0088): its total,
- * its months, its regions, its loss reasons and its stages, in one query of its figures' partition. A figure never written reads as zero.
- */
 final readonly class DynamoFiguresRetriever implements FiguresRetriever
 {
     public function __construct(#[Target] private Table $reportingTable)
@@ -47,9 +43,9 @@ final readonly class DynamoFiguresRetriever implements FiguresRetriever
     }
 
     /**
-     * @param array<array-key, mixed> $items the figures' items by sort key
+     * @param array<array-key, mixed> $items
      *
-     * @return array<string, int> the figure each item under the sort key prefix holds, by the rest of its sort key
+     * @return array<string, int>
      */
     private static function figuresUnder(string $prefix, string $figure, array $items): array
     {
