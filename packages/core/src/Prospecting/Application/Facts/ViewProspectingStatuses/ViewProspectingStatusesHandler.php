@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Facts\ViewProspectingStatuses;
 
+use Prospecter\Core\Prospecting\Application\Port\ProspectingStatusesRetriever;
 use Prospecter\Core\Prospecting\Contract\Service\ViewProspectingStatuses\ViewProspectingStatuses;
 use Prospecter\Core\Prospecting\Contract\Service\ViewProspectingStatuses\ViewProspectingStatusesOutput;
 use Prospecter\Core\Prospecting\Contract\Service\ViewProspectingStatuses\ViewProspectingStatusesService;
-use Prospecter\Core\Prospecting\Domain\Model\ContactFollowUp;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
-use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
-use Prospecter\Core\Prospecting\Domain\Model\ProspectingStatus;
-use Prospecter\Core\Prospecting\Domain\Repository\ContactFollowUpRepository;
-use Prospecter\Core\Prospecting\Domain\Repository\FollowUpRepository;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
@@ -22,29 +18,18 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
  */
 final readonly class ViewProspectingStatusesHandler implements QueryHandler, ViewProspectingStatusesService
 {
-    public function __construct(private FollowUpRepository $followUps, private ContactFollowUpRepository $contactFollowUps)
+    public function __construct(private ProspectingStatusesRetriever $prospectingStatusesRetriever)
     {
     }
 
     public function __invoke(ViewProspectingStatuses $query, ViewProspectingStatusesOutput $output): void
     {
-        $accountId = new AccountId($query->accountId);
-        $organizations = $this->followUps->ofOrganizations($accountId, array_map(static fn (string $id): OrganizationId => new OrganizationId($id), $query->organizationIds));
-        $contacts = $this->contactFollowUps->ofContacts($accountId, array_map(static fn (string $id): ContactId => new ContactId($id), $query->contactIds));
-
-        $output->present(
-            [...self::neverContacted($query->organizationIds), ...array_column(array_map(static fn (FollowUp $followUp): array => [$followUp->organization()->value, $followUp->prospectingStatus()->value], $organizations), 1, 0)],
-            [...self::neverContacted($query->contactIds), ...array_column(array_map(static fn (ContactFollowUp $followUp): array => [$followUp->contact()->value, $followUp->prospectingStatus()->value], $contacts), 1, 0)],
+        $statuses = $this->prospectingStatusesRetriever->of(
+            new AccountId($query->accountId),
+            array_map(static fn (string $id): OrganizationId => new OrganizationId($id), $query->organizationIds),
+            array_map(static fn (string $id): ContactId => new ContactId($id), $query->contactIds),
         );
-    }
 
-    /**
-     * @param list<string> $ids
-     *
-     * @return array<string, string>
-     */
-    private static function neverContacted(array $ids): array
-    {
-        return array_fill_keys($ids, ProspectingStatus::NeverContacted->value);
+        $output->present($statuses->ofOrganizations($query->organizationIds), $statuses->ofContacts($query->contactIds));
     }
 }

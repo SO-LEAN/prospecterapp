@@ -239,6 +239,8 @@ services:
     Prospecter\Core\Prospecting\Application\Port\CampaignExchangeRetriever: '@App\Prospecting\Persistence\DynamoCampaignExchangeRetriever'
     Prospecter\Core\Prospecting\Application\Port\NotedExchangeRetriever: '@App\Prospecting\Persistence\DynamoNotedExchangeRetriever'
     Prospecter\Core\Prospecting\Application\Port\ExchangeAttachmentsRetriever: '@App\Prospecting\Persistence\DynamoExchangeAttachmentsRetriever'
+    Prospecter\Core\Prospecting\Application\Port\ContactFollowUpRetriever: '@App\Prospecting\Persistence\DynamoContactFollowUpRetriever'
+    Prospecter\Core\Prospecting\Application\Port\ProspectingStatusesRetriever: '@App\Prospecting\Persistence\DynamoProspectingStatusesRetriever'
     Prospecter\Core\Prospecting\Application\Port\DesignatedOrganizationRetriever: '@App\Prospecting\Persistence\DynamoDesignatedOrganizationRetriever'
     Prospecter\Core\Prospecting\Application\Port\OrganizationSheetRetriever: '@App\Prospecting\Persistence\DynamoOrganizationSheetRetriever'
     Prospecter\Core\Prospecting\Application\Port\AccountFollowUpsRetriever: '@App\Prospecting\Persistence\DynamoAccountFollowUpsRetriever'

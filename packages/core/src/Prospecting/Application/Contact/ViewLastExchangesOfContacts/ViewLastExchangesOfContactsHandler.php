@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Contact\ViewLastExchangesOfContacts;
 
-use Prospecter\Core\Prospecting\Domain\Model\ContactFollowUp;
+use Prospecter\Core\Prospecting\Application\Port\ContactFollowUpRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Port\Prospectors;
-use Prospecter\Core\Prospecting\Domain\Repository\ContactFollowUpRepository;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
@@ -16,27 +15,15 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
  */
 final readonly class ViewLastExchangesOfContactsHandler implements QueryHandler
 {
-    public function __construct(private ContactFollowUpRepository $followUps, private Prospectors $prospectors)
+    public function __construct(private ContactFollowUpRetriever $contactFollowUpRetriever, private Prospectors $prospectors)
     {
     }
 
     public function __invoke(ViewLastExchangesOfContacts $query, ViewLastExchangesOfContactsOutput $output): void
     {
         $prospector = $this->prospectors->prospectorFrom(new MemberId($query->prospectorId));
-        $followUps = $this->followUps->ofContacts($prospector->accountId, array_map(static fn (string $id): ContactId => new ContactId($id), $query->personIds));
-        $lastExchanges = array_fill_keys($query->personIds, null);
+        $followUps = $this->contactFollowUpRetriever->ofContacts($prospector->accountId, array_map(static fn (string $id): ContactId => new ContactId($id), $query->personIds));
 
-        foreach ($followUps as $followUp) {
-            $lastExchanges[$followUp->contact()->value] = self::lastExchangeOf($followUp);
-        }
-
-        $output->present($lastExchanges);
-    }
-
-    private static function lastExchangeOf(ContactFollowUp $followUp): ?LastExchangeWithContact
-    {
-        $milestone = $followUp->lastExchange();
-
-        return null === $milestone ? null : new LastExchangeWithContact($milestone->at, $milestone->channel->value);
+        $output->present($followUps->lastExchangesOf($query->personIds));
     }
 }

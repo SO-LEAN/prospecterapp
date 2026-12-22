@@ -6,6 +6,8 @@ namespace App\Prospecting\Persistence;
 
 use App\Shared\Persistence\Hydrator;
 use App\Shared\Typed;
+use Prospecter\Core\Prospecting\Application\Contact\ContactFollowUpSheet;
+use Prospecter\Core\Prospecting\Application\Contact\ViewLastExchangesOfContacts\LastExchangeWithContact;
 use Prospecter\Core\Prospecting\Domain\Model\ContactFollowUp;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\Milestone;
@@ -34,6 +36,21 @@ final class ContactFollowUpDocument
             'status' => Typed::object($state['prospectingStatus'], ProspectingStatus::class)->value,
             'lastConversation' => FollowUpDocument::milestoneDocument(Typed::objectOrNull($state['lastConversation'], Milestone::class)),
         ];
+    }
+
+    /**
+     * Reads the facts a contact's sheet shows without restoring the follow-up (ADR 0088).
+     */
+    public static function sheet(mixed $document): ContactFollowUpSheet
+    {
+        $document = Typed::document($document);
+        $lastExchange = null === $document['lastExchange'] ? null : FollowUpDocument::milestone($document['lastExchange']);
+
+        return new ContactFollowUpSheet(
+            Typed::string($document['contact']),
+            Typed::string($document['status'] ?? ProspectingStatus::NeverContacted->value),
+            null === $lastExchange ? null : new LastExchangeWithContact($lastExchange->at, $lastExchange->channel->value),
+        );
     }
 
     public static function followUp(mixed $document): ContactFollowUp
