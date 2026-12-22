@@ -8,10 +8,6 @@ use Prospecter\Core\Campaigns\Domain\Exception\UnknownMember;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Port: the members who tag, and the account they tag for. It translates what Accounts publishes through its service
- * `ViewMembersService` (ADR 0045, 0089).
- */
 interface Taggers
 {
     /**
