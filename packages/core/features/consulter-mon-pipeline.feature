@@ -71,6 +71,11 @@ Fonctionnalité: Consulter mon pipeline
     Quand je consulte mon pipeline
     Alors l'étape "Découverte" en montre 20, en compte 25 et donne un lien vers la suite
 
+  Scénario: Une étape paginée compte et somme toutes ses opportunités
+    Soit 25 opportunités avec "Safran SA" à l'étape "Découverte", d'un TJM de 1000 € sur un jour
+    Quand je consulte mon pipeline
+    Alors l'étape "Découverte" en compte 25, pour un montant estimé de 25000 €
+
   Scénario: La suite d'une étape
     Soit 25 opportunités avec "Safran SA" à l'étape "Découverte"
     Quand je consulte la suite de l'étape "Découverte"

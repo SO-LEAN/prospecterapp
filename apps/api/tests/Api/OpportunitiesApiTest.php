@@ -313,6 +313,28 @@ class OpportunitiesApiTest extends ApiTestCase
         $this->assertSame(['id' => $safran, 'name' => 'Safran SA'], self::valueAt($discovery, 'opportunities', 0, 'organization'));
     }
 
+    public function testAnOpportunityOfThePipelineShowsItsDealAndItsInterlocutor(): void
+    {
+        $safran = $this->anOrganization('Safran SA');
+        $nicolas = $this->aContactOf($safran, 'Nicolas', 'Bonnet');
+        $id = self::stringAt($this->requestJson('POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => $safran, 'interlocutorId' => $nicolas, 'dailyRate' => 65000, 'days' => 60]), 'id');
+
+        $shown = self::valueAt($this->stageOfThePipeline('discovery'), 'opportunities', 0);
+        self::assertIsArray($shown);
+        unset($shown['_links']);
+
+        $this->assertSame([
+            'id' => $id,
+            'name' => 'Audit SI 2027',
+            'organization' => ['id' => $safran, 'name' => 'Safran SA'],
+            'interlocutor' => ['id' => $nicolas, 'name' => ['firstName' => 'Nicolas', 'lastName' => 'Bonnet']],
+            'dailyRate' => 65000,
+            'estimatedAmount' => 3900000,
+            'daysInStage' => 0,
+            'daysAsleep' => null,
+        ], $shown);
+    }
+
     public function testAnOpportunityOfThePipelineSaysHowLongItSleeps(): void
     {
         $this->keepTheKernel();

@@ -36,18 +36,26 @@ final class PipelineContext implements Context
 
     private ?Pipeline $pipeline = null;
 
-    /**
-     * Opened one minute apart, the last one first in its stage.
-     */
     #[Given(':count opportunités avec :organization à l\'étape :stage')]
     public function opportunitiesAtTheStage(int $count, string $organization, string $stage): void
+    {
+        $this->openOneMinuteApartAtTheStage($count, $organization, $stage, null);
+    }
+
+    #[Given(':count opportunités avec :organization à l\'étape :stage, d\'un TJM de :dailyRate € sur un jour')]
+    public function opportunitiesAtTheStageWorth(int $count, string $organization, string $stage, int $dailyRate): void
+    {
+        $this->openOneMinuteApartAtTheStage($count, $organization, $stage, $dailyRate * self::CENTS);
+    }
+
+    private function openOneMinuteApartAtTheStage(int $count, string $organization, string $stage, ?int $dailyRate): void
     {
         $member = $this->scenario->me()->id()->value;
 
         for ($rank = 1; $rank <= $count; ++$rank) {
             $this->application->itIs($this->application->now()->modify('+1 minute'));
             $id = $this->application->newIdentity();
-            $this->application->dispatch(new OpenOpportunity(memberId: $member, opportunityId: $id, name: 'Opportunité '.$rank, organizationId: $this->scenario->idOf($organization), exchangeId: null, endClientId: null, interlocutorId: null, dailyRate: null, startsOn: null, days: null, executedAt: $this->application->now()));
+            $this->application->dispatch(new OpenOpportunity(memberId: $member, opportunityId: $id, name: 'Opportunité '.$rank, organizationId: $this->scenario->idOf($organization), exchangeId: null, endClientId: null, interlocutorId: null, dailyRate: $dailyRate, startsOn: null, days: null === $dailyRate ? null : 1, executedAt: $this->application->now()));
             $this->application->dispatch(new MoveOpportunity(memberId: $member, opportunityId: $id, stage: (string) array_search($stage, self::STAGES, true), executedAt: $this->application->now()));
         }
     }
@@ -126,6 +134,14 @@ final class PipelineContext implements Context
         $pipelineStage = $this->stageNamed($stage);
 
         Expect::same([$shown, $count, array_last($pipelineStage->opportunities)?->id], [count($pipelineStage->opportunities), $pipelineStage->count, $pipelineStage->next]);
+    }
+
+    #[Then('l\'étape :stage en compte :count, pour un montant estimé de :amount €')]
+    public function theStageCountsAndSums(string $stage, int $count, int $amount): void
+    {
+        $pipelineStage = $this->stageNamed($stage);
+
+        Expect::same([$count, $amount * self::CENTS], [$pipelineStage->count, $pipelineStage->estimatedAmount]);
     }
 
     private function stageNamed(string $label): PipelineStage
