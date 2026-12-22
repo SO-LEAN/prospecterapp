@@ -28,8 +28,8 @@ use Prospecter\Core\SharedKernel\Domain\Link\ExternalReferences;
 use Tests\App\Base\ApiTestCase;
 
 /**
- * The organizations of an account that some clues may designate, read in the reservations and the search indexes
- * the repository writes, without restoring them (ADR 0088).
+ * An account's organizations that some clues may designate. They are read from the reservations and the search
+ * indexes that the repository writes, without restoring them (ADR 0088).
  */
 class DynamoIdentifiedOrganizationsRetrieverTest extends ApiTestCase
 {
@@ -86,26 +86,50 @@ class DynamoIdentifiedOrganizationsRetrieverTest extends ApiTestCase
         $this->assertEquals([IdentificationResponse::new()], $this->identified(self::aProspector(), new OrganizationClues(siret: self::SIRET)));
     }
 
-    public function testTheKeysDesignateEachOrganizationOnceTheSurestFirstNamedByItsEmailWithoutAName(): void
+    public function testSeveralKeysDesignateAnOrganizationOnce(): void
+    {
+        $prospector = self::aProspector();
+        $acme = $this->prospect($prospector, new LegalIdentity('ACME', siret: new Siret(self::SIRET)));
+        $this->changeContactDetails($acme, $prospector, ExternalReferences::designating([self::PAGE], Designated::Organization));
+
+        $this->assertEquals([IdentificationResponse::known(new CandidateResponse($acme->id()->value, 'ACME'))], $this->identified($prospector, new OrganizationClues(siret: self::SIRET, links: [self::PAGE])));
+    }
+
+    public function testTheOrganizationsTheKeysDesignateComeTheSurestKeyFirst(): void
+    {
+        $prospector = self::aProspector();
+        $globex = $this->prospect($prospector, new LegalIdentity('Globex'));
+        $this->changeContactDetails($globex, $prospector, ExternalReferences::none(), new Website('https://www.globex.test'));
+        $acme = $this->prospect($prospector, new LegalIdentity('ACME', siret: new Siret(self::SIRET)));
+
+        $identified = $this->identified($prospector, new OrganizationClues(siret: self::SIRET, website: 'https://globex.test'));
+
+        $this->assertEquals([IdentificationResponse::toConfirm([new CandidateResponse($acme->id()->value, 'ACME'), new CandidateResponse($globex->id()->value, 'Globex')])], $identified);
+    }
+
+    public function testAnOrganizationWithoutANameIsNamedByItsEmail(): void
     {
         $prospector = self::aProspector();
         $globex = $this->prospect($prospector, new LegalIdentity(), new ContactDetails(new Email('contact@globex.test')));
-        $this->changeContactDetails($globex, $prospector, ExternalReferences::none(), new Website('https://www.globex.test'), new Email('contact@globex.test'));
-        $acme = $this->prospect($prospector, new LegalIdentity('ACME', 'SAS', siret: new Siret(self::SIRET)));
-        $this->changeContactDetails($acme, $prospector, ExternalReferences::designating([self::PAGE], Designated::Organization));
 
-        $identified = $this->identified($prospector, new OrganizationClues(siret: self::SIRET, links: [self::PAGE], website: 'https://globex.test'));
-
-        $this->assertEquals([IdentificationResponse::toConfirm([new CandidateResponse($acme->id()->value, 'ACME SAS'), new CandidateResponse($globex->id()->value, 'contact@globex.test')])], $identified);
+        $this->assertEquals([IdentificationResponse::known(new CandidateResponse($globex->id()->value, 'contact@globex.test'))], $this->identified($prospector, new OrganizationClues(emails: ['contact@globex.test'])));
     }
 
-    public function testWithoutAKeyTheOrganizationsOfTheAccountNamedAlikeAreToConfirmThoseOfTheCityFirst(): void
+    public function testWithoutAKeyTheAccountsOrganizationsWithTheSameNameAreToConfirm(): void
+    {
+        $prospector = self::aProspector();
+        $acme = $this->prospect($prospector, new LegalIdentity('Acme', 'SARL'));
+        $this->prospect($prospector, new LegalIdentity('Acme Industries'));
+        $this->prospect(self::aProspector(), new LegalIdentity('Acme'));
+
+        $this->assertEquals([IdentificationResponse::toConfirm([new CandidateResponse($acme->id()->value, 'Acme SARL')])], $this->identified($prospector, new OrganizationClues(name: 'ACME s.a.s')));
+    }
+
+    public function testTheOrganizationsNamedAlikeInTheCluesCityComeFirst(): void
     {
         $prospector = self::aProspector();
         $lyon = $this->prospect($prospector, new LegalIdentity('Acme', 'SARL'), address: new Address(city: 'Lyon'));
         $paris = $this->prospect($prospector, new LegalIdentity('Acmé', 'SA'), address: new Address(city: 'Paris'));
-        $this->prospect($prospector, new LegalIdentity('Acme Industries'));
-        $this->prospect(self::aProspector(), new LegalIdentity('Acme'), address: new Address(city: 'Lyon'));
 
         $identified = $this->identified($prospector, new OrganizationClues(name: 'ACME s.a.s', city: 'lyon'));
 
@@ -133,9 +157,9 @@ class DynamoIdentifiedOrganizationsRetrieverTest extends ApiTestCase
         return $organization;
     }
 
-    private function changeContactDetails(Organization $organization, Prospector $prospector, ExternalReferences $references, ?Website $website = null, ?Email $email = null): void
+    private function changeContactDetails(Organization $organization, Prospector $prospector, ExternalReferences $references, ?Website $website = null): void
     {
-        $organization->changeContactDetails(new ContactDetails($email), new WebPresence($references, $website), $prospector->id, new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
+        $organization->changeContactDetails(new ContactDetails(), new WebPresence($references, $website), $prospector->id, new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
         self::service(OrganizationRepository::class)->save($organization);
     }
 }
