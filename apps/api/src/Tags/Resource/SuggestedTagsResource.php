@@ -6,12 +6,6 @@ namespace App\Tags\Resource;
 
 use OpenApi\Attributes as OA;
 
-/**
- * The tags proposed to the member's account (ADR 0138): the predefined tags by family, then the account's own tags. The
- * automatic tags are listed apart, to search by and never put by hand: for the contacts, the tags for how a contact is
- * reached, those of a contact's prospecting status, then the tags for where its organizations are (ADR 0142); for the
- * organizations, those of their prospecting status, then the tags for where they are (ADR 0138).
- */
 final readonly class SuggestedTagsResource
 {
     /**

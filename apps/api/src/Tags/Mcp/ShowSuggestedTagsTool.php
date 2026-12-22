@@ -14,9 +14,6 @@ use Prospecter\Core\Campaigns\Application\Tagging\ViewSuggestedTags\ViewSuggeste
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * `GET /api/tags`, for an AI (ADR 0163).
- */
 #[Adapts('api_tags')]
 final readonly class ShowSuggestedTagsTool
 {

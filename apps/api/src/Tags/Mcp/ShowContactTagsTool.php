@@ -11,9 +11,6 @@ use App\Tags\ContactTagsReader;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 
-/**
- * `GET /api/contacts/{id}/tags`, for an AI (ADR 0163).
- */
 #[Adapts('api_contacts_tags')]
 final readonly class ShowContactTagsTool
 {

@@ -10,10 +10,6 @@ use Prospecter\Core\Campaigns\Application\Tagging\ViewOrganizationTags\ViewOrgan
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * An organization's tags, as the API shows them. A controller calls it after a command, which returns nothing, to
- * answer with the fresh resource.
- */
 final readonly class TagsReader
 {
     public function __construct(

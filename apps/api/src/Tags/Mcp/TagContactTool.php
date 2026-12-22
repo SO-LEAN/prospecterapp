@@ -17,9 +17,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Campaigns\Application\Tagging\PutTags\PutTags;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * `POST /api/contacts/{id}/tags`, for an AI (ADR 0163).
- */
 #[Adapts('api_contacts_tag')]
 final readonly class TagContactTool
 {

@@ -13,10 +13,6 @@ use App\Tags\Resource\TagsLinksResource;
 use Prospecter\Core\Campaigns\Application\Port\ContactTagSources;
 use Prospecter\Core\Campaigns\Application\Tagging\ViewContactTags\ViewContactTagsOutput;
 
-/**
- * Presents one contact's tags as the API shows them. The presenter is an object of the call (ADR 0085). Only the
- * contact's own tags can be taken off, each by its name without its `#`.
- */
 final class ContactTagsResourcePresenter implements ViewContactTagsOutput
 {
     private const string MARK = '#';

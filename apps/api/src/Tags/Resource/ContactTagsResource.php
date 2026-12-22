@@ -7,10 +7,6 @@ namespace App\Tags\Resource;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-/**
- * Every tag a contact carries, each list sorted by name (ADR 0141). Its own tags are put on and taken off by hand. It
- * inherits tags from the organizations that name it. Its automatic tags come from how it is reached.
- */
 final readonly class ContactTagsResource
 {
     /**
