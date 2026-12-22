@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Identification\Input;
 
 use OpenApi\Attributes as OA;
-use Prospecter\Core\PersonalData\Application\Identification\IdentifyPersonsAndOrganizations\PersonAtOrganization;
 use Prospecter\Core\PersonalData\Application\Identification\PersonClues;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -39,14 +38,18 @@ final readonly class PersonCluesInput
     ) {
     }
 
-    public function atTheirOrganization(): PersonAtOrganization
+    /**
+     * @param list<string> $organizationIds the candidates for the organization they work for
+     */
+    public function clues(array $organizationIds): PersonClues
     {
-        return new PersonAtOrganization(new PersonClues(
+        return new PersonClues(
             firstName: $this->firstName,
             lastName: $this->lastName,
             links: $this->links,
             emails: $this->emails,
             phoneNumbers: $this->phoneNumbers,
-        ), $this->organization);
+            organizationIds: $organizationIds,
+        );
     }
 }

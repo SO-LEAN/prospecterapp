@@ -6,9 +6,7 @@ namespace App\Identification\Input;
 
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
-use Prospecter\Core\PersonalData\Application\Identification\IdentifyPersonsAndOrganizations\IdentifyPersonsAndOrganizations;
-use Prospecter\Core\PersonalData\Application\Identification\IdentifyPersonsAndOrganizations\PersonAtOrganization;
-use Prospecter\Core\PersonalData\Application\Identification\OrganizationClues;
+use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\OrganizationClues;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
@@ -37,12 +35,11 @@ final readonly class IdentificationInput
     ) {
     }
 
-    public function queryOf(string $readerId): IdentifyPersonsAndOrganizations
+    /**
+     * @return list<OrganizationClues>
+     */
+    public function organizationClues(): array
     {
-        return new IdentifyPersonsAndOrganizations(
-            $readerId,
-            array_map(static fn (PersonCluesInput $person): PersonAtOrganization => $person->atTheirOrganization(), $this->persons),
-            array_map(static fn (OrganizationCluesInput $organization): OrganizationClues => $organization->clues(), $this->organizations),
-        );
+        return array_map(static fn (OrganizationCluesInput $organization): OrganizationClues => $organization->clues(), $this->organizations);
     }
 }

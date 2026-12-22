@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Identification\Input;
 
 use OpenApi\Attributes as OA;
-use Prospecter\Core\PersonalData\Application\Identification\OrganizationClues;
+use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\OrganizationClues;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**

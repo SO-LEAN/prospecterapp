@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identification\Controller;
 
-use App\Identification\IdentificationsPresenter;
+use App\Identification\IdentificationComposition;
 use App\Identification\Input\IdentificationInput;
 use App\Identification\Resource\IdentificationsResource;
 use App\Security\User;
@@ -12,8 +12,6 @@ use App\Shared\JsonResponses;
 use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
-use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
-use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
@@ -28,7 +26,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_PROSPECTOR')]
 final readonly class IdentifyController
 {
-    public function __construct(#[Target] private QueryHandler $identifyPersonsAndOrganizations, private JsonResponses $jsonResponses)
+    public function __construct(private IdentificationComposition $identification, private JsonResponses $jsonResponses)
     {
     }
 
@@ -40,9 +38,6 @@ final readonly class IdentifyController
     #[OA\Response(response: 422, description: 'Invalid clues, or more than a hundred persons or organizations', content: new ProblemContent())]
     public function __invoke(#[MapRequestPayload] IdentificationInput $input, #[CurrentUser] User $user): JsonResponse
     {
-        $presenter = new IdentificationsPresenter();
-        $this->identifyPersonsAndOrganizations->__invoke($input->queryOf($user->memberId()), $presenter);
-
-        return $this->jsonResponses->of($presenter->resource);
+        return $this->jsonResponses->of($this->identification->identify($user->memberId(), $input));
     }
 }
