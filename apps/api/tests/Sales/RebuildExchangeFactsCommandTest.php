@@ -6,6 +6,10 @@ namespace Tests\App\Sales;
 
 use App\Demo\DemoData;
 use App\Shared\Typed;
+use Prospecter\Core\Sales\Domain\Model\ExchangeFact;
+use Prospecter\Core\Sales\Domain\Port\PublishedExchangeFacts;
+use Prospecter\Core\Sales\Domain\Repository\ExchangeFactRepository;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tests\App\Base\ApiTestCase;
@@ -14,22 +18,24 @@ class RebuildExchangeFactsCommandTest extends ApiTestCase
 {
     private const string FACTS = 'EXCHANGES#';
 
-    public function testTheRebuildKeepsEveryExchangeFactOfTheAccounts(): void
+    public function testTheRebuildKeepsEachExchangeFactAsProspectingGivesIt(): void
     {
         $this->loseTheFacts();
 
-        $this->assertStringContainsString('kept again in Sales for', $this->rebuild());
+        $this->assertStringContainsString('The exchanges\' facts are kept in Sales again for 1 account(s).', $this->rebuild());
 
-        $this->assertNotSame([], self::tableOf('sales')->scan(self::FACTS.DemoData::SOLEAN_IT));
+        $published = [...self::service(PublishedExchangeFacts::class)->of(new AccountId(DemoData::SOLEAN_IT))];
+        $this->assertNotSame([], $published);
+        $this->assertEquals($published, array_map(static fn (ExchangeFact $fact): ?ExchangeFact => self::service(ExchangeFactRepository::class)->find($fact->accountId, $fact->id), $published));
     }
 
-    public function testTheRebuildOfOneAccount(): void
+    public function testTheRebuildOfOneAccountKeepsNoOtherAccountsFacts(): void
     {
         $this->loseTheFacts();
 
-        $this->assertStringContainsString('for 1 account(s)', $this->rebuild(['--account' => DemoData::SOLEAN_IT]));
+        $this->assertStringContainsString('for 1 account(s)', $this->rebuild(['--account' => self::newIdentity()]));
 
-        $this->assertNotSame([], self::tableOf('sales')->scan(self::FACTS.DemoData::SOLEAN_IT));
+        $this->assertSame([], self::tableOf('sales')->scan(self::FACTS));
     }
 
     public function testARebuildWritesOnlySalesTable(): void
