@@ -236,6 +236,18 @@ Fonctionnalité: Le langage publié des contextes
     Quand un autre contexte demande à Prospecting où en est "Concurrent" avec "ACME", "Ada Lovelace" et "Grace Hopper"
     Alors Prospecting répond les statuts « Jamais contactée », « Jamais contacté » et « Jamais contacté »
 
+  Scénario: Prospecting dit où en est un compte avec chacune de plusieurs organisations
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et l'organisation "Globex" appartient à "SOLEAN IT"
+    Et nous sommes le 16/11/2026 à 10h00
+    Et je note un e-mail envoyé à "Ada Lovelace" le 15/11/2026 à 9h00
+    Quand un autre contexte demande à Prospecting où en est "SOLEAN IT" avec les organisations :
+      | ACME   |
+      | Globex |
+    Alors Prospecting répond les statuts des organisations :
+      | ACME   | Contactée        |
+      | Globex | Jamais contactée |
+
   Scénario: Prospecting nomme les organisations que prospecte un compte
     Soit l'organisation "Globex" appartient à "SOLEAN IT"
     Quand un autre contexte demande à Prospecting les noms, pour "SOLEAN IT", de :

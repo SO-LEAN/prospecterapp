@@ -359,6 +359,25 @@ final class PublishedLanguageContext implements Context
         );
     }
 
+    #[When('un autre contexte demande à Prospecting où en est :account avec les organisations :')]
+    public function anotherContextAsksTheStatusesOfOrganizations(string $account, TableNode $organizations): void
+    {
+        $this->statuses = $this->application->viewProspectingStatuses(new ViewProspectingStatuses(
+            $this->scenario->accountIdOf($account)->value,
+            array_map($this->scenario->idOf(...), $organizations->getColumn(0)),
+            [],
+        ));
+    }
+
+    #[Then('Prospecting répond les statuts des organisations :')]
+    public function prospectingAnswersTheStatusesOfOrganizations(TableNode $statuses): void
+    {
+        Expect::same(
+            array_combine(array_map($this->scenario->idOf(...), $statuses->getColumn(0)), array_map(Vocabulary::prospectingStatus(...), $statuses->getColumn(1))),
+            $this->statuses->organizations,
+        );
+    }
+
     #[When('un autre contexte demande à Prospecting les noms, pour :account, de :')]
     public function anotherContextAsksProspectingTheNames(string $account, TableNode $organizations): void
     {
