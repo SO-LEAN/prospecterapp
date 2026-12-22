@@ -10,12 +10,16 @@ use App\Shared\Persistence\ConditionFailed;
 use App\Shared\Persistence\DynamoUnitOfWork;
 use App\Shared\Persistence\Hydrator;
 use App\Shared\Typed;
+use Prospecter\Core\Prospecting\Application\Attachment\AttachmentFile;
 use Prospecter\Core\Prospecting\Application\Exchange\FirstCampaignExchange;
 use Prospecter\Core\Prospecting\Application\Port\CampaignExchangeRetriever;
+use Prospecter\Core\Prospecting\Application\Port\ExchangeAttachmentsRetriever;
 use Prospecter\Core\Prospecting\Application\Port\ExchangeIdsRetriever;
 use Prospecter\Core\Prospecting\Application\Port\NotedExchangeRetriever;
 use Prospecter\Core\Prospecting\Domain\Exception\ExchangeNotedMeanwhile;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownExchange;
+use Prospecter\Core\Prospecting\Domain\Model\Attachment;
+use Prospecter\Core\Prospecting\Domain\Model\AttachmentId;
 use Prospecter\Core\Prospecting\Domain\Model\CampaignId;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\ContactCorrespondent;
@@ -269,6 +273,23 @@ class DynamoExchangeRepositoryTest extends ApiTestCase
         $this->exchanges()->save($exchange);
 
         $this->assertNull($this->notedExchanges()->fingerprintedAs(new AccountId(self::newIdentity()), self::fingerprintOf($exchange)));
+    }
+
+    public function testTheFilesAttachedToAnExchangeAreReadWithoutRestoringIt(): void
+    {
+        $exchange = $this->noted('2026-10-10 09:00 UTC');
+        $attachment = new AttachmentId(self::newIdentity());
+        $exchange->attach(new Attachment($attachment, 'devis.pdf', 2048, 'application/pdf', 'private/devis'), by: $this->prospector->id, at: new \DateTimeImmutable(self::NOW));
+        $this->exchanges()->save($exchange);
+
+        $this->assertEquals([new AttachmentFile($attachment->value, 'devis.pdf', 'private/devis')], self::service(ExchangeAttachmentsRetriever::class)->of($exchange->id())->attachments);
+    }
+
+    public function testTheAttachmentsOfAnUnknownExchangeAreRefused(): void
+    {
+        $this->expectException(UnknownExchange::class);
+
+        self::service(ExchangeAttachmentsRetriever::class)->of(new ExchangeId(self::newIdentity()));
     }
 
     public function testTheRegistrationRefusesAFingerprintNotedMeanwhile(): void
