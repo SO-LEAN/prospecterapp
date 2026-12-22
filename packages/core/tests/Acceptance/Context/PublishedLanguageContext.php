@@ -773,6 +773,13 @@ final class PublishedLanguageContext implements Context
             'contact' => null === $exchange->contactId ? '' : $this->scenario->nameOfPerson(new PersonId($exchange->contactId)),
             'organisation' => (string) $exchange->organizationName,
         ], $this->heldExchanges));
+        Expect::same(array_column($expected, 'organisation'), array_map(fn (HeldExchangeResponse $exchange): string => null === $exchange->organizationId ? '' : $this->scenario->nameOf(new OrganizationId($exchange->organizationId)), $this->heldExchanges));
+    }
+
+    #[Then('Prospecting répond cet échange')]
+    public function prospectingAnswersThisExchange(): void
+    {
+        Expect::same([$this->scenario->theExchange()], array_map(static fn (HeldExchangeResponse $exchange): string => $exchange->exchangeId, $this->heldExchanges));
     }
 
     /**

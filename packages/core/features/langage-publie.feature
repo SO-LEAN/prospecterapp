@@ -329,8 +329,21 @@ Fonctionnalité: Le langage publié des contextes
     Alors Prospecting répond l'échange :
       | titulaire | statut  | canal       | moment           | durée  | lieu          | lien | contact      | organisation |
       | moi       | À venir | Rendez-vous | 17/11/2026 14:00 | 60 min | Café de Flore |      | Ada Lovelace | ACME         |
+    Et Prospecting répond cet échange
     Quand un autre contexte demande à Prospecting, de "Concurrent", cet échange et un échange inconnu
     Alors Prospecting ne répond aucun échange
+
+  Scénario: Prospecting nomme un échange par la raison sociale de son organisation, sans sa forme juridique
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et nous sommes le 13/11/2026 à 10h00
+    Et j'ai planifié un appel avec "Ada Lovelace" le 17/11/2026 à 14h00
+    Et je révise l'identité de "ACME" :
+      | raison sociale  | ACME |
+      | forme juridique | SAS  |
+    Quand un autre contexte demande à Prospecting, de "SOLEAN IT", cet échange et un échange inconnu
+    Alors Prospecting répond l'échange :
+      | titulaire | statut  | canal | moment           | durée  | lieu | lien | contact      | organisation |
+      | moi       | À venir | Appel | 17/11/2026 14:00 | 30 min |      |      | Ada Lovelace | ACME         |
 
   Scénario: Prospecting dit un échange avec l'organisation elle-même, sans contact
     Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
@@ -388,6 +401,9 @@ Fonctionnalité: Le langage publié des contextes
     Et j'ai planifié un appel avec "Ada Lovelace" le 17/11/2026 à 14h00
     Quand un autre contexte demande à Prospecting, de "SOLEAN IT", cet échange et un échange inconnu
     Alors Prospecting répond que cet échange est gardé pour "ACME" et "Globex"
+    Et Prospecting répond l'échange :
+      | titulaire | statut  | canal | moment           | durée  | lieu | lien | contact      | organisation |
+      | moi       | À venir | Appel | 17/11/2026 14:00 | 30 min |      |      | Ada Lovelace | ACME         |
     Quand "ACME" n'est plus prospectée, l'échange encore gardé pour elle
     Et un autre contexte demande à Prospecting, de "SOLEAN IT", cet échange et un échange inconnu
     Alors Prospecting répond que cet échange est gardé pour "Globex"
