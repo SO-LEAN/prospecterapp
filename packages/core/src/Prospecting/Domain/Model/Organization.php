@@ -30,6 +30,7 @@ use Prospecter\Core\Prospecting\Domain\Exception\NotAContact;
 use Prospecter\Core\Prospecting\Domain\Exception\NotASuspectedDuplicate;
 use Prospecter\Core\Prospecting\Domain\Exception\OrganizationWithoutNameNorEmail;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
+use Prospecter\Core\Prospecting\Domain\Rule\AccountOrganizations;
 use Prospecter\Core\Prospecting\Domain\Rule\OrganizationPossibilities;
 use Prospecter\Core\Prospecting\Domain\Service\OrphanContacts;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
@@ -299,7 +300,7 @@ final class Organization implements ReleasesEvents
 
     public function isProspectedBy(AccountId $accountId): bool
     {
-        return $this->accountId->equals($accountId);
+        return AccountOrganizations::include($accountId, $this->accountId);
     }
 
     public function reviseLegalIdentity(LegalIdentity $legalIdentity, MemberId $by, \DateTimeImmutable $at): void
