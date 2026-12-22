@@ -17,7 +17,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * When the worker keeps the same fact meanwhile and cancels the write, the rebuild starts again, three times at most.
  * The facts replace each other by revision, so nothing waits (ADR 0141).
  */
-#[AsCommand(name: 'app:sales:exchange-facts:rebuild', description: 'Keep again in Sales the facts of the exchanges, as Prospecting gives them, for every account or for one')]
+#[AsCommand(name: 'app:sales:exchange-facts:rebuild', description: 'Keep each exchange\'s fact in Sales again, as Prospecting gives it, for every account or for one')]
 final readonly class RebuildExchangeFactsCommand
 {
     private const int RETRIES_OF_A_CONFLICT = 3;
@@ -29,7 +29,7 @@ final readonly class RebuildExchangeFactsCommand
     public function __invoke(SymfonyStyle $io, #[Option(description: 'The account to rebuild. Without it, every account is rebuilt')] ?string $account = null): int
     {
         $this->rebuildStartingAgainOnAConflict($io, $account);
-        $io->success(sprintf('The exchanges\' facts are kept again in Sales for %d account(s).', null === $account ? iterator_count($this->accounts->all()) : 1));
+        $io->success(sprintf('The exchanges\' facts are kept in Sales again for %d account(s).', null === $account ? iterator_count($this->accounts->all()) : 1));
 
         return Command::SUCCESS;
     }
