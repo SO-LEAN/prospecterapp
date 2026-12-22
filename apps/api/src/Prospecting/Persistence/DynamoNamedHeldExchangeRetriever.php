@@ -41,10 +41,20 @@ final readonly class DynamoNamedHeldExchangeRetriever implements NamedHeldExchan
      */
     private function named(array $exchanges): array
     {
-        $names = $this->namesOf(array_values(array_unique(array_merge([], ...array_map(static fn (HeldExchange $exchange): array => $exchange->organizationIds, $exchanges)))));
+        $names = $this->namesOf(self::organizationIdsOf($exchanges));
         $named = array_map(static fn (HeldExchange $exchange): NamedHeldExchange => self::namedBy($exchange, $names), $exchanges);
 
         return array_values(array_filter($named, static fn (NamedHeldExchange $exchange): bool => $exchange->isStillKept()));
+    }
+
+    /**
+     * @param list<HeldExchange> $exchanges
+     *
+     * @return list<string>
+     */
+    private static function organizationIdsOf(array $exchanges): array
+    {
+        return array_values(array_unique(array_merge([], ...array_map(static fn (HeldExchange $exchange): array => $exchange->organizationIds, $exchanges))));
     }
 
     /**
