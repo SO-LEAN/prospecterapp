@@ -17,6 +17,10 @@ Fonctionnalité: Télécharger une pièce jointe d'un échange
   Scénario: Le fichier se télécharge tel qu'il a été joint
     Alors je télécharge "planning.xlsx" tel que je l'ai joint
 
+  Scénario: Chaque fichier joint au même échange se télécharge tel qu'il a été joint
+    Soit "devis.pdf" est joint à cet échange
+    Alors je télécharge "devis.pdf" tel que je l'ai joint
+
   Scénario: Sans le droit aux données personnelles, les pièces jointes sont cachées
     Soit je suis connecté en tant que prospecteur de "SOLEAN IT" sans le droit aux données personnelles
     Quand je télécharge "planning.xlsx"
