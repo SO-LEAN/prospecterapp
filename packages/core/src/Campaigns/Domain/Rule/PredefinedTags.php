@@ -7,10 +7,6 @@ namespace Prospecter\Core\Campaigns\Domain\Rule;
 use Prospecter\Core\Campaigns\Domain\Model\Tag;
 use Prospecter\Core\Campaigns\Domain\Model\TagFamily;
 
-/**
- * The tags that Prospecter proposes to every account, by family, in the order proposed. They are only suggestions: an
- * account's tag may have the same value (ADR 0138).
- */
 final readonly class PredefinedTags
 {
     private const array BY_FAMILY = [
@@ -23,7 +19,7 @@ final readonly class PredefinedTags
     ];
 
     /**
-     * @return array<string, list<string>> each family's tags, written with their `#`
+     * @return array<string, list<string>>
      */
     #[\NoDiscard]
     public static function byFamily(): array
