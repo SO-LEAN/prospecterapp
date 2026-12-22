@@ -15,11 +15,14 @@ use Prospecter\Core\Prospecting\Application\Port\ProspectedOrganizationsRetrieve
 use Prospecter\Core\Sales\Application\Facts\ListOpportunityFacts\ListOpportunityFactsHandler;
 use Prospecter\Core\SharedKernel\Application\Port\UnitOfWork;
 use Tests\Core\Double\InMemoryContactFollowUpRepository;
+use Tests\Core\Double\InMemoryContactsTemperaturesRetriever;
+use Tests\Core\Double\InMemoryContactsToAttachRetriever;
 use Tests\Core\Double\InMemoryDatabase;
 use Tests\Core\Double\InMemoryFollowUpRepository;
 use Tests\Core\Double\InMemoryFollowUpSourceRetriever;
 use Tests\Core\Double\InMemoryHeldExchangeRetriever;
 use Tests\Core\Double\InMemoryOpportunityFactsRetriever;
+use Tests\Core\Double\InMemoryOrganizationOfContactRetriever;
 use Tests\Core\Double\InMemoryOrganizationRepository;
 use Tests\Core\Double\InMemoryToDoListRetriever;
 use Tests\Core\Double\SalesReportedOpportunities;
@@ -81,7 +84,7 @@ final class RebuildFollowUpsHandlerTest extends TestCase
                 yield '01960000-0000-7000-8000-000000000006' => RebuildFollowUpsHandlerTest::ACCOUNT;
             }
         };
-        $contactTracker = new ContactFollowUpTracker(new InMemoryFollowUpSourceRetriever($database), new LatestExchanges(new InMemoryHeldExchangeRetriever($database)), new InMemoryContactFollowUpRepository($database), new SynchronousEvents());
+        $contactTracker = new ContactFollowUpTracker(new InMemoryFollowUpSourceRetriever($database), new LatestExchanges(new InMemoryHeldExchangeRetriever($database)), new InMemoryContactFollowUpRepository($database), new InMemoryOrganizationOfContactRetriever($database), new InMemoryContactsToAttachRetriever($database), new InMemoryContactsTemperaturesRetriever($database), new SynchronousEvents());
 
         return new RebuildFollowUpsHandler($organizations, $tracker, $units, new SalesReportedOpportunities(new ListOpportunityFactsHandler(new InMemoryOpportunityFactsRetriever($database))), $contacts, $contactTracker);
     }

@@ -16,7 +16,6 @@ use Prospecter\Core\PersonalData\Application\Contact\ContactPage;
 use Prospecter\Core\PersonalData\Application\Contact\ForgetContact\ForgetContact;
 use Prospecter\Core\PersonalData\Application\Contact\ForgetContactLeftUnattached\ForgetContactLeftUnattached;
 use Prospecter\Core\PersonalData\Application\Contact\ForgetContactLeftWithoutOrganization\ForgetContactLeftWithoutOrganization;
-use Prospecter\Core\PersonalData\Application\Contact\SearchContacts\ByTemperature;
 use Prospecter\Core\PersonalData\Application\Contact\SearchContacts\SearchContacts;
 use Prospecter\Core\PersonalData\Application\Duplicate\DismissPossibleDuplicate\DismissPossibleDuplicate;
 use Prospecter\Core\PersonalData\Application\Person\ChangeJobTitle\ChangeJobTitle;
@@ -28,6 +27,7 @@ use Prospecter\Core\PersonalData\Application\Person\ViewPersons\ViewPersons;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\PersonalData\Application\PossibleDuplicate;
 use Prospecter\Core\PersonalData\Contract\Event\ContactCollected;
+use Prospecter\Core\PersonalData\Contract\Service\WhichContactsAreFoundBy\WhichContactsAreFoundBy;
 use Prospecter\Core\PersonalData\Domain\Event\DuplicateSuspicionLifted;
 use Prospecter\Core\PersonalData\Domain\Model\ContactCard;
 use Prospecter\Core\PersonalData\Domain\Model\NewContact;
@@ -36,6 +36,8 @@ use Prospecter\Core\PersonalData\Domain\Model\Person;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\PersonName;
 use Prospecter\Core\PersonalData\Domain\Model\Title;
+use Prospecter\Core\Prospecting\Application\Contact\TrackContactFollowUp\TrackContactFollowUp;
+use Prospecter\Core\Prospecting\Contract\Service\ArrangeContacts\ArrangeContacts;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
@@ -60,6 +62,9 @@ final class PersonalDataContext implements Context
     private ?int $foundInAll = null;
     private ?SearchContactsByTags $searchedByTags = null;
     private ?SearchContacts $searched = null;
+
+    /** @var array{ArrangeContacts, string}|null the listing asked, and the name searched */
+    private ?array $arranged = null;
     /** @var array<string, PersonCard>|null */
     private ?array $batch = null;
 
@@ -162,6 +167,16 @@ final class PersonalDataContext implements Context
         $prospect->addContact(new ContactId($contact->id()->value), by: $this->scenario->managerOf($prospect), at: $this->application->now());
         $this->application->organizations->save($prospect);
         $this->scenario->rememberPerson($name, $contact->id());
+        $this->trackTheStandingOf($prospect->accountId()->value, $contact->id()->value);
+    }
+
+    /**
+     * Saving an organization delivers none of its events: this runs what the contact's addition triggers, so that the
+     * contacts' list shows the contact.
+     */
+    private function trackTheStandingOf(string $accountId, string $contactId): void
+    {
+        $this->application->dispatch(new TrackContactFollowUp($accountId, $contactId, null, $this->application->now()));
     }
 
     #[When('j\'enregistre le contact :name pour :organization :')]
@@ -274,13 +289,13 @@ final class PersonalDataContext implements Context
     #[When('je liste mes contacts sans ceux des autres membres')]
     public function iListMyContactsWithoutThoseOfOthers(): void
     {
-        $this->found = $this->application->searchContacts(new SearchContacts($this->application->signedIn(), withoutOthersContacts: true));
+        $this->arrange(new ArrangeContacts($this->application->signedIn(), $this->application->now(), withoutOthersContacts: true));
     }
 
     #[When('je liste mes contacts par tranches de :max sans ceux des autres membres')]
     public function iListMyContactsBySlicesWithoutThoseOfOthers(int $max): void
     {
-        $this->search(new SearchContacts($this->application->signedIn(), max: $max, withoutOthersContacts: true));
+        $this->arrange(new ArrangeContacts($this->application->signedIn(), $this->application->now(), withoutOthersContacts: true, max: $max));
     }
 
     #[When('je cherche :text dans mes contacts')]
@@ -292,57 +307,49 @@ final class PersonalDataContext implements Context
     #[When('je cherche :text dans mes contacts sans ceux des autres membres')]
     public function iSearchMyContactsWithoutThoseOfOthers(string $text): void
     {
-        $this->found = $this->application->searchContacts(new SearchContacts($this->application->signedIn(), query: $text, withoutOthersContacts: true));
+        $this->arrange(new ArrangeContacts($this->application->signedIn(), $this->application->now(), withoutOthersContacts: true), $text);
     }
 
     #[When('/^je liste mes contacts de température (?<temperatures>« .+ »)$/')]
     public function iListMyContactsWithTheTemperatures(string $temperatures): void
     {
-        $this->search(new SearchContacts($this->application->signedIn(), byTemperature: $this->byTemperature(temperatures: self::temperatures($temperatures))));
+        $this->arrange(new ArrangeContacts($this->application->signedIn(), $this->application->now(), temperatures: self::temperatures($temperatures)));
     }
 
     #[When('/^je liste mes contacts de température (?<temperatures>« .+ ») par tranches de (?<max>\\d+)$/')]
     public function iListMyContactsWithTheTemperaturesBySlicesOf(string $temperatures, string $max): void
     {
-        $this->search(new SearchContacts($this->application->signedIn(), max: (int) $max, byTemperature: $this->byTemperature(temperatures: self::temperatures($temperatures))));
+        $this->arrange(new ArrangeContacts($this->application->signedIn(), $this->application->now(), temperatures: self::temperatures($temperatures), max: (int) $max));
     }
 
     #[When('/^je cherche "(?<text>[^"]+)" parmi mes contacts de température (?<temperatures>« .+ »)$/')]
     public function iSearchAmongMyContactsWithTheTemperatures(string $text, string $temperatures): void
     {
-        $this->search(new SearchContacts($this->application->signedIn(), query: $text, byTemperature: $this->byTemperature(temperatures: self::temperatures($temperatures))));
+        $this->arrange(new ArrangeContacts($this->application->signedIn(), $this->application->now(), temperatures: self::temperatures($temperatures)), $text);
     }
 
     #[When('je liste mes contacts du plus froid au plus chaud')]
     public function iListMyContactsFromTheColdest(): void
     {
-        $this->search(new SearchContacts($this->application->signedIn(), byTemperature: $this->byTemperature('coldest')));
+        $this->arrange(new ArrangeContacts($this->application->signedIn(), $this->application->now(), 'coldest'));
     }
 
     #[When('je liste mes contacts du plus froid au plus chaud sans ceux des autres membres')]
     public function iListMyContactsFromTheColdestWithoutThoseOfOthers(): void
     {
-        $this->search(new SearchContacts($this->application->signedIn(), withoutOthersContacts: true, byTemperature: $this->byTemperature('coldest')));
+        $this->arrange(new ArrangeContacts($this->application->signedIn(), $this->application->now(), 'coldest', withoutOthersContacts: true));
     }
 
     #[When('je liste mes contacts du plus froid au plus chaud par tranches de :max')]
     public function iListMyContactsFromTheColdestBySlicesOf(int $max): void
     {
-        $this->search(new SearchContacts($this->application->signedIn(), max: $max, byTemperature: $this->byTemperature('coldest')));
+        $this->arrange(new ArrangeContacts($this->application->signedIn(), $this->application->now(), 'coldest', max: $max));
     }
 
     #[When('je liste mes contacts du plus chaud au plus froid')]
     public function iListMyContactsFromTheWarmest(): void
     {
-        $this->search(new SearchContacts($this->application->signedIn(), byTemperature: $this->byTemperature('warmest')));
-    }
-
-    /**
-     * @param list<string> $temperatures
-     */
-    private function byTemperature(string $order = 'newest', array $temperatures = []): ByTemperature
-    {
-        return new ByTemperature($this->application->now(), $order, $temperatures);
+        $this->arrange(new ArrangeContacts($this->application->signedIn(), $this->application->now(), 'warmest'));
     }
 
     /**
@@ -375,7 +382,14 @@ final class PersonalDataContext implements Context
     public function iAskTheNextSlice(): void
     {
         if (null !== $this->searched) {
-            $this->search(new SearchContacts($this->searched->readerId, $this->searched->query, Expect::present($this->found?->next, 'A next slice was expected'), $this->searched->max, $this->searched->withoutOthersContacts, $this->searched->byTemperature));
+            $this->search(new SearchContacts($this->searched->readerId, $this->searched->query, Expect::present($this->found?->next, 'A next slice was expected'), $this->searched->max));
+
+            return;
+        }
+
+        if (null !== $this->arranged) {
+            [$arranged, $text] = $this->arranged;
+            $this->arrange(self::arrangement($arranged, $arranged->personIds, Expect::present($this->found?->next, 'A next slice was expected')), $text);
 
             return;
         }
@@ -395,6 +409,31 @@ final class PersonalDataContext implements Context
     {
         $this->searched = $query;
         $this->found = $this->application->searchContacts($query);
+    }
+
+    /**
+     * Composes the two contexts as the API does. PersonalData finds the persons by their name when a text is searched,
+     * Prospecting lists the contacts in the order asked, and PersonalData reads them.
+     */
+    private function arrange(ArrangeContacts $query, string $text = ''): void
+    {
+        $this->arranged = [$query, $text];
+        $personIds = '' === $text ? null : $this->application->whichContactsAreFoundBy(new WhichContactsAreFoundBy($query->memberId, $text));
+        $arranged = $this->application->arrangeContacts(self::arrangement($query, $personIds, $query->after));
+        $this->found = null;
+
+        if (null !== $arranged) {
+            $read = $this->application->viewPersons(new ViewPersons($query->memberId, $arranged->personIds)) ?? [];
+            $this->found = new ContactPage(array_values(array_filter(array_map(static fn (string $id): ?PersonCard => $read[$id] ?? null, $arranged->personIds))), $arranged->next, []);
+        }
+    }
+
+    /**
+     * @param list<string>|null $personIds
+     */
+    private static function arrangement(ArrangeContacts $query, ?array $personIds, ?string $after): ArrangeContacts
+    {
+        return new ArrangeContacts($query->memberId, $query->asOf, $query->order, $query->temperatures, $query->withoutOthersContacts, $after, $query->max, $personIds);
     }
 
     private function searchByTags(SearchContactsByTags $query): void

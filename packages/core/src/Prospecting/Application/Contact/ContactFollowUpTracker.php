@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Contact;
 
+use Prospecter\Core\Prospecting\Application\Contact\ViewOrganizationsOfContacts\OrganizationOfContact;
 use Prospecter\Core\Prospecting\Application\LatestExchanges;
 use Prospecter\Core\Prospecting\Application\Port\ContactFollowUpSourceRetriever;
+use Prospecter\Core\Prospecting\Application\Port\ContactsTemperaturesRetriever;
+use Prospecter\Core\Prospecting\Application\Port\ContactsToAttachRetriever;
+use Prospecter\Core\Prospecting\Application\Port\OrganizationOfContactRetriever;
 use Prospecter\Core\Prospecting\Contract\Event\ContactStatusChanged;
 use Prospecter\Core\Prospecting\Domain\Model\ContactFollowUp;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
+use Prospecter\Core\Prospecting\Domain\Model\ContactStanding;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Repository\ContactFollowUpRepository;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
@@ -25,6 +30,9 @@ final readonly class ContactFollowUpTracker
         private ContactFollowUpSourceRetriever $sources,
         private LatestExchanges $latestExchanges,
         private ContactFollowUpRepository $followUps,
+        private OrganizationOfContactRetriever $organizationsOfContacts,
+        private ContactsToAttachRetriever $contactsToAttach,
+        private ContactsTemperaturesRetriever $temperatures,
         private Events $events,
     ) {
     }
@@ -32,11 +40,24 @@ final readonly class ContactFollowUpTracker
     public function track(AccountId $accountId, ContactId $contact, \DateTimeImmutable $asOf, ?ExchangeId $trigger = null): void
     {
         $kept = $this->followUps->ofContacts($accountId, [$contact])[0] ?? null;
-        $followUp = ContactFollowUp::of($accountId, $contact, $this->latestExchanges->tracked($accountId, $this->sources->exchangesWith($accountId, $contact), $trigger));
+        $followUp = ContactFollowUp::of($accountId, $contact, $this->latestExchanges->tracked($accountId, $this->sources->exchangesWith($accountId, $contact), $trigger), $this->standingOf($accountId, $contact, $kept?->standing(), $asOf));
         $this->followUps->save($followUp);
 
         if ($followUp->changesTheStatusOf($kept)) {
             $this->events->publish(new ContactStatusChanged($accountId->value, $contact->value, $followUp->prospectingStatus()->value, $asOf));
         }
+    }
+
+    /**
+     * The account knows a contact since the earliest attachment to one of its organizations, an attachment without a
+     * moment counting as the oldest, or since the moment it tracks them waiting to be attached.
+     */
+    private function standingOf(AccountId $accountId, ContactId $contact, ?ContactStanding $kept, \DateTimeImmutable $asOf): ?ContactStanding
+    {
+        $attachments = array_map(static fn (OrganizationOfContact $organization): \DateTimeImmutable => $organization->attachedAt ?? new \DateTimeImmutable('@0'), $this->organizationsOfContacts->ofNamedContacts([$contact], $accountId)[$contact->value] ?? []);
+        $holder = $this->contactsToAttach->holdersOf([$contact], $accountId)->holders[$contact->value] ?? null;
+        $knownSince = [] === $attachments ? (null === $holder ? null : $asOf) : min($attachments);
+
+        return ContactStanding::from($kept, $knownSince, $holder, in_array($contact->value, $this->temperatures->of($accountId, [$contact])->interlocutorsOfOpenOpportunities, true));
     }
 }

@@ -93,17 +93,6 @@ Fonctionnalité: Rechercher mes contacts
     Alors la liste des contacts affiche :
       | prénom | nom |
 
-  Scénario: Je masque les contacts à rattacher que détient un autre membre, que je ne pourrais pas traiter
-    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
-    Et "Edsger Dijkstra" (edsger@acme.test) a pris une visio avec moi le 20/11/2026 à 14h00
-    Et je suis connecté en tant qu'un autre prospecteur de "SOLEAN IT"
-    Quand je liste mes contacts sans ceux des autres membres
-    Alors la liste des contacts affiche :
-      | prénom | nom      |
-      | Alan   | Turing   |
-      | Grace  | Hopper   |
-      | Ada    | Lovelace |
-
   Scénario: Sans l'option qui les masque, je vois les contacts à rattacher que détient un autre membre
     Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
     Et "Edsger Dijkstra" (edsger@acme.test) a pris une visio avec moi le 20/11/2026 à 14h00
@@ -115,50 +104,3 @@ Fonctionnalité: Rechercher mes contacts
       | Alan   | Turing   |
       | Grace  | Hopper   |
       | Ada    | Lovelace |
-
-  Scénario: Quand je masque les contacts des autres membres, je garde ceux que je détiens
-    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
-    Et "Edsger Dijkstra" (edsger@acme.test) a pris une visio avec moi le 20/11/2026 à 14h00
-    Quand je liste mes contacts sans ceux des autres membres
-    Alors la liste des contacts affiche :
-      | prénom | nom      |
-      | Edsger | Dijkstra |
-      | Alan   | Turing   |
-      | Grace  | Hopper   |
-      | Ada    | Lovelace |
-
-  Scénario: Je cherche dans mes contacts sans ceux des autres membres
-    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
-    Et "Ada Byron" (ada.byron@acme.test) a pris une visio avec moi le 20/11/2026 à 14h00
-    Et je suis connecté en tant qu'un autre prospecteur de "SOLEAN IT"
-    Quand je cherche "Ada" dans mes contacts sans ceux des autres membres
-    Alors la liste des contacts affiche :
-      | prénom | nom      |
-      | Ada    | Lovelace |
-
-  Scénario: Une tranche dont je masque des contacts se complète des suivants
-    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
-    Et "Edsger Dijkstra" (edsger@acme.test) a pris une visio avec moi le 20/11/2026 à 14h00
-    Et je suis connecté en tant qu'un autre prospecteur de "SOLEAN IT"
-    Quand je liste mes contacts par tranches de 2 sans ceux des autres membres
-    Alors la liste des contacts affiche :
-      | prénom | nom    |
-      | Alan   | Turing |
-      | Grace  | Hopper |
-    Quand je demande la tranche suivante
-    Alors la liste des contacts affiche :
-      | prénom | nom      |
-      | Ada    | Lovelace |
-    Et c'est la dernière tranche
-
-  Scénario: Une tranche dont je masque un contact garde ceux qu'elle a lus et se complète des suivants
-    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
-    Et "Edsger Dijkstra" (edsger@acme.test) a pris une visio avec moi le 20/11/2026 à 14h00
-    Et je suis connecté en tant qu'un autre prospecteur de "SOLEAN IT"
-    Quand je liste mes contacts par tranches de 3 sans ceux des autres membres
-    Alors la liste des contacts affiche :
-      | prénom | nom      |
-      | Alan   | Turing   |
-      | Grace  | Hopper   |
-      | Ada    | Lovelace |
-    Et c'est la dernière tranche

@@ -181,6 +181,13 @@
     "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\TrackContactFollowUpPolicy",
     "inbox": false
   },
+  "prospecting-track-contact-standing": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["ContactAdded.v1", "ContactsLeftWithoutOrganization.v1", "InterlocutorsOfOpenOpportunitiesChanged.v1", "ContactToAttachMet.v1", "ContactToAttachAttached.v1", "ContactToAttachTransferred.v1", "ContactToAttachHandedOver.v1", "UnattachedContactErased.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\TrackContactStandingPolicy",
+    "inbox": false
+  },
   "prospecting-track-won-opportunity": {
     "context": "prospecting",
     "sources": ["prospecter.sales"],

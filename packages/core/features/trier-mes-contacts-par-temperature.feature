@@ -1,5 +1,5 @@
 # language: fr
-@SearchContacts @RankContactsByTemperature
+@ArrangeContacts
 Fonctionnalité: Trier et filtrer mes contacts par température
   En tant que prospecteur
   Je veux voir d'abord les contacts qui refroidissent
@@ -115,3 +115,101 @@ Fonctionnalité: Trier et filtrer mes contacts par température
     Quand je demande la tranche suivante
     Alors la liste des contacts est vide
     Et c'est la dernière tranche
+
+  Scénario: Du plus chaud au plus froid, les contacts sans conversation en dernier, le plus récemment connu d'abord
+    Soit le contact "Léa Petit" de "Safran"
+    Quand je liste mes contacts du plus chaud au plus froid
+    Alors la liste des contacts affiche :
+      | prénom  | nom    |
+      | Nicolas | Bonnet |
+      | Julie   | Martin |
+      | Léa     | Petit  |
+      | Paul    | Durand |
+
+  Scénario: À température égale, la conversation la plus ancienne d'abord du plus froid au plus chaud
+    Soit le contact "Marc Leroy" de "Safran"
+    Et j'ai noté un appel envoyé à "Marc Leroy" le 01/07/2026 à 9h00
+    Quand je liste mes contacts du plus froid au plus chaud
+    Alors la liste des contacts affiche :
+      | prénom  | nom    |
+      | Paul    | Durand |
+      | Julie   | Martin |
+      | Marc    | Leroy  |
+      | Nicolas | Bonnet |
+
+  Scénario: À température égale, la conversation la plus récente d'abord du plus chaud au plus froid
+    Soit le contact "Marc Leroy" de "Safran"
+    Et j'ai noté un appel envoyé à "Marc Leroy" le 01/07/2026 à 9h00
+    Quand je liste mes contacts du plus chaud au plus froid
+    Alors la liste des contacts affiche :
+      | prénom  | nom    |
+      | Nicolas | Bonnet |
+      | Marc    | Leroy  |
+      | Julie   | Martin |
+      | Paul    | Durand |
+
+  Scénario: Du plus froid au plus chaud, à conversation au même moment, le plus récemment connu d'abord
+    Soit nous sommes le 01/12/2026 à 11h00
+    Et le contact "Marc Leroy" de "Safran"
+    Et j'ai noté un appel envoyé à "Marc Leroy" le 02/06/2026 à 9h00
+    Quand je liste mes contacts du plus froid au plus chaud
+    Alors la liste des contacts affiche :
+      | prénom  | nom    |
+      | Paul    | Durand |
+      | Marc    | Leroy  |
+      | Julie   | Martin |
+      | Nicolas | Bonnet |
+
+  Scénario: Du plus chaud au plus froid, à conversation au même moment, le plus récemment connu d'abord
+    Soit nous sommes le 01/12/2026 à 11h00
+    Et le contact "Marc Leroy" de "Safran"
+    Et j'ai noté un appel envoyé à "Marc Leroy" le 02/06/2026 à 9h00
+    Quand je liste mes contacts du plus chaud au plus froid
+    Alors la liste des contacts affiche :
+      | prénom  | nom    |
+      | Nicolas | Bonnet |
+      | Marc    | Leroy  |
+      | Julie   | Martin |
+      | Paul    | Durand |
+
+  Scénario: Parmi les plus chauds, le plus récemment connu d'abord
+    Soit le contact "Marc Leroy" de "Safran"
+    Et j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran" et le contact "Julie Martin"
+    Et j'ai ouvert l'opportunité "Migration 2027" avec "Safran" et le contact "Marc Leroy"
+    Quand je liste mes contacts du plus chaud au plus froid
+    Alors la liste des contacts affiche :
+      | prénom  | nom    |
+      | Marc    | Leroy  |
+      | Julie   | Martin |
+      | Nicolas | Bonnet |
+      | Paul    | Durand |
+
+  Scénario: Une opportunité perdue ne réchauffe plus son interlocuteur
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran" et le contact "Paul Durand"
+    Quand je perds "Audit SI 2027" pour la raison "Prix", avec le commentaire "Trop cher"
+    Et je liste mes contacts du plus chaud au plus froid
+    Alors la liste des contacts affiche :
+      | prénom  | nom    |
+      | Nicolas | Bonnet |
+      | Julie   | Martin |
+      | Paul    | Durand |
+
+  Scénario: Un contact retiré de sa dernière organisation n'est plus listé
+    Quand je retire le contact "Julie Martin" de "Safran"
+    Et je liste mes contacts du plus froid au plus chaud
+    Alors la liste des contacts affiche :
+      | prénom  | nom    |
+      | Paul    | Durand |
+      | Nicolas | Bonnet |
+
+  Scénario: Un contact que j'enregistre est listé parmi les plus froids
+    Quand j'enregistre le contact "Léa Petit" pour "Safran" :
+      | prénom | Léa   |
+      | nom    | Petit |
+    Et je liste mes contacts du plus froid au plus chaud
+    Alors la liste des contacts affiche :
+      | prénom  | nom    |
+      | Léa     | Petit  |
+      | Paul    | Durand |
+      | Julie   | Martin |
+      | Nicolas | Bonnet |

@@ -69,7 +69,7 @@ class SubscriptionsTest extends TestCase
 
     public function testTheErasureOfAnUnattachedContactReachesTheErasureOfItsExchanges(): void
     {
-        $this->assertSame(['prospecting-erase-exchanges-of-contact-left-unattached'], $this->subscriptionsReactingTo('prospecter.prospecting.internal', 'UnattachedContactErased.v1', ['accountId' => 'an-account', 'by' => 'a-member', 'contact' => 'a-contact', 'occurredAt' => '2026-11-16T09:00:00.000000Z']));
+        $this->assertSame(['prospecting-track-contact-standing', 'prospecting-erase-exchanges-of-contact-left-unattached'], $this->subscriptionsReactingTo('prospecter.prospecting.internal', 'UnattachedContactErased.v1', ['accountId' => 'an-account', 'by' => 'a-member', 'contact' => 'a-contact', 'occurredAt' => '2026-11-16T09:00:00.000000Z']));
     }
 
     #[DataProvider('changesToAFollowUp')]

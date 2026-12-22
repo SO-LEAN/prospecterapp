@@ -9,6 +9,7 @@ use Prospecter\Core\Prospecting\Application\Port\FollowUpSourceRetriever;
 use Prospecter\Core\Prospecting\Application\Port\ToDoListRetriever;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 use Prospecter\Core\Prospecting\Contract\Event\OrganizationStatusChanged;
+use Prospecter\Core\Prospecting\Domain\Event\InterlocutorsOfOpenOpportunitiesChanged;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
 use Prospecter\Core\Prospecting\Domain\Model\Due;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
@@ -85,6 +86,11 @@ final readonly class FollowUpTracker
 
         if ($followUp->changesTheStatusOf($kept)) {
             $this->events->publish(new OrganizationStatusChanged($accountId->value, $organization->value, $followUp->prospectingStatus()->value, $asOf));
+        }
+
+        $interlocutors = $followUp->interlocutorsChangedSince($kept);
+        if ([] !== $interlocutors) {
+            $this->events->publish(new InterlocutorsOfOpenOpportunitiesChanged($accountId, $organization, $interlocutors, $asOf));
         }
     }
 

@@ -180,6 +180,14 @@ final class InMemoryDatabase
         return $this->contactFollowUps[sprintf('%s#%s', $accountId, $contact)] ?? null;
     }
 
+    /**
+     * @return list<ContactFollowUp>
+     */
+    public function contactFollowUpsOf(AccountId $accountId): array
+    {
+        return array_values(array_filter($this->contactFollowUps, static fn (ContactFollowUp $followUp): bool => $followUp->accountId()->equals($accountId)));
+    }
+
     private static function followUpKey(AccountId $accountId, OrganizationId $organization): string
     {
         return sprintf('%s#%s', $accountId, $organization);
