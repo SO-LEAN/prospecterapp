@@ -7,9 +7,6 @@ namespace App\Tags\Input;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * Tags put on an organization or a contact, as the member typed them.
- */
 final readonly class TagsInput
 {
     /**

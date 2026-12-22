@@ -15,7 +15,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Campaigns\Application\Tagging\TakeOffTag\TakeOffTag;
 use Symfony\Component\Clock\ClockInterface;
 
-/** `DELETE /api/contacts/{id}/tags/{tag}`, for an AI (ADR 0163). The AI asks its member before it calls this tool. */
 #[Adapts('api_contacts_take_off_tag')]
 final readonly class TakeContactTagOffTool
 {

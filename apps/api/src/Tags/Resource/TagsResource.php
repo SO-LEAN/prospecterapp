@@ -7,10 +7,6 @@ namespace App\Tags\Resource;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-/**
- * An organization's tags: the tags put by hand, sorted by name (ADR 0138), and the automatic tags for where it is (ADR
- * 0142).
- */
 final readonly class TagsResource
 {
     /**
