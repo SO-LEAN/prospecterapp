@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Campaigns\Application\Tagging\SearchContactsByTags;
 
-/** A slice of the contacts that carry every chosen tag, and how many contacts carry them in total. */
 final readonly class TaggedContactPage
 {
     /**

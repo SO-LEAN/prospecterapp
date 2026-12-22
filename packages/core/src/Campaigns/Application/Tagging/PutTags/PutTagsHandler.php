@@ -15,9 +15,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * A member puts tags on an organization their account prospects, or on one of its contacts.
- */
 final readonly class PutTagsHandler implements CommandHandler
 {
     use PublishesEvents;

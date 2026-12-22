@@ -8,10 +8,6 @@ use Prospecter\Core\Campaigns\Domain\Model\Fact;
 use Prospecter\Core\Campaigns\Domain\Repository\FactRepository;
 use Prospecter\Core\Campaigns\Domain\Rule\FactSuccession;
 
-/**
- * Keeps a received fact in place of the known fact it succeeds (ADR 0141). The worker or a rebuild receives it. A fact
- * that the worker receives twice is kept once. A fact rebuilt at the same revision is kept again.
- */
 final readonly class FactRecorder
 {
     public function __construct(private FactRepository $facts)

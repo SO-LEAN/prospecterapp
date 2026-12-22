@@ -13,10 +13,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * An organization that the account no longer prospects takes its tags and its status with it (ADR 0138). When the
- * command comes again, nothing is left to forget.
- */
 final readonly class ForgetTagsOfUnprospectedOrganizationHandler implements CommandHandler
 {
     use PublishesEvents;

@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Campaigns\Application\Tagging\SearchContactsByTags;
 
-/**
- * The contacts of the member's account that carry every chosen tag, newest first, with their count. It returns a slice
- * after the cursor `after` (ADR 0049).
- */
 final readonly class SearchContactsByTags
 {
     /**

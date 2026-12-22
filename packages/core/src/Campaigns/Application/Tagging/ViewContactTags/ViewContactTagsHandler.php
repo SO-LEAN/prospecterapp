@@ -11,10 +11,6 @@ use Prospecter\Core\Campaigns\Domain\Service\TaggableHolders;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Every tag that a contact of the member's account carries: their own, inherited and automatic tags (ADR 0141). A
- * person who is not a contact of the account is unknown. `ViewTagsOfContacts` gives a page of contacts' tags.
- */
 final readonly class ViewContactTagsHandler implements QueryHandler
 {
     public function __construct(

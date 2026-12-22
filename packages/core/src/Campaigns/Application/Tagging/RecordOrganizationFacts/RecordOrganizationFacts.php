@@ -7,7 +7,7 @@ namespace Prospecter\Core\Campaigns\Application\Tagging\RecordOrganizationFacts;
 final readonly class RecordOrganizationFacts
 {
     /**
-     * @param list<string> $contacts the persons the organization names as its contacts
+     * @param list<string> $contacts
      */
     public function __construct(
         public string $accountId,

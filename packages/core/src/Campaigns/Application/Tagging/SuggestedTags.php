@@ -9,15 +9,6 @@ use Prospecter\Core\Campaigns\Domain\Model\ProspectingStatus;
 use Prospecter\Core\Campaigns\Domain\Model\Reach;
 use Prospecter\Core\Campaigns\Domain\Rule\PredefinedTags;
 
-/**
- * The tags proposed to an account (ADR 0138), all written with their `#`, from the tags its organizations and contacts
- * carry and from where its organizations are. The predefined tags come first, by family, in their order. The account's
- * tags that are not predefined come next, sorted by name. The automatic tags are listed apart, to search the contacts
- * by and never put by hand. They are the tags for how a contact is reached, then the tags of a contact's statuses, then
- * the tags for where its organizations are, sorted by name (ADR 0142). The tags for where its organizations are also
- * come alone. The automatic tags to search the organizations by are the tags of an organization's statuses, then the
- * tags for where they are.
- */
 final readonly class SuggestedTags
 {
     /**
@@ -54,7 +45,7 @@ final readonly class SuggestedTags
     }
 
     /**
-     * @return list<string> the tags for how a contact is reached, then the tags of its statuses, then the geographic tags
+     * @return list<string>
      */
     #[\NoDiscard]
     public function automatic(): array
@@ -63,7 +54,7 @@ final readonly class SuggestedTags
     }
 
     /**
-     * @return list<string> the tags for where its organizations are, once each, sorted by name
+     * @return list<string> once each, sorted by name
      */
     #[\NoDiscard]
     public function geographic(): array
@@ -83,7 +74,7 @@ final readonly class SuggestedTags
     }
 
     /**
-     * @return list<string> the automatic tags to search the organizations by
+     * @return list<string>
      */
     #[\NoDiscard]
     public function ofOrganizations(): array

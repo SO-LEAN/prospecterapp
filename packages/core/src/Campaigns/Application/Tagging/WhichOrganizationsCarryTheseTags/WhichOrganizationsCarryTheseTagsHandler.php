@@ -15,11 +15,6 @@ use Prospecter\Core\Campaigns\Domain\Service\TaggableHolders;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * The organizations an account prospects that carry every chosen tag (ADR 0142). Tags are not personal data. An
- * organization that Prospecting no longer counts as prospected is left out, even before the reaction to it forgets its
- * tags.
- */
 final readonly class WhichOrganizationsCarryTheseTagsHandler implements QueryHandler, WhichOrganizationsCarryTheseTagsService
 {
     public function __construct(
