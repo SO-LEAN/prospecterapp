@@ -733,6 +733,7 @@ use Tests\Core\Double\InMemoryConnectionRepository;
 use Tests\Core\Double\InMemoryConnectionStateRetriever;
 use Tests\Core\Double\InMemoryContactFactsRetriever;
 use Tests\Core\Double\InMemoryContactFollowUpRepository;
+use Tests\Core\Double\InMemoryContactFollowUpRetriever;
 use Tests\Core\Double\InMemoryContactPageRetriever;
 use Tests\Core\Double\InMemoryContactsTemperaturesRetriever;
 use Tests\Core\Double\InMemoryContactsToAttachRetriever;
@@ -795,6 +796,7 @@ use Tests\Core\Double\InMemoryPrivateStorage;
 use Tests\Core\Double\InMemoryProjectionVersions;
 use Tests\Core\Double\InMemoryProposedOrganizationRetriever;
 use Tests\Core\Double\InMemoryProspectedOrganizationsRetriever;
+use Tests\Core\Double\InMemoryProspectingStatusesRetriever;
 use Tests\Core\Double\InMemoryProspectingStatusRepository;
 use Tests\Core\Double\InMemoryProviderAccess;
 use Tests\Core\Double\InMemoryProviderCalendar;
@@ -1140,7 +1142,7 @@ final class Application
         $this->campaignsFacts = new InMemoryCampaignsFactRepository($database);
         $this->campaignsFactRecorder = new CampaignsFactRecorder($this->campaignsFacts);
         $this->campaignsStatusRecorder = new ProspectingStatusRecorder(new InMemoryProspectingStatusRepository($database));
-        $this->viewProspectingStatusesService = new ViewProspectingStatusesHandler($this->followUps, $this->contactFollowUps);
+        $this->viewProspectingStatusesService = new ViewProspectingStatusesHandler(new InMemoryProspectingStatusesRetriever($database));
         $this->prospectingStatuses = new ProspectingProspectingStatuses($this->viewProspectingStatusesService);
         $this->contactTagsRetriever = new InMemoryContactTagsRetriever($database);
         $this->taggedContactsRetriever = new InMemoryTaggedContactsRetriever($database, $this->contactTagsRetriever);
@@ -1877,7 +1879,7 @@ final class Application
     {
         $kept = new KeptProspectingStatusesOfContacts();
 
-        return $this->ask(new ViewProspectingStatusesOfContactsHandler($this->contactFollowUps, $this->prospectors), $query, $kept) ? $kept->statuses : null;
+        return $this->ask(new ViewProspectingStatusesOfContactsHandler(new InMemoryContactFollowUpRetriever($this->database), $this->prospectors), $query, $kept) ? $kept->statuses : null;
     }
 
     public function getContactsTemperatures(GetContactsTemperatures $query): ?ContactsTemperatures
@@ -1894,7 +1896,7 @@ final class Application
     {
         $kept = new KeptLastExchangesOfContacts();
 
-        return $this->ask(new ViewLastExchangesOfContactsHandler($this->contactFollowUps, $this->prospectors), $query, $kept) ? $kept->lastExchanges : null;
+        return $this->ask(new ViewLastExchangesOfContactsHandler(new InMemoryContactFollowUpRetriever($this->database), $this->prospectors), $query, $kept) ? $kept->lastExchanges : null;
     }
 
     /**
