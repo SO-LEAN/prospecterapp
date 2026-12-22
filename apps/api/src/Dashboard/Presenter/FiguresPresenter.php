@@ -18,9 +18,6 @@ use Prospecter\Core\Reporting\Application\ViewFigures\RegionFigure;
 use Prospecter\Core\Reporting\Application\ViewFigures\StageFigure;
 use Prospecter\Core\Reporting\Application\ViewFigures\ViewFiguresOutput;
 
-/**
- * Presents my organization's figures for its dashboard. It is built for one call and keeps the resource (ADR 0085).
- */
 final class FiguresPresenter implements ViewFiguresOutput
 {
     public private(set) DashboardStatsResource $resource;
