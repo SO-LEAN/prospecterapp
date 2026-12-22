@@ -11,9 +11,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Application\Port\UnitOfWork;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Each fact is its own unit of work, without a command's unit of work, as in the other contexts' rebuilds (ADR 0141).
- */
 final readonly class RebuildExchangeFactsHandler implements CommandHandler
 {
     public function __construct(

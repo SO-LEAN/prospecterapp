@@ -31,8 +31,6 @@ final readonly class PipelineStage
     }
 
     /**
-     * The slice shows the first ones, or those after the given one when the stage holds it.
-     *
      * @param list<OpportunitySheet> $open
      */
     public static function of(OpportunityStage $stage, array $open, ?string $after): self
@@ -51,8 +49,6 @@ final readonly class PipelineStage
     }
 
     /**
-     * The newest one first among those entered at once.
-     *
      * @param list<OpportunitySheet> $inStage
      *
      * @return list<OpportunitySheet>
