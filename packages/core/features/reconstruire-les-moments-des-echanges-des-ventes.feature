@@ -33,3 +33,11 @@ Fonctionnalité: Reconstruire les moments des échanges des ventes
       | nom           | jours sans activité |
       | Audit SI 2027 | 21                  |
 
+  Scénario: Reconstruire un seul compte
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Et j'ai planifié une visio avec "Nicolas Bonnet" le 08/12/2026 à 10h00
+    Et nous sommes le 01/12/2026 à 10h00
+    Et les ventes ont perdu les moments des échanges de "SOLEAN IT"
+    Quand les moments des échanges des ventes de "SOLEAN IT" sont reconstruits
+    Et je consulte les opportunités qui dorment
+    Alors aucune opportunité ne dort

@@ -45,6 +45,12 @@ final class SleepingOpportunitiesContext implements Context
         $this->application->dispatch(new RebuildExchangeFacts(null));
     }
 
+    #[When('les moments des échanges des ventes de :account sont reconstruits')]
+    public function theSalesExchangesMomentsOfAreRebuilt(string $account): void
+    {
+        $this->application->dispatch(new RebuildExchangeFacts($this->scenario->accountIdOf($account)->value));
+    }
+
     #[When('je consulte les opportunités qui dorment')]
     public function iViewTheSleepingOpportunities(): void
     {
