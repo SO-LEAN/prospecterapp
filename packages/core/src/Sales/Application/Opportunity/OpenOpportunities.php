@@ -28,18 +28,25 @@ final readonly class OpenOpportunities
      */
     public static function byLastActivity(array $open, array $linkedExchanges): self
     {
-        $unsorted = new self($open, $linkedExchanges);
-        usort($open, static fn (OpportunitySheet $one, OpportunitySheet $other): int => [$unsorted->lastActivityOf($one), $one->name] <=> [$unsorted->lastActivityOf($other), $other->name]);
+        $lastActivities = array_combine(array_column($open, 'id'), array_map(static fn (OpportunitySheet $opportunity): \DateTimeImmutable => self::lastActivityAmong($linkedExchanges, $opportunity), $open));
+        usort($open, static fn (OpportunitySheet $one, OpportunitySheet $other): int => [$lastActivities[$one->id], $one->name] <=> [$lastActivities[$other->id], $other->name]);
 
         return new self($open, $linkedExchanges);
     }
 
-    /**
-     * Its own, or the moment of an exchange linked to it when that comes later, even one still to come.
-     */
     public function lastActivityOf(OpportunitySheet $opportunity): \DateTimeImmutable
     {
-        $linked = array_map(fn (string $exchange): ?\DateTimeImmutable => ($this->linkedExchanges[$exchange] ?? null)?->heldAt(), $opportunity->exchangeIds);
+        return self::lastActivityAmong($this->linkedExchanges, $opportunity);
+    }
+
+    /**
+     * Its own, or the moment of an exchange linked to it when that comes later, even one still to come.
+     *
+     * @param array<string, ExchangeFact> $linkedExchanges by exchange id
+     */
+    private static function lastActivityAmong(array $linkedExchanges, OpportunitySheet $opportunity): \DateTimeImmutable
+    {
+        $linked = array_map(static fn (string $exchange): ?\DateTimeImmutable => ($linkedExchanges[$exchange] ?? null)?->heldAt(), $opportunity->exchangeIds);
 
         return max([$opportunity->lastActivityAt, ...array_filter($linked)]);
     }
