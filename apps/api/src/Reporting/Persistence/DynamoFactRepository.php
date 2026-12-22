@@ -23,25 +23,6 @@ use Prospecter\Core\Reporting\Domain\Repository\FactRepository;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * A version's facts and the figures they make, in Reporting's table. The items hold no personal data, only ids,
- * booleans and region codes.
- *
- * A fact is written in place of the fact it replaces, on condition that the version still keeps the replaced fact.
- * One transaction writes the fact and adds its change to its account's figures. A terminal fact is forgotten 15 days
- * later. That is longer than an event may wait: 6 hours in the worker, a day of EventBridge retries, and 14 days in
- * the failures.
- *
- * PK `FACTS#<version>#<account>`, SK `ORGANIZATION#<id>` (`revision`, `present`, `located`, `region`, the INSEE code of
- * its region, absent from a fact kept before ADR 0244), `EXCHANGE#<id>`
- * (`revision`, `present`, `held`, `month`, YYYY-MM, null without a moment), `CONTACT#<id>` (`revision`, `present`) or
- * `OPPORTUNITY#<id>` (`revision`, `present`, `outcome`, `lossReason`, `passages`, each a map of `stage` and `seconds`),
- * `expiresAt` the epoch when a terminal fact is forgotten; PK `FIGURES#<version>#<account>`, SK `TOTAL`
- * (`activeOrganizations`, `locatedOrganizations`, `contacts`, `exchanges`, `wonOpportunities`, `lostOpportunities`),
- * `MONTH#<YYYY-MM>` (`exchanges`), `REGION#<code>` (`organizations`, the located ones), `LOSS#<reason>`
- * (`opportunities`, those lost for the reason) and `STAGE#<stage>` (`seconds` and `passages`, of the passages that
- * ended in the stage).
- */
 final readonly class DynamoFactRepository implements FactRepository
 {
     private const string NEW_FACT = 'attribute_not_exists(SK)';
@@ -79,7 +60,7 @@ final readonly class DynamoFactRepository implements FactRepository
     }
 
     /**
-     * @return list<Write> the writes that add the change to each figure it changes
+     * @return list<Write>
      */
     private function figuresWrites(int $version, Fact $fact, FiguresChange $change): array
     {
@@ -114,7 +95,7 @@ final readonly class DynamoFactRepository implements FactRepository
     }
 
     /**
-     * @return list<string> the stages whose seconds or passages the change changes
+     * @return list<string>
      */
     private static function stagesChanged(FiguresChange $change): array
     {
@@ -122,7 +103,7 @@ final readonly class DynamoFactRepository implements FactRepository
     }
 
     /**
-     * @return array<string, mixed> what a fact of this kind carries besides its revision and presence
+     * @return array<string, mixed>
      */
     private static function attributesOf(Fact $fact): array
     {
@@ -139,9 +120,8 @@ final readonly class DynamoFactRepository implements FactRepository
     }
 
     /**
-     * Returns the fact as the version keeps it, of the same kind as the given fact. An exchange's moment is the first
-     * moment of its month, the only moment Reporting counts. An exchange kept without `held` dates from before Reporting
-     * told held exchanges apart, so it was held.
+     * An exchange is kept with its month only, the only part of its moment Reporting counts. An exchange kept without
+     * `held` dates from before Reporting told held exchanges apart: it was held.
      *
      * @param array<string, mixed> $item
      */
