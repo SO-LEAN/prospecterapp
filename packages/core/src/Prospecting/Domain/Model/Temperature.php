@@ -50,6 +50,24 @@ enum Temperature: string
         };
     }
 
+    /**
+     * The moments of the last conversations that give this temperature, read at `asOf`. None for a temperature that no
+     * conversation gives.
+     */
+    public function conversationsAt(\DateTimeImmutable $asOf): ?ConversationPeriod
+    {
+        $startOfDay = static fn (?string $daysAgo): ?\DateTimeImmutable => null === $daysAgo ? null : new \DateTimeImmutable(self::dayOf($asOf)->modify($daysAgo)->format('Y-m-d'), $asOf->getTimezone());
+        $warmSince = sprintf('-%d days', self::WARM_FOR_DAYS - 1);
+
+        return match ($this) {
+            self::Warm => new ConversationPeriod($startOfDay($warmSince), null),
+            self::Mild => new ConversationPeriod($startOfDay(self::MILD_FOR), $startOfDay($warmSince)),
+            self::Cool => new ConversationPeriod($startOfDay(self::COOL_FOR), $startOfDay(self::MILD_FOR)),
+            self::Cold => new ConversationPeriod(null, $startOfDay(self::COOL_FOR)),
+            default => null,
+        };
+    }
+
     private static function dayOf(\DateTimeImmutable $moment): \DateTimeImmutable
     {
         return new \DateTimeImmutable($moment->format('Y-m-d'), new \DateTimeZone('UTC'));

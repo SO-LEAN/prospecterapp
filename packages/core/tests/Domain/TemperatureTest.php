@@ -43,4 +43,37 @@ final class TemperatureTest extends TestCase
         yield 'three months ago' => ['2026-09-01 08:00', Temperature::Cool];
         yield 'three months and a day ago' => ['2026-08-31 18:00', Temperature::Cold];
     }
+
+    public function testWarmHoldsTheConversationsOfTheLastFourteenDaysOnTheReadersClock(): void
+    {
+        $period = Temperature::Warm->conversationsAt(new \DateTimeImmutable('2026-12-01 10:00', new \DateTimeZone('Europe/Paris')));
+
+        $this->assertEquals([new \DateTimeImmutable('2026-11-17 00:00', new \DateTimeZone('Europe/Paris')), null], [$period?->since, $period?->before]);
+    }
+
+    public function testMildHoldsTheConversationsFromAMonthAgoToFifteenDaysAgo(): void
+    {
+        $period = Temperature::Mild->conversationsAt(new \DateTimeImmutable(self::READING));
+
+        $this->assertEquals([new \DateTimeImmutable('2026-11-01 00:00'), new \DateTimeImmutable('2026-11-17 00:00')], [$period?->since, $period?->before]);
+    }
+
+    public function testCoolHoldsTheConversationsFromThreeMonthsAgoToAMonthAgo(): void
+    {
+        $period = Temperature::Cool->conversationsAt(new \DateTimeImmutable(self::READING));
+
+        $this->assertEquals([new \DateTimeImmutable('2026-09-01 00:00'), new \DateTimeImmutable('2026-11-01 00:00')], [$period?->since, $period?->before]);
+    }
+
+    public function testColdHoldsTheConversationsBeforeThreeMonthsAgo(): void
+    {
+        $period = Temperature::Cold->conversationsAt(new \DateTimeImmutable(self::READING));
+
+        $this->assertEquals([null, new \DateTimeImmutable('2026-09-01 00:00')], [$period?->since, $period?->before]);
+    }
+
+    public function testNoConversationGivesHotOrNone(): void
+    {
+        $this->assertSame([null, null], [Temperature::Hot->conversationsAt(new \DateTimeImmutable(self::READING)), Temperature::None->conversationsAt(new \DateTimeImmutable(self::READING))]);
+    }
 }
