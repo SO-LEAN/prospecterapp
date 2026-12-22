@@ -4,12 +4,7 @@ import { queryKeys } from '@/shared/api/keys'
 import type { components } from '@/shared/api/schema'
 import { type ContactTags, contactTagsQuery, organizationTagsQuery, type Tags, tagKeys } from './queries'
 
-/**
- * Putting or taking off a tag changes the tags proposed to the account. A new account tag appears, or a tag
- * that nothing carries any more leaves them. It also changes the tags the contacts show in their list. The
- * returned tags go straight into the holder's cache. An organization's tags change at once the tags its
- * contacts inherit (ADR 0141).
- */
+/** Putting or taking off a tag changes the tags proposed to the account and the tags in the contacts' list. */
 function useReadTheTagsAgain() {
   const queryClient = useQueryClient()
 
@@ -21,7 +16,7 @@ function useReadTheTagsAgain() {
     )
 }
 
-/** The organization's tags, as the API answers them, go straight into its cache. */
+/** An organization's tags change the tags its contacts inherit (ADR 0141). */
 function useStoreTheOrganizationTags() {
   const queryClient = useQueryClient()
   const readTheTagsAgain = useReadTheTagsAgain()
@@ -64,11 +59,6 @@ export function useTakeOffContactTag(contactId: string) {
 
 type NewOrganization = Pick<components['schemas']['OrganizationResource'], 'id' | '_links'>
 
-/**
- * The tags chosen in a form before the organization existed. They are put once it is created, through the link that
- * the created organization carries. None is put without it. The route that creates the organization says why they
- * were not put.
- */
 export function useTagTheNewOrganization() {
   const store = useStoreTheOrganizationTags()
   const tag = useMutation({

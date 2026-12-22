@@ -11,17 +11,12 @@ import { type Searched, TagPicker } from './tag-picker'
 type Props = {
   chosen: string[]
   onChange: (tags: string[]) => void
-  /** What the tags search: the contacts by default. */
   searching?: Searched
 }
 
-/** The most tags a search takes at once (the API refuses more). */
+/** The API refuses more. */
 const MAX_CHOSEN = 5
 
-/**
- * The tags that the contacts or the organizations must all carry. Each chosen tag is a chip that its cross takes off.
- * « Filtrer par tag » opens the picker of every account tag, with the automatic tags the search can find.
- */
 export function TagsFilter({ chosen, onChange, searching = 'contacts' }: Props) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
