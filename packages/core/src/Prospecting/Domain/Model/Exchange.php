@@ -47,7 +47,6 @@ use Prospecter\Core\Prospecting\Domain\Rule\ExchangeReading;
 use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
 use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
 use Prospecter\Core\SharedKernel\Domain\Exception\NotPossibleInItsState;
-use Prospecter\Core\SharedKernel\Domain\Exception\PersonalDataManagersOnly;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Origin;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -251,18 +250,6 @@ final class Exchange implements ReleasesEvents
     public function attachmentsReadBy(Prospector $prospector): array
     {
         return ExchangeReading::readsTheAttachments($prospector) ? $this->attachments : [];
-    }
-
-    /**
-     * One attached file. It is hidden from a prospector without the right to manage personal data (ADR 0078).
-     *
-     * @throws PersonalDataManagersOnly|UnknownAttachment
-     */
-    public function attachmentReadBy(Prospector $prospector, AttachmentId $id): Attachment
-    {
-        $prospector->ensureMayExchangeWithTheContacts();
-
-        return $this->attachment($id);
     }
 
     /**

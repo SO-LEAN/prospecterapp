@@ -742,6 +742,7 @@ use Tests\Core\Double\InMemoryContactToAttachRepository;
 use Tests\Core\Double\InMemoryDatabase;
 use Tests\Core\Double\InMemoryDesignatedContactRetriever;
 use Tests\Core\Double\InMemoryDesignatedOrganizationRetriever;
+use Tests\Core\Double\InMemoryExchangeAttachmentsRetriever;
 use Tests\Core\Double\InMemoryExchangeDetailRetriever;
 use Tests\Core\Double\InMemoryExchangeFactRepository;
 use Tests\Core\Double\InMemoryExchangeFactsRetriever;
@@ -1968,7 +1969,7 @@ final class Application
     {
         $kept = new KeptDownload();
 
-        return $this->ask(new DownloadAttachmentHandler($this->exchanges, $this->prospectors, $this->privateStorage), $query, $kept) ? $kept->download : null;
+        return $this->ask(new DownloadAttachmentHandler(new InMemoryExchangeAttachmentsRetriever($this->database), $this->prospectors, $this->privateStorage), $query, $kept) ? $kept->download : null;
     }
 
     public function viewFigures(ViewFigures $query): ?FiguresResponse

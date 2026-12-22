@@ -67,7 +67,6 @@ use Prospecter\Core\Prospecting\Domain\Model\VideoCallLink;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangeConformity;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangePossibilities;
 use Prospecter\Core\SharedKernel\Domain\Exception\NotPossibleInItsState;
-use Prospecter\Core\SharedKernel\Domain\Exception\PersonalDataManagersOnly;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -567,18 +566,6 @@ class ExchangeTest extends TestCase
         $offered = [ExchangeIntent::CorrectExchange, ExchangeIntent::CorrectText, ExchangeIntent::Redact, ExchangeIntent::EraseExchange, ExchangeIntent::AttachFile, ExchangeIntent::RemoveAttachment];
 
         $this->assertSame($offered, $this->possibleIntentsOf($this->withItsContactForgotten(), $this->me()));
-    }
-
-    public function testAFileIsReadWithTheRightToManagePersonalData(): void
-    {
-        $this->assertSame('devis.pdf', $this->withAnAttachment()->attachmentReadBy($this->me(), new AttachmentId(self::ATTACHMENT))->name);
-    }
-
-    public function testAFileIsNotReadWithoutTheRightToManagePersonalData(): void
-    {
-        $this->expectException(PersonalDataManagersOnly::class);
-
-        $this->withAnAttachment()->attachmentReadBy($this->colleagueWithoutTheRight(), new AttachmentId(self::ATTACHMENT));
     }
 
     public function testNothingIsToRedactWhileItsContactIsKnown(): void
