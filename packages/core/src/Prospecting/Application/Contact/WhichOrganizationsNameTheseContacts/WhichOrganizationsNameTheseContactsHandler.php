@@ -22,7 +22,7 @@ final readonly class WhichOrganizationsNameTheseContactsHandler implements Query
     public function __invoke(WhichOrganizationsNameTheseContacts $query, WhichOrganizationsNameTheseContactsOutput $output): void
     {
         $contacts = array_map(static fn (string $id): ContactId => new ContactId($id), $query->personIds);
-        $named = array_filter($this->organizationOfContactRetriever->ofContacts($contacts, new AccountId($query->accountId)));
+        $named = $this->organizationOfContactRetriever->ofNamedContacts($contacts, new AccountId($query->accountId));
 
         $output->present(array_map(
             static fn (string $personId, array $organizations): OrganizationsNamingContactResponse => new OrganizationsNamingContactResponse($personId, array_column($organizations, 'id')),

@@ -42,6 +42,11 @@ final readonly class DynamoOrganizationOfContactRetriever implements Organizatio
         return $ofContacts;
     }
 
+    public function ofNamedContacts(array $contacts, AccountId $accountId): array
+    {
+        return array_filter($this->ofContacts($contacts, $accountId));
+    }
+
     /**
      * @param array<string, mixed> $document
      */

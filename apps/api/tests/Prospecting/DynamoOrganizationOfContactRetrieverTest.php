@@ -50,6 +50,20 @@ class DynamoOrganizationOfContactRetrieverTest extends ApiTestCase
         $this->assertSame([], $organizations[$alone->value]);
     }
 
+    public function testOnlyTheContactsAnOrganizationOfTheAccountNamesComeNamed(): void
+    {
+        $prospector = new Prospector(new MemberId(self::newIdentity()), new AccountId(self::newIdentity()));
+        $ada = new ContactId(self::newIdentity());
+        $alone = new ContactId(self::newIdentity());
+        $elsewhere = new ContactId(self::newIdentity());
+        $acme = $this->prospect($prospector, 'ACME', $ada);
+        $this->prospect(new Prospector(new MemberId(self::newIdentity()), new AccountId(self::newIdentity())), 'Another account', $elsewhere);
+
+        $organizations = self::service(OrganizationOfContactRetriever::class)->ofNamedContacts([$alone, $ada, $elsewhere], $prospector->accountId);
+
+        $this->assertSame([$ada->value => [$acme->id()->value]], array_map(self::idsOf(...), $organizations));
+    }
+
     public function testEachOrganizationSaysWhenTheContactWasAttachedToIt(): void
     {
         $prospector = new Prospector(new MemberId(self::newIdentity()), new AccountId(self::newIdentity()));

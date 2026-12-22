@@ -38,6 +38,11 @@ final readonly class InMemoryOrganizationOfContactRetriever implements Organizat
         return $ofContacts;
     }
 
+    public function ofNamedContacts(array $contacts, AccountId $accountId): array
+    {
+        return array_filter($this->ofContacts($contacts, $accountId));
+    }
+
     private static function names(Organization $organization, ContactId $contact): bool
     {
         return array_any(StateOf::the($organization)->listOf('contacts', ContactId::class), $contact->equals(...));
