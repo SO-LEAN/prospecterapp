@@ -6,7 +6,6 @@ namespace Prospecter\Core\Campaigns\Domain\Exception;
 
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
 
-/** An AI sends a campaign's message as rendered, or adapted to each person, and nothing else. */
 final class UnknownMessageMode extends BusinessRuleViolation
 {
     public static function named(string $name): self
