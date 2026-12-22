@@ -762,6 +762,7 @@ use Tests\Core\Double\InMemoryFollowUpSourceRetriever;
 use Tests\Core\Double\InMemoryFoundOrganizationRetriever;
 use Tests\Core\Double\InMemoryHeldExchangeRetriever;
 use Tests\Core\Double\InMemoryIdentifiedOrganizationsRetriever;
+use Tests\Core\Double\InMemoryKnownContactsRetriever;
 use Tests\Core\Double\InMemoryListedAccountRetriever;
 use Tests\Core\Double\InMemoryListedSignUpRetriever;
 use Tests\Core\Double\InMemoryLoginEmailHolders;
@@ -1194,7 +1195,7 @@ final class Application
         }
 
         $this->handlers[RebuildFigures::class] = new RefusalTranslatingCommandHandler($this->rebuildFigures());
-        $this->handlers[RebuildFollowUps::class] = new RefusalTranslatingCommandHandler(new RebuildFollowUpsHandler(new InMemoryProspectedOrganizationsRetriever($this->database), $this->followUpTracker(), $this->unitOfWork, new SalesReportedOpportunities($this->listOpportunityFactsService), new InMemoryContactsWithExchangesRetriever($this->database), $this->contactFollowUpTracker()));
+        $this->handlers[RebuildFollowUps::class] = new RefusalTranslatingCommandHandler(new RebuildFollowUpsHandler(new InMemoryProspectedOrganizationsRetriever($this->database), $this->followUpTracker(), $this->unitOfWork, new SalesReportedOpportunities($this->listOpportunityFactsService), new InMemoryContactsWithExchangesRetriever($this->database), new InMemoryKnownContactsRetriever($this->database), $this->contactFollowUpTracker()));
         $this->handlers[RebuildExchangeFacts::class] = new RefusalTranslatingCommandHandler(new RebuildExchangeFactsHandler(
             new AccountsSalesAccounts($this->listAccountsService),
             new ProspectingPublishedExchangeFacts($this->listExchangeFactsService),

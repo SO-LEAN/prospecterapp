@@ -7,6 +7,7 @@ namespace Prospecter\Core\Prospecting\Application\Organization\RebuildFollowUps;
 use Prospecter\Core\Prospecting\Application\Contact\ContactFollowUpTracker;
 use Prospecter\Core\Prospecting\Application\Organization\FollowUpTracker;
 use Prospecter\Core\Prospecting\Application\Port\ContactsWithExchangesRetriever;
+use Prospecter\Core\Prospecting\Application\Port\KnownContactsRetriever;
 use Prospecter\Core\Prospecting\Application\Port\ProspectedOrganizationsRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
@@ -31,6 +32,7 @@ final readonly class RebuildFollowUpsHandler implements CommandHandler
         private UnitOfWork $unitOfWork,
         private ReportedOpportunities $reportedOpportunities,
         private ContactsWithExchangesRetriever $contacts,
+        private KnownContactsRetriever $knownContacts,
         private ContactFollowUpTracker $contactTracker,
     ) {
     }
@@ -48,18 +50,34 @@ final readonly class RebuildFollowUpsHandler implements CommandHandler
     }
 
     /**
-     * A contact is named once for each exchange with them, and their follow-up is recomputed once.
+     * A contact is named once for each exchange with them and for each organization that names them, and their
+     * follow-up is recomputed once.
      */
     private function rebuildTheContacts(\DateTimeImmutable $asOf): void
     {
         $rebuilt = [];
 
-        foreach ($this->contacts->all() as $contact => $account) {
+        foreach ([$this->contacts->all(), $this->knownContacts->all()] as $contacts) {
+            $rebuilt = $this->rebuildTheContactsAmong($contacts, $rebuilt, $asOf);
+        }
+    }
+
+    /**
+     * @param iterable<string, string>           $contacts
+     * @param array<string, array<string, true>> $rebuilt  the contacts already recomputed, by account
+     *
+     * @return array<string, array<string, true>> the contacts recomputed so far, by account
+     */
+    private function rebuildTheContactsAmong(iterable $contacts, array $rebuilt, \DateTimeImmutable $asOf): array
+    {
+        foreach ($contacts as $contact => $account) {
             if (!isset($rebuilt[$account][$contact])) {
                 $rebuilt[$account][$contact] = true;
                 $this->inItsOwnUnit(fn () => $this->contactTracker->track(new AccountId($account), new ContactId($contact), $asOf));
             }
         }
+
+        return $rebuilt;
     }
 
     /**

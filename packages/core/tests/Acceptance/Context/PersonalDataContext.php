@@ -89,6 +89,12 @@ final class PersonalDataContext implements Context
         $this->aContactWith($name, $organization, new ContactDetails());
     }
 
+    #[Given('le contact :name de :organization, enregistré avant que la liste des contacts les range')]
+    public function aContactRecordedBeforeTheListArrangedThem(string $name, string $organization): void
+    {
+        $this->aContactNotYetListed($name, $organization, new ContactDetails());
+    }
+
     #[Given('le contact :name de :organization est aussi contact de :other')]
     public function aContactOfTwoOrganizations(string $name, string $organization, string $other): void
     {
@@ -157,6 +163,12 @@ final class PersonalDataContext implements Context
 
     private function aContactWith(string $name, string $organization, ContactDetails $contactDetails): void
     {
+        $contact = $this->aContactNotYetListed($name, $organization, $contactDetails);
+        $this->trackTheStandingOf($this->scenario->organizationNamed($organization)->accountId()->value, $contact->value);
+    }
+
+    private function aContactNotYetListed(string $name, string $organization, ContactDetails $contactDetails): PersonId
+    {
         [$firstName, $lastName] = array_pad(explode(' ', $name, 2), 2, null);
         $prospect = $this->scenario->organizationNamed($organization);
         $contact = Person::collectAsContact(
@@ -168,7 +180,8 @@ final class PersonalDataContext implements Context
         $prospect->addContact(new ContactId($contact->id()->value), by: $this->scenario->managerOf($prospect), at: $this->application->now());
         $this->application->organizations->save($prospect);
         $this->scenario->rememberPerson($name, $contact->id());
-        $this->trackTheStandingOf($prospect->accountId()->value, $contact->id()->value);
+
+        return $contact->id();
     }
 
     /**

@@ -1,5 +1,5 @@
 # language: fr
-@ArrangeContacts
+@ArrangeContacts @RebuildFollowUps
 Fonctionnalité: Trier et filtrer mes contacts par température
   En tant que prospecteur
   Je veux voir d'abord les contacts qui refroidissent
@@ -226,3 +226,14 @@ Fonctionnalité: Trier et filtrer mes contacts par température
     Quand je liste mes contacts du plus froid au plus chaud
     Alors je peux sur mes contacts :
       | chercher par texte |
+
+  Scénario: Le recalcul du suivi range dans la liste les contacts que mon compte connaît
+    Soit le contact "Léa Petit" de "Safran", enregistré avant que la liste des contacts les range
+    Quand le suivi des contacts est recalculé
+    Et je liste mes contacts du plus froid au plus chaud
+    Alors la liste des contacts affiche :
+      | prénom  | nom    |
+      | Léa     | Petit  |
+      | Paul    | Durand |
+      | Julie   | Martin |
+      | Nicolas | Bonnet |
