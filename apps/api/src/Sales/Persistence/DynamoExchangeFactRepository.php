@@ -26,6 +26,6 @@ final readonly class DynamoExchangeFactRepository implements ExchangeFactReposit
 
     public function save(ExchangeFact $fact): void
     {
-        $this->salesTable->transact([$this->salesTable->putting(ExchangeFactDocument::item($fact))]);
+        $this->salesTable->transact([$this->salesTable->revising(ExchangeFactDocument::item($fact))]);
     }
 }
