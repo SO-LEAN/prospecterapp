@@ -9,7 +9,6 @@ use Prospecter\Core\SharedKernel\Domain\Event\DomainEvent;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/** A member stopped a started campaign. The campaign stays for the team to read. */
 final readonly class CampaignStopped extends DomainEvent
 {
     public function __construct(AccountId $accountId, MemberId $by, public CampaignId $campaign, \DateTimeImmutable $occurredAt)

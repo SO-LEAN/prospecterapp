@@ -10,8 +10,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Nobody is left to handle in a started campaign: it ended. It names the member whose dismissal ended it, and nobody
- * when a reaction of the campaign did.
+ * Without a member when a reaction of the campaign ended it.
  *
  * @extends DomainEvent<MemberId|null>
  */
