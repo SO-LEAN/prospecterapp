@@ -10,9 +10,9 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
  * Reads which of an account's organizations some clues may designate, without restoring them (ADR 0088). For each
- * set of clues, it looks up the keys `OrganizationKeys::among()` finds in them among what designates each
- * organization: the SIRET, the links, the website's domain, the emails, then the emails' domains. When no key
- * designates an organization, it reads the newest of those whose name begins like the clues' `CorporateNameKey`.
+ * set of clues, it takes the keys that `OrganizationKeys::among()` finds in them, in this order: the SIRET, the links,
+ * the website's domain, the emails, then the emails' domains. It looks up the organization that each key designates.
+ * When no key designates one, it reads the newest organizations whose name begins like the clues' `CorporateNameKey`.
  */
 interface IdentifiedOrganizationsRetriever
 {
