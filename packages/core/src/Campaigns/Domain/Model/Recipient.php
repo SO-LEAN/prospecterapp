@@ -4,16 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Campaigns\Domain\Model;
 
-/**
- * A contact that a frozen campaign keeps to contact. The campaign keeps them by id only, because their name belongs to
- * PersonalData. A processed recipient keeps the id of the Prospecting exchange logged for them (ADR 0152), and whether
- * the call went through. A dismissed recipient keeps the reason, when one is given. A processed recipient also keeps
- * when they were processed, for the campaign's daily cap.
- *
- * PersonalData may erase the contact from a started campaign. The recipient is then kept without their name (ADR 0145).
- * What the team did with them stays: processed, missed or dismissed. A recipient who was still to handle is no longer
- * to handle. The exchange and the reason do not stay, because both may say something about the person.
- */
 final readonly class Recipient
 {
     public function __construct(
@@ -44,17 +34,15 @@ final readonly class Recipient
         return new self($this->contact, RecipientStatus::Dismissed, reason: $reason);
     }
 
-    /** Once the contact is erased, what the team did with them stays. */
+    /**
+     * The exchange and the reason do not stay: both may say something about the person (ADR 0145).
+     */
     #[\NoDiscard]
     public function erased(): self
     {
         return new self($this->contact, $this->isPending() ? RecipientStatus::Erased : $this->status, $this->missed, erased: true, processedAt: $this->processedAt);
     }
 
-    /**
-     * The exchange went with its organization, and no member erased it. What the team did stays, but the recipient no
-     * longer links to the exchange (ADR 0155).
-     */
     #[\NoDiscard]
     public function withoutItsExchange(): self
     {
@@ -73,10 +61,6 @@ final readonly class Recipient
         return RecipientStatus::Pending === $this->status;
     }
 
-    /**
-     * Whether this exchange processed the recipient and they still link to it. A recipient erased since links to no
-     * exchange.
-     */
     #[\NoDiscard]
     public function isProcessedBy(string $exchangeId): bool
     {

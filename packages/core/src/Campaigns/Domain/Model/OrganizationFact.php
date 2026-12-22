@@ -6,14 +6,10 @@ namespace Prospecter\Core\Campaigns\Domain\Model;
 
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * An organization as Prospecting publishes it. It says whether the account prospects it and which contacts it names.
- * These contacts inherit its tags. It also says where the organization is, which sets its geographic tags (ADR 0142).
- */
 final readonly class OrganizationFact implements Fact
 {
     /**
-     * @param list<ContactId> $contacts none once absent
+     * @param list<ContactId> $contacts
      */
     public function __construct(
         public AccountId $accountId,

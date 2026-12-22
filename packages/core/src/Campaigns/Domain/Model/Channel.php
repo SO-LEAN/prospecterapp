@@ -6,10 +6,6 @@ namespace Prospecter\Core\Campaigns\Domain\Model;
 
 use Prospecter\Core\Campaigns\Domain\Exception\UnknownChannel;
 
-/**
- * How the member contacts each person in a campaign themselves. Each channel needs the means that its automatic tag
- * stands for.
- */
 enum Channel: string
 {
     case Email = 'email';
@@ -36,7 +32,6 @@ enum Channel: string
         });
     }
 
-    /** In words, the means a contact needs to be reached this way. */
     #[\NoDiscard]
     public function means(): string
     {

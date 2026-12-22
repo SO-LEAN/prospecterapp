@@ -47,16 +47,6 @@ use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Aggregate root: a communication campaign that an account's team prepares (ADR 0144). The members contact each person
- * it targets themselves, through its channel. The campaign keeps its message to remind them. Prospecter sends nothing.
- * The whole team shares the campaign, and its author prepares it.
- *
- * A draft targets the contacts that carry its tags now. A frozen campaign keeps its recipients, and only a member
- * changes them by hand. A started campaign runs as it was frozen, one recipient after another. The exchange logged for
- * a recipient processes them, or a member dismisses them. The campaign ends once nobody is left to handle, unless a
- * member stops it first. A started campaign is never discarded (ADR 0145).
- */
 final class Campaign implements ReleasesEvents
 {
     use RecordsEvents;
@@ -102,8 +92,6 @@ final class Campaign implements ReleasesEvents
     }
 
     /**
-     * Its channel and tags no longer change once it is frozen.
-     *
      * @throws NotPossibleInItsState
      * @throws FrozenSearch
      */
@@ -123,8 +111,6 @@ final class Campaign implements ReleasesEvents
     }
 
     /**
-     * The campaign is discarded everywhere once the repository removes it.
-     *
      * @throws NotPossibleInItsState
      */
     public function discard(MemberId $by, \DateTimeImmutable $at): void
@@ -133,18 +119,13 @@ final class Campaign implements ReleasesEvents
         $this->recordThat(new CampaignDiscarded($this->accountId, $by, $this->id, $at));
     }
 
-    /**
-     * The operations erase the campaign, whatever its status. The repository removes it next. No member does it.
-     */
     public function erase(\DateTimeImmutable $at): void
     {
         $this->recordThat(new CampaignErased($this->accountId, $this->id, $at));
     }
 
     /**
-     * Keeps the contacts its search finds now as its recipients, for good.
-     *
-     * @param array<string, ContactTags> $contacts every contact of the account, by identity
+     * @param array<string, ContactTags> $contacts
      *
      * @throws NotPossibleInItsState
      * @throws CampaignWithoutRecipient
@@ -160,9 +141,6 @@ final class Campaign implements ReleasesEvents
     }
 
     /**
-     * Runs the campaign as it was frozen. Nothing in it changes any more. A frozen campaign that lost all its contacts
-     * to erasure is cancelled in effect: it no longer starts.
-     *
      * @throws CampaignNotFrozen
      * @throws CampaignWithoutRecipient
      */
@@ -176,8 +154,6 @@ final class Campaign implements ReleasesEvents
     }
 
     /**
-     * Stops running the campaign. The campaign stays for the team to read.
-     *
      * @throws NotPossibleInItsState
      */
     public function stop(MemberId $by, \DateTimeImmutable $at): void
@@ -190,9 +166,7 @@ final class Campaign implements ReleasesEvents
     }
 
     /**
-     * Processes a recipient when Prospecting reports that an exchange was logged for them in the campaign. This is a
-     * system reaction: its event names no member (ADR 0231). A recipient already handled, or a campaign no longer
-     * running, stays as it is and records nothing.
+     * A system reaction: its event names no member (ADR 0231).
      */
     public function process(ContactId $contact, string $exchangeId, RecipientOutcome $outcome, \DateTimeImmutable $at): void
     {
@@ -206,9 +180,7 @@ final class Campaign implements ReleasesEvents
     }
 
     /**
-     * Puts a recipient back to handle when Prospecting reports that the exchange that processed them was erased (ADR
-     * 0152). An ended campaign runs again. A stopped one stays stopped. This is a system reaction: its event names no
-     * member (ADR 0231). An exchange that processed nobody changes nothing and records nothing.
+     * A system reaction: its event names no member (ADR 0152, 0231).
      */
     public function reopenAfterErasureOf(string $exchangeId, \DateTimeImmutable $at): void
     {
@@ -223,9 +195,7 @@ final class Campaign implements ReleasesEvents
     }
 
     /**
-     * Keeps a recipient processed when the exchange that processed them went with its organization, and no member
-     * erased it. The recipient no longer links to the exchange (ADR 0155). This is a system reaction: its event names
-     * no member (ADR 0231).
+     * A system reaction: its event names no member (ADR 0155, 0231).
      */
     public function forgetExchangeGoneWithItsOrganization(string $exchangeId, \DateTimeImmutable $at): void
     {
@@ -238,9 +208,6 @@ final class Campaign implements ReleasesEvents
     }
 
     /**
-     * Its cap changes at any time until the campaign is stopped or ended, even once it has started. A null cap takes
-     * the cap off.
-     *
      * @throws NotPossibleInItsState
      */
     public function setDailyCap(?DailyCap $dailyCap, MemberId $by, \DateTimeImmutable $at): void
@@ -252,8 +219,6 @@ final class Campaign implements ReleasesEvents
     }
 
     /**
-     * Dismisses the recipient without an exchange, for a reason when the member gives one.
-     *
      * @throws CampaignNotRunning
      * @throws UnknownRecipient
      * @throws RecipientAlreadyProcessed
@@ -268,11 +233,8 @@ final class Campaign implements ReleasesEvents
     }
 
     /**
-     * Adds the contacts that carry the typed tags and the channel's tag. A contact who is already a recipient is kept
-     * once.
-     *
      * @param list<string>               $typed
-     * @param array<string, ContactTags> $contacts every contact of the account, by identity
+     * @param array<string, ContactTags> $contacts
      *
      * @throws NotPossibleInItsState
      * @throws InvalidTag
@@ -289,8 +251,8 @@ final class Campaign implements ReleasesEvents
 
     /**
      * @throws NotPossibleInItsState
-     * @throws ContactToAttach       when no organization names the contact yet
-     * @throws UnreachableContact    when the contact lacks the means its channel needs
+     * @throws ContactToAttach
+     * @throws UnreachableContact
      * @throws TooManyRecipients
      */
     public function addRecipient(Candidate $candidate, MemberId $by, \DateTimeImmutable $at): void
@@ -319,10 +281,6 @@ final class Campaign implements ReleasesEvents
         $this->changeRecipients($this->recipients->without($contact), new RecipientRemoved($this->accountId, $by, $this->id, $contact, $at));
     }
 
-    /**
-     * A contact that PersonalData forgot leaves the recipients, even when it is the last one. A started campaign keeps
-     * the contact, without its name and no longer to handle. A running campaign ends once nobody is left to handle.
-     */
     public function forget(ContactId $contact, \DateTimeImmutable $at): void
     {
         $this->recipients = $this->status->hasStarted() ? $this->recipients->erasing($contact) : $this->recipients->forgetting($contact);
@@ -340,10 +298,8 @@ final class Campaign implements ReleasesEvents
     }
 
     /**
-     * The first recipient still to handle while the campaign runs, for the AI of the member who prepared it: its
-     * member can handle each recipient. It skips the recipients that Prospecting logged an exchange of the campaign
-     * with, but that the campaign has not processed yet (ADR 0195). When nobody else is left, the campaign is about to
-     * end.
+     * It skips the recipients that Prospecting logged an exchange of the campaign with, but that the campaign has not
+     * processed yet (ADR 0195).
      *
      * @param list<ContactId> $exchangedWith
      *
@@ -414,7 +370,7 @@ final class Campaign implements ReleasesEvents
     }
 
     /**
-     * The campaign's end names the member whose gesture ended it, and nobody when a reaction did (ADR 0231).
+     * A reaction ends the campaign without a member (ADR 0231).
      */
     private function endOnceNobodyIsPending(?MemberId $by, \DateTimeImmutable $at): void
     {
@@ -471,10 +427,6 @@ final class Campaign implements ReleasesEvents
         }
     }
 
-    /**
-     * A started campaign tells why it no longer changes. A frozen one tells why it does not start. Any other state
-     * refuses what it does not offer.
-     */
     private function refusalOf(CampaignIntent $intent): BusinessRuleViolation
     {
         return match (true) {

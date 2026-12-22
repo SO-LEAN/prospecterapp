@@ -7,8 +7,7 @@ namespace Prospecter\Core\Campaigns\Domain\Model;
 use Prospecter\Core\Campaigns\Domain\Exception\InvalidDailyCap;
 
 /**
- * The most recipients of a campaign processed in a day. It keeps the member's mailbox or LinkedIn account from being
- * flagged. It is only a guard: an AI stops at it, and a member may go beyond it.
+ * It keeps the member's mailbox or LinkedIn account from being flagged.
  */
 final readonly class DailyCap
 {
@@ -31,8 +30,6 @@ final readonly class DailyCap
     }
 
     /**
-     * Null when the member set no cap.
-     *
      * @throws InvalidDailyCap
      */
     public static function orNone(?int $sends): ?self

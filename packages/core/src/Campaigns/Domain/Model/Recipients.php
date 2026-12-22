@@ -9,10 +9,6 @@ use Prospecter\Core\Campaigns\Domain\Exception\RecipientAlreadyProcessed;
 use Prospecter\Core\Campaigns\Domain\Exception\TooManyRecipients;
 use Prospecter\Core\Campaigns\Domain\Exception\UnknownRecipient;
 
-/**
- * The contacts that a frozen campaign keeps, each once, in the order added. The members keep 1 to 500 of them. A draft
- * keeps none.
- */
 final readonly class Recipients
 {
     public const int MAX = 500;
@@ -41,8 +37,6 @@ final readonly class Recipients
     }
 
     /**
-     * A contact already kept is kept once.
-     *
      * @param list<ContactId> $contacts
      *
      * @throws TooManyRecipients
@@ -78,8 +72,7 @@ final readonly class Recipients
     }
 
     /**
-     * A contact that PersonalData forgot leaves, even when it is the last one. A person's erasure wins over the team's
-     * list.
+     * A person's erasure wins over the team's list.
      */
     #[\NoDiscard]
     public function forgetting(ContactId $contact): self
@@ -87,20 +80,12 @@ final readonly class Recipients
         return new self(array_values(array_filter($this->recipients, static fn (Recipient $recipient): bool => !$recipient->is($contact))));
     }
 
-    /**
-     * A contact that PersonalData erased stays among a started campaign's recipients, without their name and no longer
-     * to handle. What the team did stays recorded.
-     */
     #[\NoDiscard]
     public function erasing(ContactId $contact): self
     {
         return $this->handling($contact, static fn (Recipient $recipient): Recipient => $recipient->erased());
     }
 
-    /**
-     * The exchange logged for a recipient still to handle processes them. A recipient already handled stays as it is:
-     * the first exchange wins.
-     */
     #[\NoDiscard]
     public function processing(ContactId $contact, string $exchangeId, RecipientOutcome $outcome, \DateTimeImmutable $at): self
     {
@@ -108,8 +93,7 @@ final readonly class Recipients
     }
 
     /**
-     * When each recipient was processed. A recipient still to handle counts at the moment of the campaign exchange that
-     * Prospecting logged with them, until Campaigns processes that exchange's facts (ADR 0261).
+     * A recipient still to handle counts at the time of the exchange Prospecting logged with them (ADR 0261).
      *
      * @param list<LoggedExchange> $loggedExchanges
      *
@@ -122,8 +106,6 @@ final readonly class Recipients
     }
 
     /**
-     * A recipient no longer to handle is not processed by their logged exchange.
-     *
      * @param list<LoggedExchange> $loggedExchanges
      */
     private static function loggedMomentOf(Recipient $recipient, array $loggedExchanges): ?\DateTimeImmutable
@@ -135,20 +117,12 @@ final readonly class Recipients
         return array_find($loggedExchanges, static fn (LoggedExchange $exchange): bool => $recipient->is($exchange->contact))?->at;
     }
 
-    /**
-     * The recipient that the erased exchange processed is to handle again. Another of their exchanges changes nothing
-     * (ADR 0152).
-     */
     #[\NoDiscard]
     public function reopening(string $exchangeId): self
     {
         return new self(array_map(static fn (Recipient $recipient): Recipient => $recipient->isProcessedBy($exchangeId) ? Recipient::pending($recipient->contact) : $recipient, $this->recipients));
     }
 
-    /**
-     * The exchange went with its organization. The recipient it processed stays processed, without the exchange (ADR
-     * 0155).
-     */
     #[\NoDiscard]
     public function forgettingExchange(string $exchangeId): self
     {
@@ -163,7 +137,7 @@ final readonly class Recipients
 
     /**
      * @throws UnknownRecipient
-     * @throws RecipientAlreadyProcessed when the recipient is no longer to handle
+     * @throws RecipientAlreadyProcessed
      */
     #[\NoDiscard]
     public function dismissing(ContactId $contact, ?string $reason): self
@@ -186,9 +160,6 @@ final readonly class Recipients
     }
 
     /**
-     * The recipients to handle in the order added. It skips those that an exchange was logged with meanwhile. It is
-     * empty once nobody else is left.
-     *
      * @param list<ContactId> $exchangedWith
      */
     #[\NoDiscard]
