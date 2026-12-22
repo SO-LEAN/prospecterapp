@@ -13,8 +13,9 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * Keeps each contact's follow-up under `CONTACT_FOLLOW_UPS#<account>` / `CONTACT#<id>`. A follow-up is written under
- * the lock of the revision it read (ADR 0181).
+ * Keeps each contact's follow-up under `CONTACT_FOLLOW_UPS#<account>` / `CONTACT#<id>`, listed in the contacts' list by
+ * the keys of `ContactStandingKeys` while the account knows the contact. A follow-up is written under the lock of the
+ * revision it read (ADR 0181).
  */
 final readonly class DynamoContactFollowUpRepository implements ContactFollowUpRepository
 {
@@ -28,12 +29,15 @@ final readonly class DynamoContactFollowUpRepository implements ContactFollowUpR
         $sortKey = FollowUpKeys::contact($followUp->contact()->value);
         $stored = $this->prospectingTable->item($partition, $sortKey);
 
+        $document = ContactFollowUpDocument::of($followUp);
+        $listed = ContactFollowUpDocument::listed($document);
+
         $this->prospectingTable->transact([$this->prospectingTable->revising([
             'PK' => $partition,
             'SK' => $sortKey,
-            'followUp' => ContactFollowUpDocument::of($followUp),
+            'followUp' => $document,
             Revision::ATTRIBUTE => Revision::after($stored),
-        ])]);
+        ] + (null === $listed ? [] : ContactStandingKeys::of($followUp->accountId()->value, $listed)))]);
     }
 
     /**
