@@ -209,7 +209,9 @@ Fonctionnalité: Le langage publié des contextes
     Alors Prospecting ne répond aucune adresse e-mail
 
   Scénario: Prospecting dit lesquelles de plusieurs organisations sont prospectées par un compte
+    Soit l'organisation "Initech" appartient à "Concurrent"
     Quand un autre contexte demande à Prospecting lesquelles sont prospectées par "SOLEAN IT" :
+      | Initech  |
       | ACME     |
       | Inconnue |
     Alors Prospecting répond :
