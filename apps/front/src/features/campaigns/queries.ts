@@ -12,20 +12,17 @@ export type TargetedContact = components['schemas']['ContactInListResource']
 export type RecipientList = components['schemas']['RecipientListResource']
 export type Recipient = components['schemas']['RecipientResource']
 
-/** Every campaign of the team, each with its target count (ADR 0144). */
 export const campaignsQuery = () => api.queryOptions('get', '/api/campaigns')
 
-/** Read on the reader's clock. Its recipients processed today follow it. */
+/** The reader's clock decides which recipients were processed today. */
 export const campaignQuery = (campaignId: string) =>
   api.queryOptions('get', '/api/campaigns/{id}', {
     params: { path: { id: campaignId }, query: { timeZone: readerTimeZone() } },
   })
 
-/** Every recipient that a frozen campaign keeps, 500 at most. */
 export const campaignRecipientsQuery = (campaignId: string) =>
   api.queryOptions('get', '/api/campaigns/{id}/recipients', { params: { path: { id: campaignId } } })
 
-/** The saved campaign message, which the API renders for one contact. The front never renders it. */
 export const campaignMessageQuery = (campaignId: string, contactId: string) =>
   api.queryOptions('get', '/api/campaigns/{id}/messages/{contactId}', {
     params: { path: { id: campaignId, contactId } },

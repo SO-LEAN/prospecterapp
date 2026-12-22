@@ -2,10 +2,6 @@ import { useTranslation } from 'react-i18next'
 import { handledIn } from '../progress'
 import type { Campaign } from '../queries'
 
-/**
- * How far a started campaign has gone: a bar of its handled recipients, processed or dismissed, out of all of
- * them, with the figures above it.
- */
 export function CampaignProgress({ campaign }: { campaign: Campaign }) {
   const { t } = useTranslation()
   const counts = { handled: handledIn(campaign), targeted: campaign.targeted }

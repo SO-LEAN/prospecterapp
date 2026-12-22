@@ -4,7 +4,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Detail } from '@/shared/ui/detail'
 import type { Campaign } from '../queries'
 
-/** A campaign read-only: a started one, which runs as it was frozen, or a draft that the member may not revise. */
 export function CampaignSummary({ campaign }: { campaign: Campaign }) {
   const { t } = useTranslation()
 

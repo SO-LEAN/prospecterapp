@@ -1,9 +1,5 @@
 import type { Campaign } from './queries'
 
-/**
- * Which campaigns are shown, by status: the running ones by default (draft, frozen, started), the stopped or
- * ended ones, or all of them.
- */
 export const CAMPAIGN_FILTERS = ['running', 'stopped', 'all'] as const
 export type CampaignFilter = (typeof CAMPAIGN_FILTERS)[number]
 

@@ -23,33 +23,17 @@ import { MessageWithVariables, OfferedVariables } from './message-variables'
 
 type Props = {
   values: CampaignValues
-  /** The names of the variables the message can hold, as the campaign list gives them. */
   messageVariables: string[]
   submitLabel: string
   onSubmit: (input: CampaignInput) => Promise<unknown>
   onCancel?: () => void
-  /** The field that chooses the tags. The page gives it: the account's tag filter. */
   tagsField: (chosen: string[], onChange: (tags: string[]) => void) => ReactNode
-  /** Called with whether the form differs from the saved campaign. */
   onChanged?: (changed: boolean) => void
-  /**
-   * Called with the tags and channel as they are typed, so that the target follows them. Not called once the
-   * campaign is frozen.
-   */
   onTargetingChange?: (tags: string[], channel: Channel) => void
-  /** Once the campaign is frozen, its channel and tags are shown read-only. */
   searchFrozen?: boolean
-  /**
-   * Shows the daily cap while the campaign is prepared. Afterwards, the cap is set on the campaign's sheet.
-   */
   withDailyCap?: boolean
 }
 
-/**
- * A campaign as the member leaves it: its name, its channel, the tags of the contacts it targets, and its
- * message. Under the message, the variables the api names, then the message as typed, its variables as pills and an
- * unknown brace underlined. Only an e-mail has a subject.
- */
 export function CampaignForm({
   values,
   messageVariables,
@@ -195,7 +179,7 @@ type OptionProps<Option extends string> = {
   'aria-describedby'?: string
 }
 
-/** One of the options. Its field's props go to its trigger, which is the control its label names. */
+/** The field's props go to the trigger, the control that the label names. */
 function OptionSelect<Option extends string>({
   value,
   options,

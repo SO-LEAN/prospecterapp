@@ -20,11 +20,7 @@ import {
 import { useDiscardCampaign, useStopCampaign } from '../mutations'
 import type { Campaign } from '../queries'
 
-/**
- * What the campaign allows beside its form, as its links say. The member discards it while it has never
- * started, or stops it once it has started. Stopping asks for confirmation first, because a stopped campaign
- * does not start again.
- */
+/** Stopping asks for confirmation, because a stopped campaign does not start again. */
 export function CampaignMenu({ campaign, onDiscarded }: { campaign: Campaign; onDiscarded: () => void }) {
   const { t } = useTranslation()
   const discard = useDiscardCampaign()

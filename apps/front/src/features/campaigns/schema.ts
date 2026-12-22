@@ -8,17 +8,10 @@ const MAX_MESSAGE = 5000
 
 export const CHANNELS = ['email', 'call', 'sms', 'linkedIn'] as const satisfies readonly Channel[]
 
-/**
- * How an AI running the campaign treats its message: it sends it as rendered, or adapts it to each person.
- */
 export const MESSAGE_MODES = ['asIs', 'adapted'] as const satisfies readonly MessageMode[]
 
 const required = () => i18n.t('validation.required')
 
-/**
- * Mirrors the API's `CampaignInput`. The core decides the rest, including that the channel's tag counts
- * within the 5 tags.
- */
 export const campaignSchema = z.object({
   name: text(MAX_NAME).min(1, { error: required }),
   channel: z.enum(CHANNELS),
@@ -51,7 +44,6 @@ export const newCampaign = (): CampaignValues => ({
   dailyCap: '',
 })
 
-/** The campaign as saved, to revise it. */
 export const revisionOf = (campaign: Campaign): CampaignValues => ({
   name: campaign.name,
   channel: campaign.channel,
@@ -62,10 +54,6 @@ export const revisionOf = (campaign: Campaign): CampaignValues => ({
   dailyCap: campaign.dailyCap?.toString() ?? '',
 })
 
-/**
- * Only an e-mail has a subject. A subject typed before the member chose another channel is not sent. A daily
- * cap left empty means no cap.
- */
 export const toCampaignInput = (values: CampaignValues): CampaignInput => ({
   name: values.name.trim(),
   channel: values.channel,
@@ -76,7 +64,7 @@ export const toCampaignInput = (values: CampaignValues): CampaignInput => ({
   dailyCap: values.dailyCap.trim() === '' ? null : Number(values.dailyCap),
 })
 
-/** The automatic tag that a contact carries when the channel reaches them (ADR 0144), as the API names it. */
+/** The automatic tag a contact carries when the channel reaches them, as the API writes it (ADR 0144). */
 const TAG_OF_THE_CHANNEL: Record<Channel, string> = {
   email: '#EMAIL',
   call: '#PHONE',
@@ -84,10 +72,9 @@ const TAG_OF_THE_CHANNEL: Record<Channel, string> = {
   linkedIn: '#LINKEDIN',
 }
 
-/** The most tags a search takes at once, counting the channel's tag (ADR 0143, 0144). */
+/** The channel's tag counts in this limit (ADR 0143, 0144). */
 export const MAX_TARGETED_TAGS = 5
 
-/** The tags a targeted contact carries while the campaign is typed: the chosen tags and the channel's tag. */
 export const targetedTagsOf = (tags: string[], channel: Channel): string[] => [
   ...new Set([...tags, TAG_OF_THE_CHANNEL[channel]]),
 ]

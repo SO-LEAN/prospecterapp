@@ -6,10 +6,6 @@ import { Button } from '@/shared/ui/button'
 
 type Link = components['schemas']['LinkResource']
 
-/**
- * The exchange logged for a processed recipient, opened in the exchange's panel over the campaign, as from a timeline
- * (ADR 0152).
- */
 export function OpenTheExchange({ exchange, name }: { exchange: Link | undefined; name: string }) {
   const { t } = useTranslation()
   const open = useOpenTheExchange()
