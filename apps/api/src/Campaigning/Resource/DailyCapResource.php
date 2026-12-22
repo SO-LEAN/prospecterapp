@@ -6,9 +6,6 @@ namespace App\Campaigning\Resource;
 
 use OpenApi\Attributes as OA;
 
-/**
- * A campaign's daily cap, as the AI running the campaign reads it. It is a guard: the AI stops there to ask its member.
- */
 final readonly class DailyCapResource
 {
     public function __construct(

@@ -10,7 +10,6 @@ use Prospecter\Core\Campaigns\Application\Campaign\RenderCampaignMessage\RenderC
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/** A campaign's message, which the core renders for one of its contacts. */
 final readonly class CampaignMessages
 {
     public function __construct(#[Target] private QueryHandler $renderCampaignMessage)

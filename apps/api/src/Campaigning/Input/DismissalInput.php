@@ -7,7 +7,6 @@ namespace App\Campaigning\Input;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/** Why a recipient is dismissed without an exchange, when the member gives a reason. */
 final readonly class DismissalInput
 {
     private const int MAX_REASON = 500;

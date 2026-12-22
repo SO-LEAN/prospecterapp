@@ -16,10 +16,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 
-/**
- * Reads the route's campaign in the signed-in member's account, for its voter (ADR 0081). Another account's campaign is
- * unknown there. The voter reads none of the day's figures, so any clock will do.
- */
 final readonly class CampaignResolver implements ValueResolverInterface
 {
     private const string ANY_CLOCK = 'UTC';
@@ -42,7 +38,7 @@ final readonly class CampaignResolver implements ValueResolverInterface
         return [$this->read($member, $request->attributes->getString('id'))];
     }
 
-    /** The campaign with this id in the member's account. The core refuses another account's campaign as unknown. */
+    /** The core refuses another account's campaign as unknown. */
     public function read(User $member, string $id): CampaignSheet
     {
         $kept = new KeptCampaign();

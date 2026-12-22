@@ -11,9 +11,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Campaigns\Application\Campaign\ReviseCampaign\ReviseCampaign;
 use Prospecter\Core\Campaigns\Application\CampaignSheet;
 
-/**
- * `PATCH /api/campaigns/{id}`, for an AI (ADR 0163).
- */
 #[Adapts('api_campaigns_revise')]
 final readonly class ReviseCampaignTool
 {

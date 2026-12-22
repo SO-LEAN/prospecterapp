@@ -15,10 +15,6 @@ use App\Shared\Mcp\ToolResults;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 
-/**
- * No endpoint: no screen asks for it, because a campaign's screen lists its recipients (ADR 0163). Its access rule is
- * the one of a campaign's message, `get-campaign-message`.
- */
 final readonly class NextRecipientTool
 {
     public function __construct(

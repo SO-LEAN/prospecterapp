@@ -10,9 +10,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Campaigns\Application\Campaign\FreezeCampaign\FreezeCampaign;
 use Prospecter\Core\Campaigns\Application\CampaignSheet;
 
-/**
- * `POST /api/campaigns/{id}/freeze`, for an AI (ADR 0163).
- */
 #[Adapts('api_campaigns_freeze')]
 final readonly class FreezeCampaignTool
 {

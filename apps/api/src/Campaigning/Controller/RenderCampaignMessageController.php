@@ -19,7 +19,6 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-/** A campaign's message, which the core renders for one contact (ADR 0144). Every client reads it this way. */
 #[OA\Tag('Campaigns')]
 #[IsGranted('ROLE_PROSPECTOR')]
 final readonly class RenderCampaignMessageController
