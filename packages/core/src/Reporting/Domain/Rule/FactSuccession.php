@@ -7,8 +7,7 @@ namespace Prospecter\Core\Reporting\Domain\Rule;
 use Prospecter\Core\Reporting\Domain\Model\Fact;
 
 /**
- * Decides which of an aggregate's facts Reporting keeps (ADR 0099). The facts arrive in any order, possibly more than
- * once. The terminal fact ends the aggregate for good. Otherwise the highest revision is the latest.
+ * The facts arrive in any order, possibly more than once (ADR 0099).
  */
 final class FactSuccession
 {
