@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Campaigns\Application\Campaign\ViewCampaign;
 
-/** A campaign as the member reads it. Its recipients processed today are counted on the member's clock. */
 final readonly class ViewCampaign
 {
     /**
