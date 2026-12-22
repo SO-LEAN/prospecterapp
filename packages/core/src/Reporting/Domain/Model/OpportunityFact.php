@@ -6,10 +6,6 @@ namespace Prospecter\Core\Reporting\Domain\Model;
 
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * A business opportunity that an account declares: how it ended, won or lost for a reason, and each stage it went
- * through and left. A stage it still stands in does not count yet.
- */
 final readonly class OpportunityFact implements Fact
 {
     private const string WON = 'won';
@@ -45,7 +41,7 @@ final readonly class OpportunityFact implements Fact
     }
 
     /**
-     * @param \Closure(StagePassage): int $figure what a passage adds to its stage
+     * @param \Closure(StagePassage): int $figure
      *
      * @return array<string, int>
      */

@@ -6,9 +6,6 @@ namespace Prospecter\Core\Reporting\Domain\Model;
 
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * A person that an account keeps as a prospecting contact.
- */
 final readonly class ContactFact implements Fact
 {
     public function __construct(

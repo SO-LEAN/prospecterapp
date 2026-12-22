@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Reporting\Domain\Model;
 
-/**
- * A stage an opportunity went through and left, with the time it spent there.
- */
 final readonly class StagePassage
 {
     public function __construct(
@@ -16,8 +13,8 @@ final readonly class StagePassage
     }
 
     /**
-     * @param list<string>             $stages    the stages the opportunity entered, in order, by their codes
-     * @param list<\DateTimeImmutable> $enteredAt the moment it entered each of them
+     * @param list<string>             $stages
+     * @param list<\DateTimeImmutable> $enteredAt
      *
      * @return list<self>
      */

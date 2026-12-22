@@ -7,10 +7,6 @@ namespace Prospecter\Core\Reporting\Domain\Model;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Location\InseeGeography;
 
-/**
- * An organization that an account prospects, whether or not it is placed on the map, and the INSEE code of the French
- * region its municipality lies in, if any (ADR 0244). A located organization counts in its region.
- */
 final readonly class OrganizationFact implements Fact
 {
     public function __construct(
