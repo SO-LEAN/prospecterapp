@@ -12,10 +12,6 @@ use Prospecter\Core\Prospecting\Domain\Model\Temperature;
  */
 final readonly class ContactsTemperatures
 {
-    private const int WARMEST_FIRST = 1;
-    private const int COLDEST_FIRST = -1;
-    private const int AS_GIVEN = 0;
-
     /**
      * @param array<string, \DateTimeImmutable|null> $lastConversations                by person id, in the order asked
      * @param list<string>                           $interlocutorsOfOpenOpportunities person ids
@@ -35,36 +31,6 @@ final readonly class ContactsTemperatures
     }
 
     /**
-     * @param list<string> $kept values of `Temperature`, none keeps every contact
-     *
-     * @return list<string> person ids, a tie in the order asked
-     */
-    public function warmestFirstAt(\DateTimeImmutable $asOf, array $kept): array
-    {
-        return $this->rankedAt($asOf, $kept, self::WARMEST_FIRST);
-    }
-
-    /**
-     * @param list<string> $kept values of `Temperature`, none keeps every contact
-     *
-     * @return list<string> person ids, a tie in the order asked
-     */
-    public function coldestFirstAt(\DateTimeImmutable $asOf, array $kept): array
-    {
-        return $this->rankedAt($asOf, $kept, self::COLDEST_FIRST);
-    }
-
-    /**
-     * @param list<string> $kept values of `Temperature`, none keeps every contact
-     *
-     * @return list<string> person ids, in the order asked
-     */
-    public function keptAt(\DateTimeImmutable $asOf, array $kept): array
-    {
-        return $this->rankedAt($asOf, $kept, self::AS_GIVEN);
-    }
-
-    /**
      * @return array<string, Temperature>
      */
     private function temperaturesAt(\DateTimeImmutable $asOf): array
@@ -75,21 +41,5 @@ final readonly class ContactsTemperatures
         }
 
         return $temperatures;
-    }
-
-    /**
-     * @param list<string> $kept
-     *
-     * @return list<string>
-     */
-    private function rankedAt(\DateTimeImmutable $asOf, array $kept, int $direction): array
-    {
-        $temperatures = $this->temperaturesAt($asOf);
-        if ([] !== $kept) {
-            $temperatures = array_filter($temperatures, static fn (Temperature $temperature): bool => in_array($temperature->value, $kept, true));
-        }
-        uasort($temperatures, static fn (Temperature $one, Temperature $other): int => $direction * ($one->coldness() <=> $other->coldness()));
-
-        return array_map(strval(...), array_keys($temperatures));
     }
 }
