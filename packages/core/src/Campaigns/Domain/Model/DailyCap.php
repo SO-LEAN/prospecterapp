@@ -7,7 +7,7 @@ namespace Prospecter\Core\Campaigns\Domain\Model;
 use Prospecter\Core\Campaigns\Domain\Exception\InvalidDailyCap;
 
 /**
- * It keeps the member's mailbox or LinkedIn account from being flagged.
+ * A daily cap keeps the member's mailbox or LinkedIn account from being flagged.
  */
 final readonly class DailyCap
 {

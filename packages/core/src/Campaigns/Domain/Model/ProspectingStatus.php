@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\Campaigns\Domain\Model;
 
 /**
- * Campaigns only makes it a tag to find them: no rule of Campaigns reads it (ADR 0138).
+ * Campaigns only turns a holder's status into a tag that finds the holder: no rule of Campaigns reads it (ADR 0138).
  */
 enum ProspectingStatus: string
 {

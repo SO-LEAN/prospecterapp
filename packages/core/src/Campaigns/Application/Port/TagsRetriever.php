@@ -17,6 +17,5 @@ interface TagsRetriever
      */
     public function sourcesOfOrganizations(AccountId $accountId, array $organizations): array;
 
-    /** From every tag its organizations and contacts carry, and from where its prospected organizations are. */
     public function suggestedIn(AccountId $accountId): SuggestedTags;
 }
