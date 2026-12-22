@@ -2,10 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib/utils'
 import type { Campaign } from '../queries'
 
-/**
- * A campaign that runs under a daily cap: its recipients processed today on the member's clock, out of the
- * cap. The count turns orange beyond the cap, because the cap is a guard that the member may go beyond.
- */
+/** The cap is a guard that the member may go beyond, so a count beyond it only warns. */
 export function CampaignDailyCount({ campaign }: { campaign: Campaign }) {
   const { t } = useTranslation()
   const cap = campaign.dailyCap ?? null

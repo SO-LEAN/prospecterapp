@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/shared/ui/badge'
 
-/** The variables a campaign's message can hold, as the api names them: each a pill beside how to write it. */
 export function OfferedVariables({ variables }: { variables: string[] }) {
   const { t } = useTranslation()
   const labelOf = useVariableLabels()
@@ -18,10 +17,6 @@ export function OfferedVariables({ variables }: { variables: string[] }) {
   )
 }
 
-/**
- * The message as the member types it. Each known variable becomes a pill with its French label, and an unknown name
- * between braces is underlined. Shown once the message holds a name between braces.
- */
 export function MessageWithVariables({ message, variables }: { message: string; variables: string[] }) {
   const { t } = useTranslation()
   const pieces = piecesOf(message)
@@ -68,7 +63,6 @@ function MessagePiece({ piece, variables }: { piece: Piece; variables: string[] 
 
 const BETWEEN_BRACES = /\{([^{}]*)\}/g
 
-/** The message cut into its text and the names it holds between braces. */
 function piecesOf(message: string): Piece[] {
   const pieces: Piece[] = []
   let end = 0
@@ -80,7 +74,6 @@ function piecesOf(message: string): Piece[] {
   return pieces.filter((piece) => piece !== '')
 }
 
-/** A variable's French label. A variable the front does not translate yet shows its name. */
 function useVariableLabels() {
   const { t } = useTranslation()
 

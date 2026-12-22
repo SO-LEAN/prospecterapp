@@ -17,15 +17,9 @@ import { ToAttachLeftOut, ToAttachReason, waitsToBeAttached } from './to-attach'
 
 type Props = {
   campaign: Campaign
-  /** The contacts that the campaign already keeps. They are left out of what is added. */
   kept: string[]
 }
 
-/**
- * « Ajouter » opens a dialog with two tabs. One tab previews the contacts that another tag search finds,
- * without those already kept. The other finds one contact by name. Each tab shows only when the campaign's
- * links allow it. Both grey out the contacts to attach, with the reason.
- */
 export function AddRecipients({ campaign, kept }: Props) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)

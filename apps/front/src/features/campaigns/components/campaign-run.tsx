@@ -44,14 +44,11 @@ import { RecipientStatusMark } from './recipient-status-mark'
 
 type Contact = NonNullable<Recipient['contact']>
 type RecipientLinks = Recipient['_links']
-/** A recipient whose contact is kept, who carries `noteExchange` and whom the page has not handled yet. */
 type ToHandle = Recipient & { contact: Contact }
 type Handled = 'processed' | 'dismissed'
 
-/** The key that moves to the next recipient to handle without logging anything. */
 const NEXT_KEY = 's'
 
-/** The key of a running campaign, as the help lists it. */
 export const CAMPAIGN_RUN_SHORTCUTS: readonly KeyShortcut[] = shortcutsIn({
   [NEXT_KEY]: { does: 'nextRecipient' },
 })
@@ -60,11 +57,8 @@ const MAX_TEXT = 5000
 const MAX_REASON = 500
 
 /**
- * A started campaign, run as a task list (ADR 0145). The left side lists its recipients, those to handle
- * first. The right side shows the chosen recipient: how to reach them, the message rendered for them, and the
- * exchange to log or their dismissal. Once nobody is left to handle, it says that the campaign has ended and
- * shows its summary. Campaigns processes a recipient a moment after their exchange is logged. So the page
- * marks them handled at once and moves to the next one, while the campaign is read again in the background.
+ * Campaigns processes a recipient a moment after their exchange is logged (ADR 0145), so the page marks them
+ * handled at once.
  */
 export function CampaignRun({ campaign }: { campaign: Campaign }) {
   const { t } = useTranslation()
@@ -311,7 +305,6 @@ function RenderedMessage({
 
 const isPast = (moment: string) => new Date(moment).getTime() <= Date.now()
 
-/** Mirrors the API's `CampaignExchangeInput` and `DismissalInput`. The moment is never in the future. */
 const recipientSchema = z.object({
   occurredAt: z
     .string()
@@ -326,11 +319,6 @@ type RecipientValues = z.input<typeof recipientSchema>
 
 const recipientFields = ['occurredAt', 'text', 'missed', 'reason'] as const
 
-/**
- * « Noter un échange », prefilled with the campaign's channel, sent, now, and the rendered message as its
- * text. Once it is saved, the recipient is processed. While the recipient carries `dismiss`, the member may instead
- * dismiss them without an exchange, for the typed reason.
- */
 function RecipientForm({
   campaign,
   message,

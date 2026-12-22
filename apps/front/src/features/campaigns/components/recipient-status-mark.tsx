@@ -12,10 +12,7 @@ const MARKS: Record<Marked, { icon: LucideIcon; tint: string }> = {
   erased: { icon: Minus, tint: 'bg-transparent text-muted-foreground' },
 }
 
-/**
- * Where the team stands with a campaign's recipient, kept calm: a recipient still to handle, the default state,
- * has no badge. Only a remarkable state shows one, with an icon so that its tint never says it alone.
- */
+/** Each mark has an icon, so that its tint never carries the meaning alone. */
 export function RecipientStatusMark({ status, missed }: Pick<Recipient, 'status' | 'missed'>) {
   const { t } = useTranslation()
 

@@ -7,10 +7,6 @@ import { CampaignStatusBadge } from './campaign-status-badge'
 
 const COLUMNS = ['name', 'status', 'channel', 'author', 'progress'] as const
 
-/**
- * The team's campaigns, one row each: their name, status, channel, author and progress, each in its column.
- * On a phone, each row is a block: its name on its own line, the rest below it.
- */
 export function CampaignList({ campaigns }: { campaigns: Campaign[] }) {
   const { t } = useTranslation()
 

@@ -11,16 +11,11 @@ import { ToAttachLeftOut, ToAttachReason, waitsToBeAttached } from './to-attach'
 
 type Props = {
   target: LiveTarget
-  /** The campaign once prepared. The preview renders its saved message. Undefined before it is prepared. */
   campaignId?: string
   /** The typed message differs from the saved one. The preview renders only the saved message. */
   changed: boolean
 }
 
-/**
- * The contacts that the campaign targets as it is typed, with their current tags. The API renders the saved
- * draft's message for the contact that is hovered or focused.
- */
 export function CampaignTarget({ target, campaignId, changed }: Props) {
   const { contacts, found, toAttach, noTarget, loadMore } = target
   const { t } = useTranslation()
@@ -89,7 +84,6 @@ export function CampaignTarget({ target, campaignId, changed }: Props) {
   )
 }
 
-/** The saved campaign message, which the API renders for one contact. */
 export function MessagePreview({
   campaignId,
   contactId,

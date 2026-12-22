@@ -19,12 +19,6 @@ type Props = {
   changed: boolean
 }
 
-/**
- * The recipients that a frozen campaign keeps. Each one shows where the team stands with them, and a cross to
- * remove them. « Ajouter » opens the dialog that adds others. The API renders the saved message for the
- * recipient that is hovered or focused. Once the campaign has started, an erased contact stays among them,
- * without their name. A frozen campaign may lose all its contacts to erasure. It then no longer starts.
- */
 export function CampaignRecipients({ campaign, changed }: Props) {
   const { t } = useTranslation()
   const { data: recipients } = useSuspenseQuery(campaignRecipientsQuery(campaign.id))
@@ -71,11 +65,6 @@ type RecipientItemsProps = {
   onPreview: (contactId: string) => void
 }
 
-/**
- * Each recipient with their status mark, none while they are to handle, and a cross while they can be
- * removed. A processed recipient links to the exchange logged for them. An erased recipient is named
- * « Contact effacé », with what the team did with them.
- */
 function RecipientItems({ campaignId, recipients, previewed, onPreview }: RecipientItemsProps) {
   const { t } = useTranslation()
   const remove = useRemoveRecipient(campaignId)
