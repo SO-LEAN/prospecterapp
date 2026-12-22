@@ -775,6 +775,7 @@ use Tests\Core\Double\InMemoryMySalesCalendarRetriever;
 use Tests\Core\Double\InMemoryMySignUpRetriever;
 use Tests\Core\Double\InMemoryMyTeamRetriever;
 use Tests\Core\Double\InMemoryNamedHeldExchangeRetriever;
+use Tests\Core\Double\InMemoryNotedExchangeRetriever;
 use Tests\Core\Double\InMemoryOpportunitiesRetriever;
 use Tests\Core\Double\InMemoryOpportunityFactsRetriever;
 use Tests\Core\Double\InMemoryOpportunityRepository;
@@ -1588,7 +1589,7 @@ final class Application
     {
         $kept = new KeptSendingNoted();
 
-        return $this->ask(new SendingNotedHandler($this->exchanges, $this->prospectors, $this->campaignRecipients), $query, $kept) ? $kept->exchangeId : null;
+        return $this->ask(new SendingNotedHandler(new InMemoryNotedExchangeRetriever($this->database), $this->prospectors, $this->campaignRecipients), $query, $kept) ? $kept->exchangeId : null;
     }
 
     public function nextRecipient(NextRecipient $query): ?RecipientToHandle

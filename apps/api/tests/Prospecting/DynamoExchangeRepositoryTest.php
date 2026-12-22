@@ -13,6 +13,7 @@ use App\Shared\Typed;
 use Prospecter\Core\Prospecting\Application\Exchange\FirstCampaignExchange;
 use Prospecter\Core\Prospecting\Application\Port\CampaignExchangeRetriever;
 use Prospecter\Core\Prospecting\Application\Port\ExchangeIdsRetriever;
+use Prospecter\Core\Prospecting\Application\Port\NotedExchangeRetriever;
 use Prospecter\Core\Prospecting\Domain\Exception\ExchangeNotedMeanwhile;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownExchange;
 use Prospecter\Core\Prospecting\Domain\Model\CampaignId;
@@ -243,6 +244,33 @@ class DynamoExchangeRepositoryTest extends ApiTestCase
         $this->assertEquals(new Fingerprinted($exchange->id()), $exchanges->fingerprinted($this->prospector->accountId, self::fingerprintOf($exchange)));
     }
 
+    public function testTheExchangeNotedUnderAFingerprintIsReadWithoutRestoringIt(): void
+    {
+        $exchange = $this->noted('2026-10-10 09:00 UTC');
+        $this->exchanges()->save($exchange);
+
+        $this->assertSame($exchange->id()->value, $this->notedExchanges()->fingerprintedAs($this->prospector->accountId, self::fingerprintOf($exchange)));
+    }
+
+    public function testTheExchangeNotedUnderAFingerprintIsReadOnceErased(): void
+    {
+        $exchange = $this->noted('2026-10-10 09:00 UTC');
+        $this->exchanges()->save($exchange);
+
+        $exchange->erase(by: $this->prospector->id, at: new \DateTimeImmutable(self::NOW));
+        $this->exchanges()->remove($exchange);
+
+        $this->assertSame($exchange->id()->value, $this->notedExchanges()->fingerprintedAs($this->prospector->accountId, self::fingerprintOf($exchange)));
+    }
+
+    public function testAnotherAccountNotedNoExchangeUnderTheFingerprint(): void
+    {
+        $exchange = $this->noted('2026-10-10 09:00 UTC');
+        $this->exchanges()->save($exchange);
+
+        $this->assertNull($this->notedExchanges()->fingerprintedAs(new AccountId(self::newIdentity()), self::fingerprintOf($exchange)));
+    }
+
     public function testTheRegistrationRefusesAFingerprintNotedMeanwhile(): void
     {
         $this->exchanges()->save($this->noted('2026-10-10 09:00 UTC'));
@@ -420,6 +448,11 @@ class DynamoExchangeRepositoryTest extends ApiTestCase
     private function ids(): ExchangeIdsRetriever
     {
         return self::service(ExchangeIdsRetriever::class);
+    }
+
+    private function notedExchanges(): NotedExchangeRetriever
+    {
+        return self::service(NotedExchangeRetriever::class);
     }
 
     private function campaignExchanges(): CampaignExchangeRetriever
