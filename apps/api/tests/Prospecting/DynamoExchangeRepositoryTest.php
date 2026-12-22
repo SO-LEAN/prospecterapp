@@ -287,9 +287,11 @@ class DynamoExchangeRepositoryTest extends ApiTestCase
 
     public function testTheAttachmentsOfAnUnknownExchangeAreRefused(): void
     {
+        $id = new ExchangeId(self::newIdentity());
         $this->expectException(UnknownExchange::class);
+        $this->expectExceptionMessageIsOrContains(sprintf('Exchange %s not found', $id->value));
 
-        self::service(ExchangeAttachmentsRetriever::class)->of(new ExchangeId(self::newIdentity()));
+        self::service(ExchangeAttachmentsRetriever::class)->of($id);
     }
 
     public function testTheRegistrationRefusesAFingerprintNotedMeanwhile(): void
