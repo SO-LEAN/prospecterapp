@@ -8,10 +8,6 @@ use Prospecter\Core\Campaigns\Application\Tagging\SuggestedTags;
 use Prospecter\Core\Campaigns\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Reads the tags put by hand, written with their `#`, without restoring the taggings (ADR 0088). It also reads where
- * the organizations are, as their facts say (ADR 0142).
- */
 interface TagsRetriever
 {
     /**
@@ -21,9 +17,6 @@ interface TagsRetriever
      */
     public function sourcesOfOrganizations(AccountId $accountId, array $organizations): array;
 
-    /**
-     * The tags proposed to the account, from every tag that its organizations and contacts carry and from where each
-     * organization it prospects is.
-     */
+    /** From every tag its organizations and contacts carry, and from where its prospected organizations are. */
     public function suggestedIn(AccountId $accountId): SuggestedTags;
 }
