@@ -8,10 +8,6 @@ use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-/**
- * Every campaign of the team, newest first, each with the count of contacts it targets (ADR 0144), and the variables a
- * message can hold, listed before any campaign exists.
- */
 final readonly class CampaignListResource
 {
     /**

@@ -10,7 +10,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/** A team campaign (ADR 0144). Prospecter sends nothing: the members contact each person it targets themselves. */
 final readonly class CampaignResource
 {
     /**

@@ -9,11 +9,6 @@ use App\Shared\Links;
 use Prospecter\Core\Campaigns\Application\Recipient\NextRecipient\NextRecipientOutput;
 use Prospecter\Core\Campaigns\Application\Recipient\NextRecipient\RecipientToHandle;
 
-/**
- * Presents what Campaigns shows of a campaign's next recipient: the recipient, the links to log the exchange held with
- * them or to dismiss them, and how an AI treats the message, worded from the mode the core returns. Prospecter sends
- * nothing (ADR 0144). One presenter serves one call (ADR 0085).
- */
 final class NextRecipientPresenter implements NextRecipientOutput
 {
     private const array INSTRUCTIONS = [

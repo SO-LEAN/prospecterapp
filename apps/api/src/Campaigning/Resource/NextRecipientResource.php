@@ -9,11 +9,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/**
- * The recipient that an AI running a campaign handles next (ADR 0144). It holds how the AI reaches them, the message
- * the AI sends them itself and how to treat it, and how many recipients are left. `get-next-recipient` returns it, a
- * tool without an endpoint.
- */
 final readonly class NextRecipientResource
 {
     /**

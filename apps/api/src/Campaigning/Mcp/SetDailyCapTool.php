@@ -11,9 +11,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Campaigns\Application\Campaign\SetDailyCap\SetDailyCap;
 use Prospecter\Core\Campaigns\Application\CampaignSheet;
 
-/**
- * `PATCH /api/campaigns/{id}/daily-cap`, for an AI (ADR 0163).
- */
 #[Adapts('api_campaigns_set_daily_cap')]
 final readonly class SetDailyCapTool
 {

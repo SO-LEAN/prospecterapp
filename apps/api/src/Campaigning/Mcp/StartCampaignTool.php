@@ -10,9 +10,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Campaigns\Application\Campaign\StartCampaign\StartCampaign;
 use Prospecter\Core\Campaigns\Application\CampaignSheet;
 
-/**
- * `POST /api/campaigns/{id}/start`, for an AI (ADR 0163).
- */
 #[Adapts('api_campaigns_start')]
 final readonly class StartCampaignTool
 {

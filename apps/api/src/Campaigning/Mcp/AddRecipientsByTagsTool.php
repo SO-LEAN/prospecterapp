@@ -11,9 +11,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Campaigns\Application\CampaignSheet;
 use Prospecter\Core\Campaigns\Application\Recipient\AddRecipientsByTags\AddRecipientsByTags;
 
-/**
- * `POST /api/campaigns/{id}/recipients/by-tags`, for an AI (ADR 0163).
- */
 #[Adapts('api_campaigns_add_recipients_by_tags')]
 final readonly class AddRecipientsByTagsTool
 {

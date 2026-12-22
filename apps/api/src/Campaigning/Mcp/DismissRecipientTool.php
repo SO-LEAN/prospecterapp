@@ -11,10 +11,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Campaigns\Application\CampaignSheet;
 use Prospecter\Core\Campaigns\Application\Recipient\DismissRecipient\DismissRecipient;
 
-/**
- * `POST /api/campaigns/{id}/recipients/{contactId}/dismissal`, for an AI (ADR 0163). The AI asks its member before it
- * calls this tool, because a dismissed recipient is never handled again in the campaign.
- */
 #[Adapts('api_campaigns_dismiss_recipient')]
 final readonly class DismissRecipientTool
 {

@@ -14,11 +14,6 @@ use Prospecter\Core\Campaigns\Application\CampaignSheet;
 use Prospecter\Core\Campaigns\Application\Recipient\ListCampaignRecipients\ListCampaignRecipientsOutput;
 use Prospecter\Core\Campaigns\Application\RecipientInSheet;
 
-/**
- * Presents what Campaigns shows of a campaign's recipients: each one's links, and the list's. In a started campaign, a
- * recipient to handle links to the exchange to log for them and to their dismissal (ADR 0145). A processed recipient
- * links to the exchange logged for them (ADR 0152). One presenter serves one call (ADR 0085).
- */
 final class RecipientListPresenter implements ListCampaignRecipientsOutput
 {
     public private(set) CampaignSheet $campaign;

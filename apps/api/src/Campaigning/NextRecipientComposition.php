@@ -15,11 +15,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Composes a campaign's next recipient (ADR 0217). Campaigns gives the recipient, renders their message and links what
- * to do with them. PersonalData, Prospecting and Campaigns then give their contact in a list, joined by its id. A
- * recipient to handle is a contact that PersonalData shows to the member who manages personal data.
- */
 final readonly class NextRecipientComposition
 {
     private const string NO_CLOCK = 'UTC';

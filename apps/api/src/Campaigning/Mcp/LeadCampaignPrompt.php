@@ -6,10 +6,6 @@ namespace App\Campaigning\Mcp;
 
 use Mcp\Server\Capability\Attribute\McpPrompt;
 
-/**
- * The steps an AI follows to run a started campaign for its member, one recipient at a time. The AI sends each message
- * with its own tools, and Prospecter logs it (ADR 0144, 0186).
- */
 final readonly class LeadCampaignPrompt
 {
     private const string STEPS = <<<'STEPS'

@@ -21,11 +21,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Composes the team's campaigns (ADR 0217). Campaigns keeps them, counts their targets and links them. Accounts and
- * PersonalData name their authors (`PersonsOfAViewComposition`), joined by the authors' member ids. A command returns nothing, so
- * a controller reads the campaign again after it to answer with the fresh resource.
- */
 final readonly class CampaignComposition
 {
     private const string NO_CLOCK = 'UTC';

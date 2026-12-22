@@ -9,10 +9,6 @@ use Prospecter\Core\Campaigns\Application\Campaign\PrepareCampaign\PrepareCampai
 use Prospecter\Core\Campaigns\Application\Campaign\ReviseCampaign\ReviseCampaign;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * A campaign as the member leaves it, prepared or revised as a whole. The core decides what makes a valid campaign (ADR
- * 0144).
- */
 final readonly class CampaignInput
 {
     /**

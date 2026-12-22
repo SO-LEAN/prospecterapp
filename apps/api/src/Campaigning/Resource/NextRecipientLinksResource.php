@@ -7,11 +7,6 @@ namespace App\Campaigning\Resource;
 use App\Shared\Resource\LinkResource;
 use App\Shared\Resource\Offers;
 
-/**
- * The links Campaigns offers on a campaign's next recipient: log the exchange held with them, or dismiss them. The
- * next recipient's composition copies them into `RecipientLinksResource` (ADR 0217), which also offers to remove a
- * recipient from a frozen campaign.
- */
 final readonly class NextRecipientLinksResource
 {
     public function __construct(

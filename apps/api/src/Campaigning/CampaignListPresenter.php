@@ -10,10 +10,6 @@ use App\Shared\Links;
 use Prospecter\Core\Campaigns\Application\Campaign\CampaignList;
 use Prospecter\Core\Campaigns\Application\Campaign\ListCampaigns\ListCampaignsOutput;
 
-/**
- * Presents what Campaigns shows of the team's campaigns, newest first: each one linked as the campaign's presenter
- * links it. The list offers to prepare a campaign. The presenter is an object of the call (ADR 0085).
- */
 final class CampaignListPresenter implements ListCampaignsOutput
 {
     public private(set) CampaignList $list;

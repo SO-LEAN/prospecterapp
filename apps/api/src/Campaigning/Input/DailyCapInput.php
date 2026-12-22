@@ -6,7 +6,6 @@ namespace App\Campaigning\Input;
 
 use OpenApi\Attributes as OA;
 
-/** A campaign's daily cap as the member sets it. The core decides what makes a valid cap. */
 final readonly class DailyCapInput
 {
     public function __construct(

@@ -6,7 +6,6 @@ namespace App\Campaigning\Resource;
 
 use OpenApi\Attributes as OA;
 
-/** A campaign's message, which the core renders for one contact (ADR 0144). */
 final readonly class CampaignMessageResource
 {
     public function __construct(

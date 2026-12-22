@@ -11,9 +11,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Campaigns\Application\CampaignSheet;
 use Prospecter\Core\Campaigns\Application\Recipient\AddRecipient\AddRecipient;
 
-/**
- * `POST /api/campaigns/{id}/recipients`, for an AI (ADR 0163).
- */
 #[Adapts('api_campaigns_add_recipient')]
 final readonly class AddRecipientTool
 {

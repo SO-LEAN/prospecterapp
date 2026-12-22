@@ -6,10 +6,6 @@ namespace App\Campaigning\Resource;
 
 use OpenApi\Attributes as OA;
 
-/**
- * How far a campaign has gone (ADR 0145): its recipients that an exchange processed, and those dismissed. Both are 0
- * before the campaign starts.
- */
 final readonly class CampaignProgressResource
 {
     public function __construct(

@@ -13,12 +13,6 @@ use Prospecter\Core\Campaigns\Application\Campaign\CampaignDetail;
 use Prospecter\Core\Campaigns\Application\Campaign\ViewCampaign\ViewCampaignOutput;
 use Prospecter\Core\Campaigns\Application\CampaignSheet;
 
-/**
- * Presents what Campaigns shows of a campaign (ADR 0081, 0144): the campaign and its links. Its links are those its
- * state allows, and each one needs the right to manage personal data. A draft links to its target, the search by its
- * targeted tags. A frozen campaign links to its recipients. The presenter is an object of the call (ADR 0085). The list
- * of the campaigns links each one with it.
- */
 final class CampaignPresenter implements ViewCampaignOutput
 {
     private const string TAG_MARK = '#';
@@ -56,9 +50,6 @@ final class CampaignPresenter implements ViewCampaignOutput
         );
     }
 
-    /**
-     * The link of an intent the campaign's state offers now, to a member who manages personal data.
-     */
     private function offered(CampaignSheet $campaign, string $intent, string $route): ?LinkResource
     {
         return $this->intentLinks->shows($intent, $campaign->possibleIntents, User::PERSONAL_DATA) ? $this->routes->to($route, ['id' => $campaign->id]) : null;
