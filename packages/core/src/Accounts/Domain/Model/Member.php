@@ -152,7 +152,7 @@ final class Member implements ReleasesEvents
     {
         $this->ensureKnownTo($administrator);
         $administrator->ensureAdministratorTo('reset a member\'s second factor');
-        $this->ensureNotResetBy($administrator);
+        $this->ensureNotTheirOwnSecondFactor($administrator);
         $this->ensureASecondFactorTurnedOnIn($secondFactors);
         $secondFactors->reset($this->id);
         $this->recordThat(new SecondFactorReset($this->accountId, $administrator->id, $this->id, $at));
@@ -265,7 +265,7 @@ final class Member implements ReleasesEvents
         }
     }
 
-    private function ensureNotResetBy(self $administrator): void
+    private function ensureNotTheirOwnSecondFactor(self $administrator): void
     {
         if ($this->id->equals($administrator->id)) {
             throw OwnSecondFactorReset::refused();
