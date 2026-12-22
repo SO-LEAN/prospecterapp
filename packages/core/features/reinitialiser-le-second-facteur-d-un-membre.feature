@@ -28,6 +28,21 @@ Fonctionnalité: Réinitialiser le second facteur d'un membre
     Et le refus est réservé aux administrateurs
     Et le second facteur de "Alan" reste le même
 
+  Scénario: Un autre administrateur réinitialise le second facteur d'un administrateur
+    Soit "Grace" est administrateur de "SOLEAN IT"
+    Et "Grace" a activé un second facteur
+    Et je suis connecté en tant que "Michel"
+    Quand je réinitialise le second facteur de "Grace"
+    Alors "Grace" active un nouveau second facteur à sa prochaine connexion
+
+  Scénario: Un administrateur ne réinitialise pas son propre second facteur
+    Soit "Michel" a activé un second facteur
+    Et je suis connecté en tant que "Michel"
+    Quand je réinitialise le second facteur de "Michel"
+    Alors c'est refusé : "An administrator cannot reset their own second factor"
+    Et le refus porte sur le champ "", pour la raison "ownSecondFactorReset"
+    Et le second facteur de "Michel" reste le même
+
   Scénario: Les membres d'un autre compte sont inconnus
     Soit l'organisation "ACME" qui utilise Prospecter
     Et "Grace" est administrateur de "ACME"
