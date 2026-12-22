@@ -9,7 +9,7 @@ final readonly class PendingRecipientsResponse
     /**
      * @param string       $channel      `email`, `call`, `sms` or `linkedIn`
      * @param list<string> $recipientIds
-     * @param list<string> $pendingIds   the recipients still to handle
+     * @param list<string> $pendingIds
      */
     public function __construct(
         public string $campaignId,

@@ -10,7 +10,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Without a member when a reaction of the campaign ended it.
+ * `$by` is null when a reaction of the campaign ended it.
  *
  * @extends DomainEvent<MemberId|null>
  */

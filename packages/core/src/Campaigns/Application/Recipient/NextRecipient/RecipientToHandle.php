@@ -7,13 +7,12 @@ namespace Prospecter\Core\Campaigns\Application\Recipient\NextRecipient;
 final readonly class RecipientToHandle
 {
     /**
-     * @param string      $channel         `email`, `call`, `sms` or `linkedIn`
-     * @param string|null $subject         an e-mail's subject
-     * @param string      $messageMode     how an AI treats the message: `asIs`, sent as rendered, or `adapted` to the person
-     * @param int         $pending         the count of recipients still to handle, this one included
-     * @param int|null    $dailyCap        the most recipients processed in a day, null without a cap
-     * @param int         $processedToday  the count of recipients processed today, on the member's clock
-     * @param bool        $dailyCapReached whether today's processed recipients reached the cap
+     * @param string      $channel        `email`, `call`, `sms` or `linkedIn`
+     * @param string|null $subject        an e-mail's subject
+     * @param string      $messageMode    how an AI treats the message: `asIs`, sent as rendered, or `adapted` to the person
+     * @param int         $pending        the count of recipients still to handle, this one included
+     * @param int|null    $dailyCap       the most recipients processed in a day, null without a cap
+     * @param int         $processedToday the count of recipients processed today, on the member's clock
      */
     public function __construct(
         public string $campaignId,

@@ -11,7 +11,7 @@ export type LiveTarget = {
   follow: (tags: string[], channel: Channel) => void
   noTarget: NoTarget | null
   contacts: TargetedContact[]
-  /** No campaign keeps the contacts to attach (ADR 0146). */
+  /** Leaves out the contacts to attach, which no campaign keeps (ADR 0146). */
   found: number
   toAttach: number
   loadMore?: () => void

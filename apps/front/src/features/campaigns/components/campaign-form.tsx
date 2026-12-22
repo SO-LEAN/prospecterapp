@@ -179,7 +179,7 @@ type OptionProps<Option extends string> = {
   'aria-describedby'?: string
 }
 
-/** The field's props go to the trigger, the control that the label names. */
+/** The label names the trigger, so the field's ARIA props go there. */
 function OptionSelect<Option extends string>({
   value,
   options,
