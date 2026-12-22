@@ -5,25 +5,18 @@ import { Input } from '@/shared/ui/input'
 import { isTheTag, matches } from '../matching'
 import type { SuggestedTags } from '../queries'
 
-/** What a search finds: the contacts, which carry every automatic tag, or the organizations, which carry only the geographic ones. */
+/** Contacts carry every automatic tag, organizations only the geographic ones (ADR 0142). */
 export type Searched = 'contacts' | 'organizations'
 
 type Props = {
   suggested: SuggestedTags
   carried: string[]
   onPick: (typed: string) => void
-  /** For a search: the automatic tags it can find are proposed too, and no tag is created. */
   searching?: Searched
 }
 
 type Group = { label: string; tags: string[] }
 
-/**
- * Finds a tag among the proposed tags, or creates it as typed. The predefined tags come first, by family,
- * then the account's tags. Tags already carried are not proposed. Enter picks the first option. For a search,
- * the automatic tags it can find are proposed last, and nothing is created: every automatic tag for the
- * contacts, the geographic ones for the organizations.
- */
 export function TagPicker({ suggested, carried, onPick, searching }: Props) {
   const { t } = useTranslation()
   const [typed, setTyped] = useState('')

@@ -12,27 +12,17 @@ import { suggestedTagsQuery } from '../queries'
 import { ExplainedTag } from './explained-tag'
 import { TagPicker } from './tag-picker'
 
-/** A tag put by hand. Without `takeOff`, its chip has no cross. */
 export type TagOnTheLine = { name: string; takeOff?: () => void }
 
 type Props = {
   tags: TagOnTheLine[]
   inherited?: { name: string; from: string[] }[]
   automatic?: string[]
-  /**
-   * Where the automatic tags come from, shown on each one. Without it, each one just says it is automatic.
-   */
   automaticFrom?: string
-  /** Without it, « Ajouter un tag » is not offered. */
   onTag?: (typed: string) => void
 }
 
-/**
- * A line of chips. Each tag put by hand has a chip, which its cross takes off when it can be. The tags that a contact
- * inherits from the named organizations and the automatic tags follow. Neither of these can be taken off (ADR 0141,
- * 0142). « Ajouter un tag », when offered, opens the picker of the tags proposed to the account. The predefined tags
- * and the account's tags look alike (ADR 0138).
- */
+/** Inherited and automatic tags are never taken off (ADR 0141, 0142). */
 export function TagsLine({ tags, inherited = [], automatic = [], automaticFrom, onTag }: Props) {
   const { t } = useTranslation()
 
@@ -83,7 +73,7 @@ export function TagsLine({ tags, inherited = [], automatic = [], automaticFrom, 
   )
 }
 
-/** The line's place while its tags load, so that what sits below it does not move when they arrive. */
+/** Holds the line's place, so that what sits below does not move when the tags arrive. */
 export function TagsLineSkeleton() {
   const { t } = useTranslation()
 

@@ -1,7 +1,4 @@
-/**
- * Compares a typed tag to a proposed tag, ignoring the `#`, accents, case and separators, as the API writes a
- * tag (ADR 0138). So « édi » finds #EDITEUR, and « esn » finds #ESN.
- */
+/** Compares texts as the API writes a tag (ADR 0138): « édi » finds #EDITEUR. */
 export const comparable = (text: string) =>
   text
     .normalize('NFD')

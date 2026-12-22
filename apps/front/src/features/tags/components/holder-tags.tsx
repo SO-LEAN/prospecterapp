@@ -10,14 +10,9 @@ import {
 import { contactTagsQuery, organizationTagsQuery, type Tags } from '../queries'
 import { type TagOnTheLine, TagsLine, TagsLineSkeleton } from './tags-line'
 
-/** Each tag on the line, taken off by following its `takeOff` link when the API offers it. */
 const onTheLine = (tags: Tags, takeOff: (link: Link) => void): TagOnTheLine[] =>
   tags.tags.map(({ name, _links }) => ({ name, takeOff: _links.takeOff && (() => takeOff(_links.takeOff)) }))
 
-/**
- * An organization's tags, on its card: the tags put by hand, then the tags for where it is, deduced from its
- * address. Until they are read, a skeleton holds the line's place.
- */
 export function OrganizationTags({ organizationId }: { organizationId: string }) {
   const { t } = useTranslation()
   const { data } = useQuery(organizationTagsQuery(organizationId))
@@ -35,10 +30,6 @@ export function OrganizationTags({ organizationId }: { organizationId: string })
   )
 }
 
-/**
- * A contact's tags, on their card: their own tags, then the tags they inherit, and the automatic tags. Each
- * inherited tag names the organizations the contact works for, which the route gives.
- */
 export function ContactTags({
   contactId,
   organizations,

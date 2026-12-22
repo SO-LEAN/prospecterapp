@@ -10,11 +10,6 @@ type Props = {
   automatic?: boolean
 }
 
-/**
- * A tag that the member does not take off. On hover and on focus, it says where it comes from: inherited from
- * organizations, or set automatically, which looks different (ADR 0141). Pressing it opens the contacts that
- * carry it.
- */
 export function ExplainedTag({ tag, explanation, automatic = false }: Props) {
   return (
     <Tooltip>
