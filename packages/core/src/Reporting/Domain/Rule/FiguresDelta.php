@@ -7,9 +7,6 @@ namespace Prospecter\Core\Reporting\Domain\Rule;
 use Prospecter\Core\Reporting\Domain\Model\Fact;
 use Prospecter\Core\Reporting\Domain\Model\FiguresChange;
 
-/**
- * Computes what an account's figures gain or lose when a fact replaces its aggregate's known fact.
- */
 final class FiguresDelta
 {
     #[\NoDiscard]
