@@ -8,21 +8,15 @@ use Prospecter\Core\Campaigns\Domain\Model\Locality;
 use Prospecter\Core\Campaigns\Domain\Model\Tag;
 use Prospecter\Core\SharedKernel\Domain\Location\InseeGeography;
 
-/**
- * A municipality's geographic tags (ADR 0142). They are the attraction area of cities of 50,000 inhabitants or more
- * that it belongs to (INSEE zoning AAV 2020), its department and its region, as `InseeGeography` reads them. An
- * address whose country is given and is not French gets none, whatever the geocoder found. A municipality outside a
- * big area, or more recent than the tables, gets only its department and region.
- */
 final class GeographicTags
 {
     private const string FRENCH_PART = ' (partie française)';
 
-    /** @var array<string, true>|null the areas' and regions' names, read once */
+    /** @var array<string, true>|null */
     private static ?array $reserved = null;
 
     /**
-     * @return list<Tag> the city, then the department and the region
+     * @return list<Tag>
      */
     public static function of(Locality $locality): array
     {
@@ -35,7 +29,6 @@ final class GeographicTags
         ];
     }
 
-    /** Whether the name is an area's or a region's. Such a tag is never put by hand. */
     #[\NoDiscard]
     public static function reserve(string $name): bool
     {

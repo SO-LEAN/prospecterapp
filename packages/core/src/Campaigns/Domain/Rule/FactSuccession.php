@@ -7,10 +7,7 @@ namespace Prospecter\Core\Campaigns\Domain\Rule;
 use Prospecter\Core\Campaigns\Domain\Model\Fact;
 
 /**
- * Which of an aggregate's facts Campaigns keeps (ADR 0099, 0141). The facts arrive in any order, and possibly more than
- * once. The terminal fact ends the aggregate for good. Otherwise, the highest revision is the latest. A fact rebuilt
- * from its context's state also replaces the kept fact at the same revision. The kept fact may have been recorded
- * before the facts carried what they carry now.
+ * The facts arrive in any order, and possibly more than once (ADR 0099, 0141).
  */
 final class FactSuccession
 {
@@ -27,7 +24,7 @@ final class FactSuccession
     }
 
     /**
-     * @param \Closure(int, int): bool $isLater whether the received revision is later than the known one
+     * @param \Closure(int, int): bool $isLater
      */
     private static function succeeds(Fact $received, ?Fact $known, \Closure $isLater): bool
     {
