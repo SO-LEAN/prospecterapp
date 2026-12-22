@@ -227,6 +227,7 @@ services:
     Prospecter\Core\Prospecting\Domain\Repository\ToDoRepository: '@App\Prospecting\Persistence\DynamoToDoRepository'
     Prospecter\Core\Prospecting\Domain\Repository\FollowUpRepository: '@App\Prospecting\Persistence\DynamoFollowUpRepository'
     Prospecter\Core\Prospecting\Domain\Repository\ContactFollowUpRepository: '@App\Prospecting\Persistence\DynamoContactFollowUpRepository'
+    Prospecter\Core\Prospecting\Application\Port\ContactStandingsRetriever: '@App\Prospecting\Persistence\DynamoContactStandingsRetriever'
     Prospecter\Core\Prospecting\Domain\Repository\ContactToAttachRepository: '@App\Prospecting\Persistence\DynamoContactToAttachRepository'
     Prospecter\Core\Prospecting\Application\Port\ContactsToAttachRetriever: '@App\Prospecting\Persistence\DynamoContactsToAttachRetriever'
     Prospecter\Core\Prospecting\Application\Port\ProposedOrganizationRetriever: '@App\Prospecting\Persistence\DynamoProposedOrganizationRetriever'

@@ -25,6 +25,7 @@ final readonly class Table
 {
     public const string BY_GSI1 = 'GSI1';
     public const string BY_GSI2 = 'GSI2';
+    public const string BY_GSI3 = 'GSI3';
     public const string BY_NAME = 'NAME';
     public const string BY_EMAIL = 'EMAIL';
     public const string BY_PHONE = 'PHONE';

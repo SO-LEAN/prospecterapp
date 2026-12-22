@@ -253,6 +253,15 @@ class ContactsToAttachApiTest extends ApiTestCase
         $this->assertSame('/api/contacts?q=hopper&withoutOthersContacts=true', self::recordAt($page, '_links', 'self')['href']);
     }
 
+    public function testTheContactsListKeepsTheContactsToAttachIHoldOnRequest(): void
+    {
+        $this->login();
+
+        $page = $this->requestJson('GET', '/api/contacts?q=hopper&withoutOthersContacts=true');
+
+        $this->assertContains($this->grace, array_column(self::recordsAt($page, 'items'), 'id'));
+    }
+
     public function testTheNextSliceHidesTheContactsAColleagueHoldsToo(): void
     {
         $administrator = $this->aMemberOfTheFixtures('administrator', Role::User, Role::Prospector, Role::PersonalData, Role::Admin);
@@ -545,7 +554,9 @@ class ContactsToAttachApiTest extends ApiTestCase
         self::service(PersonRepository::class)->save($person);
         self::service(Events::class)->publish(...$person->releaseEvents());
         $prospector = new Prospector($member, $this->accountOfTheFixtures(), managesPersonalData: true);
-        self::service(ContactToAttachRepository::class)->save(ContactToAttach::metBy($prospector, new ContactId($person->id()->value), new \DateTimeImmutable($meeting), $at));
+        $contactToAttach = ContactToAttach::metBy($prospector, new ContactId($person->id()->value), new \DateTimeImmutable($meeting), $at);
+        self::service(ContactToAttachRepository::class)->save($contactToAttach);
+        self::service(Events::class)->publish(...$contactToAttach->releaseEvents());
         $facts = ExchangeFacts::planned(Channel::VideoCall, new \DateTimeImmutable($meeting), Duration::inMinutes(null), null);
         self::service(ExchangeRepository::class)->save(Exchange::planned(new Gesture($this->accountOfTheFixtures(), $member, $at), new ExchangeId(self::newIdentity()), new ContactCorrespondent(new ContactId($person->id()->value), []), $facts));
 

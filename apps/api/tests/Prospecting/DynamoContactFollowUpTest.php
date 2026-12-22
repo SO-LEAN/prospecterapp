@@ -13,6 +13,7 @@ use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\ContactCorrespondent;
 use Prospecter\Core\Prospecting\Domain\Model\ContactFollowUp;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
+use Prospecter\Core\Prospecting\Domain\Model\ContactStanding;
 use Prospecter\Core\Prospecting\Domain\Model\Direction;
 use Prospecter\Core\Prospecting\Domain\Model\Duration;
 use Prospecter\Core\Prospecting\Domain\Model\Exchange;
@@ -47,6 +48,17 @@ class DynamoContactFollowUpTest extends ApiTestCase
         self::service(ContactFollowUpRepository::class)->save($followUp);
 
         $this->assertEquals([$followUp], self::service(ContactFollowUpRepository::class)->ofContacts($accountId, [$contact, new ContactId(self::newIdentity())]));
+    }
+
+    public function testAFollowUpIsReadWithWhereTheContactStands(): void
+    {
+        $accountId = new AccountId(self::newIdentity());
+        $contact = new ContactId(self::newIdentity());
+        $followUp = ContactFollowUp::of($accountId, $contact, [], ContactStanding::from(null, new \DateTimeImmutable('2026-11-17 09:00 UTC'), new MemberId(self::newIdentity()), true));
+
+        self::service(ContactFollowUpRepository::class)->save($followUp);
+
+        $this->assertEquals([$followUp], self::service(ContactFollowUpRepository::class)->ofContacts($accountId, [$contact]));
     }
 
     public function testAFollowUpIsReadWithItsProspectingStatus(): void
