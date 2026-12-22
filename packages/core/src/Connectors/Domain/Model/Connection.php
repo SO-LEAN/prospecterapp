@@ -494,7 +494,7 @@ final class Connection implements ReleasesEvents
     /**
      * The mailbox notifies Prospecter and is read. The import is neither off nor to reconnect.
      */
-    public function importsMail(): bool
+    private function importsMail(): bool
     {
         return $this->mailImport->isActive();
     }
