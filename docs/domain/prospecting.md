@@ -149,7 +149,7 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
 
   When an AI logs it (`noteOnce`), Prospecting recognizes a sending logged before. It does so before it asks about the recipient (ADR 0186). The import of Gmail may have logged the e-mail the AI sent first, outside any campaign. When that exchange has the same contact and goes outbound on the campaign's channel, it joins the campaign instead (`Exchange::joinCampaign()`, `ExchangeJoinedCampaign`, ADR 0195). The join is a correction by the AI's member. The recipient is still to handle. The exchange's facts then name the campaign. Prospecting refuses any other sending logged before as « already logged », not as already handled.
 
-  The query `SendingNoted` tells which exchange the sending was logged as. It reads what the AI gave and fingerprints it as the command does (`RecipientInCampaign::fingerprintOfSending()`).
+  The query `SendingNoted` tells which exchange the sending was logged as. It reads what the AI gave and fingerprints it as the command does (`RecipientInCampaign::fingerprintOfSending()`). It reads the fingerprint's registration through the port `NotedExchangeRetriever`.
 - Connectors can report an e-mail exchanged (`EmailExchanged`). Prospecting then logs it as an exchange by the member whose mailbox imported it (`LogImportedEmail`, `Exchange::noted()` with `Noting::imported()`). It keeps it like an exchange logged by hand: for the contact's organizations, or for the organization itself.
   - Its identity derives from the account, the e-mail, and its contact or organization (`ExchangeId::ofImportedEmail()`). So each e-mail is imported once per correspondent, by the first member whose mailbox imported it.
   - An e-mail is never imported again once its exchange is erased. It is not imported when an AI or a member logged it before (its fingerprint, below).
@@ -192,7 +192,7 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
 
 ## What it publishes
 
-- The service `WhichAreProspectedService` says which organizations an account prospects. PersonalData asks it when a contact is collected (ADR 0089).
+- The service `WhichAreProspectedService` says which organizations an account prospects. PersonalData asks it when a contact is collected (ADR 0089). It reads `OrganizationAccounts`, the account and the email of each organization asked, through the port `OrganizationAccountRetriever`. It asks the rule `AccountOrganizations`, which the `Organization` asks too. `WhichEmailsHaveTheseOrganizationsService` reads the same read model.
 - The service `IdentifyOrganizationsService` says which of an account's organizations some clues designate, as `IdentifyOrganizations` does: its handler answers both. PersonalData asks it to identify persons among the organizations they work for (ADR 0173, 0217).
 - The service `WhichOrganizationsHaveTheseEmailsService` says which of an account's organizations have given addresses, whatever their case, by their email reservation. Connectors asks it to recognize whom an e-mail was exchanged with (ADR 0154).
 - The service `WhichEmailsHaveTheseOrganizationsService` gives the address of each organization an account prospects. An organization without an address has none. An organization the account does not prospect is absent. Connectors asks it to reimport the e-mails a mailbox exchanged with an organization itself.
@@ -284,7 +284,7 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
 - Attachments:
   - the files attached to an exchange (`Attachment`: 10 MB each, 10 per exchange at most, ADR 0077);
   - `AttachFile` takes an upload that the client sent to the storage. It measures it, then keeps it through the `PrivateStorage` port;
-  - `RemoveAttachment`, and `DownloadAttachment`: a link signed for a moment, with the right to manage personal data;
+  - `RemoveAttachment`, and `DownloadAttachment`: a link signed for a moment, with the right to manage personal data. `DownloadAttachment` reads the exchange's files (`ExchangeAttachments`) without restoring the exchange, and the read model asks the prospector for that right;
   - an imported e-mail's files, attached by `LogImportedEmail` and kept by `KeepImportedAttachment` (ADR 0182);
   - an erased exchange takes its files with it. A removed attachment or logo takes its file. A command, which a policy sends, removes each file from the storage once the removal is written (`DiscardAttachmentsOfErasedExchange`, `DiscardRemovedAttachment`, `DiscardRemovedLogo`, ADR 0101).
 - A forgotten contact's exchanges stay, to redact. `ContactForgotten` sends one `KeepExchangeOfForgottenContact` per exchange with the contact (`Exchange::forgetItsContact()`, ADR 0079, 0243). It cancels an exchange still to come (ADR 0112):
