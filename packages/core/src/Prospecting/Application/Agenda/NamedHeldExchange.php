@@ -27,7 +27,7 @@ final readonly class NamedHeldExchange
     }
 
     /**
-     * In Prospecting's published language (ADR 0127), named by the first organization that keeps it.
+     * Gives the exchange in Prospecting's published language (ADR 0127), named by the first organization that keeps it.
      */
     public function published(): HeldExchangeResponse
     {
