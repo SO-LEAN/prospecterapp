@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Campaigns\Domain\Model;
 
-/**
- * Every tag a contact carries (ADR 0141). Its own tags are put on it by hand. It inherits tags from the organizations
- * that name it. Its automatic tags come from how it is reached. Each list is sorted by tag name. It also carries the
- * tag of its prospecting status, only to be found by it (ADR 0138).
- */
 final readonly class ContactTags
 {
     /**
@@ -21,33 +16,21 @@ final readonly class ContactTags
     }
 
     /**
-     * A tag that the contact carries by hand and also inherits is its own, shown once. An inherited tag names every
-     * organization it comes from. It is geographic when it comes from where they are, which no one tags by hand.
-     *
      * @param list<Tag>                $own
-     * @param array<string, list<Tag>> $byOrganization the tags put by hand on each organization that names the
-     *                                                 contact, by organization id
-     * @param array<string, list<Tag>> $byLocation     the tags for where each of those organizations is, by
-     *                                                 organization id
+     * @param array<string, list<Tag>> $byOrganization
+     * @param array<string, list<Tag>> $byLocation
      */
     public static function of(array $own, array $byOrganization, Reach $reach, array $byLocation): self
     {
         return new self(self::sorted($own), self::inheritedBesides($own, $byOrganization, $byLocation), self::sorted($reach->automaticTags()), [] !== $byOrganization);
     }
 
-    /**
-     * The same tags, for a contact whose prospecting status Prospecting reported. Without it, the contact was never
-     * contacted.
-     */
     #[\NoDiscard]
     public function withStatus(ProspectingStatus $status): self
     {
         return clone ($this, ['status' => $status]);
     }
 
-    /**
-     * Its own, inherited and automatic tags count alike, and so does its status's tag.
-     */
     #[\NoDiscard]
     public function carriesAll(TagSelection $selection): bool
     {
@@ -55,8 +38,7 @@ final readonly class ContactTags
     }
 
     /**
-     * A campaign targets the contacts that carry all its tags, except a contact to attach, whoever holds them: they are
-     * erased unless a member attaches them (ADR 0146).
+     * A contact to attach is erased unless a member attaches them (ADR 0146).
      */
     #[\NoDiscard]
     public function isTargetedBy(TagSelection $selection): bool
@@ -64,9 +46,6 @@ final readonly class ContactTags
         return !$this->waitsToBeAttached() && $this->carriesAll($selection);
     }
 
-    /**
-     * A contact that no organization names waits for a member to attach them (ADR 0146).
-     */
     #[\NoDiscard]
     public function waitsToBeAttached(): bool
     {
@@ -96,7 +75,7 @@ final readonly class ContactTags
      * @param array<string, list<Tag>> $byOrganization
      * @param array<string, list<Tag>> $byLocation
      *
-     * @return array<string, list<Tag>> every tag each organization gives, by organization id
+     * @return array<string, list<Tag>>
      */
     private static function joined(array $byOrganization, array $byLocation): array
     {
@@ -111,8 +90,7 @@ final readonly class ContactTags
      * @param list<Tag>                $own
      * @param array<string, list<Tag>> $byOrganization
      *
-     * @return array<string, list<OrganizationId>> the organizations each inherited tag comes from, by tag name, both
-     *                                             sorted
+     * @return array<string, list<OrganizationId>>
      */
     private static function sourcesBesides(array $own, array $byOrganization): array
     {

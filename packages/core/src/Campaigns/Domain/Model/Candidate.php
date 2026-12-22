@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Campaigns\Domain\Model;
 
-/**
- * A contact that a member adds to a campaign by hand. It holds who they are, the tags they carry and what a message
- * calls them.
- */
 final readonly class Candidate
 {
     public function __construct(
@@ -17,7 +13,6 @@ final readonly class Candidate
     ) {
     }
 
-    /** What a refusal calls them: their first name and last name, as far as they are known. */
     #[\NoDiscard]
     public function name(): string
     {

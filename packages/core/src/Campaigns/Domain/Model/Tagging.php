@@ -18,15 +18,11 @@ use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Aggregate root: the tags that an account's members put by hand on one of its organizations or contacts. It is
- * Campaigns' source data (ADR 0138). The automatic tags are never among them.
- */
 final class Tagging implements ReleasesEvents
 {
     use RecordsEvents;
 
-    /** @var list<Tag> sorted by name */
+    /** @var list<Tag> */
     private array $tags = [];
     private \DateTimeImmutable $modifiedAt;
 
@@ -50,8 +46,6 @@ final class Tagging implements ReleasesEvents
     }
 
     /**
-     * A tag already carried is carried once.
-     *
      * @param list<Tag> $tags
      *
      * @throws AutomaticTag
@@ -81,10 +75,6 @@ final class Tagging implements ReleasesEvents
         $this->changedBy($by, $at);
     }
 
-    /**
-     * Its holder is gone: a contact that PersonalData forgot, or an organization the account no longer prospects. The
-     * tags go once the repository removes the tagging (ADR 0138). No member does it.
-     */
     public function forget(\DateTimeImmutable $at): void
     {
         $this->recordThat(match ($this->holder->kind) {

@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Campaigns\Domain\Model;
 
-/**
- * How a contact is reached, as PersonalData tells it without the details themselves (ADR 0141). It sets the contact's
- * automatic tags.
- */
 final readonly class Reach
 {
     private const array TAGS = ['email' => '#EMAIL', 'phone' => '#PHONE', 'mobile' => '#SMS', 'linkedIn' => '#LINKEDIN'];
@@ -26,8 +22,6 @@ final readonly class Reach
     }
 
     /**
-     * Every tag a reach may set, in this order: #EMAIL, #PHONE, #SMS, #LINKEDIN.
-     *
      * @return list<Tag>
      */
     #[\NoDiscard]
@@ -37,8 +31,6 @@ final readonly class Reach
     }
 
     /**
-     * #EMAIL with an e-mail, #PHONE with a phone, #SMS when it is a mobile, #LINKEDIN with a LinkedIn profile.
-     *
      * @return list<Tag>
      */
     #[\NoDiscard]

@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\Campaigns\Domain\Model;
 
 /**
- * Where the account stands with an organization or a contact, as Prospecting tells it. Campaigns only makes it a tag,
- * to find them: no rule of Campaigns reads it (ADR 0138).
+ * Campaigns only makes it a tag to find them: no rule of Campaigns reads it (ADR 0138).
  */
 enum ProspectingStatus: string
 {
@@ -23,9 +22,6 @@ enum ProspectingStatus: string
     ];
 
     /**
-     * Every tag of an organization's status, in the order the statuses advance: #NEVER_CONTACTED, #CONTACTED,
-     * #IN_CONVERSATION, then #CUSTOMER.
-     *
      * @return list<Tag>
      */
     #[\NoDiscard]
@@ -35,7 +31,7 @@ enum ProspectingStatus: string
     }
 
     /**
-     * Every tag of a contact's status: the same, without #CUSTOMER, since a contact is never a client.
+     * A contact is never a client.
      *
      * @return list<Tag>
      */
@@ -45,18 +41,12 @@ enum ProspectingStatus: string
         return array_values(array_filter(self::everyTag(), static fn (Tag $tag): bool => !$tag->equals(self::Client->tag())));
     }
 
-    /**
-     * #NEVER_CONTACTED, #CONTACTED, #IN_CONVERSATION, or #CUSTOMER for a client.
-     */
     #[\NoDiscard]
     public function tag(): Tag
     {
         return Tag::written(self::TAGS[$this->value]);
     }
 
-    /**
-     * Whether the name is a status tag's, without its `#`.
-     */
     #[\NoDiscard]
     public static function namesATag(string $name): bool
     {

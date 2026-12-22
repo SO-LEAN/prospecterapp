@@ -8,8 +8,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\Uuid;
 
 /**
- * The state of another context's aggregate that Campaigns derives tags from, with its revision (ADR 0099, 0141). A
- * terminal fact, absent, ends the aggregate.
+ * An absent fact is terminal: it ends the aggregate (ADR 0099, 0141).
  */
 interface Fact
 {
