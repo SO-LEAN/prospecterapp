@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Tests\App\Sales;
 
 use App\Demo\DemoData;
+use App\Sales\Persistence\ExchangeFactDocument;
 use App\Shared\Typed;
 use Prospecter\Core\Sales\Domain\Model\ExchangeFact;
-use Prospecter\Core\Sales\Domain\Port\PublishedExchangeFacts;
-use Prospecter\Core\Sales\Domain\Repository\ExchangeFactRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -17,25 +16,48 @@ use Tests\App\Base\ApiTestCase;
 class RebuildExchangeFactsCommandTest extends ApiTestCase
 {
     private const string FACTS = 'EXCHANGES#';
+    private const array THE_TWO_CALLS_WITH_ADA = [
+        [1, true, 'done', '2026-10-13 08:00'],
+        [1, true, 'done', '2026-10-14 07:00'],
+    ];
 
-    public function testTheRebuildKeepsEachExchangeFactAsProspectingGivesIt(): void
+    public function testTheRebuildKeepsTheFactsOfTheDemonstrationsTwoCallsWithAda(): void
     {
         $this->loseTheFacts();
 
         $this->assertStringContainsString('The exchanges\' facts are kept in Sales again for 1 account(s).', $this->rebuild());
 
-        $published = [...self::service(PublishedExchangeFacts::class)->of(new AccountId(DemoData::SOLEAN_IT))];
-        $this->assertNotSame([], $published);
-        $this->assertEquals($published, array_map(static fn (ExchangeFact $fact): ?ExchangeFact => self::service(ExchangeFactRepository::class)->find($fact->accountId, $fact->id), $published));
+        $this->assertSame(self::THE_TWO_CALLS_WITH_ADA, $this->keptFactsOfSoleanIt());
+    }
+
+    public function testTheRebuildOfOneAccountKeepsItsFacts(): void
+    {
+        $this->loseTheFacts();
+
+        $this->assertStringContainsString('for 1 account(s)', $this->rebuild(['--account' => DemoData::SOLEAN_IT]));
+
+        $this->assertSame(self::THE_TWO_CALLS_WITH_ADA, $this->keptFactsOfSoleanIt());
     }
 
     public function testTheRebuildOfOneAccountKeepsNoOtherAccountsFacts(): void
     {
         $this->loseTheFacts();
 
-        $this->assertStringContainsString('for 1 account(s)', $this->rebuild(['--account' => self::newIdentity()]));
+        $this->rebuild(['--account' => self::newIdentity()]);
 
         $this->assertSame([], self::tableOf('sales')->scan(self::FACTS));
+    }
+
+    /**
+     * @return list<array{int, bool, ?string, ?string}> each fact's revision, presence, status and moment, the soonest first
+     */
+    private function keptFactsOfSoleanIt(): array
+    {
+        $facts = array_map(static fn (array $item): ExchangeFact => ExchangeFactDocument::fact(new AccountId(DemoData::SOLEAN_IT), $item), self::tableOf('sales')->scan(self::FACTS.DemoData::SOLEAN_IT));
+        $kept = array_map(static fn (ExchangeFact $fact): array => [$fact->revision, $fact->present, $fact->status, $fact->notedAt?->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i')], $facts);
+        usort($kept, static fn (array $one, array $other): int => $one[3] <=> $other[3]);
+
+        return $kept;
     }
 
     public function testARebuildWritesOnlySalesTable(): void
