@@ -27,8 +27,9 @@ final readonly class ContactsTemperatures
     public function read(string $reader, array $contactIds): array
     {
         $kept = new KeptContactsTemperatures();
-        $this->getContactsTemperatures->__invoke(new GetContactsTemperatures($reader, $this->clock->now(), $contactIds), $kept);
+        $query = new GetContactsTemperatures($reader, $this->clock->now(), $contactIds);
+        $this->getContactsTemperatures->__invoke($query, $kept);
 
-        return $kept->temperatures;
+        return $kept->temperatures->at($query->asOf);
     }
 }
