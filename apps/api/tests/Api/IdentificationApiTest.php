@@ -54,6 +54,37 @@ class IdentificationApiTest extends ApiTestCase
         $this->assertSame([$atSafran, $atThales], array_column(self::recordsAt($identified, 'persons', 0, 'candidates'), 'id'));
     }
 
+    public function testAPositionOutsideTheOrganizationsNamesNone(): void
+    {
+        $this->login();
+        $atThales = $this->aContactNamedNicolasBonnetAt('Thales SA');
+        $atSafran = $this->aContactNamedNicolasBonnetAt('Safran SA');
+
+        $identified = $this->requestJson('POST', '/api/identifications', [
+            'organizations' => [['name' => 'Thales SA']],
+            'persons' => [['firstName' => 'Nicolas', 'lastName' => 'Bonnet', 'organization' => 1]],
+        ]);
+
+        $this->assertSame([$atSafran, $atThales], array_column(self::recordsAt($identified, 'persons', 0, 'candidates'), 'id'));
+    }
+
+    public function testThePersonsAndTheOrganizationsComeInTheOrderGiven(): void
+    {
+        $this->login();
+        $safran = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'Safran SA']]), 'id');
+        $atSafran = self::stringAt($this->requestJson('POST', '/api/contacts', ['name' => ['firstName' => 'Nicolas', 'lastName' => 'Bonnet'], 'organizationIds' => [$safran]]), 'id');
+
+        $identified = $this->requestJson('POST', '/api/identifications', [
+            'organizations' => [['name' => 'Initech'], ['name' => 'Safran SA']],
+            'persons' => [['firstName' => 'Grace', 'lastName' => 'Hopper', 'organization' => 1], ['firstName' => 'Nicolas', 'lastName' => 'Bonnet', 'organization' => 1]],
+        ]);
+
+        $this->assertSame([
+            'persons' => [['status' => 'new', 'candidates' => []], ['status' => 'toConfirm', 'candidates' => [['id' => $atSafran, 'name' => 'Nicolas Bonnet']]]],
+            'organizations' => [['status' => 'new', 'candidates' => []], ['status' => 'toConfirm', 'candidates' => [['id' => $safran, 'name' => 'Safran SA']]]],
+        ], $identified);
+    }
+
     public function testMoreThanAHundredOfAKindAreRefused(): void
     {
         $this->login();
