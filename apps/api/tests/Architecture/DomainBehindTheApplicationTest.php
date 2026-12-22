@@ -29,7 +29,6 @@ class DomainBehindTheApplicationTest extends TestCase
         'PersonalData/AntiCorruption/ProspectingContactTemperatureRanking.php',
         'PersonalData/AntiCorruption/AccountsReaders.php',
         'PersonalData/AntiCorruption/BookingBookers.php',
-        'PersonalData/AntiCorruption/ProspectingOrganizationIdentifications.php',
         'Prospecting/AntiCorruption/BookingBookedAppointments.php',
         'Prospecting/AntiCorruption/SalesReportedOpportunities.php',
         'Reporting/AntiCorruption/AccountsSourceAccounts.php',

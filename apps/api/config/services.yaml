@@ -335,7 +335,6 @@ services:
     Prospecter\Core\PersonalData\Domain\Port\OrganizationsOfContacts: '@App\PersonalData\AntiCorruption\ProspectingOrganizationsOfContacts'
     Prospecter\Core\PersonalData\Domain\Port\ContactsOthersHold: '@App\PersonalData\AntiCorruption\ProspectingContactsOthersHold'
     Prospecter\Core\PersonalData\Application\Port\ContactTemperatureRanking: '@App\PersonalData\AntiCorruption\ProspectingContactTemperatureRanking'
-    Prospecter\Core\PersonalData\Application\Port\OrganizationIdentificationRetriever: '@App\PersonalData\AntiCorruption\ProspectingOrganizationIdentifications'
     Prospecter\Core\PersonalData\Domain\Port\Bookers: '@App\PersonalData\AntiCorruption\BookingBookers'
     Prospecter\Core\PersonalData\Domain\Port\LoginEmails: '@App\SignIn\CognitoLoginEmails'
     Prospecter\Core\Accounts\Domain\Port\LoginEmailHolders: '@App\SignIn\CognitoLoginEmailHolders'

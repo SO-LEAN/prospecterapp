@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identification\Mcp;
 
-use App\Identification\IdentificationsPresenter;
+use App\Identification\IdentificationComposition;
 use App\Identification\Input\IdentificationInput;
 use App\Identification\Input\OrganizationCluesInput;
 use App\Identification\Input\PersonCluesInput;
@@ -15,8 +15,6 @@ use App\Shared\Mcp\ToolResults;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 use Mcp\Server\Capability\Attribute\Schema;
-use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
-use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Tells which persons and organizations Prospecter knows, before an AI creates any (ADR 0173).
@@ -56,7 +54,7 @@ final readonly class IdentifyTool
         'additionalProperties' => false,
     ];
 
-    public function __construct(private ToolAccess $access, private ToolInputs $inputs, #[Target] private QueryHandler $identifyPersonsAndOrganizations, private ToolResults $results)
+    public function __construct(private ToolAccess $access, private ToolInputs $inputs, private IdentificationComposition $identification, private ToolResults $results)
     {
     }
 
@@ -79,9 +77,7 @@ final readonly class IdentifyTool
             array_map(static fn (array $person): PersonCluesInput => new PersonCluesInput(...$person), $persons),
             array_map(static fn (array $organization): OrganizationCluesInput => new OrganizationCluesInput(...$organization), $organizations),
         ));
-        $presenter = new IdentificationsPresenter();
-        $this->identifyPersonsAndOrganizations->__invoke($input->queryOf($this->access->member()->memberId()), $presenter);
 
-        return $this->results->of($presenter->resource);
+        return $this->results->of($this->identification->identify($this->access->member()->memberId(), $input));
     }
 }
