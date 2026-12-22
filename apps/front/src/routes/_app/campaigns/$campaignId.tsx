@@ -34,14 +34,6 @@ import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
 
-/**
- * A campaign. Its form is on the left, and the member revises it as a whole while it carries `revise`. The campaign
- * list gives the variables its message can hold. On the right, a draft shows the contacts it targets as the member
- * types, until the draft is frozen. A frozen campaign's recipients change by hand, but its channel and its tags no
- * longer change. Nothing changes in a started campaign: the member runs it recipient after recipient (ADR 0145), and
- * reads its progress beside its daily cap. A stopped or ended campaign is read-only, and an ended one says so. The API
- * renders the saved message for the hovered contact (ADR 0144).
- */
 export const Route = createFileRoute('/_app/campaigns/$campaignId')({
   params: uuidParams('campaignId'),
   loader: async ({ context, params }) => {
@@ -146,7 +138,6 @@ function DraftCampaign({ campaign }: { campaign: Campaign }) {
   )
 }
 
-/** A draft that the member may not revise: its summary, beside the contacts it targets. */
 function DraftToRead({ campaign }: { campaign: Campaign }) {
   const target = useLiveTarget(campaign.tags, campaign.channel)
 
@@ -207,7 +198,6 @@ function StartedCampaign({ campaign }: { campaign: Campaign }) {
   )
 }
 
-/** The variables a message can hold, which the campaign list gives. */
 function useMessageVariables() {
   return useSuspenseQuery(campaignsQuery()).data.messageVariables
 }
