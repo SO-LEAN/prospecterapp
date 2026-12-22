@@ -68,11 +68,6 @@ final class OrganizationChangedMeanwhile implements OrganizationRepository
         return $this->organizations->isEmailUsed($accountId, $email, $except);
     }
 
-    public function havingEmails(AccountId $accountId, array $emails): array
-    {
-        return $this->organizations->havingEmails($accountId, $emails);
-    }
-
     public function withSiret(AccountId $accountId, Siret $siret, OrganizationId $except): ?Organization
     {
         return $this->organizations->withSiret($accountId, $siret, $except);

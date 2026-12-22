@@ -740,6 +740,7 @@ use Tests\Core\Double\InMemoryContactTagsRetriever;
 use Tests\Core\Double\InMemoryContactToAttachRepository;
 use Tests\Core\Double\InMemoryDatabase;
 use Tests\Core\Double\InMemoryDesignatedContactRetriever;
+use Tests\Core\Double\InMemoryDesignatedOrganizationRetriever;
 use Tests\Core\Double\InMemoryExchangeDetailRetriever;
 use Tests\Core\Double\InMemoryExchangeFactRepository;
 use Tests\Core\Double\InMemoryExchangeFactsRetriever;
@@ -1063,7 +1064,7 @@ final class Application
         $this->whichContactsHaveTheseEmailsService = new WhichContactsHaveTheseEmailsHandler($this->designatedContactRetriever);
         $this->whichAreProspectedService = new WhichAreProspectedHandler(new InMemoryOrganizationAccountRetriever($database));
         $this->nameOrganizationsService = new NameOrganizationsHandler($this->foundOrganizationRetriever);
-        $this->whichOrganizationsHaveTheseEmailsService = new WhichOrganizationsHaveTheseEmailsHandler($this->organizations);
+        $this->whichOrganizationsHaveTheseEmailsService = new WhichOrganizationsHaveTheseEmailsHandler(new InMemoryDesignatedOrganizationRetriever($database));
         $this->nameOrganizationsOfContactsService = new NameOrganizationsOfContactsHandler(new InMemoryOrganizationOfContactRetriever($database));
         $this->whichOrganizationsNameTheseContactsService = new WhichOrganizationsNameTheseContactsHandler(new InMemoryOrganizationOfContactRetriever($database));
         $this->organizationFactsRetriever = new InMemoryOrganizationFactsRetriever($database);
