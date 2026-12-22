@@ -14,14 +14,6 @@ use Prospecter\Core\Campaigns\Domain\Service\Addressees;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Asks the campaign itself, restored by its repository, as `RenderCampaignMessage` does. Its next recipient and its
- * message are the aggregate's rules. The campaign is read again at each call, so a recipient handled meanwhile on the
- * screen is no longer the next one. A recipient with whom Prospecting logged an exchange of the campaign is not the
- * next one either, even before the reaction processes them (ADR 0195). That logged exchange also counts among the
- * recipients processed today (ADR 0261). Once the daily cap is reached on the member's clock, the recipient is still
- * given, with a warning: the cap is only a guard.
- */
 final readonly class NextRecipientHandler implements QueryHandler
 {
     public function __construct(

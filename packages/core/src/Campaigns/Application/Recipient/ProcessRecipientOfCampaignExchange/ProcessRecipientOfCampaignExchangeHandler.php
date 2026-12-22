@@ -13,11 +13,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Marks the recipient as done or missed when Prospecting logs their exchange in a campaign (ADR 0145). The campaign
- * ends once nobody is left to handle. Nothing changes when the command comes again, or when it is about an erased
- * campaign or a recipient already handled.
- */
 final readonly class ProcessRecipientOfCampaignExchangeHandler implements CommandHandler
 {
     use PublishesEvents;

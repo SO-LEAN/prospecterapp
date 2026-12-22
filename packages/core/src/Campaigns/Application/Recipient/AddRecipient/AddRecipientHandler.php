@@ -16,10 +16,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * A team member adds a contact of their account to a frozen campaign. The contact must have the means that the
- * campaign's channel needs. A refusal names the contact as the member reads them.
- */
 final readonly class AddRecipientHandler implements CommandHandler
 {
     use PublishesEvents;
