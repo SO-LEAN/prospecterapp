@@ -11,12 +11,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Puts a recipient back to handle when a member erases, in Prospecting, the exchange that processed them. An ended
- * campaign runs again (ADR 0152). Nothing changes when the command comes again, or when it is about an erased
- * campaign or an exchange that processed nobody. An exchange that went with its organization leaves its recipient
- * processed, without a link to the exchange (ADR 0155).
- */
 final readonly class ReopenRecipientOfErasedExchangeHandler implements CommandHandler
 {
     use PublishesEvents;

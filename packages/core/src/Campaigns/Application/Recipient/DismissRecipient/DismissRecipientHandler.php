@@ -13,10 +13,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * A team member dismisses a recipient of a started campaign of their account. The campaign ends once nobody is left to
- * handle.
- */
 final readonly class DismissRecipientHandler implements CommandHandler
 {
     use PublishesEvents;

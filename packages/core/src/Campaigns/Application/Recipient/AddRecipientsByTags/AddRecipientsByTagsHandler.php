@@ -13,10 +13,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * A team member adds the contacts that another search finds to a frozen campaign. A contact who is already a recipient
- * is kept once.
- */
 final readonly class AddRecipientsByTagsHandler implements CommandHandler
 {
     use PublishesEvents;
