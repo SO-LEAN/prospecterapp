@@ -51,21 +51,36 @@ class DynamoProspectingStatusesRetrieverTest extends ApiTestCase
         $this->assertSame([null], array_map(static fn (ContactFollowUpSheet $followUp): ?LastExchangeWithContact => $followUp->lastExchange, $followUps->followUps));
     }
 
-    public function testTheStatusesOfAnAccountsOrganizationsAndContactsAreRead(): void
+    public function testAnOrganizationsStatusIsReadFromItsFollowUp(): void
     {
         $accountId = new AccountId(self::newIdentity());
         $client = new OrganizationId(self::newIdentity());
-        $contact = new ContactId(self::newIdentity());
         self::service(FollowUpRepository::class)->save(FollowUp::of($accountId, $client, [], [])->wonThrough([new OpportunityId(self::newIdentity())]));
-        self::service(ContactFollowUpRepository::class)->save(ContactFollowUp::of($accountId, $contact, [self::aCall(ExchangeStatus::Done, '2026-11-17 09:00 UTC')]));
+
+        $statuses = self::service(ProspectingStatusesRetriever::class)->of($accountId, [$client], []);
+
+        $this->assertSame([$client->value => 'client'], $statuses->ofOrganizations([$client->value]));
+    }
+
+    public function testAnOrganizationWithoutAFollowUpWasNeverContacted(): void
+    {
+        $accountId = new AccountId(self::newIdentity());
         $unknown = new OrganizationId(self::newIdentity());
 
-        $statuses = self::service(ProspectingStatusesRetriever::class)->of($accountId, [$client, $unknown], [$contact]);
+        $statuses = self::service(ProspectingStatusesRetriever::class)->of($accountId, [$unknown], []);
 
-        $this->assertSame(
-            [[$client->value => 'client', $unknown->value => 'neverContacted'], [$contact->value => 'inConversation']],
-            [$statuses->ofOrganizations([$client->value, $unknown->value]), $statuses->ofContacts([$contact->value])],
-        );
+        $this->assertSame([$unknown->value => 'neverContacted'], $statuses->ofOrganizations([$unknown->value]));
+    }
+
+    public function testAContactsStatusIsReadWithTheOrganizations(): void
+    {
+        $accountId = new AccountId(self::newIdentity());
+        $contact = new ContactId(self::newIdentity());
+        self::service(ContactFollowUpRepository::class)->save(ContactFollowUp::of($accountId, $contact, [self::aCall(ExchangeStatus::Done, '2026-11-17 09:00 UTC')]));
+
+        $statuses = self::service(ProspectingStatusesRetriever::class)->of($accountId, [], [$contact]);
+
+        $this->assertSame([$contact->value => 'inConversation'], $statuses->ofContacts([$contact->value]));
     }
 
     private static function aCall(ExchangeStatus $status, string $at): TrackedExchange

@@ -24,21 +24,46 @@ use Tests\App\Base\ApiTestCase;
  */
 class DynamoOrganizationAccountRetrieverTest extends ApiTestCase
 {
-    public function testTheOrganizationsAskedComeWithTheirAccountAndTheirEmail(): void
+    public function testAnOrganizationComesWithItsAccountAndItsEmail(): void
+    {
+        $account = new AccountId(self::newIdentity());
+        $acme = $this->anOrganization($account, new ContactDetails(new Email('contact@acme.test')));
+
+        $read = self::service(OrganizationAccountRetriever::class)->ofIds([$acme]);
+
+        $this->assertEquals([new OrganizationAccount($acme->value, $account->value, 'contact@acme.test')], $read->organizations);
+    }
+
+    public function testAnotherAccountsOrganizationComesWithItsOwnAccount(): void
     {
         $account = new AccountId(self::newIdentity());
         $other = new AccountId(self::newIdentity());
         $acme = $this->anOrganization($account, new ContactDetails(new Email('contact@acme.test')));
         $globex = $this->anOrganization($other, new ContactDetails(new Email('contact@globex.test')));
-        $initech = $this->anOrganization($account, new ContactDetails());
 
-        $read = self::service(OrganizationAccountRetriever::class)->ofIds([$acme, $globex, $initech, new OrganizationId(self::newIdentity())]);
+        $read = self::service(OrganizationAccountRetriever::class)->ofIds([$acme, $globex]);
 
         $this->assertEqualsCanonicalizing([
             new OrganizationAccount($acme->value, $account->value, 'contact@acme.test'),
             new OrganizationAccount($globex->value, $other->value, 'contact@globex.test'),
-            new OrganizationAccount($initech->value, $account->value, null),
         ], $read->organizations);
+    }
+
+    public function testAnOrganizationWithoutAnEmailHasNone(): void
+    {
+        $account = new AccountId(self::newIdentity());
+        $initech = $this->anOrganization($account, new ContactDetails());
+
+        $read = self::service(OrganizationAccountRetriever::class)->ofIds([$initech]);
+
+        $this->assertEquals([new OrganizationAccount($initech->value, $account->value, null)], $read->organizations);
+    }
+
+    public function testAnUnknownOrganizationIsAbsent(): void
+    {
+        $read = self::service(OrganizationAccountRetriever::class)->ofIds([new OrganizationId(self::newIdentity())]);
+
+        $this->assertSame([], $read->organizations);
     }
 
     private function anOrganization(AccountId $account, ContactDetails $contactDetails): OrganizationId
