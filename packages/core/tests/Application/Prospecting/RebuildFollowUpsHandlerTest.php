@@ -11,6 +11,7 @@ use Prospecter\Core\Prospecting\Application\Organization\FollowUpTracker;
 use Prospecter\Core\Prospecting\Application\Organization\RebuildFollowUps\RebuildFollowUps;
 use Prospecter\Core\Prospecting\Application\Organization\RebuildFollowUps\RebuildFollowUpsHandler;
 use Prospecter\Core\Prospecting\Application\Port\ContactsWithExchangesRetriever;
+use Prospecter\Core\Prospecting\Application\Port\KnownContactsRetriever;
 use Prospecter\Core\Prospecting\Application\Port\ProspectedOrganizationsRetriever;
 use Prospecter\Core\Sales\Application\Facts\ListOpportunityFacts\ListOpportunityFactsHandler;
 use Prospecter\Core\SharedKernel\Application\Port\UnitOfWork;
@@ -60,7 +61,7 @@ final class RebuildFollowUpsHandlerTest extends TestCase
 
         $this->handler($units)(new RebuildFollowUps(new \DateTimeImmutable('2026-11-25 09:00 UTC')));
 
-        $this->assertSame([3 + 2, 0], [$units->committed, $units->open], 'Three organizations, then two contacts, one of them named by two exchanges');
+        $this->assertSame([3 + 3, 0], [$units->committed, $units->open], 'Three organizations, then three contacts, one of them named by two exchanges and by an organization');
     }
 
     private function handler(UnitOfWork $units): RebuildFollowUpsHandler
@@ -84,8 +85,15 @@ final class RebuildFollowUpsHandlerTest extends TestCase
                 yield '01960000-0000-7000-8000-000000000006' => RebuildFollowUpsHandlerTest::ACCOUNT;
             }
         };
+        $knownContacts = new class implements KnownContactsRetriever {
+            public function all(): iterable
+            {
+                yield '01960000-0000-7000-8000-000000000006' => RebuildFollowUpsHandlerTest::ACCOUNT;
+                yield '01960000-0000-7000-8000-000000000008' => RebuildFollowUpsHandlerTest::ACCOUNT;
+            }
+        };
         $contactTracker = new ContactFollowUpTracker(new InMemoryFollowUpSourceRetriever($database), new LatestExchanges(new InMemoryHeldExchangeRetriever($database)), new InMemoryContactFollowUpRepository($database), new InMemoryOrganizationOfContactRetriever($database), new InMemoryContactsToAttachRetriever($database), new InMemoryContactsTemperaturesRetriever($database), new SynchronousEvents());
 
-        return new RebuildFollowUpsHandler($organizations, $tracker, $units, new SalesReportedOpportunities(new ListOpportunityFactsHandler(new InMemoryOpportunityFactsRetriever($database))), $contacts, $contactTracker);
+        return new RebuildFollowUpsHandler($organizations, $tracker, $units, new SalesReportedOpportunities(new ListOpportunityFactsHandler(new InMemoryOpportunityFactsRetriever($database))), $contacts, $knownContacts, $contactTracker);
     }
 }

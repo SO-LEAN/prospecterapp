@@ -257,6 +257,7 @@ services:
     Prospecter\Core\Prospecting\Application\Port\OrganizationsToLocateAgainRetriever: '@App\Prospecting\Persistence\DynamoOrganizationsToLocateAgainRetriever'
     Prospecter\Core\Prospecting\Application\Port\ProspectedOrganizationsRetriever: '@App\Prospecting\Persistence\DynamoProspectedOrganizationsRetriever'
     Prospecter\Core\Prospecting\Application\Port\ContactsWithExchangesRetriever: '@App\Prospecting\Persistence\DynamoContactsWithExchangesRetriever'
+    Prospecter\Core\Prospecting\Application\Port\KnownContactsRetriever: '@App\Prospecting\Persistence\DynamoKnownContactsRetriever'
     Prospecter\Core\Prospecting\Application\Port\ExchangeFactsRetriever: '@App\Prospecting\Persistence\DynamoExchangeFactsRetriever'
     Prospecter\Core\Prospecting\Application\Port\HeldExchangeRetriever: '@App\Prospecting\Persistence\DynamoHeldExchangeRetriever'
     Prospecter\Core\Prospecting\Application\Port\NamedHeldExchangeRetriever: '@App\Prospecting\Persistence\DynamoNamedHeldExchangeRetriever'
