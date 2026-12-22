@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Port;
 
+use Prospecter\Core\Prospecting\Application\Contact\HoldersOfContactsToAttach;
 use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -32,10 +33,8 @@ interface ContactsToAttachRetriever
      * attached, erased, or of another account is absent.
      *
      * @param list<ContactId> $persons
-     *
-     * @return array<string, MemberId> by person id
      */
-    public function holdersOf(array $persons, AccountId $accountId): array;
+    public function holdersOf(array $persons, AccountId $accountId): HoldersOfContactsToAttach;
 
     /**
      * Returns the persons that are still unattached at this moment, in every account. They are to be erased.

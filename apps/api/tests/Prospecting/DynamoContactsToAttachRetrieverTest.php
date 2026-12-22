@@ -25,14 +25,14 @@ class DynamoContactsToAttachRetrieverTest extends ApiTestCase
 
         $holders = self::service(ContactsToAttachRetriever::class)->holdersOf([new ContactId($held), new ContactId($unknown)], $this->accountOfTheFixtures());
 
-        $this->assertEquals([$held => new MemberId($this->memberIdOf('prospector-user'))], $holders);
+        $this->assertEquals([$held => new MemberId($this->memberIdOf('prospector-user'))], $holders->holders);
     }
 
     public function testAnotherAccountReadsNoHolder(): void
     {
         $held = $this->aContactToAttachHeldBy('prospector-user');
 
-        $this->assertSame([], self::service(ContactsToAttachRetriever::class)->holdersOf([new ContactId($held)], new AccountId(self::newIdentity())));
+        $this->assertSame([], self::service(ContactsToAttachRetriever::class)->holdersOf([new ContactId($held)], new AccountId(self::newIdentity()))->holders);
     }
 
     private function aContactToAttachHeldBy(string $member): string

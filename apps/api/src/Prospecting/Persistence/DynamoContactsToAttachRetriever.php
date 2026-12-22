@@ -7,6 +7,7 @@ namespace App\Prospecting\Persistence;
 use App\Shared\Persistence\Documents;
 use App\Shared\Persistence\Table;
 use App\Shared\Typed;
+use Prospecter\Core\Prospecting\Application\Contact\HoldersOfContactsToAttach;
 use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
 use Prospecter\Core\Prospecting\Application\Port\ContactsToAttachRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
@@ -46,12 +47,12 @@ final readonly class DynamoContactsToAttachRetriever implements ContactsToAttach
     /**
      * @param list<ContactId> $persons
      */
-    public function holdersOf(array $persons, AccountId $accountId): array
+    public function holdersOf(array $persons, AccountId $accountId): HoldersOfContactsToAttach
     {
         $keys = array_map(static fn (ContactId $person): array => [DynamoContactToAttachRepository::key($person->value), DynamoContactToAttachRepository::CONTACT_TO_ATTACH], $persons);
         $documents = array_filter(array_map(static fn (array $item): array => Typed::document($item['contactToAttach']), $this->prospectingTable->items($keys)), static fn (array $document): bool => $accountId->value === $document['accountId']);
 
-        return array_column(array_map(static fn (array $document): array => [Typed::string($document['id']), new MemberId(Typed::string($document['holder']))], $documents), 1, 0);
+        return new HoldersOfContactsToAttach(array_column(array_map(static fn (array $document): array => [Typed::string($document['id']), new MemberId(Typed::string($document['holder']))], $documents), 1, 0));
     }
 
     public function leftUnattachedAt(\DateTimeImmutable $at): array

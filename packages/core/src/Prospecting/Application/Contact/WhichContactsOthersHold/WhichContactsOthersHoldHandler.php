@@ -26,8 +26,8 @@ final readonly class WhichContactsOthersHoldHandler implements QueryHandler, Whi
     public function __invoke(WhichContactsOthersHold $query, WhichContactsOthersHoldOutput $output): void
     {
         $asker = $this->prospectors->prospectorFrom(new MemberId($query->memberId));
-        $holders = $this->contactsToAttachRetriever->holdersOf(array_map(static fn (string $id): ContactId => new ContactId($id), $query->personIds), $asker->accountId);
-        $heldByOthers = array_filter($holders, static fn (MemberId $holder): bool => !$holder->equals($asker->id));
+        $persons = array_map(static fn (string $id): ContactId => new ContactId($id), $query->personIds);
+        $heldByOthers = $this->contactsToAttachRetriever->holdersOf($persons, $asker->accountId)->otherThan($asker->id);
 
         $output->present(array_map(static fn (MemberId $holder): string => $holder->value, $heldByOthers));
     }
