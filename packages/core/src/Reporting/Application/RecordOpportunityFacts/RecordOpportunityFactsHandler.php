@@ -11,10 +11,6 @@ use Prospecter\Core\Reporting\Domain\Model\StagePassage;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Counts an account's opportunities, their outcomes, loss reasons and the time spent in each stage, from the facts
- * that Sales publishes (ADR 0099).
- */
 final readonly class RecordOpportunityFactsHandler implements CommandHandler
 {
     public function __construct(private FactRecorder $recorder)

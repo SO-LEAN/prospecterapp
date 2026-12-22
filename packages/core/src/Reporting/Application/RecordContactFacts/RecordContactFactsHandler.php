@@ -10,9 +10,6 @@ use Prospecter\Core\Reporting\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Counts an account's contacts from the facts that PersonalData publishes (ADR 0099).
- */
 final readonly class RecordContactFactsHandler implements CommandHandler
 {
     public function __construct(private FactRecorder $recorder)

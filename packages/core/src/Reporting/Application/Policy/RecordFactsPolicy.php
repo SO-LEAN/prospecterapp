@@ -14,10 +14,6 @@ use Prospecter\Core\Reporting\Application\RecordOrganizationFacts\RecordOrganiza
 use Prospecter\Core\Sales\Contract\Event\OpportunityFactsChanged;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When the facts of an organization, an exchange, a contact or an opportunity change, Reporting records them to count them
- * (ADR 0099).
- */
 final readonly class RecordFactsPolicy implements Policy
 {
     public function __invoke(OrganizationFactsChanged|ExchangeFactsChanged|ContactFactsChanged|OpportunityFactsChanged $event): RecordOrganizationFacts|RecordExchangeFacts|RecordContactFacts|RecordOpportunityFacts

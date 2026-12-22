@@ -7,13 +7,6 @@ namespace Prospecter\Core\Reporting\Application\ViewFigures;
 use Prospecter\Core\Reporting\Domain\Model\Month;
 use Prospecter\Core\SharedKernel\Domain\Location\InseeGeography;
 
-/**
- * An account's figures: the organizations it prospects, those placed on the map and those still to place, its
- * contacts, the exchanges it keeps, the exchanges in the requested month, and those of the six months ending with it,
- * the oldest first. The located organizations are counted by region: the three regions holding the most, the most
- * first and then by name, then the others together, including those abroad or in no known region (ADR 0244). So the
- * regions always add up to the located organizations. It also gives what the account's opportunities teach.
- */
 final readonly class FiguresResponse
 {
     private const int LEADING_REGIONS = 3;
@@ -32,8 +25,8 @@ final readonly class FiguresResponse
     public int $otherLocatedOrganizations;
 
     /**
-     * @param array<string, int>     $exchangesByMonth each month's held exchanges, keyed by its `YYYY-MM` value
-     * @param array<int|string, int> $locatedByRegion  each region's located organizations, keyed by its INSEE code
+     * @param array<string, int>     $exchangesByMonth
+     * @param array<int|string, int> $locatedByRegion
      */
     public function __construct(
         public int $activeOrganizations,
@@ -55,7 +48,7 @@ final readonly class FiguresResponse
     /**
      * @param array<string, int> $exchangesByMonth
      *
-     * @return list<MonthFigure> the months shown, ending with the given one, the oldest first
+     * @return list<MonthFigure>
      */
     private static function monthsEndingWith(Month $month, array $exchangesByMonth): array
     {
@@ -72,7 +65,7 @@ final readonly class FiguresResponse
     /**
      * @param array<int|string, int> $locatedByRegion
      *
-     * @return list<RegionFigure> the regions holding located organizations, the most first, then by name
+     * @return list<RegionFigure>
      */
     private static function regionsByLocatedOrganizations(array $locatedByRegion): array
     {

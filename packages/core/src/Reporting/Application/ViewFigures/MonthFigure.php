@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Reporting\Application\ViewFigures;
 
-/**
- * How many held exchanges an account kept in a month, written `YYYY-MM`.
- */
 final readonly class MonthFigure
 {
     public function __construct(

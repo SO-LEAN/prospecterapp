@@ -5,13 +5,9 @@ declare(strict_types=1);
 namespace Prospecter\Core\Reporting\Application\Port;
 
 /**
- * The facts being recorded when a rebuild starts. A recording may have read the live versions before the new version
- * started. It would then record its fact in the active version only.
+ * A recording that read the live versions before a rebuild started records in the active version only (ADR 0106).
  */
 interface RecordingsInFlight
 {
-    /**
-     * Returns once every recording begun before the call has ended.
-     */
     public function awaitTheirEnd(): void;
 }

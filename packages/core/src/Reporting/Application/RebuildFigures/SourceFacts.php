@@ -10,10 +10,6 @@ use Prospecter\Core\Reporting\Domain\Port\ProspectingFacts;
 use Prospecter\Core\Reporting\Domain\Port\SalesFacts;
 use Prospecter\Core\Reporting\Domain\Port\SourceAccounts;
 
-/**
- * Every account's facts, as the other contexts list them again from their current state: the account's
- * organizations, exchanges, contacts and opportunities.
- */
 final readonly class SourceFacts
 {
     public function __construct(

@@ -10,9 +10,6 @@ use Prospecter\Core\Reporting\Domain\Model\ExchangeId;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Counts an account's exchanges, in total and by month, from the facts that Prospecting publishes (ADR 0099).
- */
 final readonly class RecordExchangeFactsHandler implements CommandHandler
 {
     public function __construct(private FactRecorder $recorder)

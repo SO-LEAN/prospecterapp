@@ -11,9 +11,6 @@ use Prospecter\Core\Reporting\Domain\Port\SourceAccounts;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Presents the member's account figures from the active version. Before the first rebuild, every figure is zero.
- */
 final readonly class ViewFiguresHandler implements QueryHandler
 {
     public function __construct(
