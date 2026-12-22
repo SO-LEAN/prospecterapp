@@ -203,6 +203,16 @@ final class ExchangeDocument
     }
 
     /**
+     * Whether an exchange's item, read without restoring the exchange, names the campaign.
+     *
+     * @param array<string, mixed> $item
+     */
+    public static function namesTheCampaign(array $item, CampaignId $campaign): bool
+    {
+        return is_array($item['exchange']) && $campaign->value === ($item['exchange']['campaignId'] ?? null);
+    }
+
+    /**
      * @param array<string, mixed> $document
      *
      * @return array<string, mixed>

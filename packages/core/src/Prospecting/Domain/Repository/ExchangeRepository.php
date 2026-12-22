@@ -11,7 +11,6 @@ use Prospecter\Core\Prospecting\Domain\Model\Exchange;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeFingerprint;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\Fingerprinted;
-use Prospecter\Core\Prospecting\Domain\Model\FirstCampaignExchange;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 interface ExchangeRepository
@@ -34,15 +33,6 @@ interface ExchangeRepository
      * The fingerprints of the account's exchanges with the contact, erased or not. They are forgotten with the contact.
      */
     public function forgetFingerprintsOf(AccountId $accountId, ContactId $contact): void;
-
-    /**
-     * The first exchange in the campaign of each of these contacts with whom the account has one (ADR 0195, 0261).
-     *
-     * @param list<ContactId> $contacts
-     *
-     * @return list<FirstCampaignExchange>
-     */
-    public function firstExchangesOf(AccountId $accountId, CampaignId $campaign, array $contacts): array;
 
     /**
      * The account's exchanges logged for the campaign.

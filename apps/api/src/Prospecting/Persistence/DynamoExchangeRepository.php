@@ -20,7 +20,6 @@ use Prospecter\Core\Prospecting\Domain\Model\ExchangeFingerprint;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Prospecting\Domain\Model\Fingerprinted;
-use Prospecter\Core\Prospecting\Domain\Model\FirstCampaignExchange;
 use Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -181,31 +180,6 @@ final readonly class DynamoExchangeRepository implements ExchangeRepository
     }
 
     /**
-     * Reads each contact's timeline (GSI1). It reads the documents for their campaign only, and restores no exchange.
-     *
-     * @param list<ContactId> $contacts
-     *
-     * @return list<FirstCampaignExchange>
-     */
-    public function firstExchangesOf(AccountId $accountId, CampaignId $campaign, array $contacts): array
-    {
-        return array_values(array_filter(array_map(fn (ContactId $contact): ?FirstCampaignExchange => $this->firstExchangeOf($accountId, $campaign, $contact), $contacts)));
-    }
-
-    private function firstExchangeOf(AccountId $accountId, CampaignId $campaign, ContactId $contact): ?FirstCampaignExchange
-    {
-        $moments = array_map(
-            static fn (array $item): \DateTimeImmutable => ExchangeDocument::occurredAtOf(Typed::document($item['exchange'])),
-            array_filter(
-                $this->prospectingTable->query(ExchangeKeys::timeline($accountId->value, $contact->value), Table::BY_GSI1),
-                static fn (array $item): bool => self::namesTheCampaign($item, $campaign),
-            ),
-        );
-
-        return [] === $moments ? null : new FirstCampaignExchange($contact, min($moments));
-    }
-
-    /**
      * Reads the account's exchanges (GSI2), then restores those whose documents name the campaign. Only the operations
      * need it, once per erased campaign.
      */
@@ -213,18 +187,8 @@ final readonly class DynamoExchangeRepository implements ExchangeRepository
     {
         return $this->exchangesOf(array_values(array_filter(
             $this->prospectingTable->query(ExchangeKeys::ofAccount($accountId->value), Table::BY_GSI2),
-            static fn (array $item): bool => self::namesTheCampaign($item, $campaign),
+            static fn (array $item): bool => ExchangeDocument::namesTheCampaign($item, $campaign),
         )));
-    }
-
-    /**
-     * Whether an exchange's item, read without restoring the exchange, names the campaign.
-     *
-     * @param array<string, mixed> $item
-     */
-    private static function namesTheCampaign(array $item, CampaignId $campaign): bool
-    {
-        return is_array($item['exchange']) && $campaign->value === ($item['exchange']['campaignId'] ?? null);
     }
 
     /**

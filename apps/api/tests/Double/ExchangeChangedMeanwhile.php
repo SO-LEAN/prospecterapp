@@ -20,7 +20,6 @@ use Prospecter\Core\Prospecting\Domain\Model\Exchange;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeFingerprint;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\Fingerprinted;
-use Prospecter\Core\Prospecting\Domain\Model\FirstCampaignExchange;
 use Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -78,16 +77,6 @@ final class ExchangeChangedMeanwhile implements ExchangeRepository
     public function forgetFingerprintsOf(AccountId $accountId, ContactId $contact): void
     {
         $this->exchanges->forgetFingerprintsOf($accountId, $contact);
-    }
-
-    /**
-     * @param list<ContactId> $contacts
-     *
-     * @return list<FirstCampaignExchange>
-     */
-    public function firstExchangesOf(AccountId $accountId, CampaignId $campaign, array $contacts): array
-    {
-        return $this->exchanges->firstExchangesOf($accountId, $campaign, $contacts);
     }
 
     public function ofCampaign(AccountId $accountId, CampaignId $campaign): array

@@ -725,6 +725,7 @@ use Tests\Core\Double\InMemoryAuthorizationRepository;
 use Tests\Core\Double\InMemoryBookingPageRepository;
 use Tests\Core\Double\InMemoryCalendarEntryRepository;
 use Tests\Core\Double\InMemoryCalendarRetriever;
+use Tests\Core\Double\InMemoryCampaignExchangeRetriever;
 use Tests\Core\Double\InMemoryCampaignRepository;
 use Tests\Core\Double\InMemoryCampaignsFactRepository;
 use Tests\Core\Double\InMemoryCampaignSheetRetriever;
@@ -1149,7 +1150,7 @@ final class Application
         $this->campaignRecipients = new CampaignsCampaignRecipients($this->whichRecipientsArePendingService);
         $this->campaigners = new AccountsCampaigners($this->viewMembersService);
         $this->addressees = new Addressees(new PersonalDataAddresseeNames($this->nameContactsService), new ProspectingAddresseeOrganizations($this->nameOrganizationsOfContactsService));
-        $this->campaignExchanges = new ProspectingCampaignExchanges(new WhichContactsHaveExchangesOfCampaignHandler($this->exchanges));
+        $this->campaignExchanges = new ProspectingCampaignExchanges(new WhichContactsHaveExchangesOfCampaignHandler(new InMemoryCampaignExchangeRetriever($this->database)));
         $this->tagsOfEveryContact = new TagsOfEveryContact($this->taggedContactsRetriever);
 
         $this->bookingPages = new InMemoryBookingPageRepository($database);
