@@ -12,10 +12,7 @@ use Prospecter\Core\Campaigns\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Keeps the contacts that an organization names, who inherit its tags (ADR 0141), and where the organization is (ADR
- * 0142). A fact published before the facts carried the municipality leaves it unknown until the next fact.
- */
+/** A fact published before the facts carried the municipality leaves it unknown until the next fact (ADR 0142). */
 final readonly class RecordOrganizationFactsHandler implements CommandHandler
 {
     public function __construct(private FactRecorder $recorder)

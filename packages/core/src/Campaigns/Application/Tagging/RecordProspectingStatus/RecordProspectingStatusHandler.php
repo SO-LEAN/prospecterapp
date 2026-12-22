@@ -15,8 +15,8 @@ use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * Keeps the prospecting status of an organization or a contact, which sets the tag of its status (ADR 0138). The
- * changes may arrive in any order, so it reads the status again from Prospecting rather than from the change.
+ * The changes may arrive in any order, so the status is read again from Prospecting rather than from the change
+ * (ADR 0138).
  */
 final readonly class RecordProspectingStatusHandler implements CommandHandler
 {

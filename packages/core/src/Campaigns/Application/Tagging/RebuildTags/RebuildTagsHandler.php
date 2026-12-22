@@ -18,13 +18,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Application\Port\UnitOfWork;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Records again the facts about each account's organizations and contacts, as Prospecting and PersonalData give them
- * now. It goes through the same succession as the worker (ADR 0141). It needs no version and no wait, because the facts
- * replace each other by revision. A rebuilt fact also replaces the kept fact at the same revision. Then it records the
- * status of each organization and contact present, as Prospecting gives it now (ADR 0138). Each fact and each status is
- * its own unit of work, without a command's unit of work.
- */
 final readonly class RebuildTagsHandler implements CommandHandler
 {
     public function __construct(

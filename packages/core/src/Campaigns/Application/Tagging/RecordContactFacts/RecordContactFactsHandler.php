@@ -11,9 +11,6 @@ use Prospecter\Core\Campaigns\Domain\Model\Reach;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Keeps how a contact is reached, which sets its automatic tags (ADR 0141).
- */
 final readonly class RecordContactFactsHandler implements CommandHandler
 {
     public function __construct(private FactRecorder $recorder)

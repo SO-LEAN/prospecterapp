@@ -15,9 +15,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * A member takes a tag off an organization or a contact.
- */
 final readonly class TakeOffTagHandler implements CommandHandler
 {
     use PublishesEvents;
