@@ -17,6 +17,7 @@ use Prospecter\Core\PersonalData\Application\Contact\ForgetContact\ForgetContact
 use Prospecter\Core\PersonalData\Application\Contact\ForgetContactLeftUnattached\ForgetContactLeftUnattached;
 use Prospecter\Core\PersonalData\Application\Contact\ForgetContactLeftWithoutOrganization\ForgetContactLeftWithoutOrganization;
 use Prospecter\Core\PersonalData\Application\Contact\SearchContacts\SearchContacts;
+use Prospecter\Core\PersonalData\Application\Contact\ViewContactsIntents\ViewContactsIntents;
 use Prospecter\Core\PersonalData\Application\Duplicate\DismissPossibleDuplicate\DismissPossibleDuplicate;
 use Prospecter\Core\PersonalData\Application\Person\ChangeJobTitle\ChangeJobTitle;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonPicture\ChangePersonPicture;
@@ -424,7 +425,8 @@ final class PersonalDataContext implements Context
 
         if (null !== $arranged) {
             $read = $this->application->viewPersons(new ViewPersons($query->memberId, $arranged->personIds)) ?? [];
-            $this->found = new ContactPage(array_values(array_filter(array_map(static fn (string $id): ?PersonCard => $read[$id] ?? null, $arranged->personIds))), $arranged->next, []);
+            $intents = $this->application->viewContactsIntents(new ViewContactsIntents($query->memberId)) ?? [];
+            $this->found = new ContactPage(array_values(array_filter(array_map(static fn (string $id): ?PersonCard => $read[$id] ?? null, $arranged->personIds))), $arranged->next, $intents);
         }
     }
 

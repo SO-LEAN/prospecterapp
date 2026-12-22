@@ -213,3 +213,16 @@ Fonctionnalité: Trier et filtrer mes contacts par température
       | Paul    | Durand |
       | Julie   | Martin |
       | Nicolas | Bonnet |
+
+  Scénario: Triée par température, la liste dit ce que je peux faire de mes contacts
+    Quand je liste mes contacts du plus froid au plus chaud
+    Alors je peux sur mes contacts :
+      | chercher par texte      |
+      | enregistrer un contact  |
+      | reconnaître un appelant |
+
+  Scénario: Sans le droit aux données personnelles, la liste triée par température ne propose que la recherche
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT" sans le droit aux données personnelles
+    Quand je liste mes contacts du plus froid au plus chaud
+    Alors je peux sur mes contacts :
+      | chercher par texte |
