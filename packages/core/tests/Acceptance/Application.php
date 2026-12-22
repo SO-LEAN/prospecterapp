@@ -777,6 +777,7 @@ use Tests\Core\Double\InMemoryOpportunitiesRetriever;
 use Tests\Core\Double\InMemoryOpportunityFactsRetriever;
 use Tests\Core\Double\InMemoryOpportunityRepository;
 use Tests\Core\Double\InMemoryOpportunitySheetRetriever;
+use Tests\Core\Double\InMemoryOrganizationAccountRetriever;
 use Tests\Core\Double\InMemoryOrganizationFactsRetriever;
 use Tests\Core\Double\InMemoryOrganizationOfContactRetriever;
 use Tests\Core\Double\InMemoryOrganizationRepository;
@@ -1060,7 +1061,7 @@ final class Application
         $this->viewMembersService = new ViewMembersHandler($this->memberRetriever);
         $this->whichAreContactsService = new WhichAreContactsHandler(new InMemoryPersonPurposeRetriever($database));
         $this->whichContactsHaveTheseEmailsService = new WhichContactsHaveTheseEmailsHandler($this->designatedContactRetriever);
-        $this->whichAreProspectedService = new WhichAreProspectedHandler($this->organizations);
+        $this->whichAreProspectedService = new WhichAreProspectedHandler(new InMemoryOrganizationAccountRetriever($database));
         $this->nameOrganizationsService = new NameOrganizationsHandler($this->foundOrganizationRetriever);
         $this->whichOrganizationsHaveTheseEmailsService = new WhichOrganizationsHaveTheseEmailsHandler($this->organizations);
         $this->nameOrganizationsOfContactsService = new NameOrganizationsOfContactsHandler(new InMemoryOrganizationOfContactRetriever($database));
@@ -1076,7 +1077,7 @@ final class Application
         $this->readers = new AccountsReaders($this->viewMembersService);
         $this->whichContactsOthersHoldService = new WhichContactsOthersHoldHandler($this->contactsToAttachRetriever, $this->prospectors);
         $this->contactAddresses = new PersonalDataContactAddresses(new WhichEmailsHaveTheseContactsHandler($this->personCardRetriever, $this->readers));
-        $this->organizationAddresses = new ProspectingOrganizationAddresses(new WhichEmailsHaveTheseOrganizationsHandler($this->organizations));
+        $this->organizationAddresses = new ProspectingOrganizationAddresses(new WhichEmailsHaveTheseOrganizationsHandler(new InMemoryOrganizationAccountRetriever($database)));
         $this->knownContacts = new PersonalDataKnownContacts($this->whichAreContactsService);
         $this->prospectedOrganizations = new ProspectingOrganizations($this->whichAreProspectedService);
         $this->events = new SynchronousEvents();
@@ -2463,7 +2464,7 @@ final class Application
     public function whichEmailsHaveTheseOrganizations(WhichEmailsHaveTheseOrganizations $query): array
     {
         $kept = new KeptEmailsOfOrganizations();
-        new WhichEmailsHaveTheseOrganizationsHandler($this->organizations)($query, $kept);
+        new WhichEmailsHaveTheseOrganizationsHandler(new InMemoryOrganizationAccountRetriever($this->database))($query, $kept);
 
         return $kept->emails;
     }
