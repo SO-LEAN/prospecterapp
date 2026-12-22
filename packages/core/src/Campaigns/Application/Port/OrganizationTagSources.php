@@ -8,10 +8,6 @@ use Prospecter\Core\Campaigns\Domain\Model\Locality;
 use Prospecter\Core\Campaigns\Domain\Model\ProspectingStatus;
 use Prospecter\Core\Campaigns\Domain\Model\Tag;
 
-/**
- * What an organization's tags are derived from, as the table keeps it: its tagging, where its fact says it is, and its
- * prospecting status that Prospecting reported.
- */
 final readonly class OrganizationTagSources
 {
     /**
@@ -29,20 +25,14 @@ final readonly class OrganizationTagSources
     ) {
     }
 
-    /**
-     * @return list<Tag> the tags put by hand, then the tags for where it is, then the tag of its status, only to be
-     *                   found by it (ADR 0138)
-     */
+    /** @return list<Tag> */
     #[\NoDiscard]
     public function carried(): array
     {
         return [...array_map(Tag::written(...), $this->tags), ...Locality::read($this->locality)->geographicTags(), $this->status()->tag()];
     }
 
-    /**
-     * @return list<string> set by Prospecter from where it is, written with their `#`: the big city, then its
-     *                      department and its region (ADR 0142)
-     */
+    /** @return list<string> */
     #[\NoDiscard]
     public function geographicTags(): array
     {

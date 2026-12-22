@@ -12,11 +12,6 @@ use Prospecter\Core\Campaigns\Domain\Model\ProspectingStatus;
 use Prospecter\Core\Campaigns\Domain\Model\Reach;
 use Prospecter\Core\Campaigns\Domain\Model\Tag;
 
-/**
- * What a contact's tags are derived from, as the table keeps it (ADR 0141). It holds the contact's tagging, and the
- * taggings of the organizations whose fact names it. It holds where those organizations' facts say they are (ADR 0142),
- * and how the contact's fact says it is reached. It holds the contact's prospecting status that Prospecting reported.
- */
 final readonly class ContactTagSources
 {
     /**
@@ -46,21 +41,14 @@ final readonly class ContactTagSources
             ->withStatus(ProspectingStatus::from($this->status ?? ProspectingStatus::NeverContacted->value));
     }
 
-    /**
-     * @return list<string> put on it by hand, written with their `#`, sorted by name; only these are taken off
-     */
+    /** @return list<string> written with their `#`, sorted by name */
     #[\NoDiscard]
     public function ownTags(): array
     {
         return self::written($this->tags()->own);
     }
 
-    /**
-     * The tags of the organizations that name it, sorted by name. Each comes with the ids of its organizations, and
-     * says whether their address sets it. Its own tags are left out.
-     *
-     * @return list<array{name: string, from: list<string>, geographic: bool}>
-     */
+    /** @return list<array{name: string, from: list<string>, geographic: bool}> */
     #[\NoDiscard]
     public function inheritedTags(): array
     {
@@ -71,18 +59,13 @@ final readonly class ContactTagSources
         ], $this->tags()->inherited);
     }
 
-    /**
-     * @return list<string> set by Prospecter from how it is reached, sorted by name
-     */
+    /** @return list<string> */
     #[\NoDiscard]
     public function automaticTags(): array
     {
         return self::written($this->tags()->automatic);
     }
 
-    /**
-     * No organization names it yet, so no campaign keeps it (ADR 0146).
-     */
     #[\NoDiscard]
     public function waitsToBeAttached(): bool
     {
@@ -99,9 +82,7 @@ final readonly class ContactTagSources
         return array_map(strval(...), $tags);
     }
 
-    /**
-     * @return array<string, list<Tag>> the tags for where each organization that names it is
-     */
+    /** @return array<string, list<Tag>> by organization id */
     private function located(): array
     {
         return array_map(static fn (array $locality): array => Locality::read($locality)->geographicTags(), $this->localities);
