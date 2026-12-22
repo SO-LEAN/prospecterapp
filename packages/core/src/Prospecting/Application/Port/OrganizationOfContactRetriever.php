@@ -19,4 +19,11 @@ interface OrganizationOfContactRetriever
      * @return array<string, list<OrganizationOfContact>> by person id, with every person asked for
      */
     public function ofContacts(array $contacts, AccountId $accountId): array;
+
+    /**
+     * @param list<ContactId> $contacts
+     *
+     * @return array<string, non-empty-list<OrganizationOfContact>> by person id, without the persons no organization names
+     */
+    public function ofNamedContacts(array $contacts, AccountId $accountId): array;
 }

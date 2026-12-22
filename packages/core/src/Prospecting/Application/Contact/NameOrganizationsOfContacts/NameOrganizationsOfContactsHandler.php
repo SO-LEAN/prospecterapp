@@ -24,7 +24,7 @@ final readonly class NameOrganizationsOfContactsHandler implements QueryHandler,
     public function __invoke(NameOrganizationsOfContacts $query, NameOrganizationsOfContactsOutput $output): void
     {
         $contacts = array_map(static fn (string $id): ContactId => new ContactId($id), $query->personIds);
-        $named = array_filter($this->organizationOfContactRetriever->ofContacts($contacts, new AccountId($query->accountId)));
+        $named = $this->organizationOfContactRetriever->ofNamedContacts($contacts, new AccountId($query->accountId));
 
         $output->present(array_map(
             static fn (string $personId, array $organizations): OrganizationsOfContactResponse => new OrganizationsOfContactResponse($personId, array_map(self::published(...), $organizations)),
