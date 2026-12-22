@@ -9,9 +9,6 @@ use Prospecter\Core\SharedKernel\Domain\Event\DomainEvent;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * A member put the first tags on an organization: Campaigns keeps its tagging from now on.
- */
 final readonly class OrganizationTaggingStarted extends DomainEvent
 {
     public function __construct(AccountId $accountId, MemberId $by, public OrganizationId $organization, \DateTimeImmutable $occurredAt)

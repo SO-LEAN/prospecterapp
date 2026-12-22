@@ -9,9 +9,6 @@ use Prospecter\Core\SharedKernel\Domain\Event\DomainEvent;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * A member put tags on a contact, or took one off.
- */
 final readonly class ContactTagsChanged extends DomainEvent
 {
     public function __construct(AccountId $accountId, MemberId $by, public ContactId $contact, \DateTimeImmutable $occurredAt)

@@ -8,11 +8,7 @@ use Prospecter\Core\Campaigns\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Domain\Event\DomainEvent;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * A contact that PersonalData forgot took its tags with it (ADR 0138). No member did it.
- *
- * @extends DomainEvent<null>
- */
+/** @extends DomainEvent<null> */
 final readonly class ContactTagsForgotten extends DomainEvent
 {
     public function __construct(AccountId $accountId, public ContactId $contact, \DateTimeImmutable $occurredAt)
