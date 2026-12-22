@@ -19,11 +19,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Composes a member's dashboard, a screen of three views (ADR 0217): their organization's name, which Accounts keeps,
- * the figures that Reporting keeps at the time of the read, and the organizations located on the map. A Prospecting
- * search finds these organizations, 1,000 at most. Each context answers its own query, side by side.
- */
 final readonly class DashboardComposition
 {
     private const int MAX_MARKERS = 1000;

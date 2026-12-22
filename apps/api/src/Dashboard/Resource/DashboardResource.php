@@ -9,7 +9,7 @@ use App\Prospecting\Resource\OrganizationSummaryResource;
 final readonly class DashboardResource
 {
     /**
-     * @param list<OrganizationSummaryResource> $markers organizations that can be placed on a map
+     * @param list<OrganizationSummaryResource> $markers
      */
     public function __construct(
         public string $organizationName,
