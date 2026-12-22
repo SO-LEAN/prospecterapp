@@ -16,6 +16,7 @@ use Prospecter\Core\Accounts\Domain\Exception\LoginEmailTaken;
 use Prospecter\Core\Accounts\Domain\Exception\MemberWithoutRole;
 use Prospecter\Core\Accounts\Domain\Exception\NoSecondFactorToReset;
 use Prospecter\Core\Accounts\Domain\Exception\OwnRemoval;
+use Prospecter\Core\Accounts\Domain\Exception\OwnSecondFactorReset;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\Accounts\Domain\Port\SecondFactors;
 use Prospecter\Core\Accounts\Domain\Rule\AdministrationRight;
@@ -141,15 +142,17 @@ final class Member implements ReleasesEvents
     }
 
     /**
-     * An administrator resets the second factor the member lost. The member signs in with their password alone until
-     * they add a new one.
+     * An administrator resets the second factor another member lost. The member signs in with their password alone
+     * until they add a new one.
      *
+     * @throws OwnSecondFactorReset
      * @throws NoSecondFactorToReset
      */
     public function resetSecondFactorBy(self $administrator, SecondFactors $secondFactors, \DateTimeImmutable $at): void
     {
         $this->ensureKnownTo($administrator);
         $administrator->ensureAdministratorTo('reset a member\'s second factor');
+        $this->ensureNotResetBy($administrator);
         $this->ensureASecondFactorTurnedOnIn($secondFactors);
         $secondFactors->reset($this->id);
         $this->recordThat(new SecondFactorReset($this->accountId, $administrator->id, $this->id, $at));
@@ -259,6 +262,13 @@ final class Member implements ReleasesEvents
     {
         if ($this->id->equals($administrator->id)) {
             throw OwnRemoval::refused();
+        }
+    }
+
+    private function ensureNotResetBy(self $administrator): void
+    {
+        if ($this->id->equals($administrator->id)) {
+            throw OwnSecondFactorReset::refused();
         }
     }
 
