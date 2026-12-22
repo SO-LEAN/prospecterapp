@@ -12,11 +12,10 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 interface CampaignRepository
 {
     /**
-     * @throws UnknownCampaign when the account has no campaign with this id
+     * @throws UnknownCampaign
      */
     public function get(AccountId $accountId, CampaignId $id): Campaign;
 
-    /** Null when the account has no campaign with this id. */
     public function find(AccountId $accountId, CampaignId $id): ?Campaign;
 
     public function save(Campaign $campaign): void;
