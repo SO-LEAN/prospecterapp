@@ -9,10 +9,6 @@ type Props = { figures: Figures }
 type Stage = Figures['stages'][number]
 type LossReason = Figures['lossReasons'][number]
 
-/**
- * « Opportunités »: what my opportunities teach, as Reporting counts it. The conversion rate, each stage's average
- * time in the order of the pipeline, and the loss reasons, the most frequent first. The SPA computes none of them.
- */
 export function OpportunityFigures({ figures }: Props) {
   const { t } = useTranslation()
   const title = useId()

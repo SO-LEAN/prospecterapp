@@ -28,14 +28,9 @@ import { SCHOOL_ZONE_TINTS } from '@/shared/ui/school-zone-tints'
 
 type Props = {
   today: Date
-  /** My account's sales calendar. */
   calendar: SalesCalendar
 }
 
-/**
- * « Climat de vente »: the eight weeks from the current one, each judged full, slow or a restart, so that the member
- * places their follow-ups before the slow weeks. It reads the school holidays of the zones the member chose. It is computed in the browser and asks nothing of the API.
- */
 export function SalesClimate({ today, calendar }: Props) {
   const { t } = useTranslation()
   const title = useId()
@@ -74,7 +69,6 @@ export function SalesClimate({ today, calendar }: Props) {
   )
 }
 
-/** « 8 semaines · fériés nationaux et vacances scolaires de la zone B »: the public holidays and the zones it reads. */
 function scopeOf(calendar: SalesCalendar, zones: readonly SchoolZone[], t: TFunction): string {
   const scope = t(`dashboard.climate.scope.${calendar.region}`)
   if (zones.length === 0) return scope
@@ -109,14 +103,11 @@ function NextSlowSpell({ spell }: { spell: SlowSpell }) {
   )
 }
 
-/** Ends each part with a full stop, unless the part already ends with one, as « ven. 18 déc. » does. */
+/** An abbreviated date, such as « ven. 18 déc. », already ends with a full stop. */
 const asSentences = (parts: string[]) =>
   parts.map((part) => (part.endsWith('.') ? part : `${part}.`)).join(' ')
 
-/**
- * A week's number, dates, weekdays, zones, working days and verdict, each on a row that every week shares (a subgrid).
- * Dates that wrap onto two lines move the rows below them in every week, so the weeks stay aligned.
- */
+/** Dates that wrap onto two lines move the rows below them in every week, so the weeks stay aligned. */
 const ON_THE_ROWS_OF_THE_WEEKS = 'row-span-6 grid grid-rows-subgrid'
 
 type WeekTileProps = {
@@ -179,7 +170,6 @@ function WeekTile({ week, calendar, zones, current }: WeekTileProps) {
   )
 }
 
-/** « zone A en vacances », « zones A et B en vacances »: the zones on holiday every weekday, or none. */
 const zonesOnHolidayOf = ({ zonesOnHolidayAllWeek: zones }: SalesWeek, t: TFunction): string | null =>
   zones.length === 0
     ? null
@@ -188,10 +178,6 @@ const zonesOnHolidayOf = ({ zonesOnHolidayAllWeek: zones }: SalesWeek, t: TFunct
         zones: listOfZones(zones),
       })
 
-/**
- * A weekday's initial, coloured by what it is worth for selling, which its title says in words. The school holidays of
- * the zones shown are named in its title too: the zones' rows below the weekdays draw them.
- */
 function Weekday({
   day,
   calendar,
@@ -221,7 +207,6 @@ function Weekday({
   )
 }
 
-/** A zone's letter, then a segment for each weekday, in the zone's tint when the zone is on holiday that day. */
 function ZoneRow({
   zone,
   weekdays,
@@ -248,11 +233,10 @@ function ZoneRow({
   )
 }
 
-/** A day as it is worth for selling, its school holidays left to the zones' rows. */
+/** The zones' rows draw the school holidays. */
 const withoutSchoolHolidays = (salesDay: SalesDay): SalesDay =>
   salesDay.nature === 'schoolHolidays' ? { nature: 'workday' } : salesDay
 
-/** How each kind of weekday looks, as in the sales date picker, and a public holiday hatched as in the calendar. */
 const LOOKS: Record<SalesDay['nature'], string> = {
   workday: 'bg-secondary',
   weekend: 'bg-day-weekend weekend-hatching text-muted-foreground',
@@ -261,7 +245,6 @@ const LOOKS: Record<SalesDay['nature'], string> = {
   schoolHolidays: 'bg-secondary',
 }
 
-/** The dot beside a verdict. Its word always says the verdict too. */
 const VERDICT_DOTS: Record<Verdict, string> = {
   full: 'bg-success',
   slow: 'bg-destructive',

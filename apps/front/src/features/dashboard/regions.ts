@@ -1,12 +1,10 @@
-/** A region of metropolitan France, by its INSEE code, as Reporting names it. */
 export type RegionCode = string
 
 type Place = { postalCode?: string | null; country?: string | null }
 
 /**
- * Each metropolitan region's departments, by the first two digits of their postal codes. Corsica's are all 20. The
- * table is built when a region is read, never while the module loads: its mutants would then run against every test
- * (docs/architecture/tests.md, "A static mutant").
+ * Corsica's postal codes all start with 20. The table is built when a region is read, never while the module loads: its
+ * mutants would then run against every test (docs/architecture/tests.md, "A static mutant").
  */
 function departmentsByRegion(): [RegionCode, string[]][] {
   return [
@@ -28,10 +26,6 @@ function departmentsByRegion(): [RegionCode, string[]][] {
 
 const FRANCE = 'FR'
 
-/**
- * The metropolitan region a place is in, read from its postal code, or none for a place overseas or abroad. It only
- * tones the sketch's dots: Reporting counts the regions.
- */
 export function metropolitanRegionOf({ postalCode, country }: Place): RegionCode | null {
   if (country && country !== FRANCE) return null
 

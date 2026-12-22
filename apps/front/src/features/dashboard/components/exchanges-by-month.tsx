@@ -2,10 +2,6 @@ import { useTranslation } from 'react-i18next'
 import { formatMonth } from '@/shared/lib/format'
 import type { DashboardStats } from '../queries'
 
-/**
- * The exchanges of the last six months as the API counts them, on a small histogram of the figures line, the oldest
- * month first. Its accessible name reads each month with its count.
- */
 export function ExchangesByMonth({ months }: { months: DashboardStats['exchangesByMonth'] }) {
   const { t } = useTranslation()
   const named = months.map((month) =>
@@ -35,7 +31,6 @@ export function ExchangesByMonth({ months }: { months: DashboardStats['exchanges
   )
 }
 
-/** A month's bar height, as a share of the busiest month's: none when no month holds an exchange. */
 function shareOf(exchanges: number, busiest: number): number {
   return busiest === 0 ? 0 : (exchanges / busiest) * 100
 }

@@ -47,12 +47,6 @@ export const Route = createFileRoute('/_app/')({
   component: Today,
 })
 
-/**
- * « Aujourd’hui », the home page: the greeting and my day in a sentence, then a grid whose blocks keep their place,
- * full or empty. What I have to process takes two thirds beside my day's agenda. The organizations to follow up take
- * two thirds below, beside the opportunities that sleep. The sales climate of the next weeks takes two thirds below
- * them, beside where my organizations stand. My figures close the page on one discreet line.
- */
 function Today() {
   const { t } = useTranslation()
   const { data: dashboard } = useSuspenseQuery(dashboardQuery())
