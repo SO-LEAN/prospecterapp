@@ -28,7 +28,7 @@ Run these from the repository root. `make` alone lists the commands. A new targe
   - counts the demonstration's figures once it is loaded (`app:tables:recreate --demo`, a few seconds, ADR 0209);
   - deploys the worker, the subscription rules and the outbox relay again, on the new tables' streams (ADR 0098, 0101);
   - rebuilds the contacts' tags (`app:tags:rebuild`, ADR 0141);
-  - keeps again Sales' exchange facts (`app:sales:exchange-facts:rebuild`, ADR 0217);
+  - keeps Sales' exchange facts again (`app:sales:exchange-facts:rebuild`, ADR 0217);
   - rebuilds the organizations' and the contacts' follow-ups (`app:follow-ups:rebuild`, ADR 0103).
 
 ## Checks
@@ -90,7 +90,7 @@ Each of the following commands runs one use case. A member completes their profi
 - `app:organizations:locate-again`: a one-time command. It geocodes again the organizations that were located before their municipality was stored. Then run `app:tags:rebuild` to give them their geographic tags (ADR 0142).
 - `app:reporting:rebuild`: recounts every account's figures and says how many accounts it counted, after five minutes of waiting for the worker's recordings (ADR 0106, 0182). The demonstration's commands count without this wait (ADR 0209). Run it on an instance where Reporting is new, after `app:keys:rebuild` (ADR 0104).
 - `app:tags:rebuild [--account=<id>]`: records again the facts that the contacts' tags derive from, without waiting (ADR 0141). Run it on an instance once Campaigns derives them.
-- `app:sales:exchange-facts:rebuild [--account=<id>]`: keeps again in Sales each exchange's fact, as Prospecting gives it (`RebuildExchangeFacts`, ADR 0217). A fact kept meanwhile at a higher revision stays. Run it on an instance once Sales keeps the facts. `make db` and `make -C apps/api restore` run it.
+- `app:sales:exchange-facts:rebuild [--account=<id>]`: keeps each exchange's fact in Sales again, as Prospecting gives it (`RebuildExchangeFacts`, ADR 0217). A fact kept meanwhile at a higher revision stays. Run it on an instance once Sales keeps the facts. `make db` and `make -C apps/api restore` run it.
 - `app:scheduled-tasks:run`: runs every scheduled task, one after the other. This is what an instance's daily schedule does; run it by hand locally (ADR 0161). Each task can also run alone:
   - `app:contacts:erase-unattached`: erases the contacts to attach that nobody attached within 30 days of their last meeting (ADR 0146, 0147);
   - `app:gmail:renew-watches`: renews the mailbox watch of each active Gmail import (ADR 0154);
