@@ -90,7 +90,8 @@ final class LastExchangesOfContactsContext implements Context
     public function iViewTheTemperatureOfMyContacts(TableNode $contacts): void
     {
         $this->asked = array_combine(array_map($this->scenario->personIdOf(...), $contacts->getColumn(0)), $contacts->getColumn(0));
-        $this->temperatures = $this->application->getContactsTemperatures(new GetContactsTemperatures($this->application->signedIn(), $this->application->now(), array_keys($this->asked)));
+        $query = new GetContactsTemperatures($this->application->signedIn(), $this->application->now(), array_keys($this->asked));
+        $this->temperatures = $this->application->getContactsTemperatures($query)?->at($query->asOf);
     }
 
     #[Then('je vois la température de mes contacts :')]

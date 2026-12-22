@@ -104,7 +104,6 @@ services:
     Prospecter\Core\Prospecting\Application\Agenda\PublishedHeldExchanges: ~
     Prospecter\Core\Prospecting\Application\Organization\FollowUpTracker: ~
     Prospecter\Core\Prospecting\Application\Contact\ContactFollowUpTracker: ~
-    Prospecter\Core\Prospecting\Application\Contact\ContactTemperatures: ~
     Prospecter\Core\Prospecting\Application\LatestExchanges: ~
     Prospecter\Core\Campaigns\Domain\Service\TaggableHolders: ~
     Prospecter\Core\Campaigns\Domain\Service\Addressees: ~
@@ -235,6 +234,7 @@ services:
     Prospecter\Core\Prospecting\Application\Port\OrganizationSummaryRetriever: '@App\Prospecting\Persistence\DynamoFoundOrganizationRetriever'
     Prospecter\Core\Prospecting\Application\Port\OrganizationSheetRetriever: '@App\Prospecting\Persistence\DynamoOrganizationSheetRetriever'
     Prospecter\Core\Prospecting\Application\Port\AccountFollowUpsRetriever: '@App\Prospecting\Persistence\DynamoAccountFollowUpsRetriever'
+    Prospecter\Core\Prospecting\Application\Port\ContactsTemperaturesRetriever: '@App\Prospecting\Persistence\DynamoContactsTemperaturesRetriever'
     Prospecter\Core\Prospecting\Application\Port\ExchangeDetailRetriever: '@App\Prospecting\Persistence\DynamoExchangeDetailRetriever'
     Prospecter\Core\Prospecting\Application\Port\MeetingPlaceRetriever: '@App\Prospecting\Persistence\DynamoMeetingPlaceRetriever'
     Prospecter\Core\Prospecting\Application\Port\TimelineRetriever: '@App\Prospecting\Persistence\DynamoTimelineRetriever'
