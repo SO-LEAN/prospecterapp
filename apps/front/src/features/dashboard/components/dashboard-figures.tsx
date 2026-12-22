@@ -7,15 +7,9 @@ import { ExchangesByMonth } from './exchanges-by-month'
 
 type Props = {
   stats: DashboardStats
-  /** The figures another feature reads, which the page composes after these. */
   children?: ReactNode
 }
 
-/**
- * The figures the API counts, on one discreet line at the foot of « Aujourd’hui »: each count before what it counts. A
- * figure that a list or a map holds leads to it: the active organizations lead to their map. The exchanges of the last six
- * months close the line on a small histogram.
- */
 export function DashboardFigures({ stats, children }: Props) {
   const { t } = useTranslation()
 
