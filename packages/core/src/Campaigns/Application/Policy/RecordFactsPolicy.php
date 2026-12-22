@@ -10,10 +10,6 @@ use Prospecter\Core\PersonalData\Contract\Event\ContactFactsChanged;
 use Prospecter\Core\Prospecting\Contract\Event\OrganizationFactsChanged;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When the facts of an organization or a contact change, Campaigns records what the tags derive from: the contacts an
- * organization names, where it is, and how a contact is reached (ADR 0141, 0142).
- */
 final readonly class RecordFactsPolicy implements Policy
 {
     public function __invoke(OrganizationFactsChanged|ContactFactsChanged $event): RecordOrganizationFacts|RecordContactFacts|null
