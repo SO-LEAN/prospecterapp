@@ -100,6 +100,20 @@ Fonctionnalité: Identifier des personnes
       | statut      | candidates                 |
       | à confirmer | Adà Lovelace, Ada Lovelace |
 
+  Scénario: Les homonymes de chacune des organisations candidates viennent en tête des candidates
+    Soit l'organisation "Globex" fait partie de mes organisations
+    Et l'organisation "Globex Corp" fait partie de mes organisations
+    Et l'organisation "Initech" fait partie de mes organisations
+    Et le contact "Adà Lovelace" de "Globex"
+    Et le contact "Àda Lovelace" de "Globex Corp"
+    Et le contact "Ada Lövelace" de "Initech"
+    Quand j'identifie les personnes :
+      | prénom | nom      | organisations       |
+      | Ada    | Lovelace | Globex, Globex Corp |
+    Alors les personnes sont identifiées :
+      | statut      | candidates                                              |
+      | à confirmer | Adà Lovelace, Àda Lovelace, Ada Lovelace, Ada Lövelace |
+
   Scénario: Sans le droit aux données personnelles, une personne n'est identifiée que par son nom
     Soit je suis connecté en tant que prospecteur de "SOLEAN IT" sans le droit aux données personnelles
     Quand j'identifie les personnes :
