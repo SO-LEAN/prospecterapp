@@ -101,7 +101,6 @@ services:
     Prospecter\Core\Reporting\Application\RebuildFigures\SourceFacts: ~
     Prospecter\Core\Connectors\Application\Calendar\CalendarPusher: ~
     Prospecter\Core\Sales\Application\Opportunity\SleepingDays: ~
-    Prospecter\Core\Prospecting\Application\Agenda\PublishedHeldExchanges: ~
     Prospecter\Core\Prospecting\Application\Organization\FollowUpTracker: ~
     Prospecter\Core\Prospecting\Application\Contact\ContactFollowUpTracker: ~
     Prospecter\Core\Prospecting\Application\LatestExchanges: ~
@@ -250,6 +249,7 @@ services:
     Prospecter\Core\Prospecting\Application\Port\ContactsWithExchangesRetriever: '@App\Prospecting\Persistence\DynamoContactsWithExchangesRetriever'
     Prospecter\Core\Prospecting\Application\Port\ExchangeFactsRetriever: '@App\Prospecting\Persistence\DynamoExchangeFactsRetriever'
     Prospecter\Core\Prospecting\Application\Port\HeldExchangeRetriever: '@App\Prospecting\Persistence\DynamoHeldExchangeRetriever'
+    Prospecter\Core\Prospecting\Application\Port\NamedHeldExchangeRetriever: '@App\Prospecting\Persistence\DynamoNamedHeldExchangeRetriever'
     Prospecter\Core\Prospecting\Application\Port\WorkInProgressRetriever: '@App\Prospecting\Persistence\DynamoWorkInProgressRetriever'
     Prospecter\Core\Prospecting\Application\Port\FollowUpSourceRetriever: '@App\Prospecting\Persistence\DynamoFollowUpSourceRetriever'
     Prospecter\Core\Prospecting\Application\Port\ContactFollowUpSourceRetriever: '@App\Prospecting\Persistence\DynamoContactFollowUpSourceRetriever'
