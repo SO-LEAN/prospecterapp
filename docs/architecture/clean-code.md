@@ -37,9 +37,15 @@ This guide is alive: rules get added and sharpened as the code is improved, iter
 
 ## 3. Comments
 
+**A comment never makes up for confusing code.** It only adds what the code cannot say by itself: mostly why, rarely how. Confusing code needs better names and smaller functions, not a comment. Two rules follow (ADR 0022):
+- **A docblock never names its class's clients**, the code that calls or uses the class. That would be a dependency through the comment: when a client changes, the docblock lies.
+- **A why stays only when it is truly useful, and then it points to its ADR.** The record holds the reasons, and the comment holds the link.
+
+No rule counts a comment's lines, and no tool checks comments: the review does.
+
 - **The code explains itself.** Before writing a comment, try a name: extract a function, a variable, a constant.
 - **No redundant, misleading, journal or noise comments**; no docblock that repeats the signature; no commented-out code (Git keeps history).
-- **What stays**: the *why* that no name can carry (a constraint of the outside world, a business reason), warnings of consequences, docblocks for what PHP cannot express (generics `list<Organization>`, array shapes, `class-string<T>`, `@template`), and tool directives (`biome-ignore`).
+- **What stays**: the *why* that no name can carry (a constraint of the outside world, a business reason), with its ADR, warnings of consequences, docblocks for what PHP cannot express (generics `list<Organization>`, array shapes, `class-string<T>`, `@template`), and tool directives (`biome-ignore`).
 - A comment must be true: update or delete it with the code.
 
 ## 4. Formatting

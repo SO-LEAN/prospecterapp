@@ -28,3 +28,13 @@ None were weighed: these are the user's rules for the code. A summary of clean c
 ## Revisit when
 
 Never as a principle; the guide is updated at each iteration, and the tooling that enforces it may change.
+
+## Amendment of 2026-12-21
+
+This accepted record is amended by the maintainer's decision, as an exception to the immutable journal of ADR 0090, rather than superseded by a new record. Comments had been written to make up for confusing code, and docblocks named the classes that called them.
+
+- A comment never makes up for confusing code. It only adds what the code cannot say by itself: mostly why, rarely how.
+- A docblock never names its class's clients, the code that calls or uses the class. Such a docblock is a dependency through the comment, and it lies once a client changes.
+- A why stays only when it is truly useful, and then it points to its ADR.
+- No rule counts a comment's lines, and no tool checks comments. The review applies these rules.
+- Rules in `docs/architecture/clean-code.md`, section 3, and the root `CLAUDE.md`.
