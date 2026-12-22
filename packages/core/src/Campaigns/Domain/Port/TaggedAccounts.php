@@ -6,10 +6,6 @@ namespace Prospecter\Core\Campaigns\Domain\Port;
 
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Port: Prospecter's accounts, as Accounts lists them through its published service `ListAccountsService` (ADR 0045,
- * 0089). Their tags are derived again, account after account.
- */
 interface TaggedAccounts
 {
     /**

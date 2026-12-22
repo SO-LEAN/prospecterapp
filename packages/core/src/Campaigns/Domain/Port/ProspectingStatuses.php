@@ -9,10 +9,6 @@ use Prospecter\Core\Campaigns\Domain\Model\OrganizationId;
 use Prospecter\Core\Campaigns\Domain\Model\ProspectingStatus;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Port: where an account stands with its organizations and its contacts (ADR 0045, 0089). It asks Prospecting, the only
- * source of the statuses, through its published service `ViewProspectingStatusesService`.
- */
 interface ProspectingStatuses
 {
     /**
