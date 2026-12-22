@@ -13,10 +13,6 @@ use Prospecter\Core\Campaigns\Domain\Port\AddresseeOrganizations;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * What a message calls a contact: their name as PersonalData lets the member read it, and the organization Campaigns
- * shows among those Prospecting knows them by (ADR 0144, 0223).
- */
 final readonly class Addressees
 {
     public function __construct(
@@ -26,7 +22,7 @@ final readonly class Addressees
     }
 
     /**
-     * @throws UnknownContact when the member reads no such contact in their account
+     * @throws UnknownContact
      */
     public function addressee(AccountId $accountId, MemberId $reader, ContactId $contact): Addressee
     {

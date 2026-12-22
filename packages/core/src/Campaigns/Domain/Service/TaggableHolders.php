@@ -14,10 +14,6 @@ use Prospecter\Core\Campaigns\Domain\Port\TaggableContacts;
 use Prospecter\Core\Campaigns\Domain\Port\TaggableOrganizations;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Domain service (ADR 0039): an account tags only the organizations it prospects and its contacts, as Prospecting and
- * PersonalData know them. Anything else is unknown to the account.
- */
 final readonly class TaggableHolders
 {
     public function __construct(
@@ -41,7 +37,7 @@ final readonly class TaggableHolders
     /**
      * @param list<OrganizationId> $organizations
      *
-     * @return list<OrganizationId> those the account prospects, in the given order
+     * @return list<OrganizationId> in the given order
      */
     public function prospectedAmong(AccountId $accountId, array $organizations): array
     {
@@ -51,7 +47,7 @@ final readonly class TaggableHolders
     /**
      * @param list<OrganizationId> $organizations
      *
-     * @throws UnknownOrganization for the first organization the account does not prospect
+     * @throws UnknownOrganization
      */
     public function ensureProspectedBy(AccountId $accountId, array $organizations): void
     {
@@ -66,7 +62,7 @@ final readonly class TaggableHolders
     /**
      * @param list<ContactId> $persons
      *
-     * @throws UnknownContact for the first person who is not a contact of the account
+     * @throws UnknownContact
      */
     public function ensureContactsOf(AccountId $accountId, array $persons): void
     {
