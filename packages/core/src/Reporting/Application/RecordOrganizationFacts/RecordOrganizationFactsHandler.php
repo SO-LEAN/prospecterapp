@@ -10,9 +10,6 @@ use Prospecter\Core\Reporting\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Counts an account's organizations from the facts that Prospecting publishes (ADR 0099).
- */
 final readonly class RecordOrganizationFactsHandler implements CommandHandler
 {
     public function __construct(private FactRecorder $recorder)

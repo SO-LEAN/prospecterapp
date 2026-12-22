@@ -4,13 +4,8 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Reporting\Application\ViewFigures;
 
-/**
- * What an account's opportunities teach: how many were won and lost, the conversion rate, each stage's average time,
- * the five stages in order, and the loss reasons, the most frequent first.
- */
 final readonly class OpportunityFigures
 {
-    /** The stages that Sales publishes, in the order a deal goes through them. */
     private const array STAGES = ['discovery', 'qualification', 'proposal', 'clientInterviews', 'negotiation'];
     private const int SECONDS_A_DAY = 86400;
     private const int DECIMALS = 1;
@@ -24,9 +19,9 @@ final readonly class OpportunityFigures
     public array $lossReasons;
 
     /**
-     * @param array<string, int> $lossReasons     each loss reason's lost opportunities, keyed by its code
-     * @param array<string, int> $secondsByStage  the seconds the opportunities spent in each stage before they left it
-     * @param array<string, int> $passagesByStage the passages that ended in each stage
+     * @param array<string, int> $lossReasons
+     * @param array<string, int> $secondsByStage
+     * @param array<string, int> $passagesByStage
      */
     public function __construct(
         public int $won = 0,
@@ -43,7 +38,7 @@ final readonly class OpportunityFigures
     /**
      * @param array<string, int> $lossReasons
      *
-     * @return list<LossReasonFigure> the reasons some opportunities were lost for, the most frequent first, then by code
+     * @return list<LossReasonFigure>
      */
     private static function mostFrequentFirst(array $lossReasons): array
     {
@@ -58,18 +53,11 @@ final readonly class OpportunityFigures
         return $reasons;
     }
 
-    /**
-     * A stage's average counts only the passages that ended: the opportunity left the stage.
-     */
     private static function stageFigure(string $stage, int $seconds, int $passages): StageFigure
     {
         return new StageFigure($stage, $passages, 0 === $passages ? null : round($seconds / $passages / self::SECONDS_A_DAY, self::DECIMALS));
     }
 
-    /**
-     * The share of the closed opportunities that were won, in percent. The open ones do not count. Without a closed
-     * opportunity, there is no rate.
-     */
     private static function conversionRateOf(int $won, int $lost): ?int
     {
         $closed = $won + $lost;

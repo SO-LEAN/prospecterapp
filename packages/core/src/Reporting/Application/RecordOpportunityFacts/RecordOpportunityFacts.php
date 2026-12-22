@@ -7,8 +7,8 @@ namespace Prospecter\Core\Reporting\Application\RecordOpportunityFacts;
 final readonly class RecordOpportunityFacts
 {
     /**
-     * @param list<string>             $stages          the stages the opportunity entered, in order, by their codes
-     * @param list<\DateTimeImmutable> $stagesEnteredAt the moment it entered each of them, at the same position
+     * @param list<string>             $stages
+     * @param list<\DateTimeImmutable> $stagesEnteredAt
      */
     public function __construct(
         public string $accountId,
