@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Campaigns\Contract\Service\WhichRecipientsArePending;
 
-/**
- * A campaign as the context that logs its exchanges needs it. It holds the campaign's channel (`email`, `call`, `sms`,
- * `linkedIn`) and whether it is started and running. Among the requested contacts, it lists those the campaign keeps as
- * recipients and those still to handle.
- */
 final readonly class PendingRecipientsResponse
 {
     /**
+     * @param string       $channel      `email`, `call`, `sms` or `linkedIn`
      * @param list<string> $recipientIds
-     * @param list<string> $pendingIds
+     * @param list<string> $pendingIds   the recipients still to handle
      */
     public function __construct(
         public string $campaignId,
