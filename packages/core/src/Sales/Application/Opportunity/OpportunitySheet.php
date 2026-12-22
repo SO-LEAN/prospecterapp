@@ -52,4 +52,19 @@ final readonly class OpportunitySheet
         public array $exchangeIds = [],
     ) {
     }
+
+    /**
+     * The days between the day it entered its stage and the day of the reading, both on the reader's calendar.
+     */
+    public function daysInStageAt(\DateTimeImmutable $at): int
+    {
+        $dayOf = static fn (\DateTimeImmutable $moment): \DateTimeImmutable => $moment->setTimezone($at->getTimezone())->setTime(0, 0);
+
+        return (int) $dayOf($this->enteredItsStageAt())->diff($dayOf($at))->days;
+    }
+
+    public function enteredItsStageAt(): \DateTimeImmutable
+    {
+        return array_last($this->stages)->enteredAt ?? throw new \LogicException('An opportunity has entered a stage');
+    }
 }
