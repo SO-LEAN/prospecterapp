@@ -18,27 +18,11 @@ use Prospecter\Core\Campaigns\Domain\Repository\FactRepository;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * The facts that the contacts' tags are derived from, in Campaigns' table (ADR 0141). They hold ids and booleans, and
- * no personal data. A fact is written in place of the one it replaces, on condition that the replaced fact is still the
- * kept one. In the same transaction, an organization's fact writes a link for each contact it names that the replaced
- * fact did not name. It also removes the links of the contacts it no longer names. So a contact's tags are read by its
- * keys. A terminal fact is forgotten 15 days later. That is longer than an event may wait: 6 hours in the worker, a day
- * of EventBridge retries, and 14 days among the failures.
- *
- * PK `ACCOUNT#<account>`. The SKs are:
- *
- * - `FACT#ORGANIZATION#<id>` (`revision`, `present`, `contacts`, `municipalityCode` and `country`). The last two
- *   came with ADR 0142, and the facts recorded before lack them;
- * - `FACT#CONTACT#<id>` (`revision`, `present`, `hasEmail`, `hasPhone`, `hasMobile`, `hasLinkedIn`);
- * - its links, `FACT#CONTACT#<id>#ORGANIZATION#<organization>` (`organization`).
- *
- * `expiresAt` is the epoch at which a terminal fact is forgotten.
- */
 final readonly class DynamoFactRepository implements FactRepository
 {
     private const string NEW_FACT = 'attribute_not_exists(SK)';
     private const string FACT_KEPT = 'revision = :revision AND present = :present';
+    /** Longer than an event may wait: 6 hours in the worker, a day of EventBridge retries, 14 days among the failures. */
     private const string TERMINAL_KEPT_FOR = '+15 days';
 
     public function __construct(#[Target] private Table $campaignsTable, private ClockInterface $clock)
@@ -74,8 +58,7 @@ final readonly class DynamoFactRepository implements FactRepository
     }
 
     /**
-     * @return list<Write> the links of the contacts that an organization's fact names now and did not name before,
-     *                     and the removal of the links of those it no longer names
+     * @return list<Write>
      */
     private function linkWrites(Fact $fact, ?Fact $replaced): array
     {
@@ -111,7 +94,7 @@ final readonly class DynamoFactRepository implements FactRepository
     }
 
     /**
-     * @return array{contacts: list<string>, municipalityCode: ?string, country: ?string}|array{hasEmail: bool, hasPhone: bool, hasMobile: bool, hasLinkedIn: bool}|array{} what a fact of its kind carries besides its revision and presence
+     * @return array{contacts: list<string>, municipalityCode: ?string, country: ?string}|array{hasEmail: bool, hasPhone: bool, hasMobile: bool, hasLinkedIn: bool}|array{}
      */
     private static function attributesOf(Fact $fact): array
     {

@@ -17,12 +17,6 @@ use Prospecter\Core\Campaigns\Domain\Model\CampaignId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the campaigns from the items of `DynamoCampaignRepository`, without restoring them (ADR 0088). It reads one
- * campaign, or every campaign of the account at once in the range `CAMPAIGN#` of its partition (ADR 0144). It reads the
- * names of some campaigns in one batch (ADR 0145). With a campaign that follows the tags, it reads every contact's tag
- * sources as `DynamoTaggedContactsRetriever` does.
- */
 final readonly class DynamoCampaignSheetRetriever implements CampaignSheetRetriever
 {
     public function __construct(
@@ -86,7 +80,7 @@ final readonly class DynamoCampaignSheetRetriever implements CampaignSheetRetrie
     /**
      * @param list<CampaignSheet> $campaigns
      *
-     * @return list<ContactTagSources> every contact's tag sources when a campaign follows the tags, none otherwise
+     * @return list<ContactTagSources>
      */
     private function contactsTargetedBy(AccountId $accountId, array $campaigns): array
     {

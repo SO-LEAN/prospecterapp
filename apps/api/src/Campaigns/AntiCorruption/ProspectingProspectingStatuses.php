@@ -11,10 +11,6 @@ use Prospecter\Core\Prospecting\Contract\Service\ViewProspectingStatuses\ViewPro
 use Prospecter\Core\Prospecting\Contract\Service\ViewProspectingStatuses\ViewProspectingStatusesService;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089). Campaigns reads the statuses that Prospecting gives through its published
- * service, for the whole set in one call.
- */
 final readonly class ProspectingProspectingStatuses implements ProspectingStatuses
 {
     public function __construct(private ViewProspectingStatusesService $viewProspectingStatusesService)

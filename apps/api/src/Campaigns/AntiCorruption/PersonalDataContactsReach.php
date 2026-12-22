@@ -14,10 +14,6 @@ use Prospecter\Core\PersonalData\Contract\Service\ListContactFacts\ListContactFa
 use Prospecter\Core\PersonalData\Contract\Service\ListContactFacts\ListContactFactsService;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089, 0141): the facts that PersonalData gives again, one slice after another, in
- * Campaigns' words.
- */
 final readonly class PersonalDataContactsReach implements ContactsReach
 {
     private const int SLICE = 100;

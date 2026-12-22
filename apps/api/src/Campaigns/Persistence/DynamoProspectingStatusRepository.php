@@ -11,10 +11,6 @@ use Prospecter\Core\Campaigns\Domain\Repository\ProspectingStatusRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * The prospecting status of a holder, as Prospecting last reported it (ADR 0138): `ACCOUNT#<account>` /
- * `STATUS#<kind>#<id>`, with its `status`. A holder never contacted has no item.
- */
 final readonly class DynamoProspectingStatusRepository implements ProspectingStatusRepository
 {
     public function __construct(#[Target] private Table $campaignsTable)

@@ -8,10 +8,6 @@ use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Prospecter\Core\Campaigns\Domain\Model\HolderKind;
 
-/**
- * The statuses that `DynamoProspectingStatusRepository` keeps for one kind of holder, read in one `Query` of their
- * range (ADR 0138).
- */
 final class StatusItems
 {
     /**

@@ -13,10 +13,6 @@ use Prospecter\Core\PersonalData\Contract\Service\NameContacts\NameContacts;
 use Prospecter\Core\PersonalData\Contract\Service\NameContacts\NameContactsService;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089, 0144, 0223). Campaigns takes a contact's name from what PersonalData lets the
- * member read. It asks about a set of one.
- */
 final readonly class PersonalDataAddresseeNames implements AddresseeNames
 {
     public function __construct(private NameContactsService $nameContactsService)

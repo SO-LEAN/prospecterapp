@@ -13,12 +13,6 @@ use Prospecter\Core\Campaigns\Domain\Model\Tag;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads what each of an account's organizations derives its tags from, in the items of `DynamoFactRepository` and
- * `DynamoTaggingRepository`, without restoring them (ADR 0088, 0141). It makes three `Query` calls on the account's
- * partition: the organizations' facts, which say whether each is prospected and where it is (ADR 0142), the taggings,
- * keeping those on organizations, then the organizations' statuses (ADR 0138).
- */
 final readonly class DynamoTaggedOrganizationsRetriever implements TaggedOrganizationsRetriever
 {
     public function __construct(#[Target] private Table $campaignsTable)

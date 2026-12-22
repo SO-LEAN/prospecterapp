@@ -13,10 +13,6 @@ use Prospecter\Core\Prospecting\Contract\Service\NameOrganizationsOfContacts\Nam
 use Prospecter\Core\Prospecting\Contract\Service\NameOrganizationsOfContacts\OrganizationOfContactResponse;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089, 0144, 0223). Campaigns learns from Prospecting the organizations a contact
- * works for, and when the contact was attached to each. It asks about a set of one.
- */
 final readonly class ProspectingAddresseeOrganizations implements AddresseeOrganizations
 {
     public function __construct(private NameOrganizationsOfContactsService $nameOrganizationsOfContactsService)
