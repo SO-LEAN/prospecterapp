@@ -16,9 +16,8 @@ use App\Security\IntentLinks;
 use App\Security\User;
 use App\Shared\Links;
 use App\Shared\Resource\LinkResource;
-use Prospecter\Core\PersonalData\Application\PersonCard;
+use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\KeptPipeline;
-use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\OpportunityInPipeline;
 use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\PipelineStage;
 use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\ViewPipeline;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
@@ -50,41 +49,43 @@ final readonly class PipelineComposition
      */
     public function read(User $reader, ?string $timeZone, ?string $after = null): PipelineResource
     {
+        $asked = new ViewPipeline($reader->memberId(), $this->clock->now()->setTimezone(new \DateTimeZone($timeZone ?? self::NO_CLOCK)), $after);
         $kept = new KeptPipeline();
-        $this->viewPipeline->__invoke(new ViewPipeline($reader->memberId(), $this->clock->now()->setTimezone(new \DateTimeZone($timeZone ?? self::NO_CLOCK)), $after), $kept);
-        $stages = $kept->pipeline->stages ?? [];
+        $this->viewPipeline->__invoke($asked, $kept);
+        $pipeline = $kept->pipeline;
+        $stages = $pipeline->stages ?? [];
         $opportunities = array_merge(...array_map(static fn (PipelineStage $stage): array => $stage->opportunities, $stages));
-        $names = $this->organizationNames->of($reader->accountId(), array_map(static fn (OpportunityInPipeline $opportunity): string => $opportunity->organizationId, $opportunities));
+        $names = $this->organizationNames->of($reader->accountId(), array_map(static fn (OpportunitySheet $opportunity): string => $opportunity->organizationId, $opportunities));
         $interlocutors = $this->personsOfAView->shownTo($reader->memberId(), self::interlocutorsOf($opportunities))->contacts;
+        $card = fn (OpportunitySheet $opportunity): PipelineOpportunityResource => new PipelineOpportunityResource(
+            $opportunity->id,
+            $opportunity->name,
+            new DealPartyResource($opportunity->organizationId, $names[$opportunity->organizationId] ?? null),
+            OpportunityComposition::interlocutor($opportunity->interlocutorId, $interlocutors),
+            $opportunity->dailyRate,
+            $opportunity->estimatedAmount,
+            $opportunity->daysInStageAt($asked->at),
+            $pipeline?->daysAsleepAt($opportunity, $asked->at),
+            $this->linksOf($opportunity),
+        );
 
         return new PipelineResource(
-            array_map(fn (PipelineStage $stage): PipelineStageResource => $this->stageOf($stage, $names, $interlocutors, $timeZone), $stages),
+            array_map(fn (PipelineStage $stage): PipelineStageResource => $this->stageOf($stage, $card, $timeZone), $stages),
             new PipelineLinksResource($this->links->to('api_pipeline')),
         );
     }
 
     /**
-     * @param array<string, string>     $names         by organization id
-     * @param array<string, PersonCard> $interlocutors by person id
-     * @param ?string                   $timeZone      the reader's, which the next opportunities are read on too
+     * @param \Closure(OpportunitySheet): PipelineOpportunityResource $card
+     * @param ?string                                                 $timeZone the reader's, which the next opportunities are read on too
      */
-    private function stageOf(PipelineStage $stage, array $names, array $interlocutors, ?string $timeZone): PipelineStageResource
+    private function stageOf(PipelineStage $stage, \Closure $card, ?string $timeZone): PipelineStageResource
     {
         return new PipelineStageResource(
             $stage->stage,
             $stage->count,
             $stage->estimatedAmount,
-            array_map(fn (OpportunityInPipeline $opportunity): PipelineOpportunityResource => new PipelineOpportunityResource(
-                $opportunity->id,
-                $opportunity->name,
-                new DealPartyResource($opportunity->organizationId, $names[$opportunity->organizationId] ?? null),
-                OpportunityComposition::interlocutor($opportunity->interlocutorId, $interlocutors),
-                $opportunity->dailyRate,
-                $opportunity->estimatedAmount,
-                $opportunity->daysInStage,
-                $opportunity->daysAsleep,
-                $this->linksOf($opportunity),
-            ), $stage->opportunities),
+            array_map($card, $stage->opportunities),
             new PipelineStageLinksResource(null === $stage->next ? null : $this->links->to('api_pipeline', array_filter(['after' => $stage->next, 'timeZone' => $timeZone]))),
         );
     }
@@ -92,7 +93,7 @@ final readonly class PipelineComposition
     /**
      * Its own link, and the links of what its state offers now: a card moves, wins and loses it.
      */
-    private function linksOf(OpportunityInPipeline $opportunity): PipelineOpportunityLinksResource
+    private function linksOf(OpportunitySheet $opportunity): PipelineOpportunityLinksResource
     {
         return new PipelineOpportunityLinksResource(
             self: $this->links->to('api_opportunities_show', ['id' => $opportunity->id]),
@@ -102,18 +103,18 @@ final readonly class PipelineComposition
         );
     }
 
-    private function offered(OpportunityInPipeline $opportunity, string $intent, string $route): ?LinkResource
+    private function offered(OpportunitySheet $opportunity, string $intent, string $route): ?LinkResource
     {
         return $this->intentLinks->shows($intent, $opportunity->possibleIntents) ? $this->links->to($route, ['id' => $opportunity->id]) : null;
     }
 
     /**
-     * @param list<OpportunityInPipeline> $opportunities
+     * @param list<OpportunitySheet> $opportunities
      *
      * @return list<string>
      */
     private static function interlocutorsOf(array $opportunities): array
     {
-        return array_values(array_filter(array_map(static fn (OpportunityInPipeline $opportunity): ?string => $opportunity->interlocutorId, $opportunities)));
+        return array_values(array_filter(array_map(static fn (OpportunitySheet $opportunity): ?string => $opportunity->interlocutorId, $opportunities)));
     }
 }

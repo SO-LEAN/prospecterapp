@@ -12,7 +12,7 @@ use Behat\Step\When;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Sales\Application\Opportunity\MoveOpportunity\MoveOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunity\OpenOpportunity;
-use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\OpportunityInPipeline;
+use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\Pipeline;
 use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\PipelineStage;
 use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\ViewPipeline;
@@ -35,6 +35,7 @@ final class PipelineContext implements Context
     private const int CENTS = 100;
 
     private ?Pipeline $pipeline = null;
+    private ?ViewPipeline $asked = null;
 
     #[Given(':count opportunités avec :organization à l\'étape :stage')]
     public function opportunitiesAtTheStage(int $count, string $organization, string $stage): void
@@ -63,18 +64,24 @@ final class PipelineContext implements Context
     #[When('je consulte mon pipeline')]
     public function iViewMyPipeline(): void
     {
-        $this->pipeline = $this->application->viewPipeline(new ViewPipeline($this->scenario->me()->id()->value, $this->application->readingNow()));
+        $this->view(new ViewPipeline($this->scenario->me()->id()->value, $this->application->readingNow()));
     }
 
     #[When('je consulte la suite de l\'étape :stage')]
     public function iViewTheRestOfTheStage(string $stage): void
     {
         $this->iViewMyPipeline();
-        $this->pipeline = $this->application->viewPipeline(new ViewPipeline(
+        $this->view(new ViewPipeline(
             memberId: $this->scenario->me()->id()->value,
             at: $this->application->readingNow(),
             after: $this->stageNamed($stage)->next,
         ));
+    }
+
+    private function view(ViewPipeline $query): void
+    {
+        $this->asked = $query;
+        $this->pipeline = $this->application->viewPipeline($query);
     }
 
     #[Then('l\'étape :stage n\'a pas de suite')]
@@ -87,7 +94,7 @@ final class PipelineContext implements Context
     public function aProspectorOfViewsTheirPipeline(string $account): void
     {
         $prospector = $this->scenario->aMemberOf('le prospecteur de '.$account, $account, Role::User, Role::Prospector)->id()->value;
-        $this->pipeline = $this->application->viewPipeline(new ViewPipeline($prospector, $this->application->readingNow()));
+        $this->view(new ViewPipeline($prospector, $this->application->readingNow()));
     }
 
     #[Then('il montre les étapes :')]
@@ -97,7 +104,7 @@ final class PipelineContext implements Context
             'étape' => self::STAGES[$stage->stage],
             'nombre' => (string) $stage->count,
             'montant estimé' => ($stage->estimatedAmount / self::CENTS).' €',
-            'opportunités' => implode(', ', array_map(static fn (OpportunityInPipeline $opportunity): string => $opportunity->name, $stage->opportunities)),
+            'opportunités' => implode(', ', array_map(static fn (OpportunitySheet $opportunity): string => $opportunity->name, $stage->opportunities)),
         ], $this->viewedPipeline()->stages);
 
         Expect::same($table->getColumnsHash(), $shown);
@@ -107,13 +114,14 @@ final class PipelineContext implements Context
     public function theStageShows(string $stage, TableNode $table): void
     {
         $expected = array_map(fn (array $row): array => isset($row['interlocuteur']) ? array_replace($row, ['interlocuteur' => $this->scenario->personIdOf($row['interlocuteur'])]) : $row, $table->getColumnsHash());
-        $shown = array_map(fn (OpportunityInPipeline $opportunity): array => [
+        $at = ($this->asked ?? throw new \LogicException('The pipeline was not asked'))->at;
+        $shown = array_map(fn (OpportunitySheet $opportunity): array => [
             'nom' => $opportunity->name,
             'organisation' => $this->scenario->organizationNameOf($opportunity->organizationId),
             'interlocuteur' => $opportunity->interlocutorId,
             'TJM' => null === $opportunity->dailyRate ? null : intdiv($opportunity->dailyRate, self::CENTS).' €',
-            'jours dans l\'étape' => (string) $opportunity->daysInStage,
-            'dort depuis' => (string) $opportunity->daysAsleep,
+            'jours dans l\'étape' => (string) $opportunity->daysInStageAt($at),
+            'dort depuis' => (string) $this->viewedPipeline()->daysAsleepAt($opportunity, $at),
         ], $this->stageNamed($stage)->opportunities);
 
         Expect::same($expected, array_map(static fn (array $row): array => array_intersect_key($row, $expected[0] ?? []), $shown));
@@ -123,7 +131,7 @@ final class PipelineContext implements Context
     public function inMyPipelineItAllows(string $opportunity, string $intents): void
     {
         $opportunities = array_merge(...array_map(static fn (PipelineStage $stage): array => $stage->opportunities, $this->viewedPipeline()->stages));
-        $shown = Expect::present(array_find($opportunities, static fn (OpportunityInPipeline $shown): bool => $shown->name === $opportunity), sprintf('No opportunity "%s"', $opportunity));
+        $shown = Expect::present(array_find($opportunities, static fn (OpportunitySheet $shown): bool => $shown->name === $opportunity), sprintf('No opportunity "%s"', $opportunity));
 
         Expect::same(explode(', ', $intents), $shown->possibleIntents);
     }
