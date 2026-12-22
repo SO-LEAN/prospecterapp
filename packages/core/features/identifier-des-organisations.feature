@@ -136,6 +136,26 @@ Fonctionnalité: Identifier des organisations
       | statut      | candidates               |
       | à confirmer | Acme SARL, Acmé SA, ACME |
 
+  Scénario: Sans ville donnée, une candidate sans ville ne vient pas en tête
+    Soit l'organisation "Acme" fait partie de mes organisations avec :
+      | forme juridique | SARL |
+      | ville           | Lyon |
+    Quand j'identifie les organisations :
+      | nom  |
+      | Acme |
+    Alors les organisations sont identifiées :
+      | statut      | candidates      |
+      | à confirmer | Acme SARL, ACME |
+
+  Scénario: Une organisation dont le nom commence seulement pareil n'est pas candidate
+    Soit l'organisation "Acme Industries" fait partie de mes organisations
+    Quand j'identifie les organisations :
+      | nom  |
+      | Acme |
+    Alors les organisations sont identifiées :
+      | statut      | candidates |
+      | à confirmer | ACME       |
+
   Scénario: Un indice qui n'est pas une clé de son genre n'identifie rien, sans refuser la liste
     Quand j'identifie les organisations :
       | SIRET | liens                                                      | site web     | e-mails      |

@@ -20,6 +20,7 @@ use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\Candidate
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\IdentificationResponse;
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\IdentifyOrganizations;
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\OrganizationClues;
+use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Tests\Core\Acceptance\Expect;
 
 /**
@@ -46,7 +47,7 @@ final class IdentificationContext implements Context
     {
         $clues = array_map(self::organizationClues(...), $table->getColumnsHash());
         $identifications = $this->application->identifyOrganizations(new IdentifyOrganizations($this->application->signedIn(), $clues));
-        $this->identifiedOrganizations = null === $identifications ? null : array_map(self::described(...), $identifications);
+        $this->identifiedOrganizations = null === $identifications ? null : array_map($this->describedOrganization(...), $identifications);
     }
 
     #[When('j\'identifie les personnes :')]
@@ -134,11 +135,32 @@ final class IdentificationContext implements Context
     /**
      * @return array{statut: string, candidates: string}
      */
-    private static function described(IdentificationResponse|PersonIdentification $identification): array
+    private function describedOrganization(IdentificationResponse $identification): array
     {
         return [
             'statut' => self::STATUSES[$identification->status],
-            'candidates' => implode(self::LIST_SEPARATOR, array_map(static fn (CandidateResponse|PersonCandidate $candidate): string => $candidate->name, $identification->candidates)),
+            'candidates' => implode(self::LIST_SEPARATOR, array_map($this->candidateOrganization(...), $identification->candidates)),
+        ];
+    }
+
+    /**
+     * A candidate whose id is not the id of the organization it names shows both, so that the comparison fails.
+     */
+    private function candidateOrganization(CandidateResponse $candidate): string
+    {
+        $designated = $this->application->organizations->get(new OrganizationId($candidate->id))->fullName();
+
+        return $designated === $candidate->name ? $candidate->name : sprintf('%s (the id of %s)', $candidate->name, $designated);
+    }
+
+    /**
+     * @return array{statut: string, candidates: string}
+     */
+    private static function described(PersonIdentification $identification): array
+    {
+        return [
+            'statut' => self::STATUSES[$identification->status],
+            'candidates' => implode(self::LIST_SEPARATOR, array_map(static fn (PersonCandidate $candidate): string => $candidate->name, $identification->candidates)),
         ];
     }
 }
