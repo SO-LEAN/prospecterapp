@@ -644,16 +644,17 @@ use Prospecter\Core\Sales\Application\Facts\ListOpportunityFacts\ListOpportunity
 use Prospecter\Core\Sales\Application\Facts\PublishOpportunityFacts\PublishOpportunityFactsHandler;
 use Prospecter\Core\Sales\Application\Opportunity\EraseOpportunity\EraseOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\ForgetInterlocutorOfForgottenContact\ForgetInterlocutorOfForgottenContactHandler;
+use Prospecter\Core\Sales\Application\Opportunity\KeepExchangeFact\KeepExchangeFactHandler;
 use Prospecter\Core\Sales\Application\Opportunity\LinkExchangeToItsOnlyOpenOpportunity\LinkExchangeToItsOnlyOpenOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\LinkExchangeToOpportunity\LinkExchangeToOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\LoseOpportunity\LoseOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\LoseOpportunityOfUnprospectedOrganization\LoseOpportunityOfUnprospectedOrganizationHandler;
 use Prospecter\Core\Sales\Application\Opportunity\MoveOpportunity\MoveOpportunityHandler;
+use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunities;
 use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunity\OpenOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunityHistory;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\ReviseOpportunity\ReviseOpportunityHandler;
-use Prospecter\Core\Sales\Application\Opportunity\SleepingDays;
 use Prospecter\Core\Sales\Application\Opportunity\UnlinkErasedExchange\UnlinkErasedExchangeHandler;
 use Prospecter\Core\Sales\Application\Opportunity\UnlinkExchangeFromOpportunity\UnlinkExchangeFromOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunities\KeptOpportunities;
@@ -671,11 +672,11 @@ use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\Pipeline;
 use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\ViewPipeline;
 use Prospecter\Core\Sales\Application\Opportunity\ViewPipeline\ViewPipelineHandler;
 use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\KeptSleepingOpportunities;
-use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\SleepingOpportunities;
 use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\ViewSleepingOpportunities;
 use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\ViewSleepingOpportunitiesHandler;
 use Prospecter\Core\Sales\Application\Opportunity\WinOpportunity\WinOpportunityHandler;
 use Prospecter\Core\Sales\Application\Policy\ForgetInterlocutorOfForgottenContactPolicy;
+use Prospecter\Core\Sales\Application\Policy\KeepExchangeFactPolicy;
 use Prospecter\Core\Sales\Application\Policy\LinkExchangeToItsOnlyOpenOpportunityPolicy;
 use Prospecter\Core\Sales\Application\Policy\LoseOpportunityOfUnprospectedOrganizationPolicy;
 use Prospecter\Core\Sales\Application\Policy\UnlinkErasedExchangePolicy;
@@ -737,6 +738,7 @@ use Tests\Core\Double\InMemoryDatabase;
 use Tests\Core\Double\InMemoryDesignatedContactRetriever;
 use Tests\Core\Double\InMemoryDesignatedOrganizationRetriever;
 use Tests\Core\Double\InMemoryExchangeDetailRetriever;
+use Tests\Core\Double\InMemoryExchangeFactRepository;
 use Tests\Core\Double\InMemoryExchangeFactsRetriever;
 use Tests\Core\Double\InMemoryExchangeIdsRetriever;
 use Tests\Core\Double\InMemoryExchangeRepository;
@@ -825,7 +827,6 @@ use Tests\Core\Double\ProspectingCampaignExchanges;
 use Tests\Core\Double\ProspectingContactsOthersHold;
 use Tests\Core\Double\ProspectingContactTemperatureRanking;
 use Tests\Core\Double\ProspectingDealOrganizations;
-use Tests\Core\Double\ProspectingExchangeMoments;
 use Tests\Core\Double\ProspectingFactsFromProspecting;
 use Tests\Core\Double\ProspectingHeldExchanges;
 use Tests\Core\Double\ProspectingHostAgendas;
@@ -1003,7 +1004,6 @@ final class Application
     private readonly InMemoryOpportunityFactsRetriever $opportunityFactsRetriever;
     private readonly ListOpportunityFactsHandler $listOpportunityFactsService;
     private readonly AccountsSellers $sellers;
-    private readonly SleepingDays $sleepingDays;
     private readonly ProspectingDealOrganizations $dealOrganizations;
     private ?string $lastBookingCode = null;
     /** @var array<class-string, CommandHandler> */
@@ -1163,7 +1163,6 @@ final class Application
         $this->opportunityFactsRetriever = new InMemoryOpportunityFactsRetriever($database);
         $this->listOpportunityFactsService = new ListOpportunityFactsHandler($this->opportunityFactsRetriever);
         $this->sellers = new AccountsSellers($this->viewMembersService);
-        $this->sleepingDays = new SleepingDays(new ProspectingExchangeMoments($this->viewHeldExchangesService));
         $this->dealOrganizations = new ProspectingDealOrganizations($this->whichAreProspectedService);
 
         foreach ($this->translators() as $translator) {
@@ -1341,17 +1340,17 @@ final class Application
     {
         $kept = new KeptPipeline();
 
-        return $this->ask(new ViewPipelineHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers, $this->sleepingDays), $query, $kept) ? $kept->pipeline : null;
+        return $this->ask(new ViewPipelineHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers), $query, $kept) ? $kept->pipeline : null;
     }
 
     /**
      * None when refused: `refusal()` tells why.
      */
-    public function viewSleepingOpportunities(ViewSleepingOpportunities $query): ?SleepingOpportunities
+    public function viewSleepingOpportunities(ViewSleepingOpportunities $query): ?OpenOpportunities
     {
         $kept = new KeptSleepingOpportunities();
 
-        return $this->ask(new ViewSleepingOpportunitiesHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers, $this->sleepingDays), $query, $kept) ? $kept->sleeping : null;
+        return $this->ask(new ViewSleepingOpportunitiesHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers), $query, $kept) ? $kept->open : null;
     }
 
     public function viewOrganization(ViewOrganization $query): ?OrganizationSheet
@@ -2198,6 +2197,7 @@ final class Application
             new EraseOpportunityHandler($this->opportunities, $this->sellers, $this->events),
             new LoseOpportunityOfUnprospectedOrganizationHandler($this->opportunities, $this->events),
             new ForgetInterlocutorOfForgottenContactHandler($this->opportunities, $this->events),
+            new KeepExchangeFactHandler(new InMemoryExchangeFactRepository($this->database)),
         ];
     }
 
@@ -2614,6 +2614,7 @@ final class Application
             new ForgetInterlocutorOfForgottenContactPolicy($this->opportunitiesRetriever),
             new LinkExchangeToItsOnlyOpenOpportunityPolicy(),
             new UnlinkErasedExchangePolicy($this->opportunitiesRetriever),
+            new KeepExchangeFactPolicy(),
             new ProcessRecipientOfCampaignExchangePolicy(),
             new ReopenRecipientOfErasedExchangePolicy(),
             new ForgetAppointmentOfErasedExchangePolicy(),

@@ -8,8 +8,8 @@ use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\SleepingOpportunities;
-use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\SleepingOpportunity;
+use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunities;
+use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\ViewSleepingOpportunities;
 use Tests\Core\Acceptance\Expect;
 
@@ -28,29 +28,36 @@ final class SleepingOpportunitiesContext implements Context
         'negotiation' => 'Négociation',
     ];
 
-    private ?SleepingOpportunities $sleeping = null;
+    private ?OpenOpportunities $open = null;
+    private ?ViewSleepingOpportunities $query = null;
 
     #[When('je consulte les opportunités qui dorment')]
     public function iViewTheSleepingOpportunities(): void
     {
-        $this->sleeping = $this->application->viewSleepingOpportunities(new ViewSleepingOpportunities($this->scenario->me()->id()->value, $this->application->readingNow()));
+        $this->view(new ViewSleepingOpportunities($this->scenario->me()->id()->value, $this->application->readingNow()));
     }
 
     #[When('je consulte les opportunités qui dorment depuis plus de :days jours')]
     public function iViewTheOpportunitiesSleepingForMoreThan(int $days): void
     {
-        $this->sleeping = $this->application->viewSleepingOpportunities(new ViewSleepingOpportunities($this->scenario->me()->id()->value, $this->application->readingNow(), $days));
+        $this->view(new ViewSleepingOpportunities($this->scenario->me()->id()->value, $this->application->readingNow(), $days));
+    }
+
+    private function view(ViewSleepingOpportunities $query): void
+    {
+        $this->query = $query;
+        $this->open = $this->application->viewSleepingOpportunities($query);
     }
 
     #[Then('les opportunités qui dorment sont :')]
     public function theSleepingOpportunitiesAre(TableNode $table): void
     {
-        $shown = array_map(fn (SleepingOpportunity $opportunity): array => [
+        $shown = array_map(fn (OpportunitySheet $opportunity): array => [
             'nom' => $opportunity->name,
             'organisation' => $this->scenario->organizationNameOf($opportunity->organizationId),
             'étape' => self::STAGES[$opportunity->stage],
-            'jours sans activité' => (string) $opportunity->daysAsleep,
-        ], $this->viewed()->opportunities);
+            'jours sans activité' => (string) $this->viewed()->daysAsleepAt($opportunity, $this->asked()->at, $this->asked()->asleepAfterDays),
+        ], $this->sleeping());
         $expected = $table->getColumnsHash();
 
         Expect::same($expected, array_map(static fn (array $row): array => array_intersect_key($row, $expected[0] ?? []), $shown));
@@ -59,11 +66,24 @@ final class SleepingOpportunitiesContext implements Context
     #[Then('aucune opportunité ne dort')]
     public function noOpportunitySleeps(): void
     {
-        Expect::same([], $this->viewed()->opportunities);
+        Expect::same([], $this->sleeping());
     }
 
-    private function viewed(): SleepingOpportunities
+    /**
+     * @return list<OpportunitySheet>
+     */
+    private function sleeping(): array
     {
-        return $this->sleeping ?? throw new \LogicException(sprintf('The sleeping opportunities were not read: %s', $this->application->refusal()?->getMessage()));
+        return $this->viewed()->sleepingAt($this->asked()->at, $this->asked()->asleepAfterDays);
+    }
+
+    private function asked(): ViewSleepingOpportunities
+    {
+        return $this->query ?? throw new \LogicException('The sleeping opportunities were not asked');
+    }
+
+    private function viewed(): OpenOpportunities
+    {
+        return $this->open ?? throw new \LogicException(sprintf('The sleeping opportunities were not read: %s', $this->application->refusal()?->getMessage()));
     }
 }

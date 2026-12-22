@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Core\Double;
 
 use Prospecter\Core\Sales\Application\Opportunity\HistoryFilter;
+use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunities;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunityHistory;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\StageInSheet;
@@ -12,6 +13,7 @@ use Prospecter\Core\Sales\Application\Port\OpportunitySheetRetriever;
 use Prospecter\Core\Sales\Domain\Exception\UnknownOpportunity;
 use Prospecter\Core\Sales\Domain\Model\ContactId;
 use Prospecter\Core\Sales\Domain\Model\Deal;
+use Prospecter\Core\Sales\Domain\Model\ExchangeFact;
 use Prospecter\Core\Sales\Domain\Model\ExchangeId;
 use Prospecter\Core\Sales\Domain\Model\Opportunity;
 use Prospecter\Core\Sales\Domain\Model\OpportunityId;
@@ -40,11 +42,30 @@ final readonly class InMemoryOpportunitySheetRetriever implements OpportunityShe
         return self::sheetOf($opportunity);
     }
 
-    public function openOf(AccountId $accountId): array
+    public function openOf(AccountId $accountId): OpenOpportunities
     {
         $open = array_filter($this->database->opportunities(), static fn (Opportunity $opportunity): bool => $opportunity->accountId()->equals($accountId) && null === StateOf::the($opportunity)->objectOrNull('outcome', Outcome::class));
+        $sheets = array_values(array_map(self::sheetOf(...), $open));
 
-        return array_values(array_map(self::sheetOf(...), $open));
+        return OpenOpportunities::byLastActivity($sheets, $this->linkedExchangesOf($accountId, $sheets));
+    }
+
+    /**
+     * @param list<OpportunitySheet> $sheets
+     *
+     * @return array<string, ExchangeFact> by exchange id
+     */
+    private function linkedExchangesOf(AccountId $accountId, array $sheets): array
+    {
+        $linked = [];
+        foreach (array_merge(...array_map(static fn (OpportunitySheet $sheet): array => $sheet->exchangeIds, $sheets)) as $exchange) {
+            $fact = $this->database->salesExchangeFact($accountId->value, $exchange);
+            if (null !== $fact) {
+                $linked[$exchange] = $fact;
+            }
+        }
+
+        return $linked;
     }
 
     public function historyOf(AccountId $accountId, HistoryFilter $filter, ?string $after, int $max): OpportunityHistory

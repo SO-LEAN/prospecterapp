@@ -32,6 +32,7 @@ use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\ToDo;
 use Prospecter\Core\Reporting\Domain\Model\Fact;
+use Prospecter\Core\Sales\Domain\Model\ExchangeFact as SalesExchangeFact;
 use Prospecter\Core\Sales\Domain\Model\Opportunity;
 use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -93,6 +94,8 @@ final class InMemoryDatabase
     private array $signUps = [];
     /** @var array<string, Opportunity> by the account and the opportunity's id */
     private array $opportunities = [];
+    /** @var array<string, array<string, SalesExchangeFact>> the exchanges' facts Sales keeps, by account, then by exchange */
+    private array $salesExchangeFacts = [];
     /** @var array<string, FollowUp> by account and organization */
     private array $followUps = [];
     /** @var array<string, ContactFollowUp> by account and contact */
@@ -139,6 +142,7 @@ final class InMemoryDatabase
         $this->appointments = $snapshot->appointments;
         $this->signUps = $snapshot->signUps;
         $this->opportunities = $snapshot->opportunities;
+        $this->salesExchangeFacts = $snapshot->salesExchangeFacts;
         $this->followUps = $snapshot->followUps;
         $this->contactFollowUps = $snapshot->contactFollowUps;
     }
@@ -315,6 +319,16 @@ final class InMemoryDatabase
             static fn (Tagging $tagging): Tagging => clone $tagging,
             array_filter($this->taggings, static fn (Tagging $tagging): bool => $tagging->accountId()->value === $account),
         ));
+    }
+
+    public function salesExchangeFact(string $account, string $exchange): ?SalesExchangeFact
+    {
+        return $this->salesExchangeFacts[$account][$exchange] ?? null;
+    }
+
+    public function storeSalesExchangeFact(SalesExchangeFact $fact): void
+    {
+        $this->salesExchangeFacts[$fact->accountId->value][$fact->id->value] = $fact;
     }
 
     public function storeOpportunity(Opportunity $opportunity): void

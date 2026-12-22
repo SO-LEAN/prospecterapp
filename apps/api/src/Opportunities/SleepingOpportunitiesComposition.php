@@ -12,8 +12,8 @@ use App\Opportunities\Resource\SleepingOpportunityLinksResource;
 use App\Opportunities\Resource\SleepingOpportunityResource;
 use App\Security\User;
 use App\Shared\Links;
+use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\KeptSleepingOpportunities;
-use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\SleepingOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\ViewSleepingOpportunities;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
@@ -36,21 +36,23 @@ final readonly class SleepingOpportunitiesComposition
 
     public function read(User $reader, SleepingOpportunitiesQuery $query): SleepingOpportunitiesResource
     {
+        $asked = new ViewSleepingOpportunities($reader->memberId(), $query->read($this->clock->now()), $query->asleepAfterDays);
         $kept = new KeptSleepingOpportunities();
-        $this->viewSleepingOpportunities->__invoke(new ViewSleepingOpportunities($reader->memberId(), $query->read($this->clock->now()), $query->asleepAfterDays), $kept);
-        $opportunities = $kept->sleeping->opportunities ?? [];
-        $names = $this->organizationNames->of($reader->accountId(), array_map(static fn (SleepingOpportunity $opportunity): string => $opportunity->organizationId, $opportunities));
+        $this->viewSleepingOpportunities->__invoke($asked, $kept);
+        $open = $kept->open;
+        $sleeping = $open?->sleepingAt($asked->at, $asked->asleepAfterDays) ?? [];
+        $names = $this->organizationNames->of($reader->accountId(), array_map(static fn (OpportunitySheet $opportunity): string => $opportunity->organizationId, $sleeping));
 
         return new SleepingOpportunitiesResource(
             $query->asleepAfterDays,
-            array_map(fn (SleepingOpportunity $opportunity): SleepingOpportunityResource => new SleepingOpportunityResource(
+            array_map(fn (OpportunitySheet $opportunity): SleepingOpportunityResource => new SleepingOpportunityResource(
                 $opportunity->id,
                 $opportunity->name,
                 new DealPartyResource($opportunity->organizationId, $names[$opportunity->organizationId] ?? null),
                 $opportunity->stage,
-                $opportunity->daysAsleep,
+                (int) $open?->daysAsleepAt($opportunity, $asked->at, $asked->asleepAfterDays),
                 new SleepingOpportunityLinksResource($this->links->to('api_opportunities_show', ['id' => $opportunity->id])),
-            ), $opportunities),
+            ), $sleeping),
             new SleepingOpportunitiesLinksResource($this->links->to('api_me_sleeping_opportunities', $query->asked())),
         );
     }
