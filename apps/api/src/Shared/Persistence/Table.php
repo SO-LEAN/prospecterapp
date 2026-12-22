@@ -206,13 +206,14 @@ final readonly class Table
     }
 
     /**
-     * A partition's items by sort key, ascending, from `lower` to `upper`, both included.
+     * A partition's items by sort key, from `lower` to `upper`, both included: ascending, or descending from `upper`;
+     * at most `limit`.
      *
      * @return list<array<string, mixed>>
      */
-    public function queryBetween(string $partition, ?string $index, string $lower, string $upper): array
+    public function queryBetween(string $partition, ?string $index, string $lower, string $upper, ?int $limit = null, bool $descending = false): array
     {
-        return $this->queryIn(SortKeyRange::between($lower, $upper), $partition, $index, null);
+        return $this->queryIn(SortKeyRange::between($lower, $upper, !$descending), $partition, $index, $limit);
     }
 
     /**

@@ -47,6 +47,24 @@ class TableTest extends ApiTestCase
         $this->assertSame(2, $this->table->count('TEST#names'));
     }
 
+    public function testARangeIsReadFromItsUpperBoundToAtMostTheLimit(): void
+    {
+        $this->storedSortKeys('a', 'b', 'c', 'd', 'e');
+
+        $found = $this->table->queryBetween('TEST#names', null, 'b', 'd', limit: 2, descending: true);
+
+        $this->assertSame(['d', 'c'], array_column($found, 'SK'));
+    }
+
+    public function testARangeIsReadFromItsLowerBoundToAtMostTheLimit(): void
+    {
+        $this->storedSortKeys('a', 'b', 'c', 'd', 'e');
+
+        $found = $this->table->queryBetween('TEST#names', null, 'b', 'd', limit: 2);
+
+        $this->assertSame(['b', 'c'], array_column($found, 'SK'));
+    }
+
     /**
      * @param list<array<string, mixed>> $items
      *
@@ -55,6 +73,11 @@ class TableTest extends ApiTestCase
     private static function namesOf(array $items): array
     {
         return array_map(static fn (array $item): mixed => $item['name'] ?? null, $items);
+    }
+
+    private function storedSortKeys(string ...$sortKeys): void
+    {
+        $this->table->transact(array_map(fn (string $sortKey): Write => $this->table->putting(['PK' => 'TEST#names', 'SK' => $sortKey]), array_values($sortKeys)));
     }
 
     private function storedNames(string ...$names): void
