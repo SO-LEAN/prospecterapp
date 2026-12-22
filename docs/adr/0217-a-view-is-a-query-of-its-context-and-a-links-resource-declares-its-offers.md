@@ -79,3 +79,12 @@ The maintainer amends this record on SO-LEAN/prospecterapp-backlog#648, for Conn
 - Connectors' own part of each view comes from one retriever: `ExchangeSyncRetriever` reads the exchange's entry with the member's connection (`ExchangeInMyCalendar`), and `MailImportsRetriever` reads the reader's import. Neither query restores the connection any more.
 - Neither query asks PersonalData for the member's first name: they ask `AccountMembers` alone.
 - Implemented by: `docs/architecture/core.md`, `docs/architecture/persistence.md`, `docs/domain/connectors.md`.
+
+## Amendment of 2026-12-22, Sales
+
+The maintainer amends this record again on SO-LEAN/prospecterapp-backlog#648, for Sales' sleeping opportunities.
+
+- Sales keeps each exchange's latest fact, its status and its moment, from Prospecting's `ExchangeFactsChanged`. These facts become Sales' own, as the amendment of 2026-12-20 allows. `ViewPipeline` and `ViewSleepingOpportunities` no longer ask Prospecting.
+- The sort by days asleep is on Sales' own facts, so it is not a deviation. The retriever reads only the account's open opportunities and sorts them in memory on their last activity, with no index. An index comes if accounts keep thousands of open opportunities.
+- Two opportunities asleep for the same days now come by the time of their last activity, then by name.
+- Implemented by: `docs/domain/sales.md`, `docs/architecture/contexts.md`, `docs/architecture/persistence.md`, `docs/architecture/core.md`.
