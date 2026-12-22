@@ -19,10 +19,6 @@ use Prospecter\Core\Reporting\Domain\Model\OrganizationId;
 use Prospecter\Core\Reporting\Domain\Port\ProspectingFacts;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089, 0099). It lists the facts that Prospecting gives again, slice by slice, in
- * Reporting's terms.
- */
 final readonly class ProspectingFactsFromProspecting implements ProspectingFacts
 {
     private const int SLICE = 100;

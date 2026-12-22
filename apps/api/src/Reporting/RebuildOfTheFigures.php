@@ -10,14 +10,8 @@ use Prospecter\Core\Reporting\Application\RebuildFigures\RebuildFiguresHandler;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Counts every account's figures again from the command line, outside the command bus: the handler's steps commit
- * their own units of work (ADR 0103).
- *
- * A worker's recording on the same figures can cancel a step. The rebuild then starts again, three times at most. Each
- * new attempt first abandons the version that the cancelled one was building, then empties it (ADR 0104, 0106).
- *
- * The first attempt and the retries may wait differently. A command that is the only one to write counts its first
- * attempt without waiting. A conflict shows that the worker records, so its retries wait for it (ADR 0209).
+ * A conflict shows that the worker is recording, so a retry waits for the recordings in flight even when the first
+ * attempt did not (ADR 0209).
  */
 final readonly class RebuildOfTheFigures
 {

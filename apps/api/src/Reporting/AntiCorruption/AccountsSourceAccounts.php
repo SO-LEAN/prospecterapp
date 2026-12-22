@@ -15,10 +15,6 @@ use Prospecter\Core\Reporting\Domain\Port\SourceAccounts;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089). Reporting counts accounts. Accounts publishes them and each account's
- * members, slice by slice.
- */
 final readonly class AccountsSourceAccounts implements SourceAccounts
 {
     private const int SLICE = 100;
