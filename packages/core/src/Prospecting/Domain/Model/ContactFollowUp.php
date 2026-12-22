@@ -18,15 +18,22 @@ final readonly class ContactFollowUp
         private ?Milestone $lastExchange,
         private ProspectingStatus $prospectingStatus,
         private ?Milestone $lastConversation,
+        private ?ContactStanding $standing,
     ) {
     }
 
     /**
      * @param list<TrackedExchange> $exchanges the exchanges with the contact
+     * @param ContactStanding|null  $standing  none once the account no longer knows the contact, who is then listed no more
      */
-    public static function of(AccountId $accountId, ContactId $contact, array $exchanges): self
+    public static function of(AccountId $accountId, ContactId $contact, array $exchanges, ?ContactStanding $standing = null): self
     {
-        return new self($accountId, $contact, Milestone::lastHeldAmong($exchanges), ProspectingStatus::of($exchanges), Milestone::lastConversationAmong($exchanges));
+        return new self($accountId, $contact, Milestone::lastHeldAmong($exchanges), ProspectingStatus::of($exchanges), Milestone::lastConversationAmong($exchanges), $standing);
+    }
+
+    public function standing(): ?ContactStanding
+    {
+        return $this->standing;
     }
 
     /**

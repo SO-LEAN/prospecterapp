@@ -110,6 +110,33 @@ final readonly class FollowUp implements FollowUpStanding
     }
 
     /**
+     * @return list<ContactId> the contacts that an opportunity still open names as its interlocutor in one of the two
+     *                         follow-ups and not in the other
+     */
+    public function interlocutorsChangedSince(?self $kept): array
+    {
+        $now = $this->interlocutors();
+        $before = $kept?->interlocutors() ?? [];
+
+        return array_values([...array_diff_key($now, $before), ...array_diff_key($before, $now)]);
+    }
+
+    /**
+     * @return array<string, ContactId> by person id
+     */
+    private function interlocutors(): array
+    {
+        $interlocutors = [];
+        foreach ($this->openOpportunities as $open) {
+            if (null !== $open->interlocutor) {
+                $interlocutors[$open->interlocutor->value] = $open->interlocutor;
+            }
+        }
+
+        return $interlocutors;
+    }
+
+    /**
      * Whether an opportunity still open names the contact as its interlocutor.
      */
     public function hasAnOpenOpportunityWith(ContactId $contact): bool

@@ -365,6 +365,7 @@ use Prospecter\Core\Prospecting\Application\Attachment\DownloadAttachment\KeptDo
 use Prospecter\Core\Prospecting\Application\Attachment\KeepImportedAttachment\KeepImportedAttachmentHandler;
 use Prospecter\Core\Prospecting\Application\Attachment\RemoveAttachment\RemoveAttachmentHandler;
 use Prospecter\Core\Prospecting\Application\Contact\AddContact\AddContactHandler;
+use Prospecter\Core\Prospecting\Application\Contact\ArrangeContacts\ArrangeContactsHandler;
 use Prospecter\Core\Prospecting\Application\Contact\AttachCollectedContact\AttachCollectedContactHandler;
 use Prospecter\Core\Prospecting\Application\Contact\AttachContactToAttach\AttachContactToAttachHandler;
 use Prospecter\Core\Prospecting\Application\Contact\ContactFollowUpTracker;
@@ -544,6 +545,7 @@ use Prospecter\Core\Prospecting\Application\Policy\StopKeepingExchangePolicy;
 use Prospecter\Core\Prospecting\Application\Policy\StopKeepingToDoPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\SuspectDuplicateInReturnPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\TrackContactFollowUpPolicy;
+use Prospecter\Core\Prospecting\Application\Policy\TrackContactStandingPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\TrackFollowUpPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\TrackOpportunityPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\TransferToDoOfTransferredContactPolicy;
@@ -585,6 +587,8 @@ use Prospecter\Core\Prospecting\Application\ToDo\ViewToDo\ViewToDoHandler;
 use Prospecter\Core\Prospecting\Application\ToDo\ViewToDos\ViewToDos;
 use Prospecter\Core\Prospecting\Application\ToDo\ViewToDos\ViewToDosHandler;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
+use Prospecter\Core\Prospecting\Contract\Service\ArrangeContacts\ArrangeContacts;
+use Prospecter\Core\Prospecting\Contract\Service\ArrangeContacts\KeptArrangedContacts;
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\IdentificationResponse;
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\IdentifyOrganizations;
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\KeptOrganizationIdentifications;
@@ -732,6 +736,7 @@ use Tests\Core\Double\InMemoryContactFactsRetriever;
 use Tests\Core\Double\InMemoryContactFollowUpRepository;
 use Tests\Core\Double\InMemoryContactFollowUpRetriever;
 use Tests\Core\Double\InMemoryContactPageRetriever;
+use Tests\Core\Double\InMemoryContactStandingsRetriever;
 use Tests\Core\Double\InMemoryContactsTemperaturesRetriever;
 use Tests\Core\Double\InMemoryContactsToAttachRetriever;
 use Tests\Core\Double\InMemoryContactsWithExchangesRetriever;
@@ -1629,6 +1634,13 @@ final class Application
         return $this->ask(new ViewPersonsHandler($this->personCardRetriever, $this->readers), $query, $kept) ? $kept->persons : null;
     }
 
+    public function arrangeContacts(ArrangeContacts $query): ?KeptArrangedContacts
+    {
+        $kept = new KeptArrangedContacts();
+
+        return $this->ask(new ArrangeContactsHandler(new InMemoryContactStandingsRetriever($this->database), $this->prospectors), $query, $kept) ? $kept : null;
+    }
+
     public function searchContacts(SearchContacts $query): ?ContactPage
     {
         $kept = new KeptContactPage();
@@ -1999,7 +2011,7 @@ final class Application
 
     private function contactFollowUpTracker(): ContactFollowUpTracker
     {
-        return new ContactFollowUpTracker($this->followUpSources, new LatestExchanges($this->heldExchangeRetriever), $this->contactFollowUps, $this->events);
+        return new ContactFollowUpTracker($this->followUpSources, new LatestExchanges($this->heldExchangeRetriever), $this->contactFollowUps, new InMemoryOrganizationOfContactRetriever($this->database), $this->contactsToAttachRetriever, $this->contactsTemperatures(), $this->events);
     }
 
     private function contactsTemperatures(): InMemoryContactsTemperaturesRetriever
@@ -2601,6 +2613,7 @@ final class Application
             new EraseToDoOfForgottenContactPolicy($this->toDoListRetriever),
             new TrackFollowUpPolicy($this->heldExchangeRetriever, $this->toDoListRetriever),
             new TrackContactFollowUpPolicy($this->heldExchangeRetriever),
+            new TrackContactStandingPolicy(),
             new TrackOpportunityPolicy(),
             new DiscardRemovedLogoPolicy(),
             new DiscardRemovedAccountLogoPolicy(),
