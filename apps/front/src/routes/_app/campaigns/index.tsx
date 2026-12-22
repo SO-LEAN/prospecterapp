@@ -19,7 +19,7 @@ const searchSchema = z.object({
   status: z.enum(CAMPAIGN_FILTERS).catch('running').default('running'),
 })
 
-/** My team's campaigns, read as a whole (ADR 0144) and shown by status, the running ones by default. The page offers to prepare one while the list carries `prepare`. */
+/** The campaigns are read as a whole, never in slices (ADR 0144). */
 export const Route = createFileRoute('/_app/campaigns/')({
   validateSearch: zodValidator(searchSchema),
   loader: ({ context }) => ensureSharedQueryData(context.queryClient, campaignsQuery()),

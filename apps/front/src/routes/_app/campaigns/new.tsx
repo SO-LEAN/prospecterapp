@@ -17,10 +17,7 @@ import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
 
-/**
- * The form opens while my account offers to prepare a campaign (ADR 0250). Otherwise the page says that the member may
- * not prepare one, without reading the campaigns list. The form reads that list for its message's variables.
- */
+/** The account's `prepare` link decides whether the form opens (ADR 0250). */
 export const Route = createFileRoute('/_app/campaigns/new')({
   loader: async ({ context }) => {
     const account = await ensureSharedQueryData(context.queryClient, accountQuery())
@@ -47,11 +44,7 @@ function NewCampaign() {
   return <CampaignPreparation prepare={account._links.prepare} />
 }
 
-/**
- * A campaign prepared as a draft. Its form sits on a card, on the left. On the right, the page shows the contacts it
- * targets as the member types. The message's preview comes once the campaign is prepared, on its own page: the core
- * renders the saved message, never the screen.
- */
+/** No preview before the campaign is saved: the core renders the saved message, never the screen. */
 function CampaignPreparation({ prepare }: { prepare: Link }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
