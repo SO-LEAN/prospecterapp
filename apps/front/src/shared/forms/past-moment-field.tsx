@@ -3,7 +3,7 @@ import { Controller, type FieldValues, type Path, type UseFormReturn } from 'rea
 import { DateField } from './date-field'
 import { FormField, type FormFieldProps } from './form-field'
 
-/** "2026-11-17T16:00" -> its day "2026-11-17" and its time "16:00", as the sales date picker chooses them. */
+/** "2026-11-17T16:00" -> "2026-11-17" and "16:00". */
 export const dayAndTimeOf = (moment: string) => {
   const [day = '', time = ''] = moment.split('T')
   return { day, time }
@@ -18,9 +18,8 @@ type PickerProps<Values extends FieldValues> = Omit<
 }
 
 /**
- * A form's moment that has already passed, written "2026-11-17T16:00", chosen in the sales date picker for a past
- * moment. Each change reads the moment the form holds at that instant: Enter on a typed moment changes its day, then
- * its time, before the picker renders again.
+ * Each change reads the moment the form holds at that instant: Enter on a typed moment changes its day, then its time,
+ * before the picker renders again.
  */
 export function PastMomentPicker<Values extends FieldValues>({ form, name, ...picker }: PickerProps<Values>) {
   const held = () => dayAndTimeOf(form.getValues(name))
@@ -45,7 +44,6 @@ export function PastMomentPicker<Values extends FieldValues>({ form, name, ...pi
   )
 }
 
-/** A form's past moment with its label and its error. The field gives them to its direct child, the picker. */
 export function PastMomentField<Values extends FieldValues>({
   form,
   name,

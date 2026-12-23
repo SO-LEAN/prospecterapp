@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { FormField, type FormFieldProps } from './form-field'
 
-/** Unknown (x) comes first: the choice for a contact whose title is not recorded. */
+/** Unknown first: the choice for a contact whose title is not recorded. */
 export const TITLES = ['x', 'ms', 'mr'] as const
 
 export type Title = (typeof TITLES)[number]
@@ -42,10 +42,7 @@ function TitleSelect({ ref, value, onChange, ...trigger }: SelectProps) {
   )
 }
 
-/**
- * A contact's title, in a `FormField`, never required. The `Controller` wraps the field. The field gives its label
- * and its error to its direct child, the list itself.
- */
+/** The field gives its label and its error to its direct child, so the `Controller` wraps the field. */
 export function TitleField<Values extends FieldValues>({
   form,
   name,

@@ -12,10 +12,7 @@ type Props = {
   onChoose: (day: Date) => void
 }
 
-/**
- * The picker's shortcuts, each with the day it proposes. A shortcut that reaches a weekend day or a public holiday
- * says so, and proposes the first working day after it.
- */
+/** A shortcut that reaches a day nobody sells on proposes the first working day after it. */
 export function DateShortcutList({ shortcuts, calendar, onChoose }: Props) {
   const { t } = useTranslation()
   const now = new Date()
@@ -48,7 +45,7 @@ export function DateShortcutList({ shortcuts, calendar, onChoose }: Props) {
   )
 }
 
-/** "ven. 25 déc. → lun. 28 déc." and "ven. 25 déc. : Noël" for a shortcut moved to a working day, else nothing. */
+/** "ven. 25 déc. → lun. 28 déc." and "ven. 25 déc. : Noël" for a shortcut moved to a working day. */
 function shiftOf({ reached, proposed }: ResolvedShortcut, now: Date, calendar: SalesCalendar, t: TFunction) {
   const note = noteOf(salesDayOf(reached, calendar), t)
   if (reached.getTime() === proposed.getTime() || !note) return null

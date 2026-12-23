@@ -8,7 +8,6 @@ import { FormField } from './form-field'
 import { atRoot, type FieldsProps } from './section-form'
 import { optionalEmail, optionalPhoneNumber, orNull } from './text'
 
-/** The contact details that a person, an organization and an account share. */
 type ContactDetails = Pick<
   components['schemas']['PersonContactDetailsInput'],
   'email' | 'phoneNumber' | 'language'
@@ -37,7 +36,7 @@ export const toContactDetails = (values: ContactDetailsValues): ContactDetails =
   language: values.language,
 })
 
-/** A member's own details leave the email out: it is the one they sign in with, which they change apart. */
+/** A member's own details leave the email out: they sign in with it, and change it apart. */
 export type ContactDetailsFieldsProps<Values extends FieldValues> = FieldsProps<Values> & {
   withEmail?: boolean
 }

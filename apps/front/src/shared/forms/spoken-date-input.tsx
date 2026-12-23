@@ -7,21 +7,17 @@ import { cn } from '@/shared/lib/utils'
 import { Input } from '@/shared/ui/input'
 
 type Props = {
-  /** Whether the time typed counts: a field without a time keeps the day alone. */
+  /** A field without a time keeps the day alone. */
   withTime: boolean
-  /** Whether the moment has already passed: « jeudi » is then the last Thursday, and a later moment is refused. */
+  /** « jeudi » is then the last Thursday, and a later moment is refused. */
   past: boolean
   onRead: (said: SpokenDate) => void
 }
 
-/** A day alone is later when it starts after today. A day with a time is later when that moment comes after now. */
 const isLater = ({ day, time }: SpokenDate, now: Date) =>
   time ? new Date(`${day}T${time}`) > now : day > isoDayOf(now)
 
-/**
- * A date typed as it is said, « jeu 10h » or « dans 2 sem ». What it reads shows under it, and Enter chooses it. For a
- * past moment, a later one is shown as refused, and Enter leaves it.
- */
+/** « jeu 10h » or « dans 2 sem ». */
 export function SpokenDateInput({ withTime, past, onRead }: Props) {
   const { t } = useTranslation()
   const [text, setText] = useState('')

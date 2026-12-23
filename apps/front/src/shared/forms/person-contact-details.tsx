@@ -15,7 +15,6 @@ import { atRoot } from './section-form'
 type PersonContactDetailsResource = components['schemas']['PersonContactDetailsResource']
 type PersonContactDetailsInput = components['schemas']['PersonContactDetailsInput']
 
-/** A person's contact details: an organization's details, plus their links to outside tools, which the API checks. */
 export const personContactDetailsSchema = contactDetailsSchema.extend({ links: linksSchema })
 
 export type PersonContactDetailsValues = z.infer<typeof personContactDetailsSchema>

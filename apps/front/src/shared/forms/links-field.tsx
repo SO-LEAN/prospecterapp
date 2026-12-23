@@ -16,13 +16,9 @@ import { shortAddress } from '@/shared/ui/external-links'
 import { Input } from '@/shared/ui/input'
 import { FormField } from './form-field'
 
-/** A sheet's link addresses, which the API recognizes and checks. */
+/** The API recognizes and checks the addresses. */
 export const linksSchema = z.array(z.string())
 
-/**
- * A person's or an organization's links. A field takes a pasted address, added on Enter or with its button. Each link
- * has a line with a button that removes it. The API recognizes the links' sources, which show once saved.
- */
 export function LinksField<Values extends FieldValues>({
   form,
   name,
@@ -98,7 +94,6 @@ export function LinksField<Values extends FieldValues>({
   )
 }
 
-/** The contact who holds the refused link, as the API names them, with a link to their sheet. */
 function HolderOfTheLink<Values extends FieldValues>({
   form,
   name,
