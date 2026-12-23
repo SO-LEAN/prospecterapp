@@ -8,14 +8,10 @@ use Prospecter\Core\Prospecting\Application\Agenda\ViewHeldExchanges\HeldExchang
 use Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\HeldExchangeResponse;
 use Prospecter\Core\Prospecting\Domain\Model\Exchange;
 
-/**
- * An exchange with a contact to attach is kept for no organization until the contact is attached (ADR 0146).
- */
 final readonly class NamedHeldExchange
 {
     /**
-     * @param array<string, string> $organizations the names of the known organizations that still keep it, by id, in
-     *                                             the order it is kept for them
+     * @param array<string, string> $organizations names by id, in the order the exchange is kept for them
      */
     public function __construct(public HeldExchange $exchange, public array $organizations)
     {
@@ -26,9 +22,6 @@ final readonly class NamedHeldExchange
         return [] !== $this->organizations || Exchange::isWithAContactToAttach(null !== $this->exchange->contactId, [] !== $this->exchange->organizationIds);
     }
 
-    /**
-     * Gives the exchange in Prospecting's published language (ADR 0127), named by the first organization that keeps it.
-     */
     public function published(): HeldExchangeResponse
     {
         $organizationId = array_key_first($this->organizations);

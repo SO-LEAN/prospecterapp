@@ -14,9 +14,6 @@ use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Reads the exchanges among these ids. A client asks about one exchange at a time.
- */
 final readonly class ViewHeldExchangesHandler implements QueryHandler, ViewHeldExchangesService
 {
     public function __construct(private NamedHeldExchangeRetriever $namedHeldExchangeRetriever)

@@ -10,16 +10,12 @@ use Prospecter\Core\Prospecting\Domain\Model\ExchangeSituation;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangePossibilities;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * What the exchanges a prospector holds offer them at a given moment. Each exchange's state decides what it offers
- * its holder.
- */
 final class HolderIntents
 {
     /**
-     * @param list<ExchangeInTimeline> $exchanges held by the prospector
+     * @param list<ExchangeInTimeline> $exchanges
      *
-     * @return list<string> the ids of the exchanges that offer the intent
+     * @return list<string> exchange ids
      */
     public static function offering(ExchangeIntent $intent, array $exchanges, \DateTimeImmutable $at): array
     {
@@ -29,9 +25,9 @@ final class HolderIntents
     }
 
     /**
-     * @param list<ExchangeInTimeline> $exchanges held by the prospector
+     * @param list<ExchangeInTimeline> $exchanges
      *
-     * @return array<string, list<string>> the names of the intents each exchange offers, by exchange id
+     * @return array<string, list<string>> intent names, by exchange id
      */
     public static function offeredBy(array $exchanges, \DateTimeImmutable $at): array
     {
