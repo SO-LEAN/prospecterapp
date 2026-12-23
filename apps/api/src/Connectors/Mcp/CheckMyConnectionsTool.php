@@ -14,9 +14,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Connectors\Application\Connection\CheckMyConnection\CheckMyConnection;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * `POST /api/me/connections/checks`, for an AI (ADR 0163).
- */
 #[Adapts('api_me_connections_check')]
 final readonly class CheckMyConnectionsTool
 {

@@ -11,9 +11,6 @@ use App\Shared\Mcp\ToolResults;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 
-/**
- * `GET /api/me/organization/clients/google`, for an AI (ADR 0163).
- */
 #[Adapts('api_me_google_client')]
 final readonly class ViewMyGoogleClientTool
 {

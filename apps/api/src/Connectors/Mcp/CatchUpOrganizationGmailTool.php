@@ -17,9 +17,6 @@ use Mcp\Server\Capability\Attribute\Schema;
 use Prospecter\Core\Connectors\Application\MailImport\CatchUpMailHistory\CatchUpMailHistory;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * `POST /api/organizations/{id}/gmail-reimports`, for an AI (ADR 0163).
- */
 #[Adapts('api_organizations_reimport_gmail')]
 final readonly class CatchUpOrganizationGmailTool
 {
