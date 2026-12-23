@@ -8,21 +8,14 @@ export type ContactInList = components['schemas']['ContactInListResource']
 export type OrganizationOfContact = components['schemas']['OrganizationOfContactResource']
 export type TagsOfContact = components['schemas']['TagsOfContactResource']
 
-/** The orders the search lists the contacts in: the most recently collected first by default. */
 export type ContactsOrder = components['schemas']['ContactListQuery']['order']
 
 export const CONTACTS_ORDERS = ['newest', 'warmest', 'coldest'] as const satisfies ContactsOrder[]
 
-/**
- * How the search lists the contacts it finds: in which order, and which temperatures it keeps, separated by commas.
- * The address keeps them, except their defaults.
- */
+/** The address keeps the order and the temperatures, except their defaults. */
 export type ContactsView = { order?: ContactsOrder; temperature?: string }
 
-/**
- * The contacts that the search finds, slice by slice. "Load more" asks for the next slice. `withoutOthers` leaves out
- * the contacts a colleague holds until they attach them (ADR 0146).
- */
+/** `withoutOthers` leaves out the contacts that a colleague holds until they attach them (ADR 0146). */
 export const contactSlicesQuery = (q: string, withoutOthers = false, view: ContactsView = {}) => {
   const query = withoutOthers ? { q, withoutOthersContacts: true, ...view } : { q, ...view }
   return infiniteQueryOptions({
@@ -42,7 +35,7 @@ export const contactQuery = (id: string) =>
 export const organizationsOfContactQuery = (id: string) =>
   api.queryOptions('get', '/api/contacts/{id}/organizations', { params: { path: { id } } })
 
-/** Who has the phone number: the organizations I prospect and the contacts. The API reads the number however it is written. */
+/** The API reads the number however it is written. */
 export const callerQuery = (phoneNumber: string) =>
   api.queryOptions('get', '/api/phone-numbers/{phoneNumber}', { params: { path: { phoneNumber } } })
 

@@ -17,7 +17,7 @@ function useRefreshTheLists() {
   }
 }
 
-/** Every intention returns the fresh contact. It goes straight into the detail cache. */
+/** Every intention returns the fresh contact, which goes straight into the detail cache. */
 function useStoreContact() {
   const queryClient = useQueryClient()
   const refreshTheLists = useRefreshTheLists()
@@ -83,7 +83,6 @@ export function useDismissPossibleDuplicateOfContact() {
   })
 }
 
-/** The picture goes as a file, in a form with a single `file` field (`fileBody`). */
 export function useChangeContactPicture() {
   return useCommand('changeContactPicture', { onSuccess: useStoreContact() })
 }
