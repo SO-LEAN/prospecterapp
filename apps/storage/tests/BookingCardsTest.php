@@ -11,9 +11,6 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
-/**
- * A booking link's preview card, painted for the API in MiniStack's test bucket, recreated before each test.
- */
 class BookingCardsTest extends WebTestCase
 {
     private const string PUBLIC_URL = 'http://static.test.prospecter.io/storage/';
@@ -167,9 +164,6 @@ class BookingCardsTest extends WebTestCase
         return Typed::string(Typed::array(json_decode((string) $this->client->getResponse()->getContent(), true))['url'] ?? null);
     }
 
-    /**
-     * The fixture logo, stored as the API stores a picture.
-     */
     private function stored(): string
     {
         $path = (string) tempnam(sys_get_temp_dir(), 'upload');

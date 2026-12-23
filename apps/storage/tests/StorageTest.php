@@ -11,7 +11,6 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
- * The storage as the API and the browsers use it, on the test bucket of MiniStack recreated before each test.
  * The fixture logo is 97 px wide.
  */
 class StorageTest extends WebTestCase

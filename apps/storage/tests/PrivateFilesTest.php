@@ -9,11 +9,6 @@ use App\Typed;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-/**
- * The private files as the API and the browsers use them (ADR 0077): the API asks a form, the browser sends the file
- * to the bucket with it, the API keeps the upload, then asks links reading it for a moment. On the test bucket of
- * MiniStack, recreated before each test, the browser reaching it directly.
- */
 class PrivateFilesTest extends WebTestCase
 {
     private const string CONTENTS = "Cahier des charges\n";
