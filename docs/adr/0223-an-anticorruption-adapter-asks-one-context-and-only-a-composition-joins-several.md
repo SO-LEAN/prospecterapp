@@ -49,3 +49,7 @@ The maintainer amends this record on SO-LEAN/prospecterapp-backlog#648. Connecto
 ## Amendment of 2026-12-22, PersonalData
 
 The maintainer amends this record on SO-LEAN/prospecterapp-backlog#648. PersonalData's adapters `ProspectingOrganizationIdentifications`, `ProspectingContactsOthersHold` and `ProspectingContactTemperatureRanking` are gone. The API's `IdentificationComposition` and `ContactSearchComposition` now ask Prospecting and PersonalData (ADR 0217's amendment of the same day). In the contact search, PersonalData's answer to a text sets which persons Prospecting arranges. Both are queries of two contexts, so this does not fall under « When the answer of one query sets or filters another query of the same context ».
+
+## Amendment of 2026-12-23, Prospecting
+
+The maintainer amends this record on SO-LEAN/prospecterapp-backlog#648. Prospecting's adapters `PersonalDataFoundContacts` and `CampaignsTaggedOrganizations` are gone. The API's `OrganizationSearchComposition` now asks PersonalData, and `TaggedOrganizationsComposition` asks Campaigns, before Prospecting's `SearchProspectedOrganizations` (ADR 0217's amendment of the same day). The other context's answer sets which organizations Prospecting searches. Both are queries of two contexts, so this does not fall under « When the answer of one query sets or filters another query of the same context ».
