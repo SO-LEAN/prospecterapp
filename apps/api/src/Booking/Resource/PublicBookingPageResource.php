@@ -6,10 +6,6 @@ namespace App\Booking\Resource;
 
 use OpenApi\Attributes as OA;
 
-/**
- * A booking page as anyone with its link reads it, without signing in: who the booker meets, how, and the host's slots.
- * A taken slot says only that it is taken. The page holds nothing when it offers no slot (ADR 0153).
- */
 final readonly class PublicBookingPageResource
 {
     /**

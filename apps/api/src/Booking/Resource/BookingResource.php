@@ -6,9 +6,6 @@ namespace App\Booking\Resource;
 
 use OpenApi\Attributes as OA;
 
-/**
- * What the booker booked, as they gave it, so that the page can confirm it.
- */
 final readonly class BookingResource
 {
     public function __construct(

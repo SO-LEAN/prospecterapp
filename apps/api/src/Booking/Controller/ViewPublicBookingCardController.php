@@ -10,11 +10,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Twig\Environment;
 
-/**
- * The page a link preview robot reads on a booking page's public link: its Open Graph and Twitter tags, and the link.
- * The front's CloudFront Function sends the robots here on the link's own path; a browser gets the SPA. It is the
- * API's only HTML page, outside the contract. Anyone reads it without signing in, and the firewall lets it through.
- */
 final readonly class ViewPublicBookingCardController
 {
     /**

@@ -7,9 +7,6 @@ namespace App\Booking\Resource;
 use App\Shared\Resource\LinkResource;
 use App\Shared\Resource\Offers;
 
-/**
- * The host can always remove one of their inactive periods.
- */
 final readonly class InactivePeriodLinksResource
 {
     public function __construct(

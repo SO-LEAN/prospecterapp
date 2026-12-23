@@ -9,10 +9,6 @@ use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * All my weekly windows at once. They replace the former ones. The time zone is my clock's, on which the windows are
- * set.
- */
 final readonly class WindowsInput
 {
     /**
