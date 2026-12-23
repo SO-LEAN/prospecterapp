@@ -60,12 +60,19 @@ class DynamoContactStandingsRetrieverTest extends ApiTestCase
         $this->assertSame([$july, $knownLater, $known], $this->personIdsIn(new ContactRange(ContactRange::WARMEST, Temperature::Cold, $this->summer()), null, 20));
     }
 
-    public function testContactsKnownAtTheSameMomentComeTheNewestFirstFromEitherEnd(): void
+    public function testContactsKnownAtTheSameMomentComeTheNewestFirstFromTheColdest(): void
     {
         $older = $this->listed(self::EARLY, self::JUNE);
         $newer = $this->listed(self::EARLY, self::JUNE);
 
         $this->assertSame([$newer, $older], $this->personIdsIn(new ContactRange(ContactRange::COLDEST, Temperature::Cold, $this->summer()), null, 20));
+    }
+
+    public function testContactsKnownAtTheSameMomentComeTheNewestFirstFromTheWarmest(): void
+    {
+        $older = $this->listed(self::EARLY, self::JUNE);
+        $newer = $this->listed(self::EARLY, self::JUNE);
+
         $this->assertSame([$newer, $older], $this->personIdsIn(new ContactRange(ContactRange::WARMEST, Temperature::Cold, $this->summer()), null, 20));
     }
 
@@ -77,16 +84,39 @@ class DynamoContactStandingsRetrieverTest extends ApiTestCase
         $this->assertSame([$march], $this->personIdsIn(new ContactRange(ContactRange::COLDEST, Temperature::Cold, new ConversationPeriod(null, new \DateTimeImmutable('2026-05-01 00:00 UTC'))), null, 20));
     }
 
-    public function testTheHotContactsAndThoseWithoutAConversationComeTheMostRecentlyKnownFirst(): void
+    public function testTheHotContactsComeTheMostRecentlyKnownFirstFromTheColdest(): void
     {
         $hot = $this->listed(self::EARLY, self::JUNE, hot: true);
         $hotKnownLater = $this->listed(self::LATE, hot: true);
-        $grey = $this->listed(self::EARLY);
-        $greyKnownLater = $this->listed(self::LATE);
+        $this->listed(self::EARLY);
 
         $this->assertSame([$hotKnownLater, $hot], $this->personIdsIn(new ContactRange(ContactRange::COLDEST, Temperature::Hot), null, 20));
+    }
+
+    public function testTheHotContactsComeTheMostRecentlyKnownFirstFromTheWarmest(): void
+    {
+        $hot = $this->listed(self::EARLY, self::JUNE, hot: true);
+        $hotKnownLater = $this->listed(self::LATE, hot: true);
+        $this->listed(self::EARLY);
+
         $this->assertSame([$hotKnownLater, $hot], $this->personIdsIn(new ContactRange(ContactRange::WARMEST, Temperature::Hot), null, 20));
+    }
+
+    public function testTheContactsWithoutAConversationComeTheMostRecentlyKnownFirstFromTheColdest(): void
+    {
+        $grey = $this->listed(self::EARLY);
+        $greyKnownLater = $this->listed(self::LATE);
+        $this->listed(self::EARLY, hot: true);
+
         $this->assertSame([$greyKnownLater, $grey], $this->personIdsIn(new ContactRange(ContactRange::COLDEST, Temperature::None), null, 20));
+    }
+
+    public function testTheContactsWithoutAConversationComeTheMostRecentlyKnownFirstFromTheWarmest(): void
+    {
+        $grey = $this->listed(self::EARLY);
+        $greyKnownLater = $this->listed(self::LATE);
+        $this->listed(self::EARLY, hot: true);
+
         $this->assertSame([$greyKnownLater, $grey], $this->personIdsIn(new ContactRange(ContactRange::WARMEST, Temperature::None), null, 20));
     }
 
@@ -112,6 +142,29 @@ class DynamoContactStandingsRetrieverTest extends ApiTestCase
 
         $this->assertSame([$july, $knownLater], array_column($first, 'personId'));
         $this->assertSame([$known], array_column($next, 'personId'));
+    }
+
+    public function testASliceFromTheColdestStopsAtItsLimitAndTheNextStartsAfterItsLastContact(): void
+    {
+        $known = $this->listed(self::EARLY, self::JUNE);
+        $knownLater = $this->listed(self::LATE, self::JUNE);
+        $july = $this->listed(self::EARLY, '2026-07-01 09:00 UTC');
+        $range = new ContactRange(ContactRange::COLDEST, Temperature::Cold, $this->summer());
+
+        $first = self::service(ContactStandingsRetriever::class)->inRange($this->accountId, $range, null, 2);
+        $next = self::service(ContactStandingsRetriever::class)->inRange($this->accountId, $range, $first[1], 2);
+
+        $this->assertSame([$knownLater, $known], array_column($first, 'personId'));
+        $this->assertSame([$july], array_column($next, 'personId'));
+    }
+
+    public function testACursorBeyondTheRangeReadsNoContact(): void
+    {
+        $this->listed(self::EARLY, self::JUNE);
+        $october = $this->listed(self::EARLY, '2026-10-01 09:00 UTC');
+        $beyond = self::service(ContactStandingsRetriever::class)->of($this->accountId, [new ContactId($october)])[0];
+
+        $this->assertSame([], $this->personIdsIn(new ContactRange(ContactRange::COLDEST, Temperature::Cold, $this->summer()), $beyond, 20));
     }
 
     public function testTheContactsAskedForAreReadWithWhereTheyStand(): void
