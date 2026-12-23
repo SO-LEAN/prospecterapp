@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Booking\Contract\Service\ViewAppointments;
 
-/**
- * An appointment in the published language (ADR 0045, 0164): its host, its start on the host's clock and its length,
- * its channel (`call`, `videoCall`), the booker as they described themselves (their phone in E.164, their e-mail in
- * lower case), and the subject.
- */
+/** The start is on the host's clock, the channel `call` or `videoCall`, the phone E.164 and the e-mail lower case. */
 final readonly class AppointmentResponse
 {
     public function __construct(
