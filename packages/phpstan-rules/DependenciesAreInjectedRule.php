@@ -16,13 +16,8 @@ use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\Type;
 
 /**
- * Dependencies are injected, never built (ADR 0044). A constructor builds nothing but the exception it throws. Only
- * the container builds a monorepo service (a class that depends on an interface or on another service). In the
- * tests, their composition root builds it. The objects that a library makes for one call (a Passport, a
- * SymfonyStyle) are not services. Neither is a presenter: it implements a core output port and keeps one call's
- * state. It is built where it is used, and it may receive its builder's services (ADR 0085). The rule reads the
- * constructors of the built class's dependencies, classes that the analysed file does not name: it declares each of
- * them to the result cache, which analyses the file again when one changes.
+ * Dependencies are injected, never built (ADR 0044). A presenter is no service: it keeps one call's state, so it is
+ * built where it is used (ADR 0085).
  *
  * @implements Rule<New_>
  */

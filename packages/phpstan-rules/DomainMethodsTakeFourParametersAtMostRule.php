@@ -11,8 +11,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
 /**
- * A public domain method takes four parameters at most (ADR 0191). Values that go together become an argument
- * object named in the domain's words. A constructor is exempt: a value object or an aggregate lists its fields there.
+ * ADR 0191. A constructor is exempt: a value object or an aggregate lists its fields there.
  *
  * @implements Rule<ClassMethod>
  */

@@ -18,9 +18,8 @@ use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
 /**
- * No test depends on the real date (ADR 0150). A test gives a fixed moment to what it tests, so that it passes
- * today, tomorrow and in a year alike. The applications' code reads its clock. A test with no other choice (Cognito
- * issues its tokens on the real clock) names its exception: `@phpstan-ignore prospecter.realClock (<why>)`.
+ * A test passes today, tomorrow and in a year alike (ADR 0150). A test with no other choice (Cognito issues its tokens
+ * on the real clock) names its exception: `@phpstan-ignore prospecter.realClock (<why>)`.
  *
  * @implements Rule<CallLike>
  */
@@ -28,12 +27,11 @@ final class TestsReadNoRealClockRule implements Rule
 {
     private const string MESSAGE = 'A test reads no real clock: give it a fixed moment (docs/architecture/tests.md).';
 
-    /** The classes that build a moment from the clock when they get no moment, or a moment relative to now. */
     private const array MOMENTS = ['datetimeimmutable', 'datetime', 'symfony\\component\\clock\\mockclock'];
 
     private const array CLOCKS = ['symfony\\component\\clock\\nativeclock'];
 
-    /** The functions that read the clock, each with the number of arguments that stops it reading the clock. */
+    /** Each function's count is the number of arguments that stops it reading the clock. */
     private const array READING_FUNCTIONS = [
         'time' => \PHP_INT_MAX,
         'microtime' => \PHP_INT_MAX,
@@ -45,7 +43,6 @@ final class TestsReadNoRealClockRule implements Rule
         'gmmktime' => 6,
     ];
 
-    /** The functions that build a moment from the given one, or from the clock when they get none. */
     private const array MOMENT_FUNCTIONS = ['date_create', 'date_create_immutable', 'strtotime'];
 
     public function getNodeType(): string

@@ -15,10 +15,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
 /**
- * A class asks the queries of one context at most (ADR 0223). An anticorruption adapter asks one context. Only a
- * `*Composition` joins the answers of several. A query is a class that its `<Class>Handler` handles as a
- * `QueryHandler`, or the question of a published service: a class beside its `<Class>Service`. Its context
- * is the namespace that follows `Prospecter\Core\`. The rule applies to the code, not to its tests.
+ * An anticorruption adapter asks one context, and only a `*Composition` joins several (ADR 0223).
  *
  * @implements Rule<InClassNode>
  */
@@ -29,8 +26,7 @@ final class QueriesOfOneContextRule implements Rule
     private const string COMPOSITION = 'Composition';
 
     /**
-     * Records a contact and their organization in one gesture of an AI: it reads what exists in Prospecting and
-     * PersonalData, then runs their commands (ADR 0177).
+     * It reads Prospecting and PersonalData, then runs their commands in one gesture of an AI (ADR 0177).
      */
     private const string ORCHESTRATES_COMMANDS = 'App\\Identification\\ContactRecorder';
 
@@ -71,7 +67,7 @@ final class QueriesOfOneContextRule implements Rule
     }
 
     /**
-     * @return list<string> the contexts of the queries the class builds, in alphabetical order
+     * @return list<string>
      */
     private function contextsAskedBy(InClassNode $node): array
     {

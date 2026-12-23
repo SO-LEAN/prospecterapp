@@ -8,10 +8,8 @@ use PHPStan\Reflection\PropertyReflection;
 use PHPStan\Rules\Properties\ReadWritePropertiesExtension;
 
 /**
- * An aggregate keeps the state that its rules do not read. Its repository writes that state by reflection, its
- * retrievers read it as read models, and the aggregate no longer exposes it through getters (ADR 0028, 0048, 0088).
- * So the rule treats every property of an aggregate (a class that releases its events) as read, whatever the
- * aggregate itself reads.
+ * An aggregate keeps the state that its rules do not read: its repository and its retrievers read it by reflection
+ * (ADR 0028, 0048, 0088).
  */
 final class AggregateStateIsReadByItsRepository implements ReadWritePropertiesExtension
 {
