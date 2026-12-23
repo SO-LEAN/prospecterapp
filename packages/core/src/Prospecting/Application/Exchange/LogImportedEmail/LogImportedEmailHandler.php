@@ -38,10 +38,6 @@ use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * A member's mailbox exchanged an e-mail with a contact, or with an organization itself. The e-mail is logged as an
- * exchange by that member (ADR 0154).
- */
 final readonly class LogImportedEmailHandler implements CommandHandler
 {
     use PublishesEvents;
@@ -76,12 +72,8 @@ final readonly class LogImportedEmailHandler implements CommandHandler
     }
 
     /**
-     * Returns the e-mail's files, and those it cannot bring. The import sent its files to the storage as this
-     * exchange's uploads. A file cannot come when the import left it out, or when it is no longer in the storage
-     * because its upload expired after a day. It cannot come either when the exchange has no room left for it
-     * (ADR 0077, 0182).
-     *
-     * @return array{list<Attachment>, list<array{name: string, size: int}>}
+     * @return array{list<Attachment>, list<array{name: string, size: int}>} the files it brings, and those it cannot
+     *                                                                       bring (ADR 0077, 0182)
      */
     private function attachmentsOf(LogImportedEmail $email, ExchangeId $exchange): array
     {
@@ -100,8 +92,6 @@ final readonly class LogImportedEmailHandler implements CommandHandler
     }
 
     /**
-     * Returns none once its upload is gone, or when the file is heavier than an exchange holds.
-     *
      * @param array{upload: string, name: string, size: int} $attachment
      */
     private function joined(array $attachment, ExchangeId $exchange): ?Attachment
@@ -116,8 +106,7 @@ final readonly class LogImportedEmailHandler implements CommandHandler
     }
 
     /**
-     * An e-mail is logged once in its account (ADR 0166). This holds whether it was imported, logged by an AI or by
-     * hand, and whether it was erased since or not.
+     * An e-mail is logged once in its account, even once erased (ADR 0166).
      */
     private function wasNotedBefore(Exchange $exchange): bool
     {
@@ -130,11 +119,6 @@ final readonly class LogImportedEmailHandler implements CommandHandler
         }
     }
 
-    /**
-     * Returns none when the contact was forgotten, or the organization is no longer prospected, since the e-mail was
-     * read. It also returns none for a contact to attach that another member holds, because only that member met them
-     * (ADR 0146).
-     */
     private function exchangeWith(ContactId|OrganizationId $correspondent, ExchangeId $id, Prospector $prospector, LogImportedEmail $email, ExchangeFacts $facts): ?Exchange
     {
         try {
@@ -169,9 +153,6 @@ final readonly class LogImportedEmailHandler implements CommandHandler
     }
 
     /**
-     * The exchange's text is the e-mail's subject followed by its text, as a member would log it. A line follows for
-     * each file the e-mail could not bring (ADR 0182).
-     *
      * @param list<array{name: string, size: int}> $leftOut
      */
     private static function factsOf(LogImportedEmail $email, array $leftOut): ExchangeFacts

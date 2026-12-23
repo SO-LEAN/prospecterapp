@@ -11,10 +11,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 
-/**
- * An exchange forgets the campaign the operations erased. It stays in its timelines. An exchange erased meanwhile has
- * nothing left to forget.
- */
 final readonly class ForgetCampaignOfExchangeHandler implements CommandHandler
 {
     use PublishesEvents;

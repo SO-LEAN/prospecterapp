@@ -10,10 +10,6 @@ use Prospecter\Core\Prospecting\Domain\Port\Prospectors;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Reads an exchange's detail. It gives its campaign's id, and the API asks Campaigns for the campaign's name
- * (ADR 0145, 0217).
- */
 final readonly class ViewExchangeHandler implements QueryHandler
 {
     public function __construct(private ExchangeDetailRetriever $exchangeDetailRetriever, private Prospectors $prospectors)

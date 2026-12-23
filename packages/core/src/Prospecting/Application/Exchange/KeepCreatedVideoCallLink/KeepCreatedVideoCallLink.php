@@ -6,9 +6,6 @@ namespace Prospecter\Core\Prospecting\Application\Exchange\KeepCreatedVideoCallL
 
 final readonly class KeepCreatedVideoCallLink
 {
-    /**
-     * @param string $link the link the holder's calendar created for the video call
-     */
     public function __construct(
         public string $exchangeId,
         public string $link,

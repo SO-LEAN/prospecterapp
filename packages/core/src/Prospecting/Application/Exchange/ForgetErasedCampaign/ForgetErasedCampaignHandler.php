@@ -12,9 +12,8 @@ use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * The operations erased a campaign. Each exchange logged for it is told so, and forgets it by its own command
- * (ForgetCampaignOfExchange), because one transaction holds a bounded number of writes (ADR 0095). Nothing is saved
- * here.
+ * Each exchange forgets the campaign by its own command, because one transaction holds a bounded number of writes
+ * (ADR 0095).
  */
 final readonly class ForgetErasedCampaignHandler implements CommandHandler
 {

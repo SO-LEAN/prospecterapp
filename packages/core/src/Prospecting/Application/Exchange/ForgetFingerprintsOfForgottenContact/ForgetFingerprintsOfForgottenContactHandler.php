@@ -9,10 +9,6 @@ use Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Once a contact is forgotten, Prospecter no longer keeps the fingerprints of their exchanges, erased or not.
- * It forgets them too (ADR 0166).
- */
 final readonly class ForgetFingerprintsOfForgottenContactHandler implements CommandHandler
 {
     public function __construct(private ExchangeRepository $exchanges)

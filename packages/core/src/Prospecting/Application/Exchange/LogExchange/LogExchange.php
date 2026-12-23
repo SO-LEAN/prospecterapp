@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Exchange\LogExchange;
 
-/**
- * Logs a call, a message or a meeting with a contact. The exchange is kept for the organizations the contact is part
- * of now (ADR 0074). The channel and the direction take the values of `Channel` and `Direction`.
- * `byAnAI` is set when an AI logs it, acting as the prospector.
- */
 final readonly class LogExchange
 {
+    /**
+     * @param string $channel   a `Channel` value
+     * @param string $direction a `Direction` value
+     */
     public function __construct(
         public string $prospectorId,
         public string $id,
