@@ -19,9 +19,8 @@ export type Marked = Pick<
 export const MARKER = 'shrink-0 px-1 py-0 font-normal text-[0.65rem]'
 
 /**
- * An exchange's discreet markers. Each one shows only when the API gives its field, and never by its colour
- * alone: it has a text or an icon, and a name for screen readers. Its push into Google and whether it is late come
- * from other answers than the exchange's.
+ * Each marker shows only when the API gives its field, and never by its colour alone. Its push into Google and whether
+ * it is late come from other answers than the exchange's.
  */
 export function ExchangeMarkers({
   exchange,
@@ -46,7 +45,6 @@ export function ExchangeMarkers({
   )
 }
 
-/** « En retard » with a red edge, on what is late. */
 export function LateMarker() {
   const { t } = useTranslation()
 
@@ -57,10 +55,7 @@ export function LateMarker() {
   )
 }
 
-/**
- * The campaign an exchange was logged in, by its current name in Campaigns (ADR 0145). It says the campaign is
- * erased once the operations erased it (ADR 0152).
- */
+/** By the campaign's current name in Campaigns (ADR 0145, 0152). */
 export function CampaignMarker({ name }: { name?: string | null }) {
   const { t } = useTranslation()
 
@@ -75,10 +70,7 @@ export function CampaignMarker({ name }: { name?: string | null }) {
   )
 }
 
-/**
- * « À rattacher » on an exchange whose contact waits to be attached to an organization (ADR 0146). On a coloured pill,
- * the class names write it in the pill's colour.
- */
+/** ADR 0146. */
 export function ToAttachMarker({
   exchange,
   className,
@@ -96,7 +88,7 @@ export function ToAttachMarker({
   )
 }
 
-/** A red outline on an exchange whose contact is forgotten, while its text or its files may hold their personal data. */
+/** While the forgotten contact's text or files may hold their personal data. */
 export function ToRedactMarker() {
   const { t } = useTranslation()
 
@@ -107,7 +99,6 @@ export function ToRedactMarker() {
   )
 }
 
-/** Gmail's logo on an exchange imported from Gmail. */
 export function GmailMarker() {
   const { t } = useTranslation()
 
@@ -118,7 +109,6 @@ export function GmailMarker() {
   )
 }
 
-/** A link on an exchange that its contact booked through its holder's public link. */
 export function BookedByLinkMarker() {
   const { t } = useTranslation()
 
@@ -134,7 +124,7 @@ export function BookedByLinkMarker() {
   )
 }
 
-/** « IA » on what an AI created for the member through the MCP server. Prospecter never knows which AI (ADR 0226). */
+/** Prospecter never knows which AI (ADR 0226). */
 export function AIMarker() {
   const { t } = useTranslation()
 

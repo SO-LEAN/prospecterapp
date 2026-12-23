@@ -2,15 +2,13 @@ import { useTranslation } from 'react-i18next'
 import { FilterToggle } from '@/shared/ui/filter-toggle'
 import { TEMPERATURES, type Temperature, TemperatureBadge } from '@/shared/ui/temperature-badge'
 
-/** The temperatures the address names, separated by commas. It ignores a name that is no temperature. */
+/** It ignores a name that is no temperature. */
 export const chosenTemperaturesIn = (temperature: string | undefined): Temperature[] =>
   TEMPERATURES.filter((each) => temperature?.split(',').includes(each))
 
-/** The temperatures as the address and the search name them, or nothing when none is chosen. */
 export const searchOfTemperatures = (temperatures: Temperature[]) =>
   temperatures.length === 0 ? undefined : temperatures.join(',')
 
-/** Keeps only what has the temperatures chosen, one or more, or lists everything when none is. */
 export function TemperatureFilter({
   chosen,
   onChange,

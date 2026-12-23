@@ -6,14 +6,11 @@ import { Button } from './button'
 import { Input } from './input'
 
 type Props = Omit<React.ComponentProps<'input'>, 'type' | 'className'> & {
-  /** The field's label, which names the button that shows or hides it. */
+  /** It also names the button that shows or hides the password. */
   label: string
 }
 
-/**
- * A password field whose button shows what was typed, so the member reads it back, then hides it again. The button
- * sits over the field's right end, centred, so its larger target on a phone overflows the field evenly.
- */
+/** The button sits over the field's right end, centred, so that its larger target on a phone overflows the field evenly. */
 export function PasswordInput({ label, ...props }: Props) {
   const { t } = useTranslation()
   const [shown, setShown] = useState(false)

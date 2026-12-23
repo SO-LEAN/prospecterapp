@@ -12,10 +12,7 @@ type Props = {
   className?: string
 }
 
-/**
- * A contact at a glance: their picture, or else their initials on their own tile, the same palette as the
- * organizations'. The name always stands beside it, so the picture says nothing more to a screen reader.
- */
+/** The name always stands beside it, so the picture says nothing more to a screen reader. */
 export function ContactAvatar({ id, name, pictureUrl, size, className }: Props) {
   return (
     <Avatar size={size} className={className}>

@@ -6,17 +6,13 @@ import { TypeTile } from './type-tile'
 
 type FollowUpExchange = components['schemas']['FollowUpExchangeResource']
 
-/** The last exchange done or missed: its channel's tile and its day, with how long ago it was. */
 export function LastExchange({ exchange }: { exchange?: FollowUpExchange | null }) {
   if (!exchange) return null
 
   return <ExchangeOnItsDay exchange={exchange} status="done" />
 }
 
-/**
- * The tile shows the channel. Screen readers hear the channel's name instead, since the follow-up does not give the
- * exchange's status.
- */
+/** Screen readers hear the channel's name, since the follow-up does not give the exchange's status. */
 export function ExchangeOnItsDay({
   exchange,
   status,
@@ -41,7 +37,7 @@ export function ExchangeOnItsDay({
   )
 }
 
-/** The day on its line, and how far it is from now below it, dimmed: the row keeps its height and its columns stay narrow. */
+/** The distance sits below the day, so that the row keeps its height and its columns stay narrow. */
 export function DayAndDistance({
   dateTime,
   day,

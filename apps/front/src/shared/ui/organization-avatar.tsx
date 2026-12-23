@@ -6,7 +6,6 @@ import { cn } from '@/shared/lib/utils'
 /** An organization not chosen yet has no id: its icon takes the accent. */
 type Props = { id?: string; name: string | null | undefined; logoUrl?: string | null; className?: string }
 
-/** An organization at a glance: its logo, or else its initials on its own tile. */
 export function OrganizationAvatar({ id, name, logoUrl, className }: Props) {
   const tile = !logoUrl && name && id ? tileOf(id) : 'bg-accent text-accent-foreground'
 

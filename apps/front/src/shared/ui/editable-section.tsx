@@ -11,32 +11,27 @@ type Props = {
   children: ReactNode
   editable: boolean
   editor: (close: () => void) => ReactNode
-  /** The anchor a link lands on. The page then scrolls the section into view. */
   id?: string
-  /** The editor opens in a dialog with this heading, for a form too wide for the section's column. */
+  /** For a form too wide for the section's column. */
   editInADialog?: Heading
   className?: string
 }
 
 type Heading = { title: string; description: string }
 
-/** How the member opened the editor: from an invitation that names its field, or from the section's edit button. */
 type Opening = { field?: string }
 
 const StartEditing = createContext<((field?: string) => void) | null>(null)
 
 const OpenedEditor = createContext<Opening | null>(null)
 
-/** Opens the enclosing section's editor on a field, or is null when that section offers no editing. */
+/** Null when the enclosing section offers no editing. */
 export const useStartEditing = () => use(StartEditing)
 
-/** How the enclosing section's editor was opened, or null outside an editable section. */
+/** Null outside an editable section. */
 export const useOpening = () => use(OpenedEditor)
 
-/**
- * A card that shows one part of a resource. When `editable`, its own small form changes that part in place.
- * `editable` means the API offers the action: its link is there.
- */
+/** `editable` means the API offers the action: its link is there. */
 export function EditableSection({ title, children, editable, editor, id, editInADialog, className }: Props) {
   const { t } = useTranslation()
   const [opening, setOpening] = useState<Opening | null>(null)

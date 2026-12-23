@@ -5,11 +5,9 @@ import { cn } from '@/shared/lib/utils'
 import { Button } from './button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from './dropdown-menu'
 
-/** A gesture as a button in its column, and as an item of the line's menu on a phone. */
 export type Gesture = { button: ReactNode; item: ReactNode }
 
 type Props = {
-  /** The name of the menu that holds the gestures on a phone. */
   label: string
   done?: ReactNode
   move?: Gesture
@@ -18,10 +16,8 @@ type Props = {
 }
 
 /**
- * A line's gestures, one column per intention, so that each gesture sits in the same place from one line to the next:
- * « Fait », then « Reporter » or « Déplacer », then « Manqué », then « Annulé » or « Supprimer ». A gesture the line does not
- * offer leaves its column empty. A phone keeps « Fait » at hand, and puts the other gestures in the line’s menu « ⋯ », whose
- * room stays empty on a line that offers no other gesture.
+ * One column per intention, so that each gesture sits in the same place from one line to the next. A phone keeps
+ * « Fait » at hand and puts the other gestures in the line's menu.
  */
 export function GestureColumns({ label, done, move, missed, last }: Props) {
   const onAPhone = useMatchesMedia(A_PHONE)
@@ -60,10 +56,7 @@ export function GestureColumns({ label, done, move, missed, last }: Props) {
   )
 }
 
-/**
- * Each column is as wide as its widest gesture: « Fait », « Déplacer », « Manqué », « Supprimer », and the menu « ⋯ » on a
- * phone. A gesture shows its key in its tooltip, not in the button.
- */
+/** A gesture shows its key in its tooltip, not in the button. */
 const WIDTHS = {
   done: 'w-20',
   move: 'w-28',

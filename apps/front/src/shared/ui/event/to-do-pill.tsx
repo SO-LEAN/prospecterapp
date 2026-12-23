@@ -17,11 +17,7 @@ const ICONS: Record<State, LucideIcon> = {
   late: TriangleAlert,
 }
 
-/**
- * A to-do in the calendar: a box with an amber edge while it is to do, filled and struck through once done. A late
- * one has a red edge, and says it is late. A screen where the member ticks it off gives the box that does it, drawn
- * in its place.
- */
+/** A screen where the member ticks it off gives the box that does it, drawn in its place. */
 export function ToDoPill({
   done,
   late = false,

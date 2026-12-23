@@ -11,10 +11,7 @@ type Props = {
   children: ReactElement<{ id?: string; 'aria-invalid'?: boolean; 'aria-describedby'?: string }>
 }
 
-/**
- * A label, a control, a hint and an error message, wired for screen readers. Its rows stay packed at its top when a
- * grid row stretches it to a taller neighbour's height.
- */
+/** Its rows stay packed at its top when a grid row stretches it to a taller neighbour's height. */
 export function Field({ label, error, hint, optional, className, children }: Props) {
   const id = useId()
   const descriptionId = `${id}-description`

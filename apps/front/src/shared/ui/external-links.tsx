@@ -7,7 +7,7 @@ export type ExternalLink = components['schemas']['ExternalLinkResource']
 
 const SCHEME_AND_WWW = /^https?:\/\/(?:www\.)?/i
 
-/** A tool's mark: its initials in its colour, not one of our tokens. */
+/** In the tool's colour, not one of our tokens. */
 function Initials({ name, initials, color }: { name: string; initials: string; color: string }) {
   return (
     <svg viewBox="0 0 24 24" className="size-4 shrink-0" role="img" aria-label={name}>
@@ -19,7 +19,6 @@ function Initials({ name, initials, color }: { name: string; initials: string; c
   )
 }
 
-/** A link's source mark: the tool that hosts the link, or the web for a tool Prospecter does not know. */
 function SourceMark({ source }: { source: string }) {
   const { t } = useTranslation()
 
@@ -40,10 +39,8 @@ function SourceMark({ source }: { source: string }) {
   }
 }
 
-/** A link's address for reading, without its scheme or `www.`. */
 export const shortAddress = (address: string) => address.replace(SCHEME_AND_WWW, '')
 
-/** A person's or an organization's links. Each opens in a new tab and shows its source's mark. Masked links show their stars. */
 export function ExternalLinks({ links, masked }: { links: ExternalLink[]; masked: boolean }) {
   if (masked) return links.map((link) => link.address).join(' ')
 

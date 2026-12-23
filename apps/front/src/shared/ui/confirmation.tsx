@@ -13,23 +13,18 @@ import {
 type Props = {
   open: boolean
   onOpenChange: (open: boolean) => void
-  /** The question, which names the gesture and what it acts on. */
+  /** Names the gesture and what it acts on. */
   title: string
-  /** What follows once confirmed. */
   description: string
-  /** The button that gives up. */
   keep: string
-  /** The button that confirms, which names the gesture. */
+  /** Names the gesture. */
   confirm: string
   onConfirm: () => void
-  /** The gesture's details, such as who cancelled an exchange. */
+  /** Such as who cancelled an exchange. */
   children?: ReactNode
 }
 
-/**
- * Asks the member to confirm a destructive gesture. It opens with the focus on the button that confirms, so Enter
- * confirms and Escape gives up.
- */
+/** The focus opens on the button that confirms, so Enter confirms and Escape gives up. */
 export function Confirmation({
   open,
   onOpenChange,

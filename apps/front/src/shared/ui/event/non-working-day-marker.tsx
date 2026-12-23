@@ -8,16 +8,12 @@ import { Badge } from '@/shared/ui/badge'
 import { MARKER } from './markers'
 
 type Props = {
-  /** The exchange's moment, as the API writes it. */
+  /** As the API writes it. */
   moment: string
-  /** The public holidays of the account's region. */
   calendar: SalesCalendar
 }
 
-/**
- * « dimanche, jour non ouvré » on an exchange planned on a weekend day or a public holiday of the account's region. A
- * bridge or a school holiday is still a working day. It warns in context: nothing is refused on it.
- */
+/** A bridge or a school holiday is still a working day. It warns in context: nothing is refused on it. */
 export function NonWorkingDayMarker({ moment, calendar }: Props) {
   const { t } = useTranslation()
   const day = new Date(moment)

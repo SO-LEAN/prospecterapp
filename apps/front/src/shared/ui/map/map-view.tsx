@@ -23,7 +23,7 @@ const WHOLE_FRANCE = { longitude: 2.35, latitude: 46.6, zoom: 4.5 }
 const preventTheMapFromClosingThePopup = (event: MarkerEvent<MouseEvent>) =>
   event.originalEvent.stopPropagation()
 
-/** The texts that MapLibre shows or announces on our maps, keyed by MapLibre's ids (its `src/ui/default_locale.ts`). */
+/** Keyed by MapLibre's ids (its `src/ui/default_locale.ts`). */
 function mapLibreTextsIn(t: TFunction) {
   return {
     'Map.Title': t('map.title'),
@@ -39,7 +39,7 @@ function mapLibreTextsIn(t: TFunction) {
 
 type Props = { markers: MapMarker[]; zoom?: number; renderPopup?: (marker: MapMarker) => ReactNode }
 
-/** The view that shows every marker: around the only one, or the bounds of them all, or else the whole of France. */
+/** Around the only marker, or the bounds of them all, or else the whole of France. */
 function framingOf(markers: MapMarker[], zoom: number) {
   if (markers.length <= 1) {
     const [first] = markers
@@ -56,11 +56,9 @@ function framingOf(markers: MapMarker[], zoom: number) {
   }
 }
 
-/** What the markers' framing depends on: who they are, and where. */
 const placesOf = (markers: MapMarker[]) =>
   markers.map(({ id, longitude, latitude }) => `${id}@${longitude},${latitude}`).join(' ')
 
-/** The map frames its markers when it opens. Once they change, it frames them again. */
 function useFramedOn(markers: MapMarker[], zoom: number, mapRef: RefObject<MapRef | null>) {
   const framedOn = useRef(placesOf(markers))
 

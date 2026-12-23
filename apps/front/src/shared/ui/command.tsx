@@ -3,7 +3,7 @@ import { SearchIcon } from 'lucide-react'
 import type * as React from 'react'
 import { cn } from '@/shared/lib/utils'
 
-/** A list driven by the keyboard: the arrows move through its items, Enter chooses one (cmdk). */
+/** cmdk. */
 function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
   return (
     <CommandPrimitive
@@ -43,7 +43,6 @@ function CommandList({ className, ...props }: React.ComponentProps<typeof Comman
   )
 }
 
-/** A section of the list, named by its heading. */
 function CommandGroup({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Group>) {
   return (
     <CommandPrimitive.Group
@@ -57,7 +56,6 @@ function CommandGroup({ className, ...props }: React.ComponentProps<typeof Comma
   )
 }
 
-/** An item: the arrows select it, Enter or a click chooses it. */
 function CommandItem({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Item>) {
   return (
     <CommandPrimitive.Item

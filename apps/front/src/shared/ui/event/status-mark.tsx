@@ -15,10 +15,7 @@ const ICONS: Record<Mark, LucideIcon> = {
   late: TriangleAlert,
 }
 
-/**
- * What became of an exchange, as an icon that screen readers say, so that its colour never says it alone. A late
- * exchange says it is late, whatever its status.
- */
+/** Screen readers say the icon, so that its colour never says it alone. A late exchange says it is late, whatever its status. */
 export function StatusMark({
   status,
   late = false,

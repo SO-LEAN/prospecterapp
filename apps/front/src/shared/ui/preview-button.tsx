@@ -5,22 +5,21 @@ import { Button } from '@/shared/ui/button'
 import { THE_BUTTON_SLOT, Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 
 /**
- * The preview button's tooltip shows on hover only. The keys move the focus from row to row, where a tooltip would
- * cover the next rows and take Escape from the preview. Its name already says what it does to a screen reader.
+ * The keys move the focus from row to row, where a tooltip would cover the next rows and take Escape from the
+ * preview. Its name already says what it does to a screen reader.
  */
 const keepTheTooltipClosed = (event: FocusEvent) => event.preventDefault()
 
 type Props = {
   previewing: Previewing
-  /** What the button does for its row, for a screen reader: « Aperçu de Safran SA ». */
+  /** « Aperçu de Safran SA ». */
   label: string
-  /** What its tooltip says: « Aperçu ». */
+  /** « Aperçu ». */
   tooltip: string
-  /** Whether the button is in the tab order: a table may keep only its active row's controls there. */
+  /** A table may keep only its active row's controls in the tab order. */
   tabIndex?: number
 }
 
-/** A row's preview button, which holds the row's focus, answers its keys, and stays pressed while its row is previewed. */
 export function PreviewButton({ previewing, label, tooltip, tabIndex }: Props) {
   return (
     <Tooltip>
