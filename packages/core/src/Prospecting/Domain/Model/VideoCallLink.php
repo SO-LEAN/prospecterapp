@@ -6,9 +6,6 @@ namespace Prospecter\Core\Prospecting\Domain\Model;
 
 use Prospecter\Core\Prospecting\Domain\Exception\InvalidVideoCallLink;
 
-/**
- * The web address that joins a video call, on Meet, Teams, Zoom or any other service.
- */
 final readonly class VideoCallLink
 {
     private const array WEB_SCHEMES = ['http', 'https'];
@@ -24,8 +21,6 @@ final readonly class VideoCallLink
     }
 
     /**
-     * A blank link is none. A member may add it after planning the video call.
-     *
      * @throws InvalidVideoCallLink
      */
     public static function orNone(?string $url): ?self

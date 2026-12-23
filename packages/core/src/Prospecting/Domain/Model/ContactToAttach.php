@@ -21,12 +21,6 @@ use Prospecter\Core\SharedKernel\Domain\Exception\NotPossibleInItsState;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Aggregate root: a contact of the account that no organization names yet. The person took a meeting with a member
- * before anyone knew whom they work for (ADR 0146). The member who meets them holds them, with their exchanges and
- * to-dos, until someone attaches them to an organization. A contact who is never attached is erased from the start of
- * the 30th day after their last meeting. That day is read on the clock the meeting was given in.
- */
 final class ContactToAttach implements ReleasesEvents
 {
     use RecordsEvents;
@@ -46,9 +40,7 @@ final class ContactToAttach implements ReleasesEvents
         $this->modifiedAt = $createdAt;
     }
 
-    /**
-     * The meeting's clock is kept, because the erasure's day is read on it.
-     */
+    /** The meeting's clock is kept, because the erasure's day is read on it (ADR 0146). */
     public static function metBy(Prospector $holder, ContactId $contact, \DateTimeImmutable $meeting, \DateTimeImmutable $at): self
     {
         $toAttach = new self($contact, $holder->accountId, $holder->id, $meeting, $meeting->getTimezone(), $at);
@@ -77,9 +69,6 @@ final class ContactToAttach implements ReleasesEvents
         return $at >= UnattachedErasure::from($this->lastMeetingAt, $this->clock);
     }
 
-    /**
-     * A meeting after the last one pushes the erasure back. An earlier one changes nothing.
-     */
     public function meetAgainAt(\DateTimeImmutable $meeting, \DateTimeImmutable $at): void
     {
         if ($meeting <= $this->lastMeetingAt) {
@@ -91,10 +80,6 @@ final class ContactToAttach implements ReleasesEvents
         $this->recordThat(new ContactToAttachMetAgain($this->accountId, $this->holder, $this->id, $at));
     }
 
-    /**
-     * The contact booked through another member's public link. From then on, that member meets and holds them. What
-     * the former holder logged with them stays the former holder's (ADR 0164).
-     */
     public function handOverTo(Prospector $holder, \DateTimeImmutable $meeting, \DateTimeImmutable $at): void
     {
         $this->holder = $holder->id;
@@ -103,10 +88,6 @@ final class ContactToAttach implements ReleasesEvents
         $this->recordThat(new ContactToAttachHandedOver($this->accountId, $holder->id, $this->id, $at));
     }
 
-    /**
-     * Their holder was removed from the account: the administrator who removed them holds the contact from then on. The
-     * erasure keeps its day.
-     */
     public function passOnTo(Prospector $holder, \DateTimeImmutable $at): void
     {
         $this->holder = $holder->id;
@@ -115,9 +96,6 @@ final class ContactToAttach implements ReleasesEvents
     }
 
     /**
-     * Its holder hands them to a colleague, who follows them better or takes over their sector. The colleague manages
-     * personal data, as every holder does (ADR 0146). What the holder planned with them stays the holder's.
-     *
      * @throws ContactToAttachOfAnother
      * @throws NotAColleague
      * @throws ColleagueWithoutPersonalData
@@ -146,8 +124,6 @@ final class ContactToAttach implements ReleasesEvents
     }
 
     /**
-     * Its holder, the member who collected the contact, erases them because nobody attached them in time.
-     *
      * @throws NotPossibleInItsState
      */
     public function eraseLeftUnattached(\DateTimeImmutable $at): void
@@ -160,9 +136,6 @@ final class ContactToAttach implements ReleasesEvents
         $this->recordThat(new UnattachedContactErased($this->accountId, $this->holder, $this->id, $at));
     }
 
-    /**
-     * A member erased their person in PersonalData: whoever holds them, they are no longer to attach.
-     */
     public function forget(MemberId $by, \DateTimeImmutable $at): void
     {
         $this->recordThat(new ContactToAttachForgotten($this->accountId, $by, $this->id, $at));

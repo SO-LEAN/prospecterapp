@@ -6,10 +6,6 @@ namespace Prospecter\Core\Prospecting\Domain\Model;
 
 use Prospecter\Core\Prospecting\Domain\Exception\ReferenceNotOfTheChannel;
 
-/**
- * Where a logged message was read, as an AI gives it: an e-mail's `Message-ID`, or a LinkedIn message's
- * conversation. It decides how the exchange is fingerprinted. Prospecter does not keep it (ADR 0166).
- */
 final readonly class MessageReference
 {
     private const string THREAD = '#linkedin\.com/messaging/thread/(?<id>[^/?\#\s]+)#i';
@@ -19,8 +15,6 @@ final readonly class MessageReference
     }
 
     /**
-     * A blank value counts as none.
-     *
      * @throws ReferenceNotOfTheChannel
      */
     public static function of(Channel $channel, ?string $messageId, ?string $linkedInConversation): self
@@ -32,9 +26,6 @@ final readonly class MessageReference
         return $reference;
     }
 
-    /**
-     * A member logged the exchange by hand, or an AI logged it without reading a message.
-     */
     public static function none(): self
     {
         return new self(null, null);
@@ -47,9 +38,7 @@ final readonly class MessageReference
         return $messageId->isMissing() ? null : $messageId;
     }
 
-    /**
-     * A conversation's identifier, given bare or as its thread's address, `linkedin.com/messaging/thread/<id>/`.
-     */
+    /** Given bare or as its thread's address, `linkedin.com/messaging/thread/<id>/`. */
     private static function conversationIn(?string $given): ?string
     {
         $conversation = preg_match(self::THREAD, (string) $given, $thread) ? $thread['id'] : trim((string) $given);

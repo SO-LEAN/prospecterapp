@@ -6,9 +6,6 @@ namespace Prospecter\Core\Prospecting\Domain\Model;
 
 use Prospecter\Core\Prospecting\Domain\Exception\DurationOutOfRange;
 
-/**
- * How long a planned exchange lasts, in minutes.
- */
 final readonly class Duration
 {
     public const int SHORTEST = 5;
@@ -26,8 +23,6 @@ final readonly class Duration
     }
 
     /**
-     * Half an hour when no duration is given.
-     *
      * @throws DurationOutOfRange
      */
     public static function inMinutes(?int $minutes): self

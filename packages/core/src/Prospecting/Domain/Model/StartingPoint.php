@@ -9,10 +9,6 @@ use Prospecter\Core\SharedKernel\Domain\Contact\Address;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
 use Prospecter\Core\SharedKernel\Domain\Location\Location;
 
-/**
- * What an organization starts with when the account starts prospecting it: what the prospector knows about it, where the
- * geocoder places its address, and the holding it belongs to.
- */
 final readonly class StartingPoint
 {
     public function __construct(

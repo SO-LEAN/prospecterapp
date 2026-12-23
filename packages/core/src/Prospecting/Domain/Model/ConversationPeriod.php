@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Domain\Model;
 
-/**
- * The moments a last conversation falls between to give a temperature: from `since`, included, to `before`, excluded.
- * None of them leaves that side open.
- */
+/** From `since`, included, to `before`, excluded. */
 final readonly class ConversationPeriod
 {
     public function __construct(

@@ -17,10 +17,6 @@ use Prospecter\Core\SharedKernel\Domain\Link\NotAWebAddress;
 use Prospecter\Core\SharedKernel\Domain\Link\ReferenceOfAnotherKind;
 use Prospecter\Core\SharedKernel\Domain\Link\UnrecognizedPage;
 
-/**
- * What a client knows about an organization, to fill what it lacks (ADR 0177). Each part is optional. It may hold
- * more links than the five an organization holds.
- */
 final readonly class OrganizationSupplement
 {
     /**
@@ -36,7 +32,7 @@ final readonly class OrganizationSupplement
     }
 
     /**
-     * @param list<string> $links the addresses of its links
+     * @param list<string> $links
      *
      * @throws InvalidSiret|NotAWebAddress|ReferenceOfAnotherKind|UnrecognizedPage|InvalidWebsite|InvalidEmail|InvalidPhoneNumber
      */

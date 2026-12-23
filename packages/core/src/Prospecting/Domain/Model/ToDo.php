@@ -22,13 +22,6 @@ use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Aggregate root: work a prospector has to prepare for a contact or an organization, without them present. It is due
- * on a day (ADR 0113). Its author, the member who logged it, holds it until they transfer its contact to a colleague.
- * Its text may hold personal data. Like an exchange, it is kept for the organizations the contact is part of when it is
- * logged, or for the organization itself. It lives as long as one of them is prospected. Unlike an exchange, it is
- * erased with its contact.
- */
 final class ToDo implements ReleasesEvents
 {
     use RecordsEvents;
@@ -57,9 +50,6 @@ final class ToDo implements ReleasesEvents
     }
 
     /**
-     * Like an exchange, the to-do is kept for its correspondent's current organizations. These are the organizations
-     * the contact is part of, or the organization itself.
-     *
      * @throws ToDoWithoutText
      */
     public static function noted(Gesture $gesture, ToDoId $id, ContactCorrespondent|OrganizationCorrespondent $correspondent, Task $task): self
@@ -95,9 +85,6 @@ final class ToDo implements ReleasesEvents
         return [] !== $this->keptFor;
     }
 
-    /**
-     * A member attached its contact to an organization. From now on, that organization keeps the to-do (ADR 0146).
-     */
     public function keepFor(OrganizationId $organization, MemberId $by, \DateTimeImmutable $at): void
     {
         $this->keptFor = [$organization];
@@ -105,10 +92,6 @@ final class ToDo implements ReleasesEvents
         $this->recordThat(new ToDoKeptFor($this->accountId, $by, $this->id, $organization, $at));
     }
 
-    /**
-     * Its holder transferred its contact to a colleague. The colleague holds the to-do from then on, while it is still
-     * to do. A done to-do stays with the member who did it, and a to-do another member holds stays theirs.
-     */
     public function transferTo(MemberId $colleague, MemberId $by, \DateTimeImmutable $at): void
     {
         if (!$this->isStillToDoBy($by)) {
@@ -159,19 +142,12 @@ final class ToDo implements ReleasesEvents
         $this->recordThat(new ToDoUnticked($this->accountId, $by, $this->id, $at));
     }
 
-    /**
-     * The to-do is erased everywhere once the repository removes it.
-     */
     public function erase(MemberId $by, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(ToDoIntent::EraseToDo);
         $this->recordThat(new ToDoErased($this->accountId, $by, $this->id, $at, $this->keptFor));
     }
 
-    /**
-     * The account stopped prospecting this organization. A to-do that no organization keeps any more must not stay
-     * (ToDoLeftWithoutOrganization). An organization that no longer keeps it changes nothing.
-     */
     public function stopKeepingFor(OrganizationId $organization, MemberId $by, \DateTimeImmutable $at): void
     {
         if (!array_any($this->keptFor, $organization->equals(...))) {

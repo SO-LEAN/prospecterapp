@@ -8,9 +8,6 @@ use Prospecter\Core\Prospecting\Domain\Exception\CampaignNotRunning;
 use Prospecter\Core\Prospecting\Domain\Exception\RecipientAlreadyProcessed;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownRecipient;
 
-/**
- * A campaign's recipient. The exchange is kept for the contact's organizations and for its campaign (ADR 0145).
- */
 final readonly class RecipientCorrespondent extends Correspondent
 {
     /**
@@ -22,8 +19,6 @@ final readonly class RecipientCorrespondent extends Correspondent
     }
 
     /**
-     * The recipient must still be pending in a running campaign.
-     *
      * @throws CampaignNotRunning|UnknownRecipient|RecipientAlreadyProcessed
      */
     #[\Override]

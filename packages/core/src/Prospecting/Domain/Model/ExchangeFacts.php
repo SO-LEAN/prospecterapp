@@ -9,12 +9,6 @@ use Prospecter\Core\Prospecting\Domain\Exception\ChannelNotPlanned;
 use Prospecter\Core\Prospecting\Domain\Exception\LinkOnlyForAVideoCall;
 use Prospecter\Core\Prospecting\Domain\Exception\PlaceOnlyForAMeeting;
 
-/**
- * What happened between the prospector and the contact in the real world, or what they agreed on. A planned
- * exchange has a moment and a duration. A meeting has a place, written freely. A video call has the link that joins
- * it. While it has none, it may request one from its holder's calendar (ADR 0137). An email's subject, if any, is in
- * the text.
- */
 final readonly class ExchangeFacts
 {
     public ?string $text;
@@ -41,8 +35,6 @@ final readonly class ExchangeFacts
     }
 
     /**
-     * Only a call, a meeting or a video call can be missed.
-     *
      * @throws ChannelNotMissed
      */
     public function ensureMissable(ExchangeStatus $outcome): void
@@ -72,9 +64,6 @@ final readonly class ExchangeFacts
     }
 
     /**
-     * The prospector agreed on these facts with the contact, on their own initiative. The text is the agenda.
-     * withVenue() gives the place or the link. askingALink() requests a link.
-     *
      * @throws ChannelNotPlanned
      */
     public static function planned(Channel $channel, \DateTimeImmutable $at, Duration $duration, ?string $agenda): self
@@ -87,8 +76,6 @@ final readonly class ExchangeFacts
     }
 
     /**
-     * A video call without a link requests one from its holder's calendar (ADR 0137).
-     *
      * @throws LinkOnlyForAVideoCall
      */
     public function askingALink(): self
@@ -101,9 +88,6 @@ final readonly class ExchangeFacts
         return new self($this->channel, $this->direction, $this->occurredAt, $text, $this->duration, $this->place, $this->link, $this->linkRequested);
     }
 
-    /**
-     * The facts as the exchange took place: the moment it did, what was said, and where it was held.
-     */
     public function happened(\DateTimeImmutable $at, ?string $report): self
     {
         return new self($this->channel, $this->direction, $at, $report, $this->duration, $this->place, $this->link, $this->linkRequested);
@@ -115,8 +99,6 @@ final readonly class ExchangeFacts
     }
 
     /**
-     * A link given ends the request for one.
-     *
      * @throws PlaceOnlyForAMeeting|LinkOnlyForAVideoCall
      */
     public function withVenue(?string $place, ?VideoCallLink $link): self
@@ -124,10 +106,6 @@ final readonly class ExchangeFacts
         return new self($this->channel, $this->direction, $this->occurredAt, $this->text, $this->duration, $place, $link, $this->linkRequested);
     }
 
-    /**
-     * When the facts are corrected as a whole, they keep the exchange's place, its link, or its link request, while
-     * their channel still has one.
-     */
     public function keepingTheVenueOf(self $former): self
     {
         $joinedByALink = $this->channel->isJoinedByALink();
