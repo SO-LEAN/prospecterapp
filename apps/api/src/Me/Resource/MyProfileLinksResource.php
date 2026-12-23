@@ -7,10 +7,6 @@ namespace App\Me\Resource;
 use App\Shared\Resource\LinkResource;
 use App\Shared\Resource\Offers;
 
-/**
- * The links PersonalData offers on my profile. My account's composition copies them into `AccountLinksResource`
- * (ADR 0217).
- */
 final readonly class MyProfileLinksResource
 {
     public function __construct(

@@ -6,10 +6,6 @@ namespace App\Me\Resource;
 
 use OpenApi\Attributes as OA;
 
-/**
- * One zone's school holidays, as the National Education publishes them: from their first day until the day
- * school starts again, that day excluded.
- */
 final readonly class SchoolHolidaysResource
 {
     public function __construct(

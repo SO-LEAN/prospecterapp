@@ -8,11 +8,6 @@ use App\Shared\Resource\LinkResource;
 use App\Shared\Resource\Offers;
 use OpenApi\Attributes as OA;
 
-/**
- * One link per intent that the signed-in user may carry out on their account now, one per creation their roles allow
- * (ADR 0250), one per section their roles let them reach, and the template of each record they may read (ADR 0251).
- * A link is absent when they may not.
- */
 final readonly class AccountLinksResource
 {
     public function __construct(

@@ -8,9 +8,6 @@ use App\Shared\Resource\LinkResource;
 use App\Shared\Resource\Offers;
 use OpenApi\Attributes as OA;
 
-/**
- * The sections my roles let me reach. My account's composition copies them into `AccountLinksResource` (ADR 0251).
- */
 final readonly class MySectionLinksResource
 {
     public function __construct(

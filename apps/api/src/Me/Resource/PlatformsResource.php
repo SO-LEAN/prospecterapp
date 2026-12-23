@@ -6,9 +6,6 @@ namespace App\Me\Resource;
 
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-/**
- * My prospecting platforms, in my order. A PATCH replaces them as a whole.
- */
 final readonly class PlatformsResource
 {
     /**

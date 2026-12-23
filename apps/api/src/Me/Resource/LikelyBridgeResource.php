@@ -6,9 +6,6 @@ namespace App\Me\Resource;
 
 use OpenApi\Attributes as OA;
 
-/**
- * A likely bridge: a working day between a public holiday and a weekend, with that holiday.
- */
 final readonly class LikelyBridgeResource
 {
     public function __construct(

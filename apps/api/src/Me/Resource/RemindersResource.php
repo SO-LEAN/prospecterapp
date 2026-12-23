@@ -7,9 +7,6 @@ namespace App\Me\Resource;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-/**
- * Whether I am reminded of my planned exchanges, and how many minutes before. A PATCH changes them as a whole.
- */
 final readonly class RemindersResource
 {
     public function __construct(

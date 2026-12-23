@@ -6,9 +6,6 @@ namespace App\Me\Resource;
 
 use OpenApi\Attributes as OA;
 
-/**
- * A public holiday on its day. A regional holiday applies only in Alsace-Moselle.
- */
 final readonly class PublicHolidayResource
 {
     public const array HOLIDAYS = ['newYearsDay', 'goodFriday', 'easterMonday', 'labourDay', 'victoryInEurope', 'ascension', 'whitMonday', 'bastilleDay', 'assumption', 'allSaints', 'armistice', 'christmas', 'saintStephensDay'];
