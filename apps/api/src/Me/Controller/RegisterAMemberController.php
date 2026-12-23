@@ -24,11 +24,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-/**
- * An administrator invites a member into their account (ADR 0075). Cognito keeps the email a newcomer will sign in
- * with, then the core registers the newcomer, or brings back the removed member who signs in with it. Cognito then
- * lets the member sign in again and emails them a code to choose their password, as for a forgotten one.
- */
 #[OA\Tag('My account')]
 #[IsGranted('ROLE_USER')]
 final readonly class RegisterAMemberController
@@ -82,9 +77,6 @@ final readonly class RegisterAMemberController
         }
     }
 
-    /**
-     * A member brought back signs in again. Each invited member chooses their password with the code emailed.
-     */
     private function invite(string $memberId): void
     {
         $this->credentials->letSignInAgain($memberId);

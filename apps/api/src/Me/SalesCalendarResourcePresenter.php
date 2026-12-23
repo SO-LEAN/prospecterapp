@@ -16,9 +16,6 @@ use Prospecter\Core\Accounts\Application\SalesCalendar\MySalesCalendar;
 use Prospecter\Core\Accounts\Application\SalesCalendar\SchoolHolidaysInCalendar;
 use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\ViewMySalesCalendarOutput;
 
-/**
- * Presents my sales calendar as the API shows it. Each call builds its own presenter (ADR 0085).
- */
 final class SalesCalendarResourcePresenter implements ViewMySalesCalendarOutput
 {
     public private(set) SalesCalendarResource $resource;

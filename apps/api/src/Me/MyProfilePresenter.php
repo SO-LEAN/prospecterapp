@@ -10,10 +10,6 @@ use App\Shared\Resource\LinkResource;
 use Prospecter\Core\PersonalData\Application\Person\ViewPerson\ViewPersonOutput;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 
-/**
- * Presents what PersonalData shows of my profile: my card, and a link per intent it offers me. One presenter serves one
- * call (ADR 0085).
- */
 final class MyProfilePresenter implements ViewPersonOutput
 {
     private const array ROUTES = [

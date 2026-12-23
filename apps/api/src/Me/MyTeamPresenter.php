@@ -12,10 +12,6 @@ use Prospecter\Core\Accounts\Application\Member\MyTeam;
 use Prospecter\Core\Accounts\Application\Member\Teammate;
 use Prospecter\Core\Accounts\Application\Member\ViewMyTeam\ViewMyTeamOutput;
 
-/**
- * Presents what Accounts shows of my team: its members, and a link per intent it offers me on it. One presenter serves
- * one call (ADR 0085).
- */
 final class MyTeamPresenter implements ViewMyTeamOutput
 {
     private const string CHANGE_ROLES = 'ChangeAMembersRoles';

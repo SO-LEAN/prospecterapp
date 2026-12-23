@@ -10,10 +10,6 @@ use Prospecter\Core\Accounts\Application\Reminders\ViewMyReminders\ViewMyReminde
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads my reminders as the API shows them. A command returns nothing, so a controller calls this reader after a
- * command to answer with the fresh resource.
- */
 final readonly class MyRemindersReader
 {
     public function __construct(

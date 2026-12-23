@@ -10,10 +10,6 @@ use App\Shared\Resource\LinkResource;
 use Prospecter\Core\Accounts\Application\Account\MyAccount;
 use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\ViewMyAccountOutput;
 
-/**
- * Presents what Accounts shows of my account: my membership, and a link per intent it offers me on my organization. One
- * presenter serves one call (ADR 0085).
- */
 final class MyOrganizationPresenter implements ViewMyAccountOutput
 {
     private const array ROUTES = [

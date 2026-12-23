@@ -10,10 +10,6 @@ use Prospecter\Core\Accounts\Application\Platforms\ViewMyPlatforms\ViewMyPlatfor
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads my prospecting platforms as the API shows them. A command returns nothing, so a controller calls this reader
- * after a command to answer with the fresh resource.
- */
 final readonly class MyPlatformsReader
 {
     public function __construct(

@@ -14,10 +14,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
-/**
- * Composes a member's removal (ADR 0217). Prospecting counts what they still have in progress in my account only when
- * Accounts offers me their removal.
- */
 final readonly class MemberRemovalComposition
 {
     private const string REMOVE = 'RemoveAMember';

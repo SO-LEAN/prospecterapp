@@ -10,13 +10,8 @@ use App\Security\User;
 use App\Shared\Links;
 use App\Shared\Resource\LinkResource;
 
-/**
- * The sections my account leads me to, each under the roles its controller requires (ADR 0251). A link only says that
- * I may reach the section (ADR 0254).
- */
 final readonly class MySections
 {
-    /** Each section's route, with the roles its controller requires. */
     private const array SECTIONS = [
         'dashboard' => ['api_dashboard', ['ROLE_PROSPECTOR']],
         'organizations' => ['api_organizations_search', ['ROLE_PROSPECTOR']],

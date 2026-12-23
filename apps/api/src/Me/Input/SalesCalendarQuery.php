@@ -7,9 +7,6 @@ namespace App\Me\Input;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * The period of a sales calendar: a year, or one of its months.
- */
 final readonly class SalesCalendarQuery
 {
     public function __construct(

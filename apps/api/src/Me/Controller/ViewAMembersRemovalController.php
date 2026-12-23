@@ -17,9 +17,6 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-/**
- * An administrator reads what a member still has in progress before removing them (ADR 0075).
- */
 #[OA\Tag('My account')]
 #[IsGranted('ROLE_USER')]
 final readonly class ViewAMembersRemovalController

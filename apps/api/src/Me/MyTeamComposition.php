@@ -19,11 +19,6 @@ use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Composes my team (ADR 0217). Accounts reads the members of my account, their roles and what I may do on my team
- * (`MyTeamPresenter`). PersonalData reads their profiles, as I may read them, in one call. The parts are joined by the
- * persons' ids.
- */
 final readonly class MyTeamComposition
 {
     public function __construct(

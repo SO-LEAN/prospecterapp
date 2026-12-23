@@ -10,13 +10,8 @@ use App\Security\User;
 use App\Shared\Links;
 use App\Shared\Resource\LinkResource;
 
-/**
- * The creations my account offers me, each under the roles its controller requires (ADR 0250). Their collections offer
- * them too.
- */
 final readonly class MyCreations
 {
-    /** Each creation's link name, with its route and the roles its controller requires. */
     private const array CREATIONS = [
         'startProspecting' => ['api_organizations_start_prospecting', ['ROLE_PROSPECTOR']],
         'collect' => ['api_contacts_collect', ['ROLE_PROSPECTOR', User::PERSONAL_DATA]],
