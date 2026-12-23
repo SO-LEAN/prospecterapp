@@ -10,10 +10,7 @@ use Prospecter\Core\Accounts\Application\Port\SynchronizedSchoolHolidays;
 use Prospecter\Core\Accounts\Application\SalesCalendar\RenewSchoolHolidays\RenewSchoolHolidays;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * Takes the school holidays from the National Education again once the last ones are six months old. An instance's
- * daily schedule runs it. A National Education that does not answer fails the task, and the next day tries again.
- */
+/** When the National Education does not answer, the task fails and runs again the next day. */
 final readonly class SchoolHolidaysRenewer implements ScheduledTask
 {
     public function __construct(

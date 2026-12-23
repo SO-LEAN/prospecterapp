@@ -15,8 +15,7 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * Reads the school holidays of mainland France's zones from the National Education's open data
- * (data.education.gouv.fr, dataset `fr-en-calendrier-scolaire`). The service is free and needs no key.
+ * The National Education's open data service is free and needs no key.
  *
  * @see https://data.education.gouv.fr/explore/dataset/fr-en-calendrier-scolaire/
  */
@@ -35,7 +34,6 @@ final readonly class DataEducationSchoolCalendar implements SchoolCalendar
     /** One record per zone and holidays: the dataset repeats them for each académie. */
     private const string FIELDS = 'description,population,zones,start_date,end_date';
 
-    /** The holidays by the dataset's description. */
     private const array BREAKS = [
         'Vacances de la Toussaint' => SchoolBreak::AllSaints,
         'Vacances de Noël' => SchoolBreak::Christmas,
@@ -45,7 +43,6 @@ final readonly class DataEducationSchoolCalendar implements SchoolCalendar
         'Vacances d\'Été' => SchoolBreak::Summer,
     ];
 
-    /** The zones by the dataset's name. */
     private const array ZONES = [
         'Zone A' => SchoolZone::A,
         'Zone B' => SchoolZone::B,
