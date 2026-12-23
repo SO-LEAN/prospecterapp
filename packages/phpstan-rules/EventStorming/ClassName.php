@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\PHPStan\EventStorming;
 
-/**
- * Where a class of the core sits: its context, its module of Application, its short name.
- */
 final readonly class ClassName
 {
     private const string CORE = 'Prospecter\Core\\';
@@ -57,7 +54,7 @@ final readonly class ClassName
     }
 
     /**
-     * The facts another context publishes, which a projection keeps (ADR 0103, 0141).
+     * A projection keeps the facts another context publishes (ADR 0103, 0141).
      */
     public function isAFactRepository(): bool
     {

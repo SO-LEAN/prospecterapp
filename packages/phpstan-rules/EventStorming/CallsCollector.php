@@ -19,10 +19,6 @@ use PHPStan\Collectors\Collector;
 use PHPStan\Reflection\Php\PhpFunctionFromParserNodeReflection;
 
 /**
- * Reads, in each method, the methods it calls on the types it calls them on, and the objects it creates (Call), with
- * each call's result classes and argument classes, and the type of the calling method's first parameter at the call,
- * narrowed by the conditions the call runs under.
- *
  * @implements Collector<CallLike, list<array{caller: string, callerMethod: string, target: string, targetMethod: string, line: int, returns: list<string>, arguments: list<string>, firstParameter: list<string>}>>
  */
 final readonly class CallsCollector implements Collector

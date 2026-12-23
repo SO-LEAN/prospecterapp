@@ -1135,9 +1135,6 @@ final class ContextStormingTest extends TestCase
     }
 
     /**
-     * The member's booking page, its presenter holding its resource, which holds its links resource, each parameter
-     * of which declares the route it offers, and the controller of each route sending its command.
-     *
      * @param array<string, list<string>> $routes   the routes each link offers, by the links resource's parameter
      * @param array<string, string>       $optional the description of each link the resource may go without
      * @param array<string, list<string>> $holds    what the presenter, the resources and the links resources hold
@@ -1161,8 +1158,6 @@ final class ContextStormingTest extends TestCase
     }
 
     /**
-     * Booking a slot records the domain event, which its translator publishes to the other contexts.
-     *
      * @param list<ClassFacts> $classes
      * @param list<Call>       $calls
      */

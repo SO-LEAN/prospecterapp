@@ -10,9 +10,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Exception\NotAllowed;
 
-/**
- * Tells one context's event storming from the facts the analysis read in its code.
- */
 final readonly class ContextStorming
 {
     private const string COMMAND_HANDLER = CommandHandler::class;
@@ -37,7 +34,6 @@ final readonly class ContextStorming
 
     private const string SCHEDULE = 'schedule';
 
-    /** The short name of the delivery's interface of a daily task: the generator names no class of the delivery. */
     private const string SCHEDULED_TASK = 'ScheduledTask';
 
     private const string AUTHENTICATOR = 'AuthenticatorInterface';
@@ -114,8 +110,7 @@ final readonly class ContextStorming
     }
 
     /**
-     * A named constructor creates its aggregate when the use case saves it. It is an intention like the others (ADR
-     * 0043, 0228): the wall shows it even when it records no event.
+     * A named constructor is an intention like the others, even when it records no event (ADR 0043, 0228).
      */
     private function tellWhatItCreates(Board $board, Sticky $useCase, string $handler, string $context): void
     {
@@ -130,8 +125,8 @@ final readonly class ContextStorming
     }
 
     /**
-     * A removal through a repository is an intention too (ADR 0043, 0228). No method of the aggregate carries it. A
-     * removal that follows an intention of the use case on the same aggregate is told by that intention.
+     * A removal through a repository is an intention too, though no method of the aggregate carries it (ADR 0043,
+     * 0228).
      */
     private function tellWhatItRemoves(Board $board, Sticky $useCase, string $handler, string $context): void
     {
@@ -146,7 +141,7 @@ final readonly class ContextStorming
     }
 
     /**
-     * @return list<string> the aggregates the use case changes through their intentions, with an event or without
+     * @return list<string>
      */
     private function aggregatesItChanges(string $handler, string $context): array
     {
@@ -164,7 +159,7 @@ final readonly class ContextStorming
     }
 
     /**
-     * @return list<string> the classes the use case hands to a method of its context's repositories
+     * @return list<string>
      */
     private function classesItsRepositoriesTake(string $handler, string $method, string $context): array
     {
@@ -174,7 +169,7 @@ final readonly class ContextStorming
     }
 
     /**
-     * @return list<Reached> the calls of a method of its context's repositories that the use case reaches
+     * @return list<Reached>
      */
     private function repositoryCalls(string $handler, string $method, string $context): array
     {
@@ -182,9 +177,6 @@ final readonly class ContextStorming
     }
 
     /**
-     * The rights that a handler's intentions check: each access refusal (a NotAllowed) that they may raise, named after
-     * its class.
-     *
      * @return list<string>
      */
     private function rightsCheckedBy(string $handler, string $context): array
@@ -205,8 +197,7 @@ final readonly class ContextStorming
     }
 
     /**
-     * A method of an aggregate that returns nothing changes it, by command-query separation, whether it records an
-     * event or not.
+     * By command-query separation, a method that returns nothing changes its aggregate (ADR 0216).
      */
     private function changes(Reached $intention): bool
     {
@@ -214,11 +205,7 @@ final readonly class ContextStorming
     }
 
     /**
-     * Follows the calls from a method through the classes of the context the layer goes through, up to what is
-     * sought there, by default what that layer reaches: the intentions of the aggregates from the application, the
-     * events from the domain.
-     *
-     * @param (\Closure(ClassName, Call): bool)|null $sought
+     * @param (\Closure(ClassName, Call): bool)|null $sought  by default, what the layer reaches
      * @param array<string, true>                    $visited
      *
      * @return list<Reached>
@@ -257,9 +244,6 @@ final readonly class ContextStorming
     }
 
     /**
-     * The external systems a use case asks, through the ports its handler or the context's services it takes depend
-     * on.
-     *
      * @param array<string, true> $visited
      */
     private function tellWhatItAsks(Board $board, Sticky $useCase, ClassFacts $class, string $context, array $visited = []): void
@@ -278,9 +262,6 @@ final readonly class ContextStorming
         }
     }
 
-    /**
-     * An external system is named after its port, and answered by the contexts its adapters read.
-     */
     private function externalSystemOf(string $port, string $context): Sticky
     {
         $adapters = array_values(array_filter($this->facts->classes(), static fn (ClassFacts $class): bool => $class->implements($port)));
@@ -298,9 +279,6 @@ final readonly class ContextStorming
     }
 
     /**
-     * The published services an adapter takes, each a read model on the wall of its context: the query its handler
-     * answers.
-     *
      * @return list<Elsewhere>
      */
     private function servicesTakenBy(ClassFacts $adapter): array
@@ -311,7 +289,7 @@ final readonly class ContextStorming
     }
 
     /**
-     * @return list<Elsewhere> the read model of each query a handler of a published service answers
+     * @return list<Elsewhere>
      */
     private static function servicesAnsweredBy(ClassFacts $handler): array
     {
@@ -353,10 +331,6 @@ final readonly class ContextStorming
     }
 
     /**
-     * A policy that picks its command by the event's type creates the command where that type is narrowed. The
-     * events those calls narrow the event to lead to the command. When no call narrows it, every event the policy
-     * hears leads to the command.
-     *
      * @return list<string>
      */
     private function eventsLeadingTo(string $command, ClassFacts $policy): array
@@ -380,10 +354,6 @@ final readonly class ContextStorming
         return $sticky;
     }
 
-    /**
-     * A translator (an event handler, ADR 0203) is no post-it: the integration event it publishes takes the place of
-     * the domain event it hears.
-     */
     private function stickTheTranslations(Board $board, string $context): void
     {
         foreach ($this->handlersOf($context, self::EVENT_HANDLER) as $translator) {
@@ -395,9 +365,6 @@ final readonly class ContextStorming
         }
     }
 
-    /**
-     * The other contexts hear a published event through the subscriptions to its context's source.
-     */
     private function stickTheSubscribers(Board $board, string $context): void
     {
         $source = self::SOURCE.strtolower((string) preg_replace('/(?<!^)[A-Z]/', '-$0', $context));
@@ -439,10 +406,6 @@ final readonly class ContextStorming
         }
     }
 
-    /**
-     * A projection records no event. Its command keeps another context's facts, which its module's views read. It leads
-     * to each of these views.
-     */
     private function stickTheProjections(Board $board, string $context): void
     {
         foreach ($this->handlersOf($context, self::COMMAND_HANDLER) as $handler) {
@@ -458,8 +421,6 @@ final readonly class ContextStorming
     }
 
     /**
-     * Whether a method reaches, through the classes of the context, the repository of the facts it keeps.
-     *
      * @param array<string, true> $visited
      */
     private function keepsFacts(string $class, string $method, string $context, array $visited = []): bool
@@ -493,9 +454,6 @@ final readonly class ContextStorming
     }
 
     /**
-     * What takes the published services a query handler implements: the port of each adapter, on the wall of its
-     * context, or the class itself when it implements no port.
-     *
      * @return list<Elsewhere>
      */
     private function readersOf(ClassFacts $handler): array
@@ -517,12 +475,6 @@ final readonly class ContextStorming
         return new Elsewhere($name->context(), StickyType::ExternalSystem->value.':'.$name->short(), Wording::ofIntention($name->short()));
     }
 
-    /**
-     * An actor sends a use case through an entrance of the delivery: the role a controller requires, anyone when it
-     * requires none, the member's AI through a tool of the MCP server, the platform operator through a command of the
-     * console, the daily schedule through a daily task, and the roles of the user that a security authenticator
-     * creates.
-     */
     private function stickTheActors(Board $board, string $context): void
     {
         foreach ($this->facts->classes() as $entrance) {
@@ -538,11 +490,6 @@ final readonly class ContextStorming
         }
     }
 
-    /**
-     * A view offers the commands its links resources declare: each class its presenter holds, through the types of
-     * their public properties and of their lists, that declares the route a parameter offers leads to the commands
-     * that route's controller sends. The link is offered under a condition when its parameter may be null.
-     */
     private function stickTheOffers(Board $board, string $context): void
     {
         foreach ($this->handlersOf($context, self::QUERY_HANDLER) as $handler) {
@@ -559,17 +506,13 @@ final readonly class ContextStorming
         }
     }
 
-    /**
-     * The condition a links resource gives a link in the description of its parameter: the words after
-     * "Offered only", up to the end of the sentence (docs/architecture/api.md).
-     */
     private static function whenOf(?string $description): ?string
     {
         return null !== $description && 1 === preg_match(self::OFFERED_ONLY, $description, $condition) ? $condition[1] : null;
     }
 
     /**
-     * @return list<ClassFacts> the classes the presenters of a query's output port hold, the links resources among them
+     * @return list<ClassFacts>
      */
     private function classesHeldByThePresentersOf(ClassFacts $handler): array
     {
@@ -585,7 +528,7 @@ final readonly class ContextStorming
     /**
      * @param array<string, ClassFacts> $held
      *
-     * @return array<string, ClassFacts> what a class holds, and what that holds, by name
+     * @return array<string, ClassFacts>
      */
     private function heldFrom(ClassFacts $class, array $held): array
     {
@@ -603,7 +546,7 @@ final readonly class ContextStorming
     /**
      * @param list<string> $routes
      *
-     * @return list<string> the ids of the commands the controllers of these routes send
+     * @return list<string> the commands' ids
      */
     private function commandsRoutedBy(Board $board, array $routes): array
     {
@@ -619,8 +562,6 @@ final readonly class ContextStorming
     }
 
     /**
-     * The daily schedule runs a task that the console may run too.
-     *
      * @return list<string>
      */
     private function actorsEntering(ClassFacts $entrance): array
@@ -645,8 +586,6 @@ final readonly class ContextStorming
     }
 
     /**
-     * A security authenticator stands for the user it authenticates: the roles of the user it creates.
-     *
      * @return list<string>
      */
     private function rolesOfTheUsersCreatedBy(ClassFacts $authenticator): array
@@ -667,13 +606,10 @@ final readonly class ContextStorming
     }
 
     /**
-     * Follows the calls of an entrance through the classes of the delivery up to the use cases on the board it
-     * creates. A named constructor of a use case's message creates it in its own class.
-     *
      * @param list<Call>          $calls
      * @param array<string, true> $visited
      *
-     * @return list<string> their ids
+     * @return list<string> the use cases' ids
      */
     private function useCasesSentBy(Board $board, array $calls, array $visited = []): array
     {
@@ -693,7 +629,7 @@ final readonly class ContextStorming
     }
 
     /**
-     * @return list<string> the ids of the use cases on the board whose message is this class
+     * @return list<string> the use cases' ids
      */
     private static function useCasesNamed(Board $board, string $class): array
     {
@@ -712,7 +648,7 @@ final readonly class ContextStorming
     }
 
     /**
-     * A tag naming the use case's context wins over a tag without one: two contexts may name a use case alike.
+     * Two contexts may name a use case alike, so a tag naming the use case's context wins.
      *
      * @return list<string>
      */
@@ -743,10 +679,6 @@ final readonly class ContextStorming
         return new Sticky($type->value.':'.$class, self::slugOf($type, $name, $context), $type, $label, [], $name->short(), $class, (string) $name->context(), $name->module(), $detail);
     }
 
-    /**
-     * A post-it's short name in a link to its wall: its type and its class's short name. A published event is
-     * stamped, and a post-it of another context names that context first.
-     */
     private static function slugOf(StickyType $type, ClassName $name, string $context): string
     {
         $kind = StickyType::Event === $type && $name->isAPublishedEvent() ? self::PUBLISHED_SLUG : $type->value;

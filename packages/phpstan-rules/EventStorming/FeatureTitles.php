@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\PHPStan\EventStorming;
 
-/**
- * Each use case's feature titles. A feature names its use cases by its tags (@OpenBooking), with their
- * context when two contexts name a use case alike (@PersonalData/DismissPossibleDuplicate). Several features may name
- * one use case. One describes its gesture, and another describes a rule of that gesture.
- */
 final readonly class FeatureTitles
 {
     private const string TITLE = '/^\s*Fonctionnalité:\s*(.+?)\s*$/mu';

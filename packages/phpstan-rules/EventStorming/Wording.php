@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\PHPStan\EventStorming;
 
-/**
- * The English words of a post-it, read from the names of the code, in sentence case as people write on post-its.
- */
 final readonly class Wording
 {
     /** A run of capitals before a word is an acronym (CSVFile), then each capital starts a word. */
@@ -22,7 +19,6 @@ final readonly class Wording
 
     private const string ROLE_PREFIX = '/^ROLE_/';
 
-    /** Who stands behind an entrance of the delivery (ContextStorming::actorsEntering()). */
     private const array ACTORS = [
         'ROLE_USER' => 'Member',
         'ROLE_PERSONAL_DATA' => 'Personal data manager',

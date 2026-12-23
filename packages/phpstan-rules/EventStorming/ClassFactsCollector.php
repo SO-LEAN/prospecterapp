@@ -33,8 +33,6 @@ use PHPStan\Type\Type;
 use PHPStan\Type\TypeCombinator;
 
 /**
- * Reads what the event storming needs of each class (ClassFacts).
- *
  * @implements Collector<InClassNode, array{name: string, interfaces: list<string>, parameters: list<list<string>>, returns: list<string>, mayReturnNothing: bool, dependencies: list<string>, roles: list<string>, routes: list<string>, optionalParameters: array<string, string>, offers: array<string, list<string>>, holds: list<string>, outputPorts: list<string>, presents: list<string>, console: bool, changes: list<string>, grants: list<string>, parents: list<string>}>
  */
 final readonly class ClassFactsCollector implements Collector
@@ -103,9 +101,7 @@ final readonly class ClassFactsCollector implements Collector
     }
 
     /**
-     * The public methods that return nothing and write a property of the object, themselves or through its other
-     * methods: by command-query separation, each one changes the object. A guard that only throws returns nothing too,
-     * and changes nothing. Only the methods the class declares are read.
+     * A guard that only throws returns nothing too, and changes nothing.
      *
      * @return list<string>
      */
@@ -126,7 +122,7 @@ final readonly class ClassFactsCollector implements Collector
     }
 
     /**
-     * @param array<string, ClassMethod> $methods the methods of its class, by name
+     * @param array<string, ClassMethod> $methods by name
      * @param array<string, true>        $visited
      */
     private static function writesItsObject(ClassMethod $method, array $methods, array $visited = []): bool
@@ -171,9 +167,7 @@ final readonly class ClassFactsCollector implements Collector
     }
 
     /**
-     * The roles that a class's IsGranted attributes and its methods' attributes require, written or given by a
-     * constant. An attribute that a voter grants is not a role: Symfony's role voter grants only the values that start
-     * with ROLE_.
+     * Symfony's role voter grants only the values that start with ROLE_: another attribute is no role.
      *
      * @return list<string>
      */
@@ -189,7 +183,7 @@ final readonly class ClassFactsCollector implements Collector
     }
 
     /**
-     * A security user: the analysis recognizes Symfony's interface by its short name.
+     * The analysis recognizes Symfony's interface by its short name.
      */
     private static function isAUser(ClassReflection $class): bool
     {
@@ -197,8 +191,6 @@ final readonly class ClassFactsCollector implements Collector
     }
 
     /**
-     * The roles that a class's constants name: the roles that a security user holds.
-     *
      * @return list<string>
      */
     private static function rolesNamedBy(ClassLike $class, Scope $scope): array
@@ -225,8 +217,6 @@ final readonly class ClassFactsCollector implements Collector
     }
 
     /**
-     * The names of the routes the Route attributes of a class and of its methods declare.
-     *
      * @return list<string>
      */
     private static function routesDeclaredBy(ClassLike $class): array
@@ -238,8 +228,7 @@ final readonly class ClassFactsCollector implements Collector
     }
 
     /**
-     * The parameters of a class's constructor that may be null, by name, with the description their OpenAPI Property
-     * attribute gives (empty without one): a links resource offers a link under a condition this way.
+     * The description is empty without an OpenAPI Property attribute.
      *
      * @return array<string, string>
      */
@@ -256,8 +245,6 @@ final readonly class ClassFactsCollector implements Collector
     }
 
     /**
-     * The routes each parameter of a links resource's constructor declares it offers, by name (an Offers attribute).
-     *
      * @return array<string, list<string>>
      */
     private static function offersOf(ClassLike $class): array
@@ -305,8 +292,7 @@ final readonly class ClassFactsCollector implements Collector
     }
 
     /**
-     * The attributes of a class and of its methods of a short name, as written: the attribute's class need not be
-     * known to the analysis.
+     * As written: the attribute's class need not be known to the analysis.
      *
      * @return list<Attribute>
      */
@@ -336,9 +322,6 @@ final readonly class ClassFactsCollector implements Collector
     }
 
     /**
-     * The classes the types of a class's public properties name, those of their lists included: a resource holds the
-     * resources it nests.
-     *
      * @return list<string>
      */
     private static function heldBy(ClassReflection $class): array
@@ -360,8 +343,7 @@ final readonly class ClassFactsCollector implements Collector
     }
 
     /**
-     * What a method returns, or each element of the array it returns: a policy may return one command per aggregate,
-     * keyed by the aggregate's identity, and none when no aggregate is concerned.
+     * A policy may return one command per aggregate, keyed by the aggregate's identity (ADR 0243).
      */
     private static function eachReturned(Type $returned): Type
     {

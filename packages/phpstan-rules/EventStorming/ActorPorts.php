@@ -12,10 +12,6 @@ use Prospecter\Core\PersonalData\Domain\Port\Readers;
 use Prospecter\Core\Prospecting\Domain\Port\Prospectors;
 use Prospecter\Core\Sales\Domain\Port\Sellers;
 
-/**
- * The ports that only find who acts: the member, their account, their right. The actor's post-it names them, and no
- * step carries them.
- */
 final class ActorPorts
 {
     public const array ALL = [
