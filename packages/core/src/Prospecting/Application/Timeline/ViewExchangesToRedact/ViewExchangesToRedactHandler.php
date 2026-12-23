@@ -11,9 +11,6 @@ use Prospecter\Core\Prospecting\Domain\Port\Prospectors;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * The organization's exchanges to redact, read whole. The client reads what the timeline offers the query's reader.
- */
 final readonly class ViewExchangesToRedactHandler implements QueryHandler
 {
     public function __construct(

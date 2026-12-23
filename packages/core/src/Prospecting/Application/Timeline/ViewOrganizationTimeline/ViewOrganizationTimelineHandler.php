@@ -11,10 +11,6 @@ use Prospecter\Core\Prospecting\Domain\Port\Prospectors;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * The organization's timeline, read whole. The client reads what the timeline and each exchange offer the query's
- * reader at its moment.
- */
 final readonly class ViewOrganizationTimelineHandler implements QueryHandler
 {
     public function __construct(

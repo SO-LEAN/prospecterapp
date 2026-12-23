@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Timeline\ViewTimeline;
 
-/**
- * Reads the exchanges with a contact up to the given moment. The most recent come first, one slice at a time.
- */
 final readonly class ViewTimeline
 {
     public function __construct(
