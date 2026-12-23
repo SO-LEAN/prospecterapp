@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Prospecter\Core\Accounts\Contract\Service\ViewMembers;
 
 /**
- * A member in the published language (ADR 0045, 0047). It holds only what the other contexts need. It changes with
- * their needs, never with Accounts' model. `reminderMinutesBefore` says how long before their planned exchanges the
- * member is reminded. It is null when they turned their reminders off. `accountName` is their account's corporate
- * name, and `accountLogoUrl` its logo's address. A booking page shows both (ADR 0153).
+ * It changes with the other contexts' needs, never with Accounts' model (ADR 0045, 0047). `reminderMinutesBefore` is
+ * null when the member turned their reminders off.
  */
 final readonly class MemberResponse
 {
