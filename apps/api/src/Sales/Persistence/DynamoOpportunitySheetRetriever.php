@@ -22,11 +22,6 @@ use Prospecter\Core\Sales\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads an account's opportunities whole from its partition, and filters them (ADR 0263): an account keeps a few
- * hundred of them at most, as it keeps its campaigns (ADR 0144). The open ones are sorted in memory, and their linked
- * exchanges' facts are read by key.
- */
 final readonly class DynamoOpportunitySheetRetriever implements OpportunitySheetRetriever, OpportunitiesOfOrganizationRetriever, OpportunitiesOfInterlocutorRetriever, OpportunitiesOfExchangeRetriever
 {
     public function __construct(#[Target] private Table $salesTable)

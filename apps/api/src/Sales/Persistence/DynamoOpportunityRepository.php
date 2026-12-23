@@ -13,11 +13,6 @@ use Prospecter\Core\Sales\Domain\Repository\OpportunityRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * An account's opportunities, in its partition of Sales' table (ADR 0263). An opportunity carries its `revision`, which
- * each save increments. It is the revision of its facts, which the aggregate does not know. Its save and its removal
- * also require the revision that their unit of work read (ADR 0181).
- */
 final readonly class DynamoOpportunityRepository implements OpportunityRepository
 {
     public function __construct(#[Target] private Table $salesTable)

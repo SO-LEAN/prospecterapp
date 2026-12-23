@@ -27,14 +27,9 @@ use Prospecter\Core\Sales\Domain\Rule\OpportunityPossibilities;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * An opportunity as its item keeps it, and the read model read from it without restoring the opportunity (ADR 0088).
- */
 final class OpportunityDocument
 {
-    /** A start date is a calendar day, without a time or a time zone. */
     private const string DAY = 'Y-m-d';
-    /** The day's midnight, in the zone its input gave it */
     private const string MIDNIGHT_OF_DAY = '!Y-m-d';
     private const string WON = 'won';
     private const string LOST = 'lost';
@@ -76,9 +71,6 @@ final class OpportunityDocument
         ];
     }
 
-    /**
-     * Restores the opportunity from its item's untyped document.
-     */
     public static function opportunity(mixed $document): Opportunity
     {
         $document = Typed::document($document);
@@ -99,9 +91,6 @@ final class OpportunityDocument
         ]);
     }
 
-    /**
-     * The read model from its item's untyped document.
-     */
     public static function sheet(mixed $document): OpportunitySheet
     {
         $document = Typed::document($document);
@@ -136,9 +125,6 @@ final class OpportunityDocument
         );
     }
 
-    /**
-     * The facts that the other contexts count, from its item's untyped document and the item's revision.
-     */
     public static function facts(mixed $document, int $revision): OpportunityFactsResponse
     {
         $document = Typed::document($document);

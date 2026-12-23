@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sales\Persistence;
 
-/**
- * The keys of Sales' table: each account's opportunities in its partition (ADR 0263), and the facts of its exchanges in
- * another one.
- */
 final class SalesKeys
 {
     private const string ACCOUNT = 'ACCOUNT';
@@ -27,9 +23,6 @@ final class SalesKeys
         return self::OPPORTUNITY.'#'.$id;
     }
 
-    /**
-     * Apart from the opportunities' partition, which its readers read whole.
-     */
     public static function exchangesOf(string $account): string
     {
         return self::EXCHANGES.'#'.$account;
