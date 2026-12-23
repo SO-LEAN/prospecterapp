@@ -7,6 +7,7 @@ namespace Tests\Core\Domain;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachAttached;
+use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachForgotten;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachHandedOver;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachMet;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachMetAgain;
@@ -91,6 +92,16 @@ final class ContactToAttachTest extends TestCase
         $toAttach->attachTo(new OrganizationId(self::ACME), new MemberId(self::ME), new \DateTimeImmutable(self::NOW));
 
         $this->assertEquals([new ContactToAttachAttached(new AccountId(self::ACCOUNT), new MemberId(self::ME), new ContactId(self::ADA), new OrganizationId(self::ACME), new \DateTimeImmutable(self::NOW))], $toAttach->releaseEvents());
+    }
+
+    public function testForgettingThemRecordsWhoForgotThem(): void
+    {
+        $toAttach = $this->metOn('2026-11-20 14:00 Europe/Paris');
+        $toAttach->releaseEvents();
+
+        $toAttach->forget(new MemberId(self::ANOTHER), new \DateTimeImmutable(self::NOW));
+
+        $this->assertEquals([new ContactToAttachForgotten(new AccountId(self::ACCOUNT), new MemberId(self::ANOTHER), new ContactId(self::ADA), new \DateTimeImmutable(self::NOW))], $toAttach->releaseEvents());
     }
 
     public function testItIsErasedByItsHolderOnceLeftUnattached(): void

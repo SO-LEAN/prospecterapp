@@ -127,6 +127,7 @@ final readonly class DomainEventTypes extends EventTypes
             'ContactAdded.v1' => Prospecting\ContactAdded::class,
             'UnattachedContactErased.v1' => Prospecting\UnattachedContactErased::class,
             'ContactToAttachAttached.v1' => Prospecting\ContactToAttachAttached::class,
+            'ContactToAttachForgotten.v1' => Prospecting\ContactToAttachForgotten::class,
             'ContactToAttachHandedOver.v1' => Prospecting\ContactToAttachHandedOver::class,
             'ContactToAttachMet.v1' => Prospecting\ContactToAttachMet::class,
             'ContactToAttachMetAgain.v1' => Prospecting\ContactToAttachMetAgain::class,
