@@ -12,21 +12,12 @@ import { OrganizationPreview } from './organization-preview'
 
 type Props = {
   organizations: OrganizationSummary[]
-  /** Whether the organizations are what a search found, or only the list's first ones. */
   searched: boolean
-  /** Whether the search's next organizations are still on their way. */
   loading?: boolean
-  /** How many organizations the search found beyond what the map places, `uncounted` when the search counts none. */
+  /** `uncounted` when the search counts none. */
   notShown?: number | 'uncounted'
 }
 
-/**
- * The organizations the search found: the located ones on the map, the others beside it. Without a search, the map
- * places none and invites the member to search, and the panel beside it lists every organization to locate, as many
- * as Reporting counts. While the search's next organizations arrive, the map says it still loads them. Beyond its
- * limit, it says how many it leaves out, and invites the member to narrow the search. A marker opens the
- * organization's quick look. An unlocated organization leads to its address section, to complete its address.
- */
 export function OrganizationsMap({ organizations, searched, loading = false, notShown = 0 }: Props) {
   const { t } = useTranslation()
   const unlocated = organizations.filter((organization) => !organization.location)
@@ -65,7 +56,6 @@ export function OrganizationsMap({ organizations, searched, loading = false, not
   )
 }
 
-/** Every organization to locate, one slice after another, announced with Reporting's count. */
 function OrganizationsToLocate() {
   const { t } = useTranslation()
   const { data, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery(
@@ -90,7 +80,6 @@ function OrganizationsToLocate() {
   )
 }
 
-/** The lines laid over the map's top, one under the other. */
 function MapNotices({ children }: { children: ReactNode }) {
   return (
     <div className="-translate-x-1/2 pointer-events-none absolute top-4 left-1/2 z-10 flex w-max max-w-[calc(100%-2rem)] flex-col items-center gap-2">
@@ -99,7 +88,6 @@ function MapNotices({ children }: { children: ReactNode }) {
   )
 }
 
-/** A line laid over the map, which says what it places or why it places nothing. */
 function MapNotice({ children, role }: { children: string; role?: 'status' }) {
   return (
     <p role={role} className="rounded-card border bg-card px-4 py-2 text-center text-sm shadow-card">

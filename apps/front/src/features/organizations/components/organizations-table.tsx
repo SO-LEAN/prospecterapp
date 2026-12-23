@@ -25,55 +25,35 @@ import type { OrganizationInList } from '../queries'
 import { NextStep, ProspectingStatus } from './follow-up'
 import { OrganizationTags } from './organization-tags'
 
-/**
- * The organization the preview shows, and the handlers that preview another organization, open the previewed
- * organization's card, and close the preview.
- */
 export type Preview = PreviewOfARow<OrganizationInList>
 
-/** What the member does with an organization from its row: note an exchange, plan one, or note a to-do. */
 export type RowGesture = AnyRowGesture
 
 export type OnGesture = OnRowGesture<OrganizationInList>
 
-/** The keys a row's preview button answers to, as the help lists them: the moves, opening, closing the preview. */
 export const ORGANIZATIONS_TABLE_SHORTCUTS = PREVIEWED_ROWS_SHORTCUTS
 
 type Props = {
   organizations: OrganizationInList[]
-  /** The organizations to follow up, by their id, as the core lists them. None by default. */
   toFollowUp?: ReadonlySet<string>
   preview: Preview
   onGesture: OnGesture
 }
 
-/**
- * The columns a computer leaves out while the list is narrower than its columns need, as beside the preview: the
- * follow-up and the flags matter more there. A phone shows every row as a block, and keeps them.
- */
+/** Beside the preview, the follow-up and the flags matter more. A phone shows every row as a block, and keeps them. */
 const FOLDED_WHEN_NARROW = 'md:@max-[60rem]:hidden'
 
-/**
- * A cell a phone leaves out when it holds nothing, since each row is a block there. A computer keeps it: a table row
- * without it would move the next cells under the wrong columns.
- */
+/** A computer keeps the empty cell: a table row without it would move the next cells under the wrong columns. */
 const LEFT_OUT_WHEN_EMPTY_ON_A_PHONE = 'max-md:empty:hidden'
 
-/**
- * The cells' margins while the list is narrower than its columns need, as beside the preview: narrower than a computer's
- * usual ones, so that the columns left fit beside it.
- */
+/** So that the columns left fit beside the preview. */
 const TIGHTER_WHEN_NARROW = 'md:@max-[60rem]:[&_td]:px-2.5 md:@max-[60rem]:[&_th]:px-2.5'
 
-/**
- * The words a flag leaves to its tooltip while the list is narrower than its columns need, as beside the preview: its
- * icon alone keeps the row at 44 px. A screen reader still reads them.
- */
+/** The flag's icon alone keeps the row at 44 px. A screen reader still reads its words. */
 const LEFT_TO_THE_TOOLTIP_WHEN_NARROW = 'md:@max-[60rem]:sr-only'
 
 const NONE: ReadonlySet<string> = new Set()
 
-/** The organizations found, one dense row each: what the search's answer holds, nothing more. */
 export function OrganizationsTable({ organizations, toFollowUp = NONE, preview, onGesture }: Props) {
   const { t } = useTranslation()
   const rows = usePreviewedRows(organizations, { preview, onGesture })
@@ -135,11 +115,9 @@ export function OrganizationsTable({ organizations, toFollowUp = NONE, preview, 
 type RowProps = {
   organization: OrganizationInList
   toFollowUp: boolean
-  /** The row the keys act on. */
   active: boolean
   onActivate: () => void
   onPointerEnter: () => void
-  /** Chooses the row, as following one of its links does. */
   onChoose: () => void
   previewing: Previewing
 }
@@ -232,7 +210,6 @@ function OrganizationRow({
   )
 }
 
-/** The organization is one the core lists to follow up: quiet too long, or a call planned with it was missed. */
 function ToFollowUpFlag() {
   const { t } = useTranslation()
 
@@ -249,10 +226,7 @@ function ToFollowUpFlag() {
   )
 }
 
-/**
- * Shows a count, or nothing when the search does not give it. On a phone, where the column has no header, an icon names
- * the count.
- */
+/** On a phone, where the column has no header, an icon names the count. */
 function Count({ icon: Icon, count }: { icon: LucideIcon; count?: number }) {
   if (count === undefined) return null
 
@@ -264,7 +238,7 @@ function Count({ icon: Icon, count }: { icon: LucideIcon; count?: number }) {
   )
 }
 
-/** The organizations it resembles, each linked to its card. Their links join the tab order with their active row. */
+/** Their links join the tab order with their active row. */
 function PossibleDuplicateFlag({
   organization,
   active,
@@ -299,7 +273,6 @@ function PossibleDuplicateFlag({
   )
 }
 
-/** It has an address, but the geocoder found no place for it. */
 function isUnlocated(organization: OrganizationInList) {
   return localityOf(organization) !== '' && !organization.location
 }

@@ -15,7 +15,7 @@ import {
 } from './organization-contact-details'
 import type { Organization, OrganizationLegalIdentityInput, StartProspectingInput } from './queries'
 
-/** A prospected organization's identity: the shared fields and its establishment's SIRET. The API checks the SIRET. */
+/** The API checks the SIRET. */
 export const organizationIdentitySchema = legalIdentitySchema.extend({ siret: text(20) })
 
 export type OrganizationIdentityValues = z.infer<typeof organizationIdentitySchema>
@@ -36,7 +36,6 @@ export const toOrganizationIdentity = (
   siret: orNull(values.siret),
 })
 
-/** What a member knows when prospecting starts. As in the API, it needs a corporate name or an email. */
 export const startProspectingSchema = z
   .object({
     legalIdentity: organizationIdentitySchema,
@@ -52,7 +51,6 @@ export const startProspectingSchema = z
 
 export type StartProspectingValues = z.infer<typeof startProspectingSchema>
 
-/** The field paths that the API's violations report. */
 export const startProspectingFields = [
   'legalIdentity.corporateName',
   'legalIdentity.form',

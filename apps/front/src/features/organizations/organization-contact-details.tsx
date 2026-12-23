@@ -18,7 +18,7 @@ import { Input } from '@/shared/ui/input'
 type OrganizationContactDetailsResource = components['schemas']['OrganizationContactDetailsResource']
 type OrganizationContactDetailsInput = components['schemas']['OrganizationContactDetailsInput']
 
-/** An organization's contact details: a person's fields, its links to outside tools and its website. The API checks them. */
+/** The API checks these contact details. */
 export const organizationContactDetailsSchema = contactDetailsSchema.extend({
   links: linksSchema,
   website: text(255),

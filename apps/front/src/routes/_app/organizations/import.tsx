@@ -5,10 +5,7 @@ import { accountQuery } from '@/features/account/queries'
 import { ImportPreview } from '@/features/organizations/components/import-preview'
 import { PageHeader } from '@/shared/ui/page-header'
 
-/**
- * The import opens while my account offers to start prospecting (ADR 0250), as « Nouvelle organisation » does. This
- * page previews a file's organizations, then creates those to create once the member validates the import.
- */
+/** The import opens while my account offers to start prospecting (ADR 0250). */
 export const Route = createFileRoute('/_app/organizations/import')({
   component: ImportOrganizations,
 })

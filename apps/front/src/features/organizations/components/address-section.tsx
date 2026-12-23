@@ -20,7 +20,7 @@ import { ADDRESS_SECTION } from '../sections'
 
 type Location = components['schemas']['LocationResource']
 
-/** `start`: where the routes to the organization start. It is my organization's place when it is known. */
+/** `start`: where the routes to the organization start. */
 export function AddressSection({
   organization,
   start,

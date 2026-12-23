@@ -29,16 +29,12 @@ type Props = { organization: Organization; open: boolean; onOpenChange: (open: b
 type Revision = components['schemas']['DirectoryRevisionInput']
 type Field = ComparedField['field']
 
-/** A field to add or to replace is offered checked. One that differs only by case, accents or spaces is not. */
+/** A field that differs only by case, accents or spaces is not offered checked. */
 const isOfferedChecked = ({ difference }: ComparedField) =>
   difference === 'toAdd' || difference === 'toReplace'
 
 const LIST = new Intl.ListFormat('fr', { type: 'conjunction' })
 
-/**
- * Updates an organization from the company directory, field by field. Without a SIRET, the member first chooses its
- * establishment. The comparison then shows each field that differs, and the member checks what the directory replaces.
- */
 export function DirectoryRevision({ organization, open, onOpenChange }: Props) {
   const { t } = useTranslation()
   const [chosen, setChosen] = useState<Establishment>()
@@ -209,7 +205,6 @@ function ComparedRow({
   )
 }
 
-/** The checked fields with the directory's values, null for the others. The address is the establishment's, in its parts. */
 function revisionOf(chosen: ComparedField[], establishment: Establishment): Revision {
   const takenFor = (field: Field) => chosen.find((compared) => compared.field === field)?.inDirectory ?? null
   const { street = null, postalCode = null, city = null, country = null } = establishment

@@ -10,17 +10,12 @@ import { organizationsQuery } from '../queries'
 
 type Chosen = { id: string; name: string }
 
-/** What the field of the choice gives its control: the id its label names, and its error. */
 type FieldWiring = { id?: string; 'aria-invalid'?: boolean; 'aria-describedby'?: string }
 
 type Props = FieldWiring & {
   onChoose: (organizationId: string) => void
 }
 
-/**
- * Chooses one of the organizations the account prospects, found by the start of their name. Its field labels its
- * search and shows its error.
- */
 export function OrganizationChoice({ onChoose, ...wiring }: Props) {
   const [chosen, setChosen] = useState<Chosen | null>(null)
 

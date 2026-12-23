@@ -8,10 +8,6 @@ import type { Organization } from '../queries'
 
 const IN_THE_HEADER = 'size-14 rounded-card text-lg'
 
-/**
- * The organization's logo, or its initials on its tile, left of its name in its card's header. A click on it changes
- * or removes the logo, for a member the organization offers it to.
- */
 export function OrganizationLogo({ organization }: { organization: Organization }) {
   const { t } = useTranslation()
   const change = useChangeLogo()

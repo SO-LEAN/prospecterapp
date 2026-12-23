@@ -14,19 +14,13 @@ import { Website } from './organization-on-the-web'
 
 type Props = {
   organization: OrganizationInList
-  /** What the member can do with the organization. The page that composes the organizations with their gestures gives them. */
   gestures: ReactNode
-  /** Where the member stands with the organization. The page that composes the organizations with their exchanges gives it. */
   exchanges: ReactNode
   onClose: () => void
 }
 
 const LINK = 'flex min-w-0 items-center gap-2 text-link hover:underline'
 
-/**
- * An organization's preview beside the list. It reads who the organization is and where from the list's row, and the
- * means to reach it from its record. The page gives what the member can do with it and where the member stands with it.
- */
 export function OrganizationListPreview({ organization, gestures, exchanges, onClose }: Props) {
   const { t } = useTranslation()
   const { name } = organization
@@ -70,7 +64,6 @@ export function OrganizationListPreview({ organization, gestures, exchanges, onC
   )
 }
 
-/** The means to reach the organization that its record holds, each written out, once the record is read. */
 function Means({ id }: { id: string }) {
   const { data: record } = useQuery(organizationQuery(id))
 

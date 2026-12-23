@@ -9,15 +9,11 @@ import { HeldByMark } from '@/shared/ui/held-by-mark'
 import { Input } from '@/shared/ui/input'
 import { contactCandidatesQuery, fullNameOf, organizationsQuery } from '../queries'
 
-/** Who an exchange is with: a contact, or the organization itself. */
 export type Interlocutor = { kind: 'person' | 'organization'; id: string; name: string }
 
 type Found = Interlocutor & { heldBy?: components['schemas']['HolderResource'] | null }
 
-/**
- * Searches a contact or an organization as everywhere else, by the start of their name or their email. The contacts
- * come first, each one marked when a colleague holds them until they attach them (ADR 0146). One click chooses one.
- */
+/** A contact is marked when a colleague holds them until they link them to an organization (ADR 0146). */
 export function InterlocutorSearch({ onChoose }: { onChoose: (interlocutor: Interlocutor) => void }) {
   const { t } = useTranslation()
   const [text, setText] = useState('')

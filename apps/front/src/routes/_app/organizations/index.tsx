@@ -55,18 +55,18 @@ import { chosenTemperaturesIn, searchOfTemperatures, TemperatureFilter } from '@
 const searchSchema = z
   .object({
     q: z.string().catch('').default(''),
-    /** A number when its only tag is a department (`?tags=67`), read as text. */
+    /** A number when its only tag is a department (`?tags=67`), so it is coerced to text. */
     tags: z.coerce.string().catch('').default(''),
     view: z.enum(['list', 'map']).catch('list').default('list'),
     order: z.enum(ORGANIZATIONS_ORDERS).optional().catch(undefined),
     withoutNextStep: z.literal(true).optional().catch(undefined),
-    /** The statuses chosen, separated by commas, without a name that is no status. */
+    /** Separated by commas. */
     status: z
       .string()
       .optional()
       .catch(undefined)
       .transform((status) => searchOfStatuses(chosenStatusesIn(status))),
-    /** The temperatures chosen, separated by commas, without a name that is no temperature. */
+    /** Separated by commas. */
     temperature: z
       .string()
       .optional()
@@ -78,10 +78,8 @@ const searchSchema = z
 const viewNamed = (value: string) => searchSchema.shape.view.parse(value)
 
 /**
- * The URL holds the search, the view, as a table or a map, and the chosen row, so they can be shared and the back
- * button works. The search is by text or by tags, never both at once. The tag search finds the organizations that
- * carry all the tags, and counts them. Both keep the order and the filters. The table loads its next slice by itself
- * once the member reaches its end (ADR 0246). The map of a search reads its slices by itself, up to its limit.
+ * The URL holds the search, the view and the chosen row, so they can be shared and the back button works. The table
+ * loads its next slice by itself once the member reaches its end (ADR 0246).
  */
 export const Route = createFileRoute('/_app/organizations/')({
   validateSearch: zodValidator(searchSchema),
@@ -138,9 +136,8 @@ function Organizations() {
   const toFollowUp = useIdsToFollowUp()
   const { previewed } = pane
   const [started, setStarted] = useState<Started | null>(null)
-  /** What had the focus when the gesture started: the row's link or button, which gets it back once the dialog closes. */
+  /** It gets the focus back once the dialog closes. */
   const startedFrom = useRef<HTMLElement | null>(null)
-  /** Opens a gesture's dialog for an organization, and keeps what had the focus. */
   const start = (gesture: ResultGesture, organization: OrganizationInList) => {
     startedFrom.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     setStarted({ gesture, chosen: chosenOf(organization) })
@@ -362,13 +359,9 @@ function Organizations() {
   )
 }
 
-/** The most organizations of a search the map places: 25 slices, read one after another. */
+/** 25 slices, read one after another. */
 const PLACED_AT_MOST = 500
 
-/**
- * How many organizations the search found beyond those the map places: none while it found no more, `uncounted` when
- * the search counts none.
- */
 function notPlacedOf({ items, hasNextPage, found }: ReturnType<typeof useOrganizationList>) {
   const leavesOutSome = items.length > PLACED_AT_MOST || (items.length === PLACED_AT_MOST && hasNextPage)
   if (!leavesOutSome) return 0
@@ -383,10 +376,6 @@ type PreviewBesideProps = {
   onClose: () => void
 }
 
-/**
- * An organization's preview beside the list, with the gestures its answers offer and its exchanges, which it reads once
- * it opens. The list keeps its search.
- */
 function PreviewBeside({ organization, onGesture, onClose }: PreviewBesideProps) {
   const offered = useGesturesOffered(chosenOf(organization))
 
@@ -400,11 +389,7 @@ function PreviewBeside({ organization, onGesture, onClose }: PreviewBesideProps)
   )
 }
 
-/**
- * The organizations found by text, or, once a tag is chosen, the organizations that carry every chosen tag, with their
- * count. Both come in the order and with the filters chosen. The list shown links whether the member may start
- * prospecting.
- */
+/** The search is by text or by tags, never both at once. */
 function useOrganizationList(q: string, tags: string, view: OrganizationsView) {
   const byText = useInfiniteQuery({
     ...organizationSlicesQuery(q, view),
@@ -434,10 +419,6 @@ function useOrganizationList(q: string, tags: string, view: OrganizationsView) {
   }
 }
 
-/**
- * Reads the list's next slice, one after another, until it holds as many organizations as wanted, it has no next
- * slice, or a slice fails. Tells whether it still reads.
- */
 function useSlicesUpTo(
   wanted: number,
   {
@@ -457,14 +438,11 @@ function useSlicesUpTo(
   return canRead && loaded < wanted
 }
 
-/** The filters the list offers beside the search, none chosen. */
 const WITHOUT_FILTERS = { status: undefined, temperature: undefined, withoutNextStep: undefined }
 
-/** Whether the member chose one of the filters the list offers beside the search. */
 const filtered = ({ status, temperature, withoutNextStep }: OrganizationsView) =>
   [status, temperature, withoutNextStep].some((filter) => filter !== undefined)
 
-/** The order the organizations are listed in. */
 function OrderChoice({
   order,
   onChange,
@@ -492,10 +470,9 @@ function OrderChoice({
 
 const orderNamed = (value: string) => z.enum(ORGANIZATIONS_ORDERS).parse(value)
 
-/** The address names the order only when it is not the default, so the default list's address stays as it was. */
+/** So that the default list's address stays as it was. */
 const withoutTheDefault = (order: OrganizationsOrder) => (order === 'newest' ? undefined : order)
 
-/** Keeps only the organizations with neither an exchange planned nor a to-do left, or lists them all again. */
 function WithoutNextStepFilter({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
   const { t } = useTranslation()
 
@@ -506,15 +483,12 @@ function WithoutNextStepFilter({ on, onChange }: { on: boolean; onChange: (on: b
   )
 }
 
-/** The statuses the address names, separated by commas. It ignores a name that is no status. */
 const chosenStatusesIn = (status: string | undefined): ProspectingStatus[] =>
   PROSPECTING_STATUSES.filter((each) => status?.split(',').includes(each))
 
-/** The statuses as the address and the search name them, or nothing when none is chosen. */
 const searchOfStatuses = (statuses: ProspectingStatus[]) =>
   statuses.length === 0 ? undefined : statuses.join(',')
 
-/** Keeps only the organizations of the statuses chosen, one or more, or lists them all when none is. */
 function StatusFilter({
   chosen,
   onChange,
@@ -543,7 +517,6 @@ function StatusFilter({
   )
 }
 
-/** The keys the table answers to, shown on wide screens. */
 function KeysLegend() {
   const { t } = useTranslation()
 

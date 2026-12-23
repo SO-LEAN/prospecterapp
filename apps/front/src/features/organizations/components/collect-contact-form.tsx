@@ -30,14 +30,9 @@ type Props = {
   onSubmit: (input: CollectContactInput) => Promise<unknown>
   onCancel: () => void
   layout?: FormLayout
-  /** What the page shows of the contacts that the person being typed may be. */
   alreadyKnown?: (clues: PersonClues) => React.ReactNode
 }
 
-/**
- * Collects a new contact for this organization. Without one, the form chooses it first. Opened in a section's editor,
- * it focuses the first name. It lays itself out for a card by default.
- */
 export function CollectContactForm({
   organizationId,
   onSubmit,

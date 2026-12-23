@@ -13,10 +13,7 @@ import { organizationQuery } from '../queries'
 
 type Props = { id: string; name: string; logoUrl?: string | null }
 
-/**
- * A quick look at an organization, in a map popup. It loads the full organization, which also puts it in the cache.
- * Opening its page afterwards is instant.
- */
+/** It loads the full organization, which also puts it in the cache: opening its page afterwards is instant. */
 export function OrganizationPreview({ id, name, logoUrl }: Props) {
   const { t } = useTranslation()
   const { data: organization, isPending } = useQuery(organizationQuery(id))

@@ -8,9 +8,8 @@ import { DayAndDistance, ExchangeOnItsDay } from '@/shared/ui/event/exchange-on-
 type FollowUp = components['schemas']['FollowUpResource']
 
 /**
- * Where my account stands with the organization, as the search deduces it, and the flag that follows it, if any.
- * Nothing while the search does not say. While the list is narrower than its columns need, as beside the preview, the
- * flag keeps only its icon and stays on the status's line, so that the row keeps its 44 px.
+ * While the list is narrower than its columns need, as beside the preview, the flag keeps only its icon and stays on
+ * the status's line, so that the row keeps its 44 px.
  */
 export function ProspectingStatus({ followUp, flag }: { followUp?: FollowUp; flag?: ReactNode }) {
   const { t } = useTranslation()
@@ -27,10 +26,6 @@ export function ProspectingStatus({ followUp, flag }: { followUp?: FollowUp; fla
   )
 }
 
-/**
- * What comes next with the organization: the next exchange planned, or else the next to-do's day. Without either, it
- * says in red that nothing comes next. It shows nothing while the organization's follow-up is unknown.
- */
 export function NextStep({ followUp }: { followUp?: FollowUp }) {
   const { t } = useTranslation()
 
@@ -45,7 +40,7 @@ export function NextStep({ followUp }: { followUp?: FollowUp }) {
   )
 }
 
-/** A to-do's box, amber as in the calendar, and the day it is due, with how far it is. */
+/** Amber, as in the calendar. */
 function ToDoOnItsDay({ day }: { day: string }) {
   const { t } = useTranslation()
 

@@ -15,7 +15,6 @@ import {
   organizationQuery,
 } from './queries'
 
-/** Stores the fresh organization, then confirms the intention in a toast. */
 function useStoreOrganization(confirmation: (organization: Organization) => string) {
   const store = useStoreTheFreshOrganization()
 
@@ -28,11 +27,6 @@ function useStoreOrganization(confirmation: (organization: Organization) => stri
   }
 }
 
-/**
- * Every intention returns the fresh organization. It goes straight into the detail cache, without a refetch. The
- * lists are marked stale and refetched when displayed. The dashboard and the organizations to locate are read again
- * once the gesture's reactions counted it.
- */
 function useStoreTheFreshOrganization() {
   const queryClient = useQueryClient()
 
@@ -51,10 +45,7 @@ function useStoreChangedOrganization() {
 
 const formIntention = { meta: { silentValidation: true } }
 
-/**
- * An organization's location sets its geographic tags and the tags its contacts inherit (ADR 0142). The reactions to
- * its creation or to its move record them.
- */
+/** An organization's location sets its geographic tags and the tags its contacts inherit (ADR 0142). */
 function readTheTagsOfWhereItIsAgain(queryClient: QueryClient) {
   readAgainAfterTheReactions(queryClient, queryKeys.organizationTags, queryKeys.contactTags)
 }
@@ -73,7 +64,7 @@ export function useStartProspecting() {
   })
 }
 
-/** One line of an import starts prospecting its organization. The import page tells what came of each line. */
+/** The import page tells what came of each line. */
 export function useImportOrganization() {
   const queryClient = useQueryClient()
   const store = useStoreTheFreshOrganization()
@@ -94,7 +85,7 @@ export function useReviseLegalIdentity() {
   })
 }
 
-/** `summary`: what the toast says changed. A new address moves the organization, as `useRelocate` does. */
+/** `summary`: what the toast says changed. */
 export function useReviseFromDirectory(summary: () => string) {
   const queryClient = useQueryClient()
   const store = useStoreOrganization(summary)
@@ -146,9 +137,7 @@ export function useDetachFromHolding() {
   })
 }
 
-/**
- * Once the gesture's reaction has run, the other organization is no longer flagged either.
- */
+/** Once the gesture's reaction has run, the other organization is no longer flagged either. */
 export function useDismissPossibleDuplicate() {
   const queryClient = useQueryClient()
   const store = useStoreChangedOrganization()
@@ -168,8 +157,8 @@ export function useRemoveLogo() {
 }
 
 /**
- * The organization changes, and so do its contact list and the contacts. The gesture's reactions erase a contact left
- * alone. An attached contact inherits the organization's tags, and a removed one loses them.
+ * The gesture's reactions erase a contact left alone. An attached contact inherits the organization's tags, and a
+ * removed one loses them.
  */
 function useStoreOrganizationAndItsContacts() {
   const queryClient = useQueryClient()
@@ -188,9 +177,9 @@ function useStoreOrganizationAndItsContacts() {
 }
 
 /**
- * A new contact names its organizations, and a reaction attaches it to them. On an instance, that reaction may run
- * later than the front waits for the reactions. So each organization shows the contact at once, from the answer,
- * until a reading shows it attached there.
+ * A reaction attaches the new contact to its organizations. On an instance, that reaction may run later than the front
+ * waits for the reactions. So each organization shows the contact at once, from the answer, until a reading shows it
+ * attached there.
  */
 export function useCollectContact() {
   const queryClient = useQueryClient()
@@ -221,15 +210,9 @@ function showInTheOrganization(queryClient: QueryClient, organizationId: string,
   )
 }
 
-/** The waits between two readings of the organization's contacts, until the reaction has attached the new one. */
 const UNTIL_THE_CONTACT_IS_ATTACHED_MS = [1_000, 1_500, 2_500, 5_000, 10_000] as const
 
-/**
- * Reads the organization's contacts outside their cache until they hold the new contact. A reading without it would
- * erase it from the card. A failed reading is tried again at the next wait. Then the cache takes the contacts, with
- * what the attachment offers (removing the contact, its exchanges and its to-dos). The organization, the contact and
- * the contact's organizations are then read again.
- */
+/** A reading without the new contact would erase it from the card: only a reading that holds it enters the cache. */
 async function readAgainOnceAttached(
   queryClient: QueryClient,
   organizationId: string,
@@ -255,10 +238,7 @@ function readTheContactAgain(queryClient: QueryClient, id: string) {
   }
 }
 
-/**
- * The organization is gone. The gesture's reactions erase the contacts it leaves alone, and the exchanges that only
- * it kept.
- */
+/** The gesture's reactions erase the contacts the organization leaves alone, and the exchanges that only it kept. */
 export function useStopProspecting(organizationId: string) {
   const queryClient = useQueryClient()
 
@@ -291,7 +271,6 @@ export function useRemoveContact() {
   })
 }
 
-/** The logo goes as a file, in a form with a single `file` field (`fileBody`). */
 export function useChangeLogo() {
   return useCommand('changeLogo', { onSuccess: useStoreChangedOrganization() })
 }

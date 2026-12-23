@@ -3,27 +3,21 @@ import { countryCodeOf } from '@/shared/lib/countries'
 import { readCsv } from '@/shared/lib/csv'
 import { emptyStartProspecting, type StartProspectingValues, startProspectingSchema } from './schema'
 
-/** Why a line cannot be imported: the first column refused, by its label, and the reason. */
 export type RowError = { column: string; message: string }
 
 export type ImportedRow = { line: number; organization: StartProspectingValues; error: RowError | null }
 
-/**
- * The lines of a file, or why the file cannot be imported: it is unreadable (no « Raison sociale » column, or no line
- * under the first one), or it has too many lines.
- */
 export type ImportRead =
   | { kind: 'rows'; rows: ImportedRow[] }
   | { kind: 'unreadable' }
   | { kind: 'tooManyRows' }
 
-/** The most lines a file imports at once, so that its preview asks the API a bounded number of times. */
+/** The preview asks the API about each line, so the lines are bounded. */
 export const AT_MOST_ROWS = 1_000
 
-/** The line under the file's first one, which names the columns. A spreadsheet numbers its lines from 1. */
+/** A spreadsheet numbers its lines from 1, and the first line names the columns. */
 const FIRST_ROW_LINE = 2
 
-/** A column's label: the key of the form's field it fills, in `fields`. */
 type Label =
   | 'corporateName'
   | 'form'
@@ -42,7 +36,6 @@ type Label =
 
 type Fill = (organization: StartProspectingValues, written: string) => void
 
-/** How each column fills the form's field of the same label. The holding and the tags are not columns. */
 const COLUMNS: Record<Label, Fill> = {
   corporateName: (organization, written) => {
     organization.legalIdentity.corporateName = written
@@ -90,13 +83,10 @@ const COLUMNS: Record<Label, Fill> = {
 
 const LABELS = Object.keys(COLUMNS) as Label[]
 
-/** The columns that name a country, which the list of countries must know. */
 const COUNTRY_LABELS: Label[] = ['language', 'country']
 
-/** What a line writes in one column. */
 type Cell = { label: Label; written: string }
 
-/** The organizations a file lists, one per line under the first one, which names the columns as the form does. */
 export function readImport(bytes: ArrayBuffer): ImportRead {
   const [header = [], ...lines] = readCsv(textOf(bytes))
   const columns = columnsNamedIn(header)
@@ -118,10 +108,7 @@ export function readImport(bytes: ArrayBuffer): ImportRead {
   }
 }
 
-/**
- * A file's text, decoded as UTF-8, or as Windows-1252 when it is not valid UTF-8. A French spreadsheet saves its CSV
- * files in Windows-1252 by default.
- */
+/** A French spreadsheet saves its CSV files in Windows-1252 by default. */
 function textOf(bytes: ArrayBuffer): string {
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
@@ -130,7 +117,6 @@ function textOf(bytes: ArrayBuffer): string {
   }
 }
 
-/** Where the file's first line names each column it has. The columns it does not name are left out. */
 function columnsNamedIn(header: string[]) {
   const named = header.map(labelOf)
 
@@ -148,7 +134,6 @@ function rowOf(line: number, cells: Cell[]): ImportedRow {
   return { line, organization, error: errorOf(organization, cells) }
 }
 
-/** A line needs a corporate name and known countries, then passes the form's own checks. */
 function errorOf(organization: StartProspectingValues, cells: Cell[]): RowError | null {
   if (organization.legalIdentity.corporateName === '') {
     return { column: labelText('corporateName'), message: i18n.t('validation.required') }
@@ -168,7 +153,6 @@ function errorOf(organization: StartProspectingValues, cells: Cell[]): RowError 
 const isAnUnknownCountry = ({ label, written }: Cell) =>
   COUNTRY_LABELS.includes(label) && written !== '' && countryCodeOf(written) === null
 
-/** The label of the column a refused field's path leads to: `['contactDetails', 'links', 0]` is « Liens ». */
 function columnLabelAt(path: PropertyKey[]): string {
   const label = LABELS.find((label) => path.includes(label))
 
@@ -177,8 +161,6 @@ function columnLabelAt(path: PropertyKey[]): string {
 
 const labelText = (label: Label) => i18n.t(`fields.${label}`)
 
-/** A column's label as the file is read: its capitals and the spaces around it do not count. */
 const labelOf = (written: string) => written.trim().toLocaleLowerCase('fr')
 
-/** A cell's links, separated by spaces or line breaks. */
 const linksIn = (written: string) => written.split(/\s+/).filter((link) => link !== '')

@@ -3,10 +3,6 @@ import { CreatedByAnAIBadge } from '@/shared/ui/created-by-an-ai-badge'
 import { TemperatureBadge } from '@/shared/ui/temperature-badge'
 import type { Organization } from '../queries'
 
-/**
- * Under an organization's name: how warm the relation is, its legal form, its type, and « IA » when an AI started
- * prospecting it.
- */
 export function OrganizationBadges({
   organization,
 }: {
