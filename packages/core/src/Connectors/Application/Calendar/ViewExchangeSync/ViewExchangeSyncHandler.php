@@ -14,11 +14,6 @@ use Prospecter\Core\Connectors\Domain\Port\HeldExchanges;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Where my exchange's push into my calendar stands (ADR 0133), while I have a connection there. The state is the one
- * that the exchange's entry keeps. An exchange that I planned, still to come and never pushed, is pending. There is
- * no state for another member's exchange, nor for a past exchange that was never pushed.
- */
 final readonly class ViewExchangeSyncHandler implements QueryHandler
 {
     private const Provider PROVIDER = Provider::Google;

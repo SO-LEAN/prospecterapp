@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace Prospecter\Core\Connectors\Application\Calendar;
 
 /**
- * Where an exchange's push into my calendar at a provider (`google`) stands (ADR 0133). The state is `pending`,
- * `synced` or `failed`. It also says since when, and why. A failed push gives the provider's refusal
- * (`calendarRefusedThePush`). A push may be pending because my connection is to reconnect (`toReconnect`).
+ * The state is `pending`, `synced` or `failed` (ADR 0133). The reason of a failed push is the provider's refusal
+ * (`calendarRefusedThePush`). The reason of a pending push may be `toReconnect`.
  */
 final readonly class ExchangeSync
 {
@@ -27,9 +26,6 @@ final readonly class ExchangeSync
         return new self($provider, self::PENDING, $since, $connected ? null : self::TO_RECONNECT);
     }
 
-    /**
-     * A pending push also waits for my connection when the connection is to reconnect.
-     */
     public function withMyConnection(bool $connected): self
     {
         return self::PENDING === $this->state ? self::pending($this->provider, $this->at, $connected) : $this;

@@ -12,8 +12,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Once the member connected, or once their calendar was created again, the exchanges that they still have planned
- * are pushed into it (ADR 0133). The soonest come first, as many as one unit of work writes.
+ * The push takes the soonest exchanges, at most as many as one unit of work writes (ADR 0133).
  */
 final readonly class PushUpcomingExchangesHandler implements CommandHandler
 {
