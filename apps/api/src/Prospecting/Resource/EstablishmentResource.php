@@ -8,8 +8,7 @@ use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\FoundEstablishment;
 
 /**
- * An establishment from the company directory that an organization may be. Its address comes on one line, to show,
- * and in its parts, to fill a form.
+ * The address comes on one line to show, and in its parts to fill a form.
  */
 final readonly class EstablishmentResource
 {

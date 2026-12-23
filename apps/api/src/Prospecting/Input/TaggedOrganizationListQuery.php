@@ -7,9 +7,6 @@ namespace App\Prospecting\Input;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * The query of the search by tags. It takes the same order and filters as the search by text.
- */
 final readonly class TaggedOrganizationListQuery
 {
     private const string SEPARATOR = ',';

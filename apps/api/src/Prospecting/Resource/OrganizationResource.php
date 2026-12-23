@@ -14,9 +14,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/**
- * Each part changes through its own intention: PATCH legal-identity, contact-details, address, observations, holding.
- */
 final readonly class OrganizationResource
 {
     public const array PROSPECTING_STATUSES = ['neverContacted', 'contacted', 'inConversation', 'client'];
@@ -25,7 +22,7 @@ final readonly class OrganizationResource
     public const string PROSPECTING_STATUS_DESCRIPTION = 'Where my account stands with the organization, deduced from its exchanges and its opportunities, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that it sent or that was spoken (a call, a meeting, a video call); client, once an opportunity is won with it';
 
     /**
-     * @param list<string>                    $contactIds         the persons prospected in it. GET /api/organizations/{id}/contacts reads them
+     * @param list<string>                    $contactIds         the persons prospected in it
      * @param list<PossibleDuplicateResource> $possibleDuplicates the account's organizations that it resembles
      */
     public function __construct(

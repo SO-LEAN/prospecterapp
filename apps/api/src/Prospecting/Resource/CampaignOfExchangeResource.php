@@ -6,9 +6,6 @@ namespace App\Prospecting\Resource;
 
 use OpenApi\Attributes as OA;
 
-/**
- * The campaign an exchange was logged in, with the name Campaigns currently gives it (ADR 0145).
- */
 final readonly class CampaignOfExchangeResource
 {
     public function __construct(

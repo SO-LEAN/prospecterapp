@@ -10,9 +10,6 @@ use Prospecter\Core\Prospecting\Application\Organization\FindEstablishments\Find
 use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\FoundEstablishment;
 use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\SearchEstablishmentsOutput;
 
-/**
- * Presents the establishments that the directory proposes. It keeps them for the call that asked for them (ADR 0085).
- */
 final class EstablishmentsPresenter implements SearchEstablishmentsOutput, FindEstablishmentsOutput
 {
     public private(set) EstablishmentsResource $resource;

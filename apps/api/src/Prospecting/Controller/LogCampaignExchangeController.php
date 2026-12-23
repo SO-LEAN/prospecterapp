@@ -26,8 +26,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * The core asks Campaigns for the campaign in the member's account. Campaigns does not know a campaign in another
- * account, so this context needs no voter (ADR 0145).
+ * No voter is needed: Campaigns knows no campaign in another account (ADR 0145).
  */
 #[OA\Tag('Campaigns')]
 #[IsGranted('ROLE_PROSPECTOR')]

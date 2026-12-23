@@ -8,9 +8,6 @@ use App\Shared\Input\AddressInput;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * The fields chosen in the company directory, with the values it gave. A field left out is kept as it is.
- */
 final readonly class DirectoryRevisionInput
 {
     public function __construct(

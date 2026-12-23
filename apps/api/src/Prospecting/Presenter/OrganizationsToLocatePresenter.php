@@ -13,10 +13,6 @@ use App\Shared\Links;
 use Prospecter\Core\Prospecting\Application\Organization\ListOrganizationsToLocate\ListOrganizationsToLocateOutput;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\FoundOrganizationPage;
 
-/**
- * Presents a slice of the organizations the map cannot place, each one summed up as the list sums it up, with the
- * link to the next slice. It is built for one call and keeps what it presents (ADR 0085).
- */
 final class OrganizationsToLocatePresenter implements ListOrganizationsToLocateOutput
 {
     /**

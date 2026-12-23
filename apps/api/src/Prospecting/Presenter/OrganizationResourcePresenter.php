@@ -23,11 +23,7 @@ use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\Prospecting\Application\PossibleDuplicate;
 
 /**
- * Presents an organization with a link for each intention that its state allows and the signed-in member may carry
- * out (`IntentLinks`, ADR 0081). It also links its timeline (ADR 0076). Removing a contact concerns one contact, so its
- * link is on each contact of GET /api/organizations/{id}/contacts. Likewise, the link that states it is not a duplicate
- * is on each possible duplicate. Each link names its intention, its route, and the role its controller requires beyond
- * reaching the organization. The presenter is built for one call and keeps the resource (ADR 0085).
+ * Removing a contact concerns one contact, so its link is on each contact of `GET /api/organizations/{id}/contacts`.
  */
 final class OrganizationResourcePresenter implements ViewOrganizationOutput
 {
@@ -50,9 +46,7 @@ final class OrganizationResourcePresenter implements ViewOrganizationOutput
     ];
 
     /**
-     * Every member who reaches the organization reads its timeline, its tags and its opportunities, and tags it (ADR 0138,
-     * 0263). Logging an exchange in it needs the right to manage personal data. So does reading its to-dos, because
-     * their text may hold some (ADR 0113).
+     * Reading the to-dos needs the right to manage personal data, because their text may hold some (ADR 0113).
      *
      * @var array<string, array{route: string, role: ?string}>
      */
@@ -139,7 +133,7 @@ final class OrganizationResourcePresenter implements ViewOrganizationOutput
 
     /**
      * Stopping prospecting an organization erases its contacts. So while it has contacts, the member needs the right to
-     * manage them. Its controller checks it too.
+     * manage them.
      */
     private function mayStopProspecting(OrganizationSheet $response): bool
     {

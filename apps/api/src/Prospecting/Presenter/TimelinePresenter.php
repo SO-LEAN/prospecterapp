@@ -13,11 +13,6 @@ use Prospecter\Core\Prospecting\Application\Timeline\TimelineOutput;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewTimeline\ViewTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewUpcomingExchanges\ViewUpcomingExchanges;
 
-/**
- * Presents a slice of a contact's timeline, with a link for each intention the prospector may carry out on it. Each
- * exchange offers what its state allows its reader at the query's moment. The past timeline names its exchanges'
- * campaigns as Campaigns named them for this call. It is built for one call and keeps the resource (ADR 0085).
- */
 final class TimelinePresenter implements TimelineOutput
 {
     private const array ROUTES = ['api_contacts_timeline', 'api_contacts_note_exchange', 'api_contacts_plan_exchange'];
@@ -40,7 +35,7 @@ final class TimelinePresenter implements TimelineOutput
     }
 
     /**
-     * @param array<string, string> $campaignNames by campaign id, as Campaigns names them (`CampaignNames`)
+     * @param array<string, string> $campaignNames by campaign id
      */
     public static function ofThePast(string $contactId, TimelineResourceFactory $timelines, ViewTimeline $query, array $campaignNames): self
     {

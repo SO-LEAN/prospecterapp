@@ -7,9 +7,6 @@ namespace App\Prospecting\Resource;
 use App\Prospecting\Input\ExchangeInput;
 use OpenApi\Attributes as OA;
 
-/**
- * An exchange as an organization's or a contact's follow-up gives it: when and through which channel.
- */
 final readonly class FollowUpExchangeResource
 {
     public function __construct(

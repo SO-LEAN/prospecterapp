@@ -15,8 +15,7 @@ use Prospecter\Core\Prospecting\Application\Organization\AccountFollowUps;
 use Prospecter\Core\Prospecting\Application\Organization\ViewWhoToFollowUp\ViewWhoToFollowUpOutput;
 
 /**
- * Presents the organizations to follow up at the query's moment and threshold, each linking its page. Every prospector
- * reads an organization's page, so the link needs no role. It is built for one call and keeps the resource (ADR 0085).
+ * Every prospector reads an organization's page, so the link needs no role.
  */
 final class WhoToFollowUpPresenter implements ViewWhoToFollowUpOutput
 {

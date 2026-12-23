@@ -7,9 +7,6 @@ namespace App\Prospecting\Input;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * An organization's contact details: those a person has, plus its links to outside tools and its website.
- */
 final readonly class OrganizationContactDetailsInput
 {
     public function __construct(

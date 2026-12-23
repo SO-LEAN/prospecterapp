@@ -7,10 +7,6 @@ namespace App\Prospecting\Input;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * The exchange logged for a campaign's recipient. It is outbound, through the campaign's channel (ADR 0145). Where it
- * was sent from fingerprints it (ADR 0166).
- */
 final readonly class CampaignExchangeInput
 {
     private const int MAX_TEXT = 5000;
