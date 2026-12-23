@@ -16,8 +16,7 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Mcp\Server\Capability\Attribute\Schema;
 
 /**
- * Records a contact and the organization they work for in one call, and finds what Prospecter already knows
- * (ADR 0177). Like `identify`, it has no endpoint, because no screen needs it.
+ * It has no endpoint, because no screen needs it (ADR 0177).
  *
  * @phpstan-import-type RecordedPerson from ContactRecorder
  * @phpstan-import-type RecordedOrganization from ContactRecorder

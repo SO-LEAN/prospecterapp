@@ -8,9 +8,6 @@ use OpenApi\Attributes as OA;
 use Prospecter\Core\PersonalData\Application\Identification\PersonClues;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * A person as the member or the AI sees them. Each clue is optional.
- */
 final readonly class PersonCluesInput
 {
     /**

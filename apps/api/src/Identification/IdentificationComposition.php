@@ -21,11 +21,6 @@ use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\KeptOrgan
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Composes which persons and organizations some clues designate (ADR 0173, 0217). Prospecting identifies the
- * organizations first. PersonalData then identifies the persons, each with the candidates of the organization they
- * name by its position, so that their namesakes there come first. The parts are joined by position.
- */
 final readonly class IdentificationComposition
 {
     public function __construct(
@@ -53,7 +48,7 @@ final readonly class IdentificationComposition
     /**
      * @param list<OrganizationIdentification> $organizations
      *
-     * @return list<string> the ids of the organization's candidates at that position, none without one
+     * @return list<string>
      */
     private static function candidatesOf(?int $position, array $organizations): array
     {

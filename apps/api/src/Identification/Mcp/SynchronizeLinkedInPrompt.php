@@ -7,10 +7,6 @@ namespace App\Identification\Mcp;
 use Mcp\Server\Capability\Attribute\McpPrompt;
 use Mcp\Server\Exception\RegistryException;
 
-/**
- * The steps an AI follows to sync its member's LinkedIn contacts or messages, which it reads with its own tools, so
- * that nothing is created or logged twice. The member asks for it in their own words.
- */
 final readonly class SynchronizeLinkedInPrompt
 {
     private const string IDENTIFYING = <<<'STEP'

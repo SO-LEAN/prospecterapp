@@ -19,8 +19,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * Tells which persons and organizations the account already knows, while a creation form is typed (ADR 0173). It is
- * a reading on `POST`, so that the clues travel in the body and no e-mail address reaches a logged URL.
+ * A reading on `POST` keeps the clues in the body, so no e-mail address reaches a logged URL (ADR 0173).
  */
 #[OA\Tag('Identification')]
 #[IsGranted('ROLE_PROSPECTOR')]
