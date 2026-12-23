@@ -6,19 +6,11 @@ import { type SalesCalendar, salesCalendarOf } from '@/shared/lib/sales-calendar
 
 type SalesCalendarAnswer = components['schemas']['SalesCalendarResource']
 
-/**
- * My account's sales calendar around a day: the year before it, its year and the year after it. A screen then looks up
- * the days at its edges and those it steps to, across a new year. Until the API answers, it knows no day. A year's
- * calendar does not change while the member works: it is read once.
- */
 export function useSalesCalendar(around: Date): SalesCalendar {
   return useQueries({ queries: salesCalendarQueriesAround(around), combine: joined })
 }
 
-/**
- * Reads my account's sales calendar around a day before a page shows, so that the page and its forms know the public
- * holidays from their first render. A year the API fails to answer leaves only the weekends: the page shows anyway.
- */
+/** A year the API fails to answer leaves only the weekends: the page shows anyway. */
 export const readMySalesCalendarAround = (queryClient: QueryClient, around: Date) =>
   Promise.all(
     salesCalendarQueriesAround(around).map((query) =>
@@ -26,6 +18,7 @@ export const readMySalesCalendarAround = (queryClient: QueryClient, around: Date
     ),
   )
 
+/** A year's calendar does not change while the member works: it is read once. */
 const salesCalendarQueriesAround = (around: Date) =>
   yearsAround(around).map((year) => ({
     ...api.queryOptions('get', '/api/me/sales-calendar', { params: { query: { year } } }),
