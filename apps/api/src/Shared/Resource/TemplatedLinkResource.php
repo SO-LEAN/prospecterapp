@@ -7,8 +7,7 @@ namespace App\Shared\Resource;
 use OpenApi\Attributes as OA;
 
 /**
- * A link whose `href` is a URI template (RFC 6570): the client puts its values in place of the `{…}` variables, then
- * calls `method` on it (HAL, ADR 0240).
+ * RFC 6570, HAL (ADR 0240).
  */
 final readonly class TemplatedLinkResource
 {

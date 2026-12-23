@@ -8,7 +8,7 @@ use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 
 /**
- * An error response's body as the API serves it: problem details in `application/problem+json` (RFC 9457).
+ * RFC 9457.
  */
 #[\Attribute(\Attribute::TARGET_CLASS)]
 final class ProblemContent extends OA\MediaType
