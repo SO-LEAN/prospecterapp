@@ -7,7 +7,7 @@ const WINDOW_HOURS = 8
 const MINUTES_IN_AN_HOUR = 60
 const WINDOWS_A_DAY = 3
 
-/** The queries for my planned exchanges on a day ("2026-11-26"), from midnight on the browser's clock. */
+/** From midnight on the browser's clock. */
 export const busyQueriesOn = (day: string) =>
   Array.from({ length: WINDOWS_A_DAY }, (_, window) =>
     api.queryOptions('get', '/api/me/planned-exchanges', {
@@ -20,7 +20,6 @@ export const busyQueriesOn = (day: string) =>
     }),
   )
 
-/** The exchanges I planned on a day, or undefined until the API has told them all. */
 export function useBusyOn(day: string): Busy[] | undefined {
   return useQueries({
     queries: day ? busyQueriesOn(day) : [],

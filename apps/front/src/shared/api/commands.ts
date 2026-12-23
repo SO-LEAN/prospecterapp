@@ -7,11 +7,7 @@ export type Link = components['schemas']['LinkResource']
 
 type HttpMethod = 'post' | 'patch' | 'put' | 'delete'
 
-/**
- * Each command the SPA sends, with the contract's method and path that its link targets. The SPA never sends a
- * command to these paths: it follows the link the API gave (ADR 0224, 0254). The table only types each command's
- * body, query and answer.
- */
+/** The SPA never sends a command to these paths: it follows the link the API gave (ADR 0224, 0254). */
 type Commands = Table<{
   acceptSignUp: ['post', '/api/sign-ups/{id}/acceptance']
   addContact: ['post', '/api/organizations/{id}/contacts']
@@ -149,25 +145,15 @@ type Answered<C extends Command> = Required<
   FetchResponse<NonNullable<Operation<C>>, Init<C>, 'application/json'>
 >
 
-/** What a command answers, as the contract types it. */
 export type Answer<C extends Command> = Answered<C>['data']
 
-/** What the API answers when it refuses the command, as the contract types it. */
 export type Refusal<C extends Command> = Answered<C>['error']
 
-/**
- * What the SPA sends: the link it follows, and the command's body and query as the contract types them. A gesture
- * shows only while its link is there, so a link may be read where its type says it may be missing.
- */
+/** A gesture shows only while its link is there, so a link may be read where its type says it may be missing. */
 export type Sent<C extends Command> = { link: Link | undefined } & Omit<Init<C>, 'params'> &
   ([QueryOf<C>] extends [never] ? unknown : { params?: { query?: QueryOf<C> } })
 
-/**
- * Sends a command where its link points, by its link's method, and gives its answer with its response, whose headers
- * say where a created resource is. The link's path is none of the contract's literal paths, so the typed client takes
- * it through the only cast of the SPA's commands. The command names the body, query and answer the contract gives it.
- * Without its link, nothing is sent.
- */
+/** The link's path is none of the contract's literal paths, hence the only cast of the SPA's commands. */
 export async function performWithItsResponse<C extends Command>(
   command: C,
   { link, ...init }: Sent<C>,
@@ -186,12 +172,10 @@ export async function performWithItsResponse<C extends Command>(
   return { answer: data as Answer<C>, response }
 }
 
-/** Sends a command where its link points, and gives its answer. */
 export async function perform<C extends Command>(command: C, sent: Sent<C>): Promise<Answer<C>> {
   return (await performWithItsResponse(command, sent)).answer
 }
 
-/** A command as a mutation: `mutate({ link, body })` follows the link, and the options say what follows the answer. */
 export function useCommand<C extends Command>(
   command: C,
   options?: Omit<UseMutationOptions<Answer<C>, Refusal<C>, Sent<C>>, 'mutationFn'>,

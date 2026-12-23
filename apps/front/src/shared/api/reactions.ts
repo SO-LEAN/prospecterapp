@@ -1,22 +1,14 @@
 import { hashKey, type QueryClient, type QueryKey } from '@tanstack/react-query'
 
-/**
- * A gesture's reactions run after it, in the API's worker (ADR 0101), a second or so later. What they change is read
- * again at once, then again after this delay, once they ran.
- */
+/** The reactions run in the API's worker, a second or so after the gesture (ADR 0101). */
 export const AFTER_THE_REACTIONS_MS = 2_500
 
-/** The queries to read again once the last gestures' reactions ran, keyed by the client that caches them. */
 const toReadAfterTheReactions = new WeakMap<
   QueryClient,
   { queryKeys: Map<string, QueryKey>; timer: number }
 >()
 
-/**
- * Reads again the queries that show what a gesture's reactions change, now and once the reactions ran. Only the
- * displayed queries are read, and the others when they show again. Each query is read once at each moment, however
- * many times the gesture names it. Successive gestures are read once, after the last gesture's reactions.
- */
+/** Successive gestures are read once, after the last gesture's reactions. */
 export function readAgainAfterTheReactions(queryClient: QueryClient, ...queryKeys: readonly QueryKey[]) {
   readTheDisplayedOnes(queryClient, queryKeys, { cancelRefetch: false })
   readOnceTheReactionsRan(queryClient, queryKeys)

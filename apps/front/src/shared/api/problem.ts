@@ -10,7 +10,7 @@ type Reason = keyof typeof fr.refusals
 const isWorded = (reason: string | null | undefined): reason is Reason =>
   typeof reason === 'string' && Object.hasOwn(fr.refusals, reason)
 
-/** A refusal in the user's words when its reason is known (ADR 0073), or else as the API worded it. */
+/** ADR 0073. */
 function wordingOf(
   reason: string | null | undefined,
   context: Violation['context'] | undefined,
@@ -21,21 +21,20 @@ function wordingOf(
     : worded
 }
 
-/** What to tell the user about a problem: its reason in their words, or else its detail. */
 export function messageOf(problem: Problem): string {
   const [violation] = problem.violations ?? []
 
   return wordingOf(problem.reason, violation?.context, problem.detail || problem.title)
 }
 
-/** The API's errors are RFC 9457 problem details. Anything else, such as a network failure, is not. */
+/** RFC 9457. */
 export function isProblem(error: unknown): error is Problem {
   return typeof error === 'object' && error !== null && 'status' in error && 'title' in error
 }
 
 /**
- * Shows the API's validation errors on the form's fields. Returns the messages that belong to no field (business
- * rules on the whole payload). When `unworded` is given, it replaces each such message whose reason has no wording.
+ * Returns the messages that belong to no field. When `unworded` is given, it replaces each such message whose reason
+ * has no wording.
  */
 export function applyViolations<T extends FieldValues>(
   error: unknown,
