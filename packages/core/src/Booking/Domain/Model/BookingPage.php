@@ -29,16 +29,12 @@ use Prospecter\Core\SharedKernel\Domain\Exception\NotPossibleInItsState;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Aggregate root: a member's booking page. The member is its host and has one page. It holds the host's weekly windows,
- * the days they are inactive, the channels they offer, whether the page is open, and its public link's code (ADR 0148).
- */
 final class BookingPage implements ReleasesEvents
 {
     use RecordsEvents;
 
     private ?HostTimeZone $timeZone = null;
-    /** @var array<string, InactivePeriod> keyed by their id */
+    /** @var array<string, InactivePeriod> */
     private array $inactivePeriods = [];
     private SlotDuration $slotDuration = SlotDuration::FifteenMinutes;
     private bool $open = false;
@@ -55,9 +51,6 @@ final class BookingPage implements ReleasesEvents
         $this->modifiedAt = $createdAt;
     }
 
-    /**
-     * A closed page, without windows, channels or link. The host's first action on it sets it up.
-     */
     public static function setUpFor(MemberId $host, AccountId $accountId, \DateTimeImmutable $at): self
     {
         $page = new self($host, $accountId, new WeeklyWindows(), new OfferedChannels(), $at);
@@ -128,10 +121,6 @@ final class BookingPage implements ReleasesEvents
         $this->recordThat(new SlotDurationChosen($this->accountId, $this->host, $at));
     }
 
-    /**
-     * The host's calendar invites the booker, so nobody can book without a connected calendar. Only the first opening
-     * uses the drawn code. When the page opens again, it keeps its link.
-     */
     public function open(BookingCode $drawn, bool $calendarConnected, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(BookingPageIntent::OpenBooking);
@@ -164,9 +153,6 @@ final class BookingPage implements ReleasesEvents
     }
 
     /**
-     * A booker books one of the free slots that the link offers, through an offered channel. They must have no other
-     * upcoming appointment with the host.
-     *
      * @throws ChannelNotOffered|AlreadyBooked|SlotNotFree
      */
     public function book(AppointmentRequest $request, HostAgenda $agenda, \DateTimeImmutable $at): Appointment

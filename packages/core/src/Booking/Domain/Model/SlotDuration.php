@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Booking\Domain\Model;
 
-/**
- * How long each slot of a booking page lasts, in minutes. A page offers slots of one duration.
- */
 enum SlotDuration: int
 {
     case FifteenMinutes = 15;

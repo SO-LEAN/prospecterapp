@@ -12,12 +12,6 @@ use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Aggregate root: a host's slot that a booker booked through the public link (ADR 0164). It lasts the duration its
- * page's slots had at booking time. It holds the slot until the slot ends, or until the exchange it became is erased
- * (ADR 0171). It is the booker's only upcoming appointment with the host. It keeps who the booker is until the
- * contexts that plan the appointment read it.
- */
 final class Appointment implements ReleasesEvents
 {
     use RecordsEvents;
@@ -36,10 +30,6 @@ final class Appointment implements ReleasesEvents
     ) {
     }
 
-    /**
-     * The host's booking page calls it after it checks that the slot is bookable. The slot is on the host's clock. The
-     * booker takes the given id when nobody in the account matches them.
-     */
     public static function booked(AccountId $accountId, MemberId $host, AppointmentRequest $request, \DateTimeImmutable $at): self
     {
         $appointment = new self($request->id, $accountId, $host, $request->bookerId, $request->slot, $request->duration, $request->channel, $request->booker, $request->subject, $at);
@@ -48,10 +38,6 @@ final class Appointment implements ReleasesEvents
         return $appointment;
     }
 
-    /**
-     * The exchange it became was erased, by its host or with its organization. The slot is free again once the
-     * repository removes the appointment (ADR 0171). No member does it.
-     */
     public function forget(\DateTimeImmutable $at): void
     {
         $this->recordThat(new AppointmentForgotten($this->accountId, $this->id, $at));

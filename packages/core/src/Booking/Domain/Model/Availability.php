@@ -4,15 +4,11 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Booking\Domain\Model;
 
-/**
- * When a host is bookable: their weekly windows on their clock, except on the days of their inactive periods and on
- * their account's public holidays, and how long each slot lasts.
- */
 final readonly class Availability
 {
     /**
      * @param list<InactivePeriod> $inactivePeriods
-     * @param list<string>         $publicHolidays  their account's public holidays, YYYY-MM-DD
+     * @param list<string>         $publicHolidays  YYYY-MM-DD
      */
     public function __construct(
         public WeeklyWindows $windows,

@@ -7,10 +7,6 @@ namespace Prospecter\Core\Booking\Domain\Model;
 use Prospecter\Core\Booking\Domain\Exception\WindowOffTheQuarterHour;
 use Prospecter\Core\Booking\Domain\Exception\WindowTooShort;
 
-/**
- * When the host is bookable on a weekday: from one time to a later one. Both times fall on a quarter hour. The window
- * holds at least one slot of the shortest duration. Its page checks that it holds one of the page's duration.
- */
 final readonly class Window
 {
     public function __construct(
@@ -26,9 +22,6 @@ final readonly class Window
         }
     }
 
-    /**
-     * Whether both windows share a minute of the same day. A window that ends as the other starts does not overlap it.
-     */
     public function overlaps(self $other): bool
     {
         return $this->weekday === $other->weekday

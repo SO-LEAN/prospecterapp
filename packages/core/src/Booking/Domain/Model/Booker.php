@@ -10,10 +10,6 @@ use Prospecter\Core\SharedKernel\Domain\Contact\InvalidEmail;
 use Prospecter\Core\SharedKernel\Domain\Contact\InvalidPhoneNumber;
 use Prospecter\Core\SharedKernel\Domain\Contact\PhoneNumber;
 
-/**
- * The person who books a slot, as they describe themselves. The host meets them by phone, or through the invitation
- * sent to their e-mail.
- */
 final readonly class Booker
 {
     private function __construct(
