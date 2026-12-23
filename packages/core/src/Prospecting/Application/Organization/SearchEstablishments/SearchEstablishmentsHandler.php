@@ -11,10 +11,6 @@ use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Port\EstablishmentDirectory;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 
-/**
- * Finds the establishments named like the organization: those of its municipality first, then those anywhere, each
- * once.
- */
 final readonly class SearchEstablishmentsHandler implements QueryHandler
 {
     public function __construct(

@@ -13,7 +13,7 @@ final readonly class ChangeContactDetails
         public ?string $phoneNumber,
         public ?string $language,
         public \DateTimeImmutable $executedAt,
-        /** @var list<string> its links' addresses */
+        /** @var list<string> */
         public array $links = [],
         public ?string $website = null,
     ) {

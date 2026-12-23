@@ -6,22 +6,14 @@ namespace Prospecter\Core\Prospecting\Application\Organization\SearchProspectedO
 
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationOrder;
 
-/**
- * `asOf` is the moment of reading: an exchange planned before it is no longer to come. Without next step keeps the
- * organizations with neither an exchange to come nor an open to-do. `statuses` keeps those with one of these
- * prospecting statuses, values of `ProspectingStatus`, and keeps them all when empty. `temperatures` keeps those with
- * one of these temperatures on the reader's clock, values of `Temperature`, and keeps them all when empty.
- * `personIds` are the persons PersonalData finds by the text: the search also finds the organizations that name them.
- * `organizationIds` keeps only these organizations, and counts them: the API gives those Campaigns finds by tags. A
- * search is by text or among given organizations, never both: given organizations leave the text aside.
- */
 final readonly class SearchProspectedOrganizations
 {
     /**
-     * @param list<string>      $statuses
-     * @param list<string>      $temperatures
-     * @param list<string>      $personIds
-     * @param list<string>|null $organizationIds
+     * @param \DateTimeImmutable $asOf            on the reader's clock
+     * @param list<string>       $statuses        `ProspectingStatus` values, all of them when empty
+     * @param list<string>       $temperatures    `Temperature` values, all of them when empty
+     * @param list<string>       $personIds       the persons PersonalData finds by the text
+     * @param list<string>|null  $organizationIds the only organizations to keep and count, whatever the text
      */
     public function __construct(
         public string $prospectorId,

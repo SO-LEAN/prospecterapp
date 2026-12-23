@@ -8,16 +8,11 @@ use Prospecter\Core\Prospecting\Application\FollowUpSheet;
 use Prospecter\Core\Prospecting\Domain\Model\FollowUpReason;
 use Prospecter\Core\Prospecting\Domain\Rule\ToFollowUp;
 
-/**
- * An account's follow-ups, with the names of the organizations it still prospects. It asks `ToFollowUp` which ones to
- * follow up at the moment of reading.
- */
 final readonly class AccountFollowUps
 {
     /**
-     * @param list<FollowUpSheet>   $followUps every follow-up the account keeps
-     * @param array<string, string> $names     by organization id, the full name of each organization the account still
-     *                                         prospects
+     * @param list<FollowUpSheet>   $followUps
+     * @param array<string, string> $names     full names by organization id
      */
     public function __construct(public array $followUps, public array $names)
     {

@@ -13,9 +13,6 @@ use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Recomputes the follow-up of an organization that an opportunity deals with, once it is open, won, lost or erased.
- */
 final readonly class TrackOpportunityHandler implements CommandHandler
 {
     public function __construct(private FollowUpTracker $tracker)

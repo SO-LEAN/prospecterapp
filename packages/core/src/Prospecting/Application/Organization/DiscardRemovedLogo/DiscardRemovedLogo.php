@@ -7,7 +7,7 @@ namespace Prospecter\Core\Prospecting\Application\Organization\DiscardRemovedLog
 final readonly class DiscardRemovedLogo
 {
     /**
-     * @param string $logo the URL of the logo's file in the storage
+     * @param string $logo the file's URL in the storage
      */
     public function __construct(
         public string $logo,

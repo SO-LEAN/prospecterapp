@@ -4,14 +4,10 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Organization\CompleteOrganization;
 
-/**
- * Fills an organization's empty fields with what a client knows about it. It never changes a recorded value
- * (ADR 0177).
- */
 final readonly class CompleteOrganization
 {
     /**
-     * @param list<string> $links its links' addresses
+     * @param list<string> $links
      */
     public function __construct(
         public string $prospectorId,

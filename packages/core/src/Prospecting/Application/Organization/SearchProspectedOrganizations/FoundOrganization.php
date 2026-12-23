@@ -7,16 +7,11 @@ namespace Prospecter\Core\Prospecting\Application\Organization\SearchProspectedO
 use Prospecter\Core\Prospecting\Application\PossibleDuplicate;
 use Prospecter\Core\SharedKernel\Application\Response\FileResponse;
 
-/**
- * An organization in a list. It holds enough to recognize the organization and to place it on a map. It also names
- * the organizations it may be a duplicate of, and how many contacts it has. The organizations list also gives where
- * the account stands with it, once its follow-up is kept, and the contacts its search found it by.
- */
 final readonly class FoundOrganization
 {
     /**
      * @param list<PossibleDuplicate> $possibleDuplicates
-     * @param list<string>            $contactsFound      the ids of its contacts that the search found by their name
+     * @param list<string>            $contactsFound      the contacts the search found by their name
      */
     public function __construct(
         public string $id,
@@ -34,17 +29,12 @@ final readonly class FoundOrganization
     ) {
     }
 
-    /**
-     * The same organization, with where the account stands with it.
-     */
     public function followedUp(FoundFollowUp $followUp): self
     {
         return clone ($this, ['followUp' => $followUp]);
     }
 
     /**
-     * The same organization, with the contacts its search found it by.
-     *
      * @param list<string> $contacts
      */
     public function foundBy(array $contacts): self

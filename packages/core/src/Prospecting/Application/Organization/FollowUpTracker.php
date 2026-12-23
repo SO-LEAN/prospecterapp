@@ -23,12 +23,6 @@ use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Recomputes an organization's follow-up from the exchanges and to-dos it keeps, whatever changed and in whatever
- * order the changes come. An organization the account no longer prospects loses its follow-up. A change to an
- * exchange or a to-do asks for it, and so does a rebuild. When its prospecting status changes, the other contexts are
- * told.
- */
 final readonly class FollowUpTracker
 {
     public function __construct(
@@ -46,9 +40,6 @@ final readonly class FollowUpTracker
         $this->recompute($accountId, $organization, $asOf, $trigger, static fn (FollowUp $followUp): FollowUp => $followUp);
     }
 
-    /**
-     * Counts an opportunity open, won or lost with the organization, or no longer counts it once it is erased.
-     */
     public function trackOpportunity(AccountId $accountId, OrganizationId $organization, OpenOpportunity $opportunity, OpportunityState $state, \DateTimeImmutable $asOf): void
     {
         $this->recompute($accountId, $organization, $asOf, null, static fn (FollowUp $followUp): FollowUp => match ($state) {
@@ -59,9 +50,6 @@ final readonly class FollowUpTracker
         });
     }
 
-    /**
-     * Recomputes it with the opportunities Sales says were won with the organization, and those still open.
-     */
     public function rebuild(AccountId $accountId, OrganizationId $organization, OrganizationOpportunities $opportunities, \DateTimeImmutable $asOf): void
     {
         $this->recompute($accountId, $organization, $asOf, null, static fn (FollowUp $followUp): FollowUp => $followUp->wonThrough($opportunities->won)->openThrough($opportunities->open));
