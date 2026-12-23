@@ -7,10 +7,6 @@ namespace App\Connectors\Input;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * A message that Pub/Sub pushes. Its data is the Gmail notification in base64: the mailbox's address and its history's
- * current point (ADR 0154).
- */
 final readonly class PubSubPushInput
 {
     /**

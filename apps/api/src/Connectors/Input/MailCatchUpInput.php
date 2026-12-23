@@ -8,7 +8,7 @@ use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * How far back a Gmail catch-up reads the mailbox. The core decides which periods exist (ADR 0176).
+ * The core decides which periods exist (ADR 0176).
  */
 final readonly class MailCatchUpInput
 {

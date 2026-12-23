@@ -8,9 +8,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/**
- * My connections to outside services. Google is the only one so far. There is none until I connect.
- */
 final readonly class ConnectionsResource
 {
     /**

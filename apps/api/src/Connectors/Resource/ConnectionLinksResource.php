@@ -8,10 +8,6 @@ use App\Shared\Resource\LinkResource;
 use App\Shared\Resource\Offers;
 use OpenApi\Attributes as OA;
 
-/**
- * A member disconnects their connection, whatever its state. They reconnect it through a new authorization. They push
- * again their exchanges that the provider refused.
- */
 final readonly class ConnectionLinksResource
 {
     public function __construct(
