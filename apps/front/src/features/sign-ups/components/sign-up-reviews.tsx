@@ -14,7 +14,6 @@ import { AttachmentToAnAccount } from './attachment-to-an-account'
 
 const ROWS = 'ul > li'
 
-/** A list of sign-ups, each with what the person declared and the decisions its links offer. */
 export function SignUpReviews({ list }: { list: SignUpList }) {
   const { t } = useTranslation()
   const slices = useInfiniteQuery(signUpSlicesQuery(list))
@@ -73,7 +72,7 @@ function SignUpLine({ signUp }: { signUp: SignUpReview }) {
   )
 }
 
-/** Accepting comes first, the only decision that opens an account. Attaching to an account follows it. */
+/** Accepting comes first, the only decision that opens an account. */
 function Decisions({ signUp, name }: { signUp: SignUpReview; name: string }) {
   const { t } = useTranslation()
   const accept = useSignUpDecision('acceptSignUp')

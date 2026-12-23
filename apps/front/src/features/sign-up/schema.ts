@@ -19,7 +19,6 @@ export const signUpSchema = confirmedTwice(
 
 export type SignUpValues = z.infer<typeof signUpSchema>
 
-/** The fields where the API's violations of a sign-up go. */
 export const signUpFields = ['corporateName', 'email', 'password'] as const
 
 export const signUpCodeSchema = z.object({ code: required() })

@@ -13,7 +13,6 @@ const TOLD = {
   freezeSignUp: 'superAdministrator.signUps.frozen',
 } as const
 
-/** A decision on a sign-up moves it from one list to another, so every list is read again. */
 export function useSignUpDecision(decision: Decision) {
   const queryClient = useQueryClient()
   const { t } = useTranslation()

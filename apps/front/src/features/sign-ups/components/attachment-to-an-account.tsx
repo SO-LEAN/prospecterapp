@@ -25,7 +25,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useSignUpDecision } from '../mutations'
 import { accountSlicesQuery, type ListedAccount } from '../queries'
 
-/** The roles a member works with, besides signing in, in the order the team shows them. */
 const ROLES = ['prospector', 'personalData', 'administrator'] as const
 
 const attachmentSchema = z.object({
@@ -40,10 +39,6 @@ type AttachmentValues = z.infer<typeof attachmentSchema>
 
 type Props = { name: string; link: Link; disabled: boolean }
 
-/**
- * Attaches a sign-up to an account that already uses Prospecter, instead of opening one. The super administrator
- * chooses the account and the roles the person works with there.
- */
 export function AttachmentToAnAccount({ name, link, disabled }: Props) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -137,7 +132,6 @@ type AccountSelectProps = {
   'aria-describedby'?: string
 }
 
-/** The list of the accounts. Its field gives its label and its error to the trigger. */
 function AccountSelect({ ref, value, onChange, accounts, ...trigger }: AccountSelectProps) {
   const { t } = useTranslation()
 
