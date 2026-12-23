@@ -7,9 +7,6 @@ namespace Prospecter\Core\Booking\Domain\Exception;
 use Prospecter\Core\Booking\Domain\Model\SlotDuration;
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
 
-/**
- * A window lasts at least as long as a slot of its page, so it holds at least one slot.
- */
 final class WindowTooShort extends BusinessRuleViolation
 {
     public static function holdsNoSlotOf(SlotDuration $duration): self

@@ -6,10 +6,7 @@ namespace Prospecter\Core\Booking\Domain\Exception;
 
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
 
-/**
- * Nobody can book through a link that leads to no page, or to a closed or suspended page. The refusal does not say why,
- * because the link offers nothing (ADR 0153).
- */
+/** The refusal never says why the link offers nothing (ADR 0153). */
 final class BookingUnavailable extends BusinessRuleViolation
 {
     public static function refused(): self
