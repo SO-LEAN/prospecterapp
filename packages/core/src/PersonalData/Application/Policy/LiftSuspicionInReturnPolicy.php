@@ -8,9 +8,6 @@ use Prospecter\Core\PersonalData\Application\Duplicate\LiftSuspicionInReturn\Lif
 use Prospecter\Core\PersonalData\Domain\Event\DuplicateSuspicionLifted;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When a contact no longer resembles another one, or is forgotten, the other contact lifts its suspicion in return.
- */
 final readonly class LiftSuspicionInReturnPolicy implements Policy
 {
     public function __invoke(DuplicateSuspicionLifted $event): LiftSuspicionInReturn

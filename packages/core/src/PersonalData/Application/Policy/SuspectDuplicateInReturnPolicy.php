@@ -8,9 +8,6 @@ use Prospecter\Core\PersonalData\Application\Duplicate\SuspectDuplicateInReturn\
 use Prospecter\Core\PersonalData\Domain\Event\DuplicateSuspected;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When a person resembles a contact, that contact suspects the person in return.
- */
 final readonly class SuspectDuplicateInReturnPolicy implements Policy
 {
     public function __invoke(DuplicateSuspected $event): SuspectDuplicateInReturn

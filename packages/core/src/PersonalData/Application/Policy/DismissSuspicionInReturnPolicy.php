@@ -8,9 +8,6 @@ use Prospecter\Core\PersonalData\Application\Duplicate\DismissSuspicionInReturn\
 use Prospecter\Core\PersonalData\Domain\Event\DuplicateSuspicionDismissed;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When a member checks that a contact is no duplicate of another one, the other contact knows it in return.
- */
 final readonly class DismissSuspicionInReturnPolicy implements Policy
 {
     public function __invoke(DuplicateSuspicionDismissed $event): DismissSuspicionInReturn
