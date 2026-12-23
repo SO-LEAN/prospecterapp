@@ -21,25 +21,14 @@ use Prospecter\Core\SharedKernel\Application\Response\FileResponse;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Origin;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Builds a person's card from the document that `DynamoPersonRepository` writes. The card shows what the reader may
- * read, as PersonalData's rules decide (ADR 0031, 0088). It is unmasked, or masked and without a picture. A
- * contact's name and title stay unmasked (ADR 0129).
- */
 final class PersonCards
 {
-    /**
-     * Whether the reader reaches the person of an item's untyped document.
-     */
     public static function isReachableBy(Reader $reader, mixed $document): bool
     {
         return PersonReading::isReachableBy($reader, new AccountId(Typed::string(Typed::document($document)['accountId'])));
     }
 
     /**
-     * Builds the card of a person the reader reaches, from an item's untyped document. The caller reads the possible
-     * duplicates separately. A list of persons shows none.
-     *
      * @param list<PossibleDuplicate> $possibleDuplicates
      */
     public static function of(mixed $document, Reader $reader, array $possibleDuplicates = []): PersonCard

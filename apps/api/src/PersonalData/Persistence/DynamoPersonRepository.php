@@ -22,23 +22,6 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Link\ExternalReference;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * The persons in PersonalData's table (ADR 0048):
- * - `PERSON#<id>` / `PERSON`: the person, listed by account and purpose in `GSI1` (`ACCOUNT#<id>#<purpose>`,
- *   then its id);
- * - `EMAIL#<account>#<purpose>#<email>` / `EMAIL`: the email a person holds among the persons an account keeps
- *   for a purpose. It is EmailUniqueness's safety net (ADR 0039, 0048);
- * - `PERSON#<id>` / `FIRST_NAME`: the first name's key of a person who has one, in the `NAME` index next to
- *   their last name's key (ADR 0149). It is written and removed with the person;
- * - `REFERENCE#<account>#<source>#<identifier>` / `REFERENCE`: each link a contact holds, current or former.
- *   It is ReferenceUniqueness's safety net (ADR 0159);
- * - `RESEMBLANCE#<account>#<key>` / `PERSON#<id>`: the account's contacts that share a resemblance key. It is
- *   written and deleted with the contact (ADR 0170).
- * The person item carries its search keys and its phone number among the persons of the same account and purpose
- * (`SearchIndexes`). It also carries its `revision`, incremented at each save. The revision versions the person's
- * facts (ADR 0099), and the aggregate does not know it. A save or a removal holds to the revision that its unit of
- * work read (ADR 0181).
- */
 final readonly class DynamoPersonRepository implements PersonRepository
 {
     private const string EMAIL = PersonalDataKeys::EMAIL;
@@ -132,10 +115,6 @@ final readonly class DynamoPersonRepository implements PersonRepository
     }
 
     /**
-     * Reserves each reference that a contact now holds and did not hold before, on condition that no other contact
-     * holds it. This is ReferenceUniqueness's safety net. It also releases the references the contact no longer holds.
-     * A member's profile reserves nothing.
-     *
      * @return list<Write>
      */
     private function referenceWrites(Person $person, ?Person $stored): array
@@ -160,8 +139,7 @@ final readonly class DynamoPersonRepository implements PersonRepository
     }
 
     /**
-     * Deletes the reservations of these references that the person held when the unit of work read it. A reservation
-     * that another contact holds stays theirs. That contact is a duplicate logged before the references were unique.
+     * A reservation that another contact holds stays theirs: a duplicate logged before links were unique (ADR 0159).
      *
      * @param list<ExternalReference> $references
      *
@@ -175,13 +153,6 @@ final readonly class DynamoPersonRepository implements PersonRepository
         return array_values(array_map(fn (array $reservation): Write => $this->personalDataTable->deleting(Typed::string($reservation['PK']), self::REFERENCE, 'ownerId = :owner', [':owner' => $person->id()->value]), $own));
     }
 
-    /**
-     * Writes every person's item again, with its search keys and its key in its list. It also writes the person's
-     * first name item, the reservation of each reference a contact holds, and their resemblance key link (ADR 0170).
-     * It deletes the search items from before ADR 0071 and the LinkedIn profiles' reservations from before
-     * references existed. A table written before ADR 0071, ADR 0149 or ADR 0170, or before the references were unique, needs
-     * this once.
-     */
     public function writeTheKeysAgain(): int
     {
         $stored = array_values(array_filter($this->personalDataTable->scan(PersonalDataKeys::PERSON.'#'), static fn (array $item): bool => PersonalDataKeys::PERSON === $item['SK']));
@@ -202,9 +173,6 @@ final readonly class DynamoPersonRepository implements PersonRepository
     }
 
     /**
-     * Finds the link reservations that no contact holds any more, once the links are recognized again under another
-     * reference.
-     *
      * @param list<array<string, string>> $reservations
      *
      * @return list<array<string, mixed>>
@@ -217,8 +185,8 @@ final readonly class DynamoPersonRepository implements PersonRepository
     }
 
     /**
-     * Reserves each reference a contact holds. Two contacts logged before the references were unique may hold the same
-     * reference. The reservation then goes to the oldest of them, the first id in order (UUID v7).
+     * Two contacts logged before links were unique may hold the same link. Its reservation goes to the oldest of them,
+     * the first id in order (UUID v7, ADR 0159).
      *
      * @param list<Person> $persons
      *
@@ -279,9 +247,6 @@ final readonly class DynamoPersonRepository implements PersonRepository
     }
 
     /**
-     * Puts the first name item when the person has a first name. Deletes it when the stored person had one and the
-     * person no longer has. Writes nothing otherwise. A deletion is also a write of the transaction.
-     *
      * @return list<Write>
      */
     private function firstNameWrites(Person $person, ?Person $stored): array
@@ -296,8 +261,6 @@ final readonly class DynamoPersonRepository implements PersonRepository
     }
 
     /**
-     * Writes the resemblance key link when the key changes, and deletes the former link.
-     *
      * @return list<Write>
      */
     private function resemblanceLinkChanged(Person $person, ?string $key, ?string $storedKey): array
@@ -313,8 +276,6 @@ final readonly class DynamoPersonRepository implements PersonRepository
     }
 
     /**
-     * Returns the resemblance key link of each person who has a key: a contact with a first and a last name.
-     *
      * @param list<Person> $persons
      *
      * @return list<array<string, string>>

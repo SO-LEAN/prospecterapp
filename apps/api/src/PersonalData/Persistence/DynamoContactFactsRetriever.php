@@ -16,13 +16,6 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Search\Slice;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the contacts' facts and their revision in the items `PERSON#<id>` / `PERSON` that `DynamoPersonRepository`
- * writes. It does not restore the persons (ADR 0088). It reads a contact by key, as the open unit of work is about to
- * write it. It also lists the persons the account keeps for prospecting, in `GSI1`. It tells how a contact is reached
- * from their contact details and from a LinkedIn profile among their links. It never publishes the contact details
- * or the links themselves.
- */
 final readonly class DynamoContactFactsRetriever implements ContactFactsRetriever
 {
     public function __construct(#[Target] private Table $personalDataTable)

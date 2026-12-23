@@ -19,10 +19,6 @@ use Prospecter\Core\PersonalData\Domain\Rule\PersonReading;
 use Prospecter\Core\SharedKernel\Domain\Contact\PhoneNumber;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the items `PERSON#<id>` / `PERSON` that `DynamoPersonRepository` writes, as cards (`PersonCards`). It does
- * not restore the persons (ADR 0088). It finds a calling contact by the phone number index (ADR 0072).
- */
 final readonly class DynamoPersonCardRetriever implements PersonCardRetriever
 {
     public function __construct(#[Target] private Table $personalDataTable)
@@ -42,7 +38,7 @@ final readonly class DynamoPersonCardRetriever implements PersonCardRetriever
     }
 
     /**
-     * Reads, in one batch, the contacts that the person may duplicate. A contact forgotten meanwhile is left out.
+     * A contact forgotten meanwhile is left out.
      *
      * @param array<string, mixed> $document
      *
@@ -93,7 +89,7 @@ final readonly class DynamoPersonCardRetriever implements PersonCardRetriever
     }
 
     /**
-     * Returns the cards of the persons behind these keys that the reader reaches, in the keys' order.
+     * In the keys' order.
      *
      * @param list<string> $keys
      *
