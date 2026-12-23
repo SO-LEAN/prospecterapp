@@ -29,17 +29,13 @@ import {
 import { type ChosenFile, FilesField } from './exchange-form'
 import { INTERLOCUTOR_ICONS } from './exchange-line'
 
-/** Who the member can choose on an organization's card: the organization itself, or one of its contacts. */
 export type Interlocutors = { organization: string; contacts: { id: string; name: string }[] }
 
 type Props = {
-  /** Gets the chosen person, null for the organization itself or without a choice, and the files to attach. */
   onSubmit: (facts: ExchangeFacts, personId: string | null, files: File[]) => Promise<unknown>
   onCancel: () => void
-  /** Who the exchange is with when there is nobody to choose. */
   name: string
   interlocutors?: Interlocutors
-  /** The person a gesture led to, null for the organization itself. By default, the organization's only contact. */
   personId?: string | null
 }
 
@@ -47,18 +43,12 @@ type Form = UseFormReturn<ExchangeValues>
 
 const DIRECTION_ICONS = { inbound: ArrowDownLeft, outbound: ArrowUpRight }
 
-/** ⌘ Entrée on a Mac, Ctrl Entrée elsewhere, from any field of the sentence. */
 const isTheSavingShortcut = (event: KeyboardEvent) =>
   event.key === 'Enter' && (event.metaKey || event.ctrlKey)
 
-/** The organization's only contact, else the organization itself. */
 const proposedPersonOf = (interlocutors: Interlocutors | undefined) =>
   interlocutors?.contacts.length === 1 ? interlocutors.contacts[0]?.id : ITSELF
 
-/**
- * Logs an exchange in one sentence, everything proposed: the channel and the direction of the last exchange logged,
- * the organization's only contact, and now. A call asks whether it was answered. ⌘ Entrée saves.
- */
 export function LogForm({ onSubmit, onCancel, name, interlocutors, personId }: Props) {
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
@@ -149,7 +139,6 @@ export function LogForm({ onSubmit, onCancel, name, interlocutors, personId }: P
 
 type SentenceProps = { form: Form; name: string; interlocutors?: Interlocutors }
 
-/** « Appel émis avec Julie Martin, mer. 18 nov. · 10h00 »: each word the member may change opens its choices. */
 function Sentence({ form, name, interlocutors }: SentenceProps) {
   const { t } = useTranslation()
   const channel = useWatch({ control: form.control, name: 'channel' })
@@ -201,7 +190,6 @@ function Sentence({ form, name, interlocutors }: SentenceProps) {
   )
 }
 
-/** The organization itself, or one of its contacts. */
 function PersonToken({ form, interlocutors }: { form: Form; interlocutors: Interlocutors }) {
   const { t } = useTranslation()
 
@@ -228,7 +216,6 @@ function PersonToken({ form, interlocutors }: { form: Form; interlocutors: Inter
   )
 }
 
-/** When the exchange took place. The member chooses this past moment in the sales date picker, which proposes now. */
 function MomentToken({ form }: { form: Form }) {
   const { t } = useTranslation()
   const { day, time } = dayAndTimeOf(useWatch({ control: form.control, name: 'occurredAt' }))
@@ -246,7 +233,6 @@ function MomentToken({ form }: { form: Form }) {
   )
 }
 
-/** « Répondu » or « Pas de réponse », which logs the call as missed. */
 function CallResult({ form }: { form: Form }) {
   const { t } = useTranslation()
 

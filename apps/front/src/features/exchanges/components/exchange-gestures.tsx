@@ -14,19 +14,13 @@ import type { StartWith } from './exchange-detail'
 
 type Props = {
   exchange: Pick<Exchange, 'id' | '_links'>
-  /** Opens the exchange's detail, on its report or on its move. */
   onOpen: (startWith: StartWith) => void
   /** Takes the line away while its gesture can be taken back, and returns the function that puts it back. */
   onLeave?: () => () => void
 }
 
-/** A line that stays in place while its gesture can be taken back has nothing to put back. */
 const stayingInPlace = () => () => undefined
 
-/**
- * What an exchange's line offers at hand, as its links allow. On a line that answers keys (« À traiter »), each gesture
- * that has a key names it.
- */
 export function ExchangeGestures({ exchange, onOpen, onLeave = stayingInPlace }: Props) {
   const { _links } = exchange
   const cancel = useCancel({ link: _links.cancel, onLeave })
@@ -42,10 +36,6 @@ export function ExchangeGestures({ exchange, onOpen, onLeave = stayingInPlace }:
   )
 }
 
-/**
- * The gestures of an exchange's line in « À traiter », each in its column: « Fait », « Déplacer », « Manqué », then
- * « Annulé ». A phone keeps « Fait » and puts the others in the line's menu.
- */
 export function ExchangeGestureColumns({ exchange, onOpen, onLeave }: Required<Props>) {
   const { t } = useTranslation()
   const { _links } = exchange
@@ -77,7 +67,6 @@ export function ExchangeGestureColumns({ exchange, onOpen, onLeave }: Required<P
 
 type OpeningProps = Pick<Props, 'onOpen'>
 
-/** Opens the exchange's detail on its report. */
 function MarkDone({ onOpen }: OpeningProps) {
   const { t } = useTranslation()
   const label = t('exchanges.handling.done')
@@ -91,7 +80,6 @@ function MarkDone({ onOpen }: OpeningProps) {
   )
 }
 
-/** Opens the exchange's detail on its move. */
 function Move({ onOpen }: OpeningProps) {
   const { t } = useTranslation()
   const label = t('exchanges.handling.move')
@@ -115,10 +103,8 @@ function MoveItem({ onOpen }: OpeningProps) {
   )
 }
 
-/** The gesture's link on the exchange, which it follows. */
 type GestureProps = { link: Link; onLeave: NonNullable<Props['onLeave']> }
 
-/** Marks the exchange missed once its toast no longer lets the member take it back. The line puts itself back on a refusal. */
 function useMarkMissed({ link, onLeave }: GestureProps) {
   const { t } = useTranslation()
   const markMissed = useMarkExchangeMissed()
@@ -159,11 +145,7 @@ function MarkMissedItem(props: GestureProps) {
   )
 }
 
-/**
- * Asks the member to confirm, and who called the exchange off. Once confirmed, the line leaves. The exchange is
- * cancelled when its toast no longer lets the member take it back. A refusal puts the line back. The question sits
- * beside the gestures, out of the line's menu, which closes as it opens.
- */
+/** The question sits beside the gestures, out of the line's menu, which closes as it opens. */
 function useCancel({ link, onLeave }: { link: Link | undefined; onLeave: GestureProps['onLeave'] }) {
   const { t } = useTranslation()
   const cancel = useCancelExchange()

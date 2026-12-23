@@ -18,7 +18,6 @@ type Props = {
   onCancel: () => void
 }
 
-/** Corrects a meeting's place, or a video call's link. A pasted invitation gives its first Meet, Teams or Zoom link. */
 export function VenueCorrectionForm({ exchange, onSubmit, onCancel }: Props) {
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])

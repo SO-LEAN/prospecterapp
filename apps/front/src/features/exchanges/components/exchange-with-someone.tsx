@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/shared/ui/dialog'
 import { type Chosen, type InterlocutorSearch, NoteWith, PlanWith } from './with-the-chosen'
 
-/** What the member does with whoever they choose. */
 export type Gesture = 'note' | 'plan'
 
 const TITLES = { note: 'exchanges.note', plan: 'exchanges.planAnExchange' } as const
@@ -12,7 +11,6 @@ const DESCRIPTIONS = { note: 'exchanges.noteDescription', plan: 'exchanges.planD
 
 type Props = { gesture: Gesture | null; onClose: () => void; interlocutorSearch: InterlocutorSearch }
 
-/** An exchange noted or planned away from any card: the member first chooses who it is with, by the search. */
 export function ExchangeWithSomeone({ gesture, onClose, interlocutorSearch }: Props) {
   const { t } = useTranslation()
   const [chosen, setChosen] = useState<Chosen | null>(null)
@@ -40,11 +38,10 @@ export function ExchangeWithSomeone({ gesture, onClose, interlocutorSearch }: Pr
 type WithProps = {
   opened: { gesture: Gesture; chosen: Chosen } | null
   onClose: () => void
-  /** Where the focus goes once the dialog closes. Without a trigger, the dialog would leave it nowhere. */
+  /** Without a trigger, the dialog would leave the focus nowhere. */
   onCloseAutoFocus?: (event: Event) => void
 }
 
-/** An exchange noted or planned with whoever a list's row holds: the member has already chosen them. */
 export function ExchangeWith({ opened, onClose, onCloseAutoFocus }: WithProps) {
   const { t } = useTranslation()
 
@@ -77,7 +74,6 @@ export function ExchangeWith({ opened, onClose, onCloseAutoFocus }: WithProps) {
 
 type GestureProps = { gesture: Gesture; chosen: Chosen; onCancel: () => void; onDone: () => void }
 
-/** The gesture's form, with the chosen contact or organization. */
 function GestureWith({ gesture, chosen, onCancel, onDone }: GestureProps) {
   return gesture === 'note' ? (
     <NoteWith chosen={chosen} onCancel={onCancel} onNoted={onDone} />

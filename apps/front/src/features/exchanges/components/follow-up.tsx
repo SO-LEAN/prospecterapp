@@ -9,17 +9,13 @@ import { LogForm } from './log-form'
 import { PlanForm } from './plan-form'
 
 type Props = {
-  /** The previous exchange's channel, proposed again for the follow-up. */
   channel: Channel
   plan: (exchange: PlannedExchangeInput) => Promise<unknown>
-  /** Tells that the member chose to plan what follows, so that its window takes its title. */
   onPlanning?: () => void
   onDone: () => void
-  /** Where the prospect is, whose school zones may be on holiday on the day planned. */
   prospectPlaces?: readonly ProspectPlace[]
 }
 
-/** Right after an exchange, plans what follows with the same interlocutor. One click skips it. */
 export function FollowUp({ channel, plan, onPlanning, onDone, prospectPlaces }: Props) {
   const { t } = useTranslation()
   const [planning, setPlanning] = useState(false)
@@ -53,7 +49,6 @@ export function FollowUp({ channel, plan, onPlanning, onDone, prospectPlaces }: 
 
 type PlanTheFollowUpProps = Pick<Props, 'channel' | 'plan' | 'onDone' | 'prospectPlaces'>
 
-/** Plans what follows, its channel proposed again when it can be planned. */
 function PlanTheFollowUpForm({ channel, plan, onDone, prospectPlaces }: PlanTheFollowUpProps) {
   return (
     <PlanForm
@@ -68,29 +63,22 @@ function PlanTheFollowUpForm({ channel, plan, onDone, prospectPlaces }: PlanTheF
   )
 }
 
-/** A to-do's form, which calls `onDone` once the to-do is noted or the member gives up. */
 export type ToDoForm = (onDone: () => void) => ReactNode
 
 /**
- * The form of a to-do for whoever the exchange was with: the person, or null for the organization itself or on a
- * contact's card. The page gives it, since a feature never imports another. It is absent when no to-do can be noted
- * for them.
+ * `personId` is null for the organization itself or on a contact's card. The form comes from outside, since a feature
+ * never imports another.
  */
 export type ToDoFor = (personId: string | null) => ToDoForm | undefined
 
-/** The logged exchange and who it was with: the person, null for the organization itself or on a contact's card. */
 type Noted = { channel: Channel; personId: string | null }
 
 type NoteProps = {
-  /** Who the exchange is with when there is nobody to choose. */
   name: string
-  /** Logs the exchange, then attaches its files. */
   note: (facts: ExchangeFacts, personId: string | null, files: File[]) => Promise<unknown>
-  /** Plans with the same interlocutor. It is absent when planning is not offered. */
   plan?: (exchange: PlannedExchangeInput, personId: string | null) => Promise<unknown>
   toDoFor?: ToDoFor
   interlocutors?: Interlocutors
-  /** The person a gesture led to, null for the organization itself. */
   personId?: string | null
   onPlanning?: () => void
   onAddingAToDo?: () => void
@@ -98,7 +86,6 @@ type NoteProps = {
   prospectPlaces?: readonly ProspectPlace[]
 }
 
-/** Logs an exchange, then asks « Et ensuite ? »: plan what follows, add a to-do, or nothing, as they are offered. */
 export function NoteThenFollowUp({
   name,
   note,
@@ -155,7 +142,6 @@ type AndThenProps = {
   prospectPlaces?: readonly ProspectPlace[]
 }
 
-/** What follows the exchange logged: each choice is a second gesture, with its own command. */
 function AndThen({ channel, plan, toDo, onPlanning, onAddingAToDo, onDone, prospectPlaces }: AndThenProps) {
   const { t } = useTranslation()
   const [next, setNext] = useState<'planning' | 'addingAToDo' | null>(null)

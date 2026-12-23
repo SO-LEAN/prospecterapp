@@ -2,7 +2,6 @@ import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/shared/ui/dialog'
 
-/** A dialog that the page opens and closes itself, from a gesture in the card's header. */
 export type OpenedByThePage = { open: boolean; onClose: () => void }
 
 type ExchangeDialogProps = {
@@ -18,10 +17,6 @@ type NoteDialogProps = {
   children: (close: () => void, planTheFollowUp: () => void, addAToDo: () => void) => ReactNode
 }
 
-/**
- * The quick entry of an exchange with this name, which the page opens. The dialog closes once the exchange is logged,
- * or is retitled when the member then plans what follows or adds a to-do.
- */
 export function LogExchangeDialog({ name, openedByThePage, children }: NoteDialogProps) {
   const { t } = useTranslation()
 
@@ -47,7 +42,6 @@ export function LogExchangeDialog({ name, openedByThePage, children }: NoteDialo
 
 type ProposedProps = { name: string; open: boolean; onClose: () => void; children: ReactNode }
 
-/** The quick entry of an exchange with this name. The page opens it instead of a button, to propose it after a gesture. */
 export function ProposedExchangeDialog({ name, open, onClose, children }: ProposedProps) {
   const { t } = useTranslation()
 
@@ -64,7 +58,6 @@ export function ProposedExchangeDialog({ name, open, onClose, children }: Propos
   )
 }
 
-/** The planning of an exchange with this name, which the page opens. The dialog closes once the exchange is planned. */
 export function PlanExchangeDialog({ name, openedByThePage, children }: ExchangeDialogProps) {
   const { t } = useTranslation()
 
@@ -78,16 +71,13 @@ export function PlanExchangeDialog({ name, openedByThePage, children }: Exchange
   )
 }
 
-/** A window's title and description. */
 type Heading = { title: string; description: string }
 
-/** What the member goes on to once the exchange is logged. */
 type NextStep = 'planning' | 'addingAToDo'
 
 type DialogProps = {
   heading: Heading
   openedByThePage: OpenedByThePage
-  /** The heading once the member goes on to plan what follows, or to add a to-do. */
   nextSteps?: Record<NextStep, Heading>
   children: (close: () => void, planTheFollowUp: () => void, addAToDo: () => void) => ReactNode
 }

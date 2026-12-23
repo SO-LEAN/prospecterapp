@@ -8,7 +8,6 @@ import type { ContactSummaryOf } from './exchange-interlocutor'
  */
 const WHERE_THE_PAGE_IS = { resetScroll: false } as const
 
-/** Opens an exchange's panel over the current page, possibly on its report or its move. The address names it. */
 export function useOpenTheExchange() {
   const navigate = useNavigate()
 
@@ -20,10 +19,6 @@ export function useOpenTheExchange() {
     })
 }
 
-/**
- * The panel of the exchange that the address names (`?exchange=`), over any page. Closing it leaves the page as it
- * was, its address without the exchange.
- */
 export function OpenedExchange({
   contactSummary,
   opportunitiesOf,

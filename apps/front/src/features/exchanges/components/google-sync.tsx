@@ -7,11 +7,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 import { useRetryGooglePush } from '../mutations'
 import { googleSyncQuery } from '../queries'
 
-/**
- * Where my planned exchange's push into my Google calendar stands (ADR 0133): synced, pending, or failed with
- * « Réessayer ». A hover shows its reason and its moment. It shows nothing while the exchange is not pushed into my
- * calendar.
- */
 export function GoogleSync({ exchangeId }: { exchangeId: string }) {
   const { t } = useTranslation()
   const { data } = useQuery(googleSyncQuery(exchangeId))

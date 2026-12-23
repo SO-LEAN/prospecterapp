@@ -5,14 +5,12 @@ import { cn } from '@/shared/lib/utils'
 
 type Props = {
   text: string
-  /** The reader has no right to manage the personal data that the text may hold. */
   flagged: boolean
-  /** Once its contact is forgotten, the text may still hold their personal data until it is redacted (ADR 0079). */
+  /** The text may hold the forgotten contact's personal data until it is redacted (ADR 0079). */
   toRedact: boolean
   className?: string
 }
 
-/** What was said. It shows on a yellow ground when it may hold personal data that the reader should know about. */
 export function ExchangeText({ text, flagged, toRedact, className }: Props) {
   const { t } = useTranslation()
 
@@ -27,7 +25,6 @@ export function ExchangeText({ text, flagged, toRedact, className }: Props) {
   )
 }
 
-/** A yellow ground, with its warning above the content it is about, if there is any. */
 export function PersonalDataWarning({ warning, children }: { warning: string; children?: ReactNode }) {
   return (
     <div className="mt-1 rounded-md bg-warning/15 px-2 py-1">
