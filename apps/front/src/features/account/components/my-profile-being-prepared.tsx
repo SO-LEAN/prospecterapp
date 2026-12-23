@@ -7,11 +7,6 @@ import { myAccountBeingPreparedQuery } from '../queries'
 
 type Props = { children: ReactNode }
 
-/**
- * What a signed-in member sees while their profile is in preparation. They wait while the screen reads their account
- * again until it exists. After too long, the screen tells them to try again later. The children are the offered
- * actions (signing out).
- */
 export function MyProfileBeingPrepared({ children }: Props) {
   const { t } = useTranslation()
   const { errorUpdateCount } = useQuery(myAccountBeingPreparedQuery())

@@ -11,10 +11,6 @@ import { authenticatorAppQuery } from '../queries'
 
 type Props = { account: Account }
 
-/**
- * Whether my account requires every member to sign in with a second factor. Its administrators require it, or stop
- * requiring it.
- */
 export function TwoFactorRequirementSection({ account }: Props) {
   const { t } = useTranslation()
   const required = account.twoFactorRequired
@@ -39,7 +35,7 @@ export function TwoFactorRequirementSection({ account }: Props) {
   )
 }
 
-/** Requires a second factor once I confirm, since the members without one are stopped until they turn it on. */
+/** The members without a second factor are stopped until they turn it on, so the requirement asks to confirm. */
 function RequireButton({ link }: { link: Link | undefined }) {
   const { t } = useTranslation()
   const require = useRequireTwoFactor()
@@ -67,10 +63,7 @@ function RequireButton({ link }: { link: Link | undefined }) {
   )
 }
 
-/**
- * Tells me that the requirement stops me too, at once, while my own authenticator app is off. The super administrator
- * in a member's place is not stopped, so they are told nothing.
- */
+/** A super administrator acting as a member is not stopped, so the section tells them nothing. */
 function MyOwnSecondFactorToTurnOn() {
   const { t } = useTranslation()
   const impersonating = useImpersonation((state) => state.member !== null)

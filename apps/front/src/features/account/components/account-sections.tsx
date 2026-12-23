@@ -93,10 +93,7 @@ const newPasswordSchema = confirmedTwice(
 const isWrongCurrentPassword = (error: unknown) =>
   isUserPoolRefusal(error) && error.code === 'NotAuthorizedException'
 
-/**
- * Tells why the user pool refused to change the password: on the field it is about, or else above the form. Too many
- * wrong passwords are a `NotAuthorizedException` too, so they come first.
- */
+/** Too many wrong passwords are a `NotAuthorizedException` too, so they come first. */
 function passwordChangeRefusal(error: unknown, setError: UseFormSetError<PasswordChangeValues>) {
   if (isTooManyAttempts(error)) {
     return [i18n.t('signIn.tooManyAttempts')]
@@ -175,10 +172,6 @@ export function NameSection({ account }: { account: Account }) {
   )
 }
 
-/**
- * The one email a member has: they sign in with it, and their colleagues see it. A new email counts once the member
- * gives the code sent to it, so the section asks for the new email, then for the code.
- */
 export function EmailSection() {
   const { t } = useTranslation()
   const { data: signIn } = useSuspenseQuery(signInQuery())
@@ -202,7 +195,6 @@ export function EmailSection() {
   )
 }
 
-/** In a member's place, the super administrator changes the member's email at once: the member may have lost the old one. */
 function EmailChangeWithoutACode({ link, close }: { link: Link | undefined; close: () => void }) {
   const { t } = useTranslation()
   const change = useChangeMyLoginEmail()
@@ -281,10 +273,7 @@ function EmailChange({ links, close }: { links: SignInLinks; close: () => void }
   )
 }
 
-/**
- * My contact details without my email. The email is the one I sign in with and changes from « Connexion », so the form
- * sends it back unchanged.
- */
+/** The email is changed in « Connexion », so the form sends it back unchanged. */
 export function ContactDetailsSection({ account }: { account: Account }) {
   const { t } = useTranslation()
   const change = useChangeMyContactDetails()
@@ -328,10 +317,6 @@ export function ContactDetailsSection({ account }: { account: Account }) {
   )
 }
 
-/**
- * Any member signed in changes their password on the user pool, which needs the current one. In a member's place, the
- * super administrator sets a new one through the API instead, which their sign-in links.
- */
 export function PasswordSection() {
   const { data: signIn } = useSuspenseQuery(signInQuery())
 
@@ -342,7 +327,6 @@ export function PasswordSection() {
   )
 }
 
-/** The member's new password, typed twice, which the super administrator in their place sets without the current one. */
 function NewPasswordSection({ link }: { link: Link }) {
   const { t } = useTranslation()
   const set = useSetTheMembersPassword()
@@ -556,10 +540,6 @@ export function MyOrganizationLogoSection({ account }: { account: Account }) {
   )
 }
 
-/**
- * Removes my organization's logo once its toast can no longer undo it. Until then the logo is hidden. It comes back on
- * « Annuler » or when the API refuses. Once the API answers, the section shows the account it returns.
- */
 function useMyOrganizationLogoRemoval() {
   const { t } = useTranslation()
   const remove = useRemoveMyOrganizationLogo()

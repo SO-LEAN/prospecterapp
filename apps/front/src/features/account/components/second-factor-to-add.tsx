@@ -5,10 +5,6 @@ import { AuthenticatorAppSection } from './authenticator-app-section'
 
 type Props = { children: ReactNode }
 
-/**
- * What a member sees while their account requires a second factor they have not added: a banner that says why, and
- * their authenticator app to add. The children are the offered actions (signing out).
- */
 export function SecondFactorToAdd({ children }: Props) {
   const { t } = useTranslation()
 
