@@ -13,11 +13,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * The holder kept a to-do while the contact waited to be attached. This to-do follows the contact into the
- * organization they join (ADR 0146). A to-do already kept for organizations stays as it is (ADR 0113), and so does a
- * to-do erased since. The policy sends one command per to-do for the contact (ADR 0243).
- */
 final readonly class KeepToDoOfAttachedContactHandler implements CommandHandler
 {
     use PublishesEvents;

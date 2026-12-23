@@ -13,9 +13,8 @@ use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Erases an erased contact's to-do, by the member who erased the contact. Unlike an exchange, it is no commercial
- * history to keep. Its text may also hold the contact's personal data (ADR 0113). The policy sends one command per
- * to-do (ADR 0243). A to-do erased since is left alone.
+ * Unlike an exchange, a to-do is no commercial history to keep, and its text may hold the contact's personal data
+ * (ADR 0113).
  */
 final readonly class EraseToDoOfForgottenContactHandler implements CommandHandler
 {

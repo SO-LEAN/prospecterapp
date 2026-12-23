@@ -12,10 +12,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * The holder transferred the to-do's contact to a colleague. The to-do goes to the colleague while it is still to do.
- * A to-do erased since stays erased. The policy sends one command per to-do for the contact (ADR 0243).
- */
 final readonly class TransferToDoHandler implements CommandHandler
 {
     use PublishesEvents;
