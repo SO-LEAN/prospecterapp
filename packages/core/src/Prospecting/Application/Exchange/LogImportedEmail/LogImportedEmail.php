@@ -9,7 +9,7 @@ final readonly class LogImportedEmail
     /**
      * @param string                                               $memberId           the member whose mailbox exchanged the e-mail
      * @param list<array{upload: string, name: string, size: int}> $attachments        the attachments' uploads for this correspondent
-     * @param list<array{name: string, size: int}>                 $attachmentsLeftOut the attachments left out of the import
+     * @param list<array{name: string, size: int}>                 $attachmentsLeftOut
      */
     public function __construct(
         public string $memberId,

@@ -58,9 +58,6 @@ final readonly class LogOrganizationExchangeHandler implements CommandHandler
         $this->publishWhatHappenedTo($exchange);
     }
 
-    /**
-     * Like any other exchange with a contact, the exchange is kept for every organization the contact is part of.
-     */
     private function notedWithAContact(Organization $organization, MemberId $author, ContactId $contact, LogOrganizationExchange $command): Exchange
     {
         $organization->ensureHasContact($contact);

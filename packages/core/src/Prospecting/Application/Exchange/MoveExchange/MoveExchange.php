@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Exchange\MoveExchange;
 
-/**
- * The holder moves a planned exchange to another moment to come. It takes the given duration, or keeps its own when
- * none is given (ADR 0119).
- */
 final readonly class MoveExchange
 {
+    /**
+     * @param int|null $durationInMinutes the exchange keeps its own when null (ADR 0119)
+     */
     public function __construct(
         public string $prospectorId,
         public string $id,

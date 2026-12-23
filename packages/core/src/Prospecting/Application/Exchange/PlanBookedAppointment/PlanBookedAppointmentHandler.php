@@ -21,19 +21,10 @@ use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Someone books an appointment through a host's public link. The appointment becomes an exchange that the host
- * planned with the booker, under the appointment's id (ADR 0164). The booker is a contact of the account. When nobody
- * knew them, they become a contact to attach, held by the host who meets them (ADR 0146). When the appointment is gone
- * meanwhile, there is nothing to do.
- */
 final readonly class PlanBookedAppointmentHandler implements CommandHandler
 {
     use PublishesEvents;
 
-    /**
-     * What the host plans with a contact to attach is kept for no organization. The host keeps it (ADR 0146).
-     */
     private const array NO_KEEPER_OF_A_CONTACT_TO_ATTACH = [];
 
     public function __construct(

@@ -12,11 +12,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Erases an exchange kept for no organization, with the personal data its text and its files may hold
- * (ADR 0074, 0077). The member who stopped prospecting its organization is the author. When the command comes again
- * after the erasure, it has nothing left to do.
- */
 final readonly class EraseExchangeLeftWithoutOrganizationHandler implements CommandHandler
 {
     use PublishesEvents;

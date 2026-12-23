@@ -7,7 +7,7 @@ namespace Prospecter\Core\Prospecting\Application\Exchange\PlanBookedAppointment
 final readonly class PlanBookedAppointment
 {
     /**
-     * @param string $contactId the booker, as PersonalData identified them
+     * @param string $contactId the booker
      */
     public function __construct(
         public string $appointmentId,

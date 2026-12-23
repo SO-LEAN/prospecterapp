@@ -12,11 +12,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 
-/**
- * A video call keeps the link that its holder's calendar created for it (ADR 0137). When the exchange was erased
- * meanwhile, the command has nothing left to do. When the command comes again, the exchange no longer requests a
- * link.
- */
 final readonly class KeepCreatedVideoCallLinkHandler implements CommandHandler
 {
     use PublishesEvents;

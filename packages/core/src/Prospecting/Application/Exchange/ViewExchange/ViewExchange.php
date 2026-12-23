@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Exchange\ViewExchange;
 
-/**
- * Reads a whole exchange: who logged it, who corrected it last, and what it offers at the reading moment. A reader
- * may read it just after a move and give the moment it was moved from. The exchange then offers to move it back
- * there while that moment is still to come (ADR 0135).
- */
 final readonly class ViewExchange
 {
+    /**
+     * @param \DateTimeImmutable|null $movedFrom the moment it was moved from, when read just after a move (ADR 0135)
+     */
     public function __construct(
         public string $prospectorId,
         public string $id,

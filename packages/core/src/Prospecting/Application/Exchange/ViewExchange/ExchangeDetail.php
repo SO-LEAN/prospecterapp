@@ -14,32 +14,19 @@ use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangeConformity;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangePossibilities;
 
-/**
- * An exchange as its detail shows it. The detail holds:
- * - its channel, direction and status, with the values of `Channel`, `Direction` and `ExchangeStatus`;
- * - for a cancelled exchange, who called it off when someone said so, with the values of `Canceller`;
- * - how long it lasts when it is planned;
- * - where a meeting is held, or the link that joins a video call, or whether the video call waits for a link from
- *   its holder's calendar (ADR 0137);
- * - the member ids of who logged it and who corrected it;
- * - the files attached to it. A reader without the right to manage personal data gets the text flagged and the
- *   files hidden, only counted;
- * - once its contact is forgotten, what still needs redacting, and who declared it redacted;
- * - the id of the campaign it was logged in, or none once the campaign is erased (ADR 0152, 0235);
- * - whether its contact booked it through its holder's public link (ADR 0164);
- * - for every reader, the provider of the mailbox it was imported from, or none when it was not imported;
- * - the id the provider gives its message in the importing mailbox, which opens the message there. An exchange
- *   imported before Prospecter kept that id has none (ADR 0174);
- * - whether an AI created it;
- * - for an exchange without a contact, the organization itself while it is still known.
- */
 final readonly class ExchangeDetail
 {
     /**
-     * @param string|null            $contactPresence    by the values of `ContactPresence`, none for the organization itself
-     * @param list<string>           $organizationIds    the organizations it is kept for
-     * @param list<AttachmentDetail> $attachments        the files attached to it, in the order they were attached
-     * @param OrganizationSheet|null $organizationItself the organization an exchange without a contact is held with, while it is still known
+     * @param string|null            $contactPresence    a `ContactPresence` value, none for the organization itself
+     * @param string                 $channel            a `Channel` value
+     * @param string                 $direction          a `Direction` value
+     * @param string                 $status             an `ExchangeStatus` value
+     * @param string|null            $canceller          a `Canceller` value
+     * @param list<string>           $organizationIds
+     * @param list<AttachmentDetail> $attachments        in the order they were attached
+     * @param string|null            $campaignId         none once the campaign is erased (ADR 0152, 0235)
+     * @param string|null            $providerMessageId  none for an exchange imported before Prospecter kept it (ADR 0174)
+     * @param OrganizationSheet|null $organizationItself while it is still known
      */
     public function __construct(
         public string $id,
@@ -78,13 +65,9 @@ final readonly class ExchangeDetail
     }
 
     /**
-     * What the exchange offers its reader at the moment of reading, as its state allows it (`ExchangePossibilities`).
-     * Read just after a move, it offers to move the exchange back while the moment it was moved from is still to come
-     * (ADR 0135).
+     * @param \DateTimeImmutable|null $movedFrom the moment it was moved from, when read just after a move (ADR 0135)
      *
-     * @param string $readerId the id of the member who reads it
-     *
-     * @return list<string> the names of its `ExchangeIntent`s
+     * @return list<string> `ExchangeIntent` names
      */
     #[\NoDiscard]
     public function possibleIntentsFor(string $readerId, \DateTimeImmutable $at, ?\DateTimeImmutable $movedFrom = null): array

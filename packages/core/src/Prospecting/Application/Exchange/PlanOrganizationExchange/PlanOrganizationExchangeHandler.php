@@ -48,9 +48,6 @@ final readonly class PlanOrganizationExchangeHandler implements CommandHandler
         $this->publishWhatHappenedTo($exchange);
     }
 
-    /**
-     * Like any other exchange with a contact, the exchange is kept for every organization the contact is part of.
-     */
     private function plannedWithAContact(Organization $organization, MemberId $holder, ContactId $contact, PlanOrganizationExchange $command): Exchange
     {
         $organization->ensureHasContact($contact);
