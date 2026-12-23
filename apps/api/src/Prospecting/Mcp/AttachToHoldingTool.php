@@ -11,9 +11,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Organization\AttachToHolding\AttachToHolding;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 
-/**
- * `PATCH /api/organizations/{id}/holding`, for an AI (ADR 0163).
- */
 #[Adapts('api_organizations_attach_to_holding')]
 final readonly class AttachToHoldingTool
 {

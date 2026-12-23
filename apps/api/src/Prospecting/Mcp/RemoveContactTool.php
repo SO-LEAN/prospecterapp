@@ -11,10 +11,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Contact\RemoveContact\RemoveContact;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 
-/**
- * `DELETE /api/organizations/{id}/contacts/{personId}`, for an AI (ADR 0163). The AI asks its member
- * before it calls the tool.
- */
 #[Adapts('api_organizations_remove_contact')]
 final readonly class RemoveContactTool
 {

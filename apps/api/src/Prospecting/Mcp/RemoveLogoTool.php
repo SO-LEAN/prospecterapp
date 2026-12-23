@@ -10,10 +10,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Organization\RemoveLogo\RemoveLogo;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 
-/**
- * `DELETE /api/organizations/{id}/logo`, for an AI (ADR 0163). The AI asks its member
- * before it calls the tool.
- */
 #[Adapts('api_organizations_remove_logo')]
 final readonly class RemoveLogoTool
 {

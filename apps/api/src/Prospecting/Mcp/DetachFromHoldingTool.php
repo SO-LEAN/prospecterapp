@@ -10,10 +10,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Organization\DetachFromHolding\DetachFromHolding;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 
-/**
- * `DELETE /api/organizations/{id}/holding`, for an AI (ADR 0163). The AI asks its member
- * before it calls the tool.
- */
 #[Adapts('api_organizations_detach_from_holding')]
 final readonly class DetachFromHoldingTool
 {

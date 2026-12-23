@@ -11,9 +11,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Organization\Relocate\Relocate;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 
-/**
- * `PATCH /api/organizations/{id}/address`, for an AI (ADR 0163).
- */
 #[Adapts('api_organizations_relocate')]
 final readonly class RelocateTool
 {

@@ -10,10 +10,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Duplicate\DismissPossibleDuplicate\DismissPossibleDuplicate;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 
-/**
- * `DELETE /api/organizations/{id}/possible-duplicates/{duplicateId}`, for an AI (ADR 0163). The AI asks
- * its member before it calls the tool.
- */
 #[Adapts('api_organizations_dismiss_possible_duplicate')]
 final readonly class DismissPossibleDuplicateTool
 {

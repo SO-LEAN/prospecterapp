@@ -16,10 +16,6 @@ use Prospecter\Core\Prospecting\Application\Organization\StopProspecting\StopPro
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * `DELETE /api/organizations/{id}`, for an AI (ADR 0163). The AI asks its member
- * before it calls the tool.
- */
 #[Adapts('api_organizations_stop_prospecting')]
 final readonly class StopProspectingTool
 {

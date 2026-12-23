@@ -12,9 +12,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Contact\AddContact\AddContact;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 
-/**
- * `POST /api/organizations/{id}/contacts`, for an AI (ADR 0163).
- */
 #[Adapts('api_organizations_add_contact')]
 final readonly class AddContactTool
 {

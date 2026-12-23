@@ -11,9 +11,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Organization\WriteObservations\WriteObservations;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 
-/**
- * `PATCH /api/organizations/{id}/observations`, for an AI (ADR 0163).
- */
 #[Adapts('api_organizations_write_observations')]
 final readonly class WriteObservationsTool
 {

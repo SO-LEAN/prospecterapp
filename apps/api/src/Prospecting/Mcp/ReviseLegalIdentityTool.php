@@ -11,9 +11,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Organization\ReviseLegalIdentity\ReviseLegalIdentity;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 
-/**
- * `PATCH /api/organizations/{id}/legal-identity`, for an AI (ADR 0163).
- */
 #[Adapts('api_organizations_revise_legal_identity')]
 final readonly class ReviseLegalIdentityTool
 {
