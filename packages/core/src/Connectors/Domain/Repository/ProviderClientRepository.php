@@ -10,7 +10,7 @@ use Prospecter\Core\Connectors\Domain\Model\ProviderClient;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * The clients that the accounts created at the providers, with their secrets.
+ * The clients hold their secrets (ADR 0125).
  */
 interface ProviderClientRepository
 {

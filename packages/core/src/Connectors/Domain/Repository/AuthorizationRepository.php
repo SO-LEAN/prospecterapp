@@ -7,8 +7,7 @@ namespace Prospecter\Core\Connectors\Domain\Repository;
 use Prospecter\Core\Connectors\Domain\Model\PendingAuthorization;
 
 /**
- * The authorizations that wait for their provider's answer, found by their `state`. An expired authorization is
- * forgotten.
+ * An expired authorization is forgotten.
  */
 interface AuthorizationRepository
 {
