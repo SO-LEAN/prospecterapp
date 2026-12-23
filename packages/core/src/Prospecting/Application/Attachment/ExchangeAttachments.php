@@ -9,10 +9,6 @@ use Prospecter\Core\Prospecting\Domain\Model\AttachmentId;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Prospecter\Core\SharedKernel\Domain\Exception\PersonalDataManagersOnly;
 
-/**
- * The files attached to an exchange. A prospector without the right to manage personal data reads none of them
- * (ADR 0078): the read model asks the prospector before it gives one.
- */
 final readonly class ExchangeAttachments
 {
     /**

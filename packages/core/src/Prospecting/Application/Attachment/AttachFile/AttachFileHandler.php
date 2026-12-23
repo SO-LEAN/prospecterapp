@@ -14,9 +14,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Keeps the upload once the exchange accepts it. A refused file stays an upload, and the storage forgets it.
- */
 final readonly class AttachFileHandler implements CommandHandler
 {
     use PublishesEvents;
