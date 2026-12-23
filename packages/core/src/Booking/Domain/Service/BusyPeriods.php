@@ -12,10 +12,6 @@ use Prospecter\Core\Booking\Domain\Repository\AppointmentRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * When a host is already busy from a given moment: the exchanges they still have planned, and the appointments booked
- * through their link that Prospecting has not planned yet (ADR 0153, 0164).
- */
 final readonly class BusyPeriods
 {
     /**
