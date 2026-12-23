@@ -6,10 +6,6 @@ namespace Prospecter\Core\Booking\Domain\Rule;
 
 use Prospecter\Core\Booking\Domain\Model\BookingPageIntent;
 
-/**
- * What a host can do with a booking page in its state. A closed page opens. An open page closes. A page with a link can
- * change its link.
- */
 final class BookingPagePossibilities
 {
     /**

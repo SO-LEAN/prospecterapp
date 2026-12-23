@@ -12,11 +12,6 @@ use Prospecter\Core\Booking\Domain\Model\SlotDuration;
 use Prospecter\Core\Booking\Domain\Model\Weekday;
 use Prospecter\Core\Booking\Domain\Model\Window;
 
-/**
- * A booking page's slots (ADR 0253, 0255). Each of the host's windows is cut into slots of the chosen duration from its
- * start, for 14 days from tomorrow on the host's clock. No slot falls on an inactive period's day or on a public holiday
- * of the host's account. A slot that overlaps a time when the host is already busy is taken.
- */
 final readonly class Slots
 {
     private const int HORIZON_DAYS = 14;
@@ -24,7 +19,7 @@ final readonly class Slots
     /**
      * @param list<BusyPeriod> $busyPeriods
      *
-     * @return list<BookableDay> the 14 days from tomorrow, each with its slots, the soonest first
+     * @return list<BookableDay>
      */
     #[\NoDiscard]
     public static function given(Availability $availability, array $busyPeriods, \DateTimeImmutable $at): array
