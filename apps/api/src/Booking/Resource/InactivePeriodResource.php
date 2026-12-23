@@ -7,9 +7,6 @@ namespace App\Booking\Resource;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-/**
- * Days when nobody can book the host. Both bounds are included.
- */
 final readonly class InactivePeriodResource
 {
     public function __construct(

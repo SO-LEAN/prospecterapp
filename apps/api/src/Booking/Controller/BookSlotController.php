@@ -21,10 +21,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 
-/**
- * Anyone with the link can book without signing in (ADR 0153, 0164). The firewall lets every call through. The link's
- * code limits the calls.
- */
 #[OA\Tag('Booking')]
 final readonly class BookSlotController
 {

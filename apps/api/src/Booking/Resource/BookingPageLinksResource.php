@@ -8,10 +8,6 @@ use App\Shared\Resource\LinkResource;
 use App\Shared\Resource\Offers;
 use OpenApi\Attributes as OA;
 
-/**
- * The settings change at any time. `open` is offered while the page is closed, `close` while it is open, and
- * `changeLink` once it has a link.
- */
 final readonly class BookingPageLinksResource
 {
     public function __construct(

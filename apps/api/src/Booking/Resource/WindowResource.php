@@ -6,9 +6,6 @@ namespace App\Booking\Resource;
 
 use OpenApi\Attributes as OA;
 
-/**
- * When the host is bookable on a weekday, on their clock.
- */
 final readonly class WindowResource
 {
     public function __construct(

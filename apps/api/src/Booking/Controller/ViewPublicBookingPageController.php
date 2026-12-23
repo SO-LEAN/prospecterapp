@@ -14,9 +14,6 @@ use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 
-/**
- * Anyone with the link can read the page without signing in (ADR 0151, 0153). The firewall lets every call through.
- */
 #[OA\Tag('Booking')]
 final readonly class ViewPublicBookingPageController
 {

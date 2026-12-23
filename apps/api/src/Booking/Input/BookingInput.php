@@ -8,9 +8,8 @@ use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * A slot booked through a public link: who books it and how they meet the host. The booking page refuses what it does
- * not offer. `website` is a trap that no person fills. `formShownAt` is when the page showed the form. A form that a
- * robot filled books nothing, and the API does not say so (ADR 0164).
+ * `website` is a trap that no person fills. `formShownAt` is when the page showed the form. A form that a robot filled
+ * books nothing, and the API does not say so (ADR 0164).
  */
 final readonly class BookingInput
 {
