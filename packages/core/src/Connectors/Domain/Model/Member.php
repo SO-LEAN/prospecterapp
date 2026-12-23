@@ -9,12 +9,6 @@ use Prospecter\Core\SharedKernel\Domain\Exception\PersonalDataManagersOnly;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * A member as Connectors knows them from Accounts. It holds their account and whether they administer it. It holds
- * how long before their planned exchanges they are reminded, and none when they turned their reminders off. It says
- * whether they manage personal data, which the e-mail import needs (ADR 0154). It also holds the first name they
- * present themselves with. The guest they call reads that name.
- */
 final readonly class Member
 {
     public function __construct(
@@ -28,9 +22,6 @@ final readonly class Member
     ) {
     }
 
-    /**
-     * The member as they present themselves: their first name, when PersonalData knows one.
-     */
     #[\NoDiscard]
     public function presentedAs(?string $firstName): self
     {
@@ -38,7 +29,7 @@ final readonly class Member
     }
 
     /**
-     * A mailbox's e-mails are personal data. Only a member who manages personal data catches them up (ADR 0081, 0154).
+     * A mailbox's e-mails are personal data (ADR 0081, 0154).
      *
      * @throws PersonalDataManagersOnly
      */

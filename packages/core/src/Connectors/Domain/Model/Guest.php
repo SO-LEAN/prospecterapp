@@ -8,10 +8,7 @@ use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Contact\PhoneNumber;
 
 /**
- * The person that an event invites: whoever booked the exchange through its holder's public link. The guest is
- * invited at their e-mail. The provider sends them the invitation and its updates from the holder's calendar. For a
- * call, the guest also holds the phone number that the holder calls them at, and the holder's first name. It says
- * whether the push tells them, because the event is new to them or has moved.
+ * For a call, `calledAt` is the number that the holder calls the guest at, and `calledBy` the holder's first name.
  */
 final readonly class Guest
 {

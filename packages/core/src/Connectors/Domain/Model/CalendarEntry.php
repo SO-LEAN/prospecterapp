@@ -15,10 +15,8 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Aggregate root: an exchange that Connectors pushed into its holder's calendar at a provider (ADR 0127). Connectors
- * keeps it to withdraw the event once Prospecting erased the exchange and no longer knows whose it was. It also keeps
- * it to put the event again without the contact's name once the contact is forgotten. The entry holds the push state,
- * the moment it took that state, and why the push failed (ADR 0133).
+ * Connectors keeps the entry to withdraw the event once Prospecting erased the exchange and no longer knows whose it
+ * was. It also keeps it to put the event again without the contact's name once the contact is forgotten (ADR 0127).
  */
 final class CalendarEntry implements ReleasesEvents
 {
@@ -47,9 +45,6 @@ final class CalendarEntry implements ReleasesEvents
         return $entry;
     }
 
-    /**
-     * The push reached the calendar with the exchange as it was then.
-     */
     public function pushed(HeldExchange $exchange, ?MemberId $by, \DateTimeImmutable $at): void
     {
         $this->startsAt = $exchange->startsAt;
@@ -58,28 +53,18 @@ final class CalendarEntry implements ReleasesEvents
         $this->recordThat(new ExchangePushed($this->accountId, $by, $this->exchange, $at));
     }
 
-    /**
-     * The provider refused the push for good. The member decides whether to push the exchange again.
-     */
     public function refused(string $reason, ?MemberId $by, \DateTimeImmutable $at): void
     {
         $this->becomes(SyncState::Failed, $reason, $at);
         $this->recordThat(new PushRefused($this->accountId, $by, $this->exchange, $reason, $at));
     }
 
-    /**
-     * A push reached nothing because the connection is to reconnect. The calendar may miss what changed.
-     */
     public function awaits(?MemberId $by, \DateTimeImmutable $at): void
     {
         $this->becomes(SyncState::Pending, null, $at);
         $this->recordThat(new PushPostponed($this->accountId, $by, $this->exchange, $at));
     }
 
-    /**
-     * The exchange left the calendar, or nothing is left to withdraw it from. Connectors no longer keeps its push once
-     * the repository removes the entry.
-     */
     public function forget(?MemberId $by, \DateTimeImmutable $at): void
     {
         $this->recordThat(new CalendarEntryForgotten($this->accountId, $by, $this->exchange, $at));
@@ -92,18 +77,13 @@ final class CalendarEntry implements ReleasesEvents
         $this->since = $at;
     }
 
-    /**
-     * A push tells the guest about the exchange when its event is new to them or has moved. It does not tell them
-     * about a link, a reminder or a name put again.
-     */
     public function tellsItsGuestOfAPushOf(HeldExchange $exchange): bool
     {
         return !$this->invitesAGuest || $this->startsAt != $exchange->startsAt;
     }
 
     /**
-     * The event invites a guest and is still to come. When it is withdrawn, the provider tells the guest that it is
-     * cancelled.
+     * Withdrawing such an event makes the provider tell the guest that it is cancelled.
      */
     public function invitesAGuestStillToComeAt(\DateTimeImmutable $at): bool
     {

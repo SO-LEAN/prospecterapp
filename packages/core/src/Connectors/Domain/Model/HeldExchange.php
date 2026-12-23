@@ -8,9 +8,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * An exchange as Connectors knows it from Prospecting, read as it currently is (ADR 0127). It holds who holds it and
- * its status. It holds when, how and where it takes place, and with whom. It says whether a video call without a link
- * asks its calendar for one (ADR 0137). An exchange logged after it happened has no channel to plan.
+ * An exchange logged after it happened has no channel.
  */
 final readonly class HeldExchange
 {
@@ -31,18 +29,11 @@ final readonly class HeldExchange
     ) {
     }
 
-    /**
-     * A planned call, meeting or video call belongs in its holder's calendar.
-     */
     public function belongsInTheCalendar(): bool
     {
         return ExchangeStatus::Planned === $this->status && null !== $this->channel;
     }
 
-    /**
-     * The exchange is planned and still to come at that moment. Its push state is pending until a push reaches the
-     * calendar (ADR 0133).
-     */
     public function awaitsItsPushAt(\DateTimeImmutable $at): bool
     {
         return $this->belongsInTheCalendar() && $this->startsAt >= $at;
@@ -53,42 +44,28 @@ final readonly class HeldExchange
         return $this->holder->equals($member);
     }
 
-    /**
-     * A cancelled exchange leaves the calendar. A done or missed exchange stays there as it was.
-     */
     public function isCalledOff(): bool
     {
         return ExchangeStatus::Cancelled === $this->status;
     }
 
-    /**
-     * A done or missed exchange keeps its event. Once its contact is forgotten, the event no longer names them.
-     */
     public function staysInTheCalendar(): bool
     {
         return in_array($this->status, [ExchangeStatus::Done, ExchangeStatus::Missed], true) && null !== $this->channel;
     }
 
-    /**
-     * The exchange is a call: the holder calls its contact.
-     */
     public function isACall(): bool
     {
         return Channel::Call === $this->channel;
     }
 
-    /**
-     * The contact booked the exchange through its holder's public link. So its event invites that contact.
-     */
     public function invitesItsContact(): bool
     {
         return $this->bookedByLink && null !== $this->contact;
     }
 
     /**
-     * Builds the exchange's event. The event names the contact as the holder reads them, and reminds the holder as they
-     * chose. A forgotten contact has no name any more. Then the event leaves the contact out and leads to the
-     * organization.
+     * A forgotten contact has no name, so the event leaves the contact out and leads to the organization.
      */
     public function asCalendarEvent(?string $contactName, ?int $reminderMinutesBefore, ?Guest $guest = null): CalendarEvent
     {

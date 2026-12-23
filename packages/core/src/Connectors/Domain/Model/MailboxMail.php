@@ -44,9 +44,8 @@ final readonly class MailboxMail
     }
 
     /**
-     * Identifies the same e-mail in every mailbox of the account by its `Message-ID` header. The header is hashed, so
-     * that what it says stays in the mailbox. Without that header, the identity covers this mailbox's message only
-     * (ADR 0154).
+     * The `Message-ID` header identifies the same e-mail in every mailbox of the account. Without that header, the
+     * identity covers this mailbox's message only (ADR 0154).
      */
     public function identityIn(Email $mailbox): string
     {
@@ -56,8 +55,6 @@ final readonly class MailboxMail
     }
 
     /**
-     * The attachments that an exchange may hold, in their order: the first ten that weigh 10 MB at most.
-     *
      * @return list<MailboxAttachment>
      */
     public function attachmentsToImport(): array
@@ -66,9 +63,6 @@ final readonly class MailboxMail
     }
 
     /**
-     * The attachments that an exchange cannot hold. They are not downloaded. The member is told about them, so that
-     * they open them at the provider (ADR 0077, 0182).
-     *
      * @return list<MailboxAttachment>
      */
     public function attachmentsLeftOut(): array
@@ -95,26 +89,19 @@ final readonly class MailboxMail
     }
 
     /**
-     * An e-mail that the member sent is not a received e-mail. Neither is an e-mail in their spam, their trash or their
-     * drafts. An e-mail in one of the inbox's tabs counts as received.
+     * An e-mail in one of the inbox's tabs counts as received.
      */
     public function isReceived(): bool
     {
         return !$this->isFiledIn(self::SENT) && !$this->isLeftOut();
     }
 
-    /**
-     * The member sent the e-mail, and it is not in their spam, their trash or their drafts.
-     */
     public function isSent(): bool
     {
         return $this->isFiledIn(self::SENT) && !$this->isLeftOut();
     }
 
     /**
-     * The addresses that the e-mail was exchanged with. A received e-mail gives its sender. An e-mail that the member
-     * sent gives its recipients in « To ». Any other e-mail gives nobody.
-     *
      * @return list<Email>
      */
     public function correspondentAddresses(): array

@@ -8,9 +8,7 @@ use Prospecter\Core\Connectors\Domain\Exception\InvalidTopic;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 
 /**
- * How an account's members' mailboxes notify Prospecter of their changes, through the account's space at the provider
- * (ADR 0154). It names the topic that the mailboxes publish to. It also names the service account that pushes what
- * they publish.
+ * `pushAccount` is the service account that pushes what the mailboxes publish to the topic (ADR 0154).
  */
 final readonly class MailboxNotifications
 {

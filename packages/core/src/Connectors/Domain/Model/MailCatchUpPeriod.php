@@ -6,9 +6,6 @@ namespace Prospecter\Core\Connectors\Domain\Model;
 
 use Prospecter\Core\Connectors\Domain\Exception\InvalidCatchUpPeriod;
 
-/**
- * How far back a catch-up reads the mailbox: the last 12, 24 or 36 months, or the whole mailbox (ADR 0176).
- */
 enum MailCatchUpPeriod: string
 {
     case Last12Months = 'last12Months';
@@ -24,7 +21,6 @@ enum MailCatchUpPeriod: string
         return self::tryFrom($name) ?? throw InvalidCatchUpPeriod::named($name);
     }
 
-    /** The moment the period starts, before `$at`. None for the whole mailbox. */
     #[\NoDiscard]
     public function since(\DateTimeImmutable $at): ?\DateTimeImmutable
     {
