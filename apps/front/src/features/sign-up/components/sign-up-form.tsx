@@ -12,11 +12,9 @@ import { useSignUp } from '../mutations'
 import { type SignUpValues, signUpFields, signUpSchema } from '../schema'
 
 type Props = {
-  /** Called with the sign-up's id and the email that the code went to. */
   onSignedUp: (id: string, email: string) => void
 }
 
-/** The organization's name, the email the person signs in with, and their password typed twice. */
 export function SignUpForm({ onSignedUp }: Props) {
   const { t } = useTranslation()
   const signUp = useSignUp()

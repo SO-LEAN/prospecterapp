@@ -17,7 +17,6 @@ type Props = {
   onConfirmed: () => void
 }
 
-/** Asks for the code Cognito emailed. A wrong or expired one is told on its field, which keeps it. */
 export function SignUpCodeForm({ id, email, onConfirmed }: Props) {
   const { t } = useTranslation()
   const confirm = useConfirmSignUp()
