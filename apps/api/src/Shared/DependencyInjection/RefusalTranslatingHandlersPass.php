@@ -14,16 +14,8 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
 
 /**
- * Every core command or query handler is reached through its kind's decorators. So a use case refuses with a
- * UseCaseRefused (ADR 0035), writes all or nothing, and nobody builds a handler by hand (ADR 0044). The refusals'
- * translation is outside the unit of work, so a refusal detected at commit time is translated too:
- * - A command handler is registered on the command bus. Messenger routes a message by the type of __invoke()'s
- *   argument. The decorators take any object, so the pass names the handled message explicitly, as it reads it on the
- *   handler itself.
- * - An event handler, a translator, is registered on the event bus as it is: it runs within the command that
- *   publishes, inside that command's decorators (ADR 0203).
- * - A query handler is injected as a QueryHandler named after its intent:
- *   `#[Target] QueryHandler $viewOrganization` for `ViewOrganizationHandler`.
+ * The decorators take any object, so the pass names the handled message, which Messenger would read on __invoke()
+ * (ADR 0035, 0094, 0095).
  */
 final class RefusalTranslatingHandlersPass implements CompilerPassInterface
 {
@@ -31,7 +23,7 @@ final class RefusalTranslatingHandlersPass implements CompilerPassInterface
     public const string QUERY_HANDLER = 'app.query_handler';
     public const string EVENT_HANDLER = 'app.event_handler';
 
-    /** A command handler's decorators, from the innermost to the outermost, by their id's suffix. */
+    /** From the innermost to the outermost: a refusal detected at commit time is translated too. */
     private const array COMMAND_DECORATORS = ['transactional' => TransactionalCommandHandler::class, 'refusal_translating' => RefusalTranslatingCommandHandler::class];
     private const array QUERY_DECORATORS = ['refusal_translating' => RefusalTranslatingQueryHandler::class];
 
@@ -74,9 +66,6 @@ final class RefusalTranslatingHandlersPass implements CompilerPassInterface
         return Typed::string($container->getParameterBag()->resolveValue($container->getDefinition($id)->getClass() ?? $id));
     }
 
-    /**
-     * `ViewOrganizationHandler` has the intent `viewOrganization`.
-     */
     private function intentOf(string $handler): string
     {
         $shortName = substr($handler, (int) strrpos($handler, '\\') + 1);
@@ -85,7 +74,7 @@ final class RefusalTranslatingHandlersPass implements CompilerPassInterface
     }
 
     /**
-     * @return class-string the command or the event the handler takes
+     * @return class-string
      */
     private function messageOf(string $handler): string
     {
