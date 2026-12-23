@@ -75,6 +75,14 @@ Fonctionnalité: Planifier un échange
       | code postal | 69002             |
       | ville       | Lyon              |
 
+  Scénario: Le lieu proposé garde le pays de l'adresse
+    Soit l'organisation "Globex" appartient à "SOLEAN IT" avec :
+      | ville | Lyon |
+      | pays  | FR   |
+    Et le contact "Grace Hopper" de "Globex"
+    Quand je commence à planifier un rendez-vous avec "Grace Hopper"
+    Alors le lieu proposé est "Lyon, FR"
+
   Scénario: Le lieu est l'adresse de la première organisation du contact qui en a une
     Soit l'organisation "Globex" appartient à "SOLEAN IT"
     Et l'organisation "Initech" au "3 place Bellecour, 69002 Lyon" appartient à "SOLEAN IT"
