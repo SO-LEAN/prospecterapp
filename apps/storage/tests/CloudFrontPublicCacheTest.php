@@ -11,9 +11,6 @@ use Aws\MockHandler;
 use Aws\Result;
 use PHPUnit\Framework\TestCase;
 
-/**
- * On AWS, the copies CloudFront keeps of a removed file are invalidated, under the path of the public address.
- */
 class CloudFrontPublicCacheTest extends TestCase
 {
     public function testThePathsOfTheRemovedFilesAreInvalidated(): void

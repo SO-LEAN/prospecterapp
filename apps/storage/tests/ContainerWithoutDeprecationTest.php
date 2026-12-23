@@ -7,8 +7,8 @@ namespace App\Tests;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The container compiles without a deprecation, so that Symfony's next major version accepts it unchanged. A named
- * autowiring alias is reached through the #[Target] attribute, never through the parameter's name alone.
+ * Symfony's next major version must accept the container unchanged. A named autowiring alias is therefore reached
+ * through the #[Target] attribute, never through the parameter's name alone.
  */
 final class ContainerWithoutDeprecationTest extends TestCase
 {
