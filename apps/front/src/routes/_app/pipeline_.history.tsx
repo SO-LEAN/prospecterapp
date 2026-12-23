@@ -24,7 +24,6 @@ const searchSchema = z.object({
   opportunity: z.uuid().optional().catch(undefined),
 })
 
-/** My closed opportunities, the last closed first. The URL holds the filters and the opportunity opened beside them. */
 export const Route = createFileRoute('/_app/pipeline_/history')({
   validateSearch: zodValidator(searchSchema),
   loaderDeps: ({ search: { outcome, from, to } }) => ({ outcome, from, to }),
