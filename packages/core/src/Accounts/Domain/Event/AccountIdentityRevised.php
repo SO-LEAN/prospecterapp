@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Accounts\Domain\Event;
 
-/**
- * A member revised the legal identity of the account's organization.
- */
 final readonly class AccountIdentityRevised extends AccountEvent
 {
 }
