@@ -13,10 +13,6 @@ use Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\ViewPlannedEx
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089, 0153). Booking learns from Prospecting the exchanges a host still has planned,
- * with their duration when they have one.
- */
 final readonly class ProspectingHostAgendas implements HostAgendas
 {
     public function __construct(private ViewPlannedExchangesService $viewPlannedExchangesService)

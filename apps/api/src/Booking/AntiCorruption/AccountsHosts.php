@@ -13,10 +13,6 @@ use Prospecter\Core\Booking\Domain\Port\Hosts;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089, 0153, 0223). Booking learns from Accounts a host's account and their right on
- * personal data. It asks about a set of one.
- */
 final readonly class AccountsHosts implements Hosts
 {
     public function __construct(private ViewMembersService $viewMembersService)

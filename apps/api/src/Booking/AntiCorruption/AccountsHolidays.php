@@ -10,9 +10,6 @@ use Prospecter\Core\Accounts\Contract\Service\ViewPublicHolidays\ViewPublicHolid
 use Prospecter\Core\Booking\Domain\Port\AccountHolidays;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Anticorruption layer (ADR 0089, 0223, 0248). Booking learns from Accounts the public holidays of a host's account.
- */
 final readonly class AccountsHolidays implements AccountHolidays
 {
     public function __construct(private ViewPublicHolidaysService $viewPublicHolidaysService)
