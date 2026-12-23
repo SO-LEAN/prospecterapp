@@ -13,21 +13,8 @@ use Prospecter\Core\SharedKernel\Domain\Exception\BusinessException;
 use Psr\Log\LoggerInterface;
 
 /**
- * The worker. The subscriptions' rules invoke this function with an event. It asks the subscription's reaction for
- * its commands: a policy may read the aggregates the event concerns, and return one command per aggregate (ADR 0243).
- * A read that fails writes nothing, and is thrown so that Lambda retries the whole event. Then the worker applies each
- * command once, in its own unit of work. That unit holds the command's inbox item, what the command writes and what
- * it publishes. The outbox carries the event the reaction reacted to as the cause, one level deeper.
- *
- * When a condition without a refusal, or another transaction on the same items, cancels a command's transaction, the
- * worker applies that command again from its reads (ConflictRetries, ADR 0104).
- *
- * The worker sorts the failures. It skips a command that its inbox kept. A failing command does not stop the others:
- * the worker runs them all, then fails with what failed. Another attempt would repeat some failures: a refusal
- * (translated by the command's decorators or detected at the commit), an unreadable event, an unknown subscription, a
- * loop. The worker sends those to the failures queue, without a retry. Several failures go there too when each one is
- * such a failure. The worker throws any other failure, so that Lambda retries it and then gives up into the same
- * queue. Another attempt skips the commands already applied. In doubt, the worker retries a failure.
+ * In doubt, the worker retries a failure. Only a failure that another attempt would repeat goes to the
+ * failures queue without a retry (ADR 0101, 0104, 0243).
  */
 #[WithMonologChannel('messaging')]
 final readonly class IntegrationEventConsumer implements Handler

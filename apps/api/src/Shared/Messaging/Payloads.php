@@ -13,12 +13,6 @@ use Symfony\Component\TypeInfo\Type\NullableType;
 use Symfony\Component\TypeInfo\Type\ObjectType;
 use Symfony\Component\TypeInfo\TypeResolver\TypeResolverInterface;
 
-/**
- * An event as plain data, built from its constructor's parameters. Each parameter names a public property. An id
- * becomes its string, a time takes the documents' format, and a list goes element by element. The way back types
- * each value by its parameter and its docblock (`list<PersonId>`). A value that the event's former version did not
- * carry takes its default.
- */
 final readonly class Payloads
 {
     public function __construct(private TypeResolverInterface $types)

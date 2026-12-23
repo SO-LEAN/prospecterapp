@@ -7,7 +7,7 @@ namespace App\Shared\Messaging;
 use App\Shared\Typed;
 
 /**
- * The bus refused some events in a put, each with its reason. The whole batch must be published again.
+ * The whole batch must be published again.
  */
 final class EventsNotPublished extends \RuntimeException
 {

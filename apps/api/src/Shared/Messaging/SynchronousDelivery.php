@@ -9,11 +9,8 @@ use Prospecter\Core\SharedKernel\Application\Exception\UseCaseRefused;
 use Psr\Log\LoggerInterface;
 
 /**
- * Delivers an event once the command that published it is written, as the worker does after the commit (ADR 0101,
- * ADR 0243). The event goes through JSON as if it travelled. Then it is decoded for each reaction that listens to it,
- * internal ones included. Each command of a reaction runs in its own unit of work, applied again on a conflict. A
- * reaction's failure, a refusal included, is logged: it leaves the command written, and the reaction's other commands
- * still run. There is no inbox: a reaction runs once. Only the API's tests deliver this way.
+ * A reaction's failure is logged: it leaves the command written, and the reaction's other commands still run
+ * (ADR 0101, 0243).
  */
 final readonly class SynchronousDelivery implements Delivery
 {

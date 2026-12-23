@@ -7,10 +7,7 @@ namespace App\Shared\Messaging;
 use Psr\Container\ContainerInterface;
 
 /**
- * The subscriptions from `config/subscriptions.json`, and their reactions to each event they listen to: a policy's
- * commands sent through their decorators, or an event handler called through its own
- * (`App\Shared\DependencyInjection\SubscriptionsPass`). A subscription that names the
- * payloads it listens to reacts to those only, as its bus rule filters them (`PayloadPattern`, ADR 0127).
+ * A subscription that names its payloads reacts to those only, as its bus rule filters them (ADR 0127).
  *
  * @phpstan-type Declared array{context: string, sources: list<string>, events: list<string>, payload?: array<string, mixed>, inbox: bool}
  */
@@ -24,9 +21,6 @@ final readonly class Subscriptions
     {
     }
 
-    /**
-     * The key of a subscription's reaction to an event, built from the event's detail-type.
-     */
     public static function reactionKey(string $subscription, string $detailType): string
     {
         return $subscription.' '.$detailType;
@@ -56,8 +50,6 @@ final readonly class Subscriptions
     }
 
     /**
-     * The subscription's reaction to the event, wrapped in its decorators.
-     *
      * @throws UnknownSubscription when it does not listen to the event
      */
     public function reactionOf(Subscription $subscription, TransportedEvent $event): Reaction

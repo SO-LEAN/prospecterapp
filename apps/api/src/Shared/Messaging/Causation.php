@@ -7,9 +7,6 @@ namespace App\Shared\Messaging;
 use App\Shared\Identities;
 use Symfony\Contracts\Service\ResetInterface;
 
-/**
- * The cause of what is published now: the command being handled, or the event a reaction is reacting to.
- */
 final class Causation implements ResetInterface
 {
     /** @var list<Cause> from the command to the innermost reaction */

@@ -7,10 +7,9 @@ namespace App\Shared\Messaging;
 use App\Shared\Typed;
 
 /**
- * A message in the failures queue. It holds the worker's invocation (null when it holds none) and the receipt that
- * deletes the message. Lambda and the worker write the message in Lambda's failure envelope: the invocation is its
- * `requestPayload`. A rule of the bus that could not deliver writes the input its target made of the event, with the
- * rule and the error in the message's attributes: that input is the invocation.
+ * Lambda and the worker write Lambda's failure envelope, whose `requestPayload` is the invocation. A rule of the
+ * bus that could not deliver writes the input its target made of the event, with the rule and the error in the
+ * message's attributes.
  */
 final readonly class FailedInvocation
 {
@@ -25,9 +24,6 @@ final readonly class FailedInvocation
     {
     }
 
-    /**
-     * A queue message with its attributes, untyped as SQS gives it.
-     */
     public static function of(mixed $message): self
     {
         $message = Typed::document($message);
@@ -55,8 +51,6 @@ final readonly class FailedInvocation
     }
 
     /**
-     * The reaction's error, or the condition that the invocation failed on.
-     *
      * @param array<mixed> $body
      */
     private static function reasonIn(array $body): string

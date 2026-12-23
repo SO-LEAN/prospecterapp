@@ -10,15 +10,9 @@ use Bref\Event\Sqs\SqsEvent;
 use Bref\Event\Sqs\SqsRecord;
 
 /**
- * The local stack's worker (ADR 0131). MiniStack refuses an invocation beyond the worker's reserved concurrency, and
- * a rule does not retry it. AWS keeps the invocation until the worker has room. So locally, the rules put the
- * invocations in a queue. The queue's mapping gives them to the worker as many at once as its concurrency allows.
- * Each invocation is applied as the rule gives it on AWS. An invocation sent directly (app:integration:redrive) is
- * applied as it comes.
- *
- * When the worker throws a failure, the queue delivers the invocation again. At the last receive, the invocation goes
- * to the failures, the way Lambda keeps what it gives up after its two retries. When this consumer cannot decode a
- * body, it gives the worker null, and the worker refuses it.
+ * MiniStack refuses an invocation beyond the worker's reserved concurrency, and a rule does not retry it. So
+ * locally, the rules put the invocations in a queue (ADR 0131). At the last receive, the invocation goes to the
+ * failures, the way Lambda keeps what it gives up after its two retries.
  */
 final readonly class QueuedIntegrationEventConsumer implements Handler
 {

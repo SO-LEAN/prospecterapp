@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shared\Messaging;
 
-/**
- * Reactions answer each other without end. An event deeper than MAX_EVENT_DEPTH is not delivered.
- */
 final class EventLoop extends \LogicException
 {
     public const int MAX_EVENT_DEPTH = 5;

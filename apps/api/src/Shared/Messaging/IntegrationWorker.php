@@ -6,10 +6,6 @@ namespace App\Shared\Messaging;
 
 use Aws\Lambda\LambdaClient;
 
-/**
- * The function that runs the reactions (IntegrationEventConsumer). The subscriptions' rules invoke it asynchronously,
- * with retries and a failure destination.
- */
 final readonly class IntegrationWorker
 {
     private const string ASYNCHRONOUSLY = 'Event';

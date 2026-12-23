@@ -13,9 +13,8 @@ use Bref\Event\DynamoDb\DynamoDbHandler;
 use Bref\Event\DynamoDb\DynamoDbRecord;
 
 /**
- * The function that each publishing table's stream calls with its new outbox items (its mapping filters them). It publishes
- * their events on the bus, and writes nothing. A failure fails the whole batch, and the stream sends the batch again.
- * So an event may be published twice: the reactions are idempotent.
+ * A failure fails the whole batch, and the stream sends the batch again. So an event may be published twice: the
+ * reactions are idempotent.
  */
 final class OutboxRelay extends DynamoDbHandler
 {

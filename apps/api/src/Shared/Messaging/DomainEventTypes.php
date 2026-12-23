@@ -13,7 +13,7 @@ use Prospecter\Core\Prospecting\Domain\Event as Prospecting;
 use Prospecter\Core\Sales\Domain\Event as Sales;
 
 /**
- * The domain events. Each one belongs to its context, and no other context reads it (ADR 0046).
+ * No other context reads a domain event (ADR 0046).
  */
 final readonly class DomainEventTypes extends EventTypes
 {
