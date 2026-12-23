@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Accounts\Application\Member;
 
-/**
- * A member of my account, as my team shows them: their ids, their roles and whether they turned a second factor on.
- * Their name and e-mail are in their profile, which PersonalData keeps under their person id.
- */
 final readonly class Teammate
 {
     /**

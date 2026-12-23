@@ -12,11 +12,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * A member asks to sign in with another email. Authentication sends a code to it, and the member keeps signing in with
- * their current email until they give the code. Their own email is refused, and so is an email someone else signs in
- * with, as for an invitation.
- */
 final readonly class RequestMyEmailChangeHandler implements CommandHandler
 {
     public function __construct(private LoginEmailHolders $loginEmailHolders, private LoginEmailVerifications $verifications)

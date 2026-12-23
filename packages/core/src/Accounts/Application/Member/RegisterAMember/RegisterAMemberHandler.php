@@ -39,12 +39,7 @@ final readonly class RegisterAMemberHandler implements CommandHandler
         $this->publishWhatHappenedTo($member);
     }
 
-    /**
-     * Someone signs in with the email: only a member removed from the administrator's account comes back with it. A
-     * person who signs in without being a member is refused too.
-     *
-     * @param list<Role> $roles
-     */
+    /** @param list<Role> $roles */
     private function reinstated(MemberId $holder, Member $administrator, array $roles, \DateTimeImmutable $at): Member
     {
         try {
