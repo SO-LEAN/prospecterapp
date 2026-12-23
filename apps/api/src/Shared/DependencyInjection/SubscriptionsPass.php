@@ -15,13 +15,8 @@ use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 
 /**
- * Gives each subscription its reaction. The subscriptions are listed in `config/subscriptions.json`, which the
- * infrastructure reads too. A subscription names its policy (`policy`, ADR 0203). The delivery (Subscriptions) gives
- * the event to the policy and sends its commands to the command bus (PolicyReaction). A subscription names the
- * payloads it listens to when it does not listen to all of them (`payload`). An event handler of the core is a
- * translator that publishes a domain event for the other contexts, on the event bus (RefusalTranslatingHandlersPass):
- * the build fails on any other. A service tagged app.subscription is a subscription too. Its tag declares it, and the
- * infrastructure does not know it: it is a policy used by the tests.
+ * The infrastructure reads `config/subscriptions.json` too (ADR 0097, 0203). A subscription declared by its tag
+ * stays unknown to the infrastructure.
  *
  * @phpstan-type Declared array{context: string, sources: list<string>, events: list<string>, payload?: array<string, mixed>, policy: string, inbox: bool}
  */
@@ -33,7 +28,6 @@ final class SubscriptionsPass implements CompilerPassInterface
     private const string CORE = 'Prospecter\\Core\\';
     private const string COMMAND_BUS = 'command.bus';
     /**
-     * A translator publishes a domain event for the other contexts, in its context's application or in one of its modules:
      * `Application\PublishAccountOpened\PublishAccountOpenedHandler`, `Application\Appointment\PublishSlotBooked\PublishSlotBookedHandler`.
      */
     public const string TRANSLATOR = '/\\\\Application\\\\(?:\w+\\\\)?Publish(\w+)\\\\Publish\1Handler$/';
@@ -76,7 +70,7 @@ final class SubscriptionsPass implements CompilerPassInterface
     /**
      * @param Declared $subscription
      *
-     * @return array<string, Reference> the subscription's reaction to each event it listens to, by Subscriptions::reactionKey()
+     * @return array<string, Reference> by Subscriptions::reactionKey()
      */
     private function reactionsOf(string $name, array $subscription, Reference $reaction): array
     {
@@ -101,7 +95,7 @@ final class SubscriptionsPass implements CompilerPassInterface
     }
 
     /**
-     * @return array<string, array{Declared, Reference}> each subscription and its reaction, by the subscription's name
+     * @return array<string, array{Declared, Reference}> by the subscription's name
      */
     private function declaredByTheirTag(ContainerBuilder $container): array
     {
@@ -119,8 +113,6 @@ final class SubscriptionsPass implements CompilerPassInterface
     }
 
     /**
-     * Reads the list once, at build time.
-     *
      * @return array<string, Declared>
      */
     private function subscriptions(ContainerBuilder $container): array
@@ -132,8 +124,6 @@ final class SubscriptionsPass implements CompilerPassInterface
     }
 
     /**
-     * Reads the subscriptions a file lists, and checks each one as it reads it.
-     *
      * @return array<string, Declared>
      */
     public static function listedIn(string $file): array

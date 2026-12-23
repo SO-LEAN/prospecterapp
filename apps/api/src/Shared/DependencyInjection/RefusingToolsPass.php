@@ -16,9 +16,7 @@ use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 
 /**
- * The MCP server's tools run through `RefusingTools` (ADR 0163). The bundle gives the tools' locator to the server's
- * builder. The builder runs the tools with a `ReferenceHandler` on that locator, and `RefusingTools` translates the
- * refusals around it. This pass runs after the bundle's pass, which gives the builder its locator.
+ * It runs after the bundle's pass, which gives the server's builder the tools' locator (ADR 0163).
  */
 final class RefusingToolsPass implements CompilerPassInterface
 {

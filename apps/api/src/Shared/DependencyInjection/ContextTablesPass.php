@@ -10,10 +10,7 @@ use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 /**
- * Sets `app.context_tables`, the tables that keep a commit's outbox and a subscription's inbox. They are the tables of
- * the contexts that `config/tables.json` declares as publishing. Each one is keyed by its context's name, as the
- * events' sources name it. The declaration is the only list of the publishing contexts, and the infrastructure reads
- * it too.
+ * The declaration is the only list of the publishing contexts, because the infrastructure reads it too.
  */
 final class ContextTablesPass implements CompilerPassInterface
 {
@@ -36,7 +33,7 @@ final class ContextTablesPass implements CompilerPassInterface
     }
 
     /**
-     * @return list<string> the contexts the declaration says publish
+     * @return list<string>
      */
     private static function publishingIn(string $file): array
     {
