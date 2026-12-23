@@ -17,11 +17,7 @@ use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
 use Prospecter\Core\Prospecting\Domain\Rule\TimelinePossibilities;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * The organizations of a prospector's account that name a person as a contact. The rule covers the whole prospecting
- * base, out of one organization's reach. A person whom none of them names is no contact of the account, unless they
- * wait to be attached (ADR 0146).
- */
+/** The rule covers the account's whole prospecting base, which no single organization reaches (ADR 0039). */
 final readonly class ContactOrganizations
 {
     public function __construct(private OrganizationRepository $organizations, private ContactToAttachRepository $contactsToAttach)
@@ -41,9 +37,6 @@ final readonly class ContactOrganizations
     }
 
     /**
-     * The organizations that keep what a prospector logs or plans with the contact. There are none while the contact
-     * waits for the prospector to attach them. Until then, their holder keeps it.
-     *
      * @return list<OrganizationId>
      *
      * @throws UnknownContact|ContactToAttachOfAnother
@@ -60,9 +53,6 @@ final readonly class ContactOrganizations
     }
 
     /**
-     * What a person's timeline offers a prospector. It offers nothing for a person who is no contact of the account,
-     * and what `TimelinePossibilities` gives for a contact.
-     *
      * @return list<TimelineIntent>
      */
     public function timelineIntentsOf(ContactId $contact, Prospector $prospector): array
