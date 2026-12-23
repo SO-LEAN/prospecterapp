@@ -9,8 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Serializer\SerializerInterface;
 
 /**
- * Writes every JSON answer of the API through the Serializer, as `AbstractController::json()` did. No controller
- * chooses between the Serializer and `json_encode`, which write a date, an enum or a private property differently.
+ * The Serializer and `json_encode` write a date, an enum or a private property differently.
  */
 final readonly class JsonResponses
 {

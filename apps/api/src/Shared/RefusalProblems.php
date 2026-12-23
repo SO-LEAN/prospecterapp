@@ -11,10 +11,7 @@ use Prospecter\Core\SharedKernel\Application\Exception\UseCaseRefused;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Maps a use case's refusal to a problem by the refusal's type. An unknown resource (or one of another account) is a
- * 404. An intention that the resource's state does not offer (no link) is a 409. An intention the caller has no right
- * to is a 403. Any other business rule is a 422. Each problem carries the refusal's reason, and the client words it
- * (ADR 0073).
+ * ADR 0073.
  */
 final readonly class RefusalProblems
 {
