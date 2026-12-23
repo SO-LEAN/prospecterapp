@@ -8,8 +8,7 @@ use Prospecter\Core\Connectors\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Domain\Exception\NotFound;
 
 /**
- * The member does not read this contact unmasked. The contact may belong to another account, or not exist. The
- * member does not even learn whether it exists.
+ * It never says whether the contact exists, so that a member cannot probe another account's contacts.
  */
 final class UnknownContact extends NotFound
 {

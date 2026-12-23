@@ -7,7 +7,7 @@ namespace Prospecter\Core\Connectors\Domain\Exception;
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
 
 /**
- * A topic is named in full, with its project, because the mailboxes publish to that full name (ADR 0154).
+ * The mailboxes publish to the topic's full name, with its project (ADR 0154).
  */
 final class InvalidTopic extends BusinessRuleViolation
 {
