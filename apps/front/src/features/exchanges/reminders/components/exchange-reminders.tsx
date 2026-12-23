@@ -20,11 +20,6 @@ const MINUTE_MS = 60_000
 
 type Props = { settings: ReminderSettings }
 
-/**
- * The reminders of the exchanges I planned, `minutesBefore` each one, while the application is open. Each one shows
- * a toast until it is closed, once, however many tabs are open. In the background, it also shows a browser
- * notification and a blinking title.
- */
 export function ExchangeReminders({ settings }: Props) {
   const today = startOfDay(new Date())
   const myDay = useMyDayToRemind(today)
@@ -61,19 +56,18 @@ export function ExchangeReminders({ settings }: Props) {
   return null
 }
 
-/** Today's exchanges and the next ones. After midnight, the next day's first exchanges are among them. */
+/** After midnight, the next day's first exchanges are among them. */
 const toComeOf = (myDay: { today?: DayExchange[]; next?: DayExchange[] } | undefined) => [
   ...(myDay?.today ?? []),
   ...(myDay?.next ?? []),
 ]
 
-/** Wakes up at the next reminder, or at midnight at the latest, when my day is read for the new day. */
+/** At midnight at the latest, when my day is read for the new day. */
 function nextWakingOf(nextReminder: Date | null, now: Date): Date {
   const midnight = addDays(startOfDay(now), 1)
   return nextReminder && nextReminder < midnight ? nextReminder : midnight
 }
 
-/** Shows an exchange's reminder: a toast, and it draws the member's attention to a background tab. */
 function useRemind(wakeUp: () => void) {
   const { t } = useTranslation()
   const navigate = useNavigate()

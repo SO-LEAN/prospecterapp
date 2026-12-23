@@ -6,10 +6,6 @@ import { myDayQuery } from '../../my-day/queries'
 import { useLeftToProcess } from '../leaving'
 import { exchangesToProcessQuery } from '../queries'
 
-/**
- * The sentence that sums up my day under the greeting of « Aujourd’hui »: the day and its week, how many things I have
- * to process, and how many exchanges I planned today. A second sentence says how many opportunities sleep, when some do.
- */
 export function DaySummary() {
   const { t } = useTranslation()
   const now = new Date()

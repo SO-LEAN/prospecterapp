@@ -5,7 +5,6 @@ import { Badge } from '@/shared/ui/badge'
 import { useLeftToProcess } from '../leaving'
 import { exchangesToProcessQuery } from '../queries'
 
-/** How many things are left to process, beside the « Aujourd’hui » entry. It shows nothing when none is left. */
 export function ToProcessCount({ className }: { className?: string }) {
   const { t } = useTranslation()
   const { data } = useQuery(exchangesToProcessQuery())

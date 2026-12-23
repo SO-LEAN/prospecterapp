@@ -22,13 +22,9 @@ import {
   upcomingQuery,
 } from './queries'
 
-/** The new exchange, whose address the API returns in `Location`. The files are attached to it. */
+/** The API returns the new exchange's address in `Location`. */
 const notedIn = (response: Response) => response.headers.get('Location')?.split('/').pop() ?? ''
 
-/**
- * The API returns the timeline's first slice with the new exchange. The timeline starts again from that slice, and
- * the timelines of the contact's organizations will be read again.
- */
 export function useLogExchange() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
@@ -64,10 +60,6 @@ export function useLogExchange() {
   })
 }
 
-/**
- * Logs an exchange from an organization's card. Its timeline starts again from the first slice that the API returns.
- * The other timelines, those of its contacts and of their other organizations, will be read again when shown.
- */
 export function useLogOrganizationExchange() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
@@ -104,10 +96,6 @@ export function useLogOrganizationExchange() {
   })
 }
 
-/**
- * The API returns the upcoming exchanges with the contact, the new one among them. The upcoming exchanges of the
- * contact's organizations and my agenda will be read again.
- */
 export function usePlanExchange(contactId: string) {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
@@ -128,10 +116,6 @@ export function usePlanExchange(contactId: string) {
   })
 }
 
-/**
- * Plans an exchange from an organization's card. The API returns the organization's upcoming exchanges. Those of its
- * contacts and of their other organizations, and my agenda, will be read again.
- */
 export function usePlanOrganizationExchange(organizationId: string) {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
@@ -156,12 +140,11 @@ export function usePlanOrganizationExchange(organizationId: string) {
   })
 }
 
-/** Once the gesture's reactions have run, the dashboard counts the exchanges again, the month's ones by their moment. */
 function readTheFiguresAgain(queryClient: QueryClient) {
   readAgainAfterTheReactions(queryClient, queryKeys.dashboard)
 }
 
-/** Once the reactions have run, the recipient that the erased exchange processed is to handle again (ADR 0152). */
+/** The recipient that the erased exchange processed needs handling again (ADR 0152). */
 function readTheCampaignsAgain(queryClient: QueryClient) {
   readAgainAfterTheReactions(
     queryClient,
@@ -185,7 +168,6 @@ export function readTheTimelinesAgain(queryClient: QueryClient) {
   readAgainAfterTheReactions(queryClient, googleSyncKey)
 }
 
-/** The corrected exchange goes straight into its detail. The timelines that show it read it again. */
 function useShowTheCorrection() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
@@ -242,12 +224,7 @@ export function useEraseExchange(exchangeId: string) {
   })
 }
 
-/**
- * Sends the files one after the other, while the exchange offers to attach them. The exchange is the one its detail
- * holds, or else the one read at its address: a logged exchange is read once its logging returned that address. Each
- * file follows the `attachFile` link of the exchange as the answer before it shows it, and that exchange goes straight
- * into its detail. A refused file stops the others.
- */
+/** Each file follows the `attachFile` link of the answer before it. A refused file stops the others. */
 export function useAttachFiles() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
@@ -273,7 +250,6 @@ export function useAttachFiles() {
   })
 }
 
-/** Once the exchange is logged, its files are sent while the timeline shows it. A toast shows a refusal. */
 export function attachTheFiles(attach: ReturnType<typeof useAttachFiles>, exchangeId: string, files: File[]) {
   if (files.length > 0) {
     attach.mutate({ exchangeId, files })
@@ -293,20 +269,17 @@ export function useRemoveAttachment() {
   })
 }
 
-/** How far back a Gmail catch-up reads the mailbox, in the order the screen offers them. */
 export const CATCH_UP_PERIODS = ['last12Months', 'last24Months', 'last36Months', 'wholeMailbox'] as const
 export type CatchUpPeriod = (typeof CATCH_UP_PERIODS)[number]
 
-/** Whose e-mails the catch-up imports, a contact's or an organization's own, and the link that imports them. */
 export type CatchUpCorrespondent = { reimportGmail: Link } & (
   | { contactId: string }
   | { organizationId: string }
 )
 
 /**
- * The Gmail catch-up answers at once, and the import logs the e-mails a moment later. Once the reactions have run,
- * the timelines that show the e-mails are read again, including those of a contact's organizations. A received e-mail
- * is a held exchange, so the temperatures are read again too.
+ * The catch-up answers at once, and the import logs the e-mails a moment later. A received e-mail is a held exchange,
+ * so the temperatures change too.
  */
 export function useCatchUpGmail() {
   const queryClient = useQueryClient()
@@ -340,7 +313,6 @@ export function useCatchUpGmail() {
   })
 }
 
-/** Its holder pushes the exchange into my Google calendar again. It then shows where its push currently stands (ADR 0133). */
 export function useRetryGooglePush(exchangeId: string) {
   const queryClient = useQueryClient()
 
@@ -349,10 +321,6 @@ export function useRetryGooglePush(exchangeId: string) {
   })
 }
 
-/**
- * A planned exchange marked done goes straight into its detail. Its timelines, the figures and the temperatures are
- * read again.
- */
 export function useMarkExchangeDone() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
@@ -384,9 +352,8 @@ export function useMoveExchange() {
 }
 
 /**
- * An exchange marked missed or cancelled goes into its detail, and its timelines are read again. The gesture runs
- * once the toast that can take it back is gone, and its sheet may be closed by then. So what follows the gesture is
- * in the mutation's options, which run even once its component is gone.
+ * The gesture runs once the toast that can take it back is gone, and its sheet may be closed by then. So what follows
+ * the gesture is in the mutation's options, which run even once its component is gone.
  */
 function useShowTheHandling() {
   const queryClient = useQueryClient()

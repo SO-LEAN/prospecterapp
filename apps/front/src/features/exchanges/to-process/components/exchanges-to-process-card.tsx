@@ -35,9 +35,8 @@ import {
 import { type QueueLine, queueOf } from '../queue'
 
 /**
- * A to-do's line, ticked off in place, which says since when it waits. It takes itself away with `onLeave` while its
- * erasing can be taken back, and puts itself back with the function `onLeave` returns. The page that composes the
- * to-dos gives it, because a feature never imports another.
+ * A feature never imports another, so the to-do's line is given. It takes itself away with `onLeave` while its erasing
+ * can be taken back, and puts itself back with the function that `onLeave` returns.
  */
 export type ToDoLineOf = (
   toDo: ToDoToProcess,
@@ -47,19 +46,13 @@ export type ToDoLineOf = (
 
 type Props = {
   toDoLine: ToDoLineOf
-  /** A contact I hold to attach, on its line. The page that composes the contacts to attach gives it (ADR 0146). */
   contactToAttachLine: (contact: ContactsToAttach[number]) => ReactNode
-  /** What lets me note a to-do once nothing is left to process. The page that composes the to-dos gives it. */
   addAToDo: ReactNode
 }
 
 /**
- * On « Aujourd’hui », one queue of what I have to process: the exchanges I planned whose end
- * has passed and that I have not handled yet, my to-dos due today and the late ones, then the contacts I hold to
- * attach. I mark each exchange done from its report, missed at once, or cancelled once I confirm it. Its toast can take
- * either back. I can also move it. I tick each to-do off in place. An exchange's panel outlives the card, so I can plan what follows
- * its report once the last exchange is done. J and K move from line to line, and each gesture's key acts on the
- * active line. Once nothing is left, the card stays in its place: it says so and offers to note a to-do.
+ * An exchange's panel outlives the card, so I can plan what follows its report once the last exchange is done. Once
+ * nothing is left, the card stays in its place.
  */
 export function ExchangesToProcessCard({ toDoLine, contactToAttachLine, addAToDo }: Props) {
   const { data: toProcess } = useSuspenseQuery(exchangesToProcessQuery())
@@ -90,14 +83,10 @@ export function ExchangesToProcessCard({ toDoLine, contactToAttachLine, addAToDo
 type QueueProps = Pick<Props, 'toDoLine' | 'contactToAttachLine'> & {
   queue: QueueLine[]
   onOpen: (item: ExchangeToProcess, startWith?: StartWith) => void
-  /** Tells that I started processing what the card shows. */
   onStarted: () => void
 }
 
-/**
- * The card's header and its lines, which the keys drive. They sit in the card with keys, so that its keys act only
- * while it is the page's active card.
- */
+/** The lines sit in the card with keys, so that its keys act only while it is the page's active card. */
 function Queue({ queue, toDoLine, contactToAttachLine, onOpen, onStarted }: QueueProps) {
   const { t } = useTranslation()
   const leaving = useLeavingLines()
@@ -180,7 +169,6 @@ function Queue({ queue, toDoLine, contactToAttachLine, onOpen, onStarted }: Queu
   )
 }
 
-/** « À traiter » once everything is processed, calm: no count and no warning edge. */
 function NothingToProcessCard({ addAToDo }: { addAToDo: ReactNode }) {
   const { t } = useTranslation()
 
@@ -197,10 +185,10 @@ function NothingToProcessCard({ addAToDo }: { addAToDo: ReactNode }) {
   )
 }
 
-/** How many lines « À traiter » shows, so that its height stays the same however much is left. */
+/** The card's height stays the same however much is left. */
 const MOST_URGENT = 5
 
-/** The queue's first lines, up to the most urgent ones still present. The lines leaving stay while they fold away. */
+/** The lines leaving stay while they fold away. */
 function mostUrgentOf(queue: QueueLine[], isPresent: (line: QueueLine) => boolean): QueueLine[] {
   const shown: QueueLine[] = []
   let presentShown = 0
@@ -213,9 +201,8 @@ function mostUrgentOf(queue: QueueLine[], isPresent: (line: QueueLine) => boolea
 }
 
 /**
- * The line the keys act on (`useActiveLine`), among the lines still there. J and K move it. A gesture's key presses the
- * active line's button that names it, so it sends that button's one command, and nothing when the line's links do not
- * offer the button.
+ * A gesture's key presses the active line's button that names it. So it sends that button's one command, and nothing
+ * when the line's links do not offer the button.
  */
 function useKeysOnTheQueue(present: QueueLine[], list: RefObject<HTMLUListElement | null>) {
   const { active, move, choose } = useActiveLine(present.map(({ key }) => key))
@@ -231,12 +218,11 @@ function useKeysOnTheQueue(present: QueueLine[], list: RefObject<HTMLUListElemen
   return { active, choose }
 }
 
-/** What makes a line the active one: the pointer moving on it, a press on it, or the focus moving into it. */
 type Designating = Pick<ComponentProps<'li'>, 'onPointerMove' | 'onPointerDown' | 'onFocus'>
 
 /**
- * Makes the line I designate the active one. The pointer designates a line only when it moves: a list scrolling under a
- * still pointer leaves the active line as it is.
+ * The pointer designates a line only when it moves: a list scrolling under a still pointer leaves the active line as
+ * it is.
  */
 function useLinesDesignated(choose: (key: string) => void) {
   const pointer = useRef<{ x: number; y: number } | null>(null)
@@ -254,17 +240,15 @@ function useLinesDesignated(choose: (key: string) => void) {
 
 type ItemProps = {
   active: boolean
-  /** Whether its buttons answer their keys now: it is the active line of the page's active card. */
   answering: boolean
   designating: Designating
-  /** It leaves while its gesture can still be taken back. */
   leaving: boolean
   children: ReactNode
 }
 
 /**
- * One line of the queue, outlined while the keys act on it. It folds away as it fades out while it leaves, so that the
- * lines below move up at once, and unfolds when it comes back. Under reduced motion, it only fades.
+ * It folds away as it fades out while it leaves, so that the lines below move up at once. Under reduced motion, it only
+ * fades.
  */
 function QueueItem({ active, answering, designating, leaving, children }: ItemProps) {
   return (
@@ -289,7 +273,6 @@ function QueueItem({ active, answering, designating, leaving, children }: ItemPr
 
 const activeOutline = 'ring-2 ring-ring ring-offset-2 ring-offset-background'
 
-/** « Tout est à jour 🎉 », once what I processed on the page leaves nothing to process. */
 function useEverythingProcessedTold(nothingLeft: boolean) {
   const { t } = useTranslation()
   const [processing, setProcessing] = useState(false)
@@ -306,11 +289,10 @@ function useEverythingProcessedTold(nothingLeft: boolean) {
 type LineProps = Omit<ItemProps, 'children'> & {
   item: ExchangeToProcess
   onOpen: (startWith?: StartWith) => void
-  /** Takes the line away, and returns the function that puts it back. */
+  /** Returns the function that puts the line back. */
   onLeave: () => () => void
 }
 
-/** The exchange's line, with its gestures in their columns. It leaves while its gesture can be taken back. */
 function ExchangeToProcessLine({ item, onOpen, onLeave, ...line }: LineProps) {
   const { exchange, interlocutor, organization } = item
 

@@ -20,12 +20,7 @@ import {
 
 type Props = { settings: ReminderSettings }
 
-/**
- * The reminders of my to-dos due today, read from what I have to process, while the application is open. A to-do
- * with an hour gets its reminder with the exchanges' delay. A to-do without an hour gets it at 9:00, or when the
- * application opens later that day (ADR 0134). Each reminder shows a toast until it is closed, once, however many
- * tabs are open. In the background, it also shows a notification and a blinking title.
- */
+/** A to-do without an hour gets its reminder at 9:00, or when the application opens later that day (ADR 0134). */
 export function ToDoReminders({ settings }: Props) {
   const { data } = useQuery(exchangesToProcessQuery())
   const [wakings, wakeUp] = useReducer((count: number) => count + 1, 0)
@@ -56,7 +51,6 @@ export function ToDoReminders({ settings }: Props) {
   return null
 }
 
-/** Shows a to-do's reminder: a toast that opens its day in the calendar, and a blinking background tab. */
 function useRemind(wakeUp: () => void) {
   const { t } = useTranslation()
   const navigate = useNavigate()
