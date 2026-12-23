@@ -10,11 +10,7 @@ import { onCards } from '@/shared/forms/form-layout'
 import { useGoBack } from '@/shared/hooks/use-go-back'
 import { PageHeader } from '@/shared/ui/page-header'
 
-/**
- * A new contact from the contacts list. The member chooses their organization in the same form. The form opens while my
- * account offers to collect a contact (ADR 0250), which the shell read before any page. Otherwise the page says that the
- * member may not collect one.
- */
+/** The shell read my account before any page, so the form opens while my account offers to collect a contact (ADR 0250). */
 export const Route = createFileRoute('/_app/contacts/new')({
   component: NewContact,
 })
