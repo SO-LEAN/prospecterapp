@@ -11,15 +11,9 @@ use Prospecter\Core\Accounts\Domain\Model\SignUpId;
 use Prospecter\Core\Accounts\Domain\Model\SignUpList;
 use Prospecter\Core\Accounts\Domain\Model\SignUpStatus;
 
-/**
- * Reads the sign-ups as a super administrator sees them, without restoring them (ADR 0088). Each one stands in the
- * list its aggregate names.
- */
 interface ListedSignUpRetriever
 {
-    /**
-     * The list's sign-ups, the oldest first, after the given cursor.
-     */
+    /** The oldest first. */
     public function sliceIn(SignUpList $list, ?string $after, int $max): SignUpPage;
 
     /**
@@ -27,8 +21,5 @@ interface ListedSignUpRetriever
      */
     public function of(SignUpId $id): ListedSignUp;
 
-    /**
-     * How many sign-ups stand in this status.
-     */
     public function countWith(SignUpStatus $status): int;
 }
