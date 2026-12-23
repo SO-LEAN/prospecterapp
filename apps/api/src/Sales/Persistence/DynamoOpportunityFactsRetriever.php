@@ -16,10 +16,7 @@ use Prospecter\Core\SharedKernel\Domain\Search\Slice;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * Reads the opportunities' facts, with their revision, from the items that `DynamoOpportunityRepository` writes in
- * its account's partition. It does not restore the opportunities (ADR 0088). A read by key sees what the open unit of
- * work is about to write. A list reads the account's partition by sort key, descending: the newest first, since the
- * ids are UUID v7.
+ * Descending sort keys list the newest first: the ids are UUID v7.
  */
 final readonly class DynamoOpportunityFactsRetriever implements OpportunityFactsRetriever
 {
