@@ -13,11 +13,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * An organization that is no longer prospected takes its to-dos along, as it does its exchanges. The policy sends one
- * command per to-do it keeps (ADR 0243). A to-do still kept for another organization is saved. Another one is erased
- * by its own command (EraseToDoLeftWithoutOrganization). A to-do erased since is left alone.
- */
 final readonly class StopKeepingToDoHandler implements CommandHandler
 {
     use PublishesEvents;

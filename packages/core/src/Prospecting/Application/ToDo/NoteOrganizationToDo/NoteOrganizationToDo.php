@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\ToDo\NoteOrganizationToDo;
 
-/**
- * Logs a to-do for the organization itself. The to-do is kept for that organization only. It is due on a day
- * (`Y-m-d`), and at an hour of that day (`H:i`) when one is given.
- */
 final readonly class NoteOrganizationToDo
 {
+    /**
+     * @param string      $dueOn `Y-m-d`
+     * @param string|null $dueAt `H:i`
+     */
     public function __construct(
         public string $prospectorId,
         public string $id,
