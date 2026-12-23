@@ -1,10 +1,10 @@
 import { daysAfter, lastWeekday, monthsAfter, nextWeekday, startOfDay } from './days-after'
 import { isoDayOf } from './iso-day'
 
-/** A day written "2026-12-21", and its time written "10:00" when one was said. */
+/** "2026-12-21" and "10:00". */
 export type SpokenDate = { day: string; time: string | null }
 
-/** The days named after today, written as `plainly` writes them: "demain" is the day after it, "hier" the day before. */
+/** Written as `plainly` writes them. */
 const TODAY = "aujourd'hui"
 const DAYS_FROM_TODAY: Record<string, number> = {
   'avant-hier': -2,
@@ -14,7 +14,7 @@ const DAYS_FROM_TODAY: Record<string, number> = {
   'apres-demain': 2,
 }
 
-/** The days of a week, by their number in `Date.getDay()`. */
+/** By their number in `Date.getDay()`. */
 const WEEKDAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
 /** "jeu" names Thursday, "j" names nothing. */
 const SHORTEST_WEEKDAY = 3
@@ -23,10 +23,10 @@ const WEEK = 7
 const HOURS_IN_A_DAY = 24
 const MINUTES_IN_AN_HOUR = 60
 
-/** Whether a day named without its date, « jeudi » or « 21/12 », is the next one or the last one. */
+/** For a day named without its date, « jeudi » or « 21/12 ». */
 export type Towards = 'future' | 'past'
 
-/** "jeu 10h", "dans 2 sem", "21/12", "demain 14h30": the date a member types as they would say it, or null. */
+/** "jeu 10h", "dans 2 sem", "21/12", "demain 14h30". */
 export function readSpokenDate(text: string, now: Date, towards: Towards = 'future'): SpokenDate | null {
   const said = timeApart(plainly(text))
   const day = said && dayNamed(said.dayPart, now, towards)
@@ -48,10 +48,7 @@ const WEEKDAY_TOWARDS: Record<Towards, (day: Date, weekday: number) => Date> = {
   past: lastWeekday,
 }
 
-/**
- * "jeu" or "jeudi": the next Thursday, a week from today on a Thursday. Towards the past, the last Thursday, a week
- * before today on a Thursday.
- */
+/** "jeu" or "jeudi": the next Thursday, a week away on a Thursday. Towards the past, the last one. */
 const aDayOfTheWeek: DayReader = (dayPart, now, towards) => {
   const weekday =
     dayPart.length >= SHORTEST_WEEKDAY ? WEEKDAYS.findIndex((name) => name.startsWith(dayPart)) : -1
@@ -62,7 +59,7 @@ const aDayOfTheWeek: DayReader = (dayPart, now, towards) => {
 /** "dans 3 j", "dans 2 sem", "dans 1 mois". */
 const A_DELAY = /^dans (\d+) (j|jours?|sem|semaines?|mois)$/
 
-/** How a delay moves a day forward, by its unit's first letter. */
+/** By the unit's first letter. */
 const DELAY_UNITS: Record<string, (day: Date, count: number) => Date> = {
   j: daysAfter,
   s: (day, count) => daysAfter(day, count * WEEK),
@@ -111,16 +108,13 @@ const dateInWords: DayReader = (dayPart, now, towards) => {
   return said && month !== -1 ? dateOn(Number(said[1]), month, said[3], now, towards) : null
 }
 
-/** Where a date said without its year falls: this year's, or else the next year's or the last year's. */
+/** A date said without its year: this year's, or else the next year's or the last year's. */
 const YEAR_TOWARDS: Record<Towards, { otherYear: number; reached: (day: Date, today: Date) => boolean }> = {
   future: { otherYear: 1, reached: (day, today) => day >= today },
   past: { otherYear: -1, reached: (day, today) => day <= today },
 }
 
-/**
- * A day in a month, the month counted from 0, in the given year. Without a year, the next such day from today, or the
- * last one towards the past. Null when that day does not exist.
- */
+/** The month counted from 0. Without a year, the next such day, or the last one towards the past. */
 function dateOn(
   dayOfMonth: number,
   month: number,
@@ -144,10 +138,10 @@ const DAY_READERS: DayReader[] = [dayFromToday, aDayOfTheWeek, afterADelay, date
 const dayNamed = (dayPart: string, now: Date, towards: Towards) =>
   DAY_READERS.reduce<Date | null>((found, read) => found ?? read(dayPart, now, towards), null)
 
-/** "14h30", "9h" or "9:05", at the end of the text. */
+/** "14h30", "9h" or "9:05". */
 const A_TIME_AT_THE_END = /\s*\b(\d{1,2})(?:h(\d{2})?|:(\d{2}))$/
 
-/** "demain 9h" -> "demain" and "09:00", today when only a time is said, or null when that time does not exist. */
+/** "demain 9h" -> "demain" and "09:00", today when only a time is said. */
 function timeApart(text: string): { dayPart: string; time: string | null } | null {
   const said = A_TIME_AT_THE_END.exec(text)
   if (!said) return { dayPart: text, time: null }
@@ -157,10 +151,7 @@ function timeApart(text: string): { dayPart: string; time: string | null } | nul
   return { dayPart: text.slice(0, -whole.length) || TODAY, time: `${hours.padStart(2, '0')}:${minutes}` }
 }
 
-/**
- * " Le 1  Déc. " -> "1 dec": in lower case, one space between words, without accents, with a straight apostrophe, without
- * a dot after a word and without « le » before it.
- */
+/** " Le 1  Déc. " -> "1 dec". */
 const plainly = (text: string) =>
   text
     .trim()

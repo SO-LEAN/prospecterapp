@@ -1,6 +1,5 @@
 const QUOTE = '"'
 
-/** The lines of a CSV text, each split into its fields. A quoted field keeps the separators it holds. */
 export function readCsv(text: string): string[][] {
   const unixText = text.replaceAll('\r\n', '\n')
   const separator = separatorOf(unixText.split('\n')[0] ?? '')

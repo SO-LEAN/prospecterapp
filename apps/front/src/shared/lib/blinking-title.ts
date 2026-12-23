@@ -2,10 +2,7 @@ const BLINK_MS = 1_000
 
 let stopBlinking: (() => void) | null = null
 
-/**
- * A background tab's title alternates with `text` every second, until the tab comes to the front again. A second
- * call replaces the first call's text.
- */
+/** A second call replaces the first call's text. */
 export function blinkTheTitleWhileHidden(text: string) {
   stopBlinking?.()
   const title = document.title

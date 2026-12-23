@@ -7,7 +7,7 @@ const MINUTES_IN_A_DAY = 24 * MINUTES_IN_AN_HOUR
 const OPENING = 9 * MINUTES_IN_AN_HOUR
 const CLOSING = 18 * MINUTES_IN_AN_HOUR
 
-/** "09:15": a time of day written from its minutes after midnight. */
+/** "09:15". */
 const timeOf = (minutes: number) =>
   `${twoDigits(Math.floor(minutes / MINUTES_IN_AN_HOUR))}:${twoDigits(minutes % MINUTES_IN_AN_HOUR)}`
 
@@ -17,13 +17,10 @@ const QUARTERS = Array.from({ length: MINUTES_IN_A_DAY / QUARTER }, (_, index) =
 
 const isWorkingHour = (minutes: number) => minutes >= OPENING && minutes <= CLOSING
 
-/** An exchange already planned, as the API gives it. */
 export type Busy = { startsAt: string; durationInMinutes: number }
 
-/** A moment to choose: a day, a time on that day and how long it lasts. */
 export type Slot = { day: string; time: string; durationInMinutes: number }
 
-/** Whether a slot overlaps an exchange already planned. */
 export function isTaken(slot: Slot, busy: Busy[]): boolean {
   const start = startOf(slot)
   const end = start + slot.durationInMinutes * MINUTE_MS
@@ -36,7 +33,7 @@ export function isTaken(slot: Slot, busy: Busy[]): boolean {
 
 const MINUTE_MS = 60_000
 
-/** The first quarter hour of a day, between 9:00 and 18:00 and still to come, that no planned exchange takes. */
+/** Between 9:00 and 18:00, still to come. */
 export function firstFreeWorkingTime(
   day: string,
   now: Date,
@@ -56,14 +53,13 @@ export function firstFreeWorkingTime(
 
 const startOf = (slot: Slot) => new Date(`${slot.day}T${slot.time}`).getTime()
 
-/** A day's quarter hours, "09:00" to "18:00" first, then the others from midnight. */
+/** "09:00" to "18:00" first, then the others from midnight. */
 export function quarterHoursOfADay(): string[] {
   return [...QUARTERS.filter(isWorkingHour), ...QUARTERS.filter((minutes) => !isWorkingHour(minutes))].map(
     timeOf,
   )
 }
 
-/** The first quarter hour still to come between 9:00 and 18:00 on a working day, from a moment on. */
 export function firstWorkingSlotFrom(
   now: Date,
   calendar: SalesCalendar,
@@ -81,5 +77,5 @@ export function firstWorkingSlotFrom(
   return null
 }
 
-/** How far the search for a working slot goes: beyond, no exchange that long fits in the working hours. */
+/** Beyond, no exchange that long fits in the working hours. */
 const DAYS_SEARCHED = 31
