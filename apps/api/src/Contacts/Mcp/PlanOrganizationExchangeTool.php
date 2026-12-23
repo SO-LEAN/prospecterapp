@@ -18,10 +18,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanOrganizationExchange\PlanOrganizationExchange;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * `POST /api/organizations/{id}/upcoming-exchanges`, for an AI (ADR 0163). The exchange is pushed into the member's
- * Google calendar, like one planned on the screen.
- */
 #[Adapts('api_organizations_plan_exchange')]
 final readonly class PlanOrganizationExchangeTool
 {

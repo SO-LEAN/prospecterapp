@@ -17,9 +17,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\PersonalData\Application\Person\RenamePerson\RenamePerson;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * `PATCH /api/contacts/{id}/name`, for an AI (ADR 0163).
- */
 #[Adapts('api_contacts_rename')]
 final readonly class RenameContactTool
 {

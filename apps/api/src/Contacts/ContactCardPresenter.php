@@ -14,10 +14,6 @@ use Prospecter\Core\PersonalData\Application\Person\ViewPerson\ViewPersonOutput;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\PersonalData\Application\PossibleDuplicate;
 
-/**
- * Presents what PersonalData shows of a contact: their card, a link per intent the reader may carry out on the person,
- * and the contacts they resemble. One presenter serves one call (ADR 0085).
- */
 final class ContactCardPresenter implements ViewPersonOutput
 {
     private const array ROUTES = [
@@ -47,10 +43,6 @@ final class ContactCardPresenter implements ViewPersonOutput
         $this->possibleDuplicates = array_map(fn (PossibleDuplicate $duplicate): PossibleDuplicateOfContactResource => $this->possibleDuplicateOf($contact, $duplicate), $contact->possibleDuplicates);
     }
 
-    /**
-     * Names the possible duplicate with a link to them. When the reader may, it adds a link to say, once checked, that
-     * the contact is not their duplicate.
-     */
     private function possibleDuplicateOf(PersonCard $contact, PossibleDuplicate $duplicate): PossibleDuplicateOfContactResource
     {
         $dismiss = in_array('DismissPossibleDuplicate', $contact->possibleIntents, true) ? $this->routes->to('api_contacts_dismiss_possible_duplicate', ['id' => $contact->id, 'duplicateId' => $duplicate->id]) : null;

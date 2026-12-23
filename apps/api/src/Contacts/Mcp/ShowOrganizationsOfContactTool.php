@@ -16,9 +16,6 @@ use Prospecter\Core\Prospecting\Application\Contact\ViewOrganizationsOfContacts\
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * `GET /api/contacts/{id}/organizations`, for an AI (ADR 0163).
- */
 #[Adapts('api_contacts_organizations')]
 final readonly class ShowOrganizationsOfContactTool
 {

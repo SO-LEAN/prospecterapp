@@ -23,14 +23,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Composes the contacts of a member's account (ADR 0217). The newest first, with every contact, PersonalData reads a
- * page of cards, unmasked or masked, and links it. When the member asks for an order, some temperatures or to leave
- * out the contacts a colleague holds, Prospecting arranges the contacts on the API's clock, among those PersonalData
- * finds by name for a text, and PersonalData gives their cards and what the member may do with them. A contact without
- * a card is left out, and a slice left out whole reads the next one. Prospecting gives each contact's organizations,
- * and Campaigns the tags each one carries, joined by the contacts' ids.
- */
 final readonly class ContactSearchComposition
 {
     public function __construct(

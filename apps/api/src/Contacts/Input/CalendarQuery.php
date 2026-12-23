@@ -7,10 +7,6 @@ namespace App\Contacts\Input;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * A calendar period, at its reader's offset: the start of its first day, and the start of the day after its last.
- * It also gives the reader's clock, which tells what is late (ADR 0134).
- */
 final readonly class CalendarQuery
 {
     public function __construct(
@@ -36,9 +32,6 @@ final readonly class CalendarQuery
         return $this->to ?? throw new \LogicException('A validated period has an end');
     }
 
-    /**
-     * Gives the moment on the reader's clock.
-     */
     public function read(\DateTimeImmutable $moment): \DateTimeImmutable
     {
         return $moment->setTimezone(null === $this->timeZone ? $this->from?->getTimezone() ?? new \DateTimeZone('UTC') : new \DateTimeZone($this->timeZone));

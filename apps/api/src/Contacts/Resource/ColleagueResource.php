@@ -7,9 +7,6 @@ namespace App\Contacts\Resource;
 use App\PersonalData\Resource\PersonNameResource;
 use OpenApi\Attributes as OA;
 
-/**
- * A colleague a contact to attach may be transferred to, named as the holder reads their profile.
- */
 final readonly class ColleagueResource
 {
     public function __construct(

@@ -10,14 +10,10 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/**
- * A slice of the exchanges with an organization and with its contacts, the most recent moment first (ADR 0049,
- * 0076). The link next leads to the next slice.
- */
 final readonly class OrganizationTimelineResource
 {
     /**
-     * @param list<OrganizationExchangeResource> $items
+     * @param list<OrganizationExchangeResource> $items the most recent moment first (ADR 0049, 0076)
      */
     public function __construct(
         public array $items,

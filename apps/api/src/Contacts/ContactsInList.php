@@ -12,13 +12,6 @@ use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * A part of the compositions that show contacts in a list (ADR 0217). PersonalData reads each contact's card, as the
- * reader may read it. Prospecting gives their organizations, the last exchange held with them, where the account stands
- * with them, how warm the relation is, and the holder of those another member must attach.
- * Campaigns gives the tags they carry. Each context answers its own query, in one batch, and the parts are joined by
- * the contacts' ids.
- */
 final readonly class ContactsInList
 {
     public function __construct(

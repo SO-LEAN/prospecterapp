@@ -7,16 +7,11 @@ namespace App\Contacts\Resource;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-/**
- * The exchanges the signed-in member planned whose end has passed and that they have not handled yet, the oldest
- * first. Each one comes with who it is with, their organization and the links that handle it. Then come the
- * member's open to-dos due on the day of the reading or before, the most overdue first.
- */
 final readonly class ExchangesToProcessResource
 {
     /**
-     * @param list<DayExchangeResource>     $items
-     * @param list<ToDoToProcessResource>   $toDos
+     * @param list<DayExchangeResource>     $items            the oldest first
+     * @param list<ToDoToProcessResource>   $toDos            the most overdue first
      * @param list<ContactToAttachResource> $contactsToAttach
      */
     public function __construct(

@@ -13,9 +13,6 @@ use Prospecter\Core\Prospecting\Application\Contact\ViewOrganizationsOfContacts\
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the contacts' organizations in Prospecting, in one batch, and presents each one with its logo and a link to it.
- */
 final readonly class OrganizationsOfContacts
 {
     public function __construct(

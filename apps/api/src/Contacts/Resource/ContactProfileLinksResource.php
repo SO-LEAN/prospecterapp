@@ -7,10 +7,6 @@ namespace App\Contacts\Resource;
 use App\Shared\Resource\LinkResource;
 use App\Shared\Resource\Offers;
 
-/**
- * The links PersonalData offers on a contact: what the reader may change on the person, or forget. The contact's
- * composition copies them into `ContactLinksResource` (ADR 0217).
- */
 final readonly class ContactProfileLinksResource
 {
     public function __construct(

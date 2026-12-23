@@ -16,11 +16,8 @@ use Prospecter\Core\Prospecting\Application\Agenda\ViewWhatIsToProcess\WhatIsToP
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 
 /**
- * Presents what Prospecting shows of what the signed-in member has to process: each exchange with the links that
- * handle it, the to-dos and the contacts to attach, and who they are with, by ids. Only a member with the right to
- * manage personal data reads the to-dos to process, because their text may hold some. With that right, each contact
- * to attach also links to the organization proposed to attach them to (ADR 0146). One presenter serves one call
- * (ADR 0085, 0217).
+ * Only a member with the right to manage personal data reads the to-dos to process, because their text may hold some
+ * (ADR 0113).
  */
 final class ExchangesToProcessPresenter implements ViewWhatIsToProcessOutput
 {
@@ -29,7 +26,7 @@ final class ExchangesToProcessPresenter implements ViewWhatIsToProcessOutput
     /** @var array<string, ExchangeResource> by exchange id */
     public private(set) array $exchanges = [];
 
-    /** @var list<ToDoInList> the to-dos the member reads */
+    /** @var list<ToDoInList> */
     public private(set) array $toDos = [];
 
     /** @var array<string, ToDoLinksResource> by to-do id */

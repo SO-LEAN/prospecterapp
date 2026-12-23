@@ -7,9 +7,6 @@ namespace App\Contacts\Resource;
 use App\ToDos\Resource\ToDoResource;
 use OpenApi\Attributes as OA;
 
-/**
- * A to-do to process, and how many days ago it was due.
- */
 final readonly class ToDoToProcessResource
 {
     public function __construct(

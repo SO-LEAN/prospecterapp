@@ -24,15 +24,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Composes an organization's timeline (ADR 0076, 0217). Each read is one query of Prospecting, which gives the slice's
- * exchanges and Prospecting's links. On the past timeline, Campaigns names the campaigns the exchanges were logged
- * in, once per slice. PersonalData names the persons the exchanges were with, joined by their ids. Each person may
- * still be the organization's contact, or may be removed or forgotten. On the past timeline, Connectors offers to
- * catch up the e-mails exchanged with the organization itself. The composition copies each piece's links into the
- * timeline's links. A command returns nothing, so a controller calls this composition after it to answer with the
- * fresh resource.
- */
 final readonly class OrganizationTimelineComposition
 {
     public function __construct(
@@ -67,7 +58,7 @@ final readonly class OrganizationTimelineComposition
     }
 
     /**
-     * Reads the exchanges to come, the soonest first.
+     * The soonest first.
      */
     public function readUpcoming(string $reader, OrganizationSheet $organization, ?string $after = null): OrganizationTimelineResource
     {
@@ -79,7 +70,7 @@ final readonly class OrganizationTimelineComposition
     }
 
     /**
-     * Reads only the exchanges to redact, whose contact was forgotten (ADR 0079).
+     * The exchanges to redact are those whose contact was forgotten (ADR 0079).
      */
     public function readToRedact(string $reader, OrganizationSheet $organization, ?string $after = null): OrganizationTimelineResource
     {

@@ -10,9 +10,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads how warm the relation is with each contact in Prospecting, on the reader's clock, in one batch.
- */
 final readonly class ContactsTemperatures
 {
     public function __construct(#[Target] private QueryHandler $getContactsTemperatures, private ClockInterface $clock)

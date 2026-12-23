@@ -14,9 +14,6 @@ use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * `GET /api/me/calendar`, for an AI (ADR 0163).
- */
 #[Adapts('api_me_calendar')]
 final readonly class ShowCalendarTool
 {

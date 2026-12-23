@@ -7,9 +7,6 @@ namespace App\Contacts\Resource;
 use App\Prospecting\Resource\ExchangeResource;
 use OpenApi\Attributes as OA;
 
-/**
- * An exchange on the member's day, who it is with, and the contact's organization.
- */
 final readonly class DayExchangeResource
 {
     public function __construct(

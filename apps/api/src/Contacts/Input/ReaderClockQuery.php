@@ -8,8 +8,7 @@ use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * The reader's clock. A day without an hour, such as a to-do's due date, is read on this clock and never converted
- * (ADR 0134).
+ * A day without an hour, such as a to-do's due date, is read on this clock and never converted (ADR 0134).
  */
 final readonly class ReaderClockQuery
 {
@@ -20,9 +19,6 @@ final readonly class ReaderClockQuery
     ) {
     }
 
-    /**
-     * Gives the moment on the reader's clock.
-     */
     public function read(\DateTimeImmutable $moment): \DateTimeImmutable
     {
         return $moment->setTimezone(new \DateTimeZone($this->timeZone ?? 'UTC'));

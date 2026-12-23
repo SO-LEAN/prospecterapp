@@ -16,9 +16,6 @@ use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * `GET /api/contacts/{id}/proposed-organization`, for an AI (ADR 0163).
- */
 #[Adapts('api_contacts_proposed_organization')]
 final readonly class ShowProposedOrganizationTool
 {

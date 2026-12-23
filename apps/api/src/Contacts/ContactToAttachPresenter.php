@@ -13,9 +13,7 @@ use Prospecter\Core\Prospecting\Application\Contact\ViewContactToAttach\ViewCont
 use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
 
 /**
- * Presents what Prospecting says of a contact who waits for the reader to attach them: until when they wait (ADR 0146),
- * the organization proposed to attach them to, and their transfer to a colleague. The proposal needs the right to
- * manage personal data, as attaching the contact does. One presenter serves one call (ADR 0085).
+ * The proposal needs the right to manage personal data, as attaching the contact does (ADR 0146).
  */
 final class ContactToAttachPresenter implements ViewContactToAttachOutput
 {

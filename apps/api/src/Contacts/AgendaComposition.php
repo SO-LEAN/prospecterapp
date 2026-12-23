@@ -41,12 +41,6 @@ use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\View
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Composes the signed-in member's agenda, calendar, day and exchanges to process (ADR 0217). Each one is a query of
- * Prospecting, which gives the exchanges, the to-dos and their links, and the organizations they are with. Accounts and
- * PersonalData name the persons, joined by their ids. Sales counts the opportunities that sleep among what is to
- * process.
- */
 final readonly class AgendaComposition
 {
     public function __construct(
@@ -155,9 +149,6 @@ final readonly class AgendaComposition
         ), $shown));
     }
 
-    /**
-     * Sales tells which of the account's opportunities sleep (ADR 0217).
-     */
     private function countSleepingOpportunities(string $holder, \DateTimeImmutable $at): int
     {
         $kept = new KeptSleepingOpportunities();
@@ -178,9 +169,6 @@ final readonly class AgendaComposition
     }
 
     /**
-     * Each exchange of a day or a calendar names who it is with: the person and their organization, or the organization
-     * itself.
-     *
      * @param list<ExchangeInTimeline>        $exchanges
      * @param array<string, ExchangeResource> $resources by exchange id
      *
@@ -198,7 +186,7 @@ final readonly class AgendaComposition
     /**
      * @param list<ExchangeInTimeline> $exchanges
      *
-     * @return list<string> the persons the exchanges are with
+     * @return list<string>
      */
     private static function contactsOf(array $exchanges): array
     {
@@ -242,7 +230,7 @@ final readonly class AgendaComposition
     }
 
     /**
-     * A member plans an exchange with a contact they search by name. Every prospector may do so (ADR 0129).
+     * Every prospector may search a contact to plan an exchange with (ADR 0129).
      */
     private function searchContacts(): LinkResource
     {

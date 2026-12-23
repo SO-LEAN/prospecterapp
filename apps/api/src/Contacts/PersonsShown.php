@@ -9,10 +9,6 @@ use App\Exchanges\Resource\AuthorResource;
 use App\PersonalData\Resource\PersonNameResource;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 
-/**
- * The persons a view shows, as PersonalData lets its reader read them (ADR 0217): its contacts by their ids, and its
- * members by their member ids. A person PersonalData no longer reads, or a member Accounts no longer knows, is absent.
- */
 final readonly class PersonsShown
 {
     /**
@@ -36,7 +32,7 @@ final readonly class PersonsShown
     }
 
     /**
-     * A member who acted, by their name and e-mail. A member no longer known has neither.
+     * A member no longer known has neither a name nor an e-mail.
      */
     public function author(string $memberId): AuthorResource
     {
@@ -46,7 +42,7 @@ final readonly class PersonsShown
     }
 
     /**
-     * A member who holds a contact to attach, by their name and e-mail. A member no longer known has neither.
+     * A member no longer known has neither a name nor an e-mail.
      */
     public function holder(string $memberId): HolderResource
     {

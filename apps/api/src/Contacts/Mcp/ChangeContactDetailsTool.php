@@ -17,9 +17,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonContactDetails\ChangePersonContactDetails;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * `PATCH /api/contacts/{id}/contact-details`, for an AI (ADR 0163).
- */
 #[Adapts('api_contacts_change_contact_details')]
 final readonly class ChangeContactDetailsTool
 {

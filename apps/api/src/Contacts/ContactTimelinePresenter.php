@@ -11,9 +11,7 @@ use App\Shared\Resource\LinkResource;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewTimelineIntents\ViewTimelineIntentsOutput;
 
 /**
- * Presents what Prospecting offers on a contact's timeline: the link to their exchanges, and to their to-dos. Reading
- * a contact's to-dos takes the right to manage personal data, because their text may hold some. One presenter serves
- * one call (ADR 0085).
+ * Reading a contact's to-dos takes the right to manage personal data, because their text may hold some (ADR 0113).
  */
 final class ContactTimelinePresenter implements ViewTimelineIntentsOutput
 {

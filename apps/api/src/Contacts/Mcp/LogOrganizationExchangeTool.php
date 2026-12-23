@@ -21,9 +21,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Exchange\LogOrganizationExchange\LogOrganizationExchange;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * `POST /api/organizations/{id}/exchanges`, for an AI. The AI logs what it reads once (ADR 0163, 0166).
- */
 #[Adapts('api_organizations_note_exchange')]
 final readonly class LogOrganizationExchangeTool
 {

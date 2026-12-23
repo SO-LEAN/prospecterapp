@@ -17,9 +17,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\PersonalData\Application\Person\ChangeJobTitle\ChangeJobTitle;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * `PATCH /api/contacts/{id}/job-title`, for an AI (ADR 0163).
- */
 #[Adapts('api_contacts_change_job_title')]
 final readonly class ChangeJobTitleTool
 {
