@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Prospecter\Core\Connectors\Application\MailImport\RenewMailWatch;
 
 /**
- * Renews a member's mailbox watch. The platform renews every active import's watch each day, because a watch lasts a
- * week (ADR 0154). No member sends this command.
+ * A watch lasts a week at the provider, so the platform renews every active import's watch each day (ADR 0154).
+ * No member sends this command.
  */
 final readonly class RenewMailWatch
 {

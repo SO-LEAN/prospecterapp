@@ -22,9 +22,6 @@ final readonly class NoteMailboxNotificationHandler implements CommandHandler
     ) {
     }
 
-    /**
-     * Nothing is done for a mailbox that no member of the account imports.
-     */
     public function __invoke(NoteMailboxNotification $command): void
     {
         $connection = $this->connections->importing(new AccountId($command->accountId), Provider::from($command->provider), new Email($command->mailbox));

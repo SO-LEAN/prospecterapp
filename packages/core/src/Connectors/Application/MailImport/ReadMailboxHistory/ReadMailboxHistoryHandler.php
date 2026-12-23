@@ -15,11 +15,6 @@ use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Reads the mailbox history from the point where it was last read. This runs once the mailbox notified a change, or
- * once its watch was renewed. Each added message is imported on its own (ADR 0154), as long as the member manages the
- * personal data. Nothing is read for a member who is no longer connected, or whose account lost its client.
- */
 final readonly class ReadMailboxHistoryHandler implements CommandHandler
 {
     use PublishesEvents;

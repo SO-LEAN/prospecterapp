@@ -22,10 +22,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * A message was added to a member's mailbox. It may be received from a contact or from the address of an
- * organization of their account. Or the member may have sent it to them in « To ». Then the other contexts are told
- * of it once per correspondent, with its subject and its text (ADR 0154). This use case publishes it, and no domain
- * event carries the text. Any other message imports nothing, and so does an unknown correspondent.
+ * The handler publishes the integration event itself: no domain event carries the e-mail's text (ADR 0154).
  */
 final readonly class ImportMailHandler implements CommandHandler
 {

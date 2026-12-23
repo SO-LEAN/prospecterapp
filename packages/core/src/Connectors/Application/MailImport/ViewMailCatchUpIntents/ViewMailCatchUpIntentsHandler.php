@@ -17,11 +17,6 @@ use Prospecter\Core\Connectors\Domain\Port\OrganizationAddresses;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * A reader who manages the personal data may reimport the e-mails exchanged with a correspondent. The reader's import
- * must be active, and the correspondent must have an address. A correspondent that the reader may not reach offers
- * nothing.
- */
 final readonly class ViewMailCatchUpIntentsHandler implements QueryHandler
 {
     private const string CATCH_UP = 'CatchUpGmail';

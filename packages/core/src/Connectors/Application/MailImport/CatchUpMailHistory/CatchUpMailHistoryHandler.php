@@ -23,11 +23,6 @@ use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * The e-mails that the member's mailbox exchanged with a correspondent go to the member's e-mail import. Each one is
- * an added message, imported on its own. The import logs each e-mail once in the account, and never again once erased
- * (ADR 0154, 0166).
- */
 final readonly class CatchUpMailHistoryHandler implements CommandHandler
 {
     use PublishesEvents;

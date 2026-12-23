@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Connectors\Application\MailImport\ViewMailCatchUpIntents;
 
-/**
- * Keeps the answer as it is, for a client that reads it rather than shows it (ADR 0085).
- */
 final class KeptMailCatchUpIntents implements ViewMailCatchUpIntentsOutput
 {
     /**
