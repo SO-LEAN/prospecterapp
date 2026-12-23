@@ -10,10 +10,6 @@ use Prospecter\Core\Connectors\Domain\Event\Connected;
 use Prospecter\Core\Connectors\Domain\Event\Reconnected;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When a member connects, for the first time or again, or when their calendar is created again, the exchanges they
- * still have planned are pushed into it (ADR 0133).
- */
 final readonly class PushUpcomingExchangesPolicy implements Policy
 {
     public function __invoke(Connected|Reconnected|CalendarRecreated $event): PushUpcomingExchanges
