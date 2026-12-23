@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace App\Exchanges\Resource;
 
-/**
- * What an AI that logs an exchange gets as an answer (ADR 0166). The exchange is either logged, already logged before
- * with the exchange logged first, or erased before with who erased it. An erased exchange is never logged again. None
- * of these answers is an error.
- */
 final readonly class NotingResource
 {
     public const string NOTED = 'noted';

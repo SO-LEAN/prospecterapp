@@ -13,9 +13,6 @@ use App\Shared\Mcp\ToolResults;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 
-/**
- * `GET /api/exchanges/{id}`, for an AI (ADR 0163).
- */
 #[Adapts('api_exchanges_show')]
 final readonly class ShowExchangeTool
 {

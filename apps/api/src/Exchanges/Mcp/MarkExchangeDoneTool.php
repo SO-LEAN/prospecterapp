@@ -12,9 +12,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Exchange\MarkExchangeDone\MarkExchangeDone;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
 
-/**
- * `POST /api/exchanges/{id}/done`, for an AI (ADR 0163).
- */
 #[Adapts('api_exchanges_mark_done')]
 final readonly class MarkExchangeDoneTool
 {

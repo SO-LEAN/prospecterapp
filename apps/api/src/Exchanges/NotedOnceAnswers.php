@@ -9,9 +9,7 @@ use App\Exchanges\Resource\NotingResource;
 use Prospecter\Core\SharedKernel\Application\Exception\UseCaseRefused;
 
 /**
- * What a tool that logs an exchange answers the AI. It answers the logged exchange. When the core refuses the
- * exchange as logged before, it answers why the exchange is not logged again, with who erased it named by Accounts and
- * PersonalData (ADR 0217). That answer is a result, not a tool error (ADR 0166).
+ * When the core refuses an exchange as logged before, the answer is a result, not a tool error (ADR 0166).
  */
 final readonly class NotedOnceAnswers
 {
@@ -32,8 +30,8 @@ final readonly class NotedOnceAnswers
     }
 
     /**
-     * The same, for a sending logged for a campaign's recipient. The exchange may be one logged earlier that joins the
-     * campaign (ADR 0195). So its id is known only once the logging is done.
+     * The exchange may be one logged earlier that joins the campaign (ADR 0195). So its id is known only once the
+     * logging is done.
      *
      * @param \Closure(): string $exchange gives the logged exchange's id, called once the exchange is logged
      * @param \Closure(): void   $note     logs the exchange as the member

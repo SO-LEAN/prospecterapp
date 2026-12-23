@@ -9,8 +9,6 @@ use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\KeptExchange;
 
 /**
- * Decides whether the signed-in member can reach an exchange. They reach their own account's exchanges (ADR 0081).
- *
  * @extends AccountResourceVoter<ExchangeDetail|KeptExchange>
  */
 final class ExchangeVoter extends AccountResourceVoter

@@ -6,9 +6,6 @@ namespace App\Exchanges\Resource;
 
 use OpenApi\Attributes as OA;
 
-/**
- * When a member acted on the exchange, and who.
- */
 final readonly class StampResource
 {
     public function __construct(

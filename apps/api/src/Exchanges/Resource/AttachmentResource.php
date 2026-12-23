@@ -9,9 +9,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/**
- * A file attached to an exchange. Its `download` link answers where to read it for a short time.
- */
 final readonly class AttachmentResource
 {
     public function __construct(

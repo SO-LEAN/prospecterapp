@@ -11,9 +11,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Exchange\EraseExchange\EraseExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
 
-/**
- * `DELETE /api/exchanges/{id}`, for an AI (ADR 0163). The AI asks its member before it calls this tool.
- */
 #[Adapts('api_exchanges_erase')]
 final readonly class EraseExchangeTool
 {

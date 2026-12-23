@@ -7,9 +7,6 @@ namespace App\Exchanges\Resource;
 use App\PersonalData\Resource\PersonNameResource;
 use OpenApi\Attributes as OA;
 
-/**
- * The member who acted on the exchange, named as their profile names them.
- */
 final readonly class AuthorResource
 {
     public function __construct(

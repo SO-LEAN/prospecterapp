@@ -20,8 +20,8 @@ use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail
 use Symfony\Component\HttpFoundation\File\File;
 
 /**
- * `POST /api/exchanges/{id}/attachments`, for an AI (ADR 0163). The AI gives the file's web address. The API
- * downloads the file and sends it to the private bucket with an upload form, in the browser's place (ADR 0172).
+ * The API downloads the file and sends it to the private bucket with an upload form, in the browser's place
+ * (ADR 0172).
  */
 #[Adapts('api_exchanges_attach_file')]
 final readonly class AttachFileTool

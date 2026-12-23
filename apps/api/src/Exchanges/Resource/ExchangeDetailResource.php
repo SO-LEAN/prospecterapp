@@ -16,11 +16,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/**
- * An exchange with a contact, or with the organization itself, in full. It says who logged it, who last corrected
- * it, and which files are attached to it. It also gives the campaign it was logged in (ADR 0152), and the
- * opportunities it may join.
- */
 final readonly class ExchangeDetailResource
 {
     /**

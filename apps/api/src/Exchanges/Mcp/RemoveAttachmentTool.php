@@ -11,10 +11,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Attachment\RemoveAttachment\RemoveAttachment;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
 
-/**
- * `DELETE /api/exchanges/{id}/attachments/{attachmentId}`, for an AI (ADR 0163). The AI asks its member before it
- * calls this tool.
- */
 #[Adapts('api_exchanges_remove_attachment')]
 final readonly class RemoveAttachmentTool
 {

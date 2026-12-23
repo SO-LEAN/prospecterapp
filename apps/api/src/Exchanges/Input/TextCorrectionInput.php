@@ -7,9 +7,6 @@ namespace App\Exchanges\Input;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * An exchange's corrected text, with the same shape as in `ExchangeDetailResource`. Its other facts stay the same.
- */
 final readonly class TextCorrectionInput
 {
     public function __construct(

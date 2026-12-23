@@ -15,12 +15,6 @@ use App\Shared\Mcp\ToolResults;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * What every tool that writes an exchange does, the way its controller does (ADR 0163). It reads the route's
- * exchange. It refuses the member unless they are a prospector with access to the exchange and hold the controller's
- * other attributes. It then checks the endpoint's input and dispatches its command. It answers the exchange as the
- * screen then reads it.
- */
 final readonly class ExchangeWrites
 {
     public function __construct(
@@ -38,8 +32,8 @@ final readonly class ExchangeWrites
     /**
      * @template TInput of object
      *
-     * @param TInput                                                               $input   the endpoint's input
-     * @param \Closure(TInput, ExchangeDetail, string, \DateTimeImmutable): object $command builds the endpoint's command from its input, for the exchange, by the member, at this moment
+     * @param TInput                                                               $input
+     * @param \Closure(TInput, ExchangeDetail, string, \DateTimeImmutable): object $command built from its input, for the exchange, by the member, at this moment
      *
      * @return array<string, mixed>
      */
@@ -49,9 +43,7 @@ final readonly class ExchangeWrites
     }
 
     /**
-     * It does the same as write() for an endpoint without an input.
-     *
-     * @param \Closure(ExchangeDetail, string, \DateTimeImmutable): object $command builds the endpoint's command for the exchange, by the member, at this moment
+     * @param \Closure(ExchangeDetail, string, \DateTimeImmutable): object $command built for the exchange, by the member, at this moment
      *
      * @return array<string, mixed>
      */
@@ -61,13 +53,12 @@ final readonly class ExchangeWrites
     }
 
     /**
-     * Like write(), but the correction applies only to the exchange's revision that the AI read, when it gives one
-     * (ADR 0187).
+     * The correction applies only to the exchange's revision that the AI read, when it gives one (ADR 0187).
      *
      * @template TInput of object
      *
-     * @param TInput                                                               $input   the endpoint's input
-     * @param \Closure(TInput, ExchangeDetail, string, \DateTimeImmutable): object $command builds the endpoint's command from its input, for the exchange, by the member, at this moment
+     * @param TInput                                                               $input
+     * @param \Closure(TInput, ExchangeDetail, string, \DateTimeImmutable): object $command built from its input, for the exchange, by the member, at this moment
      *
      * @return array<string, mixed>
      */
@@ -80,9 +71,6 @@ final readonly class ExchangeWrites
     }
 
     /**
-     * The exchange as the screen then reads it. After a move, it offers to move the exchange back to the moment it was
-     * moved from, while that moment is still in the future.
-     *
      * @return array<string, mixed>
      */
     public function answer(string $id, ?\DateTimeImmutable $movedFrom = null): array
@@ -91,8 +79,6 @@ final readonly class ExchangeWrites
     }
 
     /**
-     * Dispatches the command and answers nothing to the AI.
-     *
      * @template TInput of object
      *
      * @param TInput                                                               $input
@@ -109,9 +95,7 @@ final readonly class ExchangeWrites
     }
 
     /**
-     * It does the same as dispatched() for an endpoint without an input.
-     *
-     * @param \Closure(ExchangeDetail, string, \DateTimeImmutable): object $command builds the endpoint's command for the exchange, by the member, at this moment
+     * @param \Closure(ExchangeDetail, string, \DateTimeImmutable): object $command built for the exchange, by the member, at this moment
      *
      * @return ExchangeDetail the exchange as it was before
      */
@@ -128,9 +112,6 @@ final readonly class ExchangeWrites
         $this->commandBus->dispatch($command, $this->revisions->readAt($exchange->id, $revision));
     }
 
-    /**
-     * Reads the route's exchange. It refuses the member unless the endpoint allows them to write it.
-     */
     public function writable(string $id, string ...$attributes): ExchangeDetail
     {
         $exchange = $this->exchanges->read($this->access->member(), $id);

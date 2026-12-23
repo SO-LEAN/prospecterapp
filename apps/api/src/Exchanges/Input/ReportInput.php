@@ -7,10 +7,6 @@ namespace App\Exchanges\Input;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * What a planned exchange became once it took place. Its moment and its text have the same shape as in
- * `ExchangeDetailResource`.
- */
 final readonly class ReportInput
 {
     public function __construct(

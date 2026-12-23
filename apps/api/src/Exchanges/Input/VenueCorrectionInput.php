@@ -9,8 +9,7 @@ use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * A meeting's place or a video call's link, with the same shape as in `ExchangeDetailResource`. The exchange's other
- * facts stay the same. A place or a link left out is removed.
+ * A place or a link left out is removed.
  */
 final readonly class VenueCorrectionInput
 {

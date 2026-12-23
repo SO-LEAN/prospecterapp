@@ -8,10 +8,6 @@ use App\Prospecting\Input\ExchangeInput;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * All of an exchange's corrected facts, with the same shape as in `ExchangeDetailResource`. Its contact stays the
- * same.
- */
 final readonly class CorrectionInput
 {
     public const int MAX_TEXT = 5000;
