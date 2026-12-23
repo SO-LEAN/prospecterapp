@@ -9,10 +9,6 @@ use App\Accounts\Resource\SignUpCountResource;
 use App\Shared\Links;
 use Prospecter\Core\Accounts\Application\SignUp\CountTheSignUpsAwaitingValidation\CountTheSignUpsAwaitingValidationOutput;
 
-/**
- * Presents how many sign-ups await the super administrator's decision. The presenter is an object of the call (ADR
- * 0085).
- */
 final class SignUpCountPresenter implements CountTheSignUpsAwaitingValidationOutput
 {
     public private(set) SignUpCountResource $resource;

@@ -9,10 +9,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/**
- * A sign-up as the super administrator reviews it (ADR 0262): the organization, the email Cognito keeps, where it
- * stands, and what they may decide.
- */
 final readonly class SignUpReviewResource
 {
     public function __construct(

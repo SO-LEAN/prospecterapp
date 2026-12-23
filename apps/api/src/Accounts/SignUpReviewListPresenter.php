@@ -10,10 +10,6 @@ use App\Shared\Links;
 use Prospecter\Core\Accounts\Application\SignUp\ListTheSignUps\ListTheSignUpsOutput;
 use Prospecter\Core\Accounts\Application\SignUp\SignUpPage;
 
-/**
- * Presents a slice of one list of sign-ups, each one as the super administrator reviews it, and the link to the next
- * slice. The presenter is an object of the call (ADR 0085).
- */
 final class SignUpReviewListPresenter implements ListTheSignUpsOutput
 {
     public private(set) SignUpReviewListResource $resource;

@@ -8,9 +8,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/**
- * A slice of one list of sign-ups, the oldest first. The link next leads to the next slice.
- */
 final readonly class SignUpReviewListResource
 {
     /**

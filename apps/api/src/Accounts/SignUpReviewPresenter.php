@@ -13,10 +13,6 @@ use App\SignIn\SignUps;
 use Prospecter\Core\Accounts\Application\SignUp\ListedSignUp;
 use Prospecter\Core\Accounts\Application\SignUp\ViewASignUp\ViewASignUpOutput;
 
-/**
- * Presents a sign-up as the super administrator reviews it, with the email that Cognito keeps (ADR 0262). The presenter
- * is an object of the call (ADR 0085).
- */
 final class SignUpReviewPresenter implements ViewASignUpOutput
 {
     public private(set) SignUpReviewResource $resource;
@@ -50,9 +46,6 @@ final class SignUpReviewPresenter implements ViewASignUpOutput
         );
     }
 
-    /**
-     * The link to an intent's route, when the core offers the intent.
-     */
     private function linkOf(string $intent, string $route, ListedSignUp $signUp): ?LinkResource
     {
         return in_array($intent, $signUp->possibleIntents, true) ? $this->routes->to($route, ['id' => $signUp->id]) : null;
