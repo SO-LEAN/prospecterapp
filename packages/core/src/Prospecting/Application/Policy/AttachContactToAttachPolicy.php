@@ -8,9 +8,6 @@ use Prospecter\Core\Prospecting\Application\Contact\AttachContactToAttach\Attach
 use Prospecter\Core\Prospecting\Domain\Event\ContactAdded;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When a member adds a contact to an organization, a contact to attach is attached (ADR 0146).
- */
 final readonly class AttachContactToAttachPolicy implements Policy
 {
     public function __invoke(ContactAdded $event): AttachContactToAttach

@@ -8,9 +8,6 @@ use Prospecter\Core\Prospecting\Application\Exchange\EraseExchangeLeftWithoutOrg
 use Prospecter\Core\Prospecting\Domain\Event\ExchangeLeftWithoutOrganization;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When an exchange is kept for no organization any more, it is erased (ADR 0074, 0077).
- */
 final readonly class EraseExchangeLeftWithoutOrganizationPolicy implements Policy
 {
     public function __invoke(ExchangeLeftWithoutOrganization $event): EraseExchangeLeftWithoutOrganization

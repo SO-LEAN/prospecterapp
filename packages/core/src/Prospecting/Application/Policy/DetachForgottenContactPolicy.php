@@ -12,10 +12,6 @@ use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * When PersonalData forgets a contact, the contact leaves each organization that names it, one command per
- * organization (ADR 0243).
- */
 final readonly class DetachForgottenContactPolicy implements Policy
 {
     public function __construct(private OrganizationOfContactRetriever $organizationsOfContacts)

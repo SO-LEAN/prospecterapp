@@ -33,10 +33,6 @@ use Prospecter\Core\Prospecting\Domain\Event\ToDoUnticked;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownToDo;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When an organization starts or stops being prospected, or when an exchange or a to-do it keeps changes, its
- * follow-up is recomputed: one command per organization concerned (ADR 0243).
- */
 final readonly class TrackFollowUpPolicy implements Policy
 {
     public function __construct(private HeldExchangeRetriever $exchanges, private ToDoListRetriever $toDos)

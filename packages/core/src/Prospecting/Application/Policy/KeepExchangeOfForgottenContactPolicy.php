@@ -11,10 +11,6 @@ use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * When PersonalData forgets a contact, the contact's exchanges are kept, to be redacted (ADR 0079), one command per
- * exchange (ADR 0243).
- */
 final readonly class KeepExchangeOfForgottenContactPolicy implements Policy
 {
     public function __construct(private ExchangeIdsRetriever $exchanges)

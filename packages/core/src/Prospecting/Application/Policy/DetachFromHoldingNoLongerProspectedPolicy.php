@@ -9,9 +9,6 @@ use Prospecter\Core\Prospecting\Application\Port\SubsidiaryIdsRetriever;
 use Prospecter\Core\Prospecting\Domain\Event\ProspectingStopped;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When the account stops prospecting a holding, its subsidiaries leave it, one command per subsidiary (ADR 0243).
- */
 final readonly class DetachFromHoldingNoLongerProspectedPolicy implements Policy
 {
     public function __construct(private SubsidiaryIdsRetriever $subsidiaries)

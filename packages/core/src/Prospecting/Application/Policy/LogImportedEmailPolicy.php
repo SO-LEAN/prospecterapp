@@ -8,10 +8,6 @@ use Prospecter\Core\Connectors\Contract\Event\EmailExchanged;
 use Prospecter\Core\Prospecting\Application\Exchange\LogImportedEmail\LogImportedEmail;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When a member's mailbox exchanged an e-mail with a contact or an organization, the e-mail is noted as one of that
- * member's exchanges (ADR 0154).
- */
 final readonly class LogImportedEmailPolicy implements Policy
 {
     public function __invoke(EmailExchanged $event): LogImportedEmail

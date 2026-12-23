@@ -10,10 +10,6 @@ use Prospecter\Core\Prospecting\Application\Port\ContactsToAttachRetriever;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * When an administrator removes a member, the contacts to attach the member held come to the administrator (ADR 0075),
- * one command per contact (ADR 0243).
- */
 final readonly class HandOverContactsOfRemovedMemberPolicy implements Policy
 {
     public function __construct(private ContactsToAttachRetriever $contactsToAttach)

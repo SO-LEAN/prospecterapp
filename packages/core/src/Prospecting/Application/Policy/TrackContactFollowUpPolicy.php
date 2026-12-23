@@ -25,13 +25,6 @@ use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * When an exchange with a contact is noted, planned, marked done or missed, corrected or erased, the contact's
- * follow-up is recomputed. An exchange with an organization itself, or erased since, concerns no contact. The
- * follow-up is recomputed too where the contact stands in the contacts' list changes: when the account starts or stops
- * knowing them, when the member who holds them while they wait to be attached changes, and when an open opportunity
- * starts or stops naming them.
- */
 final readonly class TrackContactFollowUpPolicy implements Policy
 {
     public function __construct(private HeldExchangeRetriever $exchanges)
@@ -81,9 +74,6 @@ final readonly class TrackContactFollowUpPolicy implements Policy
         return $tracked;
     }
 
-    /**
-     * An erased exchange is read no more, so its event names its contact.
-     */
     private function contactOf(ExchangeNoted|ExchangePlanned|ExchangeMarkedDone|ExchangeMarkedMissed|ExchangeCorrected|ExchangeErased $event): ?string
     {
         if ($event instanceof ExchangeErased) {

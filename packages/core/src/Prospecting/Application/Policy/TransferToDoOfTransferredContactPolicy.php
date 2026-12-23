@@ -9,10 +9,6 @@ use Prospecter\Core\Prospecting\Application\ToDo\TransferToDo\TransferToDo;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachTransferred;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When the holder of a contact to attach transfers them to a colleague, the to-dos still to do with the contact go
- * to the colleague too, one command per to-do for the contact (ADR 0243). Each to-do decides whether it goes.
- */
 final readonly class TransferToDoOfTransferredContactPolicy implements Policy
 {
     public function __construct(private ToDoListRetriever $toDos)

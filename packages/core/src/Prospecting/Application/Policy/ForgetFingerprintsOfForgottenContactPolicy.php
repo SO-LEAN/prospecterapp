@@ -8,9 +8,6 @@ use Prospecter\Core\PersonalData\Contract\Event\ContactForgotten;
 use Prospecter\Core\Prospecting\Application\Exchange\ForgetFingerprintsOfForgottenContact\ForgetFingerprintsOfForgottenContact;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When PersonalData forgets a contact, the fingerprints of the contact's exchanges are forgotten (ADR 0166).
- */
 final readonly class ForgetFingerprintsOfForgottenContactPolicy implements Policy
 {
     public function __invoke(ContactForgotten $event): ForgetFingerprintsOfForgottenContact

@@ -9,10 +9,6 @@ use Prospecter\Core\Prospecting\Application\ToDo\KeepToDoOfAttachedContact\KeepT
 use Prospecter\Core\Prospecting\Domain\Event\ContactAdded;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When a member adds a contact to an organization, the to-dos held while the contact was to attach follow them into
- * it (ADR 0146), one command per to-do for the contact (ADR 0243).
- */
 final readonly class KeepToDoOfAttachedContactPolicy implements Policy
 {
     public function __construct(private ToDoListRetriever $toDos)

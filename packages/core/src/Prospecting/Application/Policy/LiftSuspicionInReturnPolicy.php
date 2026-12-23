@@ -8,10 +8,6 @@ use Prospecter\Core\Prospecting\Application\Duplicate\LiftSuspicionInReturn\Lift
 use Prospecter\Core\Prospecting\Domain\Event\DuplicateSuspicionLifted;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When an organization no longer resembles another one, or is no longer prospected, the other one lifts its
- * suspicion in return.
- */
 final readonly class LiftSuspicionInReturnPolicy implements Policy
 {
     public function __invoke(DuplicateSuspicionLifted $event): LiftSuspicionInReturn
