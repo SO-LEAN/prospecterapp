@@ -8,15 +8,10 @@ use Prospecter\Core\Prospecting\Application\Agenda\ViewHeldExchanges\HeldExchang
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Reads, from a contact's timeline, the exchanges their follow-up is computed from (ADR 0088).
- */
 interface ContactFollowUpSourceRetriever
 {
     /**
-     * Returns the account's exchanges with the contact back to the latest conversation, or all of them without one.
-     * They hold the contact's last exchange held and what their status needs. The timeline may lag behind the latest
-     * changes.
+     * Back to the latest conversation, or all of them without one. The timeline may lag behind the latest changes.
      *
      * @return list<HeldExchange>
      */
