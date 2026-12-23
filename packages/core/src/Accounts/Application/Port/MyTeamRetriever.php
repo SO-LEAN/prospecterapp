@@ -8,13 +8,10 @@ use Prospecter\Core\Accounts\Application\Member\MyTeam;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Reads the members of a member's account without restoring them (ADR 0088).
- */
 interface MyTeamRetriever
 {
     /**
-     * The members of my account, me included, in the order they were registered.
+     * Me included, in the order the members were registered.
      *
      * @throws UnknownMember
      */

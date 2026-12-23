@@ -7,10 +7,6 @@ namespace Prospecter\Core\Accounts\Application\Port;
 use Prospecter\Core\Accounts\Contract\Service\ViewMembers\MemberResponse;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Reads members as the other contexts know them (ADR 0045, 0047, 0089), without restoring them (ADR 0088). Each
- * member comes with their right to read the personal data (`PersonalDataRight`).
- */
 interface MemberRetriever
 {
     /**

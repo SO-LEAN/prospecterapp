@@ -6,9 +6,6 @@ namespace Prospecter\Core\Accounts\Application\Port;
 
 use Prospecter\Core\Accounts\Domain\Model\SchoolHoliday;
 
-/**
- * The school holidays last taken from the National Education. Every account reads the same ones.
- */
 interface SynchronizedSchoolHolidays
 {
     /**
@@ -21,8 +18,5 @@ interface SynchronizedSchoolHolidays
      */
     public function all(): array;
 
-    /**
-     * The moment of the last synchronization, none before the first.
-     */
     public function lastSynchronizedAt(): ?\DateTimeImmutable;
 }

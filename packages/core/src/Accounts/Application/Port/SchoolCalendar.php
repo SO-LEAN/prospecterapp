@@ -6,9 +6,6 @@ namespace Prospecter\Core\Accounts\Application\Port;
 
 use Prospecter\Core\Accounts\Domain\Model\SchoolHoliday;
 
-/**
- * The school holidays that the National Education publishes for mainland France's zones.
- */
 interface SchoolCalendar
 {
     /**
