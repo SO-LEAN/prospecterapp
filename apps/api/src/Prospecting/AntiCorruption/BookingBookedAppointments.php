@@ -12,10 +12,6 @@ use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\Duration;
 use Prospecter\Core\Prospecting\Domain\Port\BookedAppointments;
 
-/**
- * Anticorruption layer (ADR 0045, 0089). Prospecting learns from Booking what a booker booked. It asks Booking about
- * a set of one appointment.
- */
 final readonly class BookingBookedAppointments implements BookedAppointments
 {
     public function __construct(private ViewAppointmentsService $viewAppointmentsService)

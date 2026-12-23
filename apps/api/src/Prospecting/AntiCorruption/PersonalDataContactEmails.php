@@ -12,10 +12,6 @@ use Prospecter\Core\Prospecting\Domain\Exception\UnknownContact;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089, 0217). PersonalData publishes a contact's e-mail to the member who reads it
- * in clear, asked about a set of one.
- */
 final readonly class PersonalDataContactEmails implements ContactEmailRetriever
 {
     public function __construct(private WhichEmailsHaveTheseContactsService $whichEmailsHaveTheseContactsService)

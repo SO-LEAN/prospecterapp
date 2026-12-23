@@ -15,10 +15,6 @@ use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\ListOpportunityF
 use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\OpportunityFactsResponse;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089, 0263). It reads the facts that Sales lists, slice by slice, and keeps the
- * opportunities won and those still open, with their interlocutor, by the organization each deals with.
- */
 final readonly class SalesReportedOpportunities implements ReportedOpportunities
 {
     private const int SLICE = 100;
