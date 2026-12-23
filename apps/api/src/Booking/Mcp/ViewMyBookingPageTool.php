@@ -13,9 +13,6 @@ use App\Shared\Mcp\ToolResults;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 
-/**
- * `GET /api/me/booking-page`, for an AI (ADR 0163).
- */
 #[Adapts('api_booking_page')]
 final readonly class ViewMyBookingPageTool
 {

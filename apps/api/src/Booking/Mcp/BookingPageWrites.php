@@ -11,11 +11,6 @@ use App\Shared\Mcp\ToolInputs;
 use App\Shared\Mcp\ToolResults;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * What every tool that writes its member's booking page does, as the endpoint's controller does (ADR 0163). Any member
- * can write their own page. The tool checks the endpoint's input, dispatches its command, and answers the page as the
- * screen then reads it.
- */
 final readonly class BookingPageWrites
 {
     public function __construct(
@@ -31,8 +26,8 @@ final readonly class BookingPageWrites
     /**
      * @template TInput of object
      *
-     * @param TInput                                               $input    the endpoint's input
-     * @param \Closure(TInput, string, \DateTimeImmutable): object $command  builds the endpoint's command from its input, for the member, at this moment
+     * @param TInput                                               $input
+     * @param \Closure(TInput, string, \DateTimeImmutable): object $command
      * @param ?string                                              $timeZone the time zone of the answered page, UTC by default
      *
      * @return array<string, mixed>
@@ -47,9 +42,7 @@ final readonly class BookingPageWrites
     }
 
     /**
-     * Does the same as write(), for an endpoint without an input.
-     *
-     * @param \Closure(string, \DateTimeImmutable): object $command  builds the endpoint's command for the member, at this moment
+     * @param \Closure(string, \DateTimeImmutable): object $command
      * @param ?string                                      $timeZone the time zone of the answered page, UTC by default
      *
      * @return array<string, mixed>
@@ -64,7 +57,7 @@ final readonly class BookingPageWrites
     }
 
     /**
-     * @return array<string, mixed> the member's booking page as the screen then reads it
+     * @return array<string, mixed>
      */
     private function answered(string $memberId, ?string $timeZone): array
     {

@@ -11,9 +11,6 @@ use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Booking\Application\BookingPage\AddInactivePeriod\AddInactivePeriod;
 
-/**
- * `POST /api/me/booking-page/inactive-periods`, for an AI (ADR 0163).
- */
 #[Adapts('api_booking_page_add_inactive_period')]
 final readonly class AddInactivePeriodTool
 {

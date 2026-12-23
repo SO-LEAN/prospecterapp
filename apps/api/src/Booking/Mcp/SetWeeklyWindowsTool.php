@@ -10,9 +10,6 @@ use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Booking\Application\BookingPage\SetWeeklyWindows\SetWeeklyWindows;
 
-/**
- * `PATCH /api/me/booking-page/windows`, for an AI (ADR 0163).
- */
 #[Adapts('api_booking_page_set_windows')]
 final readonly class SetWeeklyWindowsTool
 {
