@@ -8,10 +8,6 @@ use Prospecter\Core\SharedKernel\Domain\Event\DomainEvent;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * An administrator changed the roles a member works with. The other contexts read the roles when they need them, so
- * the event stays in Accounts.
- */
 final readonly class MemberRolesChanged extends DomainEvent
 {
     /**
