@@ -8,9 +8,6 @@ use App\Shared\Resource\ExternalLinkResource;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 
-/**
- * An organization's contact details: the same ones as a person's, plus its links to outside tools and its website.
- */
 final readonly class OrganizationContactDetailsResource
 {
     public function __construct(

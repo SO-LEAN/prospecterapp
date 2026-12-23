@@ -7,9 +7,6 @@ namespace App\Prospecting\Resource;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-/**
- * An organization to follow up, and why.
- */
 final readonly class OrganizationToFollowUpResource
 {
     public const array REASONS = ['missedCall', 'quiet'];

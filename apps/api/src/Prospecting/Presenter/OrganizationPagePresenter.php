@@ -25,11 +25,6 @@ use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganiz
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\SearchProspectedOrganizationsOutput;
 use Prospecter\Core\Prospecting\Application\PossibleDuplicate;
 
-/**
- * Presents a slice of the organizations that the member's account prospects, each one summed up. The list links what
- * the member may do with each organization. The dashboard's markers link nothing: the map offers no command. It is
- * built for one call and keeps the resource (ADR 0085).
- */
 final class OrganizationPagePresenter implements SearchProspectedOrganizationsOutput
 {
     private const string SEARCH = 'api_organizations_search';
@@ -43,7 +38,7 @@ final class OrganizationPagePresenter implements SearchProspectedOrganizationsOu
     public private(set) array $contactsFound = [];
 
     /**
-     * How many organizations a search by tags keeps in all, null for a search that counts none.
+     * Null for a search that counts none.
      */
     public private(set) ?int $found = null;
 
@@ -72,8 +67,6 @@ final class OrganizationPagePresenter implements SearchProspectedOrganizationsOu
     }
 
     /**
-     * The order, unless it is the default, and the filters chosen, as the list's links keep them.
-     *
      * @return array<string, string>
      */
     private static function viewOf(OrganizationListQuery|TaggedOrganizationListQuery $query): array
@@ -136,7 +129,7 @@ final class OrganizationPagePresenter implements SearchProspectedOrganizationsOu
     }
 
     /**
-     * Attaching a contact needs the right to manage personal data. Every state of the organization offers it.
+     * Every state of the organization offers attaching a contact.
      */
     private function linksOf(FoundOrganization $organization, IntentLinks $intentLinks): OrganizationSummaryLinksResource
     {
@@ -149,8 +142,7 @@ final class OrganizationPagePresenter implements SearchProspectedOrganizationsOu
     }
 
     /**
-     * A member states that an organization is not a duplicate from its sheet. The sheet tells whether its state allows
-     * it.
+     * The organization's sheet tells whether its state allows stating that it is not a duplicate.
      */
     private function possibleDuplicateOf(PossibleDuplicate $duplicate): PossibleDuplicateResource
     {

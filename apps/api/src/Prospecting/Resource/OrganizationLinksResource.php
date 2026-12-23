@@ -8,10 +8,6 @@ use App\Shared\Resource\LinkResource;
 use App\Shared\Resource\Offers;
 use OpenApi\Attributes as OA;
 
-/**
- * One link for each intention the signed-in user may currently carry out on the organization. A link is absent when the
- * user may not.
- */
 final readonly class OrganizationLinksResource
 {
     public function __construct(

@@ -7,9 +7,6 @@ namespace App\Prospecting\Resource;
 use App\Shared\Resource\AddressResource;
 use OpenApi\Attributes as OA;
 
-/**
- * Where to meet a contact. Prospecter proposes it while a member plans a meeting with them.
- */
 final readonly class MeetingPlaceResource
 {
     public function __construct(

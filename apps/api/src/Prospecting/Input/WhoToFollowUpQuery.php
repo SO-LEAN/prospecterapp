@@ -8,10 +8,6 @@ use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Organization\ViewWhoToFollowUp\ViewWhoToFollowUp;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * The reader's clock, on which the quiet days are counted, and after how many quiet days an organization is to follow
- * up.
- */
 final readonly class WhoToFollowUpQuery
 {
     public function __construct(
@@ -24,18 +20,13 @@ final readonly class WhoToFollowUpQuery
     ) {
     }
 
-    /**
-     * Gives the moment on the reader's clock.
-     */
     public function read(\DateTimeImmutable $moment): \DateTimeImmutable
     {
         return $moment->setTimezone(new \DateTimeZone($this->timeZone ?? 'UTC'));
     }
 
     /**
-     * The query string that the answer's links keep: what the reader asked for, the defaults left out.
-     *
-     * @return array<string, string>
+     * @return array<string, string> without the defaults
      */
     public function asked(): array
     {

@@ -20,8 +20,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * Searches the organizations that carry every chosen tag. `TaggedOrganizationsComposition` composes the answer. Every
- * prospector may search by tags, because tags are not personal data.
+ * Every prospector may search by tags, because tags are not personal data.
  */
 #[OA\Tag('Organizations')]
 #[IsGranted('ROLE_PROSPECTOR')]

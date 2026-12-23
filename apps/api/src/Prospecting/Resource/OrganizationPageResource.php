@@ -8,9 +8,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/**
- * A slice of the organizations, newest first (ADR 0049). The `next` link leads to the next slice.
- */
 final readonly class OrganizationPageResource
 {
     /**

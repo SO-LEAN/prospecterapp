@@ -7,9 +7,6 @@ namespace App\Prospecting\Input;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * An exchange logged with a contact, shaped like `ExchangeResource`.
- */
 final readonly class ExchangeInput
 {
     public const array CHANNELS = ['call', 'sms', 'email', 'linkedIn', 'malt', 'meeting', 'videoCall', 'other'];

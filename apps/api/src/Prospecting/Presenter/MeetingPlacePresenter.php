@@ -9,9 +9,6 @@ use App\Shared\Resource\AddressResource;
 use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\ContactMeetingPlace;
 use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\ProposeMeetingPlaceOutput;
 
-/**
- * Presents the place proposed to meet a contact. It keeps it for the call that asked for it (ADR 0085).
- */
 final class MeetingPlacePresenter implements ProposeMeetingPlaceOutput
 {
     public private(set) MeetingPlaceResource $resource;

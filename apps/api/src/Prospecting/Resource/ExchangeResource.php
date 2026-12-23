@@ -10,9 +10,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/**
- * A call, a message or a meeting with a contact or with the organization itself. It is done or planned.
- */
 final readonly class ExchangeResource
 {
     public const array STATUSES = ['planned', 'done', 'missed', 'cancelled'];

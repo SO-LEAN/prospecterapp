@@ -9,8 +9,7 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
 /**
- * Where my account stands with an organization (ADR 0103). The summary that holds it leaves out its own null values,
- * so its fields keep theirs.
+ * The summary that holds it leaves out its own null values, so its fields keep theirs.
  */
 final readonly class FollowUpResource
 {
