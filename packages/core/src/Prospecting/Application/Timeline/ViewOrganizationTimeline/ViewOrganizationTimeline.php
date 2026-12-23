@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationTimeline;
 
-/**
- * Reads the exchanges with an organization and its contacts up to the given moment. The most recent come first, one
- * slice at a time.
- */
 final readonly class ViewOrganizationTimeline
 {
     public function __construct(

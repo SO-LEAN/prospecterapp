@@ -11,10 +11,6 @@ use Prospecter\Core\Prospecting\Domain\Service\ContactOrganizations;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * A person who is not a contact of the account has no timeline, so the timeline offers nothing. A contact who waits
- * for another member to attach them can only be read (ADR 0146).
- */
 final readonly class ViewTimelineIntentsHandler implements QueryHandler
 {
     public function __construct(

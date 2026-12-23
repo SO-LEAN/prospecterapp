@@ -8,17 +8,13 @@ use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Domain\Model\TimelineIntent;
 use Prospecter\Core\Prospecting\Domain\Rule\TimelinePossibilities;
 
-/**
- * A slice of the exchanges with a contact or with an organization. The past ones come most recent first, and those to
- * come soonest first.
- */
 final readonly class Timeline
 {
     /**
-     * @param list<ExchangeInTimeline> $exchanges
-     * @param string|null              $next                    the next slice's cursor, null when this one is the last
-     * @param int                      $toRedact                how many of its exchanges still need redacting, counting all of them and not only the slice's. It is known while the timeline is read, and is zero in a contact's timeline
-     * @param string|null              $contactToAttachHolderId the member who holds the contact to attach, null for an attached contact or an organization
+     * @param list<ExchangeInTimeline> $exchanges               the past ones most recent first, those to come soonest first
+     * @param string|null              $next                    null when this slice is the last
+     * @param int                      $toRedact                counts the whole timeline, not only the slice, and is zero in a contact's timeline
+     * @param string|null              $contactToAttachHolderId null for an attached contact or an organization
      */
     public function __construct(
         public array $exchanges,
@@ -29,10 +25,6 @@ final readonly class Timeline
     }
 
     /**
-     * What the timeline offers its reader (`TimelinePossibilities`).
-     *
-     * @param string $readerId the id of the member who reads it
-     *
      * @return list<string> the names of its `TimelineIntent`s
      */
     #[\NoDiscard]
@@ -44,7 +36,7 @@ final readonly class Timeline
     }
 
     /**
-     * @return list<string> the ids of the campaigns its exchanges were logged in, each once
+     * @return list<string> each once
      */
     #[\NoDiscard]
     public function campaignIds(): array
