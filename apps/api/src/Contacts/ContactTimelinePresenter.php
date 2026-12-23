@@ -8,7 +8,6 @@ use App\Security\IntentLinks;
 use App\Security\User;
 use App\Shared\Links;
 use App\Shared\Resource\LinkResource;
-use Prospecter\Core\Prospecting\Application\Timeline\ViewTimelineIntents\TimelineIntentsResponse;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewTimelineIntents\ViewTimelineIntentsOutput;
 
 /**
@@ -28,10 +27,10 @@ final class ContactTimelinePresenter implements ViewTimelineIntentsOutput
     {
     }
 
-    public function present(TimelineIntentsResponse $intents): void
+    public function present(array $possibleIntents): void
     {
         $id = ['id' => $this->contactId];
-        $this->exchanges = in_array(self::VIEW_TIMELINE, $intents->possibleIntents, true) ? $this->routes->to('api_contacts_timeline', $id) : null;
-        $this->toDos = $this->intentLinks->shows(self::VIEW_TIMELINE, $intents->possibleIntents, User::PERSONAL_DATA) ? $this->routes->to('api_contacts_to_dos', $id) : null;
+        $this->exchanges = in_array(self::VIEW_TIMELINE, $possibleIntents, true) ? $this->routes->to('api_contacts_timeline', $id) : null;
+        $this->toDos = $this->intentLinks->shows(self::VIEW_TIMELINE, $possibleIntents, User::PERSONAL_DATA) ? $this->routes->to('api_contacts_to_dos', $id) : null;
     }
 }

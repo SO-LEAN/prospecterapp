@@ -9,10 +9,13 @@ namespace Prospecter\Core\Prospecting\Application\Timeline\ViewTimelineIntents;
  */
 final class KeptTimelineIntents implements ViewTimelineIntentsOutput
 {
-    public private(set) TimelineIntentsResponse $intents;
+    /**
+     * @var list<string>
+     */
+    public private(set) array $possibleIntents = [];
 
-    public function present(TimelineIntentsResponse $intents): void
+    public function present(array $possibleIntents): void
     {
-        $this->intents = $intents;
+        $this->possibleIntents = $possibleIntents;
     }
 }

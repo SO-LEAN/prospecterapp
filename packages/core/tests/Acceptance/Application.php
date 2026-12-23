@@ -565,7 +565,6 @@ use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationUpcomingExc
 use Prospecter\Core\Prospecting\Application\Timeline\ViewTimeline\ViewTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewTimeline\ViewTimelineHandler;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewTimelineIntents\KeptTimelineIntents;
-use Prospecter\Core\Prospecting\Application\Timeline\ViewTimelineIntents\TimelineIntentsResponse;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewTimelineIntents\ViewTimelineIntents;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewTimelineIntents\ViewTimelineIntentsHandler;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewUpcomingExchanges\ViewUpcomingExchanges;
@@ -1966,11 +1965,14 @@ final class Application
         }
     }
 
-    public function viewTimelineIntents(ViewTimelineIntents $query): ?TimelineIntentsResponse
+    /**
+     * @return list<string>|null
+     */
+    public function viewTimelineIntents(ViewTimelineIntents $query): ?array
     {
         $kept = new KeptTimelineIntents();
 
-        return $this->ask(new ViewTimelineIntentsHandler($this->prospectors, $this->contactOrganizations), $query, $kept) ? $kept->intents : null;
+        return $this->ask(new ViewTimelineIntentsHandler($this->prospectors, $this->contactOrganizations), $query, $kept) ? $kept->possibleIntents : null;
     }
 
     public function viewExchange(ViewExchange $query): ?ExchangeDetail

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\Prospecting\Application\Timeline\ViewTimelineIntents;
 
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
+use Prospecter\Core\Prospecting\Domain\Model\TimelineIntent;
 use Prospecter\Core\Prospecting\Domain\Port\Prospectors;
 use Prospecter\Core\Prospecting\Domain\Service\ContactOrganizations;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
@@ -27,6 +28,6 @@ final readonly class ViewTimelineIntentsHandler implements QueryHandler
         $prospector = $this->prospectors->prospectorFrom(new MemberId($query->prospectorId));
         $contact = new ContactId($query->personId);
 
-        $output->present(TimelineIntentsResponse::of($this->contactOrganizations->timelineIntentsOf($contact, $prospector)));
+        $output->present(array_map(static fn (TimelineIntent $intent): string => $intent->name, $this->contactOrganizations->timelineIntentsOf($contact, $prospector)));
     }
 }
