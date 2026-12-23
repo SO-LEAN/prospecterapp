@@ -10,7 +10,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Sales\Application\Opportunity\EraseOpportunity\EraseOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 
-/** `DELETE /api/opportunities/{id}`, for an AI (ADR 0163). The AI asks its member before it calls this tool. */
 #[Adapts('api_opportunities_erase')]
 final readonly class EraseOpportunityTool
 {

@@ -10,7 +10,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Sales\Application\Opportunity\LinkExchangeToOpportunity\LinkExchangeToOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 
-/** `POST /api/opportunities/{id}/exchanges/{exchangeId}`, for an AI (ADR 0163). */
 #[Adapts('api_opportunities_link_exchange')]
 final readonly class LinkExchangeToOpportunityTool
 {

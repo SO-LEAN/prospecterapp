@@ -13,9 +13,6 @@ use App\Shared\Mcp\ToolResults;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 
-/**
- * `GET /api/organizations/{id}/opportunities`, for an AI (ADR 0163).
- */
 #[Adapts('api_organizations_opportunities')]
 final readonly class ShowOrganizationOpportunitiesTool
 {

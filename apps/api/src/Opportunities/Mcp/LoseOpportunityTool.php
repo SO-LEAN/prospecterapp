@@ -11,7 +11,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Sales\Application\Opportunity\LoseOpportunity\LoseOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 
-/** `POST /api/opportunities/{id}/lost`, for an AI (ADR 0163). */
 #[Adapts('api_opportunities_lose')]
 final readonly class LoseOpportunityTool
 {

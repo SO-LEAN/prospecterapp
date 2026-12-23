@@ -13,9 +13,6 @@ use App\Shared\Mcp\ToolResults;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 
-/**
- * `GET /api/opportunities/closed`, for an AI (ADR 0163).
- */
 #[Adapts('api_opportunities_closed')]
 final readonly class ShowOpportunityHistoryTool
 {

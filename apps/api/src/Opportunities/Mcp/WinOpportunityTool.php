@@ -10,7 +10,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\WinOpportunity\WinOpportunity;
 
-/** `POST /api/opportunities/{id}/won`, for an AI (ADR 0163). */
 #[Adapts('api_opportunities_win')]
 final readonly class WinOpportunityTool
 {

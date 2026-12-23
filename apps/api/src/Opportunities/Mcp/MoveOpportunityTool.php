@@ -11,7 +11,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Sales\Application\Opportunity\MoveOpportunity\MoveOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 
-/** `PATCH /api/opportunities/{id}/stage`, for an AI (ADR 0163). */
 #[Adapts('api_opportunities_move')]
 final readonly class MoveOpportunityTool
 {
