@@ -8,11 +8,6 @@ use App\Booking\Resource\LinkPreviewResource;
 use Prospecter\Core\Booking\Application\PublicLink\PublicBookingCard;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-/**
- * A booking link as the link preview robots read it, in French. An open page shows its host's card, painted by the
- * storage. A link that offers nothing shows the site's card, as `index.html` does (docs/architecture/design-system.md,
- * "Site card"), and names nobody.
- */
 final readonly class LinkPreviewResourceFactory
 {
     private const string SITE_TITLE = 'Prospecter';
@@ -20,13 +15,8 @@ final readonly class LinkPreviewResourceFactory
     private const string SITE_CARD = '/site-card.png';
     private const string INVITATION = 'Prendre rendez-vous avec';
     private const string SEPARATOR = ' · ';
-    /**
-     * How the description names each channel, in the order it gives them.
-     */
+    /** Both lists give the channels in the order the text names them. */
     private const array DESCRIBED_CHANNELS = ['videoCall' => 'en visio', 'call' => 'par téléphone'];
-    /**
-     * How the card names each channel, in the same order.
-     */
     private const array CARD_CHANNELS = ['videoCall' => 'Visio', 'call' => 'Téléphone'];
 
     public function __construct(
@@ -61,7 +51,7 @@ final readonly class LinkPreviewResourceFactory
 
     /**
      * @param list<string>          $channels
-     * @param array<string, string> $words    each channel's words
+     * @param array<string, string> $words
      *
      * @return list<string> the words of the channels offered, in the words' order
      */

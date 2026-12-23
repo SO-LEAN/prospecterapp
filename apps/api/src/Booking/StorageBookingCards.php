@@ -7,10 +7,6 @@ namespace App\Booking;
 use App\Shared\StorageEntry;
 use App\Shared\Typed;
 
-/**
- * Asks the storage app for a booking card's picture, on its internal entry (`POST /booking-cards`). The storage paints
- * the card once, and gives the same address while the card shows the same.
- */
 final readonly class StorageBookingCards implements BookingCards
 {
     public function __construct(private StorageEntry $entry)

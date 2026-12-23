@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Booking;
 
-/**
- * The booking links' preview cards, painted by the storage.
- */
 interface BookingCards
 {
     /**
