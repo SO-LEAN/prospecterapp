@@ -21,14 +21,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Composes an exchange's detail (ADR 0217). Prospecting's query reads the exchange, with the organization itself when
- * the exchange has no contact, and its presenter gives its links. Campaigns names the campaign it was logged in. Accounts and PersonalData
- * name its contact and the members who logged, corrected and redacted it, joined by their ids. Sales gives the
- * opportunities of the exchange's organizations. A command returns nothing, so a controller calls this composition
- * after it to answer with the fresh resource. After a move, the controller passes the moment the exchange was moved
- * from, so that the resource offers to move it back there.
- */
 final readonly class ExchangeComposition
 {
     public function __construct(
@@ -54,9 +46,6 @@ final readonly class ExchangeComposition
         return $this->composed($kept->exchange, $reader, $query->asOf, $movedFrom);
     }
 
-    /**
-     * Composes an exchange already read, without reading it again, at the moment it is composed.
-     */
     public function ofKept(string $reader, KeptExchange $exchange): ExchangeDetailResource
     {
         return $this->composed($exchange->exchange, $reader, $this->clock->now());
@@ -108,10 +97,6 @@ final readonly class ExchangeComposition
         );
     }
 
-    /**
-     * The organization itself when the exchange has no contact, unnamed once it is no longer known. Its contact
-     * otherwise.
-     */
     private static function interlocutorOf(ExchangeDetail $exchange, PersonsShown $persons): InterlocutorResource
     {
         if (null === $exchange->personId) {
@@ -122,7 +107,7 @@ final readonly class ExchangeComposition
     }
 
     /**
-     * The organization's own number, or the contact's number read in clear. A masked number calls nobody.
+     * A masked number calls nobody.
      */
     private static function numberToCall(ExchangeDetail $exchange, PersonsShown $persons): ?string
     {

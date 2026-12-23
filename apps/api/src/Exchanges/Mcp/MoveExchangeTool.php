@@ -12,9 +12,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Exchange\MoveExchange\MoveExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
 
-/**
- * `PATCH /api/exchanges/{id}/moment`, for an AI (ADR 0163).
- */
 #[Adapts('api_exchanges_move')]
 final readonly class MoveExchangeTool
 {

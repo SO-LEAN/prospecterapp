@@ -11,9 +11,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Exchange\CorrectExchangeText\CorrectExchangeText;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
 
-/**
- * `PATCH /api/exchanges/{id}/text`, for an AI (ADR 0163).
- */
 #[Adapts('api_exchanges_correct_text')]
 final readonly class CorrectExchangeTextTool
 {

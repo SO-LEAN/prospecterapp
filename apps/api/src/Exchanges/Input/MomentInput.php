@@ -7,10 +7,6 @@ namespace App\Exchanges\Input;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * A planned exchange's new moment, and its new duration if it changes. Both have the same shape as in
- * `ExchangeDetailResource`.
- */
 final readonly class MomentInput
 {
     public function __construct(

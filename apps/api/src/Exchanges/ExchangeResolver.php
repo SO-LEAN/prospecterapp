@@ -17,10 +17,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 
-/**
- * Resolves the exchange that a route names by its `id`, as the signed-in member reads it. `ExchangeVoter` decides
- * on it before the controller runs (ADR 0081). The core refuses an unknown exchange (404).
- */
 final readonly class ExchangeResolver implements ValueResolverInterface
 {
     public function __construct(#[Target] private QueryHandler $viewExchange, private Security $security, private ClockInterface $clock, private ExchangeRevisions $revisions)
@@ -45,9 +41,6 @@ final readonly class ExchangeResolver implements ValueResolverInterface
         };
     }
 
-    /**
-     * Reads the exchange with this id for the voter, whatever its account. The core refuses an unknown exchange.
-     */
     public function read(User $reader, string $id): ExchangeDetail
     {
         return $this->kept($reader, $id)->exchange;

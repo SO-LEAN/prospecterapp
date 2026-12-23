@@ -11,9 +11,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Exchange\CorrectExchangeVenue\CorrectExchangeVenue;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
 
-/**
- * `PATCH /api/exchanges/{id}/venue`, for an AI (ADR 0163).
- */
 #[Adapts('api_exchanges_correct_venue')]
 final readonly class CorrectExchangeVenueTool
 {

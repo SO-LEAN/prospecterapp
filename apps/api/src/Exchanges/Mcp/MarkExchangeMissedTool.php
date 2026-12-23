@@ -10,9 +10,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Exchange\MarkExchangeMissed\MarkExchangeMissed;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
 
-/**
- * `POST /api/exchanges/{id}/missed`, for an AI (ADR 0163).
- */
 #[Adapts('api_exchanges_mark_missed')]
 final readonly class MarkExchangeMissedTool
 {
