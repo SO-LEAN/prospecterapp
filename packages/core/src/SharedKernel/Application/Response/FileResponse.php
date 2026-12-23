@@ -6,9 +6,6 @@ namespace Prospecter\Core\SharedKernel\Application\Response;
 
 use Prospecter\Core\SharedKernel\Domain\File\File;
 
-/**
- * A stored file, as the use cases return it.
- */
 final readonly class FileResponse
 {
     private function __construct(

@@ -11,11 +11,8 @@ use Prospecter\Core\SharedKernel\Domain\Exception\NotFound;
 use Prospecter\Core\SharedKernel\Domain\Exception\NotPossibleInItsState;
 
 /**
- * The only exception a use case throws for a business reason. It types and words the domain's refusal for the
- * client, and keeps the domain exception as the previous one. An infrastructure failure is not translated: it goes
- * through as it is. The domain exception's class names the refusal (`InvalidPhoneNumber` becomes
- * `invalidPhoneNumber`). The refusal also gives what it is about, so that a client can word it in its own language
- * (ADR 0073).
+ * The only exception a use case throws for a business reason. An infrastructure failure goes through as it is
+ * (ADR 0035, 0073).
  */
 final class UseCaseRefused extends \RuntimeException
 {
@@ -24,7 +21,7 @@ final class UseCaseRefused extends \RuntimeException
     public readonly string $reason;
 
     /**
-     * @param array<string, string> $context what the refusal is about, by name
+     * @param array<string, string> $context
      */
     private function __construct(
         public readonly ErrorType $type,
@@ -58,9 +55,6 @@ final class UseCaseRefused extends \RuntimeException
         return new self($type, $refusal->getMessage(), self::fieldOf($refusal), $refusal->context, $refusal);
     }
 
-    /**
-     * The refusal's class, as a client names it: `InvalidPhoneNumber` becomes `invalidPhoneNumber`.
-     */
     private static function reasonOf(BusinessException $refusal): string
     {
         $class = $refusal::class;
