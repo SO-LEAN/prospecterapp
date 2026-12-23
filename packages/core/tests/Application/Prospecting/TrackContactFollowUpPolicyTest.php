@@ -7,6 +7,7 @@ namespace Tests\Core\Application\Prospecting;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Prospecting\Application\Contact\TrackContactFollowUp\TrackContactFollowUp;
 use Prospecter\Core\Prospecting\Application\Policy\TrackContactFollowUpPolicy;
+use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachForgotten;
 use Prospecter\Core\Prospecting\Domain\Event\ExchangeErased;
 use Prospecter\Core\Prospecting\Domain\Event\ExchangeMarkedDone;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
@@ -74,6 +75,18 @@ final class TrackContactFollowUpPolicyTest extends TestCase
         $erased = new ExchangeErased(new AccountId(self::ACCOUNT), new MemberId(self::MEMBER), new ExchangeId(self::EXCHANGE), [], new \DateTimeImmutable(self::AT), contact: new ContactId(self::CONTACT));
 
         $this->assertEquals([self::CONTACT => $this->tracking(self::CONTACT, self::EXCHANGE)], $this->policy()($erased));
+    }
+
+    public function testAContactToAttachForgottenTracksWhereTheyStand(): void
+    {
+        $forgotten = new ContactToAttachForgotten(new AccountId(self::ACCOUNT), new MemberId(self::MEMBER), new ContactId(self::CONTACT), new \DateTimeImmutable(self::AT));
+
+        $this->assertEquals([self::CONTACT => new TrackContactFollowUp(
+            accountId: self::ACCOUNT,
+            contactId: self::CONTACT,
+            exchangeId: null,
+            executedAt: new \DateTimeImmutable(self::AT),
+        )], $this->policy()($forgotten));
     }
 
     private function policy(): TrackContactFollowUpPolicy

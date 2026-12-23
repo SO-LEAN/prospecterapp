@@ -376,6 +376,7 @@ use Prospecter\Core\Prospecting\Application\Contact\ContactsTemperatures;
 use Prospecter\Core\Prospecting\Application\Contact\DetachForgottenContact\DetachForgottenContactHandler;
 use Prospecter\Core\Prospecting\Application\Contact\EraseContactLeftUnattached\EraseContactLeftUnattached;
 use Prospecter\Core\Prospecting\Application\Contact\EraseContactLeftUnattached\EraseContactLeftUnattachedHandler;
+use Prospecter\Core\Prospecting\Application\Contact\ForgetContactToAttach\ForgetContactToAttachHandler;
 use Prospecter\Core\Prospecting\Application\Contact\GetContactsTemperatures\GetContactsTemperatures;
 use Prospecter\Core\Prospecting\Application\Contact\GetContactsTemperatures\GetContactsTemperaturesHandler;
 use Prospecter\Core\Prospecting\Application\Contact\GetContactsTemperatures\KeptContactsTemperatures;
@@ -531,6 +532,7 @@ use Prospecter\Core\Prospecting\Application\Policy\EraseExchangeOfContactLeftUna
 use Prospecter\Core\Prospecting\Application\Policy\EraseToDoLeftWithoutOrganizationPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\EraseToDoOfForgottenContactPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\ForgetCampaignOfExchangePolicy;
+use Prospecter\Core\Prospecting\Application\Policy\ForgetContactToAttachPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\ForgetErasedCampaignPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\ForgetFingerprintsOfForgottenContactPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\HandOverContactsOfRemovedMemberPolicy;
@@ -2098,6 +2100,7 @@ final class Application
             new RecordOpportunityFactsHandler($this->factRecorder),
             new RecordContactFactsHandler($this->factRecorder),
             new EraseContactLeftUnattachedHandler($this->contactsToAttach, $this->events),
+            new ForgetContactToAttachHandler($this->contactsToAttach, $this->events),
             new StartProspectingHandler($this->organizations, $this->prospectors, $this->events, $this->geoLocalizer, $this->organizationEmails, $this->organizationReferences, $this->organizationWebsites, $this->organizationSirets, $this->duplicateSuspicion),
             new ReviseLegalIdentityHandler($this->organizations, $this->events, $this->organizationSirets, $this->duplicateSuspicion),
             new ChangeContactDetailsHandler($this->organizations, $this->events, $this->organizationEmails, $this->organizationReferences, $this->organizationWebsites),
@@ -2607,6 +2610,7 @@ final class Application
             new TransferToDoOfTransferredContactPolicy($this->toDoListRetriever),
             new PushBackErasureOfContactToAttachPolicy(),
             new HandOverContactsOfRemovedMemberPolicy($this->contactsToAttachRetriever),
+            new ForgetContactToAttachPolicy(),
             new CloseTheRemovedHostsBookingPolicy(),
             new DisconnectRemovedMemberPolicy($this->myConnectionsRetriever),
             new IdentifyBookerPolicy(),

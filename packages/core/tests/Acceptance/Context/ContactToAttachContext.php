@@ -14,6 +14,7 @@ use Prospecter\Core\PersonalData\Domain\Model\Person;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\PersonName;
 use Prospecter\Core\Prospecting\Application\Contact\EraseContactLeftUnattached\EraseContactLeftUnattached;
+use Prospecter\Core\Prospecting\Application\Contact\ForgetContactToAttach\ForgetContactToAttach;
 use Prospecter\Core\Prospecting\Application\Contact\HandOverContactToAttach\HandOverContactToAttach;
 use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\ProposedOrganization;
 use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\ProposeOrganizationToAttach;
@@ -124,6 +125,17 @@ final class ContactToAttachContext implements Context
     public function theContactToAttachComesBackTo(string $contact, string $former, string $administrator): void
     {
         $this->application->dispatch(new HandOverContactToAttach($this->scenario->personIdOf($contact), $this->scenario->memberIdOf($former)->value, $this->scenario->memberIdOf($administrator)->value, $this->application->now()));
+    }
+
+    #[When('la réaction à l\'effacement de :contact la retire des contacts à rattacher')]
+    public function theReactionToTheErasureForgetsTheContactToAttach(string $contact): void
+    {
+        $this->application->dispatch(new ForgetContactToAttach(
+            accountId: $this->scenario->me()->accountId()->value,
+            memberId: $this->application->signedIn(),
+            personId: $this->scenario->personIdOf($contact),
+            executedAt: $this->application->now(),
+        ));
     }
 
     #[Then(':member détient :contact à rattacher')]

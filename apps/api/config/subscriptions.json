@@ -177,7 +177,7 @@
   "prospecting-track-contact-follow-up": {
     "context": "prospecting",
     "sources": ["prospecter.prospecting.internal"],
-    "events": ["ExchangeNoted.v1", "ExchangePlanned.v1", "ExchangeMarkedDone.v1", "ExchangeMarkedMissed.v1", "ExchangeCorrected.v1", "ExchangeErased.v3", "ExchangeErased.v4", "ContactAdded.v1", "ContactsLeftWithoutOrganization.v1", "InterlocutorsOfOpenOpportunitiesChanged.v1", "ContactToAttachMet.v1", "ContactToAttachAttached.v1", "ContactToAttachTransferred.v1", "ContactToAttachHandedOver.v1", "UnattachedContactErased.v1"],
+    "events": ["ExchangeNoted.v1", "ExchangePlanned.v1", "ExchangeMarkedDone.v1", "ExchangeMarkedMissed.v1", "ExchangeCorrected.v1", "ExchangeErased.v3", "ExchangeErased.v4", "ContactAdded.v1", "ContactsLeftWithoutOrganization.v1", "InterlocutorsOfOpenOpportunitiesChanged.v1", "ContactToAttachMet.v1", "ContactToAttachAttached.v1", "ContactToAttachTransferred.v1", "ContactToAttachHandedOver.v1", "UnattachedContactErased.v1", "ContactToAttachForgotten.v1"],
     "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\TrackContactFollowUpPolicy",
     "inbox": false
   },
@@ -200,6 +200,13 @@
     "sources": ["prospecter.personal-data"],
     "events": ["ContactForgotten.v1"],
     "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseToDoOfForgottenContactPolicy",
+    "inbox": true
+  },
+  "prospecting-forget-contact-to-attach": {
+    "context": "prospecting",
+    "sources": ["prospecter.personal-data"],
+    "events": ["ContactForgotten.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\ForgetContactToAttachPolicy",
     "inbox": true
   },
   "prospecting-discard-removed-logo": {
