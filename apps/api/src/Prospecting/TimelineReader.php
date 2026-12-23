@@ -14,11 +14,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads a contact's timeline as the API shows it: what has happened so far, or what is to come. The core's query reads
- * it, and a presenter built for the call presents it (ADR 0085). A command returns nothing, so a controller calls this
- * reader after the command to answer with the fresh resource.
- */
 final readonly class TimelineReader
 {
     public function __construct(
@@ -32,9 +27,6 @@ final readonly class TimelineReader
     ) {
     }
 
-    /**
-     * Campaigns names the campaigns of the slice's exchanges, once Prospecting has read them (ADR 0217).
-     */
     public function read(User $reader, string $contactId, ?string $after = null): TimelineResource
     {
         $kept = new KeptTimeline();
