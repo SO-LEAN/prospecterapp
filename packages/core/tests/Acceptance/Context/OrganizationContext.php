@@ -9,7 +9,9 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
+use Prospecter\Core\Campaigns\Contract\Service\WhichOrganizationsCarryTheseTags\WhichOrganizationsCarryTheseTags;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonContactDetails\ChangePersonContactDetails;
+use Prospecter\Core\PersonalData\Contract\Service\WhichContactsAreFoundBy\WhichContactsAreFoundBy;
 use Prospecter\Core\Prospecting\Application\Contact\AddContact\AddContact;
 use Prospecter\Core\Prospecting\Application\Contact\AttachCollectedContact\AttachCollectedContact;
 use Prospecter\Core\Prospecting\Application\Contact\DetachForgottenContact\DetachForgottenContact;
@@ -65,6 +67,8 @@ final class OrganizationContext implements Context
     private ?ViewOrganization $viewing = null;
     private ?FoundOrganizationPage $found = null;
     private ?SearchProspectedOrganizations $searchedByTags = null;
+
+    private string $searchedTags = '';
     private int $max = 20;
     private string $query = '';
     private OrganizationOrder $order = OrganizationOrder::Newest;
@@ -419,13 +423,13 @@ final class OrganizationContext implements Context
     #[When('je liste mes organisations')]
     public function iListMyOrganizations(): void
     {
-        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now()));
+        $this->found = $this->composed(new SearchProspectedOrganizations($this->me(), $this->application->now()));
     }
 
     #[When('je cherche :query dans mes organisations')]
     public function iSearchMyOrganizations(string $query): void
     {
-        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), query: $query));
+        $this->found = $this->composed(new SearchProspectedOrganizations($this->me(), $this->application->now(), query: $query));
     }
 
     #[When('je cherche :query dans mes organisations, :max à la fois')]
@@ -433,14 +437,14 @@ final class OrganizationContext implements Context
     {
         $this->query = $query;
         $this->max = $max;
-        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), query: $query, max: $max));
+        $this->found = $this->composed(new SearchProspectedOrganizations($this->me(), $this->application->now(), query: $query, max: $max));
     }
 
     #[When('je liste mes organisations, :max à la fois')]
     public function iListMyOrganizationsBySlices(int $max): void
     {
         $this->max = $max;
-        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), max: $max));
+        $this->found = $this->composed(new SearchProspectedOrganizations($this->me(), $this->application->now(), max: $max));
     }
 
     /**
@@ -450,7 +454,7 @@ final class OrganizationContext implements Context
     public function iListMyOrganizationsWithTheStatuses(string $statuses): void
     {
         preg_match_all('/« ([^»]+) »/u', $statuses, $labels);
-        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), statuses: array_map(Vocabulary::prospectingStatus(...), $labels[1])));
+        $this->found = $this->composed(new SearchProspectedOrganizations($this->me(), $this->application->now(), statuses: array_map(Vocabulary::prospectingStatus(...), $labels[1])));
     }
 
     /**
@@ -460,7 +464,7 @@ final class OrganizationContext implements Context
     public function iListMyOrganizationsWithTheTemperatures(string $temperatures): void
     {
         preg_match_all('/« ([^»]+) »/u', $temperatures, $labels);
-        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), temperatures: array_map(Vocabulary::temperature(...), $labels[1])));
+        $this->found = $this->composed(new SearchProspectedOrganizations($this->me(), $this->application->now(), temperatures: array_map(Vocabulary::temperature(...), $labels[1])));
     }
 
     #[When('je liste mes organisations de la plus chaude à la plus froide')]
@@ -504,13 +508,13 @@ final class OrganizationContext implements Context
     #[When('je liste mes organisations sans prochaine étape')]
     public function iListMyOrganizationsWithoutNextStep(): void
     {
-        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), withoutNextStep: true));
+        $this->found = $this->composed(new SearchProspectedOrganizations($this->me(), $this->application->now(), withoutNextStep: true));
     }
 
     #[When('je cherche :query dans mes organisations sans prochaine étape')]
     public function iSearchMyOrganizationsWithoutNextStep(string $query): void
     {
-        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), query: $query, withoutNextStep: true));
+        $this->found = $this->composed(new SearchProspectedOrganizations($this->me(), $this->application->now(), query: $query, withoutNextStep: true));
     }
 
     #[When('je liste mes organisations à placer sur la carte')]
@@ -529,7 +533,7 @@ final class OrganizationContext implements Context
     private function listInOrder(OrganizationOrder $order): void
     {
         $this->order = $order;
-        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), query: $this->query, max: $this->max, order: $order->value));
+        $this->found = $this->composed(new SearchProspectedOrganizations($this->me(), $this->application->now(), query: $this->query, max: $this->max, order: $order->value));
     }
 
     #[When('je demande la suite des organisations à placer sur la carte')]
@@ -543,25 +547,25 @@ final class OrganizationContext implements Context
     public function iAskForTheNextSlice(): void
     {
         $next = Expect::present($this->found?->next, 'A next slice was expected');
-        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), query: $this->query, after: $next, max: $this->max, order: $this->order->value));
+        $this->found = $this->composed(new SearchProspectedOrganizations($this->me(), $this->application->now(), query: $this->query, after: $next, max: $this->max, order: $this->order->value));
     }
 
     #[When('je cherche mes organisations taguées :tags')]
     public function iSearchMyOrganizationsTagged(string $tags): void
     {
-        $this->searchByTags(new SearchProspectedOrganizations($this->me(), $this->application->now(), tags: explode(' ', $tags)));
+        $this->searchByTags(new SearchProspectedOrganizations($this->me(), $this->application->now()), $tags);
     }
 
     #[When('je cherche :text parmi mes organisations taguées :tags')]
     public function iSearchATextAmongMyOrganizationsTagged(string $text, string $tags): void
     {
-        $this->searchByTags(new SearchProspectedOrganizations($this->me(), $this->application->now(), query: $text, tags: explode(' ', $tags)));
+        $this->searchByTags(new SearchProspectedOrganizations($this->me(), $this->application->now(), query: $text), $tags);
     }
 
     #[When('je cherche mes organisations taguées :tags par tranches de :max')]
     public function iSearchMyOrganizationsTaggedBySlicesOf(string $tags, int $max): void
     {
-        $this->searchByTags(new SearchProspectedOrganizations($this->me(), $this->application->now(), max: $max, tags: explode(' ', $tags)));
+        $this->searchByTags(new SearchProspectedOrganizations($this->me(), $this->application->now(), max: $max), $tags);
     }
 
     /**
@@ -571,19 +575,19 @@ final class OrganizationContext implements Context
     public function iSearchMyOrganizationsTaggedWithTheStatuses(string $tags, string $statuses): void
     {
         preg_match_all('/« ([^»]+) »/u', $statuses, $labels);
-        $this->searchByTags(new SearchProspectedOrganizations($this->me(), $this->application->now(), statuses: array_map(Vocabulary::prospectingStatus(...), $labels[1]), tags: explode(' ', $tags)));
+        $this->searchByTags(new SearchProspectedOrganizations($this->me(), $this->application->now(), statuses: array_map(Vocabulary::prospectingStatus(...), $labels[1])), $tags);
     }
 
     #[When('je cherche mes organisations taguées :tags sans prochaine étape')]
     public function iSearchMyOrganizationsTaggedWithoutNextStep(string $tags): void
     {
-        $this->searchByTags(new SearchProspectedOrganizations($this->me(), $this->application->now(), withoutNextStep: true, tags: explode(' ', $tags)));
+        $this->searchByTags(new SearchProspectedOrganizations($this->me(), $this->application->now(), withoutNextStep: true), $tags);
     }
 
     #[When('je cherche mes organisations taguées :tags du dernier échange le plus ancien au plus récent')]
     public function iSearchMyOrganizationsTaggedFromTheOldestLastExchange(string $tags): void
     {
-        $this->searchByTags(new SearchProspectedOrganizations($this->me(), $this->application->now(), order: OrganizationOrder::LastExchangeAscending->value, tags: explode(' ', $tags)));
+        $this->searchByTags(new SearchProspectedOrganizations($this->me(), $this->application->now(), order: OrganizationOrder::LastExchangeAscending->value), $tags);
     }
 
     #[When('je demande la suite des organisations taguées')]
@@ -591,7 +595,7 @@ final class OrganizationContext implements Context
     {
         $searched = Expect::present($this->searchedByTags, 'A search by tags was expected');
         $next = Expect::present($this->found?->next, 'A next slice was expected');
-        $this->searchByTags(new SearchProspectedOrganizations($searched->prospectorId, $searched->asOf, after: $next, max: $searched->max, tags: $searched->tags));
+        $this->searchByTags(new SearchProspectedOrganizations($searched->prospectorId, $searched->asOf, after: $next, max: $searched->max), $this->searchedTags);
     }
 
     #[Then('/^(?<count>\d+) organisations? (?:sont|est) trouvées?$/')]
@@ -761,10 +765,34 @@ final class OrganizationContext implements Context
         Expect::that(!$this->application->storage->has(InMemoryStorage::urlOf($fileName)), sprintf('"%s" is still stored', $fileName));
     }
 
-    private function searchByTags(SearchProspectedOrganizations $query): void
+    /**
+     * As the API composes it: Campaigns finds the organizations that carry the tags, then Prospecting searches among them.
+     */
+    private function searchByTags(SearchProspectedOrganizations $query, string $tags): void
     {
         $this->searchedByTags = $query;
-        $this->found = $this->application->searchProspectedOrganizations($query);
+        $this->searchedTags = $tags;
+        $carrying = $this->application->whichOrganizationsCarryTheseTags(new WhichOrganizationsCarryTheseTags($this->scenario->me()->accountId()->value, explode(' ', $tags)));
+        $this->found = null === $carrying ? null : $this->application->searchProspectedOrganizations(self::searching($query, [], $carrying));
+    }
+
+    /**
+     * As the API composes it: PersonalData finds the persons by the text, then Prospecting searches with them.
+     */
+    private function composed(SearchProspectedOrganizations $query): ?FoundOrganizationPage
+    {
+        $personIds = '' === $query->query ? [] : $this->application->whichContactsAreFoundBy(new WhichContactsAreFoundBy($query->prospectorId, $query->query));
+
+        return $this->application->searchProspectedOrganizations(self::searching($query, $personIds, null));
+    }
+
+    /**
+     * @param list<string>      $personIds
+     * @param list<string>|null $organizationIds
+     */
+    private static function searching(SearchProspectedOrganizations $query, array $personIds, ?array $organizationIds): SearchProspectedOrganizations
+    {
+        return new SearchProspectedOrganizations($query->prospectorId, $query->asOf, $query->query, $query->after, $query->max, $query->order, $query->withoutNextStep, $query->statuses, $query->temperatures, $personIds, $organizationIds);
     }
 
     private function me(): string

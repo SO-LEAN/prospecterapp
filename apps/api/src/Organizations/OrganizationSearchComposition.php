@@ -13,6 +13,8 @@ use App\Security\IntentLinks;
 use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
 use Prospecter\Core\PersonalData\Application\PersonCard;
+use Prospecter\Core\PersonalData\Contract\Service\WhichContactsAreFoundBy\KeptContactsFound;
+use Prospecter\Core\PersonalData\Contract\Service\WhichContactsAreFoundBy\WhichContactsAreFoundBy;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\SearchProspectedOrganizations;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
@@ -20,16 +22,19 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Composes a slice of the organizations a member's account prospects (ADR 0217). A search finds them by the beginning
- * of their corporate name, email or city, or of their contacts' names. They come in the order asked for. Prospecting
- * finds and sums them up. Campaigns gives the tags each one carries. PersonalData names the contacts the search found,
- * as the member reads them. The parts are joined by the organizations' and the persons' ids. The endpoint and the MCP
- * tool answer with it.
+ * of their corporate name, email or city, or of their contacts' names. They come in the order asked for. For a text,
+ * PersonalData first gives the persons it finds by name, as the member reads them. Prospecting then finds and sums up
+ * the organizations, by their own keys and among those that name these persons. Campaigns gives the tags each one
+ * carries. PersonalData names the contacts the search found. The parts are joined by the organizations' and the
+ * persons' ids. The endpoint and the MCP tool answer with it.
  */
 final readonly class OrganizationSearchComposition
 {
     public function __construct(
         #[Target]
         private QueryHandler $searchProspectedOrganizations,
+        #[Target]
+        private QueryHandler $whichContactsAreFoundBy,
         private OrganizationsInList $organizationsInList,
         private ImageResourceFactory $imageResourceFactory,
         private Links $links,
@@ -51,9 +56,25 @@ final readonly class OrganizationSearchComposition
             withoutNextStep: $query->withoutNextStep,
             statuses: $query->statuses(),
             temperatures: $query->temperatures(),
+            personIds: $this->foundBy($memberId, $query->q),
         ), $presenter);
 
         return new OrganizationListResource($this->organizationsInList->of($memberId, $presenter->resource->items, $this->named($memberId, $presenter->contactsFound)), $presenter->resource->links);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function foundBy(string $memberId, string $text): array
+    {
+        if ('' === $text) {
+            return [];
+        }
+
+        $found = new KeptContactsFound();
+        $this->whichContactsAreFoundBy->__invoke(new WhichContactsAreFoundBy($memberId, $text), $found);
+
+        return $found->contactIds;
     }
 
     /**

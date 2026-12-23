@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations;
 
-use Prospecter\Core\Prospecting\Application\Port\FoundContactRetriever;
 use Prospecter\Core\Prospecting\Application\Port\FoundOrganizationRetriever;
 use Prospecter\Core\Prospecting\Application\Port\OrganizationOfContactRetriever;
 use Prospecter\Core\Prospecting\Application\Port\OrganizationSummaryRetriever;
-use Prospecter\Core\Prospecting\Application\Port\TaggedOrganizations;
+use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationOrder;
@@ -22,8 +21,8 @@ use Prospecter\Core\SharedKernel\Domain\Search\SearchKey;
 use Prospecter\Core\SharedKernel\Domain\Search\Slice;
 
 /**
- * Lists the newest organizations first from their own index. A search finds them by their own keys and by their
- * contacts' names, which PersonalData finds for the member. Another order, the organizations without a next step, or
+ * Lists the newest organizations first from their own index. A search finds them by their own keys and by the
+ * persons PersonalData found by their name, among the organizations' contacts. Another order, the organizations without a next step, or
  * those with given prospecting statuses or temperatures, come from the account's follow-ups, filtered, ordered and
  * sliced in memory. Then the organizations are read by their keys.
  */
@@ -34,21 +33,18 @@ final readonly class SearchProspectedOrganizationsHandler implements QueryHandle
         private OrganizationSummaryRetriever $summaries,
         private FollowUpRepository $followUps,
         private Prospectors $prospectors,
-        private FoundContactRetriever $foundContactRetriever,
         private OrganizationOfContactRetriever $organizationOfContactRetriever,
-        private TaggedOrganizations $taggedOrganizations,
     ) {
     }
 
     public function __invoke(SearchProspectedOrganizations $query, SearchProspectedOrganizationsOutput $output): void
     {
-        $prospectorId = new MemberId($query->prospectorId);
-        $accountId = $this->prospectors->prospectorFrom($prospectorId)->accountId;
+        $accountId = $this->prospectors->prospectorFrom(new MemberId($query->prospectorId))->accountId;
         $search = SearchKey::of($query->query);
         $order = OrganizationOrder::from($query->order);
-        $contactsFound = null === $search ? [] : $this->contactsFoundByOrganization($prospectorId, $accountId, $query->query);
-        $tagged = [] === $query->tags ? null : $this->taggedOrganizations->carrying($accountId, $query->tags);
-        $found = $tagged ?? (null === $search ? null : $this->idsFoundBy($accountId, $search, array_keys($contactsFound)));
+        $contactsFound = null === $search ? [] : $this->contactsFoundByOrganization($accountId, $query->personIds);
+        $given = null === $query->organizationIds ? null : array_map(static fn (string $id): OrganizationId => new OrganizationId($id), $query->organizationIds);
+        $found = $given ?? (null === $search ? null : $this->idsFoundBy($accountId, $search, array_keys($contactsFound)));
 
         if (OrganizationOrder::Newest === $order && !$query->withoutNextStep && [] === $query->statuses && [] === $query->temperatures) {
             $kept = null === $found ? null : self::newestFirst($found);
@@ -60,18 +56,20 @@ final readonly class SearchProspectedOrganizationsHandler implements QueryHandle
             $page = $this->sliceOf($accountId, $kept, $query->after, $query->max);
         }
 
-        $page = null === $tagged ? $page : $page->counted(count($kept ?? []));
+        $page = null === $given ? $page : $page->counted(count($kept ?? []));
         $output->present($page->with(self::withContactsFound($this->followedUp($page->organizations, $followUps, $query->asOf), $contactsFound)));
     }
 
     /**
-     * The contacts the member finds by their name, grouped by the organizations of the account that name them.
+     * The persons found by their name, grouped by the organizations of the account that name them.
+     *
+     * @param list<string> $personIds
      *
      * @return array<string, list<string>> the contacts' ids, by organization id
      */
-    private function contactsFoundByOrganization(MemberId $prospectorId, AccountId $accountId, string $search): array
+    private function contactsFoundByOrganization(AccountId $accountId, array $personIds): array
     {
-        $contacts = $this->foundContactRetriever->foundBy($prospectorId, $search);
+        $contacts = array_map(static fn (string $id): ContactId => new ContactId($id), $personIds);
         $byOrganization = [];
 
         foreach ($this->organizationOfContactRetriever->ofContacts($contacts, $accountId) as $contact => $organizations) {

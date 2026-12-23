@@ -198,6 +198,8 @@ use Prospecter\Core\Campaigns\Application\Tagging\WhichOrganizationsCarryTheseTa
 use Prospecter\Core\Campaigns\Application\TagsOfEveryContact;
 use Prospecter\Core\Campaigns\Contract\Service\NameCampaigns\KeptCampaignNames;
 use Prospecter\Core\Campaigns\Contract\Service\NameCampaigns\NameCampaigns;
+use Prospecter\Core\Campaigns\Contract\Service\WhichOrganizationsCarryTheseTags\KeptOrganizationsCarryingTags;
+use Prospecter\Core\Campaigns\Contract\Service\WhichOrganizationsCarryTheseTags\WhichOrganizationsCarryTheseTags;
 use Prospecter\Core\Campaigns\Contract\Service\WhichRecipientsArePending\KeptPendingRecipients;
 use Prospecter\Core\Campaigns\Contract\Service\WhichRecipientsArePending\PendingRecipientsResponse;
 use Prospecter\Core\Campaigns\Contract\Service\WhichRecipientsArePending\WhichRecipientsArePending;
@@ -716,7 +718,6 @@ use Tests\Core\Double\AccountsTaggers;
 use Tests\Core\Double\BookingBookedAppointments;
 use Tests\Core\Double\BookingBookers;
 use Tests\Core\Double\CampaignsCampaignRecipients;
-use Tests\Core\Double\CampaignsTaggedOrganizations;
 use Tests\Core\Double\ConnectorsConnectedCalendars;
 use Tests\Core\Double\InMemoryAccountClientsRetriever;
 use Tests\Core\Double\InMemoryAccountFollowUpsRetriever;
@@ -834,7 +835,6 @@ use Tests\Core\Double\PersonalDataContactEmails;
 use Tests\Core\Double\PersonalDataContactNames;
 use Tests\Core\Double\PersonalDataContactsReach;
 use Tests\Core\Double\PersonalDataFactsFromPersonalData;
-use Tests\Core\Double\PersonalDataFoundContacts;
 use Tests\Core\Double\PersonalDataKnownContacts;
 use Tests\Core\Double\PersonalDataMemberFirstNames;
 use Tests\Core\Double\PersonalDataSalesContacts;
@@ -1385,7 +1385,7 @@ final class Application
     {
         $kept = new KeptOrganizationPage();
 
-        return $this->ask(new SearchProspectedOrganizationsHandler($this->foundOrganizationRetriever, $this->foundOrganizationRetriever, $this->followUps, $this->prospectors, new PersonalDataFoundContacts(new WhichContactsAreFoundByHandler($this->contactPageRetriever, $this->readers)), new InMemoryOrganizationOfContactRetriever($this->database), new CampaignsTaggedOrganizations(new WhichOrganizationsCarryTheseTagsHandler($this->taggedOrganizationsRetriever, $this->taggableHolders))), $query, $kept) ? $kept->page : null;
+        return $this->ask(new SearchProspectedOrganizationsHandler($this->foundOrganizationRetriever, $this->foundOrganizationRetriever, $this->followUps, $this->prospectors, new InMemoryOrganizationOfContactRetriever($this->database)), $query, $kept) ? $kept->page : null;
     }
 
     public function viewWhoToFollowUp(ViewWhoToFollowUp $query): ?AccountFollowUps
@@ -2487,6 +2487,16 @@ final class Application
         new WhichEmailsHaveTheseOrganizationsHandler(new InMemoryOrganizationAccountRetriever($this->database))($query, $kept);
 
         return $kept->emails;
+    }
+
+    /**
+     * @return list<string>|null none when Campaigns refuses the selection
+     */
+    public function whichOrganizationsCarryTheseTags(WhichOrganizationsCarryTheseTags $query): ?array
+    {
+        $kept = new KeptOrganizationsCarryingTags();
+
+        return $this->ask(new WhichOrganizationsCarryTheseTagsHandler($this->taggedOrganizationsRetriever, $this->taggableHolders), $query, $kept) ? $kept->organizationIds : null;
     }
 
     /**
