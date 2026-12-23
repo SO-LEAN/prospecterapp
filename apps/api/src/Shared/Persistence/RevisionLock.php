@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shared\Persistence;
 
-/**
- * An aggregate's optimistic lock (ADR 0181). Its item is written only while it is as its unit of work read it: at the
- * same revision, or still absent.
- */
 final readonly class RevisionLock
 {
     /**
@@ -31,8 +27,8 @@ final readonly class RevisionLock
     }
 
     /**
-     * The lock on a revision that the client read (ADR 0187). An item written before revisions existed is at revision 0,
-     * whether it has no revision or `app:keys:rebuild` set its revision to 0.
+     * An item written before revisions existed is at revision 0, whether it has no revision or `app:keys:rebuild`
+     * set its revision to 0 (ADR 0187).
      */
     public static function at(int $revision): self
     {

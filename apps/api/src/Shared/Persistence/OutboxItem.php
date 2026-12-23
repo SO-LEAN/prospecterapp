@@ -7,14 +7,6 @@ namespace App\Shared\Persistence;
 use App\Shared\Messaging\TransportedEvent;
 use App\Shared\Typed;
 
-/**
- * What a commit published in a context. It is written with what the commit changed, in the context's table. The
- * table's stream gives the new item to the relay, which publishes its events on the bus. The table forgets the item
- * a week later, long after the relay published it.
- *
- * PK `OUTBOX#<commit>`, SK `OUTBOX`, `events` the list of the events as they travel (a JSON string), `occurredAt`
- * the commit's time, `expiresAt` the epoch at which the table forgets it.
- */
 final readonly class OutboxItem
 {
     public const string PARTITION = 'OUTBOX#';

@@ -20,9 +20,6 @@ use Prospecter\Core\SharedKernel\Domain\Link\ExternalReferences;
 use Prospecter\Core\SharedKernel\Domain\Location\GeoPoint;
 use Prospecter\Core\SharedKernel\Domain\Search\Slice;
 
-/**
- * Turns the shared kernel's value objects into plain documents of a DynamoDB item, and back (ADR 0048).
- */
 final class Documents
 {
     /** A time is kept in UTC, to the microsecond, so that sorting the strings sorts the times. */
@@ -49,7 +46,7 @@ final class Documents
     }
 
     /**
-     * How an aggregate was created. An item written before the origin was kept counts as created by hand.
+     * An item written before the origin was kept counts as created by hand.
      *
      * @param array<string, mixed> $document
      */
@@ -147,9 +144,6 @@ final class Documents
     }
 
     /**
-     * A person's or an organization's links. Each link has what recognizes it, its source and its identifier, beside
-     * the address that opens it.
-     *
      * @return list<array{source: string, identifier: string, address: string}>
      */
     public static function references(ExternalReferences $references): array
@@ -157,18 +151,13 @@ final class Documents
         return array_map(static fn (ExternalReference $reference): array => ['source' => $reference->source, 'identifier' => $reference->identifier, 'address' => $reference->address], $references->all());
     }
 
-    /**
-     * Restores the links as they were recognized when they were logged. Each link is a document with its source,
-     * identifier and address.
-     */
     public static function referencesOf(mixed $documents): ExternalReferences
     {
         return ExternalReferences::of(array_map(static fn (array $reference): ExternalReference => ExternalReference::restored(Typed::string($reference['source']), Typed::string($reference['identifier']), Typed::string($reference['address'])), Typed::documents($documents)));
     }
 
     /**
-     * The links of a document written before links existed, recognized by their addresses (a LinkedIn profile, a
-     * LinkedIn page).
+     * A document written before links existed kept only their addresses.
      *
      * @param list<string> $addresses
      */
@@ -178,8 +167,8 @@ final class Documents
     }
 
     /**
-     * The links recognized again by their addresses: a source may have become known since then and taken over its
-     * host's links. Each link that today's rules refuse stays as it was logged.
+     * A source may have become known since then and taken over its host's links. Each link that today's rules
+     * refuse stays as it was logged.
      *
      * @param list<array{source: string, identifier: string, address: string}> $documents
      *

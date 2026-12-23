@@ -7,8 +7,7 @@ namespace App\Shared\Persistence;
 use App\Shared\Typed;
 
 /**
- * Reads and restores an aggregate's state without its constructor (ADR 0028, 0048). The domain keeps its named
- * constructors and private properties, and the persistence gives back what they built.
+ * The domain keeps its named constructors and private properties (ADR 0028, 0048).
  */
 final class Hydrator
 {
