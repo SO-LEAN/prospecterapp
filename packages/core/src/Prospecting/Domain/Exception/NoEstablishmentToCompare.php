@@ -6,9 +6,6 @@ namespace Prospecter\Core\Prospecting\Domain\Exception;
 
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
 
-/**
- * An organization without a SIRET has no establishment in the directory to compare it with, unless one is chosen.
- */
 final class NoEstablishmentToCompare extends BusinessRuleViolation
 {
     public static function for(string $organization): self
