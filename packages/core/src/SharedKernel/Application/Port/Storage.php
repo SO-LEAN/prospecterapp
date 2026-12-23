@@ -7,7 +7,7 @@ namespace Prospecter\Core\SharedKernel\Application\Port;
 interface Storage
 {
     /**
-     * Stores the file and returns its public URL. The file may move away from its current path.
+     * The file may move away from its current path.
      */
     public function add(\SplFileInfo $file): string;
 

@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\SharedKernel\Application\Response;
 
 /**
- * What a client knows about a person or an organization, compared with what Prospecter holds (ADR 0177). It names
- * the fields that the client would fill, and the fields where the client's value differs from the saved one.
+ * ADR 0177.
  */
 final readonly class Comparison
 {
