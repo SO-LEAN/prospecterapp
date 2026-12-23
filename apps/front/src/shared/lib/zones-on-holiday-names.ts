@@ -1,16 +1,13 @@
 import type { TFunction } from 'i18next'
 import { SCHOOL_ZONES, type SchoolZone, type ZonesOnHoliday } from './school-holidays'
 
-/** "vacances de Noël" and "zone B", "vacances d’hiver" and "zones A et C": school holidays, then their zones. */
+/** "vacances de Noël" and "zone B", "vacances d’hiver" and "zones A et C". */
 export const namesOfZonesOnHoliday = (
   { holidays, zones }: ZonesOnHoliday,
   t: TFunction,
 ): [string, string] => [t(`dates.schoolHolidays.${holidays}`), zonesOf(zones, t)]
 
-/**
- * "vacances d’hiver, zone C", "vacances de Noël, toutes zones": a day's school holidays, with their zones. A day that
- * holds two holidays separates them with a middle dot.
- */
+/** "vacances d’hiver, zone C", "vacances de Noël, toutes zones", a middle dot between two holidays. */
 export const nameOfSchoolHolidays = (zonesOnHoliday: ZonesOnHoliday[], t: TFunction): string =>
   zonesOnHoliday.map((each) => nameOfHolidaysWithTheirZones(each, t)).join(' · ')
 

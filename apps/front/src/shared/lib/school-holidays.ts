@@ -4,17 +4,15 @@ import type { SalesCalendar } from './sales-calendar'
 
 export type SchoolHolidays = components['schemas']['SchoolHolidaysResource']['holidays']
 
-/** France's school holiday zones, each a group of académies. */
 export const SCHOOL_ZONES = ['A', 'B', 'C'] as const
 export type SchoolZone = (typeof SCHOOL_ZONES)[number]
 
-/** The zone of Strasbourg and Nancy-Metz, where Prospecter started. */
+/** Where Prospecter started: Strasbourg and Nancy-Metz. */
 export const DEFAULT_SCHOOL_ZONE: SchoolZone = 'B'
 
-/** School holidays that some of the zones shown share on a day. */
 export type ZonesOnHoliday = { holidays: SchoolHolidays; zones: SchoolZone[] }
 
-/** The zones on holiday on a day, grouped by their holidays, in the zones' order. */
+/** In the zones' order. */
 export function zonesOnHoliday(
   day: Date,
   zones: readonly SchoolZone[],
@@ -32,7 +30,6 @@ export function zonesOnHoliday(
   }))
 }
 
-/** A zone's school holidays a day falls in, or none. */
 export function schoolHolidaysOn(
   day: Date,
   zone: SchoolZone,

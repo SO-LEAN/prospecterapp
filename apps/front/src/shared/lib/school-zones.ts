@@ -1,13 +1,11 @@
 import type { SchoolZone } from './school-holidays'
 
-/** Where a place is, as far as its school holiday zone goes. */
 export type Locality = { postalCode?: string | null; country?: string | null }
 
 /**
- * Each zone's departments, by their académies: A for Besançon, Bordeaux, Clermont-Ferrand, Dijon, Grenoble, Limoges,
- * Lyon and Poitiers; B for Aix-Marseille, Amiens, Lille, Nancy-Metz, Nantes, Nice, Normandie, Orléans-Tours, Reims,
- * Rennes and Strasbourg; C for Créteil, Montpellier, Paris, Toulouse and Versailles. Corsica and the overseas
- * departments have none of these zones.
+ * By académie: A for Besançon, Bordeaux, Clermont-Ferrand, Dijon, Grenoble, Limoges, Lyon and Poitiers; B for
+ * Aix-Marseille, Amiens, Lille, Nancy-Metz, Nantes, Nice, Normandie, Orléans-Tours, Reims, Rennes and Strasbourg; C for
+ * Créteil, Montpellier, Paris, Toulouse and Versailles. Corsica and the overseas departments have none of these zones.
  */
 const DEPARTMENTS: Record<SchoolZone, readonly string[]> = {
   A: [
@@ -50,10 +48,7 @@ const ZONE_OF_DEPARTMENT = new Map(
 
 const FRANCE = 'FR'
 
-/**
- * The school holiday zone of a place in France, by its department: the first two digits of its postal code. An address
- * that names no country is taken to be in France.
- */
+/** An address that names no country is taken to be in France. */
 export function schoolZoneOf({ postalCode, country }: Locality): SchoolZone | null {
   if ((country ?? FRANCE) !== FRANCE) return null
 

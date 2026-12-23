@@ -2,7 +2,7 @@ import { countryNames } from '@/shared/i18n'
 
 const frequent = ['FR', 'BE', 'CH', 'LU', 'DE', 'GB', 'ES', 'IT']
 
-/** The ISO 3166-1 codes in force, which the API accepts. The browser also names withdrawn codes. */
+/** The API accepts only the codes in force. The browser also names withdrawn codes. */
 const isoCodes =
   `AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV
 BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM
@@ -28,10 +28,7 @@ export function countryName(code: string | null | undefined): string | null {
   return code ? (countryNames.of(code) ?? code) : null
 }
 
-/**
- * The country code for what a member wrote: an ISO code, or a French name as the list shows it. Capitals and accents
- * do not count. Null when the list lacks the country.
- */
+/** Capitals and accents do not count. */
 export function countryCodeOf(written: string): string | null {
   const typed = written.trim()
 
@@ -41,6 +38,5 @@ export function countryCodeOf(written: string): string | null {
   )
 }
 
-/** Two names that differ only by their capitals or their accents. */
 const isTheSameName = (name: string, written: string) =>
   name.localeCompare(written, 'fr', { sensitivity: 'base' }) === 0
