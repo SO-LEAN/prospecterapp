@@ -15,10 +15,7 @@ const ICONS = {
   failed: <CircleAlert aria-hidden className="size-3.5 text-warning" />,
 } as const
 
-/**
- * Where an exchange's push into its member's Google calendar stands (ADR 0133): synced, pending or failed. It says
- * why and since when to screen readers.
- */
+/** ADR 0133. */
 export function SyncMarker({ sync, className, ...span }: ComponentProps<'span'> & { sync: Sync }) {
   const { t } = useTranslation()
 
@@ -35,7 +32,6 @@ export function SyncMarker({ sync, className, ...span }: ComponentProps<'span'> 
   )
 }
 
-/** What the push stands at, in words: its state, since when, and why it waits. */
 export function describeTheSync(sync: Sync, t: TFunction): string {
   const at = sync.at ? formatMoment(sync.at) : ''
 

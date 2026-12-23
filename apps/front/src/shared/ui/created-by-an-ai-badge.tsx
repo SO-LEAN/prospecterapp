@@ -2,10 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib/utils'
 import { Badge } from './badge'
 
-/**
- * « IA » on what an AI created for the member through the MCP server. Hovering and screen readers give « Créé par
- * une IA ». Prospecter knows that an AI acted, but never which one (ADR 0226).
- */
+/** Prospecter knows that an AI acted, but never which one (ADR 0226). */
 export function CreatedByAnAIBadge({ className }: { className?: string }) {
   const { t } = useTranslation()
 

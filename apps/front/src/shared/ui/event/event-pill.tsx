@@ -4,10 +4,7 @@ import { CHANNEL_ICONS, type Channel } from './channel'
 import { FAMILY_OF_CHANNEL, LATE_EDGE, STATUS_MATERIALS } from './family'
 import { type ExchangeStatus, StatusMark } from './status-mark'
 
-/**
- * A calendar event: its channel's icon, its status's mark and its content, in its family's tint and its status's
- * material. A late one has a red edge. Its marks' classes can hide the icon and the mark, leaving room to its content.
- */
+/** Its marks' classes can hide the icon and the mark, leaving room to its content. */
 export function EventPill({
   channel,
   status,

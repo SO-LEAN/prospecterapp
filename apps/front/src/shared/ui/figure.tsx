@@ -2,15 +2,10 @@ import { Link, type LinkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { formatNumber } from '@/shared/lib/format'
 
-/** Where a figure leads, and that place's name in the figure's accessible label. */
 export type Destination = { link: LinkOptions; name: string }
 
 type FigureProps = { count: number; label: string; destination?: Destination }
 
-/**
- * A count and what it counts, as an item on a discreet figures line. With a destination, it is a link whose name
- * says where it leads.
- */
 export function Figure({ count, label, destination }: FigureProps) {
   const { t } = useTranslation()
   const figure = formatNumber(count)

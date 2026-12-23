@@ -7,10 +7,7 @@ import { FullPageMessage } from './full-page-message'
 
 type Props = { error: unknown; children?: ReactNode }
 
-/**
- * What a page shows outside the app shell when it could not load at all, most often because the API is unreachable.
- * The children are the actions offered beside a retry, such as signing out for a signed-in member.
- */
+/** The children are the actions offered beside a retry, such as signing out. */
 export function PageError({ error, children }: Props) {
   const { t } = useTranslation()
   const router = useRouter()

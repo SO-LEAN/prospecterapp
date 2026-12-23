@@ -12,11 +12,7 @@ const DIRECTION_ICONS: Record<Direction, LucideIcon> = {
   outbound: ArrowUpRight,
 }
 
-/**
- * An exchange's channel, as an icon in a 26 px tile tinted with its family, in its status's material: solid while it is
- * to come, pale once done. Its direction shows as an arrow when it is given, and then screen readers say it in place of
- * its status.
- */
+/** A given direction shows as an arrow, and screen readers say it in place of the status. */
 export function TypeTile({
   channel,
   direction,

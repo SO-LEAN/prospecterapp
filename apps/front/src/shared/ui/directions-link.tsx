@@ -10,10 +10,7 @@ import { Button } from '@/shared/ui/button'
 
 type Location = components['schemas']['LocationResource']
 
-/**
- * The route on OpenStreetMap to `to`, a position or a free-form address. The route starts from `start` (my
- * organization) when it is known, or else from the device's position. The link asks for that position only on a click.
- */
+/** The route on OpenStreetMap. Without `start`, it starts from the device's position, which the link asks for only on a click. */
 export function DirectionsLink({ to, start }: { to: Destination; start?: Location | null }) {
   const { t } = useTranslation()
   const [locating, setLocating] = useState(false)
@@ -45,8 +42,7 @@ export function DirectionsLink({ to, start }: { to: Destination; start?: Locatio
 }
 
 /**
- * This tab asks for the position, and the browser shows its question here. The browser blocks a tab opened after a
- * late answer, so the link then offers the route for a new click.
+ * The browser blocks a tab opened after a late answer, so the link then offers the route for a new click.
  */
 async function openTheRouteFromTheDevice(to: Destination) {
   const route = directionsUrl(to, await findDevicePosition())

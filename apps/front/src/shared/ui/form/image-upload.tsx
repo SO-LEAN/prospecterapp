@@ -19,10 +19,7 @@ type Props = {
   fallback?: React.ReactNode
 }
 
-/**
- * A preview, and a drag and drop or a click to upload. The file is checked before it is sent, with the API's rules.
- * Without `onUpload` (the API does not offer it), only the preview shows.
- */
+/** The file is checked with the API's rules before it is sent. Without `onUpload`, only the preview shows. */
 export function ImageUpload({
   imageUrl,
   alt,

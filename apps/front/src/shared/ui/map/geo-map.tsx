@@ -15,7 +15,7 @@ const MapViewLoadedOnDemand = lazy(() => import('./map-view'))
 type Props = {
   markers: MapMarker[]
   zoom?: number
-  /** The content of the popup that a click on a marker opens. Without it, the markers are not clickable. */
+  /** Without it, the markers are not clickable. */
   renderPopup?: (marker: MapMarker) => ReactNode
   className?: string
 }

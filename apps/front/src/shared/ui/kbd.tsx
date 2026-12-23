@@ -1,10 +1,7 @@
 import type * as React from 'react'
 import { cn } from '@/shared/lib/utils'
 
-/**
- * The key of a shortcut, shown in a button (« Noter un échange L »). Screen readers skip it: the button names its
- * shortcut with `aria-keyshortcuts`.
- */
+/** Screen readers skip it: the button names its shortcut with `aria-keyshortcuts`. */
 function Kbd({ className, ...props }: React.ComponentProps<'kbd'>) {
   return (
     <kbd

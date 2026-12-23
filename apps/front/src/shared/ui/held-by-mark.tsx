@@ -5,11 +5,7 @@ import { Badge } from './badge'
 
 type Holder = components['schemas']['HolderResource']
 
-/**
- * « À rattacher · détenu par Camille Martin » on a contact to attach that a colleague holds. Only that colleague deals
- * with the contact until they attach them (ADR 0146), so the mark warns before a gesture is refused. A colleague
- * without a name is named by their email, and a colleague no longer known as « un autre membre ».
- */
+/** Only the holder deals with the contact until they attach them, so the mark warns before a gesture is refused (ADR 0146). */
 export function HeldByMark({ heldBy, className }: { heldBy: Holder; className?: string }) {
   const { t } = useTranslation()
   const name =

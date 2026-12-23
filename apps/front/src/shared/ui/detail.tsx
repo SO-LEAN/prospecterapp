@@ -4,13 +4,12 @@ import { EmptyValue } from './empty-value'
 type Props = {
   label: string
   children: ReactNode
-  /** What invites the member to give the value while it is empty, when its section offers to edit it. */
+  /** Shown while the value is empty, when its section offers to edit it. */
   invitation?: string
   /** The editor's field that the invitation puts the cursor in. */
   field?: string
 }
 
-/** One labelled value of a section. */
 export function Detail({ label, children, invitation, field }: Props) {
   return (
     <div className="grid grid-cols-[8rem_1fr] gap-3 py-1">

@@ -3,10 +3,6 @@ import { cn } from '@/shared/lib/utils'
 
 type Props = { children: ReactNode; preview?: ReactNode }
 
-/**
- * A list and, once given, its preview: beside it on a wide screen, where the list keeps the whole width without a
- * preview; floating over the bottom of the list on a narrow screen, above the tab bar of a phone.
- */
 export function BesideTheList({ children, preview }: Props) {
   return (
     <div

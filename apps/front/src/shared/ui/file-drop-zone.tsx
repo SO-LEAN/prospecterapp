@@ -3,17 +3,15 @@ import { type DragEvent, useId, useState } from 'react'
 import { cn } from '@/shared/lib/utils'
 
 type Props = {
-  /** Receives the dropped or chosen files, several at once. */
   onFiles: (files: File[]) => void
-  /** The instruction before the file picker button: "Déposez des fichiers ici, ou". */
+  /** "Déposez des fichiers ici, ou". */
   invitation: string
-  /** The file picker button's label. */
   choose: string
   hint?: string
   disabled?: boolean
 }
 
-/** Takes files dropped on it or chosen with the system's file picker. Its button makes it reachable by keyboard. */
+/** Its button makes it reachable by keyboard. */
 export function FileDropZone({ onFiles, invitation, choose, hint, disabled = false }: Props) {
   const input = useId()
   const [dragging, setDragging] = useState(false)

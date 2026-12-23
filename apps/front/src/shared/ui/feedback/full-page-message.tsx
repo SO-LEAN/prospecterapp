@@ -8,7 +8,6 @@ type Props = {
   children?: ReactNode
 }
 
-/** A centered message for the states without the app shell: loading and fatal errors. */
 export function FullPageMessage({ title, description, loading = false, children }: Props) {
   return (
     <main className="grid min-h-dvh place-items-center bg-background p-6">

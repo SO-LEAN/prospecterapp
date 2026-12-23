@@ -7,7 +7,7 @@ type Title = components['schemas']['ContactResource']['title']
 
 const MARKS = { ms: Venus, mr: Mars } as const
 
-/** A discreet mark beside a contact's name. It says Madame or Monsieur on hover and to a screen reader. Nothing shows when the title is unknown. */
+/** Nothing shows when the title is unknown. */
 export function TitleMark({ title }: { title: Title }) {
   const { t } = useTranslation()
 
