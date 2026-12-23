@@ -8,10 +8,7 @@ use Prospecter\Core\Prospecting\Domain\Exception\WebsiteAlreadyUsed;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
 
-/**
- * A web domain is one organization in an account's prospecting base. Other accounts may prospect it too. The rule
- * covers the whole base, out of one organization's reach.
- */
+/** The rule covers the account's whole prospecting base, which no single organization reaches (ADR 0039). */
 final readonly class WebsiteUniqueness
 {
     public function __construct(private OrganizationRepository $organizations)

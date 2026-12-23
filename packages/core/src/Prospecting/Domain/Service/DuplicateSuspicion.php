@@ -8,10 +8,7 @@ use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
 
-/**
- * The organizations in an account's prospecting base that an organization resembles by its name and its city. The rule
- * covers the whole base, out of one organization's reach.
- */
+/** The rule covers the account's whole prospecting base, which no single organization reaches (ADR 0039). */
 final readonly class DuplicateSuspicion
 {
     public function __construct(private OrganizationRepository $organizations)

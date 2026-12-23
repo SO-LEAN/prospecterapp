@@ -13,10 +13,7 @@ use Prospecter\Core\Prospecting\Domain\Model\Fingerprinted;
 use Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * An account logs an exchange once. Prospecter recognizes it by its fingerprint, whoever logged it first. The rule
- * covers the whole base, out of one exchange's reach (ADR 0166).
- */
+/** The rule covers the account's whole base, which no single exchange reaches (ADR 0039, 0166). */
 final readonly class NotedOnce
 {
     public function __construct(private ExchangeRepository $exchanges)
@@ -24,8 +21,6 @@ final readonly class NotedOnce
     }
 
     /**
-     * Checks an exchange that an AI or an import logs.
-     *
      * @throws ExchangeAlreadyNoted|ExchangeErasedBefore
      */
     public function ensureFirst(Exchange $exchange): void
@@ -39,10 +34,6 @@ final readonly class NotedOnce
     }
 
     /**
-     * The exchange logged first under this fingerprint. An AI logs a campaign's sending, and this check comes before
-     * Prospecting asks for the campaign's recipient: the exchange may become the recipient's exchange (ADR 0195). An
-     * erased exchange is never logged again.
-     *
      * @throws ExchangeErasedBefore
      */
     public function keptUnder(AccountId $accountId, ExchangeFingerprint $fingerprint): ?ExchangeId
@@ -56,10 +47,6 @@ final readonly class NotedOnce
         return $noted?->exchange;
     }
 
-    /**
-     * Checks an exchange that a member logs by hand, and never refuses it. When the exchange was logged before, it
-     * leaves its fingerprint to the exchange logged first.
-     */
     public function fingerprintUnlessNotedBefore(Exchange $exchange): void
     {
         if (null !== $this->notedBefore($exchange)) {

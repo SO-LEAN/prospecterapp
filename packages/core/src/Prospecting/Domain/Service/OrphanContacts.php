@@ -10,10 +10,7 @@ use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * A contact is never alone (ADR 0042). Among the contacts an organization lets go, this finds those that no other
- * organization of the account names. The rule covers the whole prospecting base, out of one organization's reach.
- */
+/** The rule covers the account's whole prospecting base, which no single organization reaches (ADR 0039, 0042). */
 final readonly class OrphanContacts
 {
     public function __construct(private OrganizationRepository $organizations)
