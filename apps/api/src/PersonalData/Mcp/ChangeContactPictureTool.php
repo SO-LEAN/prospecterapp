@@ -18,10 +18,6 @@ use Prospecter\Core\PersonalData\Application\Person\ChangePersonPicture\ChangePe
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\File\File;
 
-/**
- * `POST /api/contacts/{id}/picture`, for an AI (ADR 0163). The AI gives the image's web address, and Prospecter
- * downloads the image. The screen sends the file instead (ADR 0168).
- */
 #[Adapts('api_contacts_change_picture')]
 final readonly class ChangeContactPictureTool
 {
