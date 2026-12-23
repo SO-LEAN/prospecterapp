@@ -10,13 +10,6 @@ use Aws\Sqs\SqsClient;
 use Bref\Context\Context;
 use Psr\Clock\ClockInterface;
 
-/**
- * The SQS queue that keeps the events the worker could not apply, for 14 days, without a consumer. It holds the
- * events that Lambda gave up on after its retries, through the worker's failure destination. It also holds the events
- * that the worker refused itself. Both share one envelope (`requestPayload` is what the invocation received). It also
- * holds the events that a rule of the bus could not deliver, with the error in the message's attributes.
- * app:integration:redrive sends them all again.
- */
 final readonly class IntegrationFailures
 {
     public const string REFUSED = 'Refused';
@@ -32,7 +25,7 @@ final readonly class IntegrationFailures
     }
 
     /**
-     * Keeps an invocation that the worker refused or the local stack gave up on, as Lambda keeps one it gave up on.
+     * In the envelope Lambda writes for an invocation it gave up on.
      */
     public function keep(mixed $invocation, \Throwable $refusal, Context $context, string $condition = self::REFUSED): void
     {

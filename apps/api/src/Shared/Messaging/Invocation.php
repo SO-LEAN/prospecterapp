@@ -6,10 +6,6 @@ namespace App\Shared\Messaging;
 
 use App\Shared\Typed;
 
-/**
- * What a subscription's rule sends the worker, through its input transformer: the subscription's name, and the event
- * as it travelled, `{"subscription", "source", "detailType", "detail"}`.
- */
 final readonly class Invocation
 {
     private const array FIELDS = ['subscription', 'source', 'detailType', 'detail'];

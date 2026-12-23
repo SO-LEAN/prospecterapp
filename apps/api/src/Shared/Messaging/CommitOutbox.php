@@ -12,12 +12,9 @@ use Psr\Clock\ClockInterface;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
- * The events that the open unit of work publishes, delivered through the outbox. The outermost commit writes them
- * with what it changes, in one outbox item in the table of the use case's context. This class builds its put itself
- * from the table names, not through a `Table`: a table depends on the unit of work, which depends on the outbox.
- * When the commit publishes the same event again (the same source, type and payload), it keeps the event once. For
- * example, an aggregate's facts are published for each of its domain events (ADR 0099). Each extra event would be
- * one more reaction for the worker.
+ * It builds its put from the table names, not through a `Table`: a table depends on the unit of work, which
+ * depends on the outbox. It keeps an event published twice in a commit once, because an aggregate's facts are
+ * published for each of its domain events (ADR 0099).
  */
 final class CommitOutbox implements ResetInterface
 {

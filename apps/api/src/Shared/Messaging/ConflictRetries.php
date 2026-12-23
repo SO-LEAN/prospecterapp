@@ -7,10 +7,6 @@ namespace App\Shared\Messaging;
 use App\Shared\Persistence\ConditionFailed;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * Applies a reaction's command again when a condition without a refusal, or another transaction on the same items,
- * cancels its transaction. It retries three times at most, after a short random wait (ADR 0104).
- */
 final readonly class ConflictRetries
 {
     private const int RETRIES_OF_A_CONFLICT = 3;

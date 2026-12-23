@@ -12,9 +12,6 @@ use Prospecter\Core\PersonalData\Contract\Event as PersonalData;
 use Prospecter\Core\Prospecting\Contract\Event as Prospecting;
 use Prospecter\Core\Sales\Contract\Event as Sales;
 
-/**
- * The integration events each context publishes in its Contract (ADR 0046, 0047).
- */
 final readonly class IntegrationEventTypes extends EventTypes
 {
     protected const array TYPES = [

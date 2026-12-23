@@ -12,17 +12,8 @@ use Aws\DynamoDb\Marshaler;
 use Psr\Clock\ClockInterface;
 
 /**
- * The events that a subscription applied, so that an event delivered twice is applied once. Each event gets an item
- * in the table of the subscription's context. The item is written with what the reaction writes, all or nothing, on
- * the condition that it does not exist yet. A reaction that fails writes none. The table forgets the item 15 days
- * later. That is longer than an event may wait (6 hours in the worker, a day of EventBridge retries, 14 days in the
- * failures).
- *
- * A reaction that sends one command per aggregate keeps an item per command, so that an event delivered again skips
- * the commands already applied and runs the others (ADR 0243).
- *
- * PK `INBOX#<subscription>`, SK `<eventId>`, or `<eventId>#<aggregateId>` for a command per aggregate, `receivedAt`
- * the time it was applied, `expiresAt` the epoch at which the table forgets it.
+ * The table forgets an item 15 days later, longer than an event may wait: 6 hours in the worker, a day of
+ * EventBridge retries, 14 days in the failures (ADR 0102).
  */
 final readonly class Inbox
 {
@@ -41,10 +32,6 @@ final readonly class Inbox
     ) {
     }
 
-    /**
-     * Keeps the event, or the command it sends for one aggregate, in the subscription's inbox, within the open unit of
-     * work.
-     */
     public function receive(Subscription $subscription, TransportedEvent $event, CommandToSend $command): void
     {
         $table = $this->tables[$subscription->context] ?? throw new \LogicException(sprintf('No table keeps the inbox of the context %s', $subscription->context));

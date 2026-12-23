@@ -7,10 +7,6 @@ namespace App\Shared\Messaging;
 use App\Shared\Identities;
 use App\Shared\Typed;
 
-/**
- * Encodes an event for transport, and decodes it back. Domain events and integration events work alike: only their
- * lists differ. Their sources tell them apart when they have the same name.
- */
 final readonly class EventCodec
 {
     public function __construct(

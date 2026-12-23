@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Shared\Messaging;
 
 /**
- * The classes of the events that may travel, keyed by source and detail-type. The detail-type names the contract's
- * version, so that an event may change without breaking the readers of its former version.
+ * The detail-type names the contract's version, so that an event may change without breaking the readers of
+ * its former version.
  */
 abstract readonly class EventTypes
 {

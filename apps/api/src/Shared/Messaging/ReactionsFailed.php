@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\Shared\Messaging;
 
 /**
- * Several commands of one reaction failed, each for its own aggregate (ADR 0243). The worker ran every command first:
- * those that succeeded are in their inbox, and another attempt runs only the others.
+ * Those that succeeded are in their inbox, so another attempt runs only the others (ADR 0243).
  */
 final class ReactionsFailed extends \RuntimeException
 {

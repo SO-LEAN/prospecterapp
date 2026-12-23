@@ -9,11 +9,7 @@ use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
- * The one adapter of the policies (ADR 0203): it gives the event to the policy, then sends each command the policy
- * returns to the command bus, through the command handlers' decorators. A policy that changes several aggregates
- * returns one command per aggregate, keyed by the aggregate's identity (ADR 0243). A failure comes back as the handler
- * threw it, so that the worker sorts it: it applies a conflict again, keeps a refusal among the failures, and throws
- * the rest.
+ * A failure comes back as the handler threw it, so that the worker sorts it (ADR 0203).
  */
 final readonly class PolicyReaction implements Reaction
 {

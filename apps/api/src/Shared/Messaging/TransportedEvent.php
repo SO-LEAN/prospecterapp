@@ -7,11 +7,6 @@ namespace App\Shared\Messaging;
 use App\Shared\Typed;
 
 /**
- * An event as it travels, in the shape of an EventBridge event. Its source is `prospecter.<context>` for an
- * integration event, and `prospecter.<context>.internal` for a domain event. Its detail-type is the class's short
- * name and the contract's version. Its detail holds this publication's id, its time, its cause, and the event as
- * plain data.
- *
  * @phpstan-type Detail array{eventId: string, occurredAt: string, correlationId: string, causationId: ?string, depth: int, payload: array<string, mixed>}
  */
 final readonly class TransportedEvent
@@ -31,9 +26,6 @@ final readonly class TransportedEvent
     ) {
     }
 
-    /**
-     * An EventBridge event, untyped as JSON decodes it.
-     */
     public static function fromEventBridge(mixed $event): self
     {
         $event = Typed::document($event);
@@ -49,9 +41,6 @@ final readonly class TransportedEvent
         return ['source' => $this->source, 'detail-type' => $this->detailType, 'detail' => $this->detail()];
     }
 
-    /**
-     * An outbox item's entry, untyped as JSON decodes it.
-     */
     public static function fromOutbox(mixed $entry): self
     {
         $entry = Typed::document($entry);
@@ -76,9 +65,6 @@ final readonly class TransportedEvent
         return explode('.', $this->source)[1];
     }
 
-    /**
-     * The cause of what a reaction to this event publishes: this event, one level deeper.
-     */
     public function causeOfAReaction(): Cause
     {
         return new Cause($this->correlationId, $this->eventId, $this->depth + 1);

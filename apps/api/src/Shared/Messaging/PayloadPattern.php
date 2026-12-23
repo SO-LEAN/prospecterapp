@@ -7,10 +7,8 @@ namespace App\Shared\Messaging;
 use App\Shared\Typed;
 
 /**
- * The payloads that a subscription listens to (`payload` in `config/subscriptions.json`). It is an EventBridge
- * pattern on the detail's payload, which the subscription's bus rule puts under `detail.payload` (ADR 0127). The
- * `sync` delivery reads it the way EventBridge does, for the part of the grammar that the subscriptions use: a field
- * and the values it may hold, all fields matching, and `$or` between patterns.
+ * The `sync` delivery reads EventBridge's pattern for the part of the grammar that the subscriptions use
+ * (ADR 0127).
  *
  * @see https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-create-pattern-operators.html
  */
