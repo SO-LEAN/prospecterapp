@@ -9,8 +9,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * The provider refused the push for good. The holder decides whether to push the exchange again. The event carries the
- * reason its entry keeps. A refusal recorded before it carried one is read back without a reason (ADR 0242).
+ * A refusal recorded before the event carried a reason has none (ADR 0242).
  */
 final readonly class PushRefused extends CalendarEntryEvent
 {
