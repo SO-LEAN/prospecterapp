@@ -11,8 +11,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * When an administrator removes a member, each of the member's connections is cut, and its access revoked at the
- * provider (ADR 0075), one command per connection (ADR 0243). A member without a connection leaves nothing to do.
+ * One command per connection, so that each command changes one connection (ADR 0243).
  */
 final readonly class DisconnectRemovedMemberPolicy implements Policy
 {
