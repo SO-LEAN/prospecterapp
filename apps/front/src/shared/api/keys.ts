@@ -1,7 +1,3 @@
-/**
- * The query key prefixes that several features share (openapi-react-query keys are [method, path, params]).
- * Invalidating a prefix marks every matching query stale. Only the displayed ones refetch.
- */
 export const queryKeys = {
   dashboard: ['get', '/api/dashboard'],
   organizationList: ['get', '/api/organizations'],

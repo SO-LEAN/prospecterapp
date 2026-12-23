@@ -2,11 +2,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import { queryKeys } from './keys'
 import { readAgainAfterTheReactions } from './reactions'
 
-/**
- * A temperature comes from the follow-up, which the reactions to a held exchange or to an opportunity compute again.
- * So the sheets and the lists that show the organizations' and the contacts' temperatures are read again at once, and
- * again once the reactions ran.
- */
+/** The reactions to a held exchange or to an opportunity compute the temperatures again. */
 export function readTheTemperaturesAgain(queryClient: QueryClient) {
   readAgainAfterTheReactions(
     queryClient,

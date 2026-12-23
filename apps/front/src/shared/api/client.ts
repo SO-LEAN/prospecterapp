@@ -8,10 +8,6 @@ import type { paths } from './schema'
 
 const retried = new WeakSet<Request>()
 
-/**
- * Adds the access token, and the member whose place the super administrator takes, if any. On a 401, it renews the
- * token once before it sends the member to sign in again.
- */
 const authentication: Middleware = {
   async onRequest({ request }) {
     const token = await session.accessToken()
@@ -41,9 +37,7 @@ const authentication: Middleware = {
   },
 }
 
-/** The typed fetch client, generated from the API's OpenAPI contract (`pnpm api:types`). */
 export const fetchClient = createFetchClient<paths>({ baseUrl: env.apiUrl })
 fetchClient.use(authentication)
 
-/** TanStack Query bindings: `api.useQuery('get', '/api/me')`, `api.queryOptions(...)`, `api.useMutation(...)`. */
 export const api = createQueryClient(fetchClient)
