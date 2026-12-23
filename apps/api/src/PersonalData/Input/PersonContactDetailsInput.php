@@ -7,9 +7,6 @@ namespace App\PersonalData\Input;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * A person's contact details: an email, a phone number, a language, and their links to outside tools.
- */
 final readonly class PersonContactDetailsInput
 {
     public function __construct(
