@@ -21,9 +21,6 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * The members in the Accounts table (ADR 0048). Each member is a document under `MEMBER#<id>` / `MEMBER`.
- */
 final readonly class DynamoMemberRepository implements MemberRepository
 {
     public function __construct(#[Target] private Table $accountsTable)
@@ -66,10 +63,6 @@ final readonly class DynamoMemberRepository implements MemberRepository
     }
 
     /**
-     * The safety net of `AccountAdministrators` (ADR 0039): a member whose roles change, who is removed or who comes
-     * back moves their account's roles item to its next revision, on condition that it is still at the revision the
-     * unit read. Two such changes in one account that read the same revision cannot both commit.
-     *
      * @param array<string, mixed> $document
      *
      * @return list<Write>
@@ -104,19 +97,12 @@ final readonly class DynamoMemberRepository implements MemberRepository
         return null !== ($document['removedAt'] ?? null);
     }
 
-    /**
-     * Reads the account's roles item, which the open unit then locks on the revision read (ADR 0181).
-     *
-     * @return array<string, mixed>|null
-     */
+    /** @return array<string, mixed>|null */
     private function rolesOf(string $account): ?array
     {
         return $this->accountsTable->item(AccountsKeys::membersOf($account), AccountsKeys::ROLES);
     }
 
-    /**
-     * The open unit then commits only while no other role change moved the item it read (ADR 0181).
-     */
     private function lockTheRolesOf(string $account): void
     {
         $this->rolesOf($account);
@@ -140,10 +126,6 @@ final readonly class DynamoMemberRepository implements MemberRepository
         return $member->value !== $document['id'] && in_array(Role::Admin->value, Typed::strings($document['roles']), true);
     }
 
-    /**
-     * Writes every member's item again, with the key that lists them in their account, for the members saved before
-     * it. A removed member stays out of the listing. It returns how many it wrote.
-     */
     public function writeTheKeysAgain(): int
     {
         $items = $this->accountsTable->scan(AccountsKeys::MEMBER.'#');
@@ -153,8 +135,6 @@ final readonly class DynamoMemberRepository implements MemberRepository
     }
 
     /**
-     * A removed member keeps their item, without the key that lists them in their account (ADR 0075).
-     *
      * @param array<string, mixed> $document
      *
      * @return array{PK: string, SK: string, ...}

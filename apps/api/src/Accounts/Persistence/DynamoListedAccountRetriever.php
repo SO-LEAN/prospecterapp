@@ -12,10 +12,6 @@ use Prospecter\Core\Accounts\Application\Account\ListedAccount;
 use Prospecter\Core\Accounts\Application\Port\ListedAccountRetriever;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the accounts in the `ACCOUNT#<id>` / `ACCOUNT` items that `DynamoAccountRepository` writes, as `GSI1` lists
- * them under `ACCOUNTS`, the newest first. It does not restore the accounts (ADR 0088).
- */
 final readonly class DynamoListedAccountRetriever implements ListedAccountRetriever
 {
     public function __construct(#[Target] private Table $accountsTable)

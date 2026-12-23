@@ -13,10 +13,6 @@ use Prospecter\Core\Accounts\Domain\Exception\UnknownSignUp;
 use Prospecter\Core\Accounts\Domain\Model\SignUpId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads a sign-up in its item (`SIGN_UP#<id>` / `SIGN_UP`) that `DynamoSignUpRepository` writes. It does not restore
- * the sign-up (ADR 0088).
- */
 final readonly class DynamoMySignUpRetriever implements MySignUpRetriever
 {
     public function __construct(#[Target] private Table $accountsTable)

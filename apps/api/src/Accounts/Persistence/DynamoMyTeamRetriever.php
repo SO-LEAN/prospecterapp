@@ -14,11 +14,6 @@ use Prospecter\Core\Accounts\Domain\Port\SecondFactors;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads my account's members in the `MEMBER#<id>` / `MEMBER` items that `DynamoMemberRepository` writes. `GSI1` lists
- * them in their account (`MEMBERS#<account>`) by their ids, which are ordered by time. It does not restore the members
- * (ADR 0088). Authentication tells whether each member turned a second factor on.
- */
 final readonly class DynamoMyTeamRetriever implements MyTeamRetriever
 {
     public function __construct(#[Target] private Table $accountsTable, private SecondFactors $secondFactors)

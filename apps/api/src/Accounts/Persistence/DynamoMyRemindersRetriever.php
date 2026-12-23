@@ -12,10 +12,6 @@ use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the reminders in the member's item (`MEMBER#<id>` / `MEMBER`) that `DynamoMemberRepository` writes. It does
- * not restore the member (ADR 0088).
- */
 final readonly class DynamoMyRemindersRetriever implements MyRemindersRetriever
 {
     public function __construct(#[Target] private Table $accountsTable)
