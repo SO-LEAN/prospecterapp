@@ -16,11 +16,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Composes a slice of the organizations the map cannot place (ADR 0217, 0241): Reporting counts them, as the
- * dashboard does, and Prospecting lists them. Each context answers its own query, side by side. The endpoint and the
- * MCP tool answer with it.
- */
 final readonly class OrganizationsToLocateComposition
 {
     public function __construct(

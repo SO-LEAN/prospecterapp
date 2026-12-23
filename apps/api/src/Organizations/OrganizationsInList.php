@@ -9,10 +9,6 @@ use App\Organizations\Resource\OrganizationInListResource;
 use App\Organizations\Resource\TagsOfOrganizationResource;
 use App\Prospecting\Resource\OrganizationSummaryResource;
 
-/**
- * A part of the compositions that show organizations in a list (ADR 0217). Prospecting sums them up, and Campaigns
- * gives the tags each one carries, in one batch, joined by the organizations' ids.
- */
 final readonly class OrganizationsInList
 {
     public function __construct(private TagsOfOrganizations $tagsOfOrganizations)

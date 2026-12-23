@@ -20,14 +20,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Composes a slice of the organizations a member's account prospects (ADR 0217). A search finds them by the beginning
- * of their corporate name, email or city, or of their contacts' names. They come in the order asked for. For a text,
- * PersonalData first gives the persons it finds by name, as the member reads them. Prospecting then finds and sums up
- * the organizations, by their own keys and among those that name these persons. Campaigns gives the tags each one
- * carries. PersonalData names the contacts the search found. The parts are joined by the organizations' and the
- * persons' ids. The endpoint and the MCP tool answer with it.
- */
 final readonly class OrganizationSearchComposition
 {
     public function __construct(
