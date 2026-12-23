@@ -19,10 +19,7 @@ use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 
 /**
- * Runs the MCP server's tools. A refusal becomes the tool's error. Its text is the problem that the adapted endpoint
- * would answer (a refusal, a denied access, an unreachable service), or its arguments' violations (ADR 0163). So the AI
- * reads why, as the SPA does. An unreachable service is logged with its cause, as for the SPA. Any other exception
- * stays a failure.
+ * The AI reads why, as the SPA does (ADR 0163).
  */
 final readonly class RefusingTools implements ReferenceHandlerInterface
 {
@@ -48,7 +45,7 @@ final readonly class RefusingTools implements ReferenceHandlerInterface
     }
 
     /**
-     * Logs the cause as Symfony does before the SPA's 503 (`ServiceUnavailableListener`). Only the logs show the cause.
+     * Only the logs show the cause.
      */
     private function logTheCauseOfAServiceOutOfReach(\Throwable $failure): void
     {

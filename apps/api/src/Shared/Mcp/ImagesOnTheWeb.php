@@ -10,8 +10,7 @@ use Symfony\Component\Validator\Exception\ValidationFailedException;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 /**
- * The images an AI gives by their web address. They are downloaded as the screen sends them (ADR 0168): 2 MB at most,
- * in JPEG, PNG or WebP. Any other image is refused, as the screen's image would be.
+ * ADR 0168.
  */
 final readonly class ImagesOnTheWeb
 {
@@ -22,11 +21,11 @@ final readonly class ImagesOnTheWeb
     /**
      * @template TResult
      *
-     * @param \Closure(File): TResult $use what to do with the image, which is kept until then (the commands run within the request)
+     * @param \Closure(File): TResult $use
      *
      * @return TResult
      *
-     * @throws ValidationFailedException when the image is unreachable, or when Prospecter does not accept it
+     * @throws ValidationFailedException
      */
     public function whileDownloaded(WebAddressInput $address, \Closure $use): mixed
     {

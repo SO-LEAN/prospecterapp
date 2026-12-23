@@ -15,9 +15,7 @@ use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * The files an AI gives by their web address. They are downloaded in place of the files the screen sends (ADR 0168).
- * The download never reaches a private network (the given client sees to that). It lasts 5 seconds at most, follows no
- * redirect, and stops at the size the screen accepts. The downloaded file is removed once used.
+ * ADR 0168.
  */
 final readonly class FilesOnTheWeb
 {
@@ -33,11 +31,11 @@ final readonly class FilesOnTheWeb
     /**
      * @template TResult
      *
-     * @param \Closure(File): TResult $use what to do with the file, which is named with its type's extension and kept until then (the commands run within the request)
+     * @param \Closure(File): TResult $use the commands run within the request, so the file is kept until then
      *
      * @return TResult
      *
-     * @throws ValidationFailedException when the file is unreachable, or larger than the allowed bytes
+     * @throws ValidationFailedException
      */
     public function whileDownloaded(WebAddressInput $address, int $heaviest, \Closure $use): mixed
     {
@@ -70,8 +68,7 @@ final readonly class FilesOnTheWeb
     }
 
     /**
-     * Why the download failed. It says so when the file is behind a sign-in, or behind a redirect, which may lead to
-     * one. The AI then knows to give an address served to anyone, because Prospecter signs in nowhere for its member.
+     * Prospecter signs in nowhere for its member: the AI must give an address served to anyone.
      */
     private static function why(ExceptionInterface $failure): string
     {
@@ -88,7 +85,7 @@ final readonly class FilesOnTheWeb
     }
 
     /**
-     * Names the file with its type's extension, as the storage keeps it.
+     * The storage keeps the file with its type's extension.
      */
     private static function named(File $file): File
     {
