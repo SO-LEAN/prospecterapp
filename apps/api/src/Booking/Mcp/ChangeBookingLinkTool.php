@@ -10,9 +10,6 @@ use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Booking\Application\BookingPage\ChangeBookingLink\ChangeBookingLink;
 
-/**
- * `POST /api/me/booking-page/link`, for an AI (ADR 0163).
- */
 #[Adapts('api_booking_page_change_link')]
 final readonly class ChangeBookingLinkTool
 {

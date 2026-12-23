@@ -9,9 +9,6 @@ use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Booking\Application\BookingPage\CloseBooking\CloseBooking;
 
-/**
- * `DELETE /api/me/booking-page/opening`, for an AI (ADR 0163). The AI asks its member before it calls the tool.
- */
 #[Adapts('api_booking_page_close')]
 final readonly class CloseBookingTool
 {

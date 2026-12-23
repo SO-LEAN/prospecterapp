@@ -10,9 +10,6 @@ use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Booking\Application\BookingPage\ChooseSlotDuration\ChooseSlotDuration;
 
-/**
- * `PATCH /api/me/booking-page/slot-duration`, for an AI (ADR 0163).
- */
 #[Adapts('api_booking_page_choose_slot_duration')]
 final readonly class ChooseSlotDurationTool
 {
