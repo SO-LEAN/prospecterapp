@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Organization\StartProspecting;
 
-/**
- * Enters an organization in the account's prospecting base, under the identity that the client gives it. `byAnAI` is
- * true when an AI enters it on the prospector's behalf.
- */
 final readonly class StartProspecting
 {
     public function __construct(
@@ -26,7 +22,7 @@ final readonly class StartProspecting
         public ?string $observations,
         public ?string $holdingId,
         public \DateTimeImmutable $executedAt,
-        /** @var list<string> the addresses of its links */
+        /** @var list<string> */
         public array $links = [],
         public ?string $website = null,
         public bool $byAnAI = false,

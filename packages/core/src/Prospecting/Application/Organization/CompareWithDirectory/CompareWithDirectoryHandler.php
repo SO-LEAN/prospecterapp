@@ -65,17 +65,11 @@ final readonly class CompareWithDirectoryHandler implements QueryHandler
         ]));
     }
 
-    /**
-     * Null when the directory gives nothing to take.
-     */
     private static function compared(string $field, ?string $inProspecter, ?string $inDirectory): ?ComparedField
     {
         return null === $inDirectory ? null : new ComparedField($field, $inProspecter, $inDirectory, Difference::between($inProspecter, $inDirectory)->value);
     }
 
-    /**
-     * An address on one line, without its country. Null when it has no part.
-     */
     private static function lineOf(Address $address): ?string
     {
         $line = (string) new Address($address->street, $address->postalCode, $address->city);

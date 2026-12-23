@@ -7,9 +7,6 @@ namespace Prospecter\Core\Prospecting\Application\Organization;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\FoundOrganization;
 use Prospecter\Core\Prospecting\Contract\Service\NameOrganizations\OrganizationNameResponse;
 
-/**
- * The organizations an account prospects among those asked, in the order asked, as another context names them.
- */
 final readonly class NamedOrganizations
 {
     /**

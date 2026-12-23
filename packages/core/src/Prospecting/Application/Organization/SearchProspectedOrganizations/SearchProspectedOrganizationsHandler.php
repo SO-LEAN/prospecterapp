@@ -20,12 +20,6 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Prospecter\Core\SharedKernel\Domain\Search\SearchKey;
 use Prospecter\Core\SharedKernel\Domain\Search\Slice;
 
-/**
- * Lists the newest organizations first from their own index. A search finds them by their own keys and by the
- * persons PersonalData found by their name, among the organizations' contacts. Another order, the organizations without a next step, or
- * those with given prospecting statuses or temperatures, come from the account's follow-ups, filtered, ordered and
- * sliced in memory. Then the organizations are read by their keys.
- */
 final readonly class SearchProspectedOrganizationsHandler implements QueryHandler
 {
     public function __construct(
@@ -61,8 +55,6 @@ final readonly class SearchProspectedOrganizationsHandler implements QueryHandle
     }
 
     /**
-     * The persons found by their name, grouped by the organizations of the account that name them.
-     *
      * @param list<string> $personIds
      *
      * @return array<string, list<string>> the contacts' ids, by organization id
@@ -82,8 +74,6 @@ final readonly class SearchProspectedOrganizationsHandler implements QueryHandle
     }
 
     /**
-     * The organizations the search finds by their own keys, and those whose contacts it finds.
-     *
      * @param list<int|string> $namingAContactFound
      *
      * @return list<OrganizationId>
@@ -96,7 +86,7 @@ final readonly class SearchProspectedOrganizationsHandler implements QueryHandle
     }
 
     /**
-     * The newest first: their ids are UUID v7, ordered by their creation.
+     * Their ids are UUID v7, which order them by their creation.
      *
      * @param list<OrganizationId> $organizations
      *
@@ -150,8 +140,6 @@ final readonly class SearchProspectedOrganizationsHandler implements QueryHandle
     }
 
     /**
-     * The organizations that follow the cursor's in the ordered list. A cursor no longer listed ends the list.
-     *
      * @param list<OrganizationId> $organizations
      */
     private function sliceOf(AccountId $accountId, array $organizations, ?string $after, int $max): FoundOrganizationPage

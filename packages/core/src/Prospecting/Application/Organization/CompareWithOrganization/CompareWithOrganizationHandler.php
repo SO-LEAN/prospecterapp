@@ -11,8 +11,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Application\Response\Comparison;
 
 /**
- * Restores the organization from its repository and asks it to apply the rule its completion follows. So the
- * answer and the write never differ (ADR 0177).
+ * The organization applies its completion's rule itself, so the answer and the write never differ (ADR 0177).
  */
 final readonly class CompareWithOrganizationHandler implements QueryHandler
 {

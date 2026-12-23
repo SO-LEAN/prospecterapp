@@ -6,10 +6,6 @@ namespace Prospecter\Core\Prospecting\Application\Organization\SearchProspectedO
 
 use Prospecter\Core\SharedKernel\Domain\Search\Slice;
 
-/**
- * A slice of the organizations an account prospects, as a list shows them. A search by tags counts every organization
- * it keeps.
- */
 final readonly class FoundOrganizationPage
 {
     /**
@@ -25,8 +21,6 @@ final readonly class FoundOrganizationPage
     }
 
     /**
-     * The same slice, its organizations replaced.
-     *
      * @param list<FoundOrganization> $organizations
      */
     public function with(array $organizations): self
@@ -34,9 +28,6 @@ final readonly class FoundOrganizationPage
         return new self($organizations, $this->next, $this->found);
     }
 
-    /**
-     * The same slice, with how many organizations the search keeps in all.
-     */
     public function counted(int $found): self
     {
         return new self($this->organizations, $this->next, $found);

@@ -12,10 +12,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Removes the organization alone. Its subsidiaries leave it through a reaction, one command per subsidiary
- * (DetachFromHoldingNoLongerProspected, ADR 0243).
- */
 final readonly class StopProspectingHandler implements CommandHandler
 {
     use PublishesEvents;

@@ -12,11 +12,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * A holding that is no longer prospected leaves its subsidiaries. The policy sends one command per subsidiary
- * (ADR 0243). A subsidiary erased, detached or attached to another holding since is left alone: it is neither saved
- * nor published.
- */
 final readonly class DetachFromHoldingNoLongerProspectedHandler implements CommandHandler
 {
     use PublishesEvents;

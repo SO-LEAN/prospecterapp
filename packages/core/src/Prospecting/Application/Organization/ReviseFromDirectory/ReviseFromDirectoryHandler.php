@@ -19,7 +19,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Prospecter\Core\SharedKernel\Domain\Location\Location;
 
 /**
- * Nothing chosen changes nothing, and saves nothing: a save would give the organization a new revision.
+ * Nothing chosen saves nothing, because a save would give the organization a new revision.
  */
 final readonly class ReviseFromDirectoryHandler implements CommandHandler
 {

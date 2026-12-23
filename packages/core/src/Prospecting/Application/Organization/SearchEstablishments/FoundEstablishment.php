@@ -7,10 +7,6 @@ namespace Prospecter\Core\Prospecting\Application\Organization\SearchEstablishme
 use Prospecter\Core\Prospecting\Domain\Model\Establishment;
 use Prospecter\Core\SharedKernel\Domain\Contact\Address;
 
-/**
- * An establishment that the directory proposes: its SIRET, its company's name, its address on one line and in its
- * parts (its street, postal code, city and country), its activity (its NAF code), and whether it has closed.
- */
 final readonly class FoundEstablishment
 {
     public function __construct(
@@ -34,7 +30,7 @@ final readonly class FoundEstablishment
     }
 
     /**
-     * Its street, postal code and city, without its country's code: nearly every establishment is in France.
+     * Without its country's code, because nearly every establishment is in France.
      */
     private static function lineOf(Address $address): string
     {

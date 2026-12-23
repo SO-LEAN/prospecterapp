@@ -7,10 +7,6 @@ namespace Prospecter\Core\Prospecting\Application\Organization;
 use Prospecter\Core\Prospecting\Domain\Rule\AccountOrganizations;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * The account that prospects each organization asked, with the organization's email. An unknown organization is
- * absent. It asks `AccountOrganizations` which of them an account prospects.
- */
 final readonly class OrganizationAccounts
 {
     /**
@@ -21,7 +17,7 @@ final readonly class OrganizationAccounts
     }
 
     /**
-     * @return list<string> the ids of the organizations the account prospects
+     * @return list<string> organization ids
      */
     #[\NoDiscard]
     public function prospectedBy(AccountId $account): array
@@ -30,8 +26,7 @@ final readonly class OrganizationAccounts
     }
 
     /**
-     * @return array<string, string|null> the email of each organization the account prospects, by the organization's
-     *                                    id; none for an organization without an email
+     * @return array<string, string|null> emails by organization id
      */
     #[\NoDiscard]
     public function emailsProspectedBy(AccountId $account): array
