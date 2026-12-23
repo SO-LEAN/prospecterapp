@@ -8,8 +8,8 @@ use App\Reporting\RebuildOfTheFigures;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Counts the demonstration's figures once a command has loaded it. That command is the only one to write, so the
- * rebuild it is given counts its first attempt without waiting for the worker, and waits only on a retry (ADR 0209).
+ * The loading command is the only one to write, so the rebuild counts its first attempt without waiting for the
+ * worker, and waits only on a retry (ADR 0209).
  */
 final readonly class DemoFigures
 {

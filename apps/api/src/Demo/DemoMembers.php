@@ -10,10 +10,7 @@ use App\SignIn\UserPool;
 use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
 
 /**
- * Gives a kept user pool the demonstration's members back (ADR 0052). It deletes the users and the clients added since,
- * and gives each demonstration member their login email and password back, with no authenticator app, so they sign in
- * with their password alone. A sign-out everywhere needs nothing: MiniStack revokes only the tokens issued before its
- * second. The demonstration's super administrator goes back into their group.
+ * A sign-out everywhere needs nothing: MiniStack revokes only the tokens issued before its second (ADR 0052).
  */
 final readonly class DemoMembers
 {

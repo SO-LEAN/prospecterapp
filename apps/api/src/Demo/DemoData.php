@@ -61,12 +61,8 @@ use Prospecter\Core\SharedKernel\Domain\Location\Location;
 use Symfony\Component\Clock\ClockInterface;
 
 /**
- * The data of the demonstration and of the API tests, made as the use cases make them (ADR 0048). It goes through the
- * domain and the repositories. Each aggregate then publishes what happened to it, so the other contexts react and the
- * search finds it. The data hold the account SOLEAN IT, its prospector Camille Martin, its assistant Louis Petit, a
- * newcomer whose profile is empty, and the super administrator Claire Rousseau (ADR 0262). They sign in with
- * DemoCredentials. The data also hold Babbage & Co, its contact Ada Lovelace and two exchanges with her. SOLEAN IT
- * connects to Google through its double's client. The ids are fixed, because the tests name them.
+ * It goes through the domain and the repositories, so that each aggregate publishes what happened to it: the
+ * other contexts react and the search finds it (ADR 0048).
  */
 final readonly class DemoData
 {
@@ -152,8 +148,7 @@ final readonly class DemoData
     }
 
     /**
-     * An organization that SOLEAN IT prospects, Babbage & Co, and its contact. A contact never comes alone (ADR 0042):
-     * Prospecting attaches it when PersonalData tells that it was collected.
+     * A contact never comes alone: Prospecting attaches it when PersonalData tells that it was collected (ADR 0042).
      */
     private function aContact(Account $account): void
     {
@@ -171,10 +166,8 @@ final readonly class DemoData
     }
 
     /**
-     * A person who took a video call with the prospector two days from now, before anyone knew who she works for. She
-     * is a contact to attach, and the prospector holds the meeting (ADR 0146). Her email is on Babbage & Co's domain.
-     * She exists on the stack only (`make db`): the tests start from the data of `load()`, which their expectations
-     * count.
+     * She is a contact to attach, and the prospector holds the meeting (ADR 0146). Her email is on Babbage & Co's
+     * domain. She exists only with `make db`, outside `load()`.
      */
     public function addAContactToAttach(): void
     {
@@ -201,9 +194,6 @@ final readonly class DemoData
         $this->publish($exchange);
     }
 
-    /**
-     * Publishes what happened to the aggregate, as a use case does.
-     */
     private function publish(ReleasesEvents $aggregate): void
     {
         $this->events->publish(...$aggregate->releaseEvents());
