@@ -10,10 +10,6 @@ use Prospecter\Core\Connectors\Domain\Port\AccountMembers;
 use Prospecter\Core\Connectors\Domain\Port\MemberFirstNames;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * The members who connect their accounts: what Accounts knows of them, and the first name they present themselves
- * with in PersonalData (ADR 0175, 0223).
- */
 final readonly class Members
 {
     public function __construct(
