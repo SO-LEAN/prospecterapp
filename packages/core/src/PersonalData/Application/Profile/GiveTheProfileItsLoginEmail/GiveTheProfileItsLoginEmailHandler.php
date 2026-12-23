@@ -12,11 +12,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Gives a member's profile the email the member signs in with, the only email a member has: once the member verified a
- * new one, and for the profiles collected before. A member without credentials yet, or whose login email another member
- * profile of the account holds, leaves the profile as it is.
- */
 final readonly class GiveTheProfileItsLoginEmailHandler implements CommandHandler
 {
     use PublishesEvents;

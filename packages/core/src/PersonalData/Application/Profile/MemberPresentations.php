@@ -8,10 +8,6 @@ use Prospecter\Core\PersonalData\Contract\Service\PresentMembers\MemberPresentat
 use Prospecter\Core\PersonalData\Domain\Model\Purpose;
 use Prospecter\Core\PersonalData\Domain\Rule;
 
-/**
- * The persons who exist among the ids asked, as they would present themselves. Only the members among them present
- * themselves (`Rule\MemberPresentation`).
- */
 final readonly class MemberPresentations
 {
     /**

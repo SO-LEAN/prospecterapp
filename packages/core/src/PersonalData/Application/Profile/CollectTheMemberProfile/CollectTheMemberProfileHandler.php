@@ -18,10 +18,6 @@ use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Collects the profile of a member registered in an account, with the email they sign in with when no other member
- * profile of the account holds it. The member fills in the rest (ADR 0031, 0075). A profile already collected stays as it is (ADR 0239).
- */
 final readonly class CollectTheMemberProfileHandler implements CommandHandler
 {
     use PublishesEvents;
