@@ -8,9 +8,6 @@ use Prospecter\Core\Accounts\Application\Account\OpenTheSignedUpAccount\OpenTheS
 use Prospecter\Core\Accounts\Domain\Event\SignUpAccepted;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When a super administrator accepts a sign-up, its account opens.
- */
 final readonly class OpenTheAcceptedAccountPolicy implements Policy
 {
     public function __invoke(SignUpAccepted $event): OpenTheSignedUpAccount

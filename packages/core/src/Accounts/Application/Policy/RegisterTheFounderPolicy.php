@@ -8,9 +8,6 @@ use Prospecter\Core\Accounts\Application\Member\RegisterTheFounder\RegisterTheFo
 use Prospecter\Core\Accounts\Domain\Event\AccountOpened;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When an account opens, its founder becomes its first member.
- */
 final readonly class RegisterTheFounderPolicy implements Policy
 {
     public function __invoke(AccountOpened $event): RegisterTheFounder
