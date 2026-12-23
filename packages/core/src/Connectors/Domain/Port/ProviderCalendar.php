@@ -13,10 +13,8 @@ use Prospecter\Core\Connectors\Domain\Model\ExchangeId;
 use Prospecter\Core\Connectors\Domain\Model\RefreshToken;
 
 /**
- * Port: the calendar « Prospecter » that the provider keeps for a member (ADR 0127). Connectors reaches it with the
- * member's token, through their account's client. The API implements this port. An event is identified by its
- * exchange, so an event put twice is still one event. A transient failure is thrown as it is, so that it is tried
- * again.
+ * An event is identified by its exchange, so an event put twice is still one event. A transient failure is thrown as
+ * it is, so that it is tried again.
  */
 interface ProviderCalendar
 {
@@ -38,15 +36,14 @@ interface ProviderCalendar
     public function put(ClientCredentials $client, RefreshToken $refreshToken, string $calendar, CalendarEvent $event): ?string;
 
     /**
-     * Removes the exchange's event. Does nothing when there is none.
+     * Does nothing when the exchange has no event.
      *
      * @throws AccessRevoked|CalendarGone|CalendarRefusedThePush
      */
     public function remove(ClientCredentials $client, RefreshToken $refreshToken, string $calendar, ExchangeId $exchange): void;
 
     /**
-     * Removes the exchange's event, and the provider tells its guest that it is cancelled. Does nothing when there is
-     * none.
+     * The provider tells the guest that the event is cancelled. Does nothing when the exchange has no event.
      *
      * @throws AccessRevoked|CalendarGone|CalendarRefusedThePush
      */
