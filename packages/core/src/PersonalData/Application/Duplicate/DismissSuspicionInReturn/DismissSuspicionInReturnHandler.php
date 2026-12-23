@@ -12,11 +12,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * A member checked that a contact is not a duplicate of another one. In return, the other contact is not a duplicate
- * of the first one either. When the contact was forgotten meanwhile, the command has nothing left to do. When the
- * contact knows it already, it records nothing.
- */
 final readonly class DismissSuspicionInReturnHandler implements CommandHandler
 {
     use PublishesEvents;
