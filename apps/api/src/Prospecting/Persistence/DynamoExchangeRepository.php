@@ -25,24 +25,6 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Stores the exchanges in Prospecting's table (ADR 0048, 0074, 0076):
- * - `EXCHANGE#<id>` / `EXCHANGE`: the exchange. `GSI1` lists it in its contact's timeline
- *   (`TIMELINE#<account>#<person>`) under its position. The position is the moment it happened and its id, and it is
- *   a slice's cursor. An exchange with the organization itself is in no contact's timeline.
- * - `EXCHANGES#<organization>` / `EXCHANGE#<id>`: an exchange kept for an organization, written with the exchange.
- *   `GSI1` lists it in the organization's timeline (`ORGANIZATION_TIMELINE#<organization>`) under the same position.
- *   While the exchange is to redact, `GSI2` also lists it among the organization's exchanges to redact
- *   (`TO_REDACT#<organization>`, ADR 0079), which are counted there.
- * - `AGENDA#<member>` / `EXCHANGE#<id>`: while the exchange is planned, it is in the agenda of the member who planned
- *   it. `GSI1` lists it (`AGENDA#<member>`) under the same position.
- * - `CALENDAR#<member>` / `EXCHANGE#<id>`: the exchange in its holder's calendar, whatever its status. The holder is
- *   the member who planned or logged it. `GSI1` lists it (`CALENDAR#<member>`) under the moment it happens, cancelled
- *   or not, then under its id.
- * `GSI2` lists the exchange among its account's exchanges (`ACCOUNT_EXCHANGES#<account>`, by its id). The exchange
- * carries its `revision`, which each save increments. It is the revision of its facts, which the aggregate does not
- * know. Its save and its removal also require the revision that their unit of work read (ADR 0181).
- */
 final readonly class DynamoExchangeRepository implements ExchangeRepository
 {
     public function __construct(#[Target] private Table $prospectingTable)
@@ -71,8 +53,7 @@ final readonly class DynamoExchangeRepository implements ExchangeRepository
     }
 
     /**
-     * A new exchange registers its fingerprint in its account, on condition that no other exchange registered it
-     * meanwhile. This condition is NotedOnce's safety net (ADR 0166). The registration outlives the exchange.
+     * The condition is NotedOnce's safety net (ADR 0166).
      *
      * @param array<string, mixed>|null $stored
      *
@@ -140,9 +121,8 @@ final readonly class DynamoExchangeRepository implements ExchangeRepository
     }
 
     /**
-     * An erased exchange's fingerprint keeps who erased it, so that nobody logs the exchange again (ADR 0166). The
-     * registration is written whole, in case the exchange was logged before it registered its fingerprint. It is never
-     * written over another exchange's registration.
+     * The registration is written whole, in case the exchange was logged before it registered its fingerprint
+     * (ADR 0166).
      *
      * @return list<Write>
      */
@@ -179,10 +159,6 @@ final readonly class DynamoExchangeRepository implements ExchangeRepository
         $this->prospectingTable->transact(array_map(fn (array $registration): Write => $this->prospectingTable->deleting(Typed::string($registration['PK']), Typed::string($registration['SK'])), $registrations));
     }
 
-    /**
-     * Reads the account's exchanges (GSI2), then restores those whose documents name the campaign. Only the operations
-     * need it, once per erased campaign.
-     */
     public function ofCampaign(AccountId $accountId, CampaignId $campaign): array
     {
         return $this->exchangesOf(array_values(array_filter(
@@ -192,10 +168,7 @@ final readonly class DynamoExchangeRepository implements ExchangeRepository
     }
 
     /**
-     * Writes again every exchange's item with its revision kept, its link in its holder's calendar, and its
-     * fingerprint's registration. A table written before the exchanges were listed by account, listed in calendars
-     * or fingerprinted (ADR 0166) needs this once. A stored exchange's registration holds only its fingerprint, so
-     * this writes over no erasure.
+     * A stored exchange's registration holds only its fingerprint, so this writes over no erasure (ADR 0166).
      */
     public function writeTheKeysAgain(): int
     {
@@ -236,9 +209,7 @@ final readonly class DynamoExchangeRepository implements ExchangeRepository
     }
 
     /**
-     * Returns the links to write and to delete, so that the exchange is kept for the document's organizations. Each
-     * link places the exchange at its moment in its organization's timeline, because a correction may move it. While
-     * the exchange is to redact, the link also lists it among its organization's exchanges to redact.
+     * Each link places the exchange at its moment in its organization's timeline, because a correction may move it.
      *
      * @param array<string, mixed> $document
      * @param list<string>         $storedKeptFor
@@ -265,9 +236,6 @@ final readonly class DynamoExchangeRepository implements ExchangeRepository
     }
 
     /**
-     * While the exchange is planned, it is in the agenda of the member who planned it, at its moment. The link is
-     * removed once the exchange is no longer planned.
-     *
      * @param array<string, mixed>      $document
      * @param array<string, mixed>|null $stored
      *
@@ -286,9 +254,6 @@ final readonly class DynamoExchangeRepository implements ExchangeRepository
     }
 
     /**
-     * Whatever its status, the exchange is in the calendar of the member who planned or logged it, at the moment it
-     * happens. A move or a correction moves it there too.
-     *
      * @param array<string, mixed> $document
      *
      * @return array{PK: string, SK: string, GSI1PK: string, GSI1SK: string}

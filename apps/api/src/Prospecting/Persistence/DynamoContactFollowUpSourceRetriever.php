@@ -15,9 +15,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * Reads the contact's timeline in `GSI1` (`TIMELINE#<account>#<contact>`), the latest first, slice after slice until
- * it finds a conversation. It keeps the exchanges since, that one included, or all of them without one. The index
- * is not read consistently, so it may lag behind a recent change. The exchanges' items are then read by their keys.
+ * `GSI1` is not read consistently, so it may lag behind a recent change.
  */
 final readonly class DynamoContactFollowUpSourceRetriever implements ContactFollowUpSourceRetriever
 {

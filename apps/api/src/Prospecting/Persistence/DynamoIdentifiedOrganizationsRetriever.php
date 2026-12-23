@@ -22,12 +22,6 @@ use Prospecter\Core\SharedKernel\Domain\Link\ExternalReference;
 use Prospecter\Core\SharedKernel\Domain\Search\SearchKey;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the account's organizations that some clues designate, from the reservations that
- * `DynamoOrganizationRepository` writes (`SIRET#`, `REFERENCE#`, `WEBSITE#`, `EMAIL#`), then their items in one
- * batch. When no key designates one, it finds those named alike through the search indexes (ADR 0071). It does not
- * restore the organizations (ADR 0088).
- */
 final readonly class DynamoIdentifiedOrganizationsRetriever implements IdentifiedOrganizationsRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable)
@@ -51,8 +45,6 @@ final readonly class DynamoIdentifiedOrganizationsRetriever implements Identifie
     }
 
     /**
-     * Reads the newest organizations that the search indexes find by the name's key, then their items in one batch.
-     *
      * @return list<NamedAlike>
      */
     private function namedAlike(AccountId $accountId, ?CorporateNameKey $nameKey): array
@@ -68,9 +60,7 @@ final readonly class DynamoIdentifiedOrganizationsRetriever implements Identifie
     }
 
     /**
-     * The ids of the organizations the keys designate, each one once, the surest key first.
-     *
-     * @return list<string>
+     * @return list<string> each one once, the surest key first
      */
     private function designatedBy(AccountId $accountId, Keys $keys): array
     {

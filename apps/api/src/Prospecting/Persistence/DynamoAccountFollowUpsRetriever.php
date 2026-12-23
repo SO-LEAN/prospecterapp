@@ -13,10 +13,6 @@ use Prospecter\Core\Prospecting\Application\Port\AccountFollowUpsRetriever;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the account's follow-ups from `FOLLOW_UPS#<account>` in one query, then their organizations' items in
- * `BatchGetItem`s, keeping the names of those `GSI1` still lists in the account. It restores neither (ADR 0088).
- */
 final readonly class DynamoAccountFollowUpsRetriever implements AccountFollowUpsRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable)

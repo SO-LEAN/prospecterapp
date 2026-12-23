@@ -12,10 +12,6 @@ use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the exchanges' ids from the items `DynamoExchangeRepository` writes: the contact's timeline (`GSI1`) and
- * the links `EXCHANGES#<organization>` / `EXCHANGE#<id>`. It restores no exchange (ADR 0088).
- */
 final readonly class DynamoExchangeIdsRetriever implements ExchangeIdsRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable)

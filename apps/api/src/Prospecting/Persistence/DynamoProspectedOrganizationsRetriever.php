@@ -9,9 +9,6 @@ use App\Shared\Typed;
 use Prospecter\Core\Prospecting\Application\Port\ProspectedOrganizationsRetriever;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Scans the items `ORGANIZATION#<id>` / `ORGANIZATION` that `DynamoOrganizationRepository` writes.
- */
 final readonly class DynamoProspectedOrganizationsRetriever implements ProspectedOrganizationsRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable)

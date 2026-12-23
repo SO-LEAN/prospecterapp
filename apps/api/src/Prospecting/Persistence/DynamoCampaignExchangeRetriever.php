@@ -13,10 +13,6 @@ use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads each contact's timeline (GSI1, `ExchangeKeys::timeline`), which `DynamoExchangeRepository` writes. It reads
- * the documents for their campaign and their moment only, and restores no exchange (ADR 0088, 0195, 0261).
- */
 final readonly class DynamoCampaignExchangeRetriever implements CampaignExchangeRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable)

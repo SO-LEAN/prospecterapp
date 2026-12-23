@@ -20,10 +20,8 @@ use Prospecter\Core\Prospecting\Domain\Model\ProspectingStatus;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * An organization's follow-up as its item keeps it: moments, channels, counts, the prospecting status its exchanges
- * give, and the ids of the opportunities open, won, lost and erased with it. A follow-up kept before its status reads
- * as never contacted until `app:follow-ups:rebuild` recomputes it. A follow-up kept before its last conversation and
- * its open opportunities reads as having none until then, and so does one kept before its missed call.
+ * A follow-up kept before its status reads as never contacted. One kept before its last conversation, its open
+ * opportunities or its missed call reads as having none. `app:follow-ups:rebuild` recomputes them (ADR 0103).
  */
 final class FollowUpDocument
 {
@@ -74,9 +72,6 @@ final class FollowUpDocument
         ]);
     }
 
-    /**
-     * Reads the facts a sheet shows without restoring the follow-up (ADR 0088).
-     */
     public static function sheet(mixed $document): FollowUpSheet
     {
         $document = Typed::document($document);

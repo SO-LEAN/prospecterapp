@@ -12,11 +12,6 @@ use Prospecter\Core\Prospecting\Application\Port\ProposedOrganizationRetriever;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads an account's organizations by their email's domain, through the links that `DynamoOrganizationRepository`
- * writes (`EMAIL_DOMAIN#<account>#<domain>`). It does not restore them (ADR 0088, 0146). It takes the first one by
- * identity.
- */
 final readonly class DynamoProposedOrganizationRetriever implements ProposedOrganizationRetriever
 {
     private const string FIRST = '0';

@@ -10,13 +10,6 @@ use Prospecter\Core\Prospecting\Application\Contact\ArrangeContacts\ContactRange
 use Prospecter\Core\Prospecting\Application\Contact\ArrangeContacts\ListedContact;
 use Prospecter\Core\Prospecting\Domain\Model\Temperature;
 
-/**
- * The keys that list the contacts an account knows, on their follow-up's item, in the three orders of the contacts'
- * list: GSI1 the most recently known first, GSI2 from the coldest, GSI3 from the warmest. Both temperature orders put
- * a contact in a group (without a conversation, by their last conversation, or interlocutor of an open opportunity),
- * then the most recently known first and the newest first. GSI2 reads ascending, so it keeps the moment a contact was
- * known and its id inverted.
- */
 final class ContactStandingKeys
 {
     private const string WITHOUT_CONVERSATION = '0';
@@ -101,9 +94,6 @@ final class ContactStandingKeys
         };
     }
 
-    /**
-     * The same key, sorted the other way: each digit and each hexadecimal letter takes its complement.
-     */
     private static function inverted(string $sortKey): string
     {
         return strtr($sortKey, self::HEXADECIMAL_DIGITS, strrev(self::HEXADECIMAL_DIGITS));

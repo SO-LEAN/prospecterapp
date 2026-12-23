@@ -15,11 +15,6 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Search\Slice;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the exchanges' facts, with their revision, from the items `EXCHANGE#<id>` / `EXCHANGE` that
- * `DynamoExchangeRepository` writes. It does not restore the exchanges (ADR 0088). A read by key sees what the open
- * unit of work is about to write. A list reads an account's exchanges in `GSI2` (`ExchangeKeys::ofAccount()`).
- */
 final readonly class DynamoExchangeFactsRetriever implements ExchangeFactsRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable)

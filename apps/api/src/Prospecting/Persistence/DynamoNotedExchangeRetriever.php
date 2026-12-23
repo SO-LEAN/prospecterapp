@@ -11,10 +11,6 @@ use Prospecter\Core\Prospecting\Domain\Model\ExchangeFingerprint;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the registration of a fingerprint in its account, which `DynamoExchangeRepository` writes with the exchange
- * and keeps once the exchange is erased. It does not restore the exchange (ADR 0088, 0166).
- */
 final readonly class DynamoNotedExchangeRetriever implements NotedExchangeRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable)

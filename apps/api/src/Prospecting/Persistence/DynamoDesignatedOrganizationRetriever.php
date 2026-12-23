@@ -12,10 +12,6 @@ use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Finds the organizations through their emails' reservations in the account (`EMAIL#`), which
- * `DynamoOrganizationRepository` writes. It reads them in one batch, and never reads the organizations (ADR 0088).
- */
 final readonly class DynamoDesignatedOrganizationRetriever implements DesignatedOrganizationRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable)

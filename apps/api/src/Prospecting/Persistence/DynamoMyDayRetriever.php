@@ -10,11 +10,6 @@ use Prospecter\Core\Prospecting\Application\Port\MyDayRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\CalendarPeriod;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 
-/**
- * Reads a member's day from their agenda (`DynamoAgendaRetriever`): the day's exchanges, the next ones, and the count
- * of those to come. It then reads who they are with (`AgendaInterlocutors`). It does not restore the exchanges (ADR
- * 0088).
- */
 final readonly class DynamoMyDayRetriever implements MyDayRetriever
 {
     public function __construct(private DynamoAgendaRetriever $agenda, private AgendaInterlocutors $agendaInterlocutors)

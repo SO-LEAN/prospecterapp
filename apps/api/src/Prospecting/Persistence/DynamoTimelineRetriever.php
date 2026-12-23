@@ -21,12 +21,6 @@ use Prospecter\Core\Prospecting\Domain\Rule\ExchangeReading;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Origin;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the timelines in the indexes that `DynamoExchangeRepository` writes (`ExchangeKeys`). It does not restore the
- * exchanges (ADR 0088). A contact's timeline is in the exchanges' `GSI1`. An organization's timeline is in its links'
- * `GSI1`. The exchanges to redact are in `GSI2`, which also counts them (ADR 0074, 0076, 0079). The past is below the
- * reading moment's position, the most recent first. What is to come is above it, the soonest first.
- */
 final readonly class DynamoTimelineRetriever implements TimelineRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable, private DynamoAccountContacts $accountContacts)
@@ -74,8 +68,6 @@ final readonly class DynamoTimelineRetriever implements TimelineRetriever
     }
 
     /**
-     * Reads the organization's contacts in its item `ORGANIZATION#<id>` / `ORGANIZATION`, without restoring it.
-     *
      * @return list<string> the persons the organization names as its contacts
      *
      * @throws UnknownOrganization
@@ -93,8 +85,6 @@ final readonly class DynamoTimelineRetriever implements TimelineRetriever
     }
 
     /**
-     * Reads the items of the exchanges that the links name, in the links' order.
-     *
      * @param list<array<string, mixed>> $links
      *
      * @return list<array<string, mixed>>

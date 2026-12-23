@@ -11,11 +11,6 @@ use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Tells whether a person is a contact of an account, without restoring the organizations or the contact to attach
- * (ADR 0088). It reads the person's contact to attach by its key, then the links `CONTACT#<person>` that the account's
- * organizations write.
- */
 final readonly class DynamoAccountContacts
 {
     public function __construct(#[Target] private Table $prospectingTable)

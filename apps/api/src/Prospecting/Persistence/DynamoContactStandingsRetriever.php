@@ -12,11 +12,6 @@ use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads where the contacts stand from their follow-ups' items: by their keys, or range by range through the keys
- * that `ContactStandingKeys` gives them. A slice starts after the contact given by reading from that contact's key on,
- * and leaves it out.
- */
 final readonly class DynamoContactStandingsRetriever implements ContactStandingsRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable)

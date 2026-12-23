@@ -15,9 +15,6 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the held exchanges, then their organizations' items in `BatchGetItem`s, once for all of them.
- */
 final readonly class DynamoNamedHeldExchangeRetriever implements NamedHeldExchangeRetriever
 {
     public function __construct(private HeldExchangeRetriever $heldExchanges, #[Target] private Table $prospectingTable)
@@ -70,7 +67,7 @@ final readonly class DynamoNamedHeldExchangeRetriever implements NamedHeldExchan
     /**
      * @param list<string> $organizationIds
      *
-     * @return array<string, string> the name of each organization still known, by id
+     * @return array<string, string> by organization id
      */
     private function namesOf(array $organizationIds): array
     {

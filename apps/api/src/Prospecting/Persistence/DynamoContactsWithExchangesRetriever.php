@@ -9,10 +9,6 @@ use App\Shared\Typed;
 use Prospecter\Core\Prospecting\Application\Port\ContactsWithExchangesRetriever;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Scans the items `EXCHANGE#<id>` / `EXCHANGE` that `DynamoExchangeRepository` writes, and names the contact of each
- * exchange with one.
- */
 final readonly class DynamoContactsWithExchangesRetriever implements ContactsWithExchangesRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable)
