@@ -9,9 +9,6 @@ use Prospecter\Core\Booking\Domain\Event\SlotBooked;
 use Prospecter\Core\SharedKernel\Application\Handler\EventHandler;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 
-/**
- * Tells the other contexts, in the published language, that a booker booked a slot (ADR 0046, 0164).
- */
 final readonly class PublishSlotBookedHandler implements EventHandler
 {
     public function __construct(private Events $events)
