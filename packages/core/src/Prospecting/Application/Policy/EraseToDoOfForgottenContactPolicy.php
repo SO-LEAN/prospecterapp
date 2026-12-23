@@ -11,9 +11,6 @@ use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * When PersonalData forgets a contact, the contact's to-dos are erased, one command per to-do (ADR 0243).
- */
 final readonly class EraseToDoOfForgottenContactPolicy implements Policy
 {
     public function __construct(private ToDoListRetriever $toDos)

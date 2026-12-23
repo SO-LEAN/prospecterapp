@@ -9,10 +9,6 @@ use Prospecter\Core\Prospecting\Application\Port\ExchangeIdsRetriever;
 use Prospecter\Core\Prospecting\Domain\Event\ContactAdded;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When a member adds a contact to an organization, the exchanges held while the contact was to attach follow them
- * into it (ADR 0146), one command per exchange with the contact (ADR 0243).
- */
 final readonly class KeepExchangeOfAttachedContactPolicy implements Policy
 {
     public function __construct(private ExchangeIdsRetriever $exchanges)

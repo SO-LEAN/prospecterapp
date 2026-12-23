@@ -8,9 +8,6 @@ use Prospecter\Core\Prospecting\Application\Organization\DiscardRemovedLogo\Disc
 use Prospecter\Core\Prospecting\Domain\Event\LogoRemoved;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When an organization's logo is removed, its file leaves the storage, once the removal is written (ADR 0101).
- */
 final readonly class DiscardRemovedLogoPolicy implements Policy
 {
     public function __invoke(LogoRemoved $event): DiscardRemovedLogo

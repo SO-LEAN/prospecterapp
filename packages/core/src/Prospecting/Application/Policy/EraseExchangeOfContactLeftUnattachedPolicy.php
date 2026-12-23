@@ -9,10 +9,6 @@ use Prospecter\Core\Prospecting\Application\Port\ExchangeIdsRetriever;
 use Prospecter\Core\Prospecting\Domain\Event\UnattachedContactErased;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When nobody attached a contact in time, the exchanges kept for no organization go with them (ADR 0146), one command
- * per exchange with the contact (ADR 0243).
- */
 final readonly class EraseExchangeOfContactLeftUnattachedPolicy implements Policy
 {
     public function __construct(private ExchangeIdsRetriever $exchanges)

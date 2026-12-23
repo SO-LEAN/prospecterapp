@@ -10,9 +10,8 @@ use Prospecter\Core\Sales\Contract\Event\OpportunityFactsChanged;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
 /**
- * When Sales reports an opportunity's facts, the follow-up of the organization it deals with is recomputed: the
- * opportunity is open, won, lost or erased, and names its interlocutor. A fact recorded before the facts named an organization asks for nothing:
- * `app:follow-ups:rebuild` reads those opportunities again.
+ * A fact recorded before the facts named an organization asks for nothing: `app:follow-ups:rebuild` reads those
+ * opportunities again.
  */
 final readonly class TrackOpportunityPolicy implements Policy
 {
@@ -33,9 +32,6 @@ final readonly class TrackOpportunityPolicy implements Policy
         );
     }
 
-    /**
-     * A closed opportunity's outcome is `won` or `lost`.
-     */
     private static function stateOf(OpportunityFactsChanged $facts): OpportunityState
     {
         return match (true) {

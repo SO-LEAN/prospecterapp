@@ -9,10 +9,6 @@ use Prospecter\Core\Prospecting\Application\Port\ExchangeIdsRetriever;
 use Prospecter\Core\Prospecting\Domain\Event\ProspectingStopped;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When the account stops prospecting an organization, the organization stops keeping its exchanges (ADR 0074), one
- * command per exchange it keeps (ADR 0243).
- */
 final readonly class StopKeepingExchangePolicy implements Policy
 {
     public function __construct(private ExchangeIdsRetriever $exchanges)

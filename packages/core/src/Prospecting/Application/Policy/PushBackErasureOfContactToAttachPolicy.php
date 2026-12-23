@@ -11,10 +11,6 @@ use Prospecter\Core\Prospecting\Domain\Event\ExchangeNoted;
 use Prospecter\Core\Prospecting\Domain\Event\ExchangePlanned;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When an exchange is planned, noted, moved or corrected, its moment may be a later meeting with its contact to
- * attach, which pushes their erasure back (ADR 0146).
- */
 final readonly class PushBackErasureOfContactToAttachPolicy implements Policy
 {
     public function __invoke(ExchangePlanned|ExchangeNoted|ExchangeMoved|ExchangeCorrected $event): PushBackErasureOfContactToAttach
