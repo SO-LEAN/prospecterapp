@@ -6,9 +6,6 @@ namespace Prospecter\Core\Accounts\Application\SalesCalendar;
 
 use Prospecter\Core\Accounts\Domain\Model\SchoolHoliday;
 
-/**
- * A zone's school holidays (`winter`, zone `b`), from their first day until the day school starts again.
- */
 final readonly class SchoolHolidaysInCalendar
 {
     public function __construct(
