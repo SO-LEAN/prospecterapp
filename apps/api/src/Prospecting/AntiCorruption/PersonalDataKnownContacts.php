@@ -23,7 +23,7 @@ final readonly class PersonalDataKnownContacts implements KnownContacts
 
     public function isAContactOf(ContactId $person, AccountId $accountId): bool
     {
-        return [] !== $this->whichAreContactsOf([$person], $accountId);
+        return [] !== $this->contactsAmong([$person], $accountId);
     }
 
     /**
@@ -31,7 +31,7 @@ final readonly class PersonalDataKnownContacts implements KnownContacts
      *
      * @return list<ContactId>
      */
-    public function whichAreContactsOf(array $persons, AccountId $accountId): array
+    private function contactsAmong(array $persons, AccountId $accountId): array
     {
         if ([] === $persons) {
             return [];

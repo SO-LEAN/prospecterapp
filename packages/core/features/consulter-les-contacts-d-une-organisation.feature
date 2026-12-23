@@ -19,8 +19,7 @@ Fonctionnalité: Consulter les contacts d'une organisation
       | Ada Lovelace |
       | Alan Turing  |
 
-  Scénario: Un contact effacé n'est plus parmi les contacts de son organisation, avant même que les réactions suivent
-    Soit les réactions aux gestes n'ont pas encore suivi
+  Scénario: Un contact effacé n'est plus parmi les contacts de son organisation
     Quand j'efface la fiche de "Ada Lovelace"
     Et je consulte les contacts de "ACME"
     Alors ses contacts sont :
