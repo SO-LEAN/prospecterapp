@@ -15,10 +15,6 @@ use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunities\ViewOpportun
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * The opportunities an exchange's sheet offers to link it to: Sales' opportunities of each organization that keeps
- * the exchange, each once, and whether each one's timeline shows it.
- */
 final readonly class OpportunitiesOfAnExchange
 {
     public function __construct(

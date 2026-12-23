@@ -8,9 +8,7 @@ use App\Opportunities\Resource\ContactOpportunityLinksResource;
 use App\Shared\Links;
 
 /**
- * The opportunities' piece of a contact's sheet: the contact's opportunities, and opening one with the contact as its
- * interlocutor. Only a prospector reads a contact, and a prospector reaches the opportunities, so the piece offers both
- * links.
+ * Only a prospector reads a contact, and a prospector reaches the opportunities, so the piece offers both links.
  */
 final readonly class ContactOpportunities
 {

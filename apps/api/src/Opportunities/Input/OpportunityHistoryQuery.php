@@ -7,10 +7,6 @@ namespace App\Opportunities\Input;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * The history's filters: the outcome and the period. The period's days are read in the reader's time zone. `after`
- * names the last opportunity shown, and the next slice starts after it.
- */
 final readonly class OpportunityHistoryQuery
 {
     public function __construct(

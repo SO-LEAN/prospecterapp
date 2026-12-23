@@ -9,7 +9,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/** An opportunity of one of an exchange's organizations, and whether its timeline shows the exchange. */
 final readonly class ExchangeOpportunityResource
 {
     public function __construct(

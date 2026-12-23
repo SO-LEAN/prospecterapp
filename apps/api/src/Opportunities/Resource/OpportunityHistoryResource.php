@@ -10,7 +10,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/** A slice of my account's closed opportunities, the last closed first. */
 final readonly class OpportunityHistoryResource
 {
     /**

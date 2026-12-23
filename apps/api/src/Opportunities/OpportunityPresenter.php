@@ -13,9 +13,6 @@ use App\Shared\Resource\LinkResource;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunity\ViewOpportunityOutput;
 
-/**
- * Keeps the opportunity the core presents, and links what its state offers now (ADR 0263).
- */
 final class OpportunityPresenter implements ViewOpportunityOutput
 {
     public private(set) OpportunitySheet $opportunity;
@@ -60,9 +57,6 @@ final class OpportunityPresenter implements ViewOpportunityOutput
         )), $opportunity->exchangeIds);
     }
 
-    /**
-     * The link of an intent the opportunity's state offers now.
-     */
     private function offered(OpportunitySheet $opportunity, string $intent, string $route): ?LinkResource
     {
         return $this->intentLinks->shows($intent, $opportunity->possibleIntents) ? $this->routes->to($route, ['id' => $opportunity->id]) : null;

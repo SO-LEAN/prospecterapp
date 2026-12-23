@@ -19,10 +19,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Composes the account's sleeping opportunities (ADR 0217). Sales tells which ones sleep and for how long. Prospecting
- * names their organizations (`OrganizationNames`).
- */
 final readonly class SleepingOpportunitiesComposition
 {
     public function __construct(

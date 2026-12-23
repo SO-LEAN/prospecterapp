@@ -8,7 +8,6 @@ use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-/** The account's open opportunities, by stage (ADR 0263). */
 final readonly class PipelineResource
 {
     /**

@@ -8,7 +8,6 @@ use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-/** An organization's or a contact's opportunities: the open ones, the last opened first, then the closed ones, the last closed first. */
 final readonly class OpportunityListResource
 {
     /**

@@ -6,7 +6,6 @@ namespace App\Opportunities\Resource;
 
 use OpenApi\Attributes as OA;
 
-/** An organization an opportunity names, under the name Prospecting gives it now. */
 final readonly class DealPartyResource
 {
     public function __construct(

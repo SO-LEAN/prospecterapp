@@ -9,7 +9,7 @@ use Prospecter\Core\Sales\Application\Opportunity\ReviseOpportunity\ReviseOpport
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * An opportunity's corrected name, end client, interlocutor and engagement, and its notes. What is left out is taken off.
+ * What is left out is taken off.
  */
 final readonly class OpportunityRevisionInput
 {
