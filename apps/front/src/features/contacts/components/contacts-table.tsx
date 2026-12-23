@@ -23,13 +23,8 @@ import { type ContactInList, fullNameOf } from '../queries'
 import { ContactReach } from './contact-reach'
 import { ContactTags } from './contact-tags'
 
-/**
- * The contact the preview shows, and the handlers that preview another contact, open the previewed contact's card, and
- * close the preview.
- */
 export type Preview = PreviewOfARow<ContactInList>
 
-/** What the member does with a contact from their row: note an exchange, plan one, or note a to-do. */
 export type ContactGesture = RowGesture
 
 export type OnContactGesture = OnRowGesture<ContactInList>
@@ -38,21 +33,12 @@ type Props = { contacts: ContactInList[]; preview: Preview; onGesture: OnContact
 
 const CELL = 'md:px-3 md:py-2 md:align-middle'
 
-/**
- * On a phone, the organizations, the last exchange and the tags go under the contact, in line with its name. The
- * organizations and the tags go there only when there are any.
- */
 const UNDER_THE_CONTACT = 'w-full pl-11 max-md:order-last max-md:has-[ul:empty]:hidden md:w-auto'
 
 const COLUMNS = ['contact', 'organization', 'lastExchange', 'tags', 'reach'] as const
 
-/** The keys a row's preview button answers to, as the help lists them: the moves, opening the card, closing the preview. */
 export const CONTACTS_TABLE_SHORTCUTS = PREVIEWED_ROWS_SHORTCUTS
 
-/**
- * The contacts in a table, one row each: who they are and how warm the relation is, the organizations they work for,
- * the last exchange with them, their tags, and how to reach them in one click.
- */
 export function ContactsTable({ contacts, preview, onGesture }: Props) {
   const { t } = useTranslation()
   const rows = usePreviewedRows(contacts, { preview, onGesture })
@@ -84,11 +70,9 @@ export function ContactsTable({ contacts, preview, onGesture }: Props) {
 
 type RowProps = {
   contact: ContactInList
-  /** The row the keys act on. */
   active: boolean
   onActivate: () => void
   onPointerEnter: () => void
-  /** Chooses the row, as following one of its links does. */
   onChoose: () => void
   previewing: Previewing
 }
@@ -172,7 +156,6 @@ function ContactRow({ contact, active, onActivate, onPointerEnter, onChoose, pre
   )
 }
 
-/** The last exchange done or missed with the contact, or a muted « Aucun échange » when none was. */
 function LastExchangeWith({ contact }: { contact: ContactInList }) {
   const { t } = useTranslation()
 

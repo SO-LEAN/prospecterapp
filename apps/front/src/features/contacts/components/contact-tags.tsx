@@ -8,16 +8,9 @@ import type { TagsOfContact } from '../queries'
 
 type Props = { name: string; tags: TagsOfContact; organizations: { id: string; name: string }[] }
 
-/** The folded tags' count is a dashed chip, like the tags it folds. Its edge lines up with the column's chips. */
 const FOLDED_COUNT =
   'cursor-pointer border-dashed text-muted-foreground hover:bg-accent hover:text-accent-foreground'
 
-/**
- * A contact's tags in the list: their own tags, then the inherited ones, then the automatic ones. Each one opens the
- * contacts that carry it. An inherited tag shows a building and names, on hover, the contact's organizations it comes
- * from. The automatic tags, and after them the tags for where those organizations are, are folded behind their count,
- * and dimmed once unfolded.
- */
 export function ContactTags({ name, tags, organizations }: Props) {
   const { t } = useTranslation()
   const [unfolded, setUnfolded] = useState(false)

@@ -37,10 +37,6 @@ const nameAndTitleSchema = personNameSchema.extend({ title: titleSchema })
 
 const nameAndTitleFields = [...personNameFields, 'title'] as const
 
-/**
- * A contact's name, with their title beside it. The title is sent only when it changed. It is sent on the revision
- * that the rename answered.
- */
 export function NameSection({ contact }: { contact: Contact }) {
   const { t } = useTranslation()
   const rename = useRenameContact()
@@ -194,10 +190,7 @@ export function ContactDetailsSection({ contact }: { contact: Contact }) {
   )
 }
 
-/**
- * The organizations the contact works for. The member attaches the contact from the organization, and removes them
- * there.
- */
+/** The member attaches the contact from an organization, and removes them there. */
 export function OrganizationsSection({ contact }: { contact: Contact }) {
   const { t } = useTranslation()
   const organizations = useQuery(organizationsOfContactQuery(contact.id))
