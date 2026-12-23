@@ -42,16 +42,11 @@ use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * Records a contact and the organization they work for, in one AI gesture. It composes Prospecting's and
- * PersonalData's use cases (ADR 0177). It reads everything first and finds what exists by its keys. Then it creates
- * what is missing, completes what is empty and attaches the contact. Each use case runs in its own unit of work.
- *
  * @phpstan-type RecordedPerson array{firstName?: string, lastName?: string, title?: string, jobTitle?: string, email?: string, phoneNumber?: string, links?: list<string>}
  * @phpstan-type RecordedOrganization array{name?: string, siret?: string, links?: list<string>, website?: string, email?: string, phoneNumber?: string, city?: string}
  */
 final readonly class ContactRecorder
 {
-    /** A person's title when no clue says how to address them. */
     private const string UNKNOWN_TITLE = 'x';
 
     public function __construct(
@@ -93,9 +88,8 @@ final readonly class ContactRecorder
     }
 
     /**
-     * Creates the organization, then writes the contact. When a step fails, the account stops prospecting the
-     * organization the call created, through the domain gesture that erases it. The failure is then thrown again
-     * (ADR 0177).
+     * When a step fails, the account stops prospecting the organization the call created, through the domain gesture
+     * that erases it. The failure is then thrown again (ADR 0177).
      *
      * @param RecordedOrganization               $organization
      * @param \Closure(string): RecordedResource $contactWrite
@@ -118,8 +112,7 @@ final readonly class ContactRecorder
     }
 
     /**
-     * Prepares the contact's write for their organization. It reads everything it needs and checks its input before
-     * any write. So an invalid person creates nothing to undo.
+     * It reads and checks everything before any write, so an invalid person creates nothing to undo.
      *
      * @param RecordedPerson $person
      *
@@ -147,9 +140,6 @@ final readonly class ContactRecorder
     }
 
     /**
-     * Reads the organization as the call designates it, and writes nothing. The organization is known, new, or to
-     * confirm among its candidates.
-     *
      * @param RecordedOrganization $organization
      */
     private function readOrganization(string $memberId, array $organization, Designation $designation): RecordedResource
@@ -169,8 +159,6 @@ final readonly class ContactRecorder
     }
 
     /**
-     * Reads the person as the call designates them, among the organization's contacts first, and writes nothing.
-     *
      * @param RecordedPerson $person
      */
     private function readPerson(string $memberId, array $person, ?string $organizationId, Designation $designation): RecordedResource
@@ -229,7 +217,7 @@ final readonly class ContactRecorder
     }
 
     /**
-     * Logs the SIRET of a created organization. Starting to prospect an organization does not take a SIRET.
+     * Starting to prospect an organization does not take a SIRET.
      *
      * @param RecordedOrganization $organization
      */

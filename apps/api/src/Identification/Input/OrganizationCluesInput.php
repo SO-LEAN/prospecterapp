@@ -8,9 +8,6 @@ use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\OrganizationClues;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * An organization as the member or the AI sees it. Each clue is optional.
- */
 final readonly class OrganizationCluesInput
 {
     /**

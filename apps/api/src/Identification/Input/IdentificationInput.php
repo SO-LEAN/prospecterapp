@@ -9,9 +9,6 @@ use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\OrganizationClues;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * The persons and the organizations to identify, each list in the order the answer follows.
- */
 final readonly class IdentificationInput
 {
     /**
