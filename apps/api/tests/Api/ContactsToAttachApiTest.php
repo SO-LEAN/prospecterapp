@@ -81,6 +81,17 @@ class ContactsToAttachApiTest extends ApiTestCase
         ], $toAttach[1]);
     }
 
+    public function testAContactToAttachErasedBeforeTheReactionsFollowIsNoLongerToProcess(): void
+    {
+        $repository = self::service(PersonRepository::class);
+        $repository->remove($repository->get(new PersonId($this->grace)));
+        $this->login();
+
+        $toAttach = $this->mine(self::recordsAt($this->requestJson('GET', self::TO_PROCESS), 'contactsToAttach'));
+
+        $this->assertSame([$this->bob], array_column($toAttach, 'id'));
+    }
+
     public function testWithoutTheRightTheirHolderGetsNoProposal(): void
     {
         $louise = $this->aContactToAttachOf('assistant-user', 'Louise', 'Michel', 'louise@acme.test', '2026-10-20 14:00 Europe/Paris');
