@@ -14,9 +14,6 @@ use App\ToDos\ToDoVoter;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 
-/**
- * `GET /api/to-dos/{id}`, for an AI (ADR 0163).
- */
 #[Adapts('api_to_dos_show')]
 final readonly class ShowToDoTool
 {

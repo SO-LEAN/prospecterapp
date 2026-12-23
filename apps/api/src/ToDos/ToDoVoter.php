@@ -8,8 +8,6 @@ use App\Security\AccountResourceVoter;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 
 /**
- * Decides whether the signed-in member can reach a to-do. They reach their own account's to-dos (ADR 0081).
- *
  * @extends AccountResourceVoter<ToDoInList>
  */
 final class ToDoVoter extends AccountResourceVoter

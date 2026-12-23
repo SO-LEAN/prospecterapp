@@ -11,9 +11,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\ToDo\ReviseToDo\ReviseToDo;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 
-/**
- * `PATCH /api/to-dos/{id}`, for an AI (ADR 0163).
- */
 #[Adapts('api_to_dos_revise')]
 final readonly class ReviseToDoTool
 {

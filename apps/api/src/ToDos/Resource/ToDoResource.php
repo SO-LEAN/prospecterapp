@@ -10,9 +10,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/**
- * A to-do for a contact or for an organization (ADR 0113).
- */
 final readonly class ToDoResource
 {
     public function __construct(

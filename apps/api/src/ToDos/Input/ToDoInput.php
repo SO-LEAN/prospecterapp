@@ -7,9 +7,6 @@ namespace App\ToDos\Input;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * A logged or revised to-do, with the same shape as `ToDoResource`.
- */
 final readonly class ToDoInput
 {
     public const int MAX_TEXT = 500;

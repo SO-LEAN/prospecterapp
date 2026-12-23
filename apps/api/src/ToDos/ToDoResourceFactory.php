@@ -15,9 +15,7 @@ use App\ToDos\Resource\ToDoResource;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 
 /**
- * A to-do as the API shows it: Prospecting's to-do and its links, with its holder and its contact named by
- * PersonalData (ADR 0217). Its text may hold personal data, so each of its intents needs the right to manage personal
- * data.
+ * Its text may hold personal data, so each of its intents needs the right to manage personal data (ADR 0113).
  */
 final readonly class ToDoResourceFactory
 {
