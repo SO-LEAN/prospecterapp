@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shared;
 
-/**
- * Takes an untyped value from a library, a DynamoDB document or a JSON body as the type the API expects. It refuses any
- * other type.
- */
 final class Typed
 {
     public static function string(mixed $value): string
@@ -67,8 +63,6 @@ final class Typed
     }
 
     /**
-     * A JSON object or a DynamoDB map, its fields by name; an empty one is an empty array.
-     *
      * @return array<string, mixed>
      */
     public static function document(mixed $value): array

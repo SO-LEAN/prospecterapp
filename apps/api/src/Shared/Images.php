@@ -6,10 +6,6 @@ namespace App\Shared;
 
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * The rules for an image sent to Prospecter, a logo or a picture. A member sends it from the screen, or an AI gives its
- * address.
- */
 final class Images
 {
     /** 2 MB, as the constraint counts them. */

@@ -12,9 +12,7 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * Geocodes addresses with the French State's service (IGN Géoplateforme, Base Adresse Nationale). The service is free,
- * needs no key and covers addresses in France only. Each result gives its municipality's INSEE code (`citycode`, ADR
- * 0142). In Paris, Lyon and Marseille, it gives the arrondissement's code.
+ * In Paris, Lyon and Marseille, the service gives the arrondissement's code (ADR 0142).
  *
  * @see https://geoservices.ign.fr/documentation/services/services-geoplateforme/geocodage
  */
@@ -50,7 +48,7 @@ final readonly class GeoplateformeGeoLocation implements GeoLocation
     }
 
     /**
-     * @return array<string, mixed>|null the service's first feature, with its geometry and its properties
+     * @return array<string, mixed>|null
      */
     private function bestMatch(string $address): ?array
     {
