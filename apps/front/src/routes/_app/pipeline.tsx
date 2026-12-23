@@ -17,7 +17,6 @@ const searchSchema = z.object({
   opportunity: z.uuid().optional().catch(undefined),
 })
 
-/** My open opportunities, in a column per stage. The URL holds the opportunity opened beside them. */
 export const Route = createFileRoute('/_app/pipeline')({
   validateSearch: zodValidator(searchSchema),
   loader: ({ context }) => context.queryClient.ensureQueryData(pipelineQuery()),
@@ -26,7 +25,6 @@ export const Route = createFileRoute('/_app/pipeline')({
   component: PipelinePage,
 })
 
-/** Whether any stage holds an open opportunity, by the counts the API gives. */
 const holdsAny = (pipeline: Pipeline) => pipeline.stages.some((stage) => stage.count > 0)
 
 function PipelinePage() {
