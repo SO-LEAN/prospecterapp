@@ -15,11 +15,8 @@ use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
 /**
- * A core command or query with more than three arguments is built with named arguments. Built by position, two
- * arguments of the same type (an email and a phone number, both `?string`) can be swapped without an error. A
- * command or a query is the class that its `<Class>Handler` handles. The rule applies to the applications' code,
- * not to their tests. The handler is a class that the analysed file does not name: the rule declares it to the result
- * cache, which analyses the file again when the handler changes.
+ * Built by position, two arguments of the same type (an email and a phone number, both `?string`) can be swapped
+ * without an error.
  *
  * @implements Rule<New_>
  */
