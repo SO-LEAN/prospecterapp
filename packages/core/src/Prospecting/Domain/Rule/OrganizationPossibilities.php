@@ -6,10 +6,6 @@ namespace Prospecter\Core\Prospecting\Domain\Rule;
 
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationIntent;
 
-/**
- * What an organization's state offers now (ADR 0088). The organization refuses the rest, and the organization's reading
- * tells it.
- */
 final class OrganizationPossibilities
 {
     /**

@@ -7,12 +7,7 @@ namespace Prospecter\Core\Prospecting\Domain\Rule;
 use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationOrder;
 
-/**
- * Orders an account's follow-ups as a member asked, the newest organization first on a tie. An organization's
- * identifier grows with its creation, so it tells the newest. Without an exchange held, an organization comes first
- * from the oldest last exchange and last from the latest. By temperature, an organization never in conversation is
- * the coldest.
- */
+/** An organization's identifier grows with its creation, so it tells the newest on a tie. */
 final class FollowUpOrder
 {
     /**

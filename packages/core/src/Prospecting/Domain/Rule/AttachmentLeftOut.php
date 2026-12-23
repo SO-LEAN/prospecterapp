@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Domain\Rule;
 
-/**
- * A file of an imported e-mail that its exchange does not hold. The exchange's text names it, so that the member opens
- * it in Gmail (ADR 0182).
- */
+/** The exchange's text names the file, so that the member opens it in Gmail (ADR 0182). */
 final readonly class AttachmentLeftOut
 {
     private const int KILOBYTE = 1024;
@@ -18,10 +15,6 @@ final readonly class AttachmentLeftOut
         return sprintf('Pièce jointe non importée : %s (%s), à ouvrir dans Gmail', $name, self::sizeOf($size));
     }
 
-    /**
-     * Rounds the size in megabytes from one megabyte, and in kilobytes below. A size under a kilobyte says so instead
-     * of rounding to nothing.
-     */
     private static function sizeOf(int $bytes): string
     {
         return match (true) {

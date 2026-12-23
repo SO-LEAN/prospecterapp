@@ -7,9 +7,6 @@ namespace Prospecter\Core\Prospecting\Domain\Rule;
 use Prospecter\Core\Prospecting\Domain\Model\FollowUpReason;
 use Prospecter\Core\Prospecting\Domain\Model\FollowUpStanding;
 
-/**
- * Tells which of an account's organizations to follow up.
- */
 final class ToFollowUp
 {
     public const int QUIET_FOR_DAYS = 14;
@@ -30,9 +27,7 @@ final class ToFollowUp
         return $kept;
     }
 
-    /**
-     * The newest organization first on a tie: an organization's identifier grows with its creation.
-     */
+    /** An organization's identifier grows with its creation, so it tells the newest. */
     private static function compare(FollowUpStanding $one, FollowUpStanding $other, \DateTimeImmutable $asOf): int
     {
         $byUrgency = self::urgencyOf($one, $asOf) <=> self::urgencyOf($other, $asOf);
@@ -52,10 +47,6 @@ final class ToFollowUp
         return null === $missedCallAt ? [1, -($followUp->quietDaysAsOf($asOf) ?? 0)] : [0, $missedCallAt];
     }
 
-    /**
-     * A missed call comes first, whatever comes next. Otherwise, an organization without a next step is to follow up
-     * once its last exchange held is the given days old. An organization never met is not.
-     */
     #[\NoDiscard]
     public static function reasonFor(FollowUpStanding $followUp, \DateTimeImmutable $asOf, int $quietForDays): ?FollowUpReason
     {
@@ -66,9 +57,7 @@ final class ToFollowUp
         };
     }
 
-    /**
-     * The days from the last exchange held's day to the moment's day, on the reader's clock. None without one.
-     */
+    /** On the reader's clock. */
     #[\NoDiscard]
     public static function quietDaysSince(?\DateTimeImmutable $lastHeld, \DateTimeImmutable $asOf): ?int
     {
@@ -85,10 +74,7 @@ final class ToFollowUp
     }
 
     /**
-     * A next step is an exchange planned after the moment or a to-do still open. An exchange planned before the moment
-     * and never marked is no longer to come.
-     *
-     * @param list<\DateTimeImmutable> $planned when the exchanges still planned happen
+     * @param list<\DateTimeImmutable> $planned
      */
     #[\NoDiscard]
     public static function hasNextStep(array $planned, int $openToDos, \DateTimeImmutable $asOf): bool

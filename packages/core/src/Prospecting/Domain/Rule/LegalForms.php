@@ -4,14 +4,10 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Domain\Rule;
 
-/**
- * The legal forms' acronyms (SA, SARL…), and the short form of a legal category, as INSEE codes it in four digits
- * (`nature juridique`).
- */
 final class LegalForms
 {
     /**
-     * The usual acronyms and the categories each one names. They win over their family's form.
+     * They win over their family's form.
      *
      * @var array<string, list<string>>
      */
@@ -56,11 +52,9 @@ final class LegalForms
         'SDIS' => ['7372'],
         'GIP' => ['7410'],
     ];
-    /** Acronyms that companies write in their names, but that name no INSEE category of their own. */
     private const array WITHOUT_A_CATEGORY = ['SARLU', 'SELASU', 'EIRL', 'SPL'];
-    /** A declared association's form, a word rather than an acronym. */
     private const string ASSOCIATION = 'association';
-    /** The forms of whole families of categories, by their first two digits. */
+    /** By the categories' first two digits. */
     private const array OF_FAMILIES = ['52' => 'SNC', '54' => 'SARL', '55' => 'SA', '56' => 'SA', '92' => self::ASSOCIATION];
 
     #[\NoDiscard]
@@ -72,8 +66,6 @@ final class LegalForms
     }
 
     /**
-     * Every legal form's acronym, with or without an INSEE category of its own.
-     *
      * @return list<string>
      */
     #[\NoDiscard]
