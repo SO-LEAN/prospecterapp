@@ -7,12 +7,9 @@ namespace Prospecter\Core\PersonalData\Domain\Rule;
 use Prospecter\Core\SharedKernel\Domain\Contact\PhoneNumber;
 use Prospecter\Core\SharedKernel\Domain\Link\ExternalReferences;
 
-/**
- * Personal data shown to a reader without the right to read it unmasked. It is a fixed number of stars, so that the
- * length of a name or an address does not leak.
- */
 final class Masking
 {
+    /** A fixed number of stars: a name's or an address's length does not leak (ADR 0031). */
     private const string STARS = '***';
 
     #[\NoDiscard]
@@ -38,8 +35,7 @@ final class Masking
     }
 
     /**
-     * One link of stars for any number of links, and none when there is no link. Neither their number nor their sources
-     * leak.
+     * Neither the links' number nor their sources leak (ADR 0031).
      *
      * @return list<string>
      */
