@@ -10,9 +10,6 @@ use Prospecter\Core\Booking\Domain\Service\LinkAvailability;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Follows the public page's rules on who a link may name, without reading the host's agenda: a card shows no slot.
- */
 final readonly class ViewPublicBookingCardHandler implements QueryHandler
 {
     public function __construct(
