@@ -10,10 +10,6 @@ use Prospecter\Core\Connectors\Contract\Service\WhichHaveAConnectedCalendar\Whic
 use Prospecter\Core\Connectors\Contract\Service\WhichHaveAConnectedCalendar\WhichHaveAConnectedCalendarService;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089). Booking learns from Connectors whether a host's calendar is connected, by
- * asking about a set of one.
- */
 final readonly class ConnectorsConnectedCalendars implements ConnectedCalendars
 {
     public function __construct(private WhichHaveAConnectedCalendarService $whichHaveAConnectedCalendarService)
