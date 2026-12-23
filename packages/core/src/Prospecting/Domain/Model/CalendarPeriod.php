@@ -7,11 +7,7 @@ namespace Prospecter\Core\Prospecting\Domain\Model;
 use Prospecter\Core\Prospecting\Domain\Exception\CalendarPeriodReversed;
 use Prospecter\Core\Prospecting\Domain\Exception\CalendarPeriodTooLong;
 
-/**
- * The calendar days read at once. The period runs from the start of the first day until the start of the day after
- * the last. Its length is measured on the reader's clock, each bound at its own offset. A clock change in the period
- * neither lengthens nor shortens it.
- */
+/** A clock change in the period neither lengthens nor shortens it: each bound keeps its own offset. */
 final readonly class CalendarPeriod
 {
     public const int LONGEST_IN_DAYS = 6 * 7;
@@ -34,27 +30,21 @@ final readonly class CalendarPeriod
         }
     }
 
-    /**
-     * Its first day, `Y-m-d`, on the reader's clock.
-     */
+    /** `Y-m-d`, on the reader's clock. */
     #[\NoDiscard]
     public function firstDay(): string
     {
         return $this->from->format(self::DAY);
     }
 
-    /**
-     * Its last day, `Y-m-d`, on the reader's clock: the day before it ends.
-     */
+    /** `Y-m-d`, on the reader's clock: the day before the period ends. */
     #[\NoDiscard]
     public function lastDay(): string
     {
         return $this->until->modify('-1 second')->format(self::DAY);
     }
 
-    /**
-     * The month, `Y-m`, whose every day the period holds, on the reader's clock. Six weeks hold one at most.
-     */
+    /** `Y-m`, on the reader's clock. */
     #[\NoDiscard]
     public function wholeMonth(): ?string
     {

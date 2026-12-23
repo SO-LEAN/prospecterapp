@@ -6,10 +6,6 @@ namespace Prospecter\Core\Prospecting\Domain\Model;
 
 use Prospecter\Core\Prospecting\Domain\Exception\ChannelNotMissed;
 
-/**
- * What a member records about an exchange that took place: its facts and its outcome, done or missed. When known, it
- * also holds where the message was read (ADR 0166) or the imported e-mail it came from (ADR 0154).
- */
 final readonly class Noting
 {
     private function __construct(
@@ -20,17 +16,11 @@ final readonly class Noting
     ) {
     }
 
-    /**
-     * The member logs it by hand, or an AI logs it for them.
-     */
     public static function of(ExchangeFacts $facts, ExchangeStatus $outcome, ?MessageReference $reference = null): self
     {
         return new self($facts, $outcome, $reference ?? MessageReference::none());
     }
 
-    /**
-     * The import of the member's mailbox logs it as the member would. It is done.
-     */
     public static function imported(ExchangeFacts $facts, ImportedEmail $email): self
     {
         return new self($facts, ExchangeStatus::Done, MessageReference::none(), $email);
@@ -44,9 +34,6 @@ final readonly class Noting
         $this->facts->ensureMissable($this->outcome);
     }
 
-    /**
-     * Fingerprints an imported e-mail by its identity, and any other exchange by where it was read (ADR 0166).
-     */
     public function fingerprintWith(ContactId|OrganizationId $correspondent): ExchangeFingerprint
     {
         if (null !== $this->importedFrom) {

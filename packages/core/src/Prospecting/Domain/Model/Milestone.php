@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Domain\Model;
 
-/**
- * An exchange as a follow-up names it: when it happens, and through which channel.
- */
 final readonly class Milestone
 {
     public function __construct(public \DateTimeImmutable $at, public Channel $channel)
@@ -14,8 +11,6 @@ final readonly class Milestone
     }
 
     /**
-     * The latest of the exchanges held, done or missed. None when none was held.
-     *
      * @param list<TrackedExchange> $exchanges
      */
     public static function lastHeldAmong(array $exchanges): ?self
@@ -24,8 +19,6 @@ final readonly class Milestone
     }
 
     /**
-     * The latest of the conversations: the exchanges the other side answered. None without one.
-     *
      * @param list<TrackedExchange> $exchanges
      */
     public static function lastConversationAmong(array $exchanges): ?self
@@ -34,9 +27,6 @@ final readonly class Milestone
     }
 
     /**
-     * The oldest of the calls marked missed since the last exchange done. None without one: an exchange done since
-     * makes up for them.
-     *
      * @param list<TrackedExchange> $exchanges
      */
     public static function missedCallAmong(array $exchanges): ?self

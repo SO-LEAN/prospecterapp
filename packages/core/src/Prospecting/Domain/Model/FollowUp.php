@@ -8,16 +8,13 @@ use Prospecter\Core\Prospecting\Domain\Rule\ToFollowUp;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * Where an account stands with one of its organizations: the last exchange held, the last conversation, the exchanges
- * planned, the to-dos still open, and its prospecting status. It is a projection, recomputed from the exchanges and
- * to-dos the organization keeps, and from the opportunities open, won or lost with it that Sales reports. Sales reports
- * them in no order, so the follow-up also keeps the opportunities lost and erased: an opportunity closed or erased is
- * never opened again, and an erased one is never won again.
+ * Sales reports the opportunities in no order, so the follow-up also keeps those lost and erased: a closed or erased
+ * opportunity is never opened again, and an erased one is never won again.
  */
 final readonly class FollowUp implements FollowUpStanding
 {
     /**
-     * @param list<Milestone>       $planned             the exchanges still planned, soonest first
+     * @param list<Milestone>       $planned             soonest first
      * @param list<OpportunityId>   $wonOpportunities
      * @param list<OpportunityId>   $erasedOpportunities
      * @param list<OpenOpportunity> $openOpportunities
@@ -41,17 +38,14 @@ final readonly class FollowUp implements FollowUpStanding
     }
 
     /**
-     * @param list<TrackedExchange> $exchanges the exchanges the organization keeps
-     * @param list<Due>             $openToDos when each to-do still open is due
+     * @param list<TrackedExchange> $exchanges
+     * @param list<Due>             $openToDos
      */
     public static function of(AccountId $accountId, OrganizationId $organization, array $exchanges, array $openToDos): self
     {
         return new self($accountId, $organization, Milestone::lastHeldAmong($exchanges), self::plannedOf($exchanges), count($openToDos), self::earliestOf($openToDos), ProspectingStatus::of($exchanges), Milestone::lastConversationAmong($exchanges), missedCall: Milestone::missedCallAmong($exchanges));
     }
 
-    /**
-     * The same follow-up, recomputed, with the opportunities that the kept one knew.
-     */
     public function keepingTheOpportunitiesOf(?self $kept): self
     {
         return null === $kept ? $this : clone ($this, [
@@ -63,8 +57,6 @@ final readonly class FollowUp implements FollowUpStanding
     }
 
     /**
-     * The same follow-up, with the opportunities won with the organization, except those erased.
-     *
      * @param list<OpportunityId> $opportunities
      */
     public function wonThrough(array $opportunities): self
@@ -73,8 +65,6 @@ final readonly class FollowUp implements FollowUpStanding
     }
 
     /**
-     * The same follow-up, with the opportunities still open with the organization.
-     *
      * @param list<OpenOpportunity> $opportunities
      */
     public function openThrough(array $opportunities): self
@@ -82,18 +72,11 @@ final readonly class FollowUp implements FollowUpStanding
         return clone ($this, ['openOpportunities' => array_values(array_filter($opportunities, fn (OpenOpportunity $open): bool => $this->isNotErased($open->id)))]);
     }
 
-    /**
-     * An opportunity erased before its win arrived stays erased.
-     */
     public function winning(OpportunityId $opportunity): self
     {
         return clone ($this->wonThrough([...self::without($this->wonOpportunities, $opportunity), $opportunity]), ['openOpportunities' => self::stillOpenWithout($this->openOpportunities, $opportunity)]);
     }
 
-    /**
-     * Sales reports the facts in no order: an opportunity already closed or erased is not opened again, and facts older
-     * than those kept change nothing.
-     */
     public function opening(OpenOpportunity $opportunity): self
     {
         if ($this->knowsLaterFactsThan($opportunity)) {
@@ -110,8 +93,7 @@ final readonly class FollowUp implements FollowUpStanding
     }
 
     /**
-     * @return list<ContactId> the contacts that an opportunity still open names as its interlocutor in one of the two
-     *                         follow-ups and not in the other
+     * @return list<ContactId>
      */
     public function interlocutorsChangedSince(?self $kept): array
     {
@@ -136,9 +118,6 @@ final readonly class FollowUp implements FollowUpStanding
         return $interlocutors;
     }
 
-    /**
-     * Whether an opportunity still open names the contact as its interlocutor.
-     */
     public function hasAnOpenOpportunityWith(ContactId $contact): bool
     {
         return array_any($this->openOpportunities, static fn (OpenOpportunity $open): bool => true === $open->interlocutor?->equals($contact));
@@ -223,17 +202,11 @@ final readonly class FollowUp implements FollowUpStanding
         return $this->lastExchange;
     }
 
-    /**
-     * The first exchange still planned after the moment. One planned before it and never marked is no longer to come.
-     */
     public function nextExchangeAsOf(\DateTimeImmutable $asOf): ?Milestone
     {
         return array_find($this->planned, static fn (Milestone $planned): bool => $planned->at > $asOf);
     }
 
-    /**
-     * The oldest call marked missed since the last exchange done.
-     */
     public function missedCall(): ?Milestone
     {
         return $this->missedCall;
@@ -256,10 +229,6 @@ final readonly class FollowUp implements FollowUpStanding
         return $this->byExchanges->unlessWon([] !== $this->wonOpportunities);
     }
 
-    /**
-     * Whether its status differs from the kept follow-up's. An organization without a kept follow-up was never
-     * contacted.
-     */
     public function changesTheStatusOf(?self $kept): bool
     {
         return $this->prospectingStatus() !== ($kept?->prospectingStatus() ?? ProspectingStatus::NeverContacted);
@@ -275,9 +244,6 @@ final readonly class FollowUp implements FollowUpStanding
         return $this->openToDos;
     }
 
-    /**
-     * When the earliest open to-do is due, overdue or not.
-     */
     public function nextDue(): ?Due
     {
         return $this->nextDue;

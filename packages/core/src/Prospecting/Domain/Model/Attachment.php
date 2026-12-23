@@ -6,10 +6,6 @@ namespace Prospecter\Core\Prospecting\Domain\Model;
 
 use Prospecter\Core\Prospecting\Domain\Exception\AttachmentTooHeavy;
 
-/**
- * A file attached to an exchange: its name as it was sent, its size in bytes, its media type, and the storage's
- * private file that holds it (ADR 0077).
- */
 final readonly class Attachment
 {
     public const int HEAVIEST = 10 * 1024 * 1024;

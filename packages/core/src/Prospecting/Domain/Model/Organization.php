@@ -51,9 +51,6 @@ use Prospecter\Core\SharedKernel\Domain\Location\GeoPoint;
 use Prospecter\Core\SharedKernel\Domain\Location\Location;
 use Prospecter\Core\SharedKernel\Domain\Search\SearchKeys;
 
-/**
- * Aggregate root: an organization an account prospects. The account's whole team shares it.
- */
 final class Organization implements ReleasesEvents
 {
     use RecordsEvents;
@@ -74,7 +71,7 @@ final class Organization implements ReleasesEvents
     private ?Website $website = null;
     /** @var list<ContactId> */
     private array $contacts = [];
-    /** @var array<string, \DateTimeImmutable> when each contact was last attached, by person id; none before it was kept */
+    /** @var array<string, \DateTimeImmutable> by person id, none for a contact attached before it was kept */
     private array $attachedAt = [];
     /** @var list<OrganizationId> */
     private array $possibleDuplicates = [];
@@ -96,9 +93,6 @@ final class Organization implements ReleasesEvents
     }
 
     /**
-     * The prospector starts prospecting it by hand, or an AI does it for them. It starts with what they know about it and
-     * records one fact: a new organization has neither moved nor changed its details.
-     *
      * @throws UnknownOrganization
      */
     public static function prospectedBy(Gesture $gesture, OrganizationId $id, StartingPoint $start): self
@@ -143,9 +137,6 @@ final class Organization implements ReleasesEvents
         return $this->id;
     }
 
-    /**
-     * The account whose prospecting base holds it.
-     */
     public function accountId(): AccountId
     {
         return $this->accountId;
@@ -156,9 +147,6 @@ final class Organization implements ReleasesEvents
         return $this->contactDetails;
     }
 
-    /**
-     * Its links to outside tools. Each link designates this organization alone in its account.
-     */
     public function references(): ExternalReferences
     {
         return $this->references;
@@ -174,33 +162,23 @@ final class Organization implements ReleasesEvents
         return $this->legalIdentity->siret;
     }
 
-    /**
-     * How a member names it: its corporate name and its legal form.
-     */
     public function fullName(): string
     {
         return $this->legalIdentity->fullName();
     }
 
-    /**
-     * A member finds an organization by the beginning of its corporate name, of its email or of its city.
-     */
     public function searchKeys(): SearchKeys
     {
         return new SearchKeys($this->legalIdentity->corporateName, $this->contactDetails->email, city: $this->address?->city);
     }
 
-    /**
-     * What it shares with an organization that resembles it. An organization without a name or a city has none.
-     */
     public function resemblanceKey(): ?ResemblanceKey
     {
         return ResemblanceKey::of($this->legalIdentity->corporateName, $this->address?->city);
     }
 
     /**
-     * Suspects the organization of being a duplicate of each organization that resembles it, and no longer of the
-     * others. No member modified it, so it keeps the moment it was last modified.
+     * No member modified it, so it keeps the moment it was last modified.
      *
      * @param list<OrganizationId> $resembling
      */
@@ -217,9 +195,6 @@ final class Organization implements ReleasesEvents
         }
     }
 
-    /**
-     * Lifts the suspicion that it is a duplicate of this organization. Nothing changes when it was never suspected.
-     */
     public function liftSuspicionOf(OrganizationId $duplicate, MemberId $by, \DateTimeImmutable $at): void
     {
         if (!$this->isSuspectedDuplicateOf($duplicate)) {
@@ -230,9 +205,6 @@ final class Organization implements ReleasesEvents
         $this->recordThat(new DuplicateSuspicionLifted($this->accountId, $by, $this->id, $duplicate, $at));
     }
 
-    /**
-     * Suspects it once of being a duplicate of this organization, unless a member checked that it is not.
-     */
     public function suspectDuplicateOf(OrganizationId $duplicate, MemberId $by, \DateTimeImmutable $at): void
     {
         if ($this->isSuspectedDuplicateOf($duplicate) || $this->isNotADuplicateOf($duplicate)) {
@@ -244,8 +216,6 @@ final class Organization implements ReleasesEvents
     }
 
     /**
-     * A member checked it. It is no duplicate of the organization it is suspected of duplicating.
-     *
      * @throws NotASuspectedDuplicate
      */
     public function dismissSuspicionOf(OrganizationId $duplicate, MemberId $by, \DateTimeImmutable $at): void
@@ -264,10 +234,6 @@ final class Organization implements ReleasesEvents
         return NotASuspectedDuplicate::because('The organization is not suspected of being a duplicate of this one', 'duplicateId');
     }
 
-    /**
-     * A member checked it. It is no duplicate of this organization, whether it was suspected or not. Nothing changes
-     * when this is already known.
-     */
     public function knowItIsNoDuplicateOf(OrganizationId $duplicate, MemberId $by, \DateTimeImmutable $at): void
     {
         if ($this->isNotADuplicateOf($duplicate)) {
@@ -323,10 +289,6 @@ final class Organization implements ReleasesEvents
         $this->recordThat(new ContactDetailsChanged($this->accountId, $by, $this->id, $at));
     }
 
-    /**
-     * Fills what the organization lacks, and never changes what is recorded (ADR 0177). Nothing happens when there is
-     * nothing to fill.
-     */
     public function completeWith(OrganizationSupplement $supplement, MemberId $by, \DateTimeImmutable $at): void
     {
         $completion = $this->completionWith($supplement);
@@ -348,10 +310,6 @@ final class Organization implements ReleasesEvents
         $this->recordThat(new OrganizationCompleted($this->accountId, $by, $this->id, $at));
     }
 
-    /**
-     * Which of the organization's fields the supplement would fill, and which ones it gives differently from what is
-     * recorded.
-     */
     public function completionWith(OrganizationSupplement $supplement): Completion
     {
         $this->ensurePossible(OrganizationIntent::Complete);
@@ -366,10 +324,6 @@ final class Organization implements ReleasesEvents
             ->with(self::PHONE_NUMBER, $this->contactDetails->phoneNumber?->value, $supplement->phoneNumber?->value);
     }
 
-    /**
-     * Takes the fields a member chose from the company directory, and keeps the others. It revises the legal identity
-     * and moves the organization as those intentions do, and records what they record.
-     */
     public function reviseFromDirectory(DirectoryExcerpt $excerpt, ?Location $location, MemberId $by, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(OrganizationIntent::ReviseFromDirectory);
@@ -392,19 +346,12 @@ final class Organization implements ReleasesEvents
         $this->recordThat(new Relocated($this->accountId, $by, $this->id, $at));
     }
 
-    /**
-     * An empty address is no address.
-     */
     private static function known(?Address $address): ?Address
     {
         return null === $address || $address->isEmpty() ? null : $address;
     }
 
-    /**
-     * The organization was located before Prospecter kept municipalities (ADR 0142). Geocoding its address again
-     * gives it its municipality, once. No member moved it. The event names the member who started prospecting it, and
-     * the organization keeps the moment it was last modified.
-     */
+    /** No member moved it, so it keeps the moment it was last modified (ADR 0142). */
     public function locateAgain(?Location $location, \DateTimeImmutable $at): void
     {
         if (!$this->awaitsItsMunicipality() || null === $location) {
@@ -415,10 +362,6 @@ final class Organization implements ReleasesEvents
         $this->recordThat(new LocatedAgain($this->accountId, $this->createdBy, $this->id, $at));
     }
 
-    /**
-     * The address to geocode again while the organization is located without its municipality. It is null once the
-     * organization has one.
-     */
     public function addressToLocateAgain(): ?Address
     {
         return $this->awaitsItsMunicipality() ? $this->address : null;
@@ -500,8 +443,6 @@ final class Organization implements ReleasesEvents
     }
 
     /**
-     * A contact that no other organization names is left alone. It must not stay (ContactsLeftWithoutOrganization).
-     *
      * @throws NotAContact
      */
     public function removeContact(ContactId $contact, MemberId $by, \DateTimeImmutable $at, OrphanContacts $orphans): void
@@ -518,10 +459,6 @@ final class Organization implements ReleasesEvents
         $this->leaveAlone($orphans->among([$contact], $this->accountId, $this->id), $by, $at);
     }
 
-    /**
-     * The organization leaves the prospecting base. Once the repository removes it, the contacts that no other
-     * organization names are left alone (ContactsLeftWithoutOrganization).
-     */
     public function stopBeingProspected(MemberId $by, \DateTimeImmutable $at, OrphanContacts $orphans): void
     {
         $this->ensurePossible(OrganizationIntent::StopProspecting);
@@ -570,8 +507,6 @@ final class Organization implements ReleasesEvents
     }
 
     /**
-     * An organization does not know a holding of another account.
-     *
      * @throws UnknownOrganization
      */
     private function ensureOfTheSameAccount(self $holding): void

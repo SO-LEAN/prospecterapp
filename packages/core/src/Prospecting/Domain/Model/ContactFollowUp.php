@@ -6,10 +6,6 @@ namespace Prospecter\Core\Prospecting\Domain\Model;
 
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Where an account stands with one of its contacts: the last exchange held with them, done or missed, the last
- * conversation with them, and their prospecting status. It is a projection, recomputed from the exchanges with the contact.
- */
 final readonly class ContactFollowUp
 {
     private function __construct(
@@ -23,8 +19,8 @@ final readonly class ContactFollowUp
     }
 
     /**
-     * @param list<TrackedExchange> $exchanges the exchanges with the contact
-     * @param ContactStanding|null  $standing  none once the account no longer knows the contact, who is then listed no more
+     * @param list<TrackedExchange> $exchanges
+     * @param ContactStanding|null  $standing  none once the account no longer knows the contact
      */
     public static function of(AccountId $accountId, ContactId $contact, array $exchanges, ?ContactStanding $standing = null): self
     {
@@ -36,9 +32,6 @@ final readonly class ContactFollowUp
         return $this->standing;
     }
 
-    /**
-     * How warm the relation is, from the last conversation with the contact.
-     */
     public function temperatureAsOf(\DateTimeImmutable $asOf): Temperature
     {
         return Temperature::since($this->lastConversation?->at, $asOf);
@@ -59,17 +52,11 @@ final readonly class ContactFollowUp
         return $this->lastExchange;
     }
 
-    /**
-     * Whether its status differs from the kept follow-up's. A contact without a kept follow-up was never contacted.
-     */
     public function changesTheStatusOf(?self $kept): bool
     {
         return $this->prospectingStatus !== ($kept->prospectingStatus ?? ProspectingStatus::NeverContacted);
     }
 
-    /**
-     * A contact is never a client: only an organization is.
-     */
     public function prospectingStatus(): ProspectingStatus
     {
         return $this->prospectingStatus;

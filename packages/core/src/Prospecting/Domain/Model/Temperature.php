@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Domain\Model;
 
-/**
- * How warm the account's relation with an organization or a contact is, from the hottest to the coldest. It is
- * computed when read, from the facts, and never entered.
- */
 enum Temperature: string
 {
     case Hot = 'hot';
@@ -21,18 +17,11 @@ enum Temperature: string
     private const string MILD_FOR = '-1 month';
     private const string COOL_FOR = '-3 months';
 
-    /**
-     * Hot while an opportunity is open, otherwise the last conversation tells.
-     */
     public static function of(bool $opportunityOpen, ?\DateTimeImmutable $lastConversation, \DateTimeImmutable $asOf): self
     {
         return $opportunityOpen ? self::Hot : self::since($lastConversation, $asOf);
     }
 
-    /**
-     * The temperature the last conversation gives, counted in days on the reader's clock: warm under 15 days, mild up
-     * to a month, cool up to three months, cold after. None without a conversation.
-     */
     public static function since(?\DateTimeImmutable $lastConversation, \DateTimeImmutable $asOf): self
     {
         if (null === $lastConversation) {
@@ -50,10 +39,6 @@ enum Temperature: string
         };
     }
 
-    /**
-     * The moments of the last conversations that give this temperature, read at `asOf`. None for a temperature that no
-     * conversation gives.
-     */
     public function conversationsAt(\DateTimeImmutable $asOf): ?ConversationPeriod
     {
         $startOfDay = static fn (?string $daysAgo): ?\DateTimeImmutable => null === $daysAgo ? null : new \DateTimeImmutable(self::dayOf($asOf)->modify($daysAgo)->format('Y-m-d'), $asOf->getTimezone());
@@ -73,9 +58,6 @@ enum Temperature: string
         return new \DateTimeImmutable($moment->format('Y-m-d'), new \DateTimeZone('UTC'));
     }
 
-    /**
-     * How far it is from the hottest: none is the coldest of all, since the relation never started.
-     */
     public function coldness(): int
     {
         return (int) array_search($this, self::cases(), true);

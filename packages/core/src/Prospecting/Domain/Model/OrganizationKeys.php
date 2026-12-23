@@ -11,10 +11,6 @@ use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
 use Prospecter\Core\SharedKernel\Domain\Link\Designated;
 use Prospecter\Core\SharedKernel\Domain\Link\ExternalReference;
 
-/**
- * The clues that designate one organization in its account: its SIRET, its links, its website's domain, its emails,
- * and the domains of its staff's emails. A clue that is no key of its kind designates nothing.
- */
 final readonly class OrganizationKeys
 {
     /**
@@ -44,8 +40,6 @@ final readonly class OrganizationKeys
     }
 
     /**
-     * The emails' domains, except those of public mailboxes, which designate no organization.
-     *
      * @return list<string>
      */
     public function emailDomains(): array

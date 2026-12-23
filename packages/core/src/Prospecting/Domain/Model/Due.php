@@ -6,10 +6,6 @@ namespace Prospecter\Core\Prospecting\Domain\Model;
 
 use Prospecter\Core\Prospecting\Domain\Exception\InvalidDue;
 
-/**
- * When a to-do is due: a calendar day, and an hour of that day when the prospector gives one. The prospector reads
- * both on their clock, without a time zone.
- */
 final readonly class Due
 {
     private const string DAY = 'Y-m-d';
@@ -30,8 +26,8 @@ final readonly class Due
     }
 
     /**
-     * Tells whether its hour, or else its whole day, has passed at the moment, read on the reader's clock. It is never
-     * converted to an instant: a to-do due on the 14th is on the 14th wherever it is read.
+     * A due day is never converted to an instant: a to-do due on the 14th is due on the 14th wherever it is read
+     * (ADR 0134).
      */
     #[\NoDiscard]
     public function hasPassedBy(\DateTimeImmutable $moment): bool
@@ -41,19 +37,13 @@ final readonly class Due
             : sprintf('%s %s', $this->day, $this->time) < $moment->format(self::DAY.' H:i');
     }
 
-    /**
-     * Whether it is due before the other, by its day, then by its hour: a to-do without an hour comes first on its day.
-     */
     #[\NoDiscard]
     public function comesBefore(self $other): bool
     {
         return [$this->day, $this->time ?? ''] < [$other->day, $other->time ?? ''];
     }
 
-    /**
-     * The number of days from its day to the moment's day, read on the reader's clock. It is zero on its day, and
-     * negative before it.
-     */
+    /** Zero on its day and negative before it, on the reader's clock. */
     #[\NoDiscard]
     public function daysOverdueAt(\DateTimeImmutable $moment): int
     {

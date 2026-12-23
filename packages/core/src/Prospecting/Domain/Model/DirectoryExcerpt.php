@@ -8,10 +8,6 @@ use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
 use Prospecter\Core\SharedKernel\Domain\Company\Siret;
 use Prospecter\Core\SharedKernel\Domain\Contact\Address;
 
-/**
- * The fields a member chose to take from the company directory, with the directory's values. A field left out is
- * not chosen.
- */
 final readonly class DirectoryExcerpt
 {
     public function __construct(
@@ -32,9 +28,6 @@ final readonly class DirectoryExcerpt
         return null !== $this->corporateName || null !== $this->form || null !== $this->siret;
     }
 
-    /**
-     * The legal identity with the fields chosen, and the others as they are.
-     */
     public function over(LegalIdentity $identity): LegalIdentity
     {
         return new LegalIdentity($this->corporateName ?? $identity->corporateName, $this->form ?? $identity->form, $identity->type, $this->siret ?? $identity->siret);
