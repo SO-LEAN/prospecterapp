@@ -1,22 +1,16 @@
 import { useEffect, useState } from 'react'
 import { A_WIDE_SCREEN, useMatchesMedia } from './use-matches-media'
 
-/** The row the member chose in a list, with the rows that followed and preceded it then. */
 export type ChosenRow = { id: string; following?: string; preceding?: string }
 
 type Choice = {
   chosen: ChosenRow | undefined
   choose: (row: ChosenRow) => void
-  /** Whether the list holds all its rows, or no more of them can be read. */
+  /** Or no more of them can be read. */
   complete: boolean
 }
 
-/**
- * The row a list's preview shows. On a wide screen the preview reads like a mail client's reading pane: it shows the
- * first row from the first display, until the member chooses another row or closes it. On a narrow screen, where it
- * covers the list, it shows only the row the member previews, even once a row is chosen. Previewing a row chooses
- * it, with the rows around it.
- */
+/** `docs/architecture/front.md` describes the reading pane. */
 export function useReadingPane<Row extends { id: string }>(
   rows: readonly Row[],
   { chosen, choose, complete }: Choice,
@@ -34,16 +28,13 @@ export function useReadingPane<Row extends { id: string }>(
       setOpened(true)
       choose(rowsAround(rows, row))
     },
-    /** Chooses a row without previewing it, as following one of its links does. */
+    /** As following one of its links does. */
     choose: (row: Row) => choose(rowsAround(rows, row)),
     close: () => setOpened(false),
   }
 }
 
-/**
- * The row a list returns to once it opens, such as after going back to it: the row chosen then, which it seeks
- * through its slices. It lands once, then seeks no more. It chooses the row it lands on, with the rows around it now.
- */
+/** It lands once, then seeks no more. */
 function useReturnToTheChosenRow(rows: readonly { id: string }[], { chosen, choose, complete }: Choice) {
   const [sought, setSought] = useState(chosen)
   const [landsOn, setLandsOn] = useState<string>()
@@ -60,19 +51,16 @@ function useReturnToTheChosenRow(rows: readonly { id: string }[], { chosen, choo
   return { landsOn, seeks: returnsTo === undefined }
 }
 
-/** A row as chosen, with the rows that follow and precede it in the list. */
 function rowsAround(rows: readonly { id: string }[], { id }: { id: string }): ChosenRow {
   const index = rows.findIndex((row) => row.id === id)
   return { id, following: rows[index + 1]?.id, preceding: rows[index - 1]?.id }
 }
 
-/** The list returns to no row. */
 const NOWHERE = null
 
 /**
- * The row a list returns to: the chosen row once it holds it. Once the chosen row left the list, it returns to the row
- * that followed it, or else, once the list holds all its rows, to the row that preceded it. It returns to no row once it
- * holds all its rows and none of these three. Until then, the row is unknown.
+ * Once the chosen row left the list, it returns to the row that followed it, or else, once the list holds all its
+ * rows, to the row that preceded it. Until then, the row is unknown.
  */
 function rowToReturnTo(
   rows: readonly { id: string }[],

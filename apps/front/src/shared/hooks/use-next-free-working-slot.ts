@@ -7,13 +7,10 @@ import { useSalesCalendar } from './use-sales-calendar'
 
 type WorkingSlot = { day: string; time: string }
 
-/** How many working days the search reads before it gives up and keeps the first working slot. */
+/** Then the search gives up and keeps the first working slot. */
 const DAYS_READ = 10
 
-/**
- * The first quarter hour, between 9:00 and 18:00 on a working day and after a moment, that none of my planned
- * exchanges takes. It reads my planned exchanges one working day at a time, and is undefined until it has found it.
- */
+/** Between 9:00 and 18:00 on a working day. Undefined until it is found. */
 export function useNextFreeWorkingSlot(
   now: Date,
   durationInMinutes: number,
