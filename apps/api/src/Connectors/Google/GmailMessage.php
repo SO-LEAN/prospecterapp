@@ -170,7 +170,7 @@ final readonly class GmailMessage
     }
 
     /**
-     * A body written in UTF-8 is read in UTF-8 whatever its header says, because Gmail shows it so.
+     * A body written in UTF-8 is read in UTF-8 whatever its header says, because that is how Gmail shows it.
      *
      * @param array<string, mixed> $part
      */

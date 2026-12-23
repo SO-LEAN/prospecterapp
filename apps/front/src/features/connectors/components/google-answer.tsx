@@ -13,7 +13,7 @@ type Props = {
 }
 
 /**
- * Google's code serves only once, so the answer goes to the API once.
+ * Google's code can be used only once, so the answer goes to the API once.
  */
 export function GoogleAnswerPage({ answer, onDone }: Props) {
   const { t } = useTranslation()
