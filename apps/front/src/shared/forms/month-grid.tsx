@@ -10,30 +10,29 @@ import { SCHOOL_ZONE_TINTS } from '@/shared/ui/school-zone-tints'
 import { noteOf } from './sales-day-note'
 
 type Props = {
-  /** Any day of the month shown. */
+  /** Any day of the month. */
   month: Date
   chosen: Date | null
   calendar: SalesCalendar
   onChoose: (day: Date) => void
-  /** A day reached with the arrows: the choice moves there, and the grid stays open. */
+  /** The grid stays open. */
   onMove: (day: Date) => void
-  /** Shows another month, without choosing a day. */
   onBrowse: (month: Date) => void
 }
 
-/** The one day of the grid that Tab reaches: the chosen day, or else the month's first. */
+/** The chosen day, or else the month's first. */
 export const THE_DAY_IN_THE_TAB_ORDER = '[data-day][tabindex="0"]'
 
 const DAYS_IN_A_WEEK = 7
 const MONDAY = 1
 
-/** The day each arrow reaches. Left and right skip the days nobody sells on. */
+/** Left and right skip the days nobody sells on. */
 const ARROWS: Record<string, (day: Date, calendar: SalesCalendar) => Date> = {
   ArrowRight: (day, calendar) => workingDayAfter(day, calendar, 1),
   ArrowLeft: (day, calendar) => workingDayAfter(day, calendar, -1),
 }
 
-/** With Shift, the arrows reach the next day or the previous one, whatever it is: no day is out of the keyboard's reach. */
+/** No day is out of the keyboard's reach. */
 const ARROWS_WITH_SHIFT: Record<string, (day: Date) => Date> = {
   ArrowRight: (day) => daysAfter(day, 1),
   ArrowLeft: (day) => daysAfter(day, -1),
@@ -42,10 +41,6 @@ const ARROWS_WITH_SHIFT: Record<string, (day: Date) => Date> = {
 const daysAfter = (day: Date, days: number) =>
   new Date(day.getFullYear(), day.getMonth(), day.getDate() + days)
 
-/**
- * A month's days by week, from Monday, each one marked with what it is worth for selling. The chosen day holds the
- * focus, and the arrows move it: alone over the working days, with Shift over every day.
- */
 export function MonthGrid({ month, chosen, calendar, onChoose, onMove, onBrowse }: Props) {
   const { t } = useTranslation()
   const weeks = weeksOf(month)
@@ -148,7 +143,7 @@ export function MonthGrid({ month, chosen, calendar, onChoose, onMove, onBrowse 
   )
 }
 
-/** How each kind of day looks. The colour is never alone: its accessible name says what the day is. */
+/** The colour is never alone: its accessible name says what the day is. */
 const LOOKS: Record<SalesDay['nature'], string> = {
   workday: '',
   weekend: 'bg-day-weekend text-muted-foreground',
@@ -157,7 +152,6 @@ const LOOKS: Record<SalesDay['nature'], string> = {
   schoolHolidays: '',
 }
 
-/** A short line in each zone's colour at the foot of a day, for each zone on holiday that day, in the order A, B, C. */
 function ZoneMarks({ zones }: { zones: SchoolZone[] }) {
   return (
     <span aria-hidden className="absolute inset-x-0 bottom-0.5 flex justify-center gap-0.5">
@@ -172,7 +166,7 @@ function ZoneMarks({ zones }: { zones: SchoolZone[] }) {
   )
 }
 
-/** The zones on holiday on a day, in the order A, B, C, even when they spend different holidays. */
+/** In the order A, B, C, even when the zones spend different holidays. */
 const zonesOnHolidayOf = (salesDay: SalesDay): SchoolZone[] =>
   salesDay.nature === 'schoolHolidays'
     ? SCHOOL_ZONES.filter((zone) => salesDay.zonesOnHoliday.some(({ zones }) => zones.includes(zone)))
@@ -184,7 +178,6 @@ const holidayOf = (salesDay: SalesDay) =>
 const monthsAfter = (month: Date, months: number) =>
   new Date(month.getFullYear(), month.getMonth() + months, 1)
 
-/** The weeks that hold a month's days, from the Monday of its first week to the Sunday of its last one. */
 function weeksOf(month: Date): Date[][] {
   const year = month.getFullYear()
   const daysBeforeTheFirst =

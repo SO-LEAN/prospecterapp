@@ -14,10 +14,7 @@ type Props = {
   onChoose: (day: Date) => void
 }
 
-/**
- * A banner under a day chosen on a weekend, a public holiday or in the school holidays. It says why, and proposes the
- * working day before, the one after, or to keep the day: it never refuses it.
- */
+/** It proposes the working day before or after, or to keep the day: it never refuses it. */
 export function NonWorkingDayWarning({ day, calendar, onChoose }: Props) {
   const { t } = useTranslation()
   const [kept, setKept] = useState<number | null>(null)

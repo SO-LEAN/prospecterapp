@@ -3,22 +3,17 @@ import { DateField } from './date-field'
 import { FormField, type FormFieldProps } from './form-field'
 
 type Props<Values extends FieldValues> = Omit<FormFieldProps<Values>, 'children' | 'name'> & {
-  /** The form's day, written "2026-12-21". */
+  /** "2026-12-21" */
   dayName: Path<Values>
-  /** The form's time, written "10:00". Its errors show under the field. */
+  /** "10:00" */
   timeName: Path<Values>
-  /** How long the exchange being placed lasts, to strike the slots it would overlap. */
+  /** To strike the slots it would overlap. */
   durationInMinutes?: number
-  /** Whether the day may go without a time. */
   timeOptional?: boolean
-  /** Whether « Aujourd'hui » comes first among the picker's shortcuts. */
   offersToday?: boolean
 }
 
-/**
- * A form's day and time, chosen together in the sales date picker. The `Controller`s wrap the field rather than sit
- * inside it: the field gives its label and its error to its direct child, the picker itself.
- */
+/** The field gives its label and its error to its direct child, so the `Controller`s wrap the field. */
 export function DateTimeField<Values extends FieldValues>({
   form,
   dayName,

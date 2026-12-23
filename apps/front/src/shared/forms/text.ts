@@ -9,7 +9,7 @@ export const text = (max: number) =>
 
 export const optionalEmail = z.union([z.literal(''), z.email({ error: () => i18n.t('validation.email') })])
 
-/** What looks like a phone number: digits and separators, possibly with a leading `+`. The API checks the number itself. */
+/** The API checks the number itself. */
 const PHONE_NUMBER = /^\+?[\d\s.()-]{6,}$/
 
 export const optionalPhoneNumber = text(255).refine((value) => value === '' || PHONE_NUMBER.test(value), {

@@ -2,10 +2,7 @@ import { Controller, type FieldValues } from 'react-hook-form'
 import { CountrySelect } from '@/shared/ui/form/country-select'
 import { FormField, type FormFieldProps } from './form-field'
 
-/**
- * A form's country, in a `FormField`. The `Controller` wraps the field rather than sitting inside it. The field gives
- * its label and its error to its direct child, which must be the list itself.
- */
+/** The field gives its label and its error to its direct child, so the `Controller` wraps the field. */
 export function CountryField<Values extends FieldValues>({
   form,
   name,
