@@ -9,8 +9,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Serializer\SerializerInterface;
 
 /**
- * What an MCP tool answers: the resource of the endpoint that the tool adapts. It is serialized as the endpoint
- * serializes it, links included, so the AI can go from one resource to another (ADR 0163).
+ * The links let the AI go from one resource to another (ADR 0163).
  */
 final readonly class ToolResults
 {
