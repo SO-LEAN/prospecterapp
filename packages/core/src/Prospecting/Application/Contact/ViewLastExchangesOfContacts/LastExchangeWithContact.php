@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Contact\ViewLastExchangesOfContacts;
 
-/**
- * The last exchange held with a contact, done or missed: when it happened, and its channel, a value of `Channel`.
- */
 final readonly class LastExchangeWithContact
 {
+    /**
+     * @param string $channel a `Channel` value
+     */
     public function __construct(
         public \DateTimeImmutable $at,
         public string $channel,

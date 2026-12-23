@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Contact\ViewOrganizationsOfContacts;
 
-/**
- * Reads each contact's organizations in one query, for a screen that shows many contacts.
- */
 final readonly class ViewOrganizationsOfContacts
 {
     /**

@@ -12,8 +12,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 
 /**
- * Erases a contact only once, even when it is asked again for the same contact: by a schedule that runs twice, or
- * by two runs at once.
+ * A schedule may ask twice for the same contact, or twice at once: the contact is erased only once.
  */
 final readonly class EraseContactLeftUnattachedHandler implements CommandHandler
 {

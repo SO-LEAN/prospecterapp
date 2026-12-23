@@ -10,9 +10,6 @@ use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Application\Handler\EventHandler;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 
-/**
- * Tells the other contexts in the published language that no organization names some contacts any more (ADR 0046).
- */
 final readonly class PublishContactsLeftWithoutOrganizationHandler implements EventHandler
 {
     public function __construct(private Events $events)

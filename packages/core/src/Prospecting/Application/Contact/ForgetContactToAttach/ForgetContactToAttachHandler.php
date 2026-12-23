@@ -11,10 +11,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Removes the contact to attach of a person PersonalData forgot. Nothing happens for a person who is not to attach:
- * attached, erased since, or never met without an organization.
- */
 final readonly class ForgetContactToAttachHandler implements CommandHandler
 {
     use PublishesEvents;

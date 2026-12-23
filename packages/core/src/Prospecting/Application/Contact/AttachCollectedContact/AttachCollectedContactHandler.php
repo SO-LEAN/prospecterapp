@@ -13,12 +13,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * A contact collected in PersonalData joins an organization it was collected for, and its collector is the author.
- * The policy sends one command per organization (ADR 0243). A client may have attached the contact to the organization
- * before this command ran. The organization already names the contact, so it stays as it is (ADR 0177). An
- * organization erased since is left alone: it is neither saved nor published.
- */
 final readonly class AttachCollectedContactHandler implements CommandHandler
 {
     use PublishesEvents;

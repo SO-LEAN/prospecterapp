@@ -6,10 +6,6 @@ namespace Prospecter\Core\Prospecting\Application\Contact;
 
 use Prospecter\Core\Prospecting\Domain\Model\Temperature;
 
-/**
- * A contact is hot while an opportunity still open names them as its interlocutor. Otherwise the last conversation
- * with them tells, and a contact without one has no temperature.
- */
 final readonly class ContactsTemperatures
 {
     /**

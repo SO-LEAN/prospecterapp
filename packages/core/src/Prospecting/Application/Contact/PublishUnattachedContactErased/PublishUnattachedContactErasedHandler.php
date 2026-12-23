@@ -9,9 +9,6 @@ use Prospecter\Core\Prospecting\Domain\Event\UnattachedContactErased;
 use Prospecter\Core\SharedKernel\Application\Handler\EventHandler;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 
-/**
- * Tells the other contexts in the published language that a contact nobody attached was erased (ADR 0046, 0146).
- */
 final readonly class PublishUnattachedContactErasedHandler implements EventHandler
 {
     public function __construct(private Events $events)

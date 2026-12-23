@@ -7,10 +7,6 @@ namespace Prospecter\Core\Prospecting\Application\Contact;
 use Prospecter\Core\Prospecting\Application\Contact\ViewLastExchangesOfContacts\LastExchangeWithContact;
 use Prospecter\Core\Prospecting\Domain\Model\ProspectingStatus;
 
-/**
- * The follow-ups an account keeps for some of its contacts. A contact without one was never contacted, and has no
- * last exchange.
- */
 final readonly class ContactFollowUps
 {
     /**
