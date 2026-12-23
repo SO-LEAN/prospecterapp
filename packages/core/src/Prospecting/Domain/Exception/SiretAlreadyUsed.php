@@ -6,9 +6,6 @@ namespace Prospecter\Core\Prospecting\Domain\Exception;
 
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
 
-/**
- * Another organization of the account already has the SIRET. An establishment is one organization.
- */
 final class SiretAlreadyUsed extends BusinessRuleViolation
 {
     public static function by(string $organization): self

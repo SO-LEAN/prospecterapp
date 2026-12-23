@@ -6,9 +6,6 @@ namespace Prospecter\Core\Prospecting\Domain\Exception;
 
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
 
-/**
- * Another organization of the account already has a website on the same domain. A domain designates one organization.
- */
 final class WebsiteAlreadyUsed extends BusinessRuleViolation
 {
     public static function by(string $organization): self
