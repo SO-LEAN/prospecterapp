@@ -7,7 +7,7 @@ namespace Prospecter\Core\PersonalData\Application\Person\ChangePersonContactDet
 final readonly class ChangePersonContactDetails
 {
     /**
-     * @param list<string> $links their links' addresses
+     * @param list<string> $links the addresses
      */
     public function __construct(
         public string $readerId,

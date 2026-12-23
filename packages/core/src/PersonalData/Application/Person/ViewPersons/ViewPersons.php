@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\PersonalData\Application\Person\ViewPersons;
 
-/**
- * Gets the persons of a list at once, for a screen that shows many of them. It leaves out the unknown ones.
- */
 final readonly class ViewPersons
 {
     /**
