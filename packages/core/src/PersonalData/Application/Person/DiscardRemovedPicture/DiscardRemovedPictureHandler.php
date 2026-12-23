@@ -7,10 +7,7 @@ namespace Prospecter\Core\PersonalData\Application\Person\DiscardRemovedPicture;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Application\Port\Storage;
 
-/**
- * Removes a picture's file from the storage once the removal is written, never before. So a gesture that fails keeps
- * its picture whole. When the command comes again, it removes nothing more.
- */
+/** A gesture that fails keeps its picture whole: the file goes only once the removal is written (ADR 0101). */
 final readonly class DiscardRemovedPictureHandler implements CommandHandler
 {
     public function __construct(private Storage $storage)
