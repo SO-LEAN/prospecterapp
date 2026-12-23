@@ -139,7 +139,8 @@ final readonly class DynamoPersonRepository implements PersonRepository
     }
 
     /**
-     * A reservation that another contact holds stays theirs: a duplicate logged before links were unique (ADR 0159).
+     * A reservation that another contact holds stays theirs. That contact is a duplicate logged before links were
+     * unique (ADR 0159).
      *
      * @param list<ExternalReference> $references
      *

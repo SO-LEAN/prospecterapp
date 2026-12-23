@@ -49,7 +49,7 @@ final class Person implements ReleasesEvents
     /** Each reference a forgotten contact holds costs one write (ADR 0165). */
     private const int FORMER_REFERENCES_KEPT = 3;
 
-    /** The contact recording's answer has always named this field so. */
+    /** A completion's answer has always named this field `civility`, so the name stays. */
     private const string TITLE = 'civility';
     private const string JOB_TITLE = 'jobTitle';
     private const string EMAIL = 'email';

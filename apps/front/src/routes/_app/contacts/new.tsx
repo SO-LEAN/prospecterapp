@@ -10,7 +10,7 @@ import { onCards } from '@/shared/forms/form-layout'
 import { useGoBack } from '@/shared/hooks/use-go-back'
 import { PageHeader } from '@/shared/ui/page-header'
 
-/** The shell read my account before any page, so the form opens while my account offers to collect a contact (ADR 0250). */
+/** The shell reads my account before any page. The form opens only when my account offers `collect` (ADR 0250). */
 export const Route = createFileRoute('/_app/contacts/new')({
   component: NewContact,
 })
