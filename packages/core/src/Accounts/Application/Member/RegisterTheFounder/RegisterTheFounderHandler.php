@@ -13,9 +13,6 @@ use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Registers an account's founder once Accounts opened it.
- */
 final readonly class RegisterTheFounderHandler implements CommandHandler
 {
     use PublishesEvents;

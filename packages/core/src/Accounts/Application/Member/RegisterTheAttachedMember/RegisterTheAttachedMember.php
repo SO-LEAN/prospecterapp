@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Accounts\Application\Member\RegisterTheAttachedMember;
 
-/**
- * Registers the person whose sign-up a super administrator attached to an account. They sign in under their sign-up's
- * id, with the password they chose.
- */
+/** The member signs in under their sign-up's id, with the password they chose. */
 final readonly class RegisterTheAttachedMember
 {
     /**

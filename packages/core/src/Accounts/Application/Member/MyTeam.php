@@ -8,10 +8,6 @@ use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Accounts\Domain\Model\TeamIntent;
 use Prospecter\Core\Accounts\Domain\Rule\TeamPossibilities;
 
-/**
- * My team: the members of my account, in the order they were registered. It asks `TeamPossibilities` what its reader
- * may do on it, given the reader's roles.
- */
 final readonly class MyTeam
 {
     /**
