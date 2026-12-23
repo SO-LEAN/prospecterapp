@@ -8,16 +8,10 @@ use Prospecter\Core\Connectors\Domain\Model\MailImport;
 use Prospecter\Core\Connectors\Domain\Model\Provider;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Reads the e-mail imports without restoring their connections (ADR 0088, 0154): every active import, as their daily
- * renewal sees them, and a member's import, as the offer to catch up their e-mails sees it.
- */
 interface MailImportsRetriever
 {
     /**
-     * The members of every account whose import is active. Their mailbox watch is to be renewed.
-     *
-     * @return list<string>
+     * @return list<string> the ids of the members whose import is active
      */
     public function active(): array;
 
