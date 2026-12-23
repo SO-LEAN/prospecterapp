@@ -8,9 +8,6 @@ use App\Shared\SigV4StorageAuthentication;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
-/**
- * On AWS, a request to the internal entry of the storage is signed for the function URLs of Lambda.
- */
 #[Group('unit')]
 class SigV4StorageAuthenticationTest extends TestCase
 {

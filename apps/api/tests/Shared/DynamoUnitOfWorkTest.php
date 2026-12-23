@@ -22,9 +22,6 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\App\Base\ApiTestCase;
 
-/**
- * What a use case writes in the tables is sent in one TransactWriteItems at the outermost commit, all or nothing.
- */
 class DynamoUnitOfWorkTest extends ApiTestCase
 {
     private DynamoUnitOfWork $unitOfWork;

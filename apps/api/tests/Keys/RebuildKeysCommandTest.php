@@ -9,10 +9,6 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tests\App\Base\ApiTestCase;
 
-/**
- * The keys the tables derive from the aggregates are written again by a command named after what it does, as many
- * times as needed.
- */
 class RebuildKeysCommandTest extends ApiTestCase
 {
     public function testTheKeysOfEveryAggregateAreWrittenAgain(): void

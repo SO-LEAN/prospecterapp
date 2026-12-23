@@ -16,9 +16,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Tests\App\Base\ApiTestCase;
 
 /**
- * `app:follow-ups:measure` tells how large the accounts are, and what it costs to read the largest account's follow-ups,
- * alone and through the lists that load them all. The demonstration: SOLEAN IT prospects Babbage & Co; each test adds
- * Initech, an account without an organization.
+ * The demonstration: SOLEAN IT prospects Babbage & Co. Each test adds Initech, an account without an
+ * organization.
  */
 class MeasureFollowUpReadsCommandTest extends ApiTestCase
 {

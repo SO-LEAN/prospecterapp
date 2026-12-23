@@ -24,9 +24,6 @@ use Psr\Log\LogLevel;
 use Symfony\Component\Clock\MockClock;
 use Tests\App\Double\InMemoryLogger;
 
-/**
- * What a cancelled transaction becomes, by the reason DynamoDB gives for each of its writes.
- */
 class TransactionCancellationTest extends TestCase
 {
     private MockHandler $dynamoDb;

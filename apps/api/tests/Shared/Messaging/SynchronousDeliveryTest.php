@@ -36,11 +36,6 @@ use Symfony\Component\Messenger\MessageBus;
 use Symfony\Component\TypeInfo\TypeResolver\TypeResolver;
 use Tests\App\Double\InMemoryLogger;
 
-/**
- * The reactions of the subscriptions are called once the command is written, here at once since no unit is open, each
- * event encoded then decoded as on the bus. An event published by a reaction carries the cause it reacted to, one level
- * deeper. A loop stops beyond MAX_EVENT_DEPTH, and its failure is logged.
- */
 class SynchronousDeliveryTest extends TestCase
 {
     private const string AT = '2026-10-15 09:00 UTC';

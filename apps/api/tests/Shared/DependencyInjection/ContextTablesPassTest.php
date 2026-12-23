@@ -9,10 +9,6 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
-/**
- * The tables that keep a commit's outbox and a subscription's inbox belong to the contexts that `config/tables.json`
- * declares as publishing. The declaration is their only list.
- */
 class ContextTablesPassTest extends TestCase
 {
     private string $projectDir;

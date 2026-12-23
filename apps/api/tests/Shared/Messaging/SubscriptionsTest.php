@@ -14,14 +14,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 
-/**
- * The subscriptions of `config/subscriptions.json` as the delivery `sync` reads them, as the rules of the bus pass the
- * events to the worker: a subscription naming the payloads it listens to (`payload`, a pattern of EventBridge on the
- * payload of the detail) reacts to those only (ADR 0127). The push into Google listens to the facts of the exchanges
- * planned, cancelled or erased; a recipient of a campaign is processed by the facts of an exchange done or missed
- * (ADR 0145), and to handle again by those of an exchange erased (ADR 0152). Sales keeps every fact of an exchange
- * (ADR 0217).
- */
 class SubscriptionsTest extends TestCase
 {
     private const string PUSH = 'connectors-push-exchange';

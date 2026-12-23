@@ -12,9 +12,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 
-/**
- * Behind an edge, the api answers only what the edge passes on.
- */
 #[Group('unit')]
 class OnlyThroughTheEdgeTest extends TestCase
 {

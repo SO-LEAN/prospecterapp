@@ -26,9 +26,8 @@ use Tests\App\Base\ApiTestCase;
 use Tests\App\Double\FailingCommands;
 
 /**
- * A policy's commands go to the command bus, each through the decorators of its handler (ADR 0203). A command per
- * aggregate names its aggregate, so that the worker keeps it in its own inbox item (ADR 0243). The tests fail a
- * command before its use case runs, to see it sent, or to see what the reaction does with its failure.
+ * The tests fail a command before its use case runs, to see it sent, or to see what the reaction does with its
+ * failure.
  */
 class PolicyReactionTest extends ApiTestCase
 {

@@ -12,11 +12,6 @@ use Aws\DynamoDb\DynamoDbClient;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
-/**
- * Each table is shaped as `config/tables.json` declares it. A table whose context publishes gives its new items to a
- * stream, which the relay reads. Every table forgets an item past its `expiresAt`. Emptied, the tables keep their
- * streams, so the relay goes on reading them.
- */
 #[Group('api')]
 class TablesTest extends KernelTestCase
 {

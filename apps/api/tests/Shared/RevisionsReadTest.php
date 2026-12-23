@@ -8,9 +8,6 @@ use App\Shared\Persistence\Table;
 use Symfony\Contracts\Service\ResetInterface;
 use Tests\App\Base\ApiTestCase;
 
-/**
- * The revision of an item as a reader read it, to expose it with the resource read from it (ADR 0187).
- */
 class RevisionsReadTest extends ApiTestCase
 {
     private Table $table;

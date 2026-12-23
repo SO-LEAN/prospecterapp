@@ -15,12 +15,6 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\App\Base\ApiTestCase;
 
-/**
- * Locally, the rules of the subscriptions put the invocations of the worker in a queue, from which the worker takes
- * them as many at once as its reserved concurrency: one beyond it waits in the queue instead of being refused and
- * lost. The worker applies each as the rule gives it on AWS, a failure given again by the queue, then kept in the
- * failures as Lambda keeps what it gives up after its two retries.
- */
 class QueuedIntegrationEventConsumerTest extends ApiTestCase
 {
     use InvokesTheWorker;

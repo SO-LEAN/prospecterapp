@@ -8,9 +8,6 @@ use Composer\InstalledVersions;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-/**
- * The pages of the api a browser opens: its doc, with Swagger UI at a fixed version, and their icon.
- */
 #[Group('api')]
 class DocPagesTest extends WebTestCase
 {

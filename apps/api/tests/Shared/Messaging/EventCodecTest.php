@@ -46,11 +46,6 @@ use Symfony\Component\TypeInfo\Type\ObjectType;
 use Symfony\Component\TypeInfo\TypeIdentifier;
 use Symfony\Component\TypeInfo\TypeResolver\TypeResolver;
 
-/**
- * Every event travels as an event of EventBridge: a domain event from `prospecter.<context>.internal`, an
- * integration event from `prospecter.<context>`, its detail-type its short name and the version of its contract,
- * and comes back equal to what was published.
- */
 class EventCodecTest extends TestCase
 {
     private const string MOMENT = '2026-10-15 09:00:00.123456 UTC';

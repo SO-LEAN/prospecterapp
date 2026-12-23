@@ -13,10 +13,6 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Double\InMemoryLogger;
 
-/**
- * `app:scheduled-tasks:run` runs every scheduled task, as the daily schedule of an instance does: on the local stack,
- * whose MiniStack runs no schedule, or on an instance whose schedule missed a day.
- */
 class RunScheduledTasksCommandTest extends ApiTestCase
 {
     public function testTheConsoleRunsEveryScheduledTaskAndSaysWhatEachCounted(): void

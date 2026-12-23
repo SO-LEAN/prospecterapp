@@ -39,11 +39,6 @@ use Tests\App\Base\ReadsResources;
 use Tests\App\Double\ConcernedOrganizations;
 use Tests\App\Double\InMemoryLogger;
 
-/**
- * The worker applies an event given by the rule of a subscription, in the shape of its input transformer, once: its
- * inbox, what its reaction writes and what it publishes in one transaction, the events published one level deeper.
- * A refusal goes to the failures without a retry, any other failure is thrown for Lambda to retry, writing nothing.
- */
 class IntegrationEventConsumerTest extends ApiTestCase
 {
     use DeliversThroughTheOutbox;

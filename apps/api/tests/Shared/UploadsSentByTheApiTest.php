@@ -15,10 +15,6 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
 
-/**
- * The API sends a file to the private bucket with the form of an upload, as a browser does (ADR 0172): to the bucket
- * at the address the API reaches it at, the origin of the form replaced, or at that of the form.
- */
 #[Group('unit')]
 class UploadsSentByTheApiTest extends TestCase
 {
