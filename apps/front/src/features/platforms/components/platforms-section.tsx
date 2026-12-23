@@ -12,11 +12,9 @@ import { PlatformMark } from './platform-mark'
 
 type Props = { platforms: Platforms }
 
-/** One step up or down in the list. */
 const UP = -1
 const DOWN = 1
 
-/** The list with one platform moved one step, the others in their order. */
 function moved(addresses: string[], index: number, step: number) {
   const reordered = [...addresses]
   reordered.splice(index + step, 0, ...reordered.splice(index, 1))
@@ -24,10 +22,6 @@ function moved(addresses: string[], index: number, step: number) {
   return reordered
 }
 
-/**
- * My prospecting platforms in « Mon compte »: I add one by its address, and order or remove them. Each change saves
- * the whole list at once. I alone see them.
- */
 export function PlatformsSection({ platforms }: Props) {
   const { t } = useTranslation()
   const changeMyPlatforms = useChangeMyPlatforms()

@@ -7,7 +7,6 @@ import { remindersQuery } from './queries'
 
 export type Reminders = components['schemas']['RemindersResource']
 
-/** Saves each change of the switch or of the delay at once, and confirms it with a toast. */
 export function useChangeMyReminders() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()

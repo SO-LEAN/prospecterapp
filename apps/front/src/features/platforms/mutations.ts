@@ -8,10 +8,6 @@ import { myPlatformsQuery } from './queries'
 export type Platforms = components['schemas']['PlatformsResource']
 export type Platform = Platforms['platforms'][number]
 
-/**
- * Saves my whole list at each change, and confirms it with a toast. The sidebar shows the list the API answers. The
- * form shows a refused address on its field.
- */
 export function useChangeMyPlatforms() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()

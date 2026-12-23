@@ -6,7 +6,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/sha
 import { Checkbox } from '@/shared/ui/checkbox'
 import { Label } from '@/shared/ui/label'
 
-/** The zones whose school holidays the calendar and the sales climate show, kept on this device. */
 export function SchoolZonesSection() {
   const { t } = useTranslation()
   const schoolZones = usePreferences((state) => state.schoolZones)
