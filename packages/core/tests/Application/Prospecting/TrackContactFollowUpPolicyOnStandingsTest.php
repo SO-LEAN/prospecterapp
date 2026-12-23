@@ -7,7 +7,7 @@ namespace Tests\Core\Application\Prospecting;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Prospecting\Application\Contact\TrackContactFollowUp\TrackContactFollowUp;
-use Prospecter\Core\Prospecting\Application\Policy\TrackContactStandingPolicy;
+use Prospecter\Core\Prospecting\Application\Policy\TrackContactFollowUpPolicy;
 use Prospecter\Core\Prospecting\Domain\Event\ContactAdded;
 use Prospecter\Core\Prospecting\Domain\Event\ContactsLeftWithoutOrganization;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachAttached;
@@ -20,8 +20,13 @@ use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Tests\Core\Double\InMemoryDatabase;
+use Tests\Core\Double\InMemoryHeldExchangeRetriever;
 
-final class TrackContactStandingPolicyTest extends TestCase
+/**
+ * The follow-up's policy also tracks a contact again when where they stand in the contacts' list changes.
+ */
+final class TrackContactFollowUpPolicyOnStandingsTest extends TestCase
 {
     private const string ACCOUNT = '01900000-0000-7000-8000-000000000001';
     private const string MEMBER = '01900000-0000-7000-8000-000000000002';
@@ -51,7 +56,7 @@ final class TrackContactStandingPolicyTest extends TestCase
     #[DataProvider('eventsAboutAda')]
     public function testAChangeInWhatTheAccountKnowsOfAContactTracksThem(ContactAdded|ContactToAttachMet|ContactToAttachAttached|ContactToAttachTransferred|ContactToAttachHandedOver|UnattachedContactErased $event): void
     {
-        $this->assertEquals([self::ADA => new TrackContactFollowUp(accountId: self::ACCOUNT, contactId: self::ADA, exchangeId: null, executedAt: new \DateTimeImmutable(self::AT))], new TrackContactStandingPolicy()($event));
+        $this->assertEquals([self::ADA => new TrackContactFollowUp(accountId: self::ACCOUNT, contactId: self::ADA, exchangeId: null, executedAt: new \DateTimeImmutable(self::AT))], new TrackContactFollowUpPolicy(new InMemoryHeldExchangeRetriever(new InMemoryDatabase()))($event));
     }
 
     public function testContactsLeftWithoutOrganizationAreEachTracked(): void
@@ -61,7 +66,7 @@ final class TrackContactStandingPolicyTest extends TestCase
         $this->assertEquals([
             self::ADA => new TrackContactFollowUp(accountId: self::ACCOUNT, contactId: self::ADA, exchangeId: null, executedAt: new \DateTimeImmutable(self::AT)),
             self::GRACE => new TrackContactFollowUp(accountId: self::ACCOUNT, contactId: self::GRACE, exchangeId: null, executedAt: new \DateTimeImmutable(self::AT)),
-        ], new TrackContactStandingPolicy()($left));
+        ], new TrackContactFollowUpPolicy(new InMemoryHeldExchangeRetriever(new InMemoryDatabase()))($left));
     }
 
     public function testTheInterlocutorsAnOpenOpportunityNamesOrNoLongerNamesAreEachTracked(): void
@@ -71,6 +76,6 @@ final class TrackContactStandingPolicyTest extends TestCase
         $this->assertEquals([
             self::ADA => new TrackContactFollowUp(accountId: self::ACCOUNT, contactId: self::ADA, exchangeId: null, executedAt: new \DateTimeImmutable(self::AT)),
             self::GRACE => new TrackContactFollowUp(accountId: self::ACCOUNT, contactId: self::GRACE, exchangeId: null, executedAt: new \DateTimeImmutable(self::AT)),
-        ], new TrackContactStandingPolicy()($changed));
+        ], new TrackContactFollowUpPolicy(new InMemoryHeldExchangeRetriever(new InMemoryDatabase()))($changed));
     }
 }

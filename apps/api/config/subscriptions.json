@@ -177,15 +177,8 @@
   "prospecting-track-contact-follow-up": {
     "context": "prospecting",
     "sources": ["prospecter.prospecting.internal"],
-    "events": ["ExchangeNoted.v1", "ExchangePlanned.v1", "ExchangeMarkedDone.v1", "ExchangeMarkedMissed.v1", "ExchangeCorrected.v1", "ExchangeErased.v3", "ExchangeErased.v4"],
+    "events": ["ExchangeNoted.v1", "ExchangePlanned.v1", "ExchangeMarkedDone.v1", "ExchangeMarkedMissed.v1", "ExchangeCorrected.v1", "ExchangeErased.v3", "ExchangeErased.v4", "ContactAdded.v1", "ContactsLeftWithoutOrganization.v1", "InterlocutorsOfOpenOpportunitiesChanged.v1", "ContactToAttachMet.v1", "ContactToAttachAttached.v1", "ContactToAttachTransferred.v1", "ContactToAttachHandedOver.v1", "UnattachedContactErased.v1"],
     "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\TrackContactFollowUpPolicy",
-    "inbox": false
-  },
-  "prospecting-track-contact-standing": {
-    "context": "prospecting",
-    "sources": ["prospecter.prospecting.internal"],
-    "events": ["ContactAdded.v1", "ContactsLeftWithoutOrganization.v1", "InterlocutorsOfOpenOpportunitiesChanged.v1", "ContactToAttachMet.v1", "ContactToAttachAttached.v1", "ContactToAttachTransferred.v1", "ContactToAttachHandedOver.v1", "UnattachedContactErased.v1"],
-    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\TrackContactStandingPolicy",
     "inbox": false
   },
   "prospecting-track-won-opportunity": {
