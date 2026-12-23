@@ -18,20 +18,17 @@ import { hoursShownAround, nextAfterTheHoursShown, soonestToComeOf } from '../mo
 import { type DayExchange, myDayQuery } from '../queries'
 
 /**
- * Where something is in the agenda is data, not a style. It goes to the agenda's classes as custom properties, in
- * hours from the first hour shown and in lanes.
+ * A position is data, not a style. It goes to the agenda's classes as custom properties, in hours from the first hour
+ * shown and in lanes.
  */
 const placed = (properties: Record<`--${string}`, number>) => properties as CSSProperties
 
 type Props = {
-  /** What lets me plan an exchange once none is to come. The page that composes the search gives it. */
   plan: ReactNode
 }
 
 /**
- * My day on « Aujourd’hui »: today's agenda from the past hour to four hours ahead, with the line of now, then the
- * next three exchanges. Its height does not depend on what the day holds. An exchange opens in the exchange's panel.
- * It is a card with keys, whose header recalls none. « Planifier » reads P only while the agenda is the page's active
+ * Its height does not depend on what the day holds. « Planifier » reads P only while the agenda is the page's active
  * card.
  */
 export function DayAgenda({ plan }: Props) {
@@ -71,7 +68,6 @@ export function DayAgenda({ plan }: Props) {
   )
 }
 
-/** The agenda while my day is being read. The rest of the page already shows. */
 export function DayAgendaSkeleton() {
   return (
     <Card>
@@ -88,11 +84,6 @@ export function DayAgendaSkeleton() {
 
 type Opens = (item: DayExchange) => void
 
-/**
- * The hours from the past hour to four hours ahead, each exchange of the day at its moment for its duration,
- * overlapping ones side by side, and the line of now. An exchange outside those hours does not show, and one that
- * crosses their edge is cut there. A click opens the exchange.
- */
 function DayHours({ items, now, onOpen }: { items: DayExchange[]; now: Date; onOpen: Opens }) {
   const { t } = useTranslation()
   const { first, last } = hoursShownAround(now)
@@ -148,10 +139,6 @@ function DayHours({ items, now, onOpen }: { items: DayExchange[]; now: Date; onO
 
 type NextProps = { items: DayExchange[]; nothingToCome: boolean; onOpen: Opens; plan: ReactNode }
 
-/**
- * The next exchanges after the hours shown, each on the line every list of exchanges shares. A click opens it. Once
- * no appointment is to come at all, it offers to plan one.
- */
 function NextExchanges({ items, nothingToCome, onOpen, plan }: NextProps) {
   const { t } = useTranslation()
 

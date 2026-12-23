@@ -9,24 +9,19 @@ import { isTheLinkAWebAddress, linkRefused, venueFields, venueOf } from './venue
 const MAX_TEXT = 5000
 const QUARTER_MS = 15 * 60_000
 const SHORTEST = 5
-/** The longest a planned exchange lasts, in minutes (ADR 0111). */
+/** In minutes (ADR 0111). */
 export const LONGEST = 8 * 60
-/** How long an exchange planned lasts unless the member says otherwise, in minutes. */
+/** In minutes. */
 export const USUAL_DURATION = 30
 
-/** The durations that one click sets, in minutes. */
+/** In minutes. */
 export const QUICK_DURATIONS = [15, 30, 60, 120] as const
 
-/** The next quarter hour. An exchange planned now starts then. */
 export const nextQuarterHour = (now: Date) =>
   new Date(Math.ceil((now.getTime() + 1) / QUARTER_MS) * QUARTER_MS)
 
 const momentOf = (values: { date: string; time: string }) => new Date(`${values.date}T${values.time}`)
 
-/**
- * Mirrors the API's `PlannedExchangeInput`: an upcoming call, meeting or video call, from 5 minutes to 8 hours long.
- * A meeting has a place. A video call has a link, which is a web address.
- */
 export const planSchema = z
   .object({
     channel: z.enum(PLANNED_CHANNELS, { error: () => i18n.t('exchanges.chooseChannel') }),
@@ -61,10 +56,7 @@ export const planFields = [
   'personId',
 ] as const
 
-/**
- * Mirrors the API's `MomentInput`: another upcoming moment, and its duration. The API checks the duration's bounds, and
- * names it `duration` when it refuses it.
- */
+/** The API checks the duration's bounds, and names the field `duration` when it refuses it. */
 export const moveSchema = z
   .object({
     date: z.string().min(1, { error: () => i18n.t('validation.required') }),
@@ -80,25 +72,20 @@ export type MoveValues = z.input<typeof moveSchema>
 
 export const moveFields = ['date', 'time', 'duration'] as const
 
-/** The new moment, and the duration only when it changes: the API keeps the duration it is not sent. */
+/** The API keeps the duration it is not sent. */
 export const toMoment = (values: MoveValues, currentDuration?: number | null): Moment => ({
   occurredAt: momentOf(values).toISOString(),
   durationInMinutes: values.duration === currentDuration ? null : values.duration,
 })
 
-/** The date and the time for a moment's inputs, in the browser's time zone. */
+/** In the browser's time zone. */
 export const dateAndTimeOf = (moment: Date) => {
   const [date = '', time = ''] = localMoment(moment).split('T')
   return { date, time }
 }
 
-/** A moment and a duration from it: what the member chooses in the calendar to plan an exchange. */
 export type Slot = { startsAt: Date; durationInMinutes: number }
 
-/**
- * Quick to plan: the next quarter hour for half an hour, or the chosen slot. A meeting gets the proposed place, and a
- * video call gets a Meet link. Only the channel remains to choose.
- */
 export const newPlan = (
   now: Date,
   proposedPlace = '',
@@ -113,7 +100,6 @@ export const newPlan = (
   personId: ITSELF,
 })
 
-/** The slot of the moment that the values name, if any. The form warns of the exchanges it overlaps. */
 export const slotOf = (values: Partial<PlanValues>) => {
   if (!values.date || !values.time) {
     return null
@@ -126,10 +112,6 @@ export const slotOf = (values: Partial<PlanValues>) => {
     : { startsAt: startsAt.toISOString(), durationInMinutes: minutes }
 }
 
-/**
- * A Meet link is requested only for a video call without a link. Its box is offered while Google is connected
- * (ADR 0137).
- */
 export const isAMeetLinkOffered = (values: Pick<PlanValues, 'channel' | 'link'>, googleConnected: boolean) =>
   googleConnected && values.channel === 'videoCall' && values.link.trim() === ''
 
@@ -142,6 +124,5 @@ export const toPlannedExchange = (values: PlanValues, googleConnected: boolean):
   linkRequested: values.meetLink && isAMeetLinkOffered(values, googleConnected),
 })
 
-/** The end of a planned exchange. */
 export const endOf = (startsAt: string, durationInMinutes: number) =>
   new Date(new Date(startsAt).getTime() + durationInMinutes * 60_000).toISOString()

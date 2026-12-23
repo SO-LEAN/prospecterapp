@@ -5,10 +5,7 @@ import { queueOf } from './queue'
 
 type Leaving = { keys: ReadonlySet<string> }
 
-/**
- * The lines of « À traiter » that left while their gesture can still be taken back, kept for each query client. They
- * outlive the page, as the gesture's toast does.
- */
+/** Kept for each query client, so they outlive the page, as the gesture's toast does. */
 const leavingByClient = new WeakMap<QueryClient, StoreApi<Leaving>>()
 
 function leavingOf(queryClient: QueryClient): StoreApi<Leaving> {
@@ -19,14 +16,13 @@ function leavingOf(queryClient: QueryClient): StoreApi<Leaving> {
   return leaving
 }
 
-/** The handled lines, taken away at once wherever the things to process show, while their gesture can still be taken back. */
 export function useLeavingLines() {
   const leaving = leavingOf(useQueryClient())
   const keys = useStore(leaving, (state) => state.keys)
 
   return {
     has: (key: string) => keys.has(key),
-    /** Takes the line away. The returned function puts it back when its gesture is taken back. */
+    /** The returned function puts the line back. */
     add: (key: string) => {
       leaving.setState(({ keys }) => ({ keys: new Set(keys).add(key) }))
       return () =>
@@ -39,7 +35,6 @@ export function useLeavingLines() {
   }
 }
 
-/** How much is left to process once the leaving lines are taken away. It is 0 until what is to process is read. */
 export function useLeftToProcess(toProcess: ExchangesToProcess | undefined): number {
   const leaving = useLeavingLines()
   if (!toProcess) return 0

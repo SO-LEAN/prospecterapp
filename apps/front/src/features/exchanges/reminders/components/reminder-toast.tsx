@@ -8,17 +8,12 @@ import type { DayExchange } from '../../my-day/queries'
 
 type Props = {
   item: DayExchange
-  /** What the reminder says: its channel, who it is with and its hour. */
   title: string
   onOpen: () => void
   onRemindAgain: () => void
   onClose: () => void
 }
 
-/**
- * An exchange's reminder, shown until it is closed. A click opens the exchange. The reminder offers to join, call or
- * go there, or to remind again five minutes later.
- */
 export function ReminderToast({ item, title, onOpen, onRemindAgain, onClose }: Props) {
   const { t } = useTranslation()
   const { exchange, organization } = item

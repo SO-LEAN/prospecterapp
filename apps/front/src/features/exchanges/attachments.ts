@@ -6,11 +6,7 @@ import type { ExchangeDetail } from './queries'
 
 const ANY_FILE = 'application/octet-stream'
 
-/**
- * The browser sends the file to the storage itself, with the form that the API signed for it (ADR 0077). It is the
- * SPA's only request outside the API, and it goes to S3. The upload is then attached to the exchange, through its
- * `attachFile` link. A file heavier than the form accepts is refused before it is sent.
- */
+/** The browser sends the file to the storage itself, with the form that the API signed for it (ADR 0077). */
 export async function attachFile(attachFileLink: Link | undefined, file: File): Promise<ExchangeDetail> {
   const upload = dataOf(await fetchClient.POST('/api/uploads'))
   if (file.size > upload.heaviest) {
@@ -30,7 +26,7 @@ export async function attachFile(attachFileLink: Link | undefined, file: File): 
   return perform('attachFile', { link: attachFileLink, body: { upload: upload.upload, name: file.name } })
 }
 
-/** A refusal shaped and worded like the API's refusals (ADR 0073). */
+/** Shaped and worded like the API's refusals (ADR 0073). */
 function refusalOf(reason: 'attachmentTooHeavy' | 'attachmentNotSent', file: File): Problem {
   return {
     type: 'about:blank',
@@ -42,10 +38,7 @@ function refusalOf(reason: 'attachmentTooHeavy' | 'attachmentNotSent', file: Fil
   }
 }
 
-/**
- * The API's link needs the access token. It returns a link signed for a minute. The browser opens it at once and
- * downloads the file under its name.
- */
+/** The API's link needs the access token, so the browser opens the signed link that it returns. */
 export async function downloadAttachment(exchangeId: string, attachmentId: string): Promise<void> {
   const download = dataOf(
     await fetchClient.GET('/api/exchanges/{id}/attachments/{attachmentId}', {

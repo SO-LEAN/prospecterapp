@@ -3,25 +3,21 @@ import type { Exchange } from '../queries'
 
 const MINUTE_MS = 60_000
 
-/** « Dans 5 min »: the reminder comes again this long after. */
+/** « Dans 5 min ». */
 export const SNOOZE_MS = 5 * MINUTE_MS
 
-/** A reminder comes this late at most, when the application opens after its moment or the tab was asleep. */
+/** When the application opens after its moment or the tab was asleep, a reminder comes this late at most. */
 const LATE_AT_MOST_MS = MINUTE_MS
 
 export type ReminderSettings = { enabled: boolean; minutesBefore: number }
 
-/** The reminders that a tab already showed, by exchange and moment. Each one was shown once, or shows again at `again`. */
+/** Keyed by exchange. A reminder shows again at `again`, when it is set. */
 export type Reminded = Record<string, { occurredAt: string; again: string | null }>
 
-/** A moved exchange makes a new reminder. Its new moment gets a reminder, whatever happened to the former one. */
+/** A moved exchange makes a new reminder, whatever happened to the former one. */
 export const reminderOf = (exchange: Pick<Exchange, 'id' | 'occurredAt'>) =>
   `${exchange.id}@${exchange.occurredAt}`
 
-/**
- * The reminders to show now. Their moment has come: `minutesBefore` the exchange, or the moment that « Dans 5 min »
- * asked for. It is less than a minute past the exchange's start, or past that moment when it is later.
- */
 export function remindersDue(
   items: DayExchange[],
   settings: ReminderSettings,
@@ -38,7 +34,6 @@ export function remindersDue(
   })
 }
 
-/** The next upcoming reminder's moment, or none when there is none. */
 export function nextReminderAt(
   items: DayExchange[],
   settings: ReminderSettings,

@@ -7,13 +7,11 @@ import {
 } from '@/shared/lib/school-holidays'
 import { type Locality, schoolZoneOf } from '@/shared/lib/school-zones'
 
-/** Where the prospect is: one of their organizations' address. */
 export type ProspectPlace = Locality & { city?: string | null }
 
-/** The prospect's places in a zone on holiday, named by their cities. */
 export type PlacesOnHoliday = { places: string[]; zone: SchoolZone; holidays: SchoolHolidays }
 
-/** The prospect's places whose zone is on holiday on a day, grouped by zone in the zones' order. */
+/** Grouped by zone, in the zones' order. */
 export function placesOnHoliday(
   places: readonly ProspectPlace[],
   day: Date,
@@ -28,5 +26,4 @@ export function placesOnHoliday(
   })
 }
 
-/** A place's city, or its postal code when its address names no city. */
 const nameOf = (place: ProspectPlace) => place.city || (place.postalCode ?? '')
