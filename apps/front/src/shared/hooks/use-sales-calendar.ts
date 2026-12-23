@@ -27,6 +27,6 @@ const salesCalendarQueriesAround = (around: Date) =>
 
 const yearsAround = (day: Date) => [day.getFullYear() - 1, day.getFullYear(), day.getFullYear() + 1]
 
-/** Declared once: TanStack Query keeps the joined calendar between renders only while this function stays the same. */
+/** TanStack Query keeps the joined calendar between renders only while this function stays the same. */
 const joined = (answers: readonly { data?: SalesCalendarAnswer }[]) =>
   salesCalendarOf(answers.flatMap(({ data }) => (data ? [data] : [])))

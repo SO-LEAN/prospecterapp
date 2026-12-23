@@ -3,10 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useDebouncedValue } from './use-debounced-value'
 
 /**
- * The typed query, and the function that changes it. Once the query stops changing, it goes to `search`, unless the
- * member left the page meanwhile. The page stays rendered while the next one loads, and a search would bring it back.
- * The query follows `searched` when something else changes it, such as the navigation or the back button. It ignores
- * the queries it sent itself as they reach `searched`, so a slow search never overwrites what the member typed since.
+ * The page stays rendered while the next one loads, and a search would bring it back. The hook ignores the queries
+ * it sent itself as they reach `searched`, so that a slow search never overwrites what the member typed since.
  */
 export function useSearchAsYouType(searched: string, search: (query: string) => void) {
   const [query, setQuery] = useState(searched)
