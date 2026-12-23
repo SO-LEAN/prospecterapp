@@ -17,13 +17,7 @@ const URGENCY_LOOKS: Record<Urgency, string> = {
   imminent: 'text-destructive bg-destructive/10',
 }
 
-/**
- * A contact who waits for me to attach them, as a line of what I have to process, in an exchange's columns: their
- * avatar in the tile's place, their last meeting where an exchange says when it happens, their name and their email
- * below, then the days left before their erasure and their attachment in the gestures' place. The days turn orange a
- * week before and red the day before. With the right to manage personal data, I attach them from here, in a dialog
- * (ADR 0146). In « À traiter », T attaches the contact of the line that answers keys.
- */
+/** The line takes an exchange's columns, so that it lines up with the exchanges in « À traiter ». */
 export function ContactToAttachLine({ contact }: { contact: ContactToAttach }) {
   const { t } = useTranslation()
   const [attaching, setAttaching] = useState(false)
@@ -86,7 +80,6 @@ export function ContactToAttachLine({ contact }: { contact: ContactToAttach }) {
   )
 }
 
-/** When I last met them, in the column where an exchange says when it happens: its day in bold, its hour below. */
 function LastMeeting({ at }: { at: string }) {
   return (
     <time dateTime={at} className={cn(WHEN_COLUMN, 'text-sm')}>
