@@ -52,7 +52,6 @@ const searchSchema = z
     tags: z.string().catch('').default(''),
     withOthers: z.boolean().optional().catch(undefined),
     order: z.enum(CONTACTS_ORDERS).optional().catch(undefined),
-    /** The temperatures chosen, separated by commas, without a name that is no temperature. */
     temperature: z
       .string()
       .optional()
@@ -61,17 +60,6 @@ const searchSchema = z
   })
   .extend(chosenRowSearch.shape)
 
-/**
- * The persons my organization prospects, in a table that loads its next slice by itself once the member reaches its end
- * (ADR 0246). « Mes contacts », ticked by default, leaves out the contacts to attach a colleague holds (ADR 0146).
- * The text search also ranks the contacts by temperature, and keeps only some temperatures. The URL holds the search, the
- * option once unticked, the order and the temperatures, and the chosen row.
- * The search is by text or by tags, never both at once. The text search finds emails only with the right to manage
- * personal data (ADR 0129). The tag search finds the contacts that carry all the tags, and counts them. « Nouveau
- * contact » opens a form that chooses the contact's organization. The page shows it when its links offer to collect
- * a contact. A row opens its contact's preview beside the list, with their exchanges. The keys act on the active
- * row: L, P and A start a gesture on its contact.
- */
 export const Route = createFileRoute('/_app/contacts/')({
   validateSearch: zodValidator(searchSchema),
   loaderDeps: ({ search: { q, tags, withOthers, order, temperature } }) => ({
@@ -103,9 +91,7 @@ function Contacts() {
   const pane = useReadingPane(list.items, { ...useChosenRow(), complete: list.complete })
   const { previewed } = pane
   const [started, setStarted] = useState<Started | null>(null)
-  /** What had the focus when the gesture started, which gets it back once the dialog closes. */
   const startedFrom = useRef<HTMLElement | null>(null)
-  /** Opens a gesture's dialog for a contact, and keeps what had the focus. */
   const start = (gesture: ResultGesture, contact: ContactInList) => {
     startedFrom.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     setStarted({ gesture, chosen: chosenOf(contact, t('contacts.unnamed')) })
@@ -244,7 +230,6 @@ function Contacts() {
   )
 }
 
-/** The contact a gesture starts on, named as the list names them. */
 const chosenOf = (contact: ContactInList, unnamed: string): Chosen => ({
   kind: 'person',
   id: contact.id,
@@ -257,10 +242,6 @@ type PreviewBesideProps = {
   onClose: () => void
 }
 
-/**
- * A contact's preview beside the list, with the gestures their answers offer. The list keeps its search. The preview
- * reads the contact's exchanges once it opens.
- */
 function PreviewBeside({ contact, onGesture, onClose }: PreviewBesideProps) {
   const { t } = useTranslation()
   const offered = useGesturesOffered(chosenOf(contact, t('contacts.unnamed')))
@@ -277,10 +258,6 @@ function PreviewBeside({ contact, onGesture, onClose }: PreviewBesideProps) {
   )
 }
 
-/**
- * The contacts found by text, in the order and with the temperatures chosen, or, once a tag is chosen, the contacts that
- * carry every chosen tag, with their count. The text search is offered while no tag is chosen, as the full list's links say.
- */
 function useContactList(q: string, tags: string, withoutOthers: boolean, view: ContactsView) {
   const byText = useInfiniteQuery({
     ...contactSlicesQuery(q, withoutOthers, view),
@@ -312,7 +289,6 @@ function useContactList(q: string, tags: string, withoutOthers: boolean, view: C
   }
 }
 
-/** The order the contacts are listed in. */
 function OrderChoice({
   order,
   onChange,
@@ -351,10 +327,6 @@ type NoContactProps = {
   onRemoveFilters: () => void
 }
 
-/**
- * Why the list is empty: no contact carries the chosen tags, none matches the text searched, none has the
- * temperatures chosen, or there is none yet.
- */
 function NoContact({ query, tagged, filtered, onClear, onRemoveFilters }: NoContactProps) {
   const { t } = useTranslation()
 

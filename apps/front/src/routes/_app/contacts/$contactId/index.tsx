@@ -144,10 +144,6 @@ function ContactPage() {
 
 type OfTheContact = { contact: Contact; name: string }
 
-/**
- * The rail beside the feed: the means to reach the contact, their organizations, their name and title, their job
- * title, then their tags, each still edited in place.
- */
 function ContactRail({ contact }: { contact: Contact }) {
   const { t } = useTranslation()
   const organizations = useQuery(organizationsOfContactQuery(contact.id))
@@ -179,32 +175,23 @@ function ContactRail({ contact }: { contact: Contact }) {
   )
 }
 
-/**
- * Shows what it holds once the feed is read. A skeleton cannot know the feed's height, so what sits under the feed, as
- * the rail does on a narrow screen, would move when the feed arrives.
- */
+/** A skeleton cannot know the feed's height, so what sits under the feed would move when the feed arrives. */
 function AfterTheFeed({ contact, children }: { contact: Contact; children: ReactNode }) {
   return !useFeedStillReading(contact) && children
 }
 
-/** The feed is still reading its exchanges, or the to-dos it shows. */
 function useFeedStillReading(contact: Contact): boolean {
   const toDosStillReading = useToDosStillReading(contact)
 
   return useContactFeedStillReading(contact.id) || toDosStillReading
 }
 
-/** The contact links their to-dos, which the feed shows, and they are not read yet. */
 function useToDosStillReading(contact: Contact): boolean {
   const toDos = useQuery({ ...contactToDosQuery(contact.id), enabled: Boolean(contact._links.toDos) })
 
   return Boolean(contact._links.toDos) && toDos.isPending
 }
 
-/**
- * The gestures in the card's header, those the contact's timeline and to-dos offer: logging an exchange, then what
- * follows, planning one, or noting a to-do.
- */
 function ContactGestures({ contact, name }: OfTheContact) {
   const offered = useGesturesOffered({ kind: 'person', id: contact.id, name })
   const [started, setStarted] = useState<ResultGesture | null>(null)
@@ -237,10 +224,6 @@ function ContactGestures({ contact, name }: OfTheContact) {
   )
 }
 
-/**
- * The contact's activity, at the heart of their card: the exchanges to come, their to-dos, then the past exchanges. A
- * completed to-do offers to log the exchange it led to, while the timeline offers to log one.
- */
 function ActivityFeed({ contact, name }: OfTheContact) {
   const proposal = useLogTheExchangeProposal()
   const mayNote = useMayNoteWithTheContact(contact.id)
