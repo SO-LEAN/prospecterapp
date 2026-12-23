@@ -7,13 +7,10 @@ namespace Prospecter\Core\Sales\Application\Port;
 use Prospecter\Core\Sales\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * The opportunities a reaction applies a contact's fact to (ADR 0243).
- */
 interface OpportunitiesOfInterlocutorRetriever
 {
     /**
-     * @return list<string> the ids of the account's opportunities that name the contact as their interlocutor
+     * @return list<string> the opportunities' ids
      */
     public function naming(AccountId $accountId, ContactId $interlocutor): array;
 }
