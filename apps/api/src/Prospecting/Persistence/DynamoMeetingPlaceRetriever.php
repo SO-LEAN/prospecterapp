@@ -8,7 +8,6 @@ use App\Shared\Persistence\Documents;
 use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\ContactMeetingPlace;
-use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\MeetingPlace;
 use Prospecter\Core\Prospecting\Application\Port\MeetingPlaceRetriever;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownContact;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
@@ -26,18 +25,18 @@ final readonly class DynamoMeetingPlaceRetriever implements MeetingPlaceRetrieve
         $organizationIds = $this->organizationsNaming($contact, $account);
 
         if ([] === $organizationIds) {
-            return new ContactMeetingPlace(null, $this->holderOf($contact, $account));
+            return new ContactMeetingPlace(contactToAttachHolderId: $this->holderOf($contact, $account));
         }
 
         foreach ($organizationIds as $organizationId) {
             $place = $this->placeOf($organizationId);
 
             if (null !== $place) {
-                return new ContactMeetingPlace($place);
+                return $place;
             }
         }
 
-        return new ContactMeetingPlace(null);
+        return new ContactMeetingPlace();
     }
 
     /**
@@ -65,11 +64,11 @@ final readonly class DynamoMeetingPlaceRetriever implements MeetingPlaceRetrieve
         return Typed::string($toAttach['holder']);
     }
 
-    private function placeOf(string $organizationId): ?MeetingPlace
+    private function placeOf(string $organizationId): ?ContactMeetingPlace
     {
         $item = $this->prospectingTable->item(OrganizationKeys::organization($organizationId), OrganizationKeys::ORGANIZATION);
         $address = null === $item ? null : Documents::addressOf(Typed::document($item['organization'])['address'] ?? null);
 
-        return true === $address?->pointsToAPlace() ? new MeetingPlace($organizationId, $address->street, $address->postalCode, $address->city, $address->country) : null;
+        return true === $address?->pointsToAPlace() ? new ContactMeetingPlace($address->street, $address->postalCode, $address->city, $address->country) : null;
     }
 }

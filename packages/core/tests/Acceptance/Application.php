@@ -445,8 +445,8 @@ use Prospecter\Core\Prospecting\Application\Exchange\MoveExchange\MoveExchangeHa
 use Prospecter\Core\Prospecting\Application\Exchange\PlanBookedAppointment\PlanBookedAppointmentHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanExchange\PlanExchangeHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanOrganizationExchange\PlanOrganizationExchangeHandler;
+use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\ContactMeetingPlace;
 use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\KeptMeetingPlace;
-use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\MeetingPlace;
 use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\ProposeMeetingPlace;
 use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\ProposeMeetingPlaceHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\SendingNoted\KeptSendingNoted;
@@ -1827,9 +1827,9 @@ final class Application
     }
 
     /**
-     * None when nothing is proposed, or when refused: `refusal()` tells them apart.
+     * None when refused.
      */
-    public function proposeMeetingPlace(ProposeMeetingPlace $query): ?MeetingPlace
+    public function proposeMeetingPlace(ProposeMeetingPlace $query): ?ContactMeetingPlace
     {
         $kept = new KeptMeetingPlace();
 

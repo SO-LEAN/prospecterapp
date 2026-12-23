@@ -8,8 +8,5 @@ use Prospecter\Core\SharedKernel\Application\Handler\OutputPort;
 
 interface ProposeMeetingPlaceOutput extends OutputPort
 {
-    /**
-     * @param MeetingPlace|null $place none when none of the contact's organizations has an address
-     */
-    public function present(?MeetingPlace $place): void;
+    public function present(ContactMeetingPlace $place): void;
 }
