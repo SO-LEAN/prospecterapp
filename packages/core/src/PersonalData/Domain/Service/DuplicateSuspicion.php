@@ -10,10 +10,6 @@ use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Port\OrganizationsOfContacts;
 use Prospecter\Core\PersonalData\Domain\Repository\PersonRepository;
 
-/**
- * The account's contacts whom a contact resembles by name, in one of the organizations where the contact works. The
- * rule covers the whole base, which one person alone cannot reach.
- */
 final readonly class DuplicateSuspicion
 {
     public function __construct(
@@ -23,7 +19,7 @@ final readonly class DuplicateSuspicion
     }
 
     /**
-     * @param list<OrganizationId> $itsOrganizations where the contact works
+     * @param list<OrganizationId> $itsOrganizations
      *
      * @return list<PersonId>
      */
@@ -36,8 +32,6 @@ final readonly class DuplicateSuspicion
     }
 
     /**
-     * Asks in one call where the contact works and where the contacts who resemble them work.
-     *
      * @return list<PersonId>
      */
     #[\NoDiscard]
@@ -69,7 +63,7 @@ final readonly class DuplicateSuspicion
      * @param list<PersonId>                      $contacts
      * @param array<string, list<OrganizationId>> $theirOrganizations by person id
      *
-     * @return list<PersonId> the contacts who work in one of the organizations
+     * @return list<PersonId>
      */
     private static function workingIn(array $organizations, array $contacts, array $theirOrganizations): array
     {
