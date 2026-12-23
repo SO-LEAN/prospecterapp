@@ -33,12 +33,6 @@ use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Aggregate root. It holds the account that a member connected at a provider and the lasting access that the
- * account gave. It also holds the client of the member's account that the access was granted to. Once the calendar
- * « Prospecter » is created, it holds that calendar too, and the member's exchanges are pushed into it. A member has
- * one connection per provider, and the connection is theirs only (ADR 0120, 0125, 0127).
- */
 final class Connection implements ReleasesEvents
 {
     use RecordsEvents;
@@ -90,9 +84,8 @@ final class Connection implements ReleasesEvents
     }
 
     /**
-     * Connects the member again. A former access to another account is revoked, because the provider would keep it
-     * otherwise. A former access to the same account is not revoked: Google revokes the account's whole grant with one
-     * token, and that would revoke the new token too.
+     * A former access to another account is revoked, because the provider would keep it otherwise. A former access to
+     * the same account stays: Google revokes the account's whole grant with one token, so the new token would go too.
      *
      * @throws IncompleteGrant
      */
@@ -110,8 +103,7 @@ final class Connection implements ReleasesEvents
     }
 
     /**
-     * The imported mailbox is the connected account's mailbox. Another account imports nothing until its member
-     * activates the import again. The former mailbox's watch expires within its week, and its access is revoked.
+     * The former mailbox's watch is not stopped: it expires within its week (ADR 0154).
      */
     private function forgetTheMailImportOfAnotherAccount(Email $account, \DateTimeImmutable $at): void
     {
@@ -130,9 +122,7 @@ final class Connection implements ReleasesEvents
     }
 
     /**
-     * Asks the provider, through the account's client, whether it still grants the access. The member must connect
-     * again once the provider refuses. They must also connect again once the account has another client, because a
-     * token is valid only with the client it was granted to.
+     * A token is valid only with the client it was granted to. So another client makes the member connect again.
      */
     public function check(ClientCredentials $client, ProviderAccess $access, \DateTimeImmutable $at): void
     {
@@ -156,11 +146,6 @@ final class Connection implements ReleasesEvents
     }
 
     /**
-     * Puts a planned exchange's event into the calendar « Prospecter ». The first push creates the calendar. A push
-     * creates it again once its member deleted it (ADR 0127), and the upcoming exchanges are then pushed into it again
-     * (ADR 0133). A video call may ask for a link. Then the link that the provider created is given to its exchange
-     * (ADR 0137).
-     *
      * @throws CalendarRefusedThePush
      */
     public function push(CalendarEvent $event, ClientCredentials $client, ProviderCalendar $calendars, \DateTimeImmutable $at): void
@@ -196,9 +181,6 @@ final class Connection implements ReleasesEvents
     }
 
     /**
-     * Removes a cancelled or erased exchange's event from the calendar « Prospecter ». There is nothing to remove
-     * while nothing was pushed. There is nothing to remove either once the member deleted the calendar.
-     *
      * @throws CalendarRefusedThePush
      */
     public function withdraw(ExchangeId $exchange, ClientCredentials $client, ProviderCalendar $calendars, \DateTimeImmutable $at): void
@@ -207,7 +189,7 @@ final class Connection implements ReleasesEvents
     }
 
     /**
-     * Withdraws the event as `withdraw()` does. The provider also tells the event's guest that it is cancelled.
+     * Unlike `withdraw()`, this makes the provider tell the event's guest that it is cancelled.
      *
      * @throws CalendarRefusedThePush
      */
@@ -248,10 +230,6 @@ final class Connection implements ReleasesEvents
     }
 
     /**
-     * Only a connected connection reaches its calendar, through the client that its token was granted to. A token of
-     * another client makes the member connect again. So does a token that the provider no longer grants. Nothing is
-     * tried again.
-     *
      * @param \Closure(): void $call
      */
     private function reachTheCalendar(ClientCredentials $client, \DateTimeImmutable $at, \Closure $call): void
@@ -274,9 +252,6 @@ final class Connection implements ReleasesEvents
     }
 
     /**
-     * Watches the member's mailbox through their account's topic. Their e-mails are imported from the point where the
-     * mailbox history stands at this moment (ADR 0154).
-     *
      * @throws AccessRevoked
      */
     public function importMail(ClientCredentials $client, MailboxNotifications $notifications, ProviderMailbox $mailbox, \DateTimeImmutable $at): void
@@ -289,11 +264,6 @@ final class Connection implements ReleasesEvents
         $this->recordThat(new MailImportStarted($this->accountId, $this->member, $at));
     }
 
-    /**
-     * Renews an active import's watch for another week, through the account's current topic. A token that the
-     * provider refuses leaves the import to reconnect. So does a token that no longer grants the mailbox. An account
-     * that no longer has a topic renews nothing, and the watch expires within its week.
-     */
     public function renewMailWatch(ProviderClient $client, ProviderMailbox $mailbox, \DateTimeImmutable $at): void
     {
         $notifications = $client->mailboxNotifications();
@@ -311,9 +281,7 @@ final class Connection implements ReleasesEvents
     }
 
     /**
-     * Records a change that the mailbox notified. The connection keeps the furthest history point notified, whatever
-     * order the notifications arrive in. It also keeps when the notification came. An inactive import records nothing
-     * (ADR 0154).
+     * The notifications may arrive in any order, so the connection keeps the furthest history point (ADR 0154).
      */
     public function noteMailboxChange(string $historyId, \DateTimeImmutable $at): void
     {
@@ -335,10 +303,8 @@ final class Connection implements ReleasesEvents
     }
 
     /**
-     * Lists the messages added to the mailbox since the last history point read, so that each one is imported. A
-     * reading that stops before the end keeps the moment of the last complete reading. If the history expires in the
-     * meantime, the next reading resumes from before the first unread message (ADR 0154). A member who no longer
-     * manages personal data imports nothing: their import is stopped.
+     * A reading that stops before the end keeps the moment of the last complete reading. If the history expires in the
+     * meantime, the next reading then resumes from before the first unread message (ADR 0154).
      */
     public function readMailboxHistory(Member $reader, ClientCredentials $client, ProviderMailbox $mailbox, \DateTimeImmutable $at): void
     {
@@ -370,9 +336,6 @@ final class Connection implements ReleasesEvents
     }
 
     /**
-     * The provider may no longer keep the history from the point last read. Then the reading resumes from the date
-     * when the history was last read to its end.
-     *
      * @throws AccessRevoked
      */
     private function changesOf(ClientCredentials $client, ProviderMailbox $mailbox): MailboxChanges
@@ -385,10 +348,6 @@ final class Connection implements ReleasesEvents
     }
 
     /**
-     * Lists the messages that the mailbox exchanged with a correspondent over the period the member chose. It takes the
-     * 200 newest. Each one is imported as an added message is. This works only while the import is active. A token that
-     * the provider refuses leaves the import to reconnect.
-     *
      * @throws MailImportNotActive
      */
     public function catchUpMailHistory(MailHistory $history, ClientCredentials $client, ProviderMailbox $mailbox, \DateTimeImmutable $at): void
@@ -411,8 +370,7 @@ final class Connection implements ReleasesEvents
     }
 
     /**
-     * Gets a mailbox message to import. It returns none once the import is no longer active. It returns none either
-     * once the provider refuses the access: the next history reading then leaves the import to reconnect.
+     * A refused access returns none and keeps the import active: the next history reading leaves it to reconnect.
      */
     public function mailOf(string $messageId, ClientCredentials $client, ProviderMailbox $mailbox): ?MailboxMail
     {
@@ -428,10 +386,9 @@ final class Connection implements ReleasesEvents
     }
 
     /**
-     * Sends each attachment of an e-mail to import to the private storage, once for each of the e-mail's
-     * correspondents. It returns each attachment's uploads, in the attachments' order (ADR 0182).
+     * Each attachment is uploaded once for each correspondent (ADR 0182).
      *
-     * @return list<list<string>>
+     * @return list<list<string>> each attachment's uploads, in the attachments' order
      *
      * @throws AccessRevoked
      */
@@ -440,9 +397,6 @@ final class Connection implements ReleasesEvents
         return array_map(fn (MailboxAttachment $attachment): array => $mailbox->depositAttachment($client, $this->refreshToken, $mail->providerId, $attachment, $correspondents), $mail->attachmentsToImport());
     }
 
-    /**
-     * The imported mailbox is the connected account's mailbox.
-     */
     public function mailbox(): Email
     {
         return $this->externalAccount;
@@ -456,9 +410,7 @@ final class Connection implements ReleasesEvents
     }
 
     /**
-     * Stops the mailbox from notifying Prospecter. The watch is stopped at the provider through the account's client.
-     * Without a client, nothing is asked of the provider, and the watch expires within its week. There is nothing to
-     * stop while the import is off.
+     * Without a client, the provider is not asked: the watch expires within its week.
      */
     public function stopMailImport(?ClientCredentials $client, ProviderMailbox $mailbox, \DateTimeImmutable $at): void
     {
@@ -482,18 +434,12 @@ final class Connection implements ReleasesEvents
         $this->recordThat(new MailImportStopped($this->accountId, $this->member, $at));
     }
 
-    /**
-     * The access is revoked at the provider before the connection is forgotten.
-     */
     public function disconnect(ProviderAccess $access, \DateTimeImmutable $at): void
     {
         $access->revoke($this->provider, $this->refreshToken);
         $this->recordThat(new Disconnected($this->accountId, $this->member, $at));
     }
 
-    /**
-     * The mailbox notifies Prospecter and is read. The import is neither off nor to reconnect.
-     */
     private function importsMail(): bool
     {
         return $this->mailImport->isActive();
@@ -505,8 +451,7 @@ final class Connection implements ReleasesEvents
     }
 
     /**
-     * Two connections are the same when they belong to the same member and were connected at the same moment. A
-     * connection connected again is another connection.
+     * A connection connected again is another connection.
      */
     public function isTheSameAs(self $other): bool
     {

@@ -6,10 +6,6 @@ namespace Prospecter\Core\Connectors\Domain\Model;
 
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * An authorization that a member asked a provider for, waiting for the provider's answer. It holds what the member
- * asked, and it is bound to the member for ten minutes (ADR 0120, 0154).
- */
 final readonly class PendingAuthorization
 {
     private const string LIFETIME = '+10 minutes';
