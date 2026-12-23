@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\PersonalData\Application\Identification;
 
-/**
- * What a person's clues designate. They designate one of the account's contacts (known), or none (new). They may
- * also designate several contacts, or some by their name only (to confirm, among the candidates).
- */
 final readonly class Identification
 {
     public const string KNOWN = 'known';

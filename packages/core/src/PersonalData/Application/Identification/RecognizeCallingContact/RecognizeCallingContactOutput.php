@@ -10,7 +10,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\OutputPort;
 interface RecognizeCallingContactOutput extends OutputPort
 {
     /**
-     * @param list<PersonCard> $contacts the contacts who have the number
+     * @param list<PersonCard> $contacts
      */
     public function present(array $contacts): void;
 }

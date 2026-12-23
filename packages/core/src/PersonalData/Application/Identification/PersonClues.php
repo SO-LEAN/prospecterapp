@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\PersonalData\Application\Identification;
 
-/**
- * A person as the client sees them: what the client knows about them. Each clue is optional.
- */
 final readonly class PersonClues
 {
     /**

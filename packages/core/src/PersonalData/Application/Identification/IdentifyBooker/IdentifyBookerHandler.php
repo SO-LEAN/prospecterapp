@@ -18,11 +18,6 @@ use Prospecter\Core\SharedKernel\Domain\Exception\PersonalDataManagersOnly;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Identifies who booked a host's slot (ADR 0164, 0199). It looks for the account's contact who has their e-mail.
- * Otherwise, it collects a contact to attach for the host from what they typed, as ADR 0146 says. When the appointment
- * is gone meanwhile, there is nothing to do.
- */
 final readonly class IdentifyBookerHandler implements CommandHandler
 {
     use PublishesEvents;

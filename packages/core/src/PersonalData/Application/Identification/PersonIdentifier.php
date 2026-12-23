@@ -19,10 +19,6 @@ use Prospecter\Core\SharedKernel\Domain\Contact\PhoneNumber;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Link\ExternalReference;
 
-/**
- * Finds which of the account's contacts a person's clues designate (ADR 0173): by their links, e-mails and mobiles
- * first, then by their name, the contacts of the organizations they may work for first.
- */
 final readonly class PersonIdentifier
 {
     public function __construct(
@@ -69,7 +65,7 @@ final readonly class PersonIdentifier
     }
 
     /**
-     * Lists the contacts the keys designate, each one once, the surest key first.
+     * Each contact once, the surest key first.
      *
      * @return list<PersonId>
      */
