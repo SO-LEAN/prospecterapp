@@ -12,11 +12,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * When an organization no longer resembles another one, the other one is no longer suspected of being its duplicate
- * in return. When the other one is no longer prospected, the command has nothing left to do. When it no longer
- * suspects the first one, it records nothing.
- */
 final readonly class LiftSuspicionInReturnHandler implements CommandHandler
 {
     use PublishesEvents;

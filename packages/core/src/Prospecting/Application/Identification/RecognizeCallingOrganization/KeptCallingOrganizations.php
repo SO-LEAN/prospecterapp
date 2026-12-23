@@ -6,9 +6,6 @@ namespace Prospecter\Core\Prospecting\Application\Identification\RecognizeCallin
 
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 
-/**
- * Keeps the answer as it is, for a client that reads it instead of showing it (ADR 0085).
- */
 final class KeptCallingOrganizations implements RecognizeCallingOrganizationOutput
 {
     /**
@@ -17,7 +14,7 @@ final class KeptCallingOrganizations implements RecognizeCallingOrganizationOutp
     public private(set) array $organizations;
 
     /**
-     * @param list<OrganizationSheet> $organizations the organizations that have the number
+     * @param list<OrganizationSheet> $organizations
      */
     public function present(array $organizations): void
     {

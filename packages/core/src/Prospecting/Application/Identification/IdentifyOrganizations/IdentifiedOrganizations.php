@@ -6,9 +6,6 @@ namespace Prospecter\Core\Prospecting\Application\Identification\IdentifyOrganiz
 
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\IdentificationResponse;
 
-/**
- * The organizations as the client sees them, each next to the account's organizations its clues may designate.
- */
 final readonly class IdentifiedOrganizations
 {
     /**

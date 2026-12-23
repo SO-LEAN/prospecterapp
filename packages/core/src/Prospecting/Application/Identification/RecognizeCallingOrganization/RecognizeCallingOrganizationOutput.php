@@ -10,7 +10,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\OutputPort;
 interface RecognizeCallingOrganizationOutput extends OutputPort
 {
     /**
-     * @param list<OrganizationSheet> $organizations the organizations that have the number
+     * @param list<OrganizationSheet> $organizations
      */
     public function present(array $organizations): void;
 }

@@ -12,10 +12,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * The organization that a newcomer resembles is suspected in return of being its duplicate. When the organization is
- * no longer prospected, the command has nothing left to do. When it already suspects the newcomer, it records nothing.
- */
 final readonly class SuspectDuplicateInReturnHandler implements CommandHandler
 {
     use PublishesEvents;

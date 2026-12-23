@@ -10,16 +10,11 @@ use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\Organizat
 use Prospecter\Core\Prospecting\Domain\Model\CorporateNameKey;
 use Prospecter\Core\SharedKernel\Domain\Search\SearchKey;
 
-/**
- * One organization as the client sees it, next to the account's organizations its clues may designate.
- */
 final readonly class MatchedClues
 {
     /**
-     * @param list<CandidateResponse> $designated the organizations the clues' keys designate, each one once, the surest
-     *                                            key first
-     * @param list<NamedAlike>        $namedAlike when the keys designate none, the organizations whose name begins
-     *                                            like the clues' name, newest first
+     * @param list<CandidateResponse> $designated each one once, the surest key first
+     * @param list<NamedAlike>        $namedAlike newest first
      */
     public function __construct(
         private OrganizationClues $clues,

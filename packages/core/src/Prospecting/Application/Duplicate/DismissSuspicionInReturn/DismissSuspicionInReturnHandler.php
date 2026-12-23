@@ -12,11 +12,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * A member stated that an organization is not a duplicate of another. In return, the other organization is not a
- * duplicate of the first, by the same member. When the account stopped prospecting it meanwhile, the command has
- * nothing left to do. When the organization already knows it, it records nothing.
- */
 final readonly class DismissSuspicionInReturnHandler implements CommandHandler
 {
     use PublishesEvents;
