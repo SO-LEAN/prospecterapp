@@ -8,9 +8,6 @@ use OpenApi\Attributes as OA;
 use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunity\OpenOpportunity;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * An opportunity to open, from an organization or from an exchange with one (ADR 0263).
- */
 final readonly class OpportunityInput
 {
     public function __construct(

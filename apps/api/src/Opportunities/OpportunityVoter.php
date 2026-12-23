@@ -8,8 +8,6 @@ use App\Security\AccountResourceVoter;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 
 /**
- * Whether the signed-in member can reach an opportunity: it must belong to their account (ADR 0081, 0263).
- *
  * @extends AccountResourceVoter<OpportunitySheet>
  */
 final class OpportunityVoter extends AccountResourceVoter

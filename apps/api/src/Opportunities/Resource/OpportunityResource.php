@@ -10,7 +10,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/** A deal a member declared with an organization, from its discovery to its closing (ADR 0263). */
 final readonly class OpportunityResource
 {
     public const array STAGES = ['discovery', 'qualification', 'proposal', 'clientInterviews', 'negotiation'];

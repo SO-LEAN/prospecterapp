@@ -7,9 +7,6 @@ namespace App\Opportunities\Resource;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-/**
- * The account's open opportunities that sleep, the longest asleep first.
- */
 final readonly class SleepingOpportunitiesResource
 {
     /**

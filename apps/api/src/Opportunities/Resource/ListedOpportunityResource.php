@@ -6,7 +6,6 @@ namespace App\Opportunities\Resource;
 
 use OpenApi\Attributes as OA;
 
-/** An opportunity in an organization's or a contact's list. */
 final readonly class ListedOpportunityResource
 {
     public function __construct(

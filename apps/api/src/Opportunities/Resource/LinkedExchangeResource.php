@@ -8,7 +8,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/** An exchange an opportunity's timeline shows, read through its own link. */
 final readonly class LinkedExchangeResource
 {
     public function __construct(

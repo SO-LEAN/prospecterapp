@@ -31,11 +31,6 @@ use Prospecter\Core\Sales\Application\Opportunity\ViewOpportunityHistory\ViewOpp
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Composes the opportunities (ADR 0217, 0263). Sales keeps them with their organizations' ids. Prospecting names
- * those organizations (`OrganizationNames`). PersonalData names their interlocutors (`PersonsOfAViewComposition`). A command returns nothing, so a controller
- * reads the opportunity again after it to answer with the fresh resource.
- */
 final readonly class OpportunityComposition
 {
     private const string DAY = 'Y-m-d';
@@ -74,10 +69,6 @@ final readonly class OpportunityComposition
         return $this->list($reader, new ViewOpportunities($reader, contactId: $contactId), $this->links->to('api_contacts_opportunities', ['id' => $contactId]));
     }
 
-    /**
-     * The closed opportunities the query keeps, its days read on the reader's clock. The next slice keeps the same
-     * filters.
-     */
     public function history(string $reader, OpportunityHistoryQuery $query): OpportunityHistoryResource
     {
         $clock = new \DateTimeZone($query->timeZone ?? self::NO_CLOCK);

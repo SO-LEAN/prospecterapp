@@ -7,7 +7,6 @@ namespace App\Opportunities\Resource;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-/** An open opportunity on its stage's column. */
 final readonly class PipelineOpportunityResource
 {
     public function __construct(

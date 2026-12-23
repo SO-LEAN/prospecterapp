@@ -7,7 +7,6 @@ namespace App\Opportunities\Resource;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-/** An open opportunity that sleeps: nothing happened to it for a while, and no exchange linked to it is to come. */
 final readonly class SleepingOpportunityResource
 {
     public function __construct(

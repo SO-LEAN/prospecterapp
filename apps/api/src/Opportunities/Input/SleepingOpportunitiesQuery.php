@@ -8,9 +8,6 @@ use OpenApi\Attributes as OA;
 use Prospecter\Core\Sales\Application\Opportunity\ViewSleepingOpportunities\ViewSleepingOpportunities;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * The reader's clock, the moment of the reading, and after how many days without activity an opportunity sleeps.
- */
 final readonly class SleepingOpportunitiesQuery
 {
     public function __construct(
@@ -25,17 +22,12 @@ final readonly class SleepingOpportunitiesQuery
     ) {
     }
 
-    /**
-     * Gives the moment of the reading on the reader's clock: the one asked, or now.
-     */
     public function read(\DateTimeImmutable $now): \DateTimeImmutable
     {
         return ($this->at ?? $now)->setTimezone(new \DateTimeZone($this->timeZone ?? 'UTC'));
     }
 
     /**
-     * The query string that the answer's links keep: what the reader asked for, the defaults left out.
-     *
      * @return array<string, string>
      */
     public function asked(): array

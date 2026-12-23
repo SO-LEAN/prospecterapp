@@ -15,10 +15,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 
-/**
- * Reads the route's opportunity in the signed-in member's account, for its voter (ADR 0081). Another account's
- * opportunity is unknown there.
- */
 final readonly class OpportunityResolver implements ValueResolverInterface
 {
     public function __construct(#[Target] private QueryHandler $viewOpportunity, private Security $security)
@@ -39,7 +35,6 @@ final readonly class OpportunityResolver implements ValueResolverInterface
         return [$this->read($member, $request->attributes->getString('id'))];
     }
 
-    /** The opportunity with this id in the member's account. The core refuses another account's as unknown. */
     public function read(User $member, string $id): OpportunitySheet
     {
         $kept = new KeptOpportunity();

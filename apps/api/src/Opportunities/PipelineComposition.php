@@ -24,10 +24,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Composes the member's pipeline (ADR 0217, 0263). Sales sorts, counts and sums each stage's open opportunities.
- * PersonalData names their interlocutors (`PersonsOfAViewComposition`).
- */
 final readonly class PipelineComposition
 {
     private const string NO_CLOCK = 'UTC';
@@ -44,7 +40,7 @@ final readonly class PipelineComposition
     }
 
     /**
-     * @param ?string $timeZone the reader's time zone, which counts the days in a stage; UTC when null
+     * @param ?string $timeZone UTC when null
      * @param ?string $after    the last opportunity a stage showed: that stage continues after it
      */
     public function read(User $reader, ?string $timeZone, ?string $after = null): PipelineResource
@@ -77,7 +73,6 @@ final readonly class PipelineComposition
 
     /**
      * @param \Closure(OpportunitySheet): PipelineOpportunityResource $card
-     * @param ?string                                                 $timeZone the reader's, which the next opportunities are read on too
      */
     private function stageOf(PipelineStage $stage, \Closure $card, ?string $timeZone): PipelineStageResource
     {
@@ -90,9 +85,6 @@ final readonly class PipelineComposition
         );
     }
 
-    /**
-     * Its own link, and the links of what its state offers now: a card moves, wins and loses it.
-     */
     private function linksOf(OpportunitySheet $opportunity): PipelineOpportunityLinksResource
     {
         return new PipelineOpportunityLinksResource(

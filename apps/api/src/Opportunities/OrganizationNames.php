@@ -10,10 +10,6 @@ use Prospecter\Core\Prospecting\Contract\Service\NameOrganizations\NameOrganizat
 use Prospecter\Core\Prospecting\Contract\Service\NameOrganizations\OrganizationNameResponse;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 
-/**
- * Names the opportunities' organizations as Prospecting names them when the API answers (ADR 0263). Sales keeps only
- * their ids. An organization the account no longer prospects has no name.
- */
 final readonly class OrganizationNames
 {
     public function __construct(private NameOrganizationsService $nameOrganizations)

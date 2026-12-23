@@ -10,7 +10,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/** A stage of the pipeline: its open opportunities, the last entered first, twenty at a time. */
 final readonly class PipelineStageResource
 {
     /**
