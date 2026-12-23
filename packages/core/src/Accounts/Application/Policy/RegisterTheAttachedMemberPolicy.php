@@ -8,9 +8,6 @@ use Prospecter\Core\Accounts\Application\Member\RegisterTheAttachedMember\Regist
 use Prospecter\Core\Accounts\Domain\Event\SignUpAttached;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When a super administrator attaches a sign-up to an account, the person who signed up joins it.
- */
 final readonly class RegisterTheAttachedMemberPolicy implements Policy
 {
     public function __invoke(SignUpAttached $event): RegisterTheAttachedMember
