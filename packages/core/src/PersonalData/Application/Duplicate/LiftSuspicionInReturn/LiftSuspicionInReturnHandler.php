@@ -12,11 +12,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * A contact no longer resembles another one, or was forgotten. In return, the other contact is no longer suspected of
- * being their duplicate. When the other contact was forgotten meanwhile, the command has nothing left to do. When it
- * no longer suspects them, it records nothing.
- */
 final readonly class LiftSuspicionInReturnHandler implements CommandHandler
 {
     use PublishesEvents;
