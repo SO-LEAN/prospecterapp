@@ -15,7 +15,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/** An organization of the list: Prospecting's summary of it and its links, and the tags it carries in Campaigns. */
 final readonly class OrganizationInListResource
 {
     /**
