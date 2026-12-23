@@ -6,11 +6,9 @@ import { TEAM_ROLES, type TeamRole } from '../schema'
 
 type Props<Values extends FieldValues> = {
   control: Control<Values>
-  /** The form's field that holds the roles chosen. */
   name: Path<Values>
 }
 
-/** The roles a member works with, one checkbox each, in the API's order, with the refusal of the whole group. */
 export function RolesFieldset<Values extends FieldValues>({ control, name }: Props<Values>) {
   const { t } = useTranslation()
 

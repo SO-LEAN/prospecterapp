@@ -5,7 +5,6 @@ export const TEAM_ROLES = ['prospector', 'personalData', 'administrator'] as con
 
 export type TeamRole = (typeof TEAM_ROLES)[number]
 
-/** At least one role, as the API asks. */
 const workingRoles = z.array(z.enum(TEAM_ROLES)).min(1, { error: () => i18n.t('refusals.memberWithoutRole') })
 
 export const invitationSchema = z.object({

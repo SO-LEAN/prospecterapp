@@ -6,20 +6,13 @@ import { useRemoveMember } from '../mutations'
 import { memberRemovalQuery } from '../queries'
 
 type Props = {
-  /** The member's id, which names their removal. */
   member: string
-  /** The member's link that removes them. */
   link: Link
-  /** The member's name, as their row shows it. */
   name: string
   open: boolean
   onClose: () => void
 }
 
-/**
- * Asks to confirm a member's removal. It first tells what the member still has in progress, to handle before: nothing
- * is cancelled for them. Then it says what the removal does.
- */
 export function RemovalConfirmation({ member, link, name, open, onClose }: Props) {
   const { t } = useTranslation()
   const remove = useRemoveMember()

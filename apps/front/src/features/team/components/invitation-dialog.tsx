@@ -9,16 +9,12 @@ import { type InvitationValues, invitationSchema } from '../schema'
 import { RolesFieldset } from './roles-fieldset'
 
 type Props = {
-  /** The team's link that invites a member. */
   link: Link
   open: boolean
   onClose: () => void
 }
 
-/**
- * Invites a member into my account: the email they will sign in with, and the roles they work with. Prospector comes
- * checked, as most members prospect.
- */
+/** Prospector comes checked, as most members prospect. */
 export function InvitationDialog({ link, open, onClose }: Props) {
   const { t } = useTranslation()
   const register = useRegisterMember()

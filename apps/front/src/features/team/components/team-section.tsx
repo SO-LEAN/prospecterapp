@@ -13,13 +13,8 @@ import { SecondFactorResetConfirmation } from './second-factor-reset-confirmatio
 
 type Props = { team: Team }
 
-/** A member's name as their profile gives it, or nothing while they have not completed it. */
 const nameOf = (member: Teammate) => [member.name.firstName, member.name.lastName].filter(Boolean).join(' ')
 
-/**
- * The members of my account in « Réglages », in the order they joined: their name, their e-mail and their roles, as I
- * may read them.
- */
 export function TeamSection({ team }: Props) {
   const { t } = useTranslation()
   const [inviting, setInviting] = useState(false)
