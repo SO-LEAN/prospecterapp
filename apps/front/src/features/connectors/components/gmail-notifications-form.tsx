@@ -17,7 +17,6 @@ import { Input } from '@/shared/ui/input'
 import { useConfigureGmailNotifications, useRemoveGmailNotifications } from '../mutations'
 import type { GoogleClient } from '../queries'
 
-/** The steps that an administrator follows in the organization's Google Cloud (ADR 0154). */
 const PROCEDURE =
   'https://github.com/SO-LEAN/prospecterapp/blob/main/docs/google-client.md#2-the-import-of-gmail'
 
@@ -28,11 +27,6 @@ const NOTIFICATIONS_FIELDS = ['topic', 'pushAccount'] as const
 
 type Props = { client: GoogleClient }
 
-/**
- * The topic in the organization's Google Cloud that its mailboxes notify Prospecter through. It comes with the service
- * account that the subscription pushes the notifications with. Both serve the Gmail e-mail import (ADR 0154). The form
- * also shows the address that the subscription pushes to.
- */
 export function GmailNotificationsForm({ client }: Props) {
   const { t } = useTranslation()
 
@@ -87,7 +81,7 @@ function NotificationEndpoint({ address }: { address: string }) {
   )
 }
 
-/** The values the API saved, so that the form opens again on them once saved, holding no unsaved change. */
+/** Keyed on the saved values, the form opens again on them once saved, with no unsaved change. */
 const savedValuesOf = ({ gmailNotifications }: GoogleClient) =>
   `${gmailNotifications?.topic ?? ''} ${gmailNotifications?.pushAccount ?? ''}`
 
@@ -142,7 +136,6 @@ function NotificationsForm({ client }: Props) {
   )
 }
 
-/** The import is no longer offered once its topic is removed. The watches expire within their week. */
 function RemoveTopicButton({ link }: { link: Link }) {
   const { t } = useTranslation()
   const remove = useRemoveGmailNotifications()

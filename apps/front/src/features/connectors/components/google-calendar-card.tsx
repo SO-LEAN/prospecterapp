@@ -23,18 +23,13 @@ import { GmailImport } from './gmail-import'
 
 type Props = {
   connection: Connection | undefined
-  /** The link that connects Google. It is absent while no Prospecter client at Google serves the account. */
+  /** absent while no Prospecter client at Google serves the account */
   connectGoogle: Link | undefined
-  /** Google did not answer the check. The connection's state is the one last seen. */
+  /** Google did not answer the check, so the state is the one last seen. */
   unchecked?: boolean
   goTo?: (address: string) => void
 }
 
-/**
- * Google Calendar: connected, to reconnect once Google refused its access, or to connect. It is unavailable unless
- * the connections carry `connectGoogle`. A connection offers to reconnect or disconnect it while it carries
- * `reconnect` or `disconnect`.
- */
 export function GoogleCalendarCard({ connection, connectGoogle, unchecked = false, goTo }: Props) {
   const { t } = useTranslation()
 
@@ -90,10 +85,6 @@ function ConnectionState({ connection }: { connection: Connection }) {
   )
 }
 
-/**
- * How many of my upcoming exchanges are in Google, and how many failed. The failed ones are pushed again all at once
- * (ADR 0133).
- */
 function ExchangesSynced({ connection }: { connection: Connection }) {
   const { t } = useTranslation()
   const retry = useRetryFailedPushes()

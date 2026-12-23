@@ -3,7 +3,6 @@ import { api } from '@/shared/api/client'
 import { useCommand } from '@/shared/api/commands'
 import { checkedConnectionsQuery, connectionsQuery, type GoogleClient, googleClientQuery } from './queries'
 
-/** The browser leaves for Google. Google brings it back to the answer page (ADR 0120). */
 export function useConnectGoogle(
   goTo: (address: string) => void = (address) => window.location.assign(address),
 ) {
@@ -12,7 +11,6 @@ export function useConnectGoogle(
   })
 }
 
-/** The browser leaves for Google. Google asks for access to Gmail along with the calendar (ADR 0154). */
 export function useImportGmail(
   goTo: (address: string) => void = (address) => window.location.assign(address),
 ) {
@@ -29,7 +27,6 @@ export function useStopGmailImport() {
   })
 }
 
-/** Gives the API the code that Google brought back. The answer page says how it went. */
 export function useGiveGoogleItsAnswer() {
   const queryClient = useQueryClient()
 
@@ -39,9 +36,6 @@ export function useGiveGoogleItsAnswer() {
   })
 }
 
-/**
- * Pushes again each exchange that Google refused. The connections return the new synced and failed counts (ADR 0133).
- */
 export function useRetryFailedPushes() {
   const queryClient = useQueryClient()
 
@@ -59,8 +53,7 @@ export function useDisconnectGoogle() {
 }
 
 /**
- * A new client for the account changes what its members are offered. Members connected through the former client
- * must reconnect (ADR 0125). So their connections are read again.
+ * Members connected through the former client must reconnect (ADR 0125), so their connections are read again.
  */
 function useKeepTheGoogleClient() {
   const queryClient = useQueryClient()
