@@ -8,10 +8,7 @@ use Prospecter\Core\Accounts\Domain\Exception\LastAdministrator;
 use Prospecter\Core\Accounts\Domain\Model\Member;
 use Prospecter\Core\Accounts\Domain\Repository\MemberRepository;
 
-/**
- * An account keeps at least one administrator. The rule covers all of an account's members, which one member alone
- * cannot reach (ADR 0039).
- */
+/** Keeping an administrator in each account involves all its members, which no single member reaches (ADR 0039). */
 final readonly class AccountAdministrators
 {
     public function __construct(private MemberRepository $members)
