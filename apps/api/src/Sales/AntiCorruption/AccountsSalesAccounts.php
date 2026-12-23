@@ -10,7 +10,6 @@ use Prospecter\Core\Accounts\Contract\Service\ListAccounts\ListAccountsService;
 use Prospecter\Core\Sales\Domain\Port\SalesAccounts;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/** Anticorruption layer (ADR 0045, 0089): the accounts that Accounts lists, one slice after another. */
 final readonly class AccountsSalesAccounts implements SalesAccounts
 {
     private const int SLICE = 100;

@@ -13,7 +13,6 @@ use Prospecter\Core\Sales\Domain\Model\ExchangeId;
 use Prospecter\Core\Sales\Domain\Port\PublishedExchangeFacts;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/** Anticorruption layer (ADR 0045, 0089, 0217): the facts that Prospecting gives again, slice by slice, in Sales' terms. */
 final readonly class ProspectingPublishedExchangeFacts implements PublishedExchangeFacts
 {
     private const int SLICE = 100;
