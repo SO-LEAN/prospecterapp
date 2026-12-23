@@ -9,9 +9,6 @@ use Prospecter\Core\Connectors\Domain\Service\Members;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * The clients of the account that the member administers, without their secrets.
- */
 final readonly class ViewMyAccountClientsHandler implements QueryHandler
 {
     public function __construct(
