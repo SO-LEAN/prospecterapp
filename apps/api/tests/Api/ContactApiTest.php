@@ -7,6 +7,8 @@ namespace Tests\App\Api;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Prospecter\Core\Accounts\Domain\Model\Role;
+use Prospecter\Core\PersonalData\Domain\Model\PersonId;
+use Prospecter\Core\PersonalData\Domain\Repository\PersonRepository;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\ReadsResources;
 use Tests\App\Double\InMemoryStorage;
@@ -25,6 +27,8 @@ class ContactApiTest extends ApiTestCase
         'jobTitle' => 'Directrice commerciale',
         'contactDetails' => ['email' => 'ada@analytical-engine.test', 'phoneNumber' => '03 88 00 00 42', 'language' => 'FR', 'links' => ['linkedin.com/in/countess-of-lovelace?utm_source=share']],
     ];
+
+    private const array ALAN = ['name' => ['firstName' => 'Alan', 'lastName' => 'Turing'], 'contactDetails' => ['email' => 'alan@bletchley.test']];
 
     private const array ADA_AGAIN = ['name' => ['firstName' => 'ada', 'lastName' => 'LOVELACE'], 'title' => 'x'];
 
@@ -568,6 +572,19 @@ class ContactApiTest extends ApiTestCase
         $this->assertResponseStatusCodeSame(204);
 
         $this->assertSame([], self::valueAt($this->requestJson('GET', '/api/organizations/'.$organization), 'contactIds'));
+    }
+
+    public function testAContactErasedBeforeTheReactionsFollowIsNoLongerAmongItsOrganizationsContacts(): void
+    {
+        $organization = $this->anOrganization('ACME');
+        $erased = $this->collectedId(self::ADA, $organization);
+        $kept = $this->collectedId(self::ALAN, $organization);
+        $persons = self::service(PersonRepository::class);
+        $persons->remove($persons->get(new PersonId($erased)));
+
+        $contacts = self::recordsAt($this->requestJson('GET', '/api/organizations/'.$organization.'/contacts'), 'items');
+
+        $this->assertSame([$kept], array_column($contacts, 'id'));
     }
 
     public function testStoppingToProspectErasesTheContactsLeftAloneAndDetachesTheSubsidiaries(): void
