@@ -8,8 +8,7 @@ use Prospecter\Core\Prospecting\Application\Port\PrivateStorage;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 
 /**
- * Removes an erased exchange's files, since they may hold personal data (ADR 0077). It removes them once the
- * erasure is written, never before. When the command comes again, it removes nothing more.
+ * An erased exchange's files may hold personal data (ADR 0077).
  */
 final readonly class DiscardAttachmentsOfErasedExchangeHandler implements CommandHandler
 {

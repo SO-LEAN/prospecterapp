@@ -7,7 +7,7 @@ namespace Prospecter\Core\Prospecting\Application\Attachment\DiscardAttachmentsO
 final readonly class DiscardAttachmentsOfErasedExchange
 {
     /**
-     * @param list<string> $files the erased exchange's files in the private storage
+     * @param list<string> $files
      */
     public function __construct(
         public array $files,
