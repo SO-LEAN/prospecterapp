@@ -40,9 +40,6 @@ final readonly class ViewOpportunitiesHandler implements QueryHandler
         return $this->contacts->isAContactOf($accountId, $contact) ? $contact : throw UnknownContact::identifiedBy($contact);
     }
 
-    /**
-     * When the organization is its end client, the opportunity came through the organization it deals with.
-     */
     private static function listed(OpportunitySheet $opportunity, ?string $organization): OpportunityInList
     {
         return null !== $organization && $opportunity->endClientId === $organization
@@ -50,9 +47,6 @@ final readonly class ViewOpportunitiesHandler implements QueryHandler
             : new OpportunityInList($opportunity);
     }
 
-    /**
-     * The open ones first, the last opened first. Then the closed ones, the last closed first.
-     */
     private static function openFirstThenNewest(OpportunitySheet $one, OpportunitySheet $other): int
     {
         return [null !== $one->closedAt, self::lastMomentOf($other)] <=> [null !== $other->closedAt, self::lastMomentOf($one)];

@@ -54,9 +54,6 @@ final readonly class OpenOpportunityHandler implements CommandHandler
     }
 
     /**
-     * What the member declares, with organizations the account prospects. The exchange it is opened from gives its
-     * organization and its interlocutor when the member names none.
-     *
      * @throws ExchangeWithoutOrganization
      * @throws OpportunityWithoutOrganization
      */
@@ -86,8 +83,6 @@ final readonly class OpenOpportunityHandler implements CommandHandler
     }
 
     /**
-     * The organization the member names, or else the first one that keeps the exchange the opportunity is opened from.
-     *
      * @throws ExchangeWithoutOrganization
      * @throws OpportunityWithoutOrganization
      */
