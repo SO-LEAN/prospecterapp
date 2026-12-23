@@ -6,7 +6,6 @@ namespace Prospecter\Core\Connectors\Domain\Exception;
 
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
 
-/** A catch-up reads one of the periods the member chooses from, and nothing else (ADR 0176). */
 final class InvalidCatchUpPeriod extends BusinessRuleViolation
 {
     public static function named(string $period): self

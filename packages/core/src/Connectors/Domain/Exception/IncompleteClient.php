@@ -6,9 +6,6 @@ namespace Prospecter\Core\Connectors\Domain\Exception;
 
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
 
-/**
- * A Prospecter client at a provider needs its id and its secret. The provider gives both.
- */
 final class IncompleteClient extends BusinessRuleViolation
 {
     public static function withoutItsId(): self

@@ -7,7 +7,7 @@ namespace Prospecter\Core\Connectors\Domain\Exception;
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
 
 /**
- * On the consent screen, the member unticked the calendar access. A connection needs that access.
+ * The provider's consent screen lets the member untick the calendar access.
  */
 final class IncompleteGrant extends BusinessRuleViolation
 {

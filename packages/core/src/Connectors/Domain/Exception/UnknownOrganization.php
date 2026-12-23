@@ -8,8 +8,7 @@ use Prospecter\Core\Connectors\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Domain\Exception\NotFound;
 
 /**
- * The account does not prospect this organization. The organization may belong to another account, or not exist.
- * The member does not even learn whether it exists.
+ * It never says whether the organization exists, so that a member cannot probe another account's organizations.
  */
 final class UnknownOrganization extends NotFound
 {
