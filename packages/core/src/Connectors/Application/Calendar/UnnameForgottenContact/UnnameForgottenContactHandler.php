@@ -12,11 +12,6 @@ use Prospecter\Core\Connectors\Domain\Repository\CalendarEntryRepository;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * A forgotten contact leaves the events of their done or missed exchanges (ADR 0127). Each event is put again without
- * their name, and it leads to its organization. Prospecting cancels the upcoming exchanges, and then they are
- * withdrawn.
- */
 final readonly class UnnameForgottenContactHandler implements CommandHandler
 {
     public function __construct(

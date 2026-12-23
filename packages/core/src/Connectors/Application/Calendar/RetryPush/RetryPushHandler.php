@@ -15,8 +15,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * The holder pushes their exchange again, as the reaction to its changes does (ADR 0133). The exchange may have been
- * erased since, and its withdrawal refused. Then its entry tells that the exchange is the holder's.
+ * An erased exchange whose withdrawal the provider refused is still known by its entry, which names its holder.
  */
 final readonly class RetryPushHandler implements CommandHandler
 {

@@ -25,12 +25,6 @@ use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Puts an exchange into its holder's calendar at the provider, or withdraws it. The reactions and the retries push
- * through it (ADR 0127, 0133). Nothing is asked of the provider when the holder has no connection, or when their
- * account has no client. An entry keeps each exchange's push state. A refusal from the provider is kept there rather
- * than thrown. A connection that its member disconnected in the meantime is never written again.
- */
 final readonly class CalendarPusher
 {
     use PublishesEvents;
@@ -51,8 +45,7 @@ final readonly class CalendarPusher
     }
 
     /**
-     * Reads the exchange again as it is now, whatever the order its changes arrive in (ADR 0127). A planned exchange is
-     * pushed. A cancelled or erased exchange is withdrawn. A done or missed exchange stays as it was.
+     * The exchange is read again, so the latest state wins whatever the order its changes arrive in (ADR 0127).
      */
     public function follow(ExchangeId $id, AccountId $accountId, ?MemberId $by, \DateTimeImmutable $at): void
     {
@@ -65,9 +58,6 @@ final readonly class CalendarPusher
         }
     }
 
-    /**
-     * The event names its contact as the holder reads them. It names nobody once the contact is forgotten.
-     */
     public function push(HeldExchange $exchange, ?MemberId $by, \DateTimeImmutable $at): void
     {
         $connection = $this->connections->find($exchange->holder, self::PROVIDER);
@@ -94,11 +84,6 @@ final readonly class CalendarPusher
         $connection->push($exchange->asCalendarEvent($this->contactNameOf($exchange), $holder->reminderMinutesBefore, $this->guestOf($exchange, $holder, $entry)), $client, $this->calendars, $at);
     }
 
-    /**
-     * The guest is the contact who booked the exchange, at their e-mail as its holder reads it. A contact without an
-     * e-mail is no guest. For a call, the guest also holds the phone number that the holder calls them at. The push
-     * tells the guest only when the event is new to them or has moved.
-     */
     private function guestOf(HeldExchange $exchange, Member $holder, ?CalendarEntry $entry): ?Guest
     {
         if (null === $exchange->contact || !$exchange->invitesItsContact()) {
@@ -122,10 +107,6 @@ final readonly class CalendarPusher
         return null === $exchange->contact ? null : $this->contactNames->nameOf($exchange->contact, $exchange->holder);
     }
 
-    /**
-     * The entry is synced once the push reached the calendar. A connection to reconnect reached nothing. Then an
-     * exchange already pushed waits for its change to be pushed.
-     */
     private function keepThePushOf(HeldExchange $exchange, ?CalendarEntry $entry, Connection $connection, ?MemberId $by, \DateTimeImmutable $at): void
     {
         if ($connection->isConnected()) {
@@ -151,8 +132,7 @@ final readonly class CalendarPusher
     }
 
     /**
-     * Withdraws an erased exchange from the calendar it was pushed into. Prospecting may no longer know its holder, so
-     * the entry names the holder. The entry is forgotten, unless the provider refused the withdrawal.
+     * Prospecting may no longer know an erased exchange's holder, so the entry names them.
      */
     private function withdraw(ExchangeId $id, AccountId $accountId, ?MemberId $holder, ?MemberId $by, \DateTimeImmutable $at): void
     {
@@ -189,9 +169,6 @@ final readonly class CalendarPusher
         }
     }
 
-    /**
-     * An upcoming event that invites a guest is cancelled for them. Any other event is removed silently.
-     */
     private function takeOut(Connection $connection, ExchangeId $id, ClientCredentials $client, ?CalendarEntry $entry, \DateTimeImmutable $at): void
     {
         if (true === $entry?->invitesAGuestStillToComeAt($at)) {

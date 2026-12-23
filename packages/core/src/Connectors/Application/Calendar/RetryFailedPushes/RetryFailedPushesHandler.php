@@ -11,9 +11,6 @@ use Prospecter\Core\Connectors\Domain\Service\Members;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * The member pushes again each of their exchanges that the provider refused (ADR 0133).
- */
 final readonly class RetryFailedPushesHandler implements CommandHandler
 {
     public function __construct(
