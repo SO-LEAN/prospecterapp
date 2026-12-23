@@ -8,9 +8,6 @@ use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunities;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Domain\Model\OpportunityStage;
 
-/**
- * The member's open opportunities, in each stage of the sales pipeline, in order.
- */
 final readonly class Pipeline
 {
     /**

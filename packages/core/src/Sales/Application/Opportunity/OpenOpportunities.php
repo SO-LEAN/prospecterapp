@@ -7,9 +7,6 @@ namespace Prospecter\Core\Sales\Application\Opportunity;
 use Prospecter\Core\Sales\Domain\Model\ExchangeFact;
 use Prospecter\Core\Sales\Domain\Rule\Asleep;
 
-/**
- * An account's open opportunities, with the facts of the exchanges linked to them.
- */
 final readonly class OpenOpportunities
 {
     /**
@@ -40,8 +37,6 @@ final readonly class OpenOpportunities
     }
 
     /**
-     * Its own, or the moment of an exchange linked to it when that comes later, even one still to come.
-     *
      * @param array<string, ExchangeFact> $linkedExchanges by exchange id
      */
     private static function lastActivityAmong(array $linkedExchanges, OpportunitySheet $opportunity): \DateTimeImmutable

@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Sales\Application\Opportunity;
 
-/**
- * A stage an opportunity went through, and when it entered it.
- */
 final readonly class StageInSheet
 {
     /**

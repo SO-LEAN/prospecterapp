@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Sales\Application\Opportunity\ViewOpportunityHistory;
 
-/**
- * The member's closed opportunities, the last closed first, by slices.
- */
 final readonly class ViewOpportunityHistory
 {
     /**

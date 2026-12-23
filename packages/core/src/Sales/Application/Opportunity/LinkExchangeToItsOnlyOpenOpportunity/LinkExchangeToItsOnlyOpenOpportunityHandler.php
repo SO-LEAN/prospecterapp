@@ -15,11 +15,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * When the exchange's organizations have exactly one open opportunity between them, the exchange is linked to it, with
- * no member as author. With none or several, the member chooses. An exchange erased meanwhile, or already linked,
- * leaves nothing to do.
- */
 final readonly class LinkExchangeToItsOnlyOpenOpportunityHandler implements CommandHandler
 {
     use PublishesEvents;
@@ -50,7 +45,7 @@ final readonly class LinkExchangeToItsOnlyOpenOpportunityHandler implements Comm
     }
 
     /**
-     * @return list<string> the ids of the open opportunities that involve one of the exchange's organizations, each once
+     * @return list<string> the opportunities' ids, each once
      */
     private function openOpportunitiesOf(AccountId $accountId, LinkableExchange $exchange): array
     {
