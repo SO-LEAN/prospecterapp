@@ -8,9 +8,6 @@ use Prospecter\Core\Booking\Contract\Event\SlotBooked;
 use Prospecter\Core\PersonalData\Application\Identification\IdentifyBooker\IdentifyBooker;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
-/**
- * When a slot of a host's booking page is booked, PersonalData identifies who booked it (ADR 0164, 0199).
- */
 final readonly class IdentifyBookerPolicy implements Policy
 {
     public function __invoke(SlotBooked $event): IdentifyBooker
