@@ -9,9 +9,8 @@ use Aws\DynamoDb\Exception\DynamoDbException;
 use Prospecter\Core\SharedKernel\Domain\Exception\ChangedMeanwhile;
 
 /**
- * A transaction was cancelled because another request wrote the same items meanwhile. Nothing was written. Either a
- * write's condition no longer held and that write carries no refusal to throw instead, or another transaction was
- * writing the same items (`TransactionConflict`).
+ * Another request wrote the same items meanwhile: a condition no longer held, or another transaction wrote them
+ * (`TransactionConflict`). Nothing was written.
  */
 final class ConditionFailed extends \RuntimeException
 {
@@ -51,8 +50,7 @@ final class ConditionFailed extends \RuntimeException
     }
 
     /**
-     * Whether the transaction was cancelled by what another request wrote meanwhile: a condition that no longer holds,
-     * or another transaction on the same items (`TransactionConflict`). Any other reason is a technical failure.
+     * Any other reason is a technical failure.
      *
      * @param list<string> $reasons
      */
@@ -78,8 +76,7 @@ final class ConditionFailed extends \RuntimeException
     }
 
     /**
-     * The domain refusal that this cancellation stands for, when the command does not run again: what the command read
-     * changed in the meantime (ADR 0181).
+     * When the command does not run again, what it read changed meanwhile (ADR 0181).
      */
     public function asRefusal(): ChangedMeanwhile
     {

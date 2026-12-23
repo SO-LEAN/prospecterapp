@@ -11,16 +11,6 @@ use Aws\DynamoDb\Marshaler;
 use Aws\ResultInterface;
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessException;
 
-/**
- * One bounded context's DynamoDB table (ADR 0038, 0048), in single-table design. Every item is a plain document
- * (strings, numbers, booleans, null, lists and maps) keyed by `PK` and `SK`. The two secondary indexes, `GSI1` and
- * `GSI2`, list items by `GSI1PK`/`GSI1SK` and `GSI2PK`/`GSI2SK`. Each repository gives them their meaning. `NAME`,
- * `EMAIL` and `PHONE` keep only the keys of what finds an aggregate (`SearchIndexes`).
- *
- * The table's writes wait in the open unit of work, or are sent at once when no unit is open. A read by key and a
- * partition query see what the unit is about to write there. A count, the search keys and a scan read the table as
- * it was.
- */
 final readonly class Table
 {
     public const string BY_GSI1 = 'GSI1';
@@ -72,16 +62,13 @@ final readonly class Table
         $this->revisionsRead->watch($this->name, $pk, $sk);
     }
 
-    /**
-     * The revision at a watched item's last read.
-     */
     public function revisionRead(string $pk, string $sk): int
     {
         return $this->revisionsRead->of($this->name, $pk, $sk);
     }
 
     /**
-     * The revision of a table item that its client read. The save of what the client read holds to it (ADR 0187).
+     * The save of what the client read holds to it (ADR 0187).
      */
     public function readAt(string $pk, string $sk, int $revision): RevisionRead
     {
@@ -103,8 +90,7 @@ final readonly class Table
     }
 
     /**
-     * Reads the items under one sort key in the given partitions. It returns them in the partitions' order and leaves
-     * out a partition without one.
+     * In the partitions' order, without a partition that has none.
      *
      * @param list<string> $partitions
      *
@@ -164,8 +150,6 @@ final readonly class Table
     }
 
     /**
-     * Records in the open unit the items read by key from the table, the absent ones too, and the watched revisions.
-     *
      * @param list<array{string, string}> $keys
      * @param list<array<string, mixed>>  $found
      */
@@ -185,8 +169,7 @@ final readonly class Table
     }
 
     /**
-     * A partition's items by sort key, descending (the newest first for UUID v7 keys): those below `before` when
-     * given, at most `limit`.
+     * Descending: the newest first for UUID v7 keys.
      *
      * @return list<array<string, mixed>>
      */
@@ -196,8 +179,7 @@ final readonly class Table
     }
 
     /**
-     * A partition's items by sort key, ascending (the soonest first for keys that begin with a time): those above
-     * `after`, at most `limit`.
+     * Ascending: the soonest first for keys that begin with a time.
      *
      * @return list<array<string, mixed>>
      */
@@ -207,8 +189,7 @@ final readonly class Table
     }
 
     /**
-     * A partition's items by sort key, from `lower` to `upper`, both included: ascending, or descending from `upper`;
-     * at most `limit`.
+     * Both bounds included: ascending, or descending from `upper`.
      *
      * @return list<array<string, mixed>>
      */
@@ -234,8 +215,6 @@ final readonly class Table
     }
 
     /**
-     * A partition's items as the open unit is about to write them, in the range's order.
-     *
      * @param list<Write>                $pending
      * @param list<array<string, mixed>> $stored
      *
@@ -321,8 +300,7 @@ final readonly class Table
     }
 
     /**
-     * How many items an index lists in a partition, or the table without an index. DynamoDB counts them without
-     * reading them.
+     * DynamoDB counts them without reading them.
      */
     public function count(string $partition, ?string $index = null): int
     {
@@ -330,7 +308,7 @@ final readonly class Table
     }
 
     /**
-     * How many items an index lists in a partition above `after`. DynamoDB counts them without reading them.
+     * DynamoDB counts them without reading them.
      */
     public function countAfter(string $partition, string $index, string $after): int
     {
@@ -353,9 +331,6 @@ final readonly class Table
     }
 
     /**
-     * The partition keys of all the items that an index lists in a partition with a sort key beginning with
-     * `beginning`.
-     *
      * @return list<string>
      */
     public function keysBeginningWith(string $index, string $partition, string $beginning): array
@@ -364,8 +339,6 @@ final readonly class Table
     }
 
     /**
-     * The partition keys of the items that an index lists in a partition with exactly this sort key.
-     *
      * @return list<string>
      */
     public function keysAt(string $index, string $partition, string $sortKey): array
@@ -374,8 +347,6 @@ final readonly class Table
     }
 
     /**
-     * Every item whose partition key begins with the prefix.
-     *
      * @return list<array<string, mixed>>
      */
     public function scan(string $partitionPrefix): array
@@ -400,8 +371,6 @@ final readonly class Table
     }
 
     /**
-     * A put in a transaction. It is written only when the condition holds, and the refusal is thrown otherwise.
-     *
      * @param array{PK: string, SK: string, ...}                  $item
      * @param array<string, mixed>                                $values  the values the condition names
      * @param (\Closure(ConditionFailed): BusinessException)|null $refusal
@@ -412,7 +381,7 @@ final readonly class Table
     }
 
     /**
-     * The put of an aggregate, under an optimistic lock on its revision (ADR 0181).
+     * Under an optimistic lock on its revision (ADR 0181).
      *
      * @param array{PK: string, SK: string, ...} $item
      */
@@ -432,7 +401,7 @@ final readonly class Table
     }
 
     /**
-     * The condition of a revision lock. When it fails, DynamoDB gives the item as stored, to log its revision.
+     * When it fails, DynamoDB gives the item as stored, to log its revision.
      *
      * @return array<string, mixed>
      */
@@ -442,8 +411,8 @@ final readonly class Table
     }
 
     /**
-     * A put in a transaction whose condition is about the item as stored. When the same unit puts the item again, the
-     * new put keeps the first put's condition, since the stored item is the same.
+     * When the same unit puts the item again, the new put keeps the first put's condition, since the stored item
+     * is the same (ADR 0104).
      *
      * @param array{PK: string, SK: string, ...} $item
      * @param array<string, mixed>               $values the values the condition names
@@ -480,9 +449,7 @@ final readonly class Table
     }
 
     /**
-     * An addition to an item's numbers. The item is created with them when it does not exist. What a transaction adds
-     * is added to what another one added in the meantime. Two additions to the item in the same unit become one, their
-     * sum.
+     * What a transaction adds is added to what another one added in the meantime.
      *
      * @param non-empty-array<string, int> $increments keyed by the number's name
      */
@@ -534,8 +501,6 @@ final readonly class Table
     }
 
     /**
-     * A delete in a transaction. When it has a condition, it is written only when the condition holds.
-     *
      * @param array<string, mixed> $values the values the condition names
      */
     public function deleting(string $pk, string $sk, ?string $condition = null, array $values = []): Write
@@ -544,7 +509,7 @@ final readonly class Table
     }
 
     /**
-     * The delete of an aggregate, under an optimistic lock on its revision (ADR 0181).
+     * Under an optimistic lock on its revision (ADR 0181).
      */
     public function deletingRevised(string $pk, string $sk): Write
     {
@@ -559,7 +524,7 @@ final readonly class Table
     }
 
     /**
-     * Writes all or nothing, together with what the open unit of work writes.
+     * All or nothing, with what the open unit of work writes.
      *
      * @param list<Write> $writes made by putting(), replacing(), adding() and deleting()
      *
@@ -573,7 +538,7 @@ final readonly class Table
     }
 
     /**
-     * Writes many items independently, for a projection that can be rebuilt.
+     * Independently, for a projection that can be rebuilt.
      *
      * @param list<array<string, mixed>>  $puts
      * @param list<array{string, string}> $deletes PK and SK of each item
@@ -646,8 +611,7 @@ final readonly class Table
     }
 
     /**
-     * The key of the last item that a query's or a scan's page read, to read the next page from. None after the last
-     * page.
+     * None after the last page.
      *
      * @return array<string, array{S: string}>|null
      */

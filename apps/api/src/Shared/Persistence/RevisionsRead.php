@@ -7,9 +7,7 @@ namespace App\Shared\Persistence;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
- * Keeps the revision that each watched item had when last read, so that a resource can expose the revision of the
- * item it was read from (ADR 0187). It holds one request's state and is emptied at the end. It does not keep
- * unwatched items, nor the console's and the worker's reads.
+ * It holds one request's state, emptied at the end (ADR 0187).
  */
 final class RevisionsRead implements ResetInterface
 {

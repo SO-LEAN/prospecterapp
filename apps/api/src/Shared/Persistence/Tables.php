@@ -10,13 +10,6 @@ use Aws\DynamoDb\Exception\DynamoDbException;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * The bounded contexts' tables (ADR 0038, 0048), each shaped as `config/tables.json` declares it. Every table has
- * `PK`/`SK`, is billed by request, and forgets an item past its `expiresAt`. A table carries only the indexes its
- * context uses: `GSI1` and `GSI2`, which project everything, and those that find an aggregate, `NAME` and `EMAIL`
- * (ADR 0071) and `PHONE` (ADR 0072), which keep only the keys. A table whose context publishes sends its new items to a
- * stream, which the outbox relay reads. Locally, the tables live in MiniStack. On AWS, Terraform reads the same
- * declaration (`infra/tables.tf`).
- *
  * @phpstan-type Index array{partition: string, sort: string, projection: string}
  */
 final readonly class Tables
@@ -47,8 +40,7 @@ final readonly class Tables
     }
 
     /**
-     * Drops the tables and creates them empty. It also forgets the secrets that the accounts gave (ADR 0125), since their
-     * items are gone with the tables.
+     * It also forgets the secrets that the accounts gave, since their items are gone with the tables (ADR 0125).
      */
     public function recreate(): void
     {
@@ -66,8 +58,7 @@ final readonly class Tables
     }
 
     /**
-     * Removes every item of the tables and keeps the tables, their indexes and their streams. It also forgets the
-     * secrets that the accounts gave, since the items that name them are gone.
+     * It also forgets the secrets that the accounts gave, since the items that name them are gone.
      */
     public function empty(): void
     {

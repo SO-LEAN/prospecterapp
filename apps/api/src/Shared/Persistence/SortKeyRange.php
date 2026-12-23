@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Shared\Persistence;
 
 /**
- * Which items of a partition a query reads, and in which order. Below a sort key, the greatest comes first. Above
- * one, or between two, the smallest comes first. DynamoDB reads a range between two keys by itself: the query
- * results are never filtered afterwards.
+ * DynamoDB reads a range between two keys by itself: the query results are never filtered afterwards.
  */
 final readonly class SortKeyRange
 {
@@ -36,9 +34,6 @@ final readonly class SortKeyRange
         return new self($lower, $upper, $ascending);
     }
 
-    /**
-     * DynamoDB's key condition on the sort key, or none for every item.
-     */
     public function condition(string $sortKey): ?string
     {
         return match (true) {
@@ -66,9 +61,6 @@ final readonly class SortKeyRange
             : (null === $this->lower || strcmp($sortKey, $this->lower) > 0) && (null === $this->upper || strcmp($sortKey, $this->upper) < 0);
     }
 
-    /**
-     * How two sort keys are ordered in the range.
-     */
     public function compare(string $one, string $other): int
     {
         return $this->ascending ? strcmp($one, $other) : strcmp($other, $one);

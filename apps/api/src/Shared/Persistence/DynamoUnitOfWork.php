@@ -14,19 +14,6 @@ use Prospecter\Core\SharedKernel\Domain\Exception\BusinessException;
 use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;
 
-/**
- * What a use case writes in the tables. The unit keeps it until the outermost commit sends it in one
- * TransactWriteItems, all or nothing, with the outbox items of what the use case published (CommitOutbox). While a
- * unit is open, the table writes wait in it, one per item. The last write wins, unless it combines with the one
- * before (Write::after()). Without an open unit, a write is sent at once. A write whose condition does not hold
- * throws the refusal it carries.
- *
- * A unit discarded at one level is abandoned until its outermost level ends. What is written in the meantime, by the
- * other reactions that the event bus still calls, is thrown away too, with what they published. The unit remembers
- * each item it first read, by key, for the lock of its revision (ADR 0181), until its outermost level ends. When it
- * is held to the revision that a client read for an item, it locks that revision instead (ADR 0187). What must follow
- * the commit, such as the reactions of the `sync` delivery, runs once the outermost level ends written.
- */
 final class DynamoUnitOfWork implements UnitOfWork
 {
     private const int MOST_WRITES_OF_A_TRANSACTION = 100;
@@ -111,8 +98,7 @@ final class DynamoUnitOfWork implements UnitOfWork
     }
 
     /**
-     * Runs the work once the outermost unit is written, outside any unit, or at once when no unit is open. A unit thrown
-     * away never runs it.
+     * A unit thrown away never runs it.
      *
      * @param \Closure(): void $work
      */
@@ -127,9 +113,6 @@ final class DynamoUnitOfWork implements UnitOfWork
         $this->afterTheCommit[] = $work;
     }
 
-    /**
-     * Keeps the writes in the open unit, or sends them at once when no unit is open.
-     */
     public function write(Write ...$writes): void
     {
         $this->begin();
@@ -153,9 +136,6 @@ final class DynamoUnitOfWork implements UnitOfWork
         }
     }
 
-    /**
-     * What the open unit is about to put or delete on an item. A read sees it before it is sent.
-     */
     public function pendingWriteOn(string $table, string $pk, string $sk): ?Write
     {
         $pending = $this->pending[Write::itemOf($table, $pk, $sk)] ?? null;
@@ -164,8 +144,7 @@ final class DynamoUnitOfWork implements UnitOfWork
     }
 
     /**
-     * Holds an item's save to the revision that its client read, until released. A unit's first read of that item then
-     * locks this revision instead of the one it reads (ADR 0187).
+     * A unit's first read of that item then locks this revision instead of the one it reads (ADR 0187).
      */
     public function holdTo(RevisionRead $read): void
     {
@@ -178,8 +157,7 @@ final class DynamoUnitOfWork implements UnitOfWork
     }
 
     /**
-     * While a unit is open, records an item read from its table. The first read wins: the lock of its revision holds to
-     * it (ADR 0181).
+     * The first read wins: the lock of its revision holds to it (ADR 0181).
      *
      * @param array<string, mixed>|null $item null when the item is absent
      */
@@ -200,9 +178,6 @@ final class DynamoUnitOfWork implements UnitOfWork
         return null !== $this->heldTo && Write::itemOf($table, $pk, $sk) === Write::itemOf($this->heldTo->table, $this->heldTo->pk, $this->heldTo->sk);
     }
 
-    /**
-     * The lock on the revision of an item that the open unit read, or null when it read none.
-     */
     public function lockOn(string $table, string $pk, string $sk): ?RevisionLock
     {
         return $this->locks[Write::itemOf($table, $pk, $sk)] ?? null;
@@ -241,14 +216,10 @@ final class DynamoUnitOfWork implements UnitOfWork
     }
 
     /**
-     * What a cancelled transaction throws, by the reason DynamoDB gives for each write:
-     * - a failed condition whose write carries a refusal: that refusal, such as a value another request took meanwhile;
-     * - another conflict with what another request wrote: ConditionFailed, a change made meanwhile (ADR 0181);
-     * - any other reason, such as a ValidationError: the cancellation as DynamoDB gave it, a technical failure.
      * A business refusal is logged, because the rules should have refused it before the commit. A technical failure is
      * logged too, because nothing else says why it happened. A failed revision lock is logged, because a change made
      * meanwhile on an aggregate should be rare. Any other failed condition without a refusal, such as a fact replaced,
-     * is logged as a warning, to measure how often it happens. A `TransactionConflict` is never logged.
+     * is logged as a warning, to measure how often it happens. A `TransactionConflict` is never logged (ADR 0181).
      *
      * @param list<Write> $writes
      */
@@ -291,8 +262,7 @@ final class DynamoUnitOfWork implements UnitOfWork
     }
 
     /**
-     * Logs each write's keys and reason, without the values the keys may hold (an email, a link): only their kind, the
-     * key's part before its first `#`. A failed revision lock also gives the revision it read and the one stored.
+     * Without the values the keys may hold (an email, a link): only their kind, the key's part before its first `#`.
      *
      * @param list<Write> $writes
      */

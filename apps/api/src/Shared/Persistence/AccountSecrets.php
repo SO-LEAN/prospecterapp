@@ -10,10 +10,8 @@ use Aws\Ssm\Exception\SsmException;
 use Aws\Ssm\SsmClient;
 
 /**
- * The secrets that the accounts give the API. Each one is an SSM `SecureString` under the instance's path, encrypted
- * by the `aws/ssm` key (ADR 0125). SSM is outside the unit of work. A secret is put at a new version, which its
- * aggregate's item names, and it is read at that version only. So a commit that fails after the put keeps the former
- * version. When SSM refuses or fails, for instance because a role lacks the permission, the secrets are out of reach.
+ * SSM is outside the unit of work. A secret is put at a new version, which its aggregate's item names, so a
+ * commit that fails after the put keeps the former version (ADR 0125).
  */
 final readonly class AccountSecrets
 {
@@ -45,9 +43,6 @@ final readonly class AccountSecrets
         }
     }
 
-    /**
-     * Every version of the secret, at once.
-     */
     public function forget(string $account, string $name): void
     {
         try {
@@ -59,9 +54,6 @@ final readonly class AccountSecrets
         }
     }
 
-    /**
-     * Every account's secrets, when the tables are recreated.
-     */
     public function forgetEvery(): void
     {
         $names = [];

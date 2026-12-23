@@ -7,12 +7,6 @@ namespace App\Shared\Persistence;
 use App\Shared\Typed;
 
 /**
- * One write in a transaction: a put, a delete, or an addition to the numbers of one item in a table. It holds the
- * TransactWriteItems operation and what to throw when its condition does not hold, with the cancellation as the
- * cause (a domain refusal, or an inbox item whose delivery was already applied). It also says how the unit keeps it
- * after another write of the same item that the unit is about to send: in that write's place, unless it says
- * otherwise.
- *
  * @phpstan-type Operation array{Put?: array<string, mixed>, Delete?: array<string, mixed>, Update?: array<string, mixed>}
  */
 final readonly class Write
@@ -39,9 +33,6 @@ final readonly class Write
         return self::itemOf($this->table, $this->pk, $this->sk);
     }
 
-    /**
-     * The same item means the same table, PK and SK.
-     */
     public static function itemOf(string $table, string $pk, string $sk): string
     {
         return implode("\0", [$table, $pk, $sk]);
@@ -57,8 +48,7 @@ final readonly class Write
     }
 
     /**
-     * Whether the write replaces the item as a whole, by a put or a delete. A read then sees the item as the unit is
-     * about to write it. After an addition, a read sees the item as stored.
+     * A read then sees the item as the unit is about to write it. After an addition, a read sees the item as stored.
      */
     public function replacesTheItem(): bool
     {
