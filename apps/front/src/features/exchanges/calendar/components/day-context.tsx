@@ -7,7 +7,7 @@ import { cn } from '@/shared/lib/utils'
 import { namesOfZonesOnHoliday } from '@/shared/lib/zones-on-holiday-names'
 import type { DayContext, ZoneBand } from '../days'
 
-/** "mercredi 11 novembre 2026, férié, Armistice 1918": a day, then what its background shows, its school holidays by zone. */
+/** "mercredi 11 novembre 2026, férié, Armistice 1918" */
 export function useDescribeDay(): (day: Date, context: DayContext) => string {
   const { t } = useTranslation()
 
@@ -22,26 +22,19 @@ export function useDescribeDay(): (day: Date, context: DayContext) => string {
 
 type Holiday = NonNullable<DayContext['holiday']>
 
-/** "Saint-Étienne", "Alsace-Moselle": a public holiday's name, and the region that alone keeps it. */
+/** "Saint-Étienne", "Alsace-Moselle" */
 const namesOf = ({ name, regional }: Holiday, t: TFunction) => [
   t(`dates.publicHolidays.${name}`),
   ...(regional ? [t('calendar.dayContext.regional')] : []),
 ]
 
-/**
- * The background of a day's box: a public holiday's, even on a weekend day, hatched as a weekend day's is. It never
- * carries an event on its own.
- */
 export function backgroundOf({ weekend, holiday }: DayContext): string {
   if (holiday) return 'bg-day-holiday-soft holiday-hatching'
 
   return weekend ? 'bg-day-weekend weekend-hatching' : ''
 }
 
-/**
- * A public holiday's flag and name, then its region on a line of its own when only Alsace-Moselle keeps it. A narrow
- * column wraps them, and the tooltip holds them whole.
- */
+/** A narrow column wraps them, and the tooltip holds them whole. */
 export function HolidayName({ holiday }: { holiday: Holiday }) {
   const { t } = useTranslation()
   const names = namesOf(holiday, t)
@@ -64,12 +57,7 @@ export function HolidayName({ holiday }: { holiday: Holiday }) {
   )
 }
 
-/**
- * The school holidays of the zones shown, as bands at the foot of a day's box, one row for each zone, in its colour.
- * A zone at school leaves its row empty. A band is inset and rounded on its zone's first and last day of holidays. It
- * names its holidays and its zone where it starts, on one line that runs over the next days' bands, above them. The
- * class offsets the box's padding.
- */
+/** The class offsets the box's padding. */
 export function SchoolHolidaysBands({ bands, className }: { bands: (ZoneBand | null)[]; className: string }) {
   return (
     bands.length > 0 && (
@@ -87,14 +75,13 @@ export function SchoolHolidaysBands({ bands, className }: { bands: (ZoneBand | n
   )
 }
 
-/** Each zone's band: its edge in the zone's tint, on the zone's soft background. */
 export const ZONE_LOOKS: Record<SchoolZone, string> = {
   A: 'border-zone-a bg-zone-a-soft',
   B: 'border-zone-b bg-zone-b-soft',
   C: 'border-zone-c bg-zone-c-soft',
 }
 
-/** "Vacances d’hiver · zone A": a zone's band on a day, named where it starts. */
+/** "Vacances d’hiver · zone A", named where the band starts. */
 function ZoneBandOfTheDay({ band }: { band: ZoneBand }) {
   const { t } = useTranslation()
   const names = namesOfZonesOnHoliday({ holidays: band.holidays, zones: [band.zone] }, t)

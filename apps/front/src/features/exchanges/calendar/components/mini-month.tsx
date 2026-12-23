@@ -6,7 +6,7 @@ import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { dayOf, daysOf, isSameDay, neighbourOf, periodOf } from '../dates'
 
-/** A small month to jump to a day. The member browses its months apart from the calendar. The shown day and today are marked. */
+/** The member browses the months here without moving the calendar. */
 export function MiniMonth({
   selected,
   today,

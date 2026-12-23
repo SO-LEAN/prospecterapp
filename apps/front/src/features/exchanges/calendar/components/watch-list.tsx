@@ -14,10 +14,6 @@ type Props = {
   onOpen: (exchangeId: string) => void
 }
 
-/**
- * « À surveiller »: what the calendar flags in the shown month and the next, each line led by its day in bold. A line
- * about an exchange opens it.
- */
 export function WatchList({ lines, onOpen }: Props) {
   const { t } = useTranslation()
 
@@ -86,7 +82,6 @@ function whatOf(line: WatchLine, t: TFunction): string {
     : t('calendar.watch.onAWeekend', { exchange, weekday: formatWeekdayName(line.day) })
 }
 
-/** The days a line is about: public holidays in a row, or a single day. */
 const daysOf = (line: WatchLine) =>
   line.kind === 'publicHolidays' ? line.holidays.map((_, index) => addDays(line.day, index)) : [line.day]
 

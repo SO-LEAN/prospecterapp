@@ -13,23 +13,21 @@ import {
 import type { CalendarMove } from './mutations'
 import type { CalendarExchange } from './queries'
 
-/** The exchange is dragged whole to another moment, or stretched by its end to another duration. */
 type Handling = 'move' | 'stretch'
 
 type Dragging = {
   item: CalendarExchange
   handling: Handling
-  /** Where the pointer went down, to tell a drag apart from a click. */
+  /** Tells a drag apart from a click. */
   x: number
   y: number
-  /** How far into the exchange the pointer grabbed it, in minutes. It lands where the pointer goes, minus that offset. */
+  /** In minutes. */
   grabbedMinutes: number
   dragged: boolean
   occurredAt: Date
   durationInMinutes: number | null
 }
 
-/** A free slot being chosen in a column of hours, from the quarter hour where the pointer went down to the current one. */
 type Choosing = { day: Date; from: number; to: number }
 
 type Props = {
@@ -39,10 +37,8 @@ type Props = {
 }
 
 /**
- * What the pointer does in the grid. It drags an exchange that the API lets move (`_links.move`) to another moment,
- * or stretches it, and shows it there meanwhile. A click on that exchange still opens it. It clicks or drags a free
- * slot in a column of hours, to plan there. Once an exchange is grabbed, the window follows the pointer. The reason:
- * the exchange shown elsewhere is drawn again in another column, and the pointer may not be over that column.
+ * Once an exchange is grabbed, the window follows the pointer. The exchange is drawn again in another column, and the
+ * pointer may not be over that column.
  */
 export function useGestures({ items, onMove, onChooseSlot }: Props) {
   const [dragging, setDragging] = useState<Dragging | null>(null)
@@ -98,7 +94,7 @@ export function useGestures({ items, onMove, onChooseSlot }: Props) {
     })
   }
 
-  /** A drag may end with a click on what was dragged. That click must not open it. The next press is a click again. */
+  /** A drag may end with a click on what was dragged, and that click must not open it. */
   const unlessDraggedJustNow = (click: () => void) => {
     if (!draggedJustNow.current) click()
     draggedJustNow.current = false
@@ -124,10 +120,8 @@ export function useGestures({ items, onMove, onChooseSlot }: Props) {
   const shownMoved = dragging?.dragged ? { id: dragging.item.exchange.id, ...dragging } : null
 
   return {
-    /** The exchanges as they show, with the dragged one where it is being dragged. */
     shown: withTheGesture(items, shownMoved),
     draggedId: shownMoved?.id ?? null,
-    /** The free slot being chosen, as it shows. */
     choosing: choosing && slotBetween(choosing.day, choosing.from, choosing.to),
     choosingDay: choosing?.day ?? null,
     unlessDraggedJustNow,
@@ -141,7 +135,6 @@ export function useGestures({ items, onMove, onChooseSlot }: Props) {
   }
 }
 
-/** Where the exchange is under the pointer: at another moment, or, when stretched, with another duration. */
 function landed(dragging: Dragging, event: globalThis.PointerEvent) {
   const spot = spotUnder(event.clientX, event.clientY)
   if (!spot) return {}

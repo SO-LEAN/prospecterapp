@@ -14,12 +14,10 @@ import { CalendarToDoChip, type toDoDrop } from './calendar-to-do'
 import { backgroundOf, HolidayName, SchoolHolidaysBands, useDescribeDay } from './day-context'
 import { TheWholeDay } from './the-whole-day'
 
-/** Beyond this many, a day in the month says how many more it holds, and lists them all on demand. */
 export const SHOWN_IN_A_DAY_OF_THE_MONTH = 3
 
 const MONDAY = 1
 
-/** A week from Monday: its number, five working days, then a Saturday and a Sunday narrower than them. */
 const WEEK_COLUMNS = 'grid-cols-[2.25rem_repeat(5,minmax(0,1fr))_repeat(2,minmax(0,0.6fr))]'
 
 type Props = {
@@ -27,25 +25,16 @@ type Props = {
   month: number
   items: CalendarExchange[]
   toDos: CalendarToDo[]
-  /** The ids of the late exchanges and to-dos, as the API says. */
   late: ReadonlySet<string>
-  /** Where a to-do is dropped to change its day. */
   dropOn: ReturnType<typeof toDoDrop>
   now: Date
-  /** What a day's background shows. */
   contextOfDay: (day: Date) => DayContext
-  /** The school holiday zones the member chose, each with its row of bands. */
   schoolZones: readonly SchoolZone[]
   onOpenDay: (day: Date) => void
   onOpen: (item: CalendarExchange) => void
   onMove: (move: CalendarMove) => void
 }
 
-/**
- * A month's weeks. Each day shows its first to-dos and exchanges, and a « +n » for the rest, which lists the whole
- * day. The days of the surrounding months are faded, and today is marked. An exchange that the API lets move can be
- * dragged to another day, at its own hour. So can a to-do.
- */
 export function MonthView({
   period,
   month,
@@ -151,7 +140,7 @@ export function MonthView({
   )
 }
 
-/** "S47": a week's number, at the head of its row. Screen readers skip it: each day's name says its date. */
+/** "S47". Screen readers skip it: each day's name says its date. */
 function WeekNumber({ monday }: { monday: Date }) {
   return (
     <li

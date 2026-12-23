@@ -3,18 +3,13 @@ import { publicHolidaysOnWorkdaysIn, type SalesCalendar } from '@/shared/lib/sal
 import type { Calendar } from '../queries'
 
 type Props = {
-  /** The month the calendar's answer sums up, or none in a week or a day. */
+  /** None in a week or a day. */
   summed: Calendar['month']
-  /** The shown month's first day. */
   month: Date
   calendar: SalesCalendar
 }
 
-/**
- * "11 échanges · 2 à venir · 1 jour férié": the shown month's exchanges and those to come, as the calendar's answer
- * counts them, and the public holidays that fall on a working day. The front holds the public holidays until the core holds
- * the sales calendar, so it reads their number from its own table.
- */
+/** "11 échanges · 2 à venir · 1 jour férié" */
 export function MonthSummary({ summed, month, calendar }: Props) {
   const { t } = useTranslation()
   if (!summed) return null

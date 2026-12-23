@@ -14,26 +14,21 @@ import { CalendarExchangeChip } from './calendar-exchange'
 import { CalendarToDoChip } from './calendar-to-do'
 
 type Props = {
-  /** The month shown. */
   period: Period
   items: CalendarExchange[]
   toDos: CalendarToDo[]
-  /** The ids of the late exchanges and to-dos, as the API says. */
   late: ReadonlySet<string>
   now: Date
   onOpen: (item: CalendarExchange) => void
-  /** Notes an exchange with whoever the member chooses. It is absent when the member may not. */
+  /** Absent when the member may not note an exchange. */
   onNote?: () => void
-  /** How many times the member asked for today. Each new ask shows the opening day again. */
+  /** Each new ask shows the opening day again. */
   todayAsked: number
 }
 
 /**
- * The period's days that hold exchanges or to-dos, one under the other, each week after its number. A day's to-dos
- * come first, today is marked, and a weekend day says it is not a working day. The month that holds today opens on today, or on the next day that
- * holds something, once the router has scrolled the new page to its top. « Aujourd’hui » shows that day again.
- * Another month starts at its first day. Back and forward leave the page where the router puts it back. A phone shows
- * this view first. An empty period offers to note an exchange.
+ * The month that holds today opens on today, or on the next day that holds something, once the router has scrolled the
+ * new page to its top. Back and forward leave the page where the router puts it back.
  */
 export function AgendaView({ period, items, toDos, late, now, onOpen, onNote, todayAsked }: Props) {
   const { t } = useTranslation()
@@ -140,19 +135,15 @@ export function AgendaView({ period, items, toDos, late, now, onOpen, onNote, to
   )
 }
 
-/** "S48": the number of the week a day holds, or nothing before the first day. */
+/** "S48", or nothing before the first day. */
 const weekOf = (written: string | undefined) => written && formatWeekNumber(parseDay(written))
 
-/** Today, or the next day that holds something, in the month that holds today. A later month opens at its top. */
 function openingOf(days: string[], { first }: Period, now: Date): string | undefined {
   if (first > now) return undefined
   return days.find((written) => written >= dayOf(now))
 }
 
-/**
- * Runs once the router has rendered its location, after it scrolled the page. When the router has already rendered
- * it, it runs at once. Returns what cancels it.
- */
+/** Runs after the router scrolled the page, at once when it already rendered its location. Returns what cancels it. */
 function onceTheRouterRendered(router: AnyRouter, then: () => void): () => void {
   if (router.state.resolvedLocation?.href === router.latestLocation.href) {
     then()

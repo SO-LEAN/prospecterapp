@@ -9,10 +9,6 @@ import { exchangeQuery } from '../queries'
 import { withTheGesture } from './gestures'
 import type { CalendarExchange } from './queries'
 
-/**
- * Where a calendar exchange goes, for how long, and whether the toast moves it back where it was. A move follows the
- * exchange's `move` link. Moving it back follows `moveBack`, the link that the move answered.
- */
 export type CalendarMove = {
   item: CalendarExchange
   occurredAt: Date
@@ -23,23 +19,15 @@ export type CalendarMove = {
 
 type Calendar = { items: CalendarExchange[] }
 
-/** The single toast that offers to move back the last moved exchange. The next move takes its place. */
+/** The next move's toast takes this one's place. */
 const LAST_MOVE_TOAST = 'last-move-in-the-calendar'
 
-/** An opened exchange may be moved from its dialog. Moving it back to the earlier moment would silently undo that move. */
+/** An opened exchange may be moved from its dialog. Moving it back to the earlier moment would then undo that move. */
 export function withdrawTheOfferToMoveBack() {
   toast.dismiss(LAST_MOVE_TOAST)
 }
 
-/**
- * Moves an exchange dragged or stretched in the calendar. It shows at once where it was dropped. When the API refuses,
- * it goes back where it was, and the toast of every mutation shows the refusal (`query-client.ts`). Either way, the
- * calendar is read again. Once the exchange is moved, its toast offers to move it back when the API gives the link
- * (`_links.moveBack`, when its former moment is still to come). The offer stays however long the member takes. It
- * ends when another exchange is moved or opened, or when the member leaves the calendar. A move answered after the
- * member left shows its toast without the offer. What follows is in the mutation's options, because the toast
- * outlives any component.
- */
+/** What follows the move is in the mutation's options, because the toast outlives any component. */
 export function useMoveInTheCalendar() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()

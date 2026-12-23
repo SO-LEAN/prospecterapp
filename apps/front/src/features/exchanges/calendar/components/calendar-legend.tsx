@@ -6,7 +6,6 @@ import type { ExchangeStatus } from '@/shared/ui/event/status-mark'
 import { CONTEXT, EVENTS, type LegendEntry } from '../legend'
 import { ZONE_LOOKS } from './day-context'
 
-/** Each entry's dot: its family's tint, the to-dos' amber, or the colour of the days' context. */
 const DOTS: Record<LegendEntry, string> = {
   meeting: 'bg-event-meeting',
   video: 'bg-event-video',
@@ -22,10 +21,6 @@ type Props = {
   onFilter: (hidden: LegendEntry[]) => void
 }
 
-/**
- * The calendar's legend: each family of exchanges and the to-dos, by its tint, then the public holidays and the school
- * holidays. Pressing one hides it or shows it again.
- */
 export function CalendarLegend({ hidden, onFilter }: Props) {
   const { t } = useTranslation()
   const toggled = (entry: LegendEntry) =>
@@ -60,7 +55,6 @@ export function CalendarLegend({ hidden, onFilter }: Props) {
 
 type EntryProps = { entry: LegendEntry; shown: boolean; onPress: () => void }
 
-/** A legend entry: its dot and its name, struck through and grey while hidden. */
 function Entry({ entry, shown, onPress }: EntryProps) {
   const { t } = useTranslation()
 
@@ -83,7 +77,6 @@ function Entry({ entry, shown, onPress }: EntryProps) {
   )
 }
 
-/** Each school holiday zone the member chose, by a swatch of its band, so that each colour names its zone. */
 export function ZoneKey({ zones }: { zones: readonly SchoolZone[] }) {
   const { t } = useTranslation()
 
@@ -103,7 +96,6 @@ export function ZoneKey({ zones }: { zones: readonly SchoolZone[] }) {
 
 const STATUSES: ExchangeStatus[] = ['planned', 'done', 'missed', 'cancelled']
 
-/** What each status's material says, on a meeting's tint: to come solid, done soft, missed hatched, cancelled dashed. */
 export function StatusKey() {
   const { t } = useTranslation()
 

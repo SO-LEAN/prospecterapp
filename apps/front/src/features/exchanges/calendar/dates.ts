@@ -3,7 +3,7 @@ import type { Exchange } from '../queries'
 export const VIEWS = ['month', 'week', 'day', 'agenda'] as const
 export type View = (typeof VIEWS)[number]
 
-/** The days that the screen shows, in the browser's time zone: from the first day's midnight to the midnight after the last day. */
+/** In the browser's time zone, from the first day's midnight to the midnight after the last day. */
 export type Period = { first: Date; end: Date }
 
 const DAYS_IN_A_WEEK = 7
@@ -43,10 +43,7 @@ const mondayOf = (day: Date) => addDays(day, -((day.getDay() - MONDAY + DAYS_IN_
 export const firstOfTheMonth = (day: Date) => new Date(day.getFullYear(), day.getMonth(), 1)
 const firstOfTheNextMonth = (day: Date) => new Date(day.getFullYear(), day.getMonth() + 1, 1)
 
-/**
- * A month shows in whole weeks, from its first week's Monday to its last week's Sunday. That makes six weeks at most,
- * which the API reads at once. The agenda lists only the month's days.
- */
+/** A month shows in whole weeks, six at most, which the API reads at once. */
 export function periodOf(view: View, day: Date): Period {
   switch (view) {
     case 'month':
@@ -69,7 +66,6 @@ export function daysOf({ first, end }: Period): Date[] {
   return days
 }
 
-/** The day that the previous or the next period opens on. A month opens on its first day. */
 export function neighbourOf(view: View, day: Date, step: 1 | -1): Date {
   switch (view) {
     case 'month':
@@ -82,7 +78,7 @@ export function neighbourOf(view: View, day: Date, step: 1 | -1): Date {
   }
 }
 
-/** What the API reads: the period's bounds, each with the browser's offset at that moment. The end is excluded. */
+/** Each bound carries the browser's offset at that moment. The end is excluded. */
 export function queryOf({ first, end }: Period): { from: string; to: string } {
   return { from: momentWithItsOffset(first), to: momentWithItsOffset(end) }
 }
@@ -98,7 +94,7 @@ export function momentWithItsOffset(moment: Date): string {
   return `${dayOf(moment)}T${time}${sign}${hours}:${minutes}`
 }
 
-/** Each day's exchanges, keyed by "2026-11-17", in the order they come. */
+/** Keyed by "2026-11-17", in the order they come. */
 export function byDay<Item extends { exchange: Pick<Exchange, 'occurredAt'> }>(
   items: Item[],
 ): Map<string, Item[]> {
@@ -110,7 +106,6 @@ export function byDay<Item extends { exchange: Pick<Exchange, 'occurredAt'> }>(
   return days
 }
 
-/** A planned exchange whose moment has passed. Nobody has said yet whether it was done or missed. */
 export function isToHandle(exchange: Pick<Exchange, 'status' | 'occurredAt'>, now: Date): boolean {
   return exchange.status === 'planned' && new Date(exchange.occurredAt) < now
 }

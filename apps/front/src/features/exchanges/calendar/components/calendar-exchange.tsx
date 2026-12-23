@@ -10,13 +10,10 @@ import type { CalendarExchange } from '../queries'
 type Props = Omit<ComponentProps<'button'>, 'children'> & {
   item: CalendarExchange
   now: Date
-  /** The member can grab it to drag it, in a view that handles the gestures, when the API lets it move. */
   movable?: boolean
-  /** Being dragged, it is lifted above the others. */
   dragged?: boolean
-  /** Its slot has ended and it is not processed, as the API says (ADR 0134). */
+  /** Its slot has ended and it is not processed (ADR 0134). */
   late?: boolean
-  /** How a pill too narrow to read keeps its hour and its name readable. */
   whenNarrow?: WhenNarrow
   children?: ReactNode
 }
@@ -33,11 +30,8 @@ const WHEN_NARROW: Record<WhenNarrow, { pill?: string; marks?: string; name?: st
 }
 
 /**
- * A calendar exchange: its hour and who it is with, on a pill of its channel's tint in its status's material. One to
- * handle or late has a red edge and an icon, and a late one pulses once when shown. A click opens it. When the API
- * lets it move, the member can grab it to drag it. The class names style the pill, which fills the button. A pill
- * too narrow for its « À rattacher » drops its hour, which its place and its name for screen readers still give. Its
- * tooltip repeats that name: its hour, its channel, who it is with and that contact's organization, and its status.
+ * A pill too narrow for its « À rattacher » drops its hour, which its place and its name for screen readers still
+ * give.
  */
 export function CalendarExchangeChip({
   item,
