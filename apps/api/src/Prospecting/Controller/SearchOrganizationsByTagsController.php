@@ -39,6 +39,6 @@ final readonly class SearchOrganizationsByTagsController
     #[OA\Response(response: 422, description: 'No tag, more than five, one that makes no tag, an unknown query parameter, or an invalid value', content: new ProblemContent())]
     public function __invoke(#[CurrentUser] User $user, #[MapQueryString(validationFailedStatusCode: Response::HTTP_UNPROCESSABLE_ENTITY)] TaggedOrganizationListQuery $query = new TaggedOrganizationListQuery()): JsonResponse
     {
-        return $this->jsonResponses->of($this->organizations->search($user->memberId(), $query));
+        return $this->jsonResponses->of($this->organizations->search($user->memberId(), $user->accountId(), $query));
     }
 }

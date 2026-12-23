@@ -43,6 +43,6 @@ final readonly class SearchOrganizationsByTagsTool
         $this->access->denyUnlessGranted('ROLE_PROSPECTOR');
         $query = $this->inputs->valid(new TaggedOrganizationListQuery($tags, $after, $order, $withoutNextStep, $status, $temperature));
 
-        return $this->results->of($this->organizations->search($this->access->member()->memberId(), $query));
+        return $this->results->of($this->organizations->search($this->access->member()->memberId(), $this->access->member()->accountId(), $query));
     }
 }
