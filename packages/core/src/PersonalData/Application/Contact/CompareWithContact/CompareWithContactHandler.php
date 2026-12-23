@@ -12,10 +12,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Application\Response\Comparison;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Restores the contact from its repository and asks the contact itself to apply the rule its completion follows. So
- * the answer and the completion's write never differ (ADR 0177).
- */
+/** The contact itself applies its completion's rule, so that the answer and the write never differ (ADR 0177). */
 final readonly class CompareWithContactHandler implements QueryHandler
 {
     public function __construct(private PersonRepository $persons, private Readers $readers)

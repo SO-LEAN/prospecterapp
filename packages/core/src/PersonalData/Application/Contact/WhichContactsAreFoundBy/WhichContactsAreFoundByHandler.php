@@ -16,11 +16,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Prospecter\Core\SharedKernel\Domain\Search\SearchKey;
 
-/**
- * A contact is found by the beginning of their first or last name only, for a member who reads the names unmasked
- * (`Reader::readsTheNames()`). The email stays out of the search, as it does for a member without the right
- * (ADR 0129).
- */
+/** The email stays out of this search, whatever the reader's right (ADR 0129). */
 final readonly class WhichContactsAreFoundByHandler implements QueryHandler, WhichContactsAreFoundByService
 {
     public function __construct(
@@ -29,9 +25,6 @@ final readonly class WhichContactsAreFoundByHandler implements QueryHandler, Whi
     ) {
     }
 
-    /**
-     * An unknown reader finds nobody. The service refuses nothing.
-     */
     public function __invoke(WhichContactsAreFoundBy $query, WhichContactsAreFoundByOutput $output): void
     {
         try {

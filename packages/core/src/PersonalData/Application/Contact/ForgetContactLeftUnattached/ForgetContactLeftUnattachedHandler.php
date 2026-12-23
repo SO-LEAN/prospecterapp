@@ -12,10 +12,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Erases a contact that nobody attached in time (ADR 0146). The member who held the contact erases them, as this
- * member collected them. It does nothing when the person is already gone.
- */
 final readonly class ForgetContactLeftUnattachedHandler implements CommandHandler
 {
     use PublishesEvents;

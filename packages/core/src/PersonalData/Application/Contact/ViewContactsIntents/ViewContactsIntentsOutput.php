@@ -9,8 +9,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\OutputPort;
 interface ViewContactsIntentsOutput extends OutputPort
 {
     /**
-     * @param list<string> $possibleIntents the names of what the reader may do with the contacts: SearchByText, Collect
-     *                                      and RecognizeCaller
+     * @param list<string> $possibleIntents `ContactsIntent` names
      */
     public function present(array $possibleIntents): void;
 }

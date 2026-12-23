@@ -8,9 +8,6 @@ use Prospecter\Core\PersonalData\Domain\Model\Purpose;
 use Prospecter\Core\PersonalData\Domain\Rule\AccountContacts;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * The account and the purpose each person asked is kept for. An unknown person is absent.
- */
 final readonly class PersonPurposes
 {
     /**
@@ -21,7 +18,7 @@ final readonly class PersonPurposes
     }
 
     /**
-     * @return list<string> the ids of the persons who are the account's contacts (`AccountContacts`)
+     * @return list<string> the contacts' ids
      */
     public function contactsOf(AccountId $account): array
     {
