@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\Prospecting\Domain\Model;
 
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachAttached;
+use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachForgotten;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachHandedOver;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachMet;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachMetAgain;
@@ -157,5 +158,13 @@ final class ContactToAttach implements ReleasesEvents
 
         $this->modifiedAt = $at;
         $this->recordThat(new UnattachedContactErased($this->accountId, $this->holder, $this->id, $at));
+    }
+
+    /**
+     * A member erased their person in PersonalData: whoever holds them, they are no longer to attach.
+     */
+    public function forget(MemberId $by, \DateTimeImmutable $at): void
+    {
+        $this->recordThat(new ContactToAttachForgotten($this->accountId, $by, $this->id, $at));
     }
 }
