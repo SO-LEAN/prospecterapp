@@ -7,15 +7,12 @@ namespace Prospecter\Core\Prospecting\Application\Agenda\ViewWhatIsToProcess;
 use Prospecter\Core\Prospecting\Application\Agenda\AgendaInterlocutors;
 use Prospecter\Core\Prospecting\Application\Agenda\HolderIntents;
 use Prospecter\Core\Prospecting\Application\Agenda\Overdue;
-use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\Port\AgendaRetriever;
 use Prospecter\Core\Prospecting\Application\Port\ContactsToAttachRetriever;
 use Prospecter\Core\Prospecting\Application\Port\ToDoListRetriever;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
-use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
-use Prospecter\Core\Prospecting\Domain\Port\KnownContacts;
 use Prospecter\Core\Prospecting\Domain\Port\Prospectors;
 use Prospecter\Core\Prospecting\Domain\Repository\FollowUpRepository;
 use Prospecter\Core\Prospecting\Domain\Rule\ToFollowUp;
@@ -30,7 +27,6 @@ final readonly class ViewWhatIsToProcessHandler implements QueryHandler
         private Prospectors $prospectors,
         private ContactsToAttachRetriever $contactsToAttachRetriever,
         private AgendaInterlocutors $agendaInterlocutors,
-        private KnownContacts $knownContacts,
         private FollowUpRepository $followUps,
     ) {
     }
@@ -41,7 +37,7 @@ final readonly class ViewWhatIsToProcessHandler implements QueryHandler
 
         $late = $this->lateExchanges($holder, $query->at);
         $toDos = $this->toDosDueBy($holder, $query->at);
-        $contactsToAttach = $this->stillContacts($this->contactsToAttachRetriever->heldBy($holder->id), $holder);
+        $contactsToAttach = $this->contactsToAttachRetriever->heldBy($holder->id);
         $interlocutors = $this->agendaInterlocutors->of($holder, $late);
         $exchanges = $interlocutors->known($late);
 
@@ -79,22 +75,6 @@ final readonly class ViewWhatIsToProcessHandler implements QueryHandler
         $due = array_filter($this->toDoListRetriever->stillToDoBy($holder->id), static fn (ToDoInList $toDo): bool => Overdue::daysSince($toDo, $at) >= 0);
 
         return array_values($due);
-    }
-
-    /**
-     * Erasing a contact to attach forgets them in PersonalData at once, and in Prospecting once the reaction follows.
-     * Until then, they are no longer to attach.
-     *
-     * @param list<ContactToAttachInList> $contacts
-     *
-     * @return list<ContactToAttachInList>
-     */
-    private function stillContacts(array $contacts, Prospector $holder): array
-    {
-        $asked = array_map(static fn (ContactToAttachInList $contact): ContactId => new ContactId($contact->personId), $contacts);
-        $known = array_flip(array_map(static fn (ContactId $contact): string => $contact->value, $this->knownContacts->whichAreContactsOf($asked, $holder->accountId)));
-
-        return array_values(array_filter($contacts, static fn (ContactToAttachInList $contact): bool => isset($known[$contact->personId])));
     }
 
     /**
