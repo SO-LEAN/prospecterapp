@@ -68,9 +68,6 @@ final readonly class AskToImportGmailController
         return $kept->mine ?? throw new \LogicException('My connections were not presented');
     }
 
-    /**
-     * My account's Google client id. It comes with the providers offered to me (ADR 0125).
-     */
     private static function clientOfMyAccount(MyConnections $mine): string
     {
         $google = array_find($mine->offered, static fn (AccountClient $client): bool => self::GOOGLE === $client->provider);
@@ -79,8 +76,7 @@ final readonly class AskToImportGmailController
     }
 
     /**
-     * The account I connected at Google. Google asks this account to grant access to its mailbox, whatever account
-     * the browser signed in to first.
+     * Google then asks this account for its mailbox, whatever account the browser signed in to first.
      */
     private static function accountConnectedIn(MyConnections $mine): ?string
     {

@@ -56,9 +56,6 @@ final readonly class AskForGoogleAuthorizationController
         return $this->jsonResponses->of(new AuthorizationResource($this->googleAuthorization->addressOf($request, $this->clientOfMyAccount($user))), Response::HTTP_CREATED);
     }
 
-    /**
-     * My account's Google client id. It comes with the providers offered to me (ADR 0125).
-     */
     private function clientOfMyAccount(User $user): string
     {
         $kept = new KeptConnections();
