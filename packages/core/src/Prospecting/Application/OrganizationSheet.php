@@ -9,18 +9,13 @@ use Prospecter\Core\Prospecting\Domain\Model\Temperature;
 use Prospecter\Core\SharedKernel\Application\Response\ExternalLink;
 use Prospecter\Core\SharedKernel\Application\Response\FileResponse;
 
-/**
- * An account's organization as its sheet shows it. It says what the organization's state offers now, whether an AI
- * created it, and where the account stands with it: without a follow-up yet, it was never contacted and has no
- * temperature.
- */
 final readonly class OrganizationSheet
 {
     /**
-     * @param list<ExternalLink>      $links              its links to outside tools
-     * @param list<string>            $contactIds         the people prospected in it, to read in PersonalData
-     * @param list<string>            $possibleIntents    the names of the intents its state offers now, such as Relocate or RemoveLogo
-     * @param list<PossibleDuplicate> $possibleDuplicates the account's organizations it may be a duplicate of
+     * @param list<ExternalLink>      $links
+     * @param list<string>            $contactIds
+     * @param list<string>            $possibleIntents    the names of its `OrganizationIntent`s
+     * @param list<PossibleDuplicate> $possibleDuplicates
      */
     public function __construct(
         public string $id,
@@ -57,7 +52,7 @@ final readonly class OrganizationSheet
     }
 
     /**
-     * @return string a value of `ProspectingStatus`
+     * @return string a `ProspectingStatus` value
      */
     #[\NoDiscard]
     public function prospectingStatus(): string
@@ -66,7 +61,7 @@ final readonly class OrganizationSheet
     }
 
     /**
-     * @return string a value of `Temperature`, how warm the relation is at the moment of reading
+     * @return string a `Temperature` value
      */
     #[\NoDiscard]
     public function temperatureAt(\DateTimeImmutable $at): string

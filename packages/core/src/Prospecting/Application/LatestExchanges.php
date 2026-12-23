@@ -11,8 +11,7 @@ use Prospecter\Core\Prospecting\Domain\Model\TrackedExchange;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * The exchanges a follow-up is computed from. A timeline's index may lag behind, so the exchange whose change asks
- * for the follow-up is read by its key, in place of what the index shows of it. An exchange erased since is left out.
+ * A timeline's index may lag behind, so the changed exchange is read by its key in place of what the index shows.
  */
 final readonly class LatestExchanges
 {
@@ -21,7 +20,7 @@ final readonly class LatestExchanges
     }
 
     /**
-     * @param list<HeldExchange> $indexed the exchanges as a timeline's index shows them
+     * @param list<HeldExchange> $indexed
      *
      * @return list<TrackedExchange>
      */

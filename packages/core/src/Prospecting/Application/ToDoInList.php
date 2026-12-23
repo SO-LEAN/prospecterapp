@@ -5,17 +5,16 @@ declare(strict_types=1);
 namespace Prospecter\Core\Prospecting\Application;
 
 /**
- * A to-do as a list shows it. Each list has a handful, read whole (ADR 0113).
+ * A list holds a handful of to-dos, read whole (ADR 0113).
  */
 final readonly class ToDoInList
 {
     /**
-     * @param string|null  $personId        its contact, none for the organization itself
-     * @param list<string> $organizationIds the organizations it is kept for
-     * @param string       $dueOn           the day it is due, `Y-m-d`
-     * @param string|null  $dueAt           the hour of that day, `H:i`, when said
-     * @param string       $heldBy          the member who logged it and holds it
-     * @param list<string> $possibleIntents the names of what its state offers now: ReviseToDo, TickOffToDo, UntickToDo, EraseToDo
+     * @param string|null  $personId        none for the organization itself
+     * @param list<string> $organizationIds
+     * @param string       $dueOn           `Y-m-d`
+     * @param string|null  $dueAt           `H:i`, null when unsaid
+     * @param list<string> $possibleIntents among `ReviseToDo`, `TickOffToDo`, `UntickToDo` and `EraseToDo`
      */
     public function __construct(
         public string $id,
@@ -37,9 +36,6 @@ final readonly class ToDoInList
     }
 
     /**
-     * Those to do come first, soonest due first, and a day without an hour comes before that day's hours. Those done
-     * follow, last done first.
-     *
      * @param list<self> $toDos
      *
      * @return list<self>
