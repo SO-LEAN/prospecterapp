@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Accounts\Application\SignUp;
 
-/**
- * A slice of one list of sign-ups, the oldest first.
- */
 final readonly class SignUpPage
 {
     /**

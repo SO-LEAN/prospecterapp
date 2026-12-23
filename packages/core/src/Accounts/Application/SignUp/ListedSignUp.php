@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Accounts\Application\SignUp;
 
-/**
- * A sign-up as a super administrator sees it: its organization's identity, where it stands, how many times the person
- * signed up, and what the super administrator may decide.
- */
 final readonly class ListedSignUp
 {
     /**
