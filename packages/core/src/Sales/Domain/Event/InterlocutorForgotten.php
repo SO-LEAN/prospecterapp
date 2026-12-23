@@ -8,8 +8,6 @@ use Prospecter\Core\Sales\Domain\Model\OpportunityId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * The opportunity no longer names its interlocutor, whom PersonalData forgot (ADR 0041). No member did it.
- *
  * @extends OpportunityEvent<null>
  */
 final readonly class InterlocutorForgotten extends OpportunityEvent

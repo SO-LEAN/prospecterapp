@@ -9,8 +9,6 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * The opportunity was won, at the stage it had reached, as its code (`negotiation`).
- *
  * @extends OpportunityEvent<MemberId>
  */
 final readonly class OpportunityWon extends OpportunityEvent

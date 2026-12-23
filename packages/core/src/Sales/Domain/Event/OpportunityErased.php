@@ -10,8 +10,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * The member erased the opportunity, after a typing error. The repository removes it next. It names the organization
- * the opportunity dealt with, which its facts no longer give. Its first version names none.
+ * It names the organization the opportunity dealt with, which its facts no longer give. Its first version names none.
  *
  * @extends OpportunityEvent<MemberId>
  */
