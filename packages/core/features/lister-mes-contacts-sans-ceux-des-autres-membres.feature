@@ -97,3 +97,19 @@ Fonctionnalité: Lister mes contacts sans ceux que détient un autre membre
       | Alan   | Turing   |
       | Grace  | Hopper   |
       | Ada    | Lovelace |
+
+  Scénario: Le recalcul du suivi range un contact à rattacher au moment où il a été enregistré
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et "Edsger Dijkstra" (edsger@acme.test) attend que je le rattache, enregistré avant que la liste des contacts les range
+    Et 5 minutes ont passé
+    Et le contact "Barbara Liskov" de "ACME"
+    Et 5 minutes ont passé
+    Quand le suivi des contacts est recalculé
+    Et je liste mes contacts sans ceux des autres membres
+    Alors la liste des contacts affiche :
+      | prénom  | nom      |
+      | Barbara | Liskov   |
+      | Edsger  | Dijkstra |
+      | Alan    | Turing   |
+      | Grace   | Hopper   |
+      | Ada     | Lovelace |

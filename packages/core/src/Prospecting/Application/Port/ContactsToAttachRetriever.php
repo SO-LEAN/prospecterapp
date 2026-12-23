@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Port;
 
+use Prospecter\Core\Prospecting\Application\Contact\ContactWaitingToAttach;
 use Prospecter\Core\Prospecting\Application\Contact\HoldersOfContactsToAttach;
 use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
@@ -35,6 +36,12 @@ interface ContactsToAttachRetriever
      * @param list<ContactId> $persons
      */
     public function holdersOf(array $persons, AccountId $accountId): HoldersOfContactsToAttach;
+
+    /**
+     * Returns the person who waits for a member of the account to attach them. It returns none when the person is
+     * attached, erased, or of another account.
+     */
+    public function findWaiting(ContactId $person, AccountId $accountId): ?ContactWaitingToAttach;
 
     /**
      * Returns the persons that are still unattached at this moment, in every account. They are to be erased.
