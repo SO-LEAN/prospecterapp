@@ -16,9 +16,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Contact\TransferContact\TransferContact;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * `POST /api/contacts/{id}/transfers`, for an AI (ADR 0163).
- */
 #[Adapts('api_contacts_transfer')]
 final readonly class TransferContactTool
 {

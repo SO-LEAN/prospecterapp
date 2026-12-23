@@ -15,10 +15,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/**
- * A person the account prospects. A member with the right to manage personal data reads them unmasked. The others
- * read them masked (ADR 0031).
- */
 final readonly class ContactResource
 {
     public const array PROSPECTING_STATUSES = ['neverContacted', 'contacted', 'inConversation'];

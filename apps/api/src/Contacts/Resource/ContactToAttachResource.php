@@ -10,9 +10,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/**
- * A contact the signed-in member met, who waits for the member to attach them to an organization (ADR 0146).
- */
 final readonly class ContactToAttachResource
 {
     public function __construct(

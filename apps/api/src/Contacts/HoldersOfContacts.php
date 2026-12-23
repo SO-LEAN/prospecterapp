@@ -9,10 +9,6 @@ use Prospecter\Core\Prospecting\Contract\Service\WhichContactsOthersHold\KeptHol
 use Prospecter\Core\Prospecting\Contract\Service\WhichContactsOthersHold\WhichContactsOthersHold;
 use Prospecter\Core\Prospecting\Contract\Service\WhichContactsOthersHold\WhichContactsOthersHoldService;
 
-/**
- * A part of the compositions that show contacts in a list (ADR 0217). Prospecting tells which contacts wait for
- * another member to attach them, in one batch. The members are named as PersonalData lets the reader read them.
- */
 final readonly class HoldersOfContacts
 {
     public function __construct(

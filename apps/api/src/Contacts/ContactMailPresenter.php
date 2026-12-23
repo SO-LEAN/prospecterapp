@@ -11,8 +11,7 @@ use App\Shared\Links;
 use Prospecter\Core\Connectors\Application\MailImport\ViewMailCatchUpIntents\ViewMailCatchUpIntentsOutput;
 
 /**
- * Presents what Connectors offers on a contact: catching up the e-mails exchanged with them. It takes the right to
- * manage personal data, because it imports them (ADR 0081, 0176). One presenter serves one call (ADR 0085).
+ * Catching up the e-mails takes the right to manage personal data, because it imports them (ADR 0081, 0176).
  */
 final class ContactMailPresenter implements ViewMailCatchUpIntentsOutput
 {

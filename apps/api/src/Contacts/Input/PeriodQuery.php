@@ -7,9 +7,6 @@ namespace App\Contacts\Input;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * A calendar period, at its reader's offset: the start of its first day, and the start of the day after its last.
- */
 final readonly class PeriodQuery
 {
     public function __construct(

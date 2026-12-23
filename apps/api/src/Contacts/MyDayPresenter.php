@@ -11,11 +11,6 @@ use Prospecter\Core\Prospecting\Application\Agenda\MyDay;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewMyDay\ViewMyDay;
 use Prospecter\Core\Prospecting\Application\Agenda\ViewMyDay\ViewMyDayOutput;
 
-/**
- * Presents what Prospecting shows of the signed-in member's day: each exchange with its links, and who it is with, by
- * ids. The day says which of its exchanges are to handle at the time of the query. One presenter serves one call (ADR
- * 0085, 0217).
- */
 final class MyDayPresenter implements ViewMyDayOutput
 {
     public private(set) MyDay $myDay;

@@ -17,9 +17,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\PersonalData\Application\Person\ChangeTitle\ChangeTitle;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * `PATCH /api/contacts/{id}/title`, for an AI (ADR 0163).
- */
 #[Adapts('api_contacts_change_title')]
 final readonly class ChangeTitleTool
 {

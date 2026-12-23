@@ -7,9 +7,6 @@ namespace App\Contacts\Input;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * An agenda slot: when it starts, and how long it lasts.
- */
 final readonly class SlotQuery
 {
     public function __construct(

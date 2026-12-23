@@ -12,10 +12,6 @@ use App\Shared\Resource\ImageResource;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-/**
- * A contact in the list, with the organizations they work for, the tags they carry, the last exchange held with them
- * and where the account stands with them.
- */
 final readonly class ContactInListResource
 {
     /**

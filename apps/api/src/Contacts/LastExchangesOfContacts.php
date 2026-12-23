@@ -11,9 +11,6 @@ use Prospecter\Core\Prospecting\Application\Contact\ViewLastExchangesOfContacts\
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the last exchange held with each contact in Prospecting, in one batch (ADR 0103).
- */
 final readonly class LastExchangesOfContacts
 {
     public function __construct(#[Target] private QueryHandler $viewLastExchangesOfContacts)

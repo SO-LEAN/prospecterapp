@@ -16,9 +16,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * Composes who calls (ADR 0072, 0217). Prospecting recognizes the organizations that have the number, each read again
- * by its id so that it shows its revision (ADR 0187). PersonalData recognizes the contacts that have it, read unmasked.
- * Prospecting and Campaigns then give each contact's organizations and tags, joined by the contacts' ids.
+ * Each organization is read again by its id, so that it shows its revision (ADR 0187).
  */
 final readonly class CallerComposition
 {

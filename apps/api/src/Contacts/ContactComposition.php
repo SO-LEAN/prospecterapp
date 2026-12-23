@@ -20,14 +20,6 @@ use Prospecter\Core\Prospecting\Application\Timeline\ViewTimelineIntents\ViewTim
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Composes a contact's sheet (ADR 0217). PersonalData reads the person, with what the reader may do with them.
- * Prospecting says what the reader may do with the contact's timeline, and whether the contact waits for the reader to
- * attach them, and where the account stands with them. Connectors says whether the e-mails exchanged with the contact
- * may be caught up. Campaigns keeps their tags. Sales offers their opportunities. Each context answers its own query
- * about the contact, and the composition puts the parts side by side. A command returns nothing, so a controller reads
- * the contact again after it to answer with the fresh resource.
- */
 final readonly class ContactComposition
 {
     public function __construct(

@@ -6,9 +6,6 @@ namespace App\Contacts\Resource;
 
 use OpenApi\Attributes as OA;
 
-/**
- * The organization proposed to attach a contact to (ADR 0146).
- */
 final readonly class ProposedOrganizationResource
 {
     public function __construct(

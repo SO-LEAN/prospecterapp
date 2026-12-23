@@ -18,9 +18,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * Composes an organization's contacts (ADR 0217). Prospecting lists them, with their links. PersonalData reads each one
- * as the reader may read them, unmasked or masked, joined by the contact's id. A contact erased before Prospecting's
- * reaction has no card to show, and is skipped.
+ * A contact erased before Prospecting's reaction has no card to show, and is skipped.
  */
 final readonly class OrganizationContactsComposition
 {

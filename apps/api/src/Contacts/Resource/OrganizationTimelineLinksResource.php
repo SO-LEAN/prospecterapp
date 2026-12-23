@@ -7,10 +7,6 @@ namespace App\Contacts\Resource;
 use App\Shared\Resource\LinkResource;
 use App\Shared\Resource\Offers;
 
-/**
- * The links Prospecting offers on an organization's timeline. The timeline's composition copies them into
- * `TimelineLinksResource`, beside the catch-up that Connectors offers (ADR 0217).
- */
 final readonly class OrganizationTimelineLinksResource
 {
     public function __construct(

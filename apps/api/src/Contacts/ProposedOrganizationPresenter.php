@@ -12,9 +12,8 @@ use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\
 use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\ProposeOrganizationToAttachOutput;
 
 /**
- * Presents the organization proposed to attach a contact to, or none (ADR 0085, 0146). The organization links
- * attaching the contact: every state of an organization offers it, and the reader holds the right to manage personal
- * data that this proposal already requires.
+ * The organization always links attaching the contact. Every state of an organization offers it, and the reader
+ * already holds the right to manage personal data that this proposal requires (ADR 0146).
  */
 final class ProposedOrganizationPresenter implements ProposeOrganizationToAttachOutput
 {

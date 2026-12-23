@@ -11,11 +11,6 @@ use App\Shared\Links;
 use Prospecter\Core\Prospecting\Application\Contact\ListOrganizationContacts\ListOrganizationContactsOutput;
 use Prospecter\Core\Prospecting\Application\Contact\ListOrganizationContacts\OrganizationContacts;
 
-/**
- * Presents what Prospecting shows of an organization's contacts (ADR 0085, 0217): each contact links to their card,
- * and, for a member with the right to manage personal data, to their removal from the organization and to noting a
- * to-do for them.
- */
 final class OrganizationContactsPresenter implements ListOrganizationContactsOutput
 {
     /** @var array<string, OrganizationContactLinksResource> by contact id, in the order attached */

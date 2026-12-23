@@ -19,10 +19,6 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-/**
- * Shows an organization's contacts. Prospecting's query reads them, and PersonalData decides how the member reads them
- * (ADR 0041, 0217).
- */
 #[OA\Tag('Organizations')]
 #[IsGranted('ROLE_PROSPECTOR')]
 final readonly class ShowOrganizationContactsController

@@ -8,10 +8,6 @@ use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/**
- * Until when a contact waits for the member who met them to attach them. That member is the one reading the
- * contact's page (ADR 0146).
- */
 final readonly class ToAttachResource
 {
     public function __construct(

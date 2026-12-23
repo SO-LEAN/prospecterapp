@@ -7,9 +7,6 @@ namespace App\Contacts\Input;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * The colleague a contact to attach is transferred to.
- */
 final readonly class TransferInput
 {
     public function __construct(

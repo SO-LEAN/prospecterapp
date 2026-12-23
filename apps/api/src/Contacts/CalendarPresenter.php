@@ -16,10 +16,8 @@ use Prospecter\Core\Prospecting\Application\Agenda\ViewCalendar\ViewCalendarOutp
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 
 /**
- * Presents what Prospecting shows of the signed-in member's calendar over a period: each exchange and each to-do with
- * its links, and who they are with, by ids. Only a member with the right to manage personal data reads the calendar's
- * to-dos, because their text may hold some. The calendar says, at the time of the query, what is movable and what is
- * late among what it shows, and the month it sums up. One presenter serves one call (ADR 0085, 0217).
+ * Only a member with the right to manage personal data reads the calendar's to-dos, because their text may hold some
+ * (ADR 0113).
  */
 final class CalendarPresenter implements ViewCalendarOutput
 {
@@ -28,7 +26,7 @@ final class CalendarPresenter implements ViewCalendarOutput
     /** @var array<string, ExchangeResource> by exchange id */
     public private(set) array $exchanges = [];
 
-    /** @var list<ToDoInList> the to-dos the member reads */
+    /** @var list<ToDoInList> */
     public private(set) array $toDos = [];
 
     /** @var array<string, ToDoLinksResource> by to-do id */

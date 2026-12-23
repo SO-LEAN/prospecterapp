@@ -29,8 +29,7 @@ final readonly class OrganizationOfContactResource
     }
 
     /**
-     * Gives the organization of the contact an exchange is kept for. An exchange with the organization itself has
-     * none, and so does a contact who is no longer part of it.
+     * An exchange with the organization itself has none, and so does a contact who is no longer part of it.
      *
      * @param array<string, list<OrganizationOfContact>> $organizationsOfContacts by contact id
      */

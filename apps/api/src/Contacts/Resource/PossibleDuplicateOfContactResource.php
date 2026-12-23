@@ -9,9 +9,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/**
- * A contact in the same organization whose names the contact resembles. They may be the same person.
- */
 final readonly class PossibleDuplicateOfContactResource
 {
     public function __construct(

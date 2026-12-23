@@ -11,10 +11,6 @@ use Prospecter\Core\Prospecting\Application\Agenda\Interlocutors;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 
-/**
- * Who took part in an exchange on an organization's timeline: the organization itself, or one of its contacts. The
- * contact may still be one, or may be removed from it or forgotten.
- */
 final readonly class InterlocutorResource
 {
     public const string ORGANIZATION = 'organization';
@@ -33,9 +29,6 @@ final readonly class InterlocutorResource
     ) {
     }
 
-    /**
-     * Gives who an agenda's exchange is with: the person, named by PersonalData, or the organization itself.
-     */
     public static function of(ExchangeInTimeline $exchange, Interlocutors $interlocutors, PersonsShown $persons): self
     {
         return null === $exchange->personId

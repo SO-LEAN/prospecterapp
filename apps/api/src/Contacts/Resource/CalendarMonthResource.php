@@ -7,9 +7,6 @@ namespace App\Contacts\Resource;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Agenda\MonthInCalendar;
 
-/**
- * The month a calendar period holds whole, summed up on the reader's clock.
- */
 final readonly class CalendarMonthResource
 {
     public function __construct(

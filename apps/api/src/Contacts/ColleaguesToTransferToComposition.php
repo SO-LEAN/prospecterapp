@@ -17,10 +17,6 @@ use Prospecter\Core\Prospecting\Application\Contact\ViewColleaguesToTransferTo\V
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Composes the colleagues a contact to attach may go to (ADR 0217). Accounts lists my team. Prospecting says which of
- * them may receive the contact (ADR 0146). PersonalData names them as I may read them.
- */
 final readonly class ColleaguesToTransferToComposition
 {
     public function __construct(

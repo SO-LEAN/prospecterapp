@@ -14,10 +14,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\PersonalData\Application\Duplicate\DismissPossibleDuplicate\DismissPossibleDuplicate;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * `DELETE /api/contacts/{id}/possible-duplicates/{duplicateId}`, for an AI (ADR 0163). The AI asks its member before
- * it calls this tool.
- */
 #[Adapts('api_contacts_dismiss_possible_duplicate')]
 final readonly class DismissPossibleDuplicateOfContactTool
 {

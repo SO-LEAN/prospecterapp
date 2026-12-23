@@ -16,10 +16,6 @@ use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 
-/**
- * Builds a contact in a list, with the organizations that name them, the last exchange held with them, where the
- * account stands with them and the link to their card.
- */
 final readonly class ContactInListResourceFactory
 {
     public function __construct(private Links $links, private ImageResourceFactory $images)

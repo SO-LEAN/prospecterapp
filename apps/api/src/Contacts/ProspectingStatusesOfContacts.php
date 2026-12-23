@@ -9,9 +9,6 @@ use Prospecter\Core\Prospecting\Application\Contact\ViewProspectingStatusesOfCon
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads where the reader's account stands with each contact in Prospecting, in one batch (ADR 0103).
- */
 final readonly class ProspectingStatusesOfContacts
 {
     public function __construct(#[Target] private QueryHandler $viewProspectingStatusesOfContacts)

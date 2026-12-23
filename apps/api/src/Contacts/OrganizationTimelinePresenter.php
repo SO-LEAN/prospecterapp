@@ -15,13 +15,6 @@ use Prospecter\Core\Prospecting\Application\Timeline\ViewExchangesToRedact\ViewE
 use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationTimeline\ViewOrganizationTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationUpcomingExchanges\ViewOrganizationUpcomingExchanges;
 
-/**
- * Presents what Prospecting shows of a slice of an organization's timeline, or of its exchanges to redact: each
- * exchange with its links, who took part, by ids, and Prospecting's own links on the timeline. On the timeline and
- * what is to come, each exchange offers what its state allows its reader at the query's moment. A line to redact
- * offers nothing. The past timeline names its exchanges' campaigns as Campaigns named them for this call. One
- * presenter serves one call (ADR 0085, 0217).
- */
 final class OrganizationTimelinePresenter implements TimelineOutput
 {
     private const array ROUTES = ['api_organizations_timeline', 'api_organizations_note_exchange', 'api_organizations_plan_exchange'];
@@ -36,10 +29,9 @@ final class OrganizationTimelinePresenter implements TimelineOutput
     public private(set) OrganizationTimelineLinksResource $links;
 
     /**
-     * @param array{string, string, string}              $routes         the list's route, the route that logs an exchange and the route that plans one
-     * @param string                                     $organizationId the organization whose timeline it is
-     * @param \Closure(ExchangeInTimeline): list<string> $offered        what each exchange offers its reader, by name
-     * @param array<string, string>                      $campaignNames  by campaign id
+     * @param array{string, string, string}              $routes        the list's route, the route that logs an exchange and the route that plans one
+     * @param \Closure(ExchangeInTimeline): list<string> $offered       what each exchange offers its reader, by name
+     * @param array<string, string>                      $campaignNames by campaign id
      */
     private function __construct(
         private readonly array $routes,
@@ -53,7 +45,7 @@ final class OrganizationTimelinePresenter implements TimelineOutput
     }
 
     /**
-     * @param array<string, string> $campaignNames by campaign id, as Campaigns names them (`CampaignNames`)
+     * @param array<string, string> $campaignNames by campaign id
      */
     public static function ofTheTimeline(TimelineResourceFactory $timelines, Links $links, ViewOrganizationTimeline $query, array $campaignNames): self
     {
