@@ -27,54 +27,36 @@ interface OrganizationRepository
     public function get(OrganizationId $id): Organization;
 
     /**
-     * The organizations that exist among these ids, in no particular order.
-     *
      * @param list<OrganizationId> $ids
      *
-     * @return list<Organization>
+     * @return list<Organization> in no order
      */
     public function ofIds(array $ids): array;
 
-    /**
-     * Whether another organization in the account's prospecting base has this email.
-     */
     public function isEmailUsed(AccountId $accountId, Email $email, OrganizationId $except): bool;
 
-    /**
-     * The other organization in the account's prospecting base that has this SIRET, if any.
-     */
     public function withSiret(AccountId $accountId, Siret $siret, OrganizationId $except): ?Organization;
 
-    /**
-     * The other organization in the account's prospecting base that has this link, if any.
-     */
     public function withReference(AccountId $accountId, ExternalReference $reference, OrganizationId $except): ?Organization;
 
-    /**
-     * The other organization in the account's prospecting base whose website has this website's domain, if any.
-     */
     public function withWebsiteOfDomain(AccountId $accountId, Website $website, OrganizationId $except): ?Organization;
 
     /**
-     * The other organizations in the account's prospecting base that have this resemblance key.
-     *
      * @return list<OrganizationId>
      */
     public function resembling(AccountId $accountId, ResemblanceKey $key, OrganizationId $except): array;
 
     /**
-     * @throws EmailAlreadyUsed     when another organization took the email meanwhile (EmailUniqueness checked it before)
-     * @throws SiretAlreadyUsed     when another organization took the SIRET meanwhile (SiretUniqueness checked it before)
-     * @throws ReferenceAlreadyUsed when another organization took a link meanwhile (ReferenceUniqueness checked it before)
-     * @throws WebsiteAlreadyUsed   when another organization took the domain meanwhile (WebsiteUniqueness checked it before)
+     * @throws EmailAlreadyUsed     when another organization took the email meanwhile
+     * @throws SiretAlreadyUsed     when another organization took the SIRET meanwhile
+     * @throws ReferenceAlreadyUsed when another organization took a link meanwhile
+     * @throws WebsiteAlreadyUsed   when another organization took the domain meanwhile
      */
     public function save(Organization $organization): void;
 
     public function remove(Organization $organization): void;
 
     /**
-     * The account's organizations that name any of these persons as a contact.
-     *
      * @param list<ContactId> $contacts
      *
      * @return list<Organization>
