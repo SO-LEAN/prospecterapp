@@ -7,7 +7,7 @@ namespace App\Shared\Resource;
 use OpenApi\Attributes as OA;
 
 /**
- * RFC 9457 problem details, the shape of every API error (same as Symfony validation errors).
+ * RFC 9457, the same shape as Symfony's validation errors.
  */
 final readonly class ProblemResource
 {

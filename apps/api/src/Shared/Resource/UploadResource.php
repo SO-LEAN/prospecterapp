@@ -7,8 +7,8 @@ namespace App\Shared\Resource;
 use OpenApi\Attributes as OA;
 
 /**
- * Where the browser sends one file itself, for a few minutes (ADR 0077). It posts a multipart form to `url`, with every
- * field of `fields`, then `Content-Type` (the file's media type), then the file in `file`.
+ * The browser posts a multipart form to `url`: every field of `fields`, then `Content-Type`, then the file in `file`
+ * (ADR 0077).
  */
 final readonly class UploadResource
 {

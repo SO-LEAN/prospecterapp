@@ -7,9 +7,6 @@ namespace App\Shared\Resource;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\SharedKernel\Application\Response\ExternalLink;
 
-/**
- * A person's or an organization's link to an outside tool.
- */
 final readonly class ExternalLinkResource
 {
     public function __construct(

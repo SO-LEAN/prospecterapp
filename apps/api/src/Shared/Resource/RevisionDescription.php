@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Shared\Resource;
 
 /**
- * How the API documents a record's `revision`, the same on every record and every change (ADR 0187).
+ * ADR 0187.
  */
 final class RevisionDescription
 {
