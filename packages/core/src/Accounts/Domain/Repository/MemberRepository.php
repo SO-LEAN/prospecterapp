@@ -22,8 +22,5 @@ interface MemberRepository
      */
     public function save(Member $member): void;
 
-    /**
-     * Whether a member of the account other than this one administers it, as stored.
-     */
     public function isAdministeredByAnotherThan(AccountId $account, MemberId $member): bool;
 }
