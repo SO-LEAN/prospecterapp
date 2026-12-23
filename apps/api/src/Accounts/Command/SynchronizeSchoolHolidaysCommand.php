@@ -12,10 +12,6 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-/**
- * Takes the school holidays from the National Education at once, for every account (ADR 0248). Run it on the local
- * stack, whose MiniStack runs no schedule, or on an instance once the National Education publishes a new school year.
- */
 #[AsCommand(name: 'app:school-holidays:synchronize', description: 'Take the school holidays from the National Education now, for every account')]
 final readonly class SynchronizeSchoolHolidaysCommand
 {
