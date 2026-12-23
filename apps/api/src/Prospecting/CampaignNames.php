@@ -8,10 +8,6 @@ use Prospecter\Core\Campaigns\Contract\Service\NameCampaigns\KeptCampaignNames;
 use Prospecter\Core\Campaigns\Contract\Service\NameCampaigns\NameCampaigns;
 use Prospecter\Core\Campaigns\Contract\Service\NameCampaigns\NameCampaignsService;
 
-/**
- * Names the campaigns that exchanges were logged in, as Campaigns names them when the API answers (ADR 0145, 0217).
- * Prospecting keeps only their ids. The API asks Campaigns once per view.
- */
 final readonly class CampaignNames
 {
     public function __construct(private NameCampaignsService $nameCampaigns)

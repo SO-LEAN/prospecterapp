@@ -15,10 +15,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 
-/**
- * Resolves the organization that a route names by its `id`, through the core's query. `OrganizationVoter` decides on
- * it before the controller runs (ADR 0081). The core refuses an unknown organization (404).
- */
 final readonly class OrganizationResolver implements ValueResolverInterface
 {
     public function __construct(#[Target] private QueryHandler $viewOrganization, private OrganizationRevisions $revisions, private ClockInterface $clock)
@@ -37,9 +33,6 @@ final readonly class OrganizationResolver implements ValueResolverInterface
         return [$this->read($request->attributes->getString('id'))];
     }
 
-    /**
-     * Reads the organization with this id for the voter, whatever its account. The core refuses an unknown one.
-     */
     public function read(string $id): OrganizationSheet
     {
         $kept = new KeptOrganization();

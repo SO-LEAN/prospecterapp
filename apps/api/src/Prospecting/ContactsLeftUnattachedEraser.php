@@ -11,9 +11,7 @@ use Prospecter\Core\Prospecting\Application\Port\ContactsToAttachRetriever;
 use Symfony\Component\Clock\ClockInterface;
 
 /**
- * Erases each contact left unattached at this moment, in every account (ADR 0146). An instance's daily schedule runs
- * it, and so does the console. Each contact gets its own command, so a contact is erased once, however often the
- * eraser runs.
+ * Each contact gets its own command, so a contact is erased once, however often the task runs (ADR 0146).
  */
 final readonly class ContactsLeftUnattachedEraser implements ScheduledTask
 {

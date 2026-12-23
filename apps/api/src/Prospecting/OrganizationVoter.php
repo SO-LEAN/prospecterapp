@@ -8,9 +8,6 @@ use App\Security\AccountResourceVoter;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 
 /**
- * Decides whether the signed-in member reaches an organization. They reach their own account's organizations (ADR
- * 0081).
- *
  * @extends AccountResourceVoter<OrganizationSheet>
  */
 final class OrganizationVoter extends AccountResourceVoter

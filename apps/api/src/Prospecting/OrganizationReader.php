@@ -16,11 +16,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads an organization as the API shows it. The core's query reads it, and a presenter built for the call presents
- * it (ADR 0085). A command returns nothing, so a controller calls this reader after the command to answer with the
- * fresh resource. A controller also calls it to present an organization that a resolver already read.
- */
 final readonly class OrganizationReader
 {
     public function __construct(
