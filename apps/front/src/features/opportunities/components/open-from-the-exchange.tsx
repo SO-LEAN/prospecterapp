@@ -7,11 +7,6 @@ import { organizationQuery } from '@/features/organizations/queries'
 import { Button } from '@/shared/ui/button'
 import { OpenOpportunityDialog, type Proposed } from './open-opportunity-dialog'
 
-/**
- * « Ouvrir une opportunité » on an exchange, while it links that gesture. The dialog proposes the organizations the
- * exchange is kept for, once their names are read, and its contact while they are still a contact of theirs. The
- * opportunity keeps the exchange.
- */
 export function OpenAnOpportunityFromTheExchange({ exchange }: { exchange: ExchangeDetail }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -43,7 +38,6 @@ export function OpenAnOpportunityFromTheExchange({ exchange }: { exchange: Excha
   )
 }
 
-/** The organizations the exchange is kept for, by their name once read, and its contact while still present. */
 function useProposedBy({ id, organizationIds, interlocutor }: ExchangeDetail): Proposed {
   const organizations = useQueries({
     queries: organizationIds.map((organizationId) => organizationQuery(organizationId)),

@@ -6,10 +6,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { partyName } from '../../queries'
 import { sleepingOpportunitiesQuery } from '../queries'
 
-/**
- * « Opportunités qui dorment » on « Aujourd’hui »: the open opportunities nothing happened to for a while. Each line
- * says with whom, at which stage and for how long it sleeps, and opens the opportunity on the pipeline.
- */
 export function SleepingOpportunitiesCard() {
   const { t } = useTranslation()
   const title = useId()

@@ -6,17 +6,12 @@ type Props = {
   opportunity: PipelineOpportunity
   onDragStart: () => void
   onDragEnd: () => void
-  /** The arrows move the card to the stage before or after its own, as a drag would. */
   onStep: (step: -1 | 1) => void
   onOpen: () => void
 }
 
 const STEPS: Record<string, -1 | 1> = { ArrowLeft: -1, ArrowRight: 1 }
 
-/**
- * An open opportunity in its stage's column: what it is, with whom, at what rate, for how long it has waited there, and
- * for how long it sleeps, when it does.
- */
 export function OpportunityCard({ opportunity, onDragStart, onDragEnd, onStep, onOpen }: Props) {
   const { t } = useTranslation()
 

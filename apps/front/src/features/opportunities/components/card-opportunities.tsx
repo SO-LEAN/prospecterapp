@@ -12,11 +12,9 @@ type Named = { id: string; name: string }
 
 type OfTheOrganization = {
   organization: Named
-  /** The link that opens an opportunity with the organization, while the card offers it. */
   openOpportunity: Link | undefined
 }
 
-/** The section of an organization's card that lists its opportunities, and opens one with it. */
 export function OrganizationOpportunities({ organization, openOpportunity }: OfTheOrganization) {
   const { data } = useQuery(organizationOpportunitiesQuery(organization.id))
 
@@ -31,16 +29,10 @@ export function OrganizationOpportunities({ organization, openOpportunity }: OfT
 
 type OfTheContact = {
   contact: Named
-  /** The contact's organizations, one of which the opportunity deals with. */
   organizations: Named[]
-  /** The link that opens an opportunity with the contact, while the card offers it. */
   openOpportunity: Link | undefined
 }
 
-/**
- * The section of a contact's card that lists the opportunities naming them as their interlocutor, and opens one with
- * them and one of their organizations.
- */
 export function ContactOpportunities({ contact, organizations, openOpportunity }: OfTheContact) {
   const { data } = useQuery(contactOpportunitiesQuery(contact.id))
 
@@ -59,7 +51,6 @@ type ListedProps = {
   proposed: Proposed
 }
 
-/** The opportunities once read, and « Ouvrir une opportunité » while the card offers it. */
 function Listed({ opportunities, openOpportunity, proposed }: ListedProps) {
   if (!opportunities) return null
 
@@ -71,7 +62,6 @@ function Listed({ opportunities, openOpportunity, proposed }: ListedProps) {
   )
 }
 
-/** « Ouvrir une opportunité », and the dialog it opens with what the card proposes. */
 function OpenAnOpportunity({ link, proposed }: { link: Link; proposed: Proposed }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)

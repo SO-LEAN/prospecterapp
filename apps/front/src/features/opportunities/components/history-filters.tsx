@@ -10,7 +10,6 @@ type Props = {
 
 const OUTCOMES: (Outcome | undefined)[] = [undefined, 'won', 'lost']
 
-/** What the history keeps: every closed opportunity, the won ones or the lost ones, and those closed in a period. */
 export function HistoryFilters({ filters, onChange }: Props) {
   const { t } = useTranslation()
 

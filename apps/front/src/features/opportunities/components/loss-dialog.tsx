@@ -26,13 +26,11 @@ const ICONS: Record<LossReason, LucideIcon> = {
 }
 
 type Props = {
-  /** The opportunity being lost, or none while the dialog is closed. */
   name: string | null
   onLose: (values: LossValues) => void
   onCancel: () => void
 }
 
-/** Asks why an opportunity is lost: one of the known reasons, and an optional comment. */
 export function LossDialog({ name, onLose, onCancel }: Props) {
   const { t } = useTranslation()
 
