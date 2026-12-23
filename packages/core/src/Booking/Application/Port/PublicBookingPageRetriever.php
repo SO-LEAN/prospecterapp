@@ -6,10 +6,7 @@ namespace Prospecter\Core\Booking\Application\Port;
 
 use Prospecter\Core\Booking\Application\PublicLink\ViewPublicBookingPage\BookingSchedule;
 
-/**
- * Port: reads the booking page of a code without restoring it (ADR 0088). A former code, or a code nobody drew, leads
- * to no page.
- */
+/** Reads without restoring (ADR 0088). A former code, or one nobody drew, leads to no page. */
 interface PublicBookingPageRetriever
 {
     public function byCode(string $code): ?BookingSchedule;
