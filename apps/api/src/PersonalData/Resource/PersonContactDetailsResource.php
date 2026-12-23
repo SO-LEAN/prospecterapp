@@ -8,9 +8,6 @@ use App\Shared\Resource\ExternalLinkResource;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 
-/**
- * A person's contact details: an email, a phone number, a language, and their links to outside tools.
- */
 final readonly class PersonContactDetailsResource
 {
     public function __construct(

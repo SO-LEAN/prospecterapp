@@ -8,10 +8,6 @@ use OpenApi\Attributes as OA;
 use Prospecter\Core\PersonalData\Application\Contact\CollectContact\CollectContact;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * What the account knows about a person when it starts prospecting them, in the shape of ContactResource. It also
- * names the organizations they work for, at least one (ADR 0042).
- */
 final readonly class CollectContactInput
 {
     /**
@@ -31,17 +27,11 @@ final readonly class CollectContactInput
     ) {
     }
 
-    /**
-     * A reader collects this person under this id. The command is the same from the screen and from an AI.
-     */
     public function commandOf(string $readerId, string $id, \DateTimeImmutable $executedAt): CollectContact
     {
         return $this->command($readerId, $id, $executedAt, byAnAI: false);
     }
 
-    /**
-     * An AI collects this person, acting as the reader.
-     */
     public function commandOfAnAI(string $readerId, string $id, \DateTimeImmutable $executedAt): CollectContact
     {
         return $this->command($readerId, $id, $executedAt, byAnAI: true);
