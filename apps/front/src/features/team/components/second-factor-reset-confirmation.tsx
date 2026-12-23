@@ -4,15 +4,12 @@ import { Confirmation } from '@/shared/ui/confirmation'
 import { useResetSecondFactor } from '../mutations'
 
 type Props = {
-  /** The member's link that resets their second factor. */
   link: Link
-  /** The member's name, as their row shows it. */
   name: string
   open: boolean
   onClose: () => void
 }
 
-/** Asks to confirm the reset of the second factor a member lost, and says what the member does next. */
 export function SecondFactorResetConfirmation({ link, name, open, onClose }: Props) {
   const { t } = useTranslation()
   const reset = useResetSecondFactor(name)

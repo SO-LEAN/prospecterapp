@@ -7,17 +7,13 @@ import { type RolesValues, rolesSchema, type TeamRole } from '../schema'
 import { RolesFieldset } from './roles-fieldset'
 
 type Props = {
-  /** The member's link that changes their roles. */
   link: Link
-  /** The member's name, as their row shows it. */
   name: string
-  /** The roles they work with now. */
   roles: TeamRole[]
   open: boolean
   onClose: () => void
 }
 
-/** Changes the roles a member works with, starting from those they have. */
 export function RolesDialog({ link, name, roles, open, onClose }: Props) {
   const { t } = useTranslation()
   const change = useChangeRoles()
