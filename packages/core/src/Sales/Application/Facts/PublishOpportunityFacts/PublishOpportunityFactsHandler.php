@@ -13,10 +13,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\EventHandler;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Tells the other contexts an opportunity's facts each time something happens to it. It reads them as the
- * opportunity's service does, before the commit: the unit of work gives them when the command is about to write them.
- */
 final readonly class PublishOpportunityFactsHandler implements EventHandler
 {
     public function __construct(
@@ -49,8 +45,6 @@ final readonly class PublishOpportunityFactsHandler implements EventHandler
     }
 
     /**
-     * An erased opportunity is no longer read.
-     *
      * @param OpportunityEvent<MemberId|null> $event
      */
     private function factsOf(OpportunityEvent $event): OpportunityFactsResponse
