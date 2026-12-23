@@ -21,9 +21,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * The connections, in the Connectors table (ADR 0120). The key is `MEMBER#<member>` / `CONNECTION#<provider>`. The
- * item holds the connection as a document. Only DynamoDB's encryption at rest protects its refresh token. The item
- * also holds the « Prospecter » calendar once it is created (ADR 0127).
+ * Only DynamoDB's encryption at rest protects the refresh token (ADR 0120).
  */
 final readonly class DynamoConnectionRepository implements ConnectionRepository
 {
@@ -142,9 +140,8 @@ final readonly class DynamoConnectionRepository implements ConnectionRepository
     }
 
     /**
-     * While its import is not off, the connection is found by its mailbox in its account, under `GSI2`. The mailbox's
-     * notifications name only its address. While the import is active, the connection is listed under `GSI1` for its
-     * watch's daily renewal (ADR 0154).
+     * A mailbox's notifications name only its address, so `GSI2` finds the connection by its mailbox while its import is
+     * not off. `GSI1` lists an active import for its watch's daily renewal (ADR 0154).
      *
      * @param array{member: string, accountId: string, provider: string, externalAccount: string, mailImport: string, ...} $document
      *

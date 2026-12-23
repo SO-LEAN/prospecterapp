@@ -18,9 +18,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * Reads a member's connections in the `MEMBER#<member>` items that `DynamoConnectionRepository` writes. It does not
- * restore them (ADR 0088), and it leaves their tokens unread. It also counts the entries of the member's upcoming
- * exchanges by state. They are listed under the member in `GSI1` (`ENTRIES#<member>`, ADR 0133).
+ * It does not restore the connections (ADR 0088), and it leaves their tokens unread.
  */
 final readonly class DynamoMyConnectionsRetriever implements MyConnectionsRetriever
 {
@@ -42,7 +40,7 @@ final readonly class DynamoMyConnectionsRetriever implements MyConnectionsRetrie
 
     /**
      * @param array<string, mixed>       $connection
-     * @param list<array<string, mixed>> $upcoming   the member's upcoming entries
+     * @param list<array<string, mixed>> $upcoming
      */
     private static function connectionOf(array $connection, array $upcoming): MyConnection
     {

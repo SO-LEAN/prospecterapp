@@ -13,7 +13,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * Reads an account's clients from their items alone, without their secrets.
+ * The clients' secrets stay unread.
  */
 final readonly class DynamoAccountClientsRetriever implements AccountClientsRetriever
 {

@@ -13,10 +13,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * Reads the members whose e-mail import is active. They are listed in `GSI1` under one partition for every account
- * (`MAIL_IMPORTS`). It also reads a member's import in their connection's item. The retriever reads the items that
- * `DynamoConnectionRepository` writes, without restoring them (ADR 0088, 0154). A connection written before the
- * import imports nothing.
+ * It does not restore the connections (ADR 0088, 0154). A connection written before the import imports nothing.
  */
 final readonly class DynamoMailImportsRetriever implements MailImportsRetriever
 {
