@@ -35,7 +35,6 @@ type Slot = Day['slots'][number]
 
 type Props = { code: string }
 
-/** From 640 px (`sm`), the row of days holds a week. A phone's row holds three days, each wide enough for its slots. */
 const A_WIDE_SCREEN = '(min-width: 40rem)'
 const DAYS_ON_A_WIDE_SCREEN = 7
 const DAYS_ON_A_PHONE = 3
@@ -49,10 +48,6 @@ const GAP_BETWEEN_HOURS = 'h-2 max-md:h-3.5'
 /** An empty cell is as tall as a slot: 2rem, and 2.75rem below 48rem, where every button is a thumb's target (`styles.css`). */
 const AS_TALL_AS_A_SLOT = 'h-8 max-md:h-11'
 
-/**
- * The page that a public link leads to, read without signing in (ADR 0153, 0256): who the booker meets, the offered
- * channels, then the next 14 days' slots, free or taken, on the visitor's clock. A page that offers nothing says nothing else.
- */
 export function PublicBookingPage({ code }: Props) {
   const { t } = useTranslation()
   const page = useQuery({ ...publicBookingPageQuery(code), retry: false })
@@ -90,10 +85,6 @@ type OpenPageProps = {
   slotMinutes: number
 }
 
-/**
- * The booker chooses a channel, then a slot, then says who they are. Once the booking succeeds, the form gives way to
- * the next step. A slot taken in the meantime sends the booker back to the slots, which the page reads again.
- */
 function OpenPage({ code, onSlotTaken, host, channels, hostTimeZone, days, slotMinutes }: OpenPageProps) {
   const { t } = useTranslation()
   const [channel, setChannel] = useState(channels.length === 1 ? channels[0] : undefined)
@@ -192,10 +183,6 @@ function Booked({ host, channel, email, phone }: BookedProps) {
   )
 }
 
-/**
- * Whom the booker meets, on the ink panel: the host's company logo, or Prospecter's brand while the company has none,
- * then the host's photo, name and organization, then what to do.
- */
 function HostPanel({ host, slotMinutes }: { host: Host; slotMinutes: number }) {
   const { t } = useTranslation()
   const name = [host.firstName, host.lastName].filter(Boolean).join(' ')
@@ -226,7 +213,6 @@ function HostPanel({ host, slotMinutes }: { host: Host; slotMinutes: number }) {
   )
 }
 
-/** Credits Prospecter discreetly at the page's foot, whether the page's top shows the host's company logo or not. */
 function PoweredByProspecter({ className }: { className?: string }) {
   const { t } = useTranslation()
 
@@ -246,7 +232,6 @@ type ChannelChoiceProps = {
   onChoose: (channel: Channel) => void
 }
 
-/** The channels its host offers, and only those, each with its icon. */
 function ChannelChoice({ channels, chosen, onChoose }: ChannelChoiceProps) {
   const { t } = useTranslation()
 
@@ -281,7 +266,6 @@ function ChannelChoice({ channels, chosen, onChoose }: ChannelChoiceProps) {
 
 type ClockProps = { visitorTimeZone: string; hostTimeZone: string }
 
-/** The clock the slots are written on: the host's, or the visitor's when it differs. */
 function ClockOfTheSlots({ visitorTimeZone, hostTimeZone }: ClockProps) {
   const { t } = useTranslation()
 
@@ -304,10 +288,6 @@ type DaysProps = {
   children: ReactNode
 }
 
-/**
- * The days offered, one row at a time: a week on a wide screen, three days on a phone. The arrows beside the slots'
- * clock go from one row to the next, and stop at the first and the last days.
- */
 function DaysOfTheRow({ days, slotMinutes, children, ...slots }: DaysProps) {
   const { t } = useTranslation()
   const [first, setFirst] = useState(0)
@@ -364,7 +344,6 @@ type DayProps = {
   onChoose: (moment: string) => void
 }
 
-/** A day's column: one cell per row of the days shown, its slot at that hour or an empty cell. */
 function DayOfSlots({ day, rows, ...cells }: DayProps) {
   const { t } = useTranslation()
   const label = formatCalendarDay(day.day)
@@ -392,7 +371,6 @@ function DayOfSlots({ day, rows, ...cells }: DayProps) {
 
 type CellProps = Omit<DayProps, 'day' | 'rows'> & { slot?: Slot }
 
-/** A day's cell on a row: its slot at that hour, free or taken, or nothing, as tall as a slot. */
 function CellOfTheRow({ slot, timeZone, choosable, chosen, onChoose }: CellProps) {
   if (!slot) {
     return <span data-cell="empty" aria-hidden className={AS_TALL_AS_A_SLOT} />
@@ -416,7 +394,6 @@ function CellOfTheRow({ slot, timeZone, choosable, chosen, onChoose }: CellProps
   )
 }
 
-/** A slot when the host is busy: in its place, struck through, and never chosen. It does not say why it is taken. */
 function TakenSlot({ start, timeZone }: { start: string; timeZone: string }) {
   const { t } = useTranslation()
 

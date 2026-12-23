@@ -17,10 +17,6 @@ import { WindowsCard } from './windows-card'
 
 type Props = { page: BookingPage }
 
-/**
- * My booking page in the settings (ADR 0148): its link first, to copy or show as a QR code, then its switch, its
- * windows, its slots' duration, its inactive periods and its channels.
- */
 export function BookingSection({ page }: Props) {
   return (
     <div className="space-y-6">
@@ -52,7 +48,6 @@ function NoCalendar() {
   )
 }
 
-/** Opens or closes the page at once, as the page allows. */
 function OpenSwitch({ page }: Props) {
   const { t } = useTranslation()
   const switchId = useId()

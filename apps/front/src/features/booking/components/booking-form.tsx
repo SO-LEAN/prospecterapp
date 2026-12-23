@@ -16,7 +16,6 @@ import { useBookSlot } from '../mutations'
 type Channel = components['schemas']['BookingInput']['channel']
 type Violation = components['schemas']['ViolationResource']
 
-/** How a booking ended: booked, or refused for a reason that the page shows in place of its form. */
 export type BookingOutcome =
   | { kind: 'booked'; email: string; phone: string }
   | { kind: 'alreadyBooked'; appointment: string }
@@ -36,8 +35,8 @@ const refusalOf = (error: unknown): Violation | undefined =>
     : undefined
 
 /**
- * Who books the chosen slot (ADR 0164). The trap that no person fills is hidden from people and from screen readers.
- * The page also says when it showed the form, so that the API can ignore a form that a robot filled.
+ * The trap that no person fills is hidden from people and from screen readers (ADR 0164). The form also says when the
+ * page showed it.
  */
 export function BookingForm({ code, channel, slot, recap, onDone }: Props) {
   const { t } = useTranslation()

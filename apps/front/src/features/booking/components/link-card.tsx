@@ -23,7 +23,6 @@ import { publicLinkOf } from '../public-link'
 
 type Props = { page: BookingPage }
 
-/** My public link: I can copy it, preview it, download it as a QR code, and change it after a confirmation. There is no link before the first opening. */
 export function LinkCard({ page }: Props) {
   const { t } = useTranslation()
 
@@ -72,7 +71,6 @@ function TheLink({ address }: { address: string }) {
   )
 }
 
-/** The link's QR code, drawn in the browser as a PNG. The download is that image as it is. */
 function QrCodeButton({ address }: { address: string }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)

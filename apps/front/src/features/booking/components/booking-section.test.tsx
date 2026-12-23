@@ -89,7 +89,6 @@ const lunchtimeAndEveningOnMonday: BookingPage = {
 
 let theCache: QueryClient
 
-/** My page as the cache keeps it once a command answered. */
 const myPageKept = () => theCache.getQueryData(myBookingPageQuery().queryKey)
 
 async function renderTheSection(page: BookingPage) {
@@ -113,7 +112,6 @@ async function renderTheSection(page: BookingPage) {
   return userEvent.setup()
 }
 
-/** Chooses a day in the date picker of a field, some months after the current one. */
 async function choose(user: UserEvent, field: string, monthsLater: number, day: string) {
   await user.click(screen.getByLabelText(field))
   for (let month = 0; month < monthsLater; month++) {
