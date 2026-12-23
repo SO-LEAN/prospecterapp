@@ -7,7 +7,6 @@ const formerSearchSchema = z.object({
   section: z.enum(['reminders', 'booking', 'connectors']).optional().catch(undefined),
 })
 
-/** The settings open on their first section. A former address of the configuration opens the section it named. */
 export const Route = createFileRoute('/_app/settings/')({
   validateSearch: zodValidator(formerSearchSchema),
   beforeLoad: ({ search: { section } }) => {

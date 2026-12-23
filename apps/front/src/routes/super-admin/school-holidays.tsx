@@ -8,7 +8,6 @@ import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
 import { Button } from '@/shared/ui/button'
 import { PageHeader } from '@/shared/ui/page-header'
 
-/** The school holidays that every account's sales calendar shows, which the super administrator takes at once. */
 export const Route = createFileRoute('/super-admin/school-holidays')({
   loader: async ({ context: { queryClient } }) => {
     const account = await ensureSharedQueryData(queryClient, accountQuery())

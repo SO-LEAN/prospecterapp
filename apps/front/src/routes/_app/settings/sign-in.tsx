@@ -7,8 +7,8 @@ import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
 
 /**
- * Whether I sign in as myself. In a member's place, the user pool would answer for the super administrator, so the
- * member's sign-in says whether their app is on.
+ * When the super administrator acts as a member, the user pool would answer for the super administrator. So the
+ * member's sign-in says whether the member's app is on.
  */
 const inMyOwnPlace = () => useImpersonation.getState().member === null
 

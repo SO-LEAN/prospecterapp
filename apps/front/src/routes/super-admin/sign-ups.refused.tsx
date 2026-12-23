@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { SignUpReviews } from '@/features/sign-ups/components/sign-up-reviews'
 import { PageHeader } from '@/shared/ui/page-header'
 
-/** The refused sign-ups, kept apart from those to validate. */
 export const Route = createFileRoute('/super-admin/sign-ups/refused')({
   component: RefusedSignUpsPage,
 })
