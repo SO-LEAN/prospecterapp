@@ -7,6 +7,7 @@ namespace App\Contacts;
 use App\Contacts\Resource\CalendarLinksResource;
 use App\Contacts\Resource\CalendarMonthResource;
 use App\Contacts\Resource\CalendarResource;
+use App\Contacts\Resource\ContactToAttachLinksResource;
 use App\Contacts\Resource\ContactToAttachResource;
 use App\Contacts\Resource\DayExchangeResource;
 use App\Contacts\Resource\ExchangesToProcessLinksResource;
@@ -125,18 +126,33 @@ final readonly class AgendaComposition
         return new ExchangesToProcessResource(
             $this->ofTheDay($toProcess->exchanges, $presenter->exchanges, $toProcess->interlocutors, $persons),
             array_map(fn (ToDoInList $toDo): ToDoToProcessResource => new ToDoToProcessResource($this->toDoResourceFactory->of($toDo, $presenter->toDoLinks[$toDo->id], $persons), $toProcess->daysOverdue[$toDo->id]), $presenter->toDos),
-            array_map(static fn (ContactToAttachInList $contact): ContactToAttachResource => new ContactToAttachResource(
-                $contact->personId,
-                $persons->nameOfContact($contact->personId),
-                $persons->contact($contact->personId)?->email,
-                $contact->lastMeetingAt,
-                $contact->erasableFrom,
-                $presenter->contactToAttachLinks[$contact->personId],
-            ), $toProcess->contactsToAttach),
+            self::contactsToAttach($toProcess->contactsToAttach, $persons, $presenter->contactToAttachLinks),
             $toProcess->toFollowUp,
             $this->countSleepingOpportunities($holder, $at),
             $presenter->links,
         );
+    }
+
+    /**
+     * A contact to attach erased before Prospecting's reaction has no card, and is left out.
+     *
+     * @param list<ContactToAttachInList>                 $contacts
+     * @param array<string, ContactToAttachLinksResource> $links    by person id
+     *
+     * @return list<ContactToAttachResource>
+     */
+    private static function contactsToAttach(array $contacts, PersonsShown $persons, array $links): array
+    {
+        $shown = array_filter($contacts, static fn (ContactToAttachInList $contact): bool => null !== $persons->contact($contact->personId));
+
+        return array_values(array_map(static fn (ContactToAttachInList $contact): ContactToAttachResource => new ContactToAttachResource(
+            $contact->personId,
+            $persons->nameOfContact($contact->personId),
+            $persons->contact($contact->personId)?->email,
+            $contact->lastMeetingAt,
+            $contact->erasableFrom,
+            $links[$contact->personId],
+        ), $shown));
     }
 
     /**
