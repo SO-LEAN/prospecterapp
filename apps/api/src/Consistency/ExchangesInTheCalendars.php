@@ -9,10 +9,6 @@ use App\Shared\Persistence\Documents;
 use App\Shared\Typed;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * What the calendar pushes should have written, read in the tables (ADR 0133). Each planned, upcoming exchange of a
- * member connected to a provider is synced to their calendar there.
- */
 final readonly class ExchangesInTheCalendars
 {
     public function __construct(private ContextTables $tables, private ClockInterface $clock)

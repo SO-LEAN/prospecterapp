@@ -10,9 +10,6 @@ use Aws\DynamoDb\DynamoDbClient;
 use GuzzleHttp\Promise\PromiseInterface;
 use Psr\Http\Message\RequestInterface;
 
-/**
- * Measures a read through the DynamoDB client's middleware, which it adds for the read only.
- */
 final readonly class ReadMeter
 {
     private const string MIDDLEWARE = 'read-meter';

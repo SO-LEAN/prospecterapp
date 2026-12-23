@@ -8,9 +8,8 @@ use App\PersonalData\Persistence\PersonDocument;
 use App\Shared\Typed;
 
 /**
- * A link points to one contact in an account, by the contact's current or former links. Two contacts can hold the same
- * link when it was logged before links were unique. The check shows them by their ids, never by the link, so the
- * members can merge them or correct one of them by hand.
+ * Two contacts can hold the same link when it was logged before links were unique. The check shows them by their
+ * ids, never by the link (ADR 0159).
  */
 final readonly class ReferencesOfTheContacts
 {

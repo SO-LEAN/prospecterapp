@@ -9,10 +9,8 @@ use App\Shared\Persistence\Documents;
 use App\Shared\Typed;
 
 /**
- * Compares the facts that the contacts' tags derive from, which Campaigns keeps, with the Prospecting and PersonalData
- * tables (ADR 0141). Campaigns may lack or keep stale an organization's contacts or locality (ADR 0142), or a contact's
- * reach. A rebuild of its account's tags corrects that. A fact kept for something gone, or a missed terminal fact, is
- * corrected by giving the reaction again.
+ * Campaigns may lack or keep stale an organization's contacts or locality, or a contact's reach (ADR 0141,
+ * 0142).
  */
 final readonly class TagsAgainstTheTables
 {

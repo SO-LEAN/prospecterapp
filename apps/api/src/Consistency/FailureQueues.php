@@ -8,10 +8,7 @@ use App\Shared\Typed;
 use Aws\Sqs\SqsClient;
 
 /**
- * The SQS queues that keep what failed between the contexts. One keeps the events the worker could not apply, and
- * app:integration:redrive gives them again. The other keeps the batches the relay could not publish, with their
- * metadata only, and app:outbox:republish publishes them again from the outbox. A message waiting there is a missed
- * reaction, whether it was received or not.
+ * A message waiting there is a missed reaction, whether it was received or not.
  */
 final readonly class FailureQueues
 {

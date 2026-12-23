@@ -10,19 +10,8 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Checks the result on demand, rather than watching the failures, and only reads. It checks:
- *
- * - Reporting's figures, counted again from the other contexts' tables.
- * - What the reactions between the contexts should have written.
- * - The facts that the contacts' tags derive from (ADR 0141).
- * - The keys that list the accounts, and each account's exchanges.
- * - The upcoming exchanges in the calendars of their holders connected to a provider (ADR 0133).
- * - The contacts that hold the same link.
- * - The failure queues.
- *
- * It lists each discrepancy with its account, what it is about and the command that corrects it. The lists'
- * discrepancies come first, because their keys must be written before the figures are counted again. It fails when it
- * finds one (ADR 0105).
+ * The lists' discrepancies come first, because their keys must be written before the figures are counted again
+ * (ADR 0105).
  */
 #[AsCommand(name: 'app:consistency:check', description: 'Check that the figures, the reactions between the contexts and the item lists agree with the tables, and that no failure waits')]
 final readonly class CheckConsistencyCommand

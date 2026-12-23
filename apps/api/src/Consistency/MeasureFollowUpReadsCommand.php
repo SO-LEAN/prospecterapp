@@ -18,9 +18,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * Measures what the follow-ups' reads cost, to decide whether a materialized view should serve them. It counts each
- * account's organizations and follow-ups without reading them. It then reads, as a member of the largest account, the
- * lists that load all its follow-ups, and measures each read. It shows only counts and measures, never what was read.
+ * It shows only counts and measures, never what was read.
  */
 #[AsCommand(name: 'app:follow-ups:measure', description: 'Measure the accounts\' sizes and what the reads of the largest one\'s follow-ups cost')]
 final readonly class MeasureFollowUpReadsCommand
