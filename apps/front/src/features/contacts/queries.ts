@@ -15,7 +15,7 @@ export const CONTACTS_ORDERS = ['newest', 'warmest', 'coldest'] as const satisfi
 /** The address keeps the order and the temperatures, except their defaults. */
 export type ContactsView = { order?: ContactsOrder; temperature?: string }
 
-/** `withoutOthers` leaves out the contacts that a colleague holds until they attach them (ADR 0146). */
+/** `withoutOthers` leaves out the contacts that a colleague holds until that colleague links them to an organization (ADR 0146). */
 export const contactSlicesQuery = (q: string, withoutOthers = false, view: ContactsView = {}) => {
   const query = withoutOthers ? { q, withoutOthersContacts: true, ...view } : { q, ...view }
   return infiniteQueryOptions({

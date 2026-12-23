@@ -190,7 +190,7 @@ export function ContactDetailsSection({ contact }: { contact: Contact }) {
   )
 }
 
-/** The member attaches the contact from an organization, and removes them there. */
+/** The member links the contact to an organization, and unlinks them, from that organization's card. */
 export function OrganizationsSection({ contact }: { contact: Contact }) {
   const { t } = useTranslation()
   const organizations = useQuery(organizationsOfContactQuery(contact.id))

@@ -32,7 +32,7 @@ final readonly class Reader
         return $this->readsPersonalData;
     }
 
-    /** A search by name would reveal a name that the reader reads masked (ADR 0129). */
+    /** A search by name would reveal a name that the reader reads masked. */
     public function readsTheNames(): bool
     {
         return $this->readsPersonalData;
