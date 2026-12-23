@@ -8,9 +8,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/**
- * A slice of the accounts, the newest first. The link next leads to the next slice.
- */
 final readonly class AccountListResource
 {
     /**

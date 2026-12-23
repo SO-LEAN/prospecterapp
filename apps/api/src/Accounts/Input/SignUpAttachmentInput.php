@@ -7,12 +7,8 @@ namespace App\Accounts\Input;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * The account a sign-up is attached to, and the roles the person works with there.
- */
 final readonly class SignUpAttachmentInput
 {
-    /** The roles a member works with, by their names in the API, and their codes in the core. */
     public const array ROLES = [
         'prospector' => 'ROLE_PROSPECTOR',
         'personalData' => 'ROLE_PERSONAL_DATA',

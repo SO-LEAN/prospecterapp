@@ -26,7 +26,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(User::SUPER_ADMIN)]
 final readonly class ListTheAccountsController
 {
-    /** The accounts in a slice. */
     private const int SLICE = 50;
 
     public function __construct(

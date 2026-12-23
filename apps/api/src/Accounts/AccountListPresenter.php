@@ -12,9 +12,6 @@ use Prospecter\Core\Accounts\Application\Account\AccountPage;
 use Prospecter\Core\Accounts\Application\Account\ListedAccount;
 use Prospecter\Core\Accounts\Application\Account\ListTheAccounts\ListTheAccountsOutput;
 
-/**
- * Presents a slice of the accounts, and the link to the next slice. The presenter is an object of the call (ADR 0085).
- */
 final class AccountListPresenter implements ListTheAccountsOutput
 {
     public private(set) AccountListResource $resource;

@@ -15,13 +15,8 @@ use Prospecter\Core\Accounts\Application\SignUp\ViewASignUp\ViewASignUp;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the sign-ups as the super administrator reviews them, for the controllers that list, count and view them, and
- * for those that answer a decision with the fresh sign-up.
- */
 final readonly class SignUpReviewReader
 {
-    /** The sign-ups in a slice. */
     private const int SLICE = 50;
 
     public function __construct(
