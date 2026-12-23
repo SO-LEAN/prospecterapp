@@ -9,9 +9,9 @@ namespace Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace;
  */
 final class KeptMeetingPlace implements ProposeMeetingPlaceOutput
 {
-    public private(set) ?MeetingPlace $place = null;
+    public private(set) ?ContactMeetingPlace $place = null;
 
-    public function present(?MeetingPlace $place): void
+    public function present(ContactMeetingPlace $place): void
     {
         $this->place = $place;
     }

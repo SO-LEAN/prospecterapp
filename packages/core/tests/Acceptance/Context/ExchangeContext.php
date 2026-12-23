@@ -18,7 +18,7 @@ use Prospecter\Core\Prospecting\Application\Exchange\LogExchange\LogExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\LogOrganizationExchange\LogOrganizationExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanExchange\PlanExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanOrganizationExchange\PlanOrganizationExchange;
-use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\MeetingPlace;
+use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\ContactMeetingPlace;
 use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\ProposeMeetingPlace;
 use Prospecter\Core\Prospecting\Application\Exchange\StopKeepingExchange\StopKeepingExchange;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
@@ -65,7 +65,7 @@ final class ExchangeContext implements Context
     private ?string $lastNoted = null;
     private string $lastNotedWith = '';
     private ?Timeline $timeline = null;
-    private ?MeetingPlace $proposedPlace = null;
+    private ?ContactMeetingPlace $proposedPlace = null;
     /** @var list<string> */
     private array $notedWithTheOrganization = [];
     /** @var list<string> the exchanges with a contact the scenario arranged, oldest first */
@@ -199,8 +199,8 @@ final class ExchangeContext implements Context
     #[Then('aucun lieu n\'est proposé')]
     public function noPlaceIsProposed(): void
     {
-        Expect::that(null === $this->application->refusal(), sprintf('No place was expected, without a refusal, got: %s', $this->application->refusal()?->getMessage()));
-        Expect::same(null, $this->proposedPlace);
+        $proposedPlace = Expect::present($this->proposedPlace, sprintf('No place was expected, without a refusal, got: %s', $this->application->refusal()?->getMessage()));
+        Expect::same([null, null, null, null], [$proposedPlace->street, $proposedPlace->postalCode, $proposedPlace->city, $proposedPlace->country]);
     }
 
     #[Then('les échanges à venir de :name sont, du plus proche au plus lointain :')]

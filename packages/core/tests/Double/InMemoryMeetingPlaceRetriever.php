@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Core\Double;
 
 use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\ContactMeetingPlace;
-use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\MeetingPlace;
 use Prospecter\Core\Prospecting\Application\Port\MeetingPlaceRetriever;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownContact;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
@@ -29,12 +28,12 @@ final readonly class InMemoryMeetingPlaceRetriever implements MeetingPlaceRetrie
         $naming = $this->naming($contact, $account);
 
         if ([] === $naming) {
-            return new ContactMeetingPlace(null, $this->holderOf($contact, $account));
+            return new ContactMeetingPlace(contactToAttachHolderId: $this->holderOf($contact, $account));
         }
 
         $located = array_find($naming, static fn (Organization $organization): bool => true === self::addressOf($organization)?->pointsToAPlace());
 
-        return new ContactMeetingPlace(null === $located ? null : self::placeOf($located));
+        return null === $located ? new ContactMeetingPlace() : self::placeOf($located);
     }
 
     /**
@@ -65,10 +64,10 @@ final readonly class InMemoryMeetingPlaceRetriever implements MeetingPlaceRetrie
         return StateOf::the($organization)->objectOrNull('address', Address::class);
     }
 
-    private static function placeOf(Organization $organization): MeetingPlace
+    private static function placeOf(Organization $organization): ContactMeetingPlace
     {
         $address = self::addressOf($organization);
 
-        return new MeetingPlace($organization->id()->value, $address?->street, $address?->postalCode, $address?->city, $address?->country);
+        return new ContactMeetingPlace($address?->street, $address?->postalCode, $address?->city, $address?->country);
     }
 }
