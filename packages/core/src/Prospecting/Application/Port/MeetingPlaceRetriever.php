@@ -9,10 +9,6 @@ use Prospecter\Core\Prospecting\Domain\Exception\UnknownContact;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Reads where to meet a contact without restoring their organizations (ADR 0088): the address of the first of the
- * account's organizations that names them and has one (`Address::pointsToAPlace()`).
- */
 interface MeetingPlaceRetriever
 {
     /**

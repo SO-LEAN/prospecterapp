@@ -9,10 +9,6 @@ use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Reads the follow-ups an account keeps for some of its organizations and contacts, without restoring them
- * (ADR 0088).
- */
 interface ProspectingStatusesRetriever
 {
     /**
