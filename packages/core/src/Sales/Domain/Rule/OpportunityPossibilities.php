@@ -6,9 +6,6 @@ namespace Prospecter\Core\Sales\Domain\Rule;
 
 use Prospecter\Core\Sales\Domain\Model\OpportunityIntent;
 
-/**
- * The intents an opportunity offers, given whether it is closed.
- */
 final class OpportunityPossibilities
 {
     /**
