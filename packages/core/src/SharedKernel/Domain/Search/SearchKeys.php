@@ -7,8 +7,7 @@ namespace Prospecter\Core\SharedKernel\Domain\Search;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 
 /**
- * What the search finds an aggregate by (ADR 0071): the beginning of its name or of its email. It also finds a
- * person by the beginning of their first name (ADR 0149), and an organization by the beginning of its city.
+ * ADR 0071, 0149.
  */
 final readonly class SearchKeys
 {
@@ -25,9 +24,6 @@ final readonly class SearchKeys
         $this->city = SearchKey::of($city);
     }
 
-    /**
-     * An empty search finds everything.
-     */
     public function areFoundBy(?SearchKey $search): bool
     {
         return null === $search || array_any(

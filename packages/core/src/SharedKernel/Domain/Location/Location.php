@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\SharedKernel\Domain\Location;
 
 /**
- * Where the geocoder places an address: its position and its municipality's INSEE code (ADR 0142). In Paris, Lyon
- * and Marseille, the geocoder gives the arrondissement's code.
+ * In Paris, Lyon and Marseille, the geocoder gives the arrondissement's code (ADR 0142).
  */
 final readonly class Location
 {

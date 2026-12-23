@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\SharedKernel\Domain\Link;
 
-/**
- * A tool whose addresses Prospecter recognizes. On the tool's site, Prospecter recognizes the pages that point to a
- * person or an organization, and reads in them the identifier of that person or organization.
- */
 enum KnownSource: string
 {
     case LinkedInProfile = 'linkedInProfile';
@@ -27,9 +23,7 @@ enum KnownSource: string
     }
 
     /**
-     * The address's identifier, when the address is one of this source's pages.
-     *
-     * @param string $address in lower case, without its scheme nor `www.`
+     * @param string $address in lower case, without its scheme or `www.`
      */
     public function identifierIn(string $address): ?string
     {
@@ -37,9 +31,7 @@ enum KnownSource: string
     }
 
     /**
-     * Whether the address is on this source's site, on one of its pages or not.
-     *
-     * @param string $address in lower case, without its scheme nor `www.`
+     * @param string $address in lower case, without its scheme or `www.`
      */
     public function hosts(string $address): bool
     {

@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\SharedKernel\Domain\Company;
 
 /**
- * The number that INSEE gives an establishment: its SIREN, then five digits, with a Luhn check digit. La Poste has
- * too many establishments for Luhn. For them, the sum of the digits is a multiple of 5.
+ * La Poste has too many establishments for a Luhn check digit: for them, the sum of the digits is a multiple of 5.
  */
 final readonly class Siret
 {

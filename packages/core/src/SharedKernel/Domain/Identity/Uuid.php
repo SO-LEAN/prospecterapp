@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\SharedKernel\Domain\Identity;
 
-/**
- * An aggregate's id: a UUID that its repository generates.
- */
 abstract readonly class Uuid implements \Stringable
 {
     private const string FORMAT = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/';
@@ -22,8 +19,7 @@ abstract readonly class Uuid implements \Stringable
     }
 
     /**
-     * An id that the core derives from a name. The same name always gives the same id: a version 8 UUID built from
-     * the name's hash (ADR 0154).
+     * The same name always gives the same id (ADR 0154).
      */
     protected static function namedBy(string $name): static
     {

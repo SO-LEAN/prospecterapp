@@ -8,8 +8,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Who acts, in which account, and when. The member acts by hand or through an AI acting for them (ADR 0185). An
- * aggregate's factories take it as their argument object (ADR 0191).
+ * ADR 0185, 0191.
  */
 final readonly class Gesture
 {
