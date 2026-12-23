@@ -308,7 +308,7 @@ final class ExchangeContext implements Context
     #[When('je regarde ce que je peux faire de la timeline de :person')]
     public function iLookAtWhatIMayDoWithTheTimeline(string $person): void
     {
-        $this->timelineIntents = $this->application->viewTimelineIntents(new ViewTimelineIntents($this->application->signedIn(), $this->scenario->personIdOf($person)))?->possibleIntents;
+        $this->timelineIntents = $this->application->viewTimelineIntents(new ViewTimelineIntents($this->application->signedIn(), $this->scenario->personIdOf($person)));
     }
 
     #[Then('la timeline de :name est, du plus récent au plus ancien :')]

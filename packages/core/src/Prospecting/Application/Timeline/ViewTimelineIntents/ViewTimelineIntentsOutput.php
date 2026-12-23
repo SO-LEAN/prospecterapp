@@ -8,5 +8,8 @@ use Prospecter\Core\SharedKernel\Application\Handler\OutputPort;
 
 interface ViewTimelineIntentsOutput extends OutputPort
 {
-    public function present(TimelineIntentsResponse $intents): void;
+    /**
+     * @param list<string> $possibleIntents the names of what the timeline offers, none for a person who is not a contact: ViewTimeline, LogExchange, PlanExchange
+     */
+    public function present(array $possibleIntents): void;
 }
