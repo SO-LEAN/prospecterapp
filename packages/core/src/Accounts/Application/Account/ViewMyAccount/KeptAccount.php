@@ -6,9 +6,6 @@ namespace Prospecter\Core\Accounts\Application\Account\ViewMyAccount;
 
 use Prospecter\Core\Accounts\Application\Account\MyAccount;
 
-/**
- * Keeps the answer unchanged for a client that reads it instead of displaying it (ADR 0085).
- */
 final class KeptAccount implements ViewMyAccountOutput
 {
     public private(set) MyAccount $account;
