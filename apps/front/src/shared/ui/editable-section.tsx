@@ -12,7 +12,7 @@ type Props = {
   editable: boolean
   editor: (close: () => void) => ReactNode
   id?: string
-  /** For a form too wide for the section's column. */
+  /** A form too wide for the section's column opens in a dialog. */
   editInADialog?: Heading
   className?: string
 }

@@ -7,12 +7,12 @@ export type SchoolHolidays = components['schemas']['SchoolHolidaysResource']['ho
 export const SCHOOL_ZONES = ['A', 'B', 'C'] as const
 export type SchoolZone = (typeof SCHOOL_ZONES)[number]
 
-/** Where Prospecter started: Strasbourg and Nancy-Metz. */
+/** Prospecter started in this zone: Strasbourg and Nancy-Metz. */
 export const DEFAULT_SCHOOL_ZONE: SchoolZone = 'B'
 
 export type ZonesOnHoliday = { holidays: SchoolHolidays; zones: SchoolZone[] }
 
-/** In the zones' order. */
+/** The zones come in their order. */
 export function zonesOnHoliday(
   day: Date,
   zones: readonly SchoolZone[],

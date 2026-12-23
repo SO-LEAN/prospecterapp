@@ -69,7 +69,7 @@ export function formatCalendarDistanceFromNow(day: string, now = new Date()): st
   return formatDistanceFromNow(dateOfCalendarDay(day), now)
 }
 
-/** At midnight, on the browser's clock. */
+/** The day starts at midnight on the browser's clock. */
 function dateOfCalendarDay(day: string): Date {
   const [year = 0, month = 1, dayOfMonth = 1] = day.split('-').map(Number)
 

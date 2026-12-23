@@ -10,7 +10,7 @@ type Props = {
   chosen: string
   /** A slot is taken when that much time overlaps a planned exchange. */
   durationInMinutes: number
-  /** Chosen as an empty time. */
+  /** The list first offers to leave the day without a time, chosen as an empty time. */
   optional: boolean
   marksOverlaps: boolean
   onChoose: (time: string) => void

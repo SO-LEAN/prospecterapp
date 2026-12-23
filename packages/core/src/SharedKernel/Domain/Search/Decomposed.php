@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\SharedKernel\Domain\Search;
 
 /**
- * Empty when the text is not valid UTF-8.
+ * The result is empty when the text is not valid UTF-8.
  */
 final class Decomposed
 {

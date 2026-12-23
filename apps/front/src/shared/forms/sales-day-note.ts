@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next'
 import type { SalesDay } from '@/shared/lib/sales-calendar'
 import { nameOfSchoolHolidays } from '@/shared/lib/zones-on-holiday-names'
 
-/** Nothing for an ordinary working day. */
+/** An ordinary working day gets no note. */
 export function noteOf(salesDay: SalesDay, t: TFunction): string | null {
   switch (salesDay.nature) {
     case 'weekend':

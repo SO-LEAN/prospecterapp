@@ -7,7 +7,7 @@ type Props<Values extends FieldValues> = Omit<FormFieldProps<Values>, 'children'
   dayName: Path<Values>
   /** "10:00" */
   timeName: Path<Values>
-  /** To strike the slots it would overlap. */
+  /** The duration strikes the slots that the exchange would overlap. */
   durationInMinutes?: number
   timeOptional?: boolean
   offersToday?: boolean

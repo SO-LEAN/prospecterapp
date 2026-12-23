@@ -1,6 +1,6 @@
 import { AsYouType, parsePhoneNumberFromString } from 'libphonenumber-js'
 
-/** As the API reads a number typed without its country code. */
+/** The API reads a number typed without its country code as French. */
 const DIALED_FROM = 'FR'
 
 /** « 06 12 34 56 78 » */

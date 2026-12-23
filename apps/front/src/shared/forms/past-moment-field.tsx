@@ -18,7 +18,7 @@ type PickerProps<Values extends FieldValues> = Omit<
 }
 
 /**
- * Each change reads the moment the form holds at that instant: Enter on a typed moment changes its day, then its time,
+ * Each change reads the date and time the form holds then: Enter on a typed date changes its day, then its time,
  * before the picker renders again.
  */
 export function PastMomentPicker<Values extends FieldValues>({ form, name, ...picker }: PickerProps<Values>) {

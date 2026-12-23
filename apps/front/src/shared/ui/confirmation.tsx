@@ -20,7 +20,7 @@ type Props = {
   /** Names the gesture. */
   confirm: string
   onConfirm: () => void
-  /** Such as who cancelled an exchange. */
+  /** The details show, for example, who cancelled an exchange. */
   children?: ReactNode
 }
 

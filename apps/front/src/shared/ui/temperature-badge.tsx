@@ -2,10 +2,10 @@ import { useTranslation } from 'react-i18next'
 import type { components } from '@/shared/api/schema'
 import { cn } from '@/shared/lib/utils'
 
-/** As the API reads it on the member's clock. */
+/** The API reads the temperature on the member's clock. */
 export type Temperature = components['schemas']['OrganizationResource']['temperature']
 
-/** From the warmest to the coldest. */
+/** The temperatures run from the warmest to the coldest. */
 export const TEMPERATURES = ['hot', 'warm', 'mild', 'cool', 'cold', 'none'] as const satisfies Temperature[]
 
 const DOTS: Record<Temperature, string> = {

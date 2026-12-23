@@ -7,10 +7,10 @@ import { useSalesCalendar } from './use-sales-calendar'
 
 type WorkingSlot = { day: string; time: string }
 
-/** Then the search gives up and keeps the first working slot. */
+/** After this many working days, the search gives up and keeps the first working slot. */
 const DAYS_READ = 10
 
-/** Between 9:00 and 18:00 on a working day. Undefined until it is found. */
+/** The slot lies between 9:00 and 18:00 on a working day. It is undefined until the hook finds it. */
 export function useNextFreeWorkingSlot(
   now: Date,
   durationInMinutes: number,

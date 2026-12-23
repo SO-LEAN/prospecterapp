@@ -33,7 +33,7 @@ export function isTaken(slot: Slot, busy: Busy[]): boolean {
 
 const MINUTE_MS = 60_000
 
-/** Between 9:00 and 18:00, still to come. */
+/** The time lies between 9:00 and 18:00, and is still to come. */
 export function firstFreeWorkingTime(
   day: string,
   now: Date,

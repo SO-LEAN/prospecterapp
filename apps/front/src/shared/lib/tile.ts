@@ -18,8 +18,8 @@ const FNV_OFFSET_BASIS = 0x811c9dc5
 const FNV_PRIME = 0x01000193
 
 /**
- * From a hash of the id, so that it never changes on a rename. FNV-1a on 32 bits spreads ids that differ by one
- * character.
+ * The tile comes from a hash of the id, so that it never changes on a rename. FNV-1a on 32 bits spreads ids that
+ * differ by one character.
  */
 export function tileOf(id: string): Tile {
   return TILES[hashOf(id) % TILES.length] as Tile

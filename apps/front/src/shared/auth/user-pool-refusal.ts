@@ -9,7 +9,7 @@ const ATTEMPTS_EXCEEDED = /attempts exceeded/i
 export const isTooManyRequests = (error: unknown) =>
   isUserPoolRefusal(error) && TOO_MANY_REQUESTS.includes(error.code)
 
-/** Too many requests, or too many wrong passwords in a row. */
+/** The user pool refuses too many requests, or too many wrong passwords in a row. */
 export const isTooManyAttempts = (error: unknown) =>
   isTooManyRequests(error) || (isUserPoolRefusal(error) && ATTEMPTS_EXCEEDED.test(error.message))
 

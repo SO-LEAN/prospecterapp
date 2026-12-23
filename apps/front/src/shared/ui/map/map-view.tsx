@@ -39,7 +39,7 @@ function mapLibreTextsIn(t: TFunction) {
 
 type Props = { markers: MapMarker[]; zoom?: number; renderPopup?: (marker: MapMarker) => ReactNode }
 
-/** Around the only marker, or the bounds of them all, or else the whole of France. */
+/** The view frames the only marker, or the bounds of them all, or else the whole of France. */
 function framingOf(markers: MapMarker[], zoom: number) {
   if (markers.length <= 1) {
     const [first] = markers

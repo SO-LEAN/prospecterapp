@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { FormField, type FormFieldProps } from './form-field'
 
-/** Unknown first: the choice for a contact whose title is not recorded. */
+/** Unknown comes first: it is the choice for a contact whose title is not recorded. */
 export const TITLES = ['x', 'ms', 'mr'] as const
 
 export type Title = (typeof TITLES)[number]

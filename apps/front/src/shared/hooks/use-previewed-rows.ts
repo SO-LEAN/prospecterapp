@@ -4,10 +4,10 @@ import { type KeyShortcut, type ShortcutAction, shortcutsIn, useShortcutsShown }
 
 export type Preview<Row> = {
   previewed: string | null
-  /** Such as the row chosen before the member left the list. */
+  /** The table returns to this row once it shows, such as the row chosen before the member left the list. */
   landsOn?: string
   onPreview: (row: Row) => void
-  /** As following one of its links does, so that going back returns to it. */
+  /** Following a row's link chooses the row without previewing it, so that going back returns to it. */
   onChoose: (row: Row) => void
   onOpen: (row: Row) => void
   onClose: () => void
@@ -34,7 +34,7 @@ const GESTURES: Record<string, { gesture: RowGesture; does: ShortcutAction }> = 
   A: { gesture: 'toDo', does: 'toDo' },
 }
 
-/** As the help lists them. */
+/** The help lists these keys. */
 export const PREVIEWED_ROWS_SHORTCUTS: readonly KeyShortcut[] = [
   ...shortcutsIn(MOVES),
   ...shortcutsIn({ [OPEN]: { does: 'previewThenOpen' }, [CLOSE]: { does: 'closePreview' } }),
@@ -43,7 +43,7 @@ export const PREVIEWED_ROWS_SHORTCUTS: readonly KeyShortcut[] = [
 
 const KEYS = [...Object.keys(MOVES), OPEN, CLOSE, ...Object.keys(GESTURES)]
 
-/** As `aria-keyshortcuts` names them. */
+/** `aria-keyshortcuts` names the keys this way. */
 export const PREVIEW_KEYS = PREVIEWED_ROWS_SHORTCUTS.flatMap(({ keys }) => keys).join(' ')
 
 /** A click previews a row the member sees, even partly: the list stays where it is. */

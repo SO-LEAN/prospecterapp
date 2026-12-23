@@ -1,4 +1,4 @@
-/** In Google's colours, not one of our tokens. */
+/** The logo keeps Google's colours, not one of our tokens. */
 export function GoogleLogo({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden>

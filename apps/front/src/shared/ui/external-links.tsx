@@ -7,7 +7,7 @@ export type ExternalLink = components['schemas']['ExternalLinkResource']
 
 const SCHEME_AND_WWW = /^https?:\/\/(?:www\.)?/i
 
-/** In the tool's colour, not one of our tokens. */
+/** Each logo keeps its tool's colour, not one of our tokens. */
 function Initials({ name, initials, color }: { name: string; initials: string; color: string }) {
   return (
     <svg viewBox="0 0 24 24" className="size-4 shrink-0" role="img" aria-label={name}>

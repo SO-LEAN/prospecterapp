@@ -4,7 +4,7 @@ import { create } from 'zustand'
 /** Its identity is the object itself. */
 export type KeysCard = { opensActive: boolean }
 
-/** Once per component that reads keys in the card. */
+/** `reading` holds a card once for each component that reads keys in it. */
 const useCards = create<{ reading: readonly KeysCard[]; chosen: KeysCard | null }>(() => ({
   reading: [],
   chosen: null,
@@ -31,7 +31,7 @@ export function useCountAsReadingKeys() {
   }, [card])
 }
 
-/** Always outside a card, only in the active card inside. */
+/** A component outside a card always reads its keys. Inside a card, it reads them only in the active card. */
 export function mayReadKeysIn(card: KeysCard | null): boolean {
   if (!card) return true
   const { reading, chosen } = useCards.getState()

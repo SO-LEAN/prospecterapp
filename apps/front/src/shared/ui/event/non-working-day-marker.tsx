@@ -8,7 +8,7 @@ import { Badge } from '@/shared/ui/badge'
 import { MARKER } from './markers'
 
 type Props = {
-  /** As the API writes it. */
+  /** The API writes this value. */
   moment: string
   calendar: SalesCalendar
 }
