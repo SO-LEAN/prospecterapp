@@ -15,9 +15,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Psr\Log\LoggerInterface;
 
 /**
- * Anticorruption layer (ADR 0045, 0089, 0154, 0223). Connectors learns which organization of the account an address
- * designates, from Prospecting. It asks about a set of one. When no organization has the address, the log names the
- * account only, never the address. A sender set aside leaves two lines: no contact, then no organization.
+ * Anticorruption layer (ADR 0045, 0089, 0154, 0223). The log names the account only, never the address.
  */
 #[WithMonologChannel('mailbox')]
 final readonly class ProspectingOrganizationCorrespondents implements OrganizationCorrespondents

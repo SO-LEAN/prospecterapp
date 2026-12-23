@@ -15,9 +15,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Psr\Log\LoggerInterface;
 
 /**
- * Anticorruption layer (ADR 0045, 0089, 0154, 0223). Connectors learns which contact of the account an address
- * designates, from PersonalData. It asks about a set of one. When no contact has the address, the log names the account
- * only, never the address.
+ * Anticorruption layer (ADR 0045, 0089, 0154, 0223). The log names the account only, never the address.
  */
 #[WithMonologChannel('mailbox')]
 final readonly class PersonalDataContactCorrespondents implements ContactCorrespondents

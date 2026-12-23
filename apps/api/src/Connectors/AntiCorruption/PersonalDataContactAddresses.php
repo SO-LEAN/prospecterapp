@@ -14,8 +14,7 @@ use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Anticorruption layer (ADR 0045, 0089, 0223). Connectors gets a contact's address from PersonalData. It asks
- * about a set of one. It searches the mailbox by the address and never keeps it.
+ * Anticorruption layer (ADR 0045, 0089, 0223). The address is never kept.
  */
 final readonly class PersonalDataContactAddresses implements ContactAddresses
 {
