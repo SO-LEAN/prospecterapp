@@ -6,9 +6,6 @@ namespace Prospecter\Core\Booking\Domain\Model;
 
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
 
-/**
- * A time of day as the host reads it on their clock, written HH:MM, without a date or a time zone.
- */
 final readonly class WallClockTime
 {
     private const string FORMAT = '/^(?<hours>[01]\d|2[0-3]):(?<minutes>[0-5]\d)$/';

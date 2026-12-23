@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Booking\Domain\Model;
 
-/**
- * A day of the week on the host's clock. Monday comes first.
- */
 enum Weekday: string
 {
     case Monday = 'monday';

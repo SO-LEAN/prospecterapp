@@ -6,10 +6,6 @@ namespace Prospecter\Core\Booking\Domain\Model;
 
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 
-/**
- * When a host is already busy from a given moment, the upcoming appointments that bookers made through the host's
- * link, and the public holidays of the host's account.
- */
 final readonly class HostAgenda
 {
     /**

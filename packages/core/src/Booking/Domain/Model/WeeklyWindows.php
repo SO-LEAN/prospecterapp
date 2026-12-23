@@ -6,9 +6,6 @@ namespace Prospecter\Core\Booking\Domain\Model;
 
 use Prospecter\Core\Booking\Domain\Exception\OverlappingWindows;
 
-/**
- * The host's weekly windows, Monday first, each day's in the order of their hours. A day's windows do not overlap.
- */
 final readonly class WeeklyWindows
 {
     /**

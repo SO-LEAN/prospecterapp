@@ -16,7 +16,7 @@ Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Book
   - Both times fall on the quarter hour (`WindowOffTheQuarterHour`).
   - A window holds at least one slot of the page's duration (`WindowTooShort`, « A window must last at least 30 minutes », which names the minutes).
   - A day holds several windows, ordered by their hours. They do not overlap (`WeeklyWindows`, `OverlappingWindows`, « A day's windows must not overlap », which names the day). Two windows that touch, one ending as the other starts, do not overlap (ADR 0255).
-- **Host time zone** (`HostTimeZone`): the IANA name of the clock the windows are set on (`UnknownTimeZone` otherwise). The slots are computed in it.
+- **Host time zone** (`HostTimeZone`): the IANA name of the clock the windows are set on (`UnknownTimeZone` otherwise). A deprecated name is accepted, since a browser may still send it. The slots are computed in it.
 - **Public holiday**: a day the host's account does not work, by its region, as Accounts says (ADR 0248). The host may not be booked on it, whatever their windows. A school holiday takes no slot away.
 - **Inactive period** (`InactivePeriod`): days the host may not be booked, whatever their windows. It runs from a first day to a last day, both included (YYYY-MM-DD). The last day is on or after the first (`PeriodEndsBeforeItStarts`). It has no label.
 - **Channel** (`Channel`): how a booker meets the host, a call or a video call. The offered channels (`OfferedChannels`) list each channel once.

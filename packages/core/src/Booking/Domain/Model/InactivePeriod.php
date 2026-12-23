@@ -7,10 +7,6 @@ namespace Prospecter\Core\Booking\Domain\Model;
 use Prospecter\Core\Booking\Domain\Exception\PeriodEndsBeforeItStarts;
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
 
-/**
- * Days when nobody can book the host, whatever their windows say. The period runs from a first day to a last day, both
- * included, written YYYY-MM-DD on the host's clock. It has no label: it marks an unavailability, not a note.
- */
 final readonly class InactivePeriod
 {
     private const string DAY = '!Y-m-d';
