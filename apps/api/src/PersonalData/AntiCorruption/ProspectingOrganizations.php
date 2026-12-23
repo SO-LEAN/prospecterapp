@@ -11,10 +11,6 @@ use Prospecter\Core\Prospecting\Contract\Service\WhichAreProspected\WhichArePros
 use Prospecter\Core\Prospecting\Contract\Service\WhichAreProspected\WhichAreProspectedService;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089). PersonalData knows the organizations a contact may belong to.
- * Prospecting tells which of them the account prospects, in one call for all of them.
- */
 final readonly class ProspectingOrganizations implements ProspectedOrganizations
 {
     public function __construct(private WhichAreProspectedService $whichAreProspectedService)

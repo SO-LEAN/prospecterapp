@@ -14,9 +14,6 @@ use Prospecter\Core\PersonalData\Domain\Port\Readers;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089). PersonalData knows readers. Accounts publishes its members.
- */
 final readonly class AccountsReaders implements Readers
 {
     public function __construct(private ViewMembersService $viewMembersService)

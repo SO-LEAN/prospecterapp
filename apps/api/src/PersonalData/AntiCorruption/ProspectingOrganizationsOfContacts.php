@@ -13,10 +13,6 @@ use Prospecter\Core\Prospecting\Contract\Service\WhichOrganizationsNameTheseCont
 use Prospecter\Core\Prospecting\Contract\Service\WhichOrganizationsNameTheseContacts\WhichOrganizationsNameTheseContactsService;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089). PersonalData compares a contact with the other contacts of their
- * organizations. Prospecting tells which organizations name the contacts, in one call for all of them.
- */
 final readonly class ProspectingOrganizationsOfContacts implements OrganizationsOfContacts
 {
     public function __construct(private WhichOrganizationsNameTheseContactsService $whichOrganizationsNameTheseContactsService)

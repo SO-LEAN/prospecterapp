@@ -13,10 +13,6 @@ use Prospecter\Core\PersonalData\Domain\Port\Bookers;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Contact\PhoneNumber;
 
-/**
- * Anticorruption layer (ADR 0045, 0089). PersonalData learns from Booking who booked an appointment. It asks
- * Booking about a set of one appointment.
- */
 final readonly class BookingBookers implements Bookers
 {
     public function __construct(private ViewAppointmentsService $viewAppointmentsService)
