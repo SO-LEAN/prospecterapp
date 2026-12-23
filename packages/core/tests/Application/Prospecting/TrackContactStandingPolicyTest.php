@@ -68,6 +68,9 @@ final class TrackContactStandingPolicyTest extends TestCase
     {
         $changed = new InterlocutorsOfOpenOpportunitiesChanged(new AccountId(self::ACCOUNT), new OrganizationId(self::ORGANIZATION), [new ContactId(self::ADA), new ContactId(self::GRACE)], new \DateTimeImmutable(self::AT));
 
-        $this->assertSame([self::ADA, self::GRACE], array_keys(new TrackContactStandingPolicy()($changed)));
+        $this->assertEquals([
+            self::ADA => new TrackContactFollowUp(accountId: self::ACCOUNT, contactId: self::ADA, exchangeId: null, executedAt: new \DateTimeImmutable(self::AT)),
+            self::GRACE => new TrackContactFollowUp(accountId: self::ACCOUNT, contactId: self::GRACE, exchangeId: null, executedAt: new \DateTimeImmutable(self::AT)),
+        ], new TrackContactStandingPolicy()($changed));
     }
 }

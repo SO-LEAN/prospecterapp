@@ -72,8 +72,13 @@ final class TemperatureTest extends TestCase
         $this->assertEquals([null, new \DateTimeImmutable('2026-09-01 00:00')], [$period?->since, $period?->before]);
     }
 
-    public function testNoConversationGivesHotOrNone(): void
+    public function testNoConversationGivesHot(): void
     {
-        $this->assertSame([null, null], [Temperature::Hot->conversationsAt(new \DateTimeImmutable(self::READING)), Temperature::None->conversationsAt(new \DateTimeImmutable(self::READING))]);
+        $this->assertNull(Temperature::Hot->conversationsAt(new \DateTimeImmutable(self::READING)));
+    }
+
+    public function testNoConversationGivesNone(): void
+    {
+        $this->assertNull(Temperature::None->conversationsAt(new \DateTimeImmutable(self::READING)));
     }
 }
