@@ -16,7 +16,6 @@ type Props = {
   onOpen: (id: string) => void
 }
 
-/** The closed opportunities, the last closed first, and the button that shows the next ones while there are more. */
 export function ClosedOpportunityList({ history, filters, onOpen }: Props) {
   const { t } = useTranslation()
   const { opportunities, more } = useWholeHistory(history, filters)
@@ -39,7 +38,6 @@ export function ClosedOpportunityList({ history, filters, onOpen }: Props) {
   )
 }
 
-/** What a closed opportunity was, with whom, at what rate, and how and when it ended. */
 function ClosedOpportunity({ opportunity, onOpen }: { opportunity: Opportunity; onOpen: () => void }) {
   const { t } = useTranslation()
 
@@ -66,7 +64,6 @@ function ClosedOpportunity({ opportunity, onOpen }: { opportunity: Opportunity; 
   )
 }
 
-/** « Gagnée le sam. 10 oct. », or « Perdue le mar. 3 nov. » and why. */
 function Closing({ opportunity }: { opportunity: Opportunity }) {
   const { t } = useTranslation()
   if (!opportunity.outcome || !opportunity.closedAt) return null

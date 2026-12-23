@@ -4,10 +4,6 @@ import { Checkbox } from '@/shared/ui/checkbox'
 import { useLinkExchange, useUnlinkExchange } from '../mutations'
 import type { ExchangeOpportunity } from '../queries'
 
-/**
- * The opportunities of the exchange's organizations, each ticked while its timeline shows the exchange. Ticking one
- * links the exchange to it, unticking unlinks it, by the link the opportunity offers: an exchange may join several.
- */
 export function ExchangeOpportunities({ opportunities }: { opportunities: ExchangeOpportunity[] }) {
   const { t } = useTranslation()
   const title = useId()

@@ -24,21 +24,15 @@ import { type OpeningValues, openingFields, openingSchema } from '../schema'
 
 type Named = { id: string; name: string }
 
-/**
- * What the gesture proposes: the organizations to choose from, the first one by default, the interlocutor, and the
- * exchange the opportunity comes from.
- */
 export type Proposed = { organizations: Named[]; interlocutor?: Named; exchangeId?: string }
 
 type Props = {
-  /** The link that opens an opportunity, which the card or the exchange offers. */
   link: Link | undefined
   proposed: Proposed
   open: boolean
   onClose: () => void
 }
 
-/** Opens an opportunity at the discovery stage, named by the member, with what the gesture proposes. */
 export function OpenOpportunityDialog({ link, proposed, open, onClose }: Props) {
   const { t } = useTranslation()
 
@@ -59,7 +53,6 @@ export function OpenOpportunityDialog({ link, proposed, open, onClose }: Props) 
   )
 }
 
-/** An opportunity deals with an organization: a contact who belongs to none has none to propose. */
 function NoOrganization({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation()
 

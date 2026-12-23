@@ -8,7 +8,6 @@ import type { Opportunity } from './queries'
 type LossInput = components['schemas']['LossInput']
 export type LossReason = NonNullable<LossInput['reason']>
 
-/** The reasons a member gives for a loss, in the order the form offers them. */
 export const LOSS_REASONS = [
   'price',
   'timing',
@@ -19,7 +18,6 @@ export const LOSS_REASONS = [
 
 const MAX_COMMENT = 500
 
-/** Mirrors the API's `LossInput`: a known reason, and a comment of 500 characters at most, which may be left blank. */
 export const lossSchema = z.object({
   reason: z.enum(LOSS_REASONS, { error: () => i18n.t('refusals.lossWithoutReason') }),
   comment: text(MAX_COMMENT),
@@ -38,19 +36,16 @@ type Revised = Pick<
   'name' | 'endClient' | 'interlocutor' | 'dailyRate' | 'startsOn' | 'days' | 'notes'
 >
 
-/** Blank, or a whole number of days, one at least. */
 const days = z
   .string()
   .refine((value) => value === '' || (Number.isInteger(Number(value)) && Number(value) >= 1), {
     error: () => i18n.t('refusals.invalidDuration'),
   })
 
-/** Blank, or an amount in euros of one cent at least. */
 const euros = z.string().refine((value) => value === '' || Number(value) * CENTS_IN_A_EURO >= 1, {
   error: () => i18n.t('refusals.invalidDailyRate'),
 })
 
-/** The name the member gives an opportunity they open, and the organization they open it with. */
 export const openingSchema = z.object({
   name: z
     .string()
@@ -65,10 +60,6 @@ export const openingFields = ['name', 'organizationId'] as const
 
 const MAX_NOTES = 5000
 
-/**
- * Mirrors the API's `OpportunityRevisionInput` for what the form corrects: a name, a daily rate in euros, a start day,
- * a duration in days and notes of 5,000 characters at most. Each of them but the name is left blank to take it off.
- */
 export const revisionSchema = z.object({
   name: z
     .string()
@@ -84,7 +75,6 @@ export type RevisionValues = z.input<typeof revisionSchema>
 
 export const revisionFields = ['name', 'dailyRate', 'startsOn', 'days', 'notes'] as const
 
-/** The opportunity as it is, in the form's words: its daily rate in euros. */
 export const revisionOf = (opportunity: Revised): RevisionValues => ({
   name: opportunity.name,
   dailyRate: typeof opportunity.dailyRate === 'number' ? String(opportunity.dailyRate / CENTS_IN_A_EURO) : '',
@@ -96,8 +86,8 @@ export const revisionOf = (opportunity: Revised): RevisionValues => ({
 const numberOrNull = (value: string) => (value === '' ? null : Number(value))
 
 /**
- * The revision to send. The API takes off what a revision leaves out, so it sends back the end client and the
- * interlocutor the opportunity names.
+ * The API takes off what a revision leaves out, so the revision sends back the end client and the interlocutor the
+ * opportunity names.
  */
 export const toRevisionInput = (values: RevisionValues, opportunity: Revised): RevisionInput => ({
   name: values.name,

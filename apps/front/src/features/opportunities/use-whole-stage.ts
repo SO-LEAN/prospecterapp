@@ -3,10 +3,6 @@ import { useState } from 'react'
 import { nextSliceOf } from '@/shared/api/slices'
 import { type PipelineOpportunity, type PipelineStage, pipelineQuery } from './queries'
 
-/**
- * A stage's opportunities: its first slice, then each slice the member asked for after it, read from the pipeline
- * continued after the last one shown (ADR 0049). `more` asks for the next slice while the stage holds more.
- */
 export function useWholeStage(stage: PipelineStage): {
   opportunities: PipelineOpportunity[]
   more?: () => void

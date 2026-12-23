@@ -8,14 +8,9 @@ import { OpportunityTimeline } from './opportunity-sheet'
 
 type Props = {
   opportunities: ListedOpportunity[]
-  /** The gesture that opens another opportunity, when the card offers it. */
   action?: ReactNode
 }
 
-/**
- * An organization's or a contact's opportunities, open and closed, in the order the API gives them: each one's stage
- * or outcome, its daily rate and its timeline at a glance. Each one unfolds on its whole timeline.
- */
 export function OpportunitiesSection({ opportunities, action }: Props) {
   const { t } = useTranslation()
   const title = useId()
@@ -76,7 +71,6 @@ function OpportunityItem({ listed: { opportunity, via } }: { listed: ListedOppor
 
 const OUTCOME_MARKS = { won: 'bg-success', lost: 'bg-destructive' } as const
 
-/** A mark for each stage the opportunity entered, then one for its outcome once closed, named for screen readers. */
 function TimelineAtAGlance({ opportunity }: { opportunity: Opportunity }) {
   const { t } = useTranslation()
   const steps = [

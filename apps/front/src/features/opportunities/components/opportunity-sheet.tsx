@@ -25,7 +25,6 @@ import { type RevisionValues, revisionFields, revisionOf, revisionSchema, toRevi
 
 type Props = { id: string | undefined; onClose: () => void }
 
-/** The opportunity of a card opened from the pipeline: its deal, its engagement and its timeline, which it corrects. */
 export function OpportunitySheet({ id, onClose }: Props) {
   return (
     <Sheet open={id !== undefined} onOpenChange={(open) => !open && onClose()}>
@@ -126,7 +125,6 @@ function Deal({ opportunity, onCorrect }: { opportunity: Opportunity; onCorrect:
   )
 }
 
-/** The free text that keeps the opportunity's context, its lines as the member wrote them. */
 function Notes({ notes }: { notes: string }) {
   const { t } = useTranslation()
   const title = useId()
@@ -141,10 +139,6 @@ function Notes({ notes }: { notes: string }) {
   )
 }
 
-/**
- * Each stage the opportunity entered, in order, and when, then how it was closed, the exchange it came from and the
- * exchanges linked to it.
- */
 export function OpportunityTimeline({ opportunity }: { opportunity: Opportunity }) {
   const { t } = useTranslation()
   const title = useId()
@@ -183,7 +177,6 @@ export function OpportunityTimeline({ opportunity }: { opportunity: Opportunity 
   )
 }
 
-/** The exchanges linked to the opportunity, in the order they were linked, each one unlinked by its own link. */
 function LinkedExchanges({ exchanges }: { exchanges: Opportunity['exchanges'] }) {
   const { t } = useTranslation()
   const title = useId()
@@ -204,7 +197,6 @@ function LinkedExchanges({ exchanges }: { exchanges: Opportunity['exchanges'] })
   )
 }
 
-/** A linked exchange, named by its channel and its moment once read, while an organization still keeps it. */
 function LinkedExchange({ exchange }: { exchange: Opportunity['exchanges'][number] }) {
   const { t } = useTranslation()
   const { data: read } = useQuery({ ...exchangeQuery(exchange.id), retry: false })
@@ -235,7 +227,6 @@ function LinkedExchange({ exchange }: { exchange: Opportunity['exchanges'][numbe
   )
 }
 
-/** The exchange the opportunity was opened from, while an organization still keeps it. */
 function OpeningExchange({ id }: { id: string }) {
   const { t } = useTranslation()
   const { data: exchange } = useQuery({ ...exchangeQuery(id), retry: false })
@@ -249,7 +240,6 @@ function OpeningExchange({ id }: { id: string }) {
   )
 }
 
-/** Corrects the opportunity's name, engagement and notes. Its end client and its interlocutor stay as they are. */
 function CorrectionForm({ opportunity, onDone }: { opportunity: Opportunity; onDone: () => void }) {
   const { t } = useTranslation()
   const revise = useReviseOpportunity()

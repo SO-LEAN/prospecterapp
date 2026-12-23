@@ -8,10 +8,6 @@ import {
   opportunityHistoryQuery,
 } from './queries'
 
-/**
- * The history's closed opportunities: its first slice, then each slice the member asked for after it (ADR 0049).
- * `more` asks for the next slice while the history holds more. New filters start again from their first slice.
- */
 export function useWholeHistory(
   first: OpportunityHistory,
   filters: HistoryFilters,
