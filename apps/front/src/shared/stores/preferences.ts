@@ -8,17 +8,13 @@ export type Theme = 'light' | 'dark' | 'system'
 type PreferencesState = {
   theme: Theme
   sidebarCollapsed: boolean
-  /** The zones whose school holidays the calendar and the sales climate show. */
   schoolZones: SchoolZone[]
   setTheme: (theme: Theme) => void
   toggleSidebar: () => void
   setSchoolZones: (schoolZones: SchoolZone[]) => void
 }
 
-/**
- * The UI preferences that only the client knows, persisted in localStorage.
- * Server data never goes here: it belongs to TanStack Query.
- */
+/** Server data never goes here: it belongs to TanStack Query. */
 export const usePreferences = create<PreferencesState>()(
   persist(
     (set) => ({
@@ -44,7 +40,7 @@ function subscribeToSystemTheme(onChange: () => void) {
   return () => media.removeEventListener('change', onChange)
 }
 
-/** The theme currently displayed: `system` resolves to the OS preference. */
+/** `system` resolves to the OS preference. */
 export function useResolvedTheme(): 'light' | 'dark' {
   const theme = usePreferences((state) => state.theme)
   const systemIsDark = useSyncExternalStore(
@@ -55,7 +51,7 @@ export function useResolvedTheme(): 'light' | 'dark' {
   return theme === 'system' ? (systemIsDark ? 'dark' : 'light') : theme
 }
 
-/** The browser's bar color in each theme, the page's background. index.html holds the same values. */
+/** The page's background. index.html holds the same values. */
 const BROWSER_BAR = { light: '#f8fafc', dark: '#07141b' } as const
 
 function setMetaContent(name: string, content: string) {
@@ -65,10 +61,7 @@ function setMetaContent(name: string, content: string) {
   }
 }
 
-/**
- * Keeps the `dark` class on <html>, the native controls (`color-scheme`) and the browser's bar (`theme-color`) in sync
- * with the app's theme, not the system's. index.html sets the initial values.
- */
+/** Follows the app's theme, not the system's. index.html sets the initial values. */
 export function useThemeClass() {
   const resolved = useResolvedTheme()
 
