@@ -27,10 +27,6 @@ use Prospecter\Core\Booking\Domain\Rule\BookingSuspension;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * A booking page as its item keeps it (ADR 0048, 0148): its windows by day with their HH:MM times, the windows' time
- * zone, its slots' minutes, its inactive periods by their days, its channels, whether it is open, and its link's code.
- */
 final class BookingPageDocument
 {
     private const string FIELD = 'times';
@@ -57,9 +53,6 @@ final class BookingPageDocument
         ];
     }
 
-    /**
-     * Restores the page from its item's untyped document.
-     */
     public static function page(mixed $document): BookingPage
     {
         $document = Typed::document($document);
@@ -82,10 +75,6 @@ final class BookingPageDocument
         ]);
     }
 
-    /**
-     * The host's read model, without restoring the page (ADR 0088). It leaves out the periods that ended before the
-     * reading's day, and lists the others soonest first. Its item's document is untyped.
-     */
     public static function myPage(mixed $document, string $today, bool $calendarConnected): MyBookingPage
     {
         $document = Typed::document($document);
@@ -113,9 +102,6 @@ final class BookingPageDocument
         return new MyBookingPage(false, [], null, [], [], null, $calendarConnected, self::intents(false, false), false, SlotDuration::FifteenMinutes->value);
     }
 
-    /**
-     * The page as its public link needs it, read from its item's untyped document without restoring it (ADR 0088).
-     */
     public static function schedule(mixed $document): BookingSchedule
     {
         $document = Typed::document($document);

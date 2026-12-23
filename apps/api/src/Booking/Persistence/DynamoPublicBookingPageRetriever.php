@@ -10,9 +10,6 @@ use Prospecter\Core\Booking\Application\Port\PublicBookingPageRetriever;
 use Prospecter\Core\Booking\Application\PublicLink\ViewPublicBookingPage\BookingSchedule;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Finds the page that a code leads to: first the code's link to its host, then that host's page (ADR 0151).
- */
 final readonly class DynamoPublicBookingPageRetriever implements PublicBookingPageRetriever
 {
     public function __construct(#[Target] private Table $bookingTable)

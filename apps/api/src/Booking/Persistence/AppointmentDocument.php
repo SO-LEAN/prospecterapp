@@ -19,11 +19,6 @@ use Prospecter\Core\SharedKernel\Domain\Contact\PhoneNumber;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * An appointment as its items keep it (ADR 0048, 0164): its slot as a moment, with the host's time zone at booking
- * time and its minutes, and the booker as they described themselves. An item written before the appointments stored
- * their minutes reads as 15 minutes, the only duration then.
- */
 final class AppointmentDocument
 {
     /**
@@ -52,9 +47,6 @@ final class AppointmentDocument
         ];
     }
 
-    /**
-     * Restores the appointment from its item's untyped document.
-     */
     public static function appointment(mixed $document): Appointment
     {
         $document = Typed::document($document);
@@ -78,9 +70,6 @@ final class AppointmentDocument
         ]);
     }
 
-    /**
-     * Reads the appointment as the other contexts know it, from its item's untyped document, without restoring it.
-     */
     public static function response(mixed $document): AppointmentResponse
     {
         $document = Typed::document($document);
@@ -108,6 +97,8 @@ final class AppointmentDocument
     }
 
     /**
+     * An item written before the appointments stored their minutes reads as 15 minutes, the only duration then.
+     *
      * @param array<string, mixed> $document
      */
     private static function durationOf(array $document): SlotDuration

@@ -10,10 +10,6 @@ use Prospecter\Core\Booking\Contract\Service\ViewAppointments\AppointmentRespons
 use Prospecter\Core\Booking\Domain\Model\AppointmentId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the appointments, in one batch, from the items that `DynamoAppointmentRepository` writes. It does not restore
- * them (ADR 0088).
- */
 final readonly class DynamoAppointmentRetriever implements AppointmentRetriever
 {
     public function __construct(#[Target] private Table $bookingTable)

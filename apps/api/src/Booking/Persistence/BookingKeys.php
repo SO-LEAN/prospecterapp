@@ -4,15 +4,6 @@ declare(strict_types=1);
 
 namespace App\Booking\Persistence;
 
-/**
- * The keys of the Booking table's items. The repository writes them and the retrievers read them (ADR 0088, 0151):
- *
- * - a host's page, in its own partition;
- * - a code's link to its page, found by the code alone;
- * - a public route limiter's counts, by what the limiter limits (ADR 0153);
- * - an appointment, by its id (ADR 0164);
- * - the slot an appointment holds, in the partition of its host's slots, by the slot's start.
- */
 final class BookingKeys
 {
     public const string PAGE = 'BOOKING_PAGE';
