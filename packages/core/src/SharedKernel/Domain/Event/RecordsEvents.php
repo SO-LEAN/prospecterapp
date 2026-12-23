@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\SharedKernel\Domain\Event;
 
-/**
- * An aggregate's events (ReleasesEvents). Its intention methods record them. The use case releases them once it
- * saves the aggregate, then publishes them (ADR 0042, 0043).
- */
 trait RecordsEvents
 {
     /** @var list<DomainEvent> */

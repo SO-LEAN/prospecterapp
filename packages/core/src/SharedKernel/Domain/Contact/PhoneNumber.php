@@ -10,10 +10,7 @@ use libphonenumber\PhoneNumberType;
 use libphonenumber\PhoneNumberUtil;
 
 /**
- * A phone number in the form that the whole world dials (ADR 0072). It reads the French national format or the
- * international format. It keeps the number in E.164 (`+33388112233`) and writes it in the international format
- * (`+33 3 88 11 22 33`). A number has one value however it was typed, so that Prospecter recognizes a call by its
- * number.
+ * A number has one value however it was typed, so that Prospecter recognizes a call by its number (ADR 0072).
  */
 final readonly class PhoneNumber implements \Stringable
 {
@@ -49,8 +46,7 @@ final readonly class PhoneNumber implements \Stringable
     }
 
     /**
-     * A number saved before Prospecter checked the numbers, and that is not a valid number, is written as it was
-     * typed.
+     * A number saved before Prospecter checked the numbers may be invalid: it stays as it was typed.
      */
     public function international(): string
     {
@@ -64,9 +60,8 @@ final readonly class PhoneNumber implements \Stringable
     }
 
     /**
-     * A mobile receives text messages. A number saved before Prospecter checked the numbers is not a mobile. Neither
-     * is a number whose numbering plan does not tell a mobile from a landline (`FIXED_LINE_OR_MOBILE`, in North
-     * America).
+     * A number saved before Prospecter checked the numbers is not a mobile. Neither is a `FIXED_LINE_OR_MOBILE`
+     * number, whose numbering plan does not tell a mobile from a landline (North America).
      */
     #[\NoDiscard]
     public function isMobile(): bool

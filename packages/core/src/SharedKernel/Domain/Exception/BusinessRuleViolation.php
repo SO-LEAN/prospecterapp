@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\SharedKernel\Domain\Exception;
 
 /**
- * A business rule refuses the change. The refusal names the faulty field when there is one. It also gives what it
- * is about by name (the refused value, for example), so that a client can word it in its own language. A rule that
- * deserves its own wording gets its own class, which names the refusal (ADR 0073).
+ * ADR 0073.
  */
 class BusinessRuleViolation extends BusinessException
 {
@@ -22,7 +20,7 @@ class BusinessRuleViolation extends BusinessException
     }
 
     /**
-     * @param array<string, string> $context what the refusal is about, by name
+     * @param array<string, string> $context
      */
     public static function because(string $message, string $field = self::WHOLE, ?\Throwable $previous = null, array $context = []): static
     {

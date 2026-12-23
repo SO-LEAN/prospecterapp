@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\SharedKernel\Domain\Exception;
 
 /**
- * Another command changed the data since this command read it. Writing it would erase that change without its
- * author knowing. The author reads the data again before changing it (ADR 0181).
+ * Writing would erase another command's change without its author knowing (ADR 0181).
  */
 final class ChangedMeanwhile extends NotPossibleInItsState
 {

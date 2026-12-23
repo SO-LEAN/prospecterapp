@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\SharedKernel\Domain\Link;
 
-/**
- * A person's or an organization's links: each reference once, and a few at most. They are optional: a record may
- * have none.
- */
 final readonly class ExternalReferences
 {
     public const int MAX = 5;
@@ -35,7 +31,7 @@ final readonly class ExternalReferences
     }
 
     /**
-     * Keeps each reference once: the first one given wins.
+     * The first one given wins.
      *
      * @param list<ExternalReference> $references
      *
@@ -62,7 +58,7 @@ final readonly class ExternalReferences
     }
 
     /**
-     * The given references that these links do not hold, each once (ADR 0177).
+     * ADR 0177.
      *
      * @param list<ExternalReference> $given
      *
@@ -82,7 +78,7 @@ final readonly class ExternalReferences
     }
 
     /**
-     * The given references that these links do not hold, as many as there is room for beside them (ADR 0177).
+     * ADR 0177.
      *
      * @param list<ExternalReference> $given
      *
@@ -93,10 +89,6 @@ final readonly class ExternalReferences
         return array_slice($this->notHeldAmong($given), 0, self::MAX - count($this->references));
     }
 
-    /**
-     * Whether one of the links comes from this source. For example, a member reaches a person on LinkedIn through
-     * their profile there.
-     */
     public function hasOneOf(KnownSource $source): bool
     {
         return array_any($this->references, static fn (ExternalReference $reference): bool => $reference->source === $source->value);

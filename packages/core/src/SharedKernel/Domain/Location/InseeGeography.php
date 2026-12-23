@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Prospecter\Core\SharedKernel\Domain\Location;
 
 /**
- * France's municipalities, departments, regions and attraction areas of 50,000 inhabitants or more (INSEE zoning AAV
- * 2020), read from the tables generated from INSEE data (`data/insee-geography.php`, ADR 0142). An address whose
- * country is given and is not French lies in no French municipality, whatever the geocoder found. A municipality
- * outside a big area, or more recent than the tables, lies in no area.
+ * INSEE's attraction areas of 50,000 inhabitants or more, zoning AAV 2020 (ADR 0142). An address whose country is
+ * given and is not French lies in no French municipality, whatever the geocoder found.
  */
 final class InseeGeography
 {
@@ -18,13 +16,9 @@ final class InseeGeography
     private const int OVERSEAS_DEPARTMENT_LENGTH = 3;
     private const string TABLES = __DIR__.'/../../../../data/insee-geography.php';
 
-    /** @var array{areas: array<string>, municipalities: array<string>, departments: array<string>, regions: array<string>}|null read once */
+    /** @var array{areas: array<string>, municipalities: array<string>, departments: array<string>, regions: array<string>}|null */
     private static ?array $tables = null;
 
-    /**
-     * The French municipality the INSEE code names. None abroad, without a code, or for a code whose department the
-     * tables don't know.
-     */
     #[\NoDiscard]
     public static function municipality(?string $municipalityCode, ?string $country): ?FrenchMunicipality
     {
@@ -45,7 +39,7 @@ final class InseeGeography
     }
 
     /**
-     * @return array<string> the attraction areas' names
+     * @return array<string>
      */
     #[\NoDiscard]
     public static function areas(): array
@@ -54,7 +48,7 @@ final class InseeGeography
     }
 
     /**
-     * @return array<string> the regions' names
+     * @return array<string>
      */
     #[\NoDiscard]
     public static function regions(): array
@@ -94,7 +88,7 @@ final class InseeGeography
     }
 
     /**
-     * @return array<string> by code
+     * @return array<string>
      */
     private static function labels(mixed $tables, string $table): array
     {

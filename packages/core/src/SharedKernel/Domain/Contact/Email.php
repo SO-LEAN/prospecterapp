@@ -24,9 +24,6 @@ final readonly class Email implements \Stringable
         return null === $value || '' === $value ? null : new self($value);
     }
 
-    /**
-     * The mailbox's domain, after the @.
-     */
     public function domain(): string
     {
         return substr($this->value, strrpos($this->value, '@') + 1);

@@ -4,12 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\SharedKernel\Domain\Link;
 
-/**
- * A link to a person's or an organization's page on an outside tool (LinkedIn, Malt, a directory). Its source and
- * its identifier recognize it: the identifier names the person or the organization on that tool, in one form,
- * however the link was pasted. The pasted address opens it. For a tool that Prospecter does not know, the source is
- * the address's host, and the identifier is the address in one form.
- */
 final readonly class ExternalReference
 {
     private const string FIELD = 'links';
@@ -40,17 +34,13 @@ final readonly class ExternalReference
         return self::ofAnUnknownSource($bare, $opened);
     }
 
-    /**
-     * A reference as Prospecter recognized it when it was saved, whatever today's sources say about its address.
-     */
     public static function restored(string $source, string $identifier, string $address): self
     {
         return new self($source, $identifier, $address);
     }
 
     /**
-     * The reference that its address gives today: a source that became known takes over its host's links. When
-     * today's rules refuse the address, the reference stays as it is, so that a saved reference keeps its value.
+     * When today's rules refuse the address, the reference stays as it is, so that a saved reference keeps its value.
      */
     public function recognizedAgain(Designated $designated): self
     {
@@ -61,9 +51,6 @@ final readonly class ExternalReference
         }
     }
 
-    /**
-     * The reference's source and identifier, which recognize it whatever its address.
-     */
     public function key(): string
     {
         return sprintf('%s#%s', $this->source, $this->identifier);

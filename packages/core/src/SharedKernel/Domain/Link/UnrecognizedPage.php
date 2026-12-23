@@ -7,8 +7,7 @@ namespace Prospecter\Core\SharedKernel\Domain\Link;
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
 
 /**
- * The address is on a known source's site but is not one of the pages that Prospecter recognizes there (a school's
- * page or a showcase page on LinkedIn, a search). It points to no person and no organization.
+ * A school's page or a showcase page on LinkedIn, a search: it points to no person and no organization.
  */
 final class UnrecognizedPage extends BusinessRuleViolation
 {
