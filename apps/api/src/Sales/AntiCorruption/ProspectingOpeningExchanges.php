@@ -14,9 +14,6 @@ use Prospecter\Core\Sales\Domain\Model\OrganizationId;
 use Prospecter\Core\Sales\Domain\Port\OpeningExchanges;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089, 0263): Prospecting's `ViewHeldExchangesService`, asked about a set of one.
- */
 final readonly class ProspectingOpeningExchanges implements OpeningExchanges
 {
     public function __construct(private ViewHeldExchangesService $viewHeldExchangesService)

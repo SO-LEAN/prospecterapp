@@ -12,10 +12,6 @@ use Prospecter\Core\Sales\Domain\Port\Sellers;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089, 0263). Sales learns from Accounts the account of a member who sells. It asks
- * about a set of one.
- */
 final readonly class AccountsSellers implements Sellers
 {
     public function __construct(private ViewMembersService $viewMembersService)

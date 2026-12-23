@@ -11,10 +11,6 @@ use Prospecter\Core\Sales\Domain\Model\OrganizationId;
 use Prospecter\Core\Sales\Domain\Port\DealOrganizations;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089, 0263). Sales asks Prospecting which of the organizations an opportunity names
- * the account prospects, in one call.
- */
 final readonly class ProspectingDealOrganizations implements DealOrganizations
 {
     public function __construct(private WhichAreProspectedService $whichAreProspectedService)
