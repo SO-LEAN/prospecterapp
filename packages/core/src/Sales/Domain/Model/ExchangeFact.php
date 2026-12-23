@@ -6,10 +6,6 @@ namespace Prospecter\Core\Sales\Domain\Model;
 
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * What Prospecting last published about an exchange, kept as Sales' own fact (ADR 0217). The facts arrive in any
- * order, and an erasure comes at revision 0.
- */
 final readonly class ExchangeFact
 {
     private const string CANCELLED = 'cancelled';

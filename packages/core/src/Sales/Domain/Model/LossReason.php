@@ -6,9 +6,6 @@ namespace Prospecter\Core\Sales\Domain\Model;
 
 use Prospecter\Core\Sales\Domain\Exception\LossWithoutReason;
 
-/**
- * Why an opportunity was lost.
- */
 enum LossReason: string
 {
     case Price = 'price';

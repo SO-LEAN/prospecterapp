@@ -7,9 +7,6 @@ namespace Prospecter\Core\Sales\Domain\Model;
 use Prospecter\Core\Sales\Domain\Exception\InvalidDailyRate;
 use Prospecter\Core\Sales\Domain\Exception\InvalidDuration;
 
-/**
- * What an opportunity would engage: a daily rate in euro cents, a start date and a duration in days, each optional.
- */
 final readonly class Engagement
 {
     private function __construct(
