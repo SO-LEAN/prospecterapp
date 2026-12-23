@@ -10,17 +10,13 @@ use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
 use Prospecter\Core\SharedKernel\Domain\Link\Designated;
 use Prospecter\Core\SharedKernel\Domain\Link\ExternalReference;
 
-/**
- * What designates one contact in their account, among the clues given about them: their links, their emails and their
- * mobiles. A landline is no key, because a whole organization shares it. A clue that is not a valid key of its kind
- * designates nobody.
- */
+/** A landline is no key: a whole organization shares it (ADR 0173). */
 final readonly class PersonKeys
 {
     /**
      * @param list<ExternalReference> $references
      * @param list<Email>             $emails
-     * @param list<PhoneNumber>       $phoneNumbers the mobiles
+     * @param list<PhoneNumber>       $phoneNumbers mobiles only
      */
     private function __construct(
         public array $references,

@@ -6,19 +6,13 @@ namespace Prospecter\Core\PersonalData\Domain\Model;
 
 use Prospecter\Core\SharedKernel\Domain\Search\SearchKey;
 
-/**
- * What two contacts who resemble each other share. They may be the same person, logged twice.
- */
 final readonly class PersonResemblanceKey implements \Stringable
 {
     private function __construct(public string $value)
     {
     }
 
-    /**
-     * Their first name and last name, without case, accents or spaces. It is null without both names, because a last
-     * name alone resembles too many people.
-     */
+    /** Null without both names: a last name alone resembles too many people (ADR 0170). */
     #[\NoDiscard]
     public static function of(PersonName $name): ?self
     {

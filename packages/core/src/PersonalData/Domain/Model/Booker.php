@@ -8,9 +8,6 @@ use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Contact\PhoneNumber;
 
-/**
- * A person who booked an appointment with a host, as they described themselves.
- */
 final readonly class Booker
 {
     public function __construct(

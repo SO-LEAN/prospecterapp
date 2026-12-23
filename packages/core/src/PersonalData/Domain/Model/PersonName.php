@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\PersonalData\Domain\Model;
 
-/**
- * A person's first name and last name, as they are written. The spaces at their ends are removed, and one space
- * separates their words. A part made of nothing but spaces is absent.
- */
 final readonly class PersonName
 {
     public ?string $firstName;
