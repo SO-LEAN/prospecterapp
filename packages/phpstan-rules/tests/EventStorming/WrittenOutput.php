@@ -8,9 +8,6 @@ use PHPStan\Command\Output;
 use PHPStan\Command\OutputStyle;
 
 /**
- * The console the formatter writes on, which keeps what it wrote: the raw document, and the lines that say why there
- * is none.
- *
  * @phpstan-ignore phpstanApi.interface (the formatter takes this console, and the test reads what it wrote)
  */
 final class WrittenOutput implements Output

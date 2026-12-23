@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\PHPStan\EventStorming;
 
 /**
- * A port that only identifies the actor stands on no wall: what reads a published service through it leads to the
- * actor of the first use case that asks it instead. The member's AI is a badge, which a link never shows.
+ * A port that only identifies the actor stands on no wall (ADR 0230).
  */
 final readonly class ActorLandings
 {

@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\PHPStan\EventStorming;
 
-/**
- * Gives each view of a context its own label. When several views of a context share a label, each one takes its
- * query's name instead, on every wall. A post-it on another wall that leads to one of them uses that name too. Views
- * that still share a label fail the generation.
- */
 final readonly class ReadModelLabels
 {
     /**

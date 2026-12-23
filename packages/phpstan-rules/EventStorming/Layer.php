@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\PHPStan\EventStorming;
 
-/**
- * A layer of a context the calls are followed through, and what they look for there: the application reaches the
- * intentions of the aggregates, the domain reaches the events they record.
- */
 enum Layer: string
 {
     case Application = 'Application';

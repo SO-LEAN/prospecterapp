@@ -11,8 +11,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
 /**
- * Hands the facts its collectors read of the whole code to the event storming's error formatter, as the metadata of
- * a single error: an analysis of PHPStan reports nothing else.
+ * An analysis of PHPStan reports nothing but errors: the facts travel as the metadata of a single error.
  *
  * @implements Rule<CollectedDataNode>
  */

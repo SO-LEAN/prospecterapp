@@ -27,10 +27,6 @@ use PHPStan\Collectors\Collector;
 use PHPStan\Node\InClassMethodNode;
 
 /**
- * Reads, in each method, the lines that run only under a condition. A lone condition: a branch without an
- * alternative, a loop, a closure, the right side of a logical operator, and whatever follows an early return. An
- * exclusive choice: the arms of a match, and the branches of an if or a ternary that has an else.
- *
  * @implements Collector<InClassMethodNode, array{class: string, method: string, spans: list<array{int, int}>, arms: list<array{int, int, int, int}>}>
  */
 final readonly class ConditionalLinesCollector implements Collector

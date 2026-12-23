@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\PHPStan\EventStorming;
 
 /**
- * A post-it of another wall a post-it leads to: its context and its slug on that wall. A class of the delivery stands
- * on no wall, and has only its name.
+ * A class of the delivery stands on no wall, and has only its name.
  */
 final readonly class Elsewhere implements \JsonSerializable
 {

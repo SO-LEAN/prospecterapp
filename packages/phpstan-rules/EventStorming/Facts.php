@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\PHPStan\EventStorming;
 
-/**
- * Everything the analysis read in the code: its classes and their calls.
- */
 final readonly class Facts
 {
     private const string SHARED_KERNEL = 'SharedKernel';

@@ -52,7 +52,6 @@ final class EventStormingFactsRuleTest extends RuleTestCase
 {
     private const string FIXTURES = __DIR__.'/Fixtures/src';
 
-    /** The folder of each namespace of the fixture's context and of its delivery. */
     private const array SHOP = ['Prospecter\\Core\\Shop\\' => self::FIXTURES.'/Shop', 'App\\Shop\\' => self::FIXTURES.'/App/Shop'];
 
     private const string ADD_ITEM = AddItem::class;

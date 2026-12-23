@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\PHPStan\EventStorming;
 
-/**
- * The event storming of one context, as the code tells it.
- */
 final readonly class Model implements \JsonSerializable
 {
     /**

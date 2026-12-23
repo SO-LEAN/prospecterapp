@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\PHPStan\EventStorming;
 
 /**
- * One arm of an exclusive choice: of a match, or of an if or a ternary that has an else. Two arms of the same
- * choice never run together.
+ * Two arms of the same choice never run together.
  */
 final readonly class Arm implements \JsonSerializable
 {
