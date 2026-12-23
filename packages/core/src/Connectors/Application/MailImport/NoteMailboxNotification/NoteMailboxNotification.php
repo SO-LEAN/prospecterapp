@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\Connectors\Application\MailImport\NoteMailboxNotification;
 
 /**
- * The mailbox of one of the account's members notified Prospecter of a change, through the account's topic. The
- * notification says where the mailbox history stands now (ADR 0154). No member sends it: the provider pushed it.
+ * No member sends it: the provider pushes it through the account's topic (ADR 0154).
  */
 final readonly class NoteMailboxNotification
 {

@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Connectors\Application\MailImport\ViewMailCatchUpIntents;
 
-/**
- * Whether I may reimport the e-mails that my mailbox exchanged with a contact, or with an organization itself. This
- * query reads no e-mail. The card offers the reimport only when it is possible.
- */
 final readonly class ViewMailCatchUpIntents
 {
     private function __construct(

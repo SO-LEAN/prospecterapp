@@ -27,9 +27,6 @@ final readonly class RenewMailWatchHandler implements CommandHandler
     ) {
     }
 
-    /**
-     * Nothing is renewed for a member who is no longer connected, or whose account lost its client.
-     */
     public function __invoke(RenewMailWatch $command): void
     {
         $member = new MemberId($command->memberId);
