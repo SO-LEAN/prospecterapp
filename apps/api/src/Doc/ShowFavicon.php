@@ -9,8 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * The icon that browsers ask for on the API's pages (its doc). It is the SPA's icon, copied in `public/favicon.svg`. So
- * the API answers no 404 on each page view, since its function serves no static file.
+ * The API's function serves no static file: without this icon, each page view of its doc would answer a 404.
  */
 final readonly class ShowFavicon
 {

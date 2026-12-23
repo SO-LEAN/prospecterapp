@@ -8,9 +8,7 @@ use App\SignIn\Credentials;
 use App\SignIn\SuperAdministrators;
 
 /**
- * What the demonstration members sign in with (`make db`, the API tests): their login email and the password
- * `password`, under DemoData's member ids. The demonstration's super administrator belongs to the user pool's group
- * (ADR 0262).
+ * The demonstration's super administrator belongs to the user pool's group (ADR 0262).
  */
 final readonly class DemoCredentials
 {
