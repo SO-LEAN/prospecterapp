@@ -14,8 +14,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * When the worker keeps the same fact meanwhile and cancels the write, the rebuild starts again, three times at most.
- * The facts replace each other by revision, so nothing waits (ADR 0141).
+ * The facts replace each other by revision, so a conflict starts the rebuild again without waiting (ADR 0141).
  */
 #[AsCommand(name: 'app:sales:exchange-facts:rebuild', description: 'Keep each exchange\'s fact in Sales again, as Prospecting gives it, for every account or for one')]
 final readonly class RebuildExchangeFactsCommand
