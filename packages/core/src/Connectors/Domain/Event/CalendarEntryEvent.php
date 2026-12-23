@@ -10,8 +10,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * What happened to an exchange's push into its holder's calendar. It names the member who asked for it, and nobody when
- * the push reacts to another context's facts (ADR 0231).
+ * The actor is null when the push reacts to another context's facts (ADR 0231).
  *
  * @extends DomainEvent<MemberId|null>
  */

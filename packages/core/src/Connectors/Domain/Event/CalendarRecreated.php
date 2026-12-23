@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\Connectors\Domain\Event;
 
 /**
- * The member's calendar « Prospecter » was created again, because the provider answered that the former one was gone.
+ * The provider answered that the former calendar was gone (ADR 0127).
  */
 final readonly class CalendarRecreated extends ConnectionEvent
 {

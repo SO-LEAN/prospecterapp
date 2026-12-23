@@ -8,8 +8,7 @@ use Prospecter\Core\SharedKernel\Domain\Event\DomainEvent;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * Something that happened to an account's client at a provider. The account is its subject, because an account has
- * one client per provider.
+ * The account is the subject, because an account has one client per provider (ADR 0125).
  */
 abstract readonly class ClientEvent extends DomainEvent
 {
