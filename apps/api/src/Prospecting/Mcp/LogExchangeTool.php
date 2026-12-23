@@ -18,9 +18,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Exchange\LogExchange\LogExchange;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * `POST /api/contacts/{id}/exchanges`, for an AI. The AI logs each exchange it reads, once (ADR 0163, 0166).
- */
 #[Adapts('api_contacts_note_exchange')]
 final readonly class LogExchangeTool
 {

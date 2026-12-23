@@ -14,9 +14,6 @@ use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\Propose
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * `GET /api/contacts/{id}/meeting-place`, for an AI (ADR 0163).
- */
 #[Adapts('api_contacts_meeting_place')]
 final readonly class ProposeMeetingPlaceTool
 {

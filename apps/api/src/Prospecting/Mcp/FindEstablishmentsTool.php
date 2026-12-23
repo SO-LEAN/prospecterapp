@@ -16,9 +16,6 @@ use Prospecter\Core\Prospecting\Application\Organization\FindEstablishments\Find
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * `GET /api/establishments`, for an AI (ADR 0163).
- */
 #[Adapts('api_establishments_find')]
 final readonly class FindEstablishmentsTool
 {

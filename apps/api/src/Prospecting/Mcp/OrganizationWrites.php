@@ -15,12 +15,6 @@ use App\Shared\Mcp\ToolResults;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * What every tool that writes an organization does in place of its controller (ADR 0163). It reads the route's
- * organization. It refuses the member unless they are a prospector with access to it and pass the controller's
- * other attributes. It then checks the endpoint's input, dispatches its command, and returns the organization as
- * the screen reads it afterwards.
- */
 final readonly class OrganizationWrites
 {
     public function __construct(
@@ -51,8 +45,6 @@ final readonly class OrganizationWrites
     }
 
     /**
-     * Does the same as write() for an endpoint without an input.
-     *
      * @param \Closure(OrganizationSheet, string, \DateTimeImmutable): object $command builds the endpoint's command for the organization, by the member, at this moment
      *
      * @return array<string, mixed>
@@ -65,9 +57,6 @@ final readonly class OrganizationWrites
     }
 
     /**
-     * Like write(), but the change applies only to the organization's revision that the AI read, when the AI gives
-     * one (ADR 0187).
-     *
      * @template TInput of object
      *
      * @param TInput                                                                  $input   the endpoint's input
@@ -92,9 +81,6 @@ final readonly class OrganizationWrites
         return $this->results->of($this->organizationReader->read($organization->id));
     }
 
-    /**
-     * Reads the route's organization. Refuses the member unless the endpoint lets them write it.
-     */
     public function writable(string $id, string ...$attributes): OrganizationSheet
     {
         $organization = $this->organizations->read($id);

@@ -16,9 +16,6 @@ use Prospecter\Core\Prospecting\Application\Organization\CompareWithDirectory\Co
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * `GET /api/organizations/{id}/directory-comparison`, for an AI (ADR 0163).
- */
 #[Adapts('api_organizations_directory_comparison')]
 final readonly class CompareWithDirectoryTool
 {

@@ -11,9 +11,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Organization\ChangeContactDetails\ChangeContactDetails;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 
-/**
- * `PATCH /api/organizations/{id}/contact-details`, for an AI (ADR 0163).
- */
 #[Adapts('api_organizations_change_contact_details')]
 final readonly class ChangeContactDetailsTool
 {

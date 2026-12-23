@@ -15,8 +15,7 @@ use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Symfony\Component\HttpFoundation\File\File;
 
 /**
- * `POST /api/organizations/{id}/logo`, for an AI (ADR 0163). The AI gives the image's web address, and
- * Prospecter downloads the image. The screen sends the file instead (ADR 0168).
+ * The AI gives the image's web address, and Prospecter downloads the image (ADR 0168).
  */
 #[Adapts('api_organizations_change_logo')]
 final readonly class ChangeLogoTool

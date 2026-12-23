@@ -19,9 +19,6 @@ use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * `POST /api/organizations`, for an AI (ADR 0163).
- */
 #[Adapts('api_organizations_start_prospecting')]
 final readonly class StartProspectingTool
 {

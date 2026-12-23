@@ -23,11 +23,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * `POST /api/campaigns/{id}/recipients/{contactId}/exchanges`, for an AI that leads a campaign. The AI logs each
- * message it sent itself, once (ADR 0163, 0166). As for the endpoint, the core asks Campaigns for the campaign
- * (ADR 0145).
- */
 #[Adapts('api_campaigns_note_exchange')]
 final readonly class LogCampaignExchangeTool
 {
@@ -95,10 +90,6 @@ final readonly class LogCampaignExchangeTool
         ))));
     }
 
-    /**
-     * The exchange that the sending was logged as: the one just logged, or the one logged first that joined the
-     * campaign (ADR 0195).
-     */
     private function exchangeNotedFor(SendingNoted $sending): ?string
     {
         $kept = new KeptSendingNoted();

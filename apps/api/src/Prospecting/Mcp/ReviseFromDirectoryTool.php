@@ -12,9 +12,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Organization\ReviseFromDirectory\ReviseFromDirectory;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 
-/**
- * `POST /api/organizations/{id}/directory-revision`, for an AI (ADR 0163).
- */
 #[Adapts('api_organizations_revise_from_directory')]
 final readonly class ReviseFromDirectoryTool
 {
