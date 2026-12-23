@@ -14,9 +14,8 @@ use Symfony\Component\Security\Http\EntryPoint\AuthenticationEntryPointInterface
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
 /**
- * API calls without a valid access token get a problem+json 401, like every other API error. A refused token's
- * challenge says it is invalid (RFC 6750), and a removed member's 401 says why (ADR 0075). A person whose sign-up is
- * refused gets a 403 that says so (ADR 0262).
+ * A refused token's challenge says it is invalid (RFC 6750). A removed member's 401 says why (ADR 0075), and a
+ * refused sign-up gets a 403 that says so (ADR 0262).
  */
 final readonly class ApiAuthenticationEntryPoint implements AuthenticationEntryPointInterface, AuthenticationFailureHandlerInterface
 {

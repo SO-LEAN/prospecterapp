@@ -21,9 +21,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Loads the member that an access token names (its subject is the member id), as Symfony security sees them. A member
- * of the user pool's group `super_administrators` also holds the super administrator's role. When a token names a
- * refused sign-up instead of a member, or a removed member, the API says so (ADR 0262, 0075).
+ * A member of the user pool's group `super_administrators` also holds the super administrator's role (ADR 0262).
  *
  * @implements AttributesBasedUserProviderInterface<User>
  */
