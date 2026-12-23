@@ -11,10 +11,6 @@ use App\Shared\Links;
 use Prospecter\Core\Connectors\Application\Calendar\ExchangeSync;
 use Prospecter\Core\Connectors\Application\Calendar\ViewExchangeSync\ViewExchangeSyncOutput;
 
-/**
- * Presents an exchange's push state as the API shows it. It is built for each call (ADR 0085). The exchange can be
- * pushed again only once the provider refused it.
- */
 final class ExchangeSyncResourcePresenter implements ViewExchangeSyncOutput
 {
     private const string FAILED = 'failed';
