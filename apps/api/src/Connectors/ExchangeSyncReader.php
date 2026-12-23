@@ -11,10 +11,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads an exchange's push state in my calendar, as the API shows it. A command returns nothing, so a controller
- * calls this reader after the command to answer with the fresh resource.
- */
 final readonly class ExchangeSyncReader
 {
     public function __construct(

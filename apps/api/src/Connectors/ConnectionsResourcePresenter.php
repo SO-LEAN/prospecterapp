@@ -17,15 +17,10 @@ use Prospecter\Core\Connectors\Application\Connection\MyConnection;
 use Prospecter\Core\Connectors\Application\Connection\MyConnections;
 use Prospecter\Core\Connectors\Application\Connection\ViewMyConnections\ViewMyConnectionsOutput;
 
-/**
- * Presents my connections as the API shows them. It is built for each call (ADR 0085). Google is connected or
- * reconnected only while it is offered. My e-mail import is offered while the account has a Gmail topic and I may
- * manage personal data. That is the role that the import's controller requires (ADR 0081, 0154).
- */
 final class ConnectionsResourcePresenter implements ViewMyConnectionsOutput
 {
     private const string GOOGLE = 'google';
-    /** the role that the controller of the account's client requires (ADR 0081, 0125) */
+    /** only an administrator configures the account's client (ADR 0081, 0125) */
     private const string CLIENT_OF_THE_ACCOUNT_ROLE = 'ROLE_ADMIN';
     private const string ACTIVE = 'active';
     private const string OFF = 'off';

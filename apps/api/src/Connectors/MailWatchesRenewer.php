@@ -12,11 +12,6 @@ use Prospecter\Core\Connectors\Application\Port\MailImportsRetriever;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * Renews the mailbox watch of each active e-mail import, in every account (ADR 0154). An instance's daily schedule
- * runs it, and so does the console. Each renewal is a command of its own. When the provider refuses a renewal, it
- * leaves the import to reconnect.
- */
 #[WithMonologChannel('mailbox')]
 final readonly class MailWatchesRenewer implements ScheduledTask
 {
@@ -41,9 +36,8 @@ final readonly class MailWatchesRenewer implements ScheduledTask
     }
 
     /**
-     * A failing renewal is logged, and the others go on. It may fail because Google fails, or because its account's
-     * topic refuses Gmail. No schedule retries it. The import stays active and is renewed the next day, before its week
-     * ends.
+     * A failing renewal does not stop the others. No schedule retries it: the import stays active, and the next day's
+     * renewal comes before the watch's week ends.
      *
      * @return array{renewed: int, failed: int}
      */
