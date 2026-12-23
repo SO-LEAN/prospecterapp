@@ -7,9 +7,6 @@ namespace Prospecter\Core\Connectors\Application\Connection;
 use Prospecter\Core\Connectors\Domain\Model\ConnectionState;
 use Prospecter\Core\Connectors\Domain\Rule\LiveConnection;
 
-/**
- * Each asked member's connection state at a provider, in the order asked. A member without a connection is left out.
- */
 final readonly class MemberConnectionStates
 {
     /**
@@ -20,7 +17,7 @@ final readonly class MemberConnectionStates
     }
 
     /**
-     * @return list<string> the ids of the members whose connection is live (`LiveConnection`), in the order asked
+     * @return list<string> the live members' ids, in the order asked
      */
     public function live(): array
     {

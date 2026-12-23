@@ -14,10 +14,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Nothing can be asked of a provider when the account has no client there. Then the connection stays as it was last
- * seen. Without a connection at the provider, there is nothing to check.
- */
 final readonly class CheckMyConnectionHandler implements CommandHandler
 {
     use PublishesEvents;

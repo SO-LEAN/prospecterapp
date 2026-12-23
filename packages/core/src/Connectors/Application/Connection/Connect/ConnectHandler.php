@@ -80,9 +80,8 @@ final readonly class ConnectHandler implements CommandHandler
     }
 
     /**
-     * The e-mail import starts once the member granted the mailbox access that they asked for, while the account still
-     * has its topic. When the member unticked the mailbox on the consent screen, nothing is imported. The calendar is
-     * connected all the same.
+     * The member may untick the mailbox on the provider's consent screen. Then the calendar is connected without the
+     * e-mail import.
      */
     private function importTheMailWhenGranted(Connection $connection, ProviderClient $client, PendingAuthorization $authorization, Grant $grant, \DateTimeImmutable $at): void
     {

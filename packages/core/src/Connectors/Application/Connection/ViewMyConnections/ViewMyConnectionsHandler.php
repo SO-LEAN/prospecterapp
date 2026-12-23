@@ -9,10 +9,6 @@ use Prospecter\Core\Connectors\Domain\Service\Members;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * My connections, with how many of my upcoming exchanges are synced and how many failed. Also the providers offered
- * to me: the ones that a client of my account serves.
- */
 final readonly class ViewMyConnectionsHandler implements QueryHandler
 {
     public function __construct(

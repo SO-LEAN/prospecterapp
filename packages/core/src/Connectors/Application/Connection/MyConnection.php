@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Prospecter\Core\Connectors\Application\Connection;
 
 /**
- * One of my connections, as I see it. It holds the provider (`google`), its state (`connected`, `toReconnect`), and
- * the account connected there and since when. It counts my upcoming exchanges that are synced there, and those that
- * failed (ADR 0133). It also says where my e-mail import stands (`off`, `active`, `toReconnect`), and when my mailbox
- * last notified it (ADR 0154).
+ * The provider is `google`. The state is `connected` or `toReconnect`. The e-mail import is `off`, `active` or
+ * `toReconnect` (ADR 0133, 0154).
  */
 final readonly class MyConnection
 {

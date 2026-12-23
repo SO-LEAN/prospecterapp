@@ -6,9 +6,6 @@ namespace Prospecter\Core\Connectors\Application\Connection;
 
 use Prospecter\Core\Connectors\Application\AccountClient;
 
-/**
- * My connections, and the providers offered to me: the ones that a client of my account serves.
- */
 final readonly class MyConnections
 {
     /**
