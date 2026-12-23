@@ -17,9 +17,6 @@ use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Opens the account as `OpenAccount` does, with the organization's identity read from the sign-up.
- */
 final readonly class OpenTheSignedUpAccountHandler implements CommandHandler
 {
     use PublishesEvents;
