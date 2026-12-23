@@ -7,9 +7,7 @@ namespace Prospecter\Core\Prospecting\Contract\Service\NameOrganizationsOfContac
 interface NameOrganizationsOfContactsOutput
 {
     /**
-     * @param list<OrganizationsOfContactResponse> $contacts the contacts that an organization the account prospects
-     *                                                       names, in the order asked. A contact that no organization
-     *                                                       names is absent
+     * @param list<OrganizationsOfContactResponse> $contacts in the order asked
      */
     public function present(array $contacts): void;
 }

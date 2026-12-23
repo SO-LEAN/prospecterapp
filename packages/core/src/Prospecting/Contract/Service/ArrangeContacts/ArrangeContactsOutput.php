@@ -7,8 +7,8 @@ namespace Prospecter\Core\Prospecting\Contract\Service\ArrangeContacts;
 interface ArrangeContactsOutput
 {
     /**
-     * @param list<string> $personIds the slice's persons, in the order asked
-     * @param string|null  $next      the cursor of the next slice, none after the last one
+     * @param list<string> $personIds in the order asked
+     * @param string|null  $next      null after the last slice
      */
     public function present(array $personIds, ?string $next): void;
 }

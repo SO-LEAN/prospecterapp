@@ -7,8 +7,7 @@ namespace Prospecter\Core\Prospecting\Contract\Service\WhichEmailsHaveTheseOrgan
 interface WhichEmailsHaveTheseOrganizationsOutput
 {
     /**
-     * @param array<string, ?string> $emails each organization's address by its id, null when it has none. An
-     *                                       organization the account does not prospect is absent
+     * @param array<string, ?string> $emails by organization id, null when it has none
      */
     public function present(array $emails): void;
 }
