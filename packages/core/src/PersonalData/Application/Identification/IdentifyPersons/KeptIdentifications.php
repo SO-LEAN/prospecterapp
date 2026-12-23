@@ -6,9 +6,6 @@ namespace Prospecter\Core\PersonalData\Application\Identification\IdentifyPerson
 
 use Prospecter\Core\PersonalData\Application\Identification\Identification;
 
-/**
- * Keeps the answer as it is, for a client that reads it rather than shows it (ADR 0085).
- */
 final class KeptIdentifications implements IdentifyPersonsOutput
 {
     /** @var list<Identification> */

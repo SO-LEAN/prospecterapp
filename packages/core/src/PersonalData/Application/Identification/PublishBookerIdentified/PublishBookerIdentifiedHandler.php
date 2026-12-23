@@ -9,9 +9,6 @@ use Prospecter\Core\PersonalData\Domain\Event\BookerIdentified;
 use Prospecter\Core\SharedKernel\Application\Handler\EventHandler;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 
-/**
- * Tells the other contexts, in the published language, who booked an appointment (ADR 0046, 0164).
- */
 final readonly class PublishBookerIdentifiedHandler implements EventHandler
 {
     public function __construct(private Events $events)
