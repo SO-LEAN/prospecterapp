@@ -6,10 +6,6 @@ namespace Prospecter\Core\Accounts\Domain\Model;
 
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * A colleague that an administrator registers. It holds the colleague's member id, their profile and the roles they
- * work with.
- */
 final readonly class Newcomer
 {
     /**

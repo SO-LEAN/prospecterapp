@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Accounts\Domain\Model;
 
-/**
- * The days a sales calendar covers: a year, or one of its months.
- */
 final readonly class SalesPeriod
 {
     public function __construct(
@@ -15,17 +12,13 @@ final readonly class SalesPeriod
     ) {
     }
 
-    /**
-     * Whether the period holds a day ("2026-04-03").
-     */
+    /** @param string $day a day, as "2026-04-03" */
     public function holds(string $day): bool
     {
         return str_starts_with($day, null === $this->month ? (string) $this->year : sprintf('%d-%02d', $this->year, $this->month));
     }
 
-    /**
-     * Whether holidays share one of the period's days, from their first day until the day school starts again.
-     */
+    /** @param string $until the day school starts again */
     public function overlaps(string $from, string $until): bool
     {
         return $from < $this->firstDayAfter() && $until > $this->firstDay();

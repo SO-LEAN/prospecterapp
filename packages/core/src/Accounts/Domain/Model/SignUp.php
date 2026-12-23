@@ -21,17 +21,12 @@ use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
 use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Aggregate root: an organization that signed up alone, before any account is open for it. The email the person
- * signs in with belongs to authentication, outside the core.
- */
 final class SignUp implements ReleasesEvents
 {
     use RecordsEvents;
 
     private \DateTimeImmutable $modifiedAt;
 
-    /** how many times the person signed their organization up under this sign-up */
     private int $attempts = 1;
 
     private function __construct(
@@ -44,12 +39,7 @@ final class SignUp implements ReleasesEvents
         $this->modifiedAt = $createdAt;
     }
 
-    /**
-     * A person signs their organization up. The sign-up waits for the confirmation of their email. Once accepted, it
-     * opens the account under the given id.
-     *
-     * @throws SignUpWithoutCorporateName
-     */
+    /** @throws SignUpWithoutCorporateName */
     public static function start(SignUpId $id, AccountId $accountId, LegalIdentity $legalIdentity, \DateTimeImmutable $at): self
     {
         self::ensureCorporateName($legalIdentity);
@@ -64,9 +54,6 @@ final class SignUp implements ReleasesEvents
         return $this->id;
     }
 
-    /**
-     * The list the sign-up stands in: a frozen sign-up still awaits its validation.
-     */
     public function listedIn(): SignUpList
     {
         return match ($this->status) {
@@ -77,10 +64,6 @@ final class SignUp implements ReleasesEvents
         };
     }
 
-    /**
-     * The person confirmed their email: the sign-up waits for its validation. A sign-up confirmed already stays as it
-     * is.
-     */
     public function confirm(\DateTimeImmutable $at): void
     {
         if (SignUpStatus::AwaitingConfirmation !== $this->status) {
@@ -92,10 +75,6 @@ final class SignUp implements ReleasesEvents
         $this->recordThat(new SignUpConfirmed($this->accountId, $this->id, $at));
     }
 
-    /**
-     * A super administrator accepts the sign-up: its account opens, and the person who signed up founds it with the
-     * given empty profile.
-     */
     public function accept(ProfileId $founderProfile, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(SignUpIntent::Accept);
@@ -104,12 +83,7 @@ final class SignUp implements ReleasesEvents
         $this->recordThat(new SignUpAccepted($this->accountId, $this->id, $founderProfile, $at));
     }
 
-    /**
-     * A super administrator attaches the sign-up to an account that already uses Prospecter: the person who signed up
-     * joins it with the given empty profile and the roles they work with, instead of opening an account.
-     *
-     * @param list<Role> $roles
-     */
+    /** @param list<Role> $roles */
     public function attachTo(AccountId $account, ProfileId $memberProfile, array $roles, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(SignUpIntent::Attach);
@@ -119,9 +93,6 @@ final class SignUp implements ReleasesEvents
         $this->recordThat(new SignUpAttached($account, $this->id, $memberProfile, array_map(static fn (Role $role): string => $role->value, $roles), $at));
     }
 
-    /**
-     * A super administrator refuses the sign-up: no account opens, and the person may sign up again.
-     */
     public function refuse(\DateTimeImmutable $at): void
     {
         $this->ensurePossible(SignUpIntent::Refuse);
@@ -130,9 +101,6 @@ final class SignUp implements ReleasesEvents
         $this->recordThat(new SignUpRefused($this->accountId, $this->id, $at));
     }
 
-    /**
-     * A super administrator freezes the sign-up: no account opens, and the sign-up may be accepted or refused later.
-     */
     public function freeze(\DateTimeImmutable $at): void
     {
         $this->ensurePossible(SignUpIntent::Freeze);
@@ -141,10 +109,6 @@ final class SignUp implements ReleasesEvents
         $this->recordThat(new SignUpFrozen($this->accountId, $this->id, $at));
     }
 
-    /**
-     * The person whose sign-up was refused signs their organization up again: the sign-up waits for their email's
-     * confirmation once more, under the same id.
-     */
     public function signUpAgain(LegalIdentity $legalIdentity, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(SignUpIntent::SignUpAgain);

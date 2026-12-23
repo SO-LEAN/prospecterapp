@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Accounts\Domain\Model;
 
-/**
- * A public holiday in France. Good Friday and Saint Stephen's Day are public holidays in Alsace-Moselle only.
- */
 enum PublicHoliday: string
 {
     case NewYearsDay = 'newYearsDay';
