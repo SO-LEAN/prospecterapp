@@ -9,8 +9,7 @@ use Aws\CommandInterface;
 use Aws\ResultInterface;
 
 /**
- * Adds up a read's requests to DynamoDB as they go, and asks each one for the capacity it consumes. A query, a scan or
- * a read by key answers with its capacity, a batch or a transaction with one per table.
+ * A query, a scan or a read by key answers with its capacity, a batch or a transaction with one per table.
  */
 final class ReadTally
 {

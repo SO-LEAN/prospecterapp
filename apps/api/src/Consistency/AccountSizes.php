@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\Consistency;
 
 /**
- * The sizes of one or more accounts, summed up: the largest account, the median and the total. The largest is the
- * account with the most follow-ups, since the lists ordered by follow-up read them all.
+ * The largest is the account with the most follow-ups, since the lists ordered by follow-up read them all.
  */
 final readonly class AccountSizes
 {
