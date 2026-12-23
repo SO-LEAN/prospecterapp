@@ -11,8 +11,8 @@ use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 /**
- * The problem that a member reads when they are denied an intent. It is a 404 for another account's resource, so they do not even
- * learn that it exists (ADR 0081). It is a 403 for a role or a right they lack.
+ * A 404 for another account's resource, so that the member does not even learn that it exists (ADR 0081). A 403
+ * for a role or a right they lack.
  */
 final readonly class AccessProblems
 {

@@ -8,10 +8,6 @@ use App\Shared\Typed;
 use Prospecter\Core\Accounts\Application\Account\MyAccount;
 use Symfony\Component\Security\Core\User\UserInterface;
 
-/**
- * The member that an access token names, as Symfony security sees them: their roles, their ids for the commands and
- * queries, and whether their account requires them to sign in with a second factor.
- */
 final readonly class User implements UserInterface
 {
     /**

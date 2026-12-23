@@ -9,10 +9,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
 /**
- * Decides from a resource's read model whether the signed-in member reaches it (ADR 0081). They reach their own
- * account's resources. They do not even learn that another account's resource exists (404,
- * `ApiAccessDeniedHandler`). The rights that an intent needs are roles on its controller. The resource's presenter
- * shows the intent's link only when the member holds them.
+ * The rights that an intent needs are roles on its controller, not this voter's business (ADR 0081).
  *
  * @template TResource of object
  *
