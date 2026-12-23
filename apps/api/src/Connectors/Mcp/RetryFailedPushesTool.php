@@ -14,9 +14,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Connectors\Application\Calendar\RetryFailedPushes\RetryFailedPushes;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * `POST /api/me/connections/google/retries`, for an AI (ADR 0163). It reaches its member's calendar at Google.
- */
 #[Adapts('api_me_connections_google_retry_failed')]
 final readonly class RetryFailedPushesTool
 {

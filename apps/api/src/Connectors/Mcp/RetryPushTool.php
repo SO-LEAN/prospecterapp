@@ -14,9 +14,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Connectors\Application\Calendar\RetryPush\RetryPush;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
 
-/**
- * `POST /api/exchanges/{id}/google-sync/retries`, for an AI (ADR 0163). It reaches its member's calendar at Google.
- */
 #[Adapts('api_exchanges_google_sync_retry')]
 final readonly class RetryPushTool
 {
