@@ -10,9 +10,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\ToDo\TickOffToDo\TickOffToDo;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 
-/**
- * `POST /api/to-dos/{id}/done`, for an AI (ADR 0163).
- */
 #[Adapts('api_to_dos_tick_off')]
 final readonly class TickOffToDoTool
 {

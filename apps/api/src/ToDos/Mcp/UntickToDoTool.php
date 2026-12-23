@@ -10,10 +10,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\ToDo\UntickToDo\UntickToDo;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 
-/**
- * `DELETE /api/to-dos/{id}/done`, for an AI (ADR 0163). As for every removal, the AI asks its member before it calls
- * this tool.
- */
 #[Adapts('api_to_dos_untick')]
 final readonly class UntickToDoTool
 {

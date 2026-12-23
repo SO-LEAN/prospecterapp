@@ -15,11 +15,6 @@ use App\ToDos\ToDoVoter;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * What every tool that writes a to-do does, the way its controller does (ADR 0163). It reads the route's to-do. It
- * refuses the member unless they are a prospector with access to the to-do and the right to manage personal data. It
- * then checks the endpoint's input and dispatches its command. It answers the to-do as the screen then reads it.
- */
 final readonly class ToDoWrites
 {
     public function __construct(
@@ -36,8 +31,8 @@ final readonly class ToDoWrites
     /**
      * @template TInput of object
      *
-     * @param TInput                                                           $input   the endpoint's input
-     * @param \Closure(TInput, ToDoInList, string, \DateTimeImmutable): object $command builds the endpoint's command from its input, for the to-do, by the member, at this moment
+     * @param TInput                                                           $input
+     * @param \Closure(TInput, ToDoInList, string, \DateTimeImmutable): object $command built from its input, for the to-do, by the member, at this moment
      *
      * @return array<string, mixed>
      */
@@ -47,9 +42,7 @@ final readonly class ToDoWrites
     }
 
     /**
-     * It does the same as write() for an endpoint without an input.
-     *
-     * @param \Closure(ToDoInList, string, \DateTimeImmutable): object $command builds the endpoint's command for the to-do, by the member, at this moment
+     * @param \Closure(ToDoInList, string, \DateTimeImmutable): object $command built for the to-do, by the member, at this moment
      *
      * @return array<string, mixed>
      */
@@ -59,8 +52,6 @@ final readonly class ToDoWrites
     }
 
     /**
-     * Dispatches the command and answers nothing to the AI.
-     *
      * @template TInput of object
      *
      * @param TInput                                                           $input
@@ -75,9 +66,7 @@ final readonly class ToDoWrites
     }
 
     /**
-     * It does the same as dispatched() for an endpoint without an input.
-     *
-     * @param \Closure(ToDoInList, string, \DateTimeImmutable): object $command builds the endpoint's command for the to-do, by the member, at this moment
+     * @param \Closure(ToDoInList, string, \DateTimeImmutable): object $command built for the to-do, by the member, at this moment
      */
     public function changed(string $id, \Closure $command): ToDoInList
     {
@@ -95,10 +84,6 @@ final readonly class ToDoWrites
         return $this->results->of($this->toDoComposition->read($this->access->member()->memberId(), $toDo->id));
     }
 
-    /**
-     * Reads the route's to-do. It refuses the member unless they are a prospector with access to it and the right to
-     * manage personal data.
-     */
     private function writable(string $id): ToDoInList
     {
         $toDo = $this->toDos->read($id);

@@ -10,9 +10,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\ToDo\EraseToDo\EraseToDo;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 
-/**
- * `DELETE /api/to-dos/{id}`, for an AI (ADR 0163). The AI asks its member before it calls this tool.
- */
 #[Adapts('api_to_dos_erase')]
 final readonly class EraseToDoTool
 {

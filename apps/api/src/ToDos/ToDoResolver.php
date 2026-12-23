@@ -13,9 +13,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 
-/**
- * Reads the route's to-do in Prospecting, so that its voter decides whether the member reaches it (ADR 0081).
- */
 final readonly class ToDoResolver implements ValueResolverInterface
 {
     public function __construct(#[Target] private QueryHandler $viewToDo)
@@ -34,9 +31,6 @@ final readonly class ToDoResolver implements ValueResolverInterface
         return [$this->read($request->attributes->getString('id'))];
     }
 
-    /**
-     * Reads the to-do with this id for the voter, whatever its account. The core refuses an unknown to-do.
-     */
     public function read(string $id): ToDoInList
     {
         $kept = new KeptToDo();

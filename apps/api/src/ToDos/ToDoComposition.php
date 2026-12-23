@@ -20,11 +20,6 @@ use Prospecter\Core\Prospecting\Application\ToDoInList;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Composes the to-dos (ADR 0217). Prospecting reads them with their links, one query for each view. Accounts and
- * PersonalData name their contacts and holders, joined by the persons' ids. A command returns nothing, so a controller
- * calls this composition after it to answer with the fresh resource.
- */
 final readonly class ToDoComposition
 {
     public function __construct(
@@ -76,8 +71,6 @@ final readonly class ToDoComposition
     }
 
     /**
-     * The to-dos' contacts and holders, as the reader reads them.
-     *
      * @param list<ToDoInList> $toDos
      */
     private function personsOf(string $reader, array $toDos): PersonsShown

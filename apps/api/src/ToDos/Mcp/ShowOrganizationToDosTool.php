@@ -14,9 +14,6 @@ use App\ToDos\ToDoComposition;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 
-/**
- * `GET /api/organizations/{id}/to-dos`, for an AI (ADR 0163).
- */
 #[Adapts('api_organizations_to_dos')]
 final readonly class ShowOrganizationToDosTool
 {

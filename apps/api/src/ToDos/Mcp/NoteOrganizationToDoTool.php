@@ -19,9 +19,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\ToDo\NoteOrganizationToDo\NoteOrganizationToDo;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * `POST /api/organizations/{id}/to-dos`, for an AI (ADR 0163).
- */
 #[Adapts('api_organizations_note_to_do')]
 final readonly class NoteOrganizationToDoTool
 {
