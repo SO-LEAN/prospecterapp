@@ -36,6 +36,11 @@ Fonctionnalité: Rechercher parmi mes organisations
       | Globex |
       | ACME   |
 
+  Scénario: Une recherche par texte ne compte pas toutes les organisations trouvées
+    Soit l'organisation "ACME" fait partie de mes organisations
+    Quand je cherche "acme" dans mes organisations
+    Alors les organisations trouvées ne sont pas comptées
+
   Scénario: Je trouve une organisation par le début de sa ville
     Soit l'organisation "Kuhn" fait partie de mes organisations avec :
       | forme juridique | SAS     |
@@ -67,6 +72,15 @@ Fonctionnalité: Rechercher parmi mes organisations
       | nom    | contacts trouvés |
       | Globex | Léa Bonneau      |
       | Safran | Nicolas Bonnet   |
+
+  Scénario: Je trouve une organisation par plusieurs de ses contacts, et je les vois tous
+    Soit l'organisation "Safran" fait partie de mes organisations
+    Et le contact "Nicolas Bonnet" de "Safran"
+    Et le contact "Léa Bonneau" de "Safran"
+    Quand je cherche "bonn" dans mes organisations
+    Alors la liste affiche :
+      | nom    | contacts trouvés            |
+      | Safran | Nicolas Bonnet, Léa Bonneau |
 
   Scénario: Je trouve une organisation par ses contacts seulement avec le droit aux données personnelles, sans lui je lis leur nom masqué
     Soit l'organisation "Safran" fait partie de mes organisations

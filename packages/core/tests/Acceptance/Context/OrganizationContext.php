@@ -552,6 +552,12 @@ final class OrganizationContext implements Context
         $this->searchByTags(new SearchProspectedOrganizations($this->me(), $this->application->now(), tags: explode(' ', $tags)));
     }
 
+    #[When('je cherche :text parmi mes organisations taguées :tags')]
+    public function iSearchATextAmongMyOrganizationsTagged(string $text, string $tags): void
+    {
+        $this->searchByTags(new SearchProspectedOrganizations($this->me(), $this->application->now(), query: $text, tags: explode(' ', $tags)));
+    }
+
     #[When('je cherche mes organisations taguées :tags par tranches de :max')]
     public function iSearchMyOrganizationsTaggedBySlicesOf(string $tags, int $max): void
     {
@@ -741,6 +747,12 @@ final class OrganizationContext implements Context
     public function theStorageContains(string $fileName): void
     {
         Expect::that($this->application->storage->has(InMemoryStorage::urlOf($fileName)), sprintf('"%s" is not stored', $fileName));
+    }
+
+    #[Then('les organisations trouvées ne sont pas comptées')]
+    public function theOrganizationsFoundAreNotCounted(): void
+    {
+        Expect::same(null, Expect::present($this->found, 'A search was expected')->found);
     }
 
     #[Then('le stockage ne contient plus :fileName')]
