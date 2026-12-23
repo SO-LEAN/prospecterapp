@@ -9,9 +9,7 @@ use Prospecter\Core\SharedKernel\Domain\Event\DomainEvent;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * The operations erased the campaign the exchange was logged for. The exchange still names it, until its own reaction
- * forgets it: one transaction per exchange (ADR 0095). Nothing changed on the exchange, so no fact is published. No
- * member did it.
+ * The exchange names the campaign until its own reaction forgets it, one transaction per exchange (ADR 0095).
  *
  * @extends DomainEvent<null>
  */

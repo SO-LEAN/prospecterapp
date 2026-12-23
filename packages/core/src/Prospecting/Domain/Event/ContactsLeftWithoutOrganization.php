@@ -9,10 +9,6 @@ use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * The organization had these contacts. No organization of the account names them any more, so they must not stay (ADR
- * 0042).
- */
 final readonly class ContactsLeftWithoutOrganization extends OrganizationEvent
 {
     /**

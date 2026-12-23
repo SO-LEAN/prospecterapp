@@ -10,8 +10,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Something happened to an exchange with a contact. It names the member who did it, and nobody when the system did
- * (ADR 0231).
+ * The event names nobody as its author when the system acted (ADR 0231).
  *
  * @template-covariant TBy of MemberId|null = MemberId
  *

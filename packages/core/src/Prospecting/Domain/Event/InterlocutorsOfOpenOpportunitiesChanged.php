@@ -10,9 +10,6 @@ use Prospecter\Core\SharedKernel\Domain\Event\DomainEvent;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * An opportunity still open with the organization names these contacts as its interlocutor, or no longer does. Their
- * place in the contacts' list changes with it.
- *
  * @extends DomainEvent<null>
  */
 final readonly class InterlocutorsOfOpenOpportunitiesChanged extends DomainEvent
