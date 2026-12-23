@@ -9,9 +9,6 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * The opportunity left a stage for another, at the moment it occurred. Each stage is its code: `discovery`,
- * `qualification`, `proposal`, `clientInterviews` or `negotiation`.
- *
  * @extends OpportunityEvent<MemberId>
  */
 final readonly class OpportunityMoved extends OpportunityEvent

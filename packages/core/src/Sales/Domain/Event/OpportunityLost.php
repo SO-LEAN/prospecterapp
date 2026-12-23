@@ -9,9 +9,6 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * The opportunity was lost, for a reason, as its code (`price`, `timing`, `anotherCandidateChosen`, `projectAbandoned`
- * or `other`). Nobody lost it when the organization it deals with stopped being prospected.
- *
  * @extends OpportunityEvent<MemberId|null>
  */
 final readonly class OpportunityLost extends OpportunityEvent
