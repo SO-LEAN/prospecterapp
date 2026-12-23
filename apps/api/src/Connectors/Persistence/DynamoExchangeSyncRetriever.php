@@ -18,9 +18,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * Reads an exchange's push state in the `EXCHANGE#<exchange>` item that `DynamoCalendarEntryRepository` writes, and
- * the member's connection in the `MEMBER#<member>` item that `DynamoConnectionRepository` writes, without restoring
- * them (ADR 0088, 0133). An entry written before ADR 0133 reads as synced.
+ * It does not restore the entry and the connection (ADR 0088, 0133). An entry written before ADR 0133 reads as synced.
  */
 final readonly class DynamoExchangeSyncRetriever implements ExchangeSyncRetriever
 {

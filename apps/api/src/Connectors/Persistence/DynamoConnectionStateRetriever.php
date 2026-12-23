@@ -14,8 +14,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * Reads the members' connections at a provider, in one batch, from the items that `DynamoConnectionRepository` writes.
- * It does not restore them (ADR 0088), and it leaves their tokens unread.
+ * It does not restore the connections (ADR 0088), and it leaves their tokens unread.
  */
 final readonly class DynamoConnectionStateRetriever implements ConnectionStateRetriever
 {

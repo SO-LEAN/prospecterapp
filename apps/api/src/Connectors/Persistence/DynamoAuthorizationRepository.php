@@ -17,10 +17,8 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * The authorizations that wait for their provider's answer, in the Connectors table (ADR 0120). The key is
- * `AUTHORIZATION#<state>` / `AUTHORIZATION`. `expiresAt` is the epoch when the table forgets the item, counted from the
- * real current time. The core's rule refuses an expired authorization. The item also keeps the requested scopes
- * (ADR 0154).
+ * `expiresAt` counts from the real clock and only lets the table forget the item. The core's rule refuses an expired
+ * authorization (ADR 0120).
  */
 final readonly class DynamoAuthorizationRepository implements AuthorizationRepository
 {

@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\Connectors\Persistence;
 
 /**
- * The Connectors table's item keys. The repositories write them and the retrievers read them (ADR 0088), in one
- * format for both.
+ * Each key has one format for its writes and its reads (ADR 0088).
  */
 final class ConnectorsKeys
 {

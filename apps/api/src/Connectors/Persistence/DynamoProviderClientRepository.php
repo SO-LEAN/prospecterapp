@@ -20,10 +20,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * An account's client at a provider (ADR 0125). The Connectors table keeps the client's id and its secret's version.
- * The secret itself is an SSM parameter. A client whose secret is gone is no client. The table also keeps, while the
- * client has them, the topic that its mailboxes notify Prospecter through and the service account that pushes the
- * notifications (ADR 0154).
+ * A client whose SSM secret is gone is no client (ADR 0125).
  */
 final readonly class DynamoProviderClientRepository implements ProviderClientRepository
 {

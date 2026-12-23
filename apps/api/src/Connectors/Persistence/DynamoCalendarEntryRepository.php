@@ -19,11 +19,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * The exchanges pushed into their holders' calendars, in the Connectors table (ADR 0127). The key is
- * `EXCHANGE#<exchange>` / `ENTRY#<provider>`, and the item holds the entry as a document. The entry is listed under its
- * member in `GSI1` (`ENTRIES#<member>`, by its exchange's start, ADR 0133). An exchange with a contact also has a link
- * item, `CONTACT#<person>` / `ENTRY#<exchange>#<provider>`, with the same document. The link finds a forgotten
- * contact's entries.
+ * The `CONTACT#<person>` link item finds a forgotten contact's entries (ADR 0127).
  *
  * An entry written before ADR 0133 has no state and no moment. It reads as synced since its exchange was pushed. An
  * entry written before ADR 0175 invites nobody.
