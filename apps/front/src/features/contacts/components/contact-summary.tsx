@@ -8,11 +8,6 @@ import { ContactAvatar } from '@/shared/ui/contact-avatar'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { contactQuery, fullNameOf, organizationsOfContactQuery } from '../queries'
 
-/**
- * A short summary of a contact, beside one of their exchanges. It shows who they are, what they do and where. One
- * click calls them or writes to them. Their picture shows who they are, or their initials without one. A member without
- * the right to personal data reads only their name and organizations. The rest comes masked, without a picture.
- */
 export function ContactSummary({ contactId }: { contactId: string }) {
   const { t } = useTranslation()
   const contact = useQuery(contactQuery(contactId))

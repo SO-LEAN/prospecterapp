@@ -13,19 +13,13 @@ import { LINKEDIN_PROFILE } from './contact-reach'
 
 type Props = {
   contact: ContactInList
-  /** What the member can do with the contact. The page that composes the contacts with their gestures gives them. */
   gestures: ReactNode
-  /** Where the member stands with the contact. The page that composes the contacts with their exchanges gives it. */
   exchanges: ReactNode
   onClose: () => void
 }
 
 const LINK = 'flex min-w-0 items-center gap-2 text-link hover:underline'
 
-/**
- * A contact's preview beside the list, read from the list's row: who they are, what the member can do with them, the
- * organizations they work for, and the means to reach them, then where the member stands with them.
- */
 export function ContactPreview({ contact, gestures, exchanges, onClose }: Props) {
   const { t } = useTranslation()
   const name = fullNameOf(contact) || t('contacts.unnamed')
@@ -74,7 +68,6 @@ export function ContactPreview({ contact, gestures, exchanges, onClose }: Props)
   )
 }
 
-/** The means to reach the contact that their details hold, each written out. */
 function Means({ contact }: { contact: ContactInList }) {
   const { t } = useTranslation()
   const { phoneNumber, email, links } = contact.contactDetails

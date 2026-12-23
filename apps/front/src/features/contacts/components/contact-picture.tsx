@@ -8,11 +8,6 @@ import type { Contact } from '../queries'
 
 const IN_THE_HEADER = 'size-14 text-lg'
 
-/**
- * The contact's picture, or their initials on their tile, left of their name in their card's header. A click on it
- * changes the picture, for a member the contact offers it to. The picture is personal data: a member without the right
- * reads none, and changes none.
- */
 export function ContactPicture({ contact, name }: { contact: Contact; name: string }) {
   const { t } = useTranslation()
   const change = useChangeContactPicture()

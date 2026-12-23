@@ -12,19 +12,14 @@ type Kind = 'call' | 'write' | 'linkedIn'
 
 type Means = { kind: Kind; href: string; icon: ReactNode; external: boolean }
 
-/** The source of a person's LinkedIn profile among their links. */
 export const LINKEDIN_PROFILE = 'linkedInProfile'
 
 const ICON = 'size-4'
 
-/**
- * Each means keeps its column, so that the rows' means line up. An absent means leaves its place empty. Each column
- * is as wide as an icon button. On a phone, the rows are blocks with no columns to line up: the means sit side by
- * side, and leave room for the name.
- */
+/** Each means keeps its column, so that the rows' means line up. */
 const COLUMN_OF: Record<Kind, string> = { call: 'col-start-1', write: 'col-start-2', linkedIn: 'col-start-3' }
 
-/** The means a member may use: none when they read the contact masked, whose details are only stars. */
+/** A masked contact's details are only stars. */
 function meansOf({ contactDetails, masked }: Reachable): Means[] {
   if (masked) return []
   const { phoneNumber, email, links } = contactDetails
@@ -55,7 +50,6 @@ function meansOf({ contactDetails, masked }: Reachable): Means[] {
   return offered.filter((means) => means !== null)
 }
 
-/** The ways to reach a contact in one click, only those their details hold, each in its own column. */
 export function ContactReach({ contact }: { contact: Reachable }) {
   const { t } = useTranslation()
   const name = fullNameOf(contact)

@@ -6,8 +6,6 @@ import { renderInARouter } from '@/test/render-in-a-router'
 import type { ContactInList } from '../queries'
 import { ContactsTable, type OnContactGesture } from './contacts-table'
 
-/** The table's rows open their contact's preview. */
-
 const NICOLAS = '0190a1c0-0000-7000-8000-000000000007'
 const JULIE = '0190a1c0-0000-7000-8000-000000000008'
 
@@ -116,7 +114,6 @@ describe('previewing a contact from the table', () => {
   })
 })
 
-/** The calls that gave an element the focus and let the browser scroll it into view. */
 const focusesThatScroll = (focus: MockInstance<HTMLElement['focus']>) =>
   focus.mock.calls.filter(([options]) => !options?.preventScroll)
 

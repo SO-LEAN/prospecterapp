@@ -40,7 +40,6 @@ const ada = (links: { dismiss?: { href: string; method: string } }) => ({
   _links: { self: { href: `/api/contacts/${ADA}`, method: 'GET' }, ...links },
 })
 
-/** The card reads it from the cache that the gestures update. */
 function TheCard({ id }: { id: string }) {
   const { data: contact } = useSuspenseQuery(contactQuery(id))
 

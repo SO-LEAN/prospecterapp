@@ -13,10 +13,6 @@ import { ForgetContact } from './forget-contact'
 
 type Props = { contact: Contact; onForgotten: () => void }
 
-/**
- * The « … » menu in the contact card's header. It holds the secondary gestures, currently « Oublier ce contact ». It
- * shows only while the card offers one of them.
- */
 export function ContactMenu({ contact, onForgotten }: Props) {
   const { t } = useTranslation()
   const [forgetting, setForgetting] = useState(false)
