@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Core\Double;
 
+use Prospecter\Core\Prospecting\Application\Contact\ContactWaitingToAttach;
 use Prospecter\Core\Prospecting\Application\Contact\HoldersOfContactsToAttach;
 use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
 use Prospecter\Core\Prospecting\Application\Port\ContactsToAttachRetriever;
@@ -46,6 +47,17 @@ final readonly class InMemoryContactsToAttachRetriever implements ContactsToAtta
         $found = array_filter(array_map(fn (ContactId $person): ?ContactToAttach => $this->database->contactToAttach((string) $person), $persons), static fn (?ContactToAttach $contactToAttach): bool => true === $contactToAttach?->accountId()->equals($accountId));
 
         return new HoldersOfContactsToAttach(array_column(array_map(static fn (ContactToAttach $contactToAttach): array => [(string) $contactToAttach->id(), StateOf::the($contactToAttach)->object('holder', MemberId::class)], $found), 1, 0));
+    }
+
+    public function findWaiting(ContactId $person, AccountId $accountId): ?ContactWaitingToAttach
+    {
+        $contactToAttach = $this->database->contactToAttach((string) $person);
+        if (true !== $contactToAttach?->accountId()->equals($accountId)) {
+            return null;
+        }
+        $state = StateOf::the($contactToAttach);
+
+        return new ContactWaitingToAttach((string) $state->object('holder', MemberId::class), $state->object('createdAt', \DateTimeImmutable::class));
     }
 
     public function leftUnattachedAt(\DateTimeImmutable $at): array

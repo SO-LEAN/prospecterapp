@@ -7,6 +7,7 @@ namespace App\Prospecting\Persistence;
 use App\Shared\Persistence\Documents;
 use App\Shared\Persistence\Table;
 use App\Shared\Typed;
+use Prospecter\Core\Prospecting\Application\Contact\ContactWaitingToAttach;
 use Prospecter\Core\Prospecting\Application\Contact\HoldersOfContactsToAttach;
 use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
 use Prospecter\Core\Prospecting\Application\Port\ContactsToAttachRetriever;
@@ -53,6 +54,14 @@ final readonly class DynamoContactsToAttachRetriever implements ContactsToAttach
         $documents = array_filter(array_map(static fn (array $item): array => Typed::document($item['contactToAttach']), $this->prospectingTable->items($keys)), static fn (array $document): bool => $accountId->value === $document['accountId']);
 
         return new HoldersOfContactsToAttach(array_column(array_map(static fn (array $document): array => [Typed::string($document['id']), new MemberId(Typed::string($document['holder']))], $documents), 1, 0));
+    }
+
+    public function findWaiting(ContactId $person, AccountId $accountId): ?ContactWaitingToAttach
+    {
+        $item = $this->prospectingTable->item(DynamoContactToAttachRepository::key($person->value), DynamoContactToAttachRepository::CONTACT_TO_ATTACH);
+        $document = null === $item ? null : Typed::document($item['contactToAttach']);
+
+        return null !== $document && $accountId->value === $document['accountId'] ? new ContactWaitingToAttach(Typed::string($document['holder']), Documents::momentOf(Typed::string($document['createdAt']))) : null;
     }
 
     public function leftUnattachedAt(\DateTimeImmutable $at): array

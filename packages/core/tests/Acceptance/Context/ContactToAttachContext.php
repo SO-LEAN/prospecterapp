@@ -80,6 +80,21 @@ final class ContactToAttachContext implements Context
     }
 
     /**
+     * Arranges a contact to attach as a booking recorded them before the contacts' list arranged them: no reaction
+     * tracked where they stand.
+     */
+    #[Given('/^"(?<name>[^"]+)" \((?<email>[^)]+)\) attend que je le rattache, enregistré avant que la liste des contacts les range$/')]
+    public function waitsForMeSinceBeforeTheListArrangedThem(string $name, string $email): void
+    {
+        $holder = $this->scenario->meAsProspector();
+        [$firstName, $lastName] = array_pad(explode(' ', $name, 2), 2, null);
+        $person = Person::collectToAttach($this->application->readers->readerFrom($holder->id), new PersonId($this->application->newIdentity()), new ContactCard(new PersonName($firstName, $lastName), new ContactDetails(new Email($email))), $this->application->now());
+        $this->application->persons->save($person);
+        $this->scenario->rememberPerson($name, $person->id());
+        $this->application->contactsToAttach->save(ContactToAttach::metBy($holder, new ContactId($person->id()->value), $this->application->now(), $this->application->now()));
+    }
+
+    /**
      * Arranges a contact to attach that a campaign kept before campaigns left them out. Its organization removes it
      * without running the reactions, and the signed-in member holds it.
      */

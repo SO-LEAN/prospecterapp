@@ -18,6 +18,7 @@ use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Repository\ContactFollowUpRepository;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
  * Recomputes a contact's follow-up from the exchanges with them, whatever changed and in whatever order the changes
@@ -40,7 +41,7 @@ final readonly class ContactFollowUpTracker
     public function track(AccountId $accountId, ContactId $contact, \DateTimeImmutable $asOf, ?ExchangeId $trigger = null): void
     {
         $kept = $this->followUps->ofContacts($accountId, [$contact])[0] ?? null;
-        $followUp = ContactFollowUp::of($accountId, $contact, $this->latestExchanges->tracked($accountId, $this->sources->exchangesWith($accountId, $contact), $trigger), $this->standingOf($accountId, $contact, $kept?->standing(), $asOf));
+        $followUp = ContactFollowUp::of($accountId, $contact, $this->latestExchanges->tracked($accountId, $this->sources->exchangesWith($accountId, $contact), $trigger), $this->standingOf($accountId, $contact, $kept?->standing()));
         $this->followUps->save($followUp);
 
         if ($followUp->changesTheStatusOf($kept)) {
@@ -50,14 +51,14 @@ final readonly class ContactFollowUpTracker
 
     /**
      * The account knows a contact since the earliest attachment to one of its organizations, an attachment without a
-     * moment counting as the oldest, or since the moment it tracks them waiting to be attached.
+     * moment counting as the oldest, or since the moment the account recorded them as a contact to attach.
      */
-    private function standingOf(AccountId $accountId, ContactId $contact, ?ContactStanding $kept, \DateTimeImmutable $asOf): ?ContactStanding
+    private function standingOf(AccountId $accountId, ContactId $contact, ?ContactStanding $kept): ?ContactStanding
     {
         $attachments = array_map(static fn (OrganizationOfContact $organization): \DateTimeImmutable => $organization->attachedAt ?? new \DateTimeImmutable('@0'), $this->organizationsOfContacts->ofNamedContacts([$contact], $accountId)[$contact->value] ?? []);
-        $holder = $this->contactsToAttach->holdersOf([$contact], $accountId)->holders[$contact->value] ?? null;
-        $knownSince = [] === $attachments ? (null === $holder ? null : $asOf) : min($attachments);
+        $waiting = $this->contactsToAttach->findWaiting($contact, $accountId);
+        $knownSince = [] === $attachments ? $waiting?->recordedAt : min($attachments);
 
-        return ContactStanding::from($kept, $knownSince, $holder, in_array($contact->value, $this->temperatures->of($accountId, [$contact])->interlocutorsOfOpenOpportunities, true));
+        return ContactStanding::from($kept, $knownSince, null === $waiting ? null : new MemberId($waiting->holderId), in_array($contact->value, $this->temperatures->of($accountId, [$contact])->interlocutorsOfOpenOpportunities, true));
     }
 }
