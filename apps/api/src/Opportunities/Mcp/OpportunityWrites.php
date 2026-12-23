@@ -14,10 +14,6 @@ use App\Shared\Mcp\ToolResults;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * What every tool that changes an opportunity does as its endpoint does: it reads the opportunity, checks the access,
- * validates the input, dispatches the command and answers with the fresh opportunity (ADR 0163).
- */
 final readonly class OpportunityWrites
 {
     public function __construct(
@@ -34,8 +30,8 @@ final readonly class OpportunityWrites
     /**
      * @template TInput of object
      *
-     * @param TInput                                                                 $input   the endpoint's input
-     * @param \Closure(TInput, OpportunitySheet, string, \DateTimeImmutable): object $command the endpoint's command, built from its input, for the opportunity, by the member, at this moment
+     * @param TInput                                                                 $input
+     * @param \Closure(TInput, OpportunitySheet, string, \DateTimeImmutable): object $command built from its input, for the opportunity, by the member, at this moment
      *
      * @return array<string, mixed>
      */
@@ -48,8 +44,6 @@ final readonly class OpportunityWrites
     }
 
     /**
-     * It does the same as write() for an endpoint without an input.
-     *
      * @param \Closure(OpportunitySheet, string, \DateTimeImmutable): object $command
      *
      * @return array<string, mixed>
@@ -60,8 +54,6 @@ final readonly class OpportunityWrites
     }
 
     /**
-     * Dispatches the command and returns the opportunity it read.
-     *
      * @param \Closure(OpportunitySheet, string, \DateTimeImmutable): object $command
      */
     public function changed(string $id, \Closure $command): OpportunitySheet
@@ -72,9 +64,6 @@ final readonly class OpportunityWrites
         return $opportunity;
     }
 
-    /**
-     * Reads the opportunity. It refuses the member unless they are a prospector of its account.
-     */
     private function writable(string $id): OpportunitySheet
     {
         $opportunity = $this->opportunities->read($this->access->member(), $id);
@@ -85,7 +74,7 @@ final readonly class OpportunityWrites
     }
 
     /**
-     * @return array<string, mixed> the opportunity as the screen then reads it
+     * @return array<string, mixed>
      */
     private function answered(OpportunitySheet $opportunity): array
     {

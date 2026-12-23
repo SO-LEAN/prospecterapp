@@ -16,9 +16,6 @@ use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * `POST /api/opportunities`, for an AI (ADR 0163).
- */
 #[Adapts('api_opportunities_open')]
 final readonly class OpenOpportunityTool
 {

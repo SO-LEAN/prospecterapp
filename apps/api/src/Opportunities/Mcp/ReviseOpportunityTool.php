@@ -11,7 +11,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\ReviseOpportunity\ReviseOpportunity;
 
-/** `PATCH /api/opportunities/{id}`, for an AI (ADR 0163). */
 #[Adapts('api_opportunities_revise')]
 final readonly class ReviseOpportunityTool
 {

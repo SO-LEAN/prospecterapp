@@ -10,7 +10,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\UnlinkExchangeFromOpportunity\UnlinkExchangeFromOpportunity;
 
-/** `DELETE /api/opportunities/{id}/exchanges/{exchangeId}`, for an AI (ADR 0163). */
 #[Adapts('api_opportunities_unlink_exchange')]
 final readonly class UnlinkExchangeFromOpportunityTool
 {
