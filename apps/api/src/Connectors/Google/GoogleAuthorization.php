@@ -5,17 +5,13 @@ declare(strict_types=1);
 namespace App\Connectors\Google;
 
 /**
- * Draws a new Google authorization: an unguessable `state` and a code verifier. Then it builds the address that asks
- * for Prospecter's calendar with a lasting access (ADR 0120). The address names the client of the member's account
- * (ADR 0125). It asks for `offline` access and for the consent each time, so that Google gives a refresh token. It
- * also carries the verifier's challenge (PKCE S256).
+ * Google gives a refresh token only for an `offline` access with the consent asked each time (ADR 0120, 0125).
  */
 final readonly class GoogleAuthorization
 {
     public const string SCOPES = 'openid email '.self::CALENDAR_SCOPE;
     public const string CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.app.created';
     public const string GMAIL_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly';
-    /** the Google scope for each scope that Prospecter asks for */
     public const array SCOPES_OF_GOOGLE = ['calendar' => self::CALENDAR_SCOPE, 'mailbox' => self::GMAIL_SCOPE];
     private const int STATE_BYTES = 16;
     private const int VERIFIER_BYTES = 48;
@@ -35,9 +31,8 @@ final readonly class GoogleAuthorization
     }
 
     /**
-     * Asks for access to the mailbox along with the calendar, by incremental consent. The returned token grants both,
-     * and keeps the scopes granted before (ADR 0154). Google opens the connected account, rather than the one the
-     * browser signed in to first.
+     * Incremental consent keeps the scopes granted before, so the token grants the calendar and the mailbox (ADR 0154).
+     * The login hint makes Google open the connected account, not the one the browser signed in to first.
      */
     public function addressImportingGmailOf(AuthorizationRequest $request, string $clientId, ?string $accountConnected): string
     {

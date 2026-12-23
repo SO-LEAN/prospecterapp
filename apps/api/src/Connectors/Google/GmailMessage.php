@@ -12,8 +12,7 @@ use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Soundasleep\Html2Text;
 
 /**
- * A message as Gmail returns it (`messages.get`, `format=full`), read as a mailbox e-mail (ADR 0154). Its text is its
- * first plain-text part that is not an attachment. The text leaves out the quoted history and a signature after `-- `.
+ * Gmail's `messages.get` answer in `format=full` (ADR 0154).
  *
  * @see https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages#Message
  */
@@ -54,8 +53,7 @@ final readonly class GmailMessage
     }
 
     /**
-     * The parts that have a file name, including nested parts, in their order. Images embedded in the body are left out
-     * (ADR 0182).
+     * Images embedded in the body are left out (ADR 0182).
      *
      * @param array<string, mixed> $part
      *
@@ -99,8 +97,6 @@ final readonly class GmailMessage
     }
 
     /**
-     * Each address in the list. A value that is not an address is left out.
-     *
      * @return list<Email>
      */
     private static function recipientsIn(string $to): array
@@ -129,8 +125,6 @@ final readonly class GmailMessage
     }
 
     /**
-     * Its plain-text part, or else its HTML part converted to text.
-     *
      * @param array<string, mixed> $payload
      */
     private static function plainTextOf(array $payload): string
@@ -176,9 +170,7 @@ final readonly class GmailMessage
     }
 
     /**
-     * The charset to read the body in. A body written in UTF-8 is read in UTF-8 whatever the header says, as Gmail
-     * shows it. Any other body is read in the charset that its `Content-Type` header names, or in UTF-8 when the header
-     * names none, or one that PHP does not know.
+     * A body written in UTF-8 is read in UTF-8 whatever its header says, because Gmail shows it so.
      *
      * @param array<string, mixed> $part
      */
@@ -202,8 +194,6 @@ final readonly class GmailMessage
     }
 
     /**
-     * The first part of this type that is not an attachment. Nested parts are read in their order.
-     *
      * @param array<string, mixed> $part
      *
      * @return array<string, mixed>|null

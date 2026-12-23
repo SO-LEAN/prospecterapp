@@ -25,8 +25,6 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 
 /**
- * A member's Gmail mailbox, watched through their account's topic (ADR 0154).
- *
  * @see https://developers.google.com/workspace/gmail/api/guides/push
  */
 #[WithMonologChannel('mailbox')]
@@ -100,8 +98,8 @@ final readonly class GoogleMailbox implements ProviderMailbox
     }
 
     /**
-     * Reads the history page after page. It keeps the point of the last record that it listed whole. It never keeps the
-     * point that the mailbox reached in the meantime. So a message whose record Gmail did not list yet is read next
+     * The reading keeps the point of the last record that it listed whole. It never keeps the point that the mailbox
+     * reached in the meantime. So a message whose record Gmail did not list yet is read next
      * time, not skipped. A reading that stops at its maximum leaves the later records to the next reading.
      *
      * @see https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.history/list
@@ -129,8 +127,7 @@ final readonly class GoogleMailbox implements ProviderMailbox
     }
 
     /**
-     * Logs what a reading listed, by its points and its messages' Gmail ids only. The log tells nothing that the
-     * messages say.
+     * The log names the messages by their Gmail ids only, never by what they say (ADR 0167).
      */
     private function logged(MailboxChanges $changes, string $from): MailboxChanges
     {
@@ -194,8 +191,7 @@ final readonly class GoogleMailbox implements ProviderMailbox
 
     /**
      * Gmail searches for the address as the sender or as a recipient (`{from: to:}`, either of them), copies included.
-     * Without a moment, it searches the whole mailbox. The import keeps only the sender and the recipients in « To ».
-     * The newest messages come first, on one page.
+     * Without a moment, it searches the whole mailbox. The newest messages come first, on one page.
      *
      * @see https://support.google.com/mail/answer/7190
      */
@@ -209,8 +205,6 @@ final readonly class GoogleMailbox implements ProviderMailbox
     }
 
     /**
-     * The listed messages' Gmail ids.
-     *
      * @return list<string>
      */
     private static function idsOf(mixed $messages): array
@@ -238,9 +232,7 @@ final readonly class GoogleMailbox implements ProviderMailbox
     }
 
     /**
-     * Reads the attachment once from Gmail. Then sends it as an upload form, as the API sends the AIs' files
-     * (ADR 0172). It sends it once for each copy. The file goes through the function, never through the bus
-     * (ADR 0182).
+     * The file goes through the function as an upload form (ADR 0172), never through the bus (ADR 0182).
      *
      * @see https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages.attachments/get
      */
@@ -294,7 +286,7 @@ final readonly class GoogleMailbox implements ProviderMailbox
     }
 
     /**
-     * Logs the message by its id and its labels only. The log tells nothing that the message says.
+     * The log names the message by its id and its labels only, never by what it says (ADR 0167).
      */
     private function logRead(string $messageId, ?MailboxMail $mail): void
     {

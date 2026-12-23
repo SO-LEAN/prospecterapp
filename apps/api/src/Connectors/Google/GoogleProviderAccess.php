@@ -21,9 +21,6 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 
 /**
- * Google's OAuth 2 endpoints (ADR 0120), called with the client's secret. It exchanges a code with its verifier. It
- * tries a refresh token, then revokes it. Google is the only provider so far.
- *
  * @see https://developers.google.com/identity/protocols/oauth2/web-server
  */
 final readonly class GoogleProviderAccess implements ProviderAccess
