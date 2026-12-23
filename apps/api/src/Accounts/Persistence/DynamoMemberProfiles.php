@@ -8,10 +8,6 @@ use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Every member of the platform with their profile's id, read in the `MEMBER#<id>` / `MEMBER` items that
- * `DynamoMemberRepository` writes. Only an operation that goes through every account reads it, from the console.
- */
 final readonly class DynamoMemberProfiles
 {
     public function __construct(#[Target] private Table $accountsTable)

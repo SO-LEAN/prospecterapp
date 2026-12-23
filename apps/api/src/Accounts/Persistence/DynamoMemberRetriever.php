@@ -15,10 +15,6 @@ use Prospecter\Core\Accounts\Domain\Rule\PersonalDataRight;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the `MEMBER#<id>` / `MEMBER` items that `DynamoMemberRepository` writes. It returns the members as the other
- * contexts know them, in one batch, without restoring them (ADR 0088, 0089).
- */
 final readonly class DynamoMemberRetriever implements MemberRetriever
 {
     public function __construct(#[Target] private Table $accountsTable)
@@ -46,8 +42,6 @@ final readonly class DynamoMemberRetriever implements MemberRetriever
     }
 
     /**
-     * Reads the corporate names and the logos of these members' accounts, each account once.
-     *
      * @param list<array<string, mixed>> $members
      *
      * @return array<string, array{name: ?string, logoUrl: ?string}> by account id

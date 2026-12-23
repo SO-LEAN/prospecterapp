@@ -17,11 +17,6 @@ use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * The sign-ups in the Accounts table. Each sign-up is a document under `SIGN_UP#<id>` / `SIGN_UP`. It keeps no email:
- * Cognito keeps the one its person signs in with. `GSI1` lists each sign-up by its id under the list it stands in,
- * `SIGN_UPS#<list>`, and `GSI2` under its status, `SIGN_UPS_WITH#<status>`.
- */
 final readonly class DynamoSignUpRepository implements SignUpRepository
 {
     public function __construct(#[Target] private Table $accountsTable)
@@ -40,10 +35,6 @@ final readonly class DynamoSignUpRepository implements SignUpRepository
         $this->accountsTable->transact([$this->accountsTable->putting(self::itemOf($signUp))]);
     }
 
-    /**
-     * Rewrites every sign-up's item with its key in the list it stands in. A table written before the sign-ups were
-     * listed needs this once.
-     */
     public function writeTheKeysAgain(): int
     {
         $items = $this->accountsTable->scan(AccountsKeys::SIGN_UP.'#');

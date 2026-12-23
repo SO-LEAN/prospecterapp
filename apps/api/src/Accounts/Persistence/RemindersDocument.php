@@ -8,9 +8,6 @@ use App\Shared\Typed;
 use Prospecter\Core\Accounts\Domain\Model\ReminderDelay;
 use Prospecter\Core\Accounts\Domain\Model\Reminders;
 
-/**
- * A member's reminders in the member's document. A member written before reminders existed gets the default ones.
- */
 final class RemindersDocument
 {
     /**
@@ -32,9 +29,7 @@ final class RemindersDocument
         return new Reminders(Typed::bool($document['enabled']), ReminderDelay::from(self::minutesOf($document['minutesBefore'])));
     }
 
-    /**
-     * Reads the minutes before as a number. DynamoDB may give them back as a numeric string.
-     */
+    /** DynamoDB may give the minutes back as a numeric string. */
     private static function minutesOf(mixed $minutes): int
     {
         return is_int($minutes) ? $minutes : (int) Typed::string($minutes);

@@ -9,10 +9,6 @@ use App\Shared\Typed;
 use Prospecter\Core\Accounts\Domain\Model\Platform;
 use Prospecter\Core\Accounts\Domain\Model\Platforms;
 
-/**
- * A member's prospecting platforms in the member's document: their addresses, in the member's order. A member
- * written before the platforms existed has none.
- */
 final class PlatformsDocument
 {
     /**

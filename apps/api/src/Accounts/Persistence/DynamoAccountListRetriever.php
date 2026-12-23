@@ -11,10 +11,6 @@ use Prospecter\Core\Accounts\Application\Port\AccountListRetriever;
 use Prospecter\Core\SharedKernel\Domain\Search\Slice;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the accounts' ids in the `ACCOUNT#<id>` / `ACCOUNT` items that `DynamoAccountRepository` writes. `GSI1`
- * lists them under `ACCOUNTS`. It does not restore the accounts (ADR 0088).
- */
 final readonly class DynamoAccountListRetriever implements AccountListRetriever
 {
     public function __construct(#[Target] private Table $accountsTable)

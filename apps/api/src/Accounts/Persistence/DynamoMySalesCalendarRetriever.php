@@ -11,10 +11,6 @@ use Prospecter\Core\Accounts\Application\SalesCalendar\MySalesCalendar;
 use Prospecter\Core\Accounts\Application\SalesCalendar\SchoolHolidaysInCalendar;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Reads my account's postal code as `DynamoMyAccountRetriever` reads my account, and the school holidays that
- * `DynamoSynchronizedSchoolHolidays` keeps.
- */
 final readonly class DynamoMySalesCalendarRetriever implements MySalesCalendarRetriever
 {
     public function __construct(

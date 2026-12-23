@@ -13,10 +13,6 @@ use Prospecter\Core\Accounts\Domain\Model\SchoolHoliday;
 use Prospecter\Core\Accounts\Domain\Model\SchoolZone;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * The school holidays of the last synchronization, in one item of the Accounts table: `SCHOOL_HOLIDAYS` /
- * `SCHOOL_HOLIDAYS`. Every account reads the same item.
- */
 final readonly class DynamoSynchronizedSchoolHolidays implements SynchronizedSchoolHolidays
 {
     public function __construct(#[Target] private Table $accountsTable)

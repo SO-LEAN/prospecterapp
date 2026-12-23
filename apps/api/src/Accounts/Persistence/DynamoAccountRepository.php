@@ -19,10 +19,6 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Location\GeoPoint;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * The accounts in the Accounts table (ADR 0048). Each account is a document under `ACCOUNT#<id>` / `ACCOUNT`.
- * `GSI1` lists every account under `ACCOUNTS`, by id.
- */
 final readonly class DynamoAccountRepository implements AccountRepository
 {
     public function __construct(#[Target] private Table $accountsTable)
@@ -64,10 +60,6 @@ final readonly class DynamoAccountRepository implements AccountRepository
         ]))]);
     }
 
-    /**
-     * Rewrites every account's item with its key in the accounts' list. A table written before the accounts were
-     * listed needs this once.
-     */
     public function writeTheKeysAgain(): int
     {
         $items = $this->accountsTable->scan(AccountsKeys::ACCOUNT.'#');

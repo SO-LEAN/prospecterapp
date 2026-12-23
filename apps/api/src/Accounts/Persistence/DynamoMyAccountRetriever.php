@@ -21,10 +21,6 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the member's item (`MEMBER#<id>` / `MEMBER`) and their account's item (`ACCOUNT#<id>` / `ACCOUNT`) that the
- * repositories write. It restores neither of them (ADR 0088).
- */
 final readonly class DynamoMyAccountRetriever implements MyAccountRetriever
 {
     public function __construct(#[Target] private Table $accountsTable)
@@ -65,11 +61,7 @@ final readonly class DynamoMyAccountRetriever implements MyAccountRetriever
         );
     }
 
-    /**
-     * A removed member has no account any more: they no longer sign in (ADR 0075).
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     private function presentMember(MemberId $me): array
     {
         $member = Typed::document(($this->accountsTable->item(AccountsKeys::member($me->value), AccountsKeys::MEMBER) ?? throw UnknownMember::identifiedBy($me))['member']);

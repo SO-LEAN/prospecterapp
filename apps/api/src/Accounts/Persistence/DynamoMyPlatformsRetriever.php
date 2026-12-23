@@ -14,10 +14,6 @@ use Prospecter\Core\Accounts\Domain\Model\Platform;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the platforms in the member's item (`MEMBER#<id>` / `MEMBER`) that `DynamoMemberRepository` writes. It does
- * not restore the member (ADR 0088).
- */
 final readonly class DynamoMyPlatformsRetriever implements MyPlatformsRetriever
 {
     public function __construct(#[Target] private Table $accountsTable)
