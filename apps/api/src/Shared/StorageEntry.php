@@ -9,8 +9,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 
 /**
- * The storage app's internal entry (ADR 0033). The API calls it with the platform services' token. On AWS, it also
- * signs the call with its role (ADR 0068).
+ * On AWS, the call is also signed with the API's role (ADR 0068).
  */
 final readonly class StorageEntry
 {

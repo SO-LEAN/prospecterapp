@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\Shared;
 
 /**
- * A service the API needs, on AWS or outside, refuses or fails. The member cannot complete the action for now, whatever
- * they asked. The exception carries a reason, and the client words it (ADR 0073).
+ * The member cannot complete the action for now, whatever they asked. The client words the reason (ADR 0073).
  */
 final class ServiceUnavailable extends \RuntimeException
 {

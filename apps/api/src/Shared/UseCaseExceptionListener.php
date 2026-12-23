@@ -10,10 +10,6 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
-/**
- * Translates the use cases' refusals into problem+json responses (`RefusalProblems`). Any other exception is a failure,
- * and Symfony handles it.
- */
 #[AsEventListener]
 final readonly class UseCaseExceptionListener
 {
