@@ -3,8 +3,6 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
-/** The page that a booking page's public link opens. Anyone opens it without signing in (ADR 0148, 0151, 0153). */
-
 const theApi = vi.hoisted(() => {
   const fetch = vi.fn<typeof globalThis.fetch>()
   globalThis.fetch = fetch
@@ -67,7 +65,6 @@ async function iFillTheFormFor(channel: 'Appel' | 'Visio', slot: string) {
   return user
 }
 
-/** Only the phone number typed in a call's form, on an open page. */
 async function iTypeThePhone(number: string) {
   theApiBooks(201, {})
   const user = userEvent.setup()
@@ -85,7 +82,6 @@ const theBrowserLoadsEveryImage = () => {
   vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(1)
 }
 
-/** A slot the booker may choose, or one when the host is busy. */
 const free = (start: string) => ({ start, taken: false })
 const taken = (start: string) => ({ start, taken: true })
 
@@ -130,13 +126,11 @@ const anOpenPageOfAnAccountWithALogo = () => {
   return { ...page, host: { ...page.host, organizationLogo: SOLEAN_LOGO } }
 }
 
-/** The API says an account without a logo by a null logo. */
 const anOpenPageOfAnAccountWithoutLogo = () => {
   const page = anOpenPage()
   return { ...page, host: { ...page.host, organizationLogo: null } }
 }
 
-/** The screen the page lays out on: wide from 640 px, a phone below. */
 const theScreenIs = (width: 'wide' | 'a phone') => {
   vi.spyOn(window, 'matchMedia').mockImplementation(
     (query: string) =>
@@ -172,7 +166,6 @@ const theCellsOf = (dayName: string) =>
           : cell.textContent,
     )
 
-/** The days the booker sees, by their names. */
 const theDaysShown = async () => {
   const when = await screen.findByRole('group', { name: /^Quand/ })
   return within(when)
@@ -585,7 +578,6 @@ describe('the public page of a booking', () => {
 })
 
 describe('the confirmation of a booking', () => {
-  /** The booker books a video call on the given page, then the page says « C'est réservé ! ». */
   async function iBookASlotOn(page: ReturnType<typeof anOpenPage>) {
     theApiBooks(201, { slot: '2026-11-24T09:00:00+01:00', channel: 'videoCall', email: 'ada@acme.fr' }, page)
     const user = await iFillTheFormFor('Visio', 'mardi 24 novembre 2026 à 9h00')
@@ -593,7 +585,6 @@ describe('the confirmation of a booking', () => {
     await screen.findByText('C’est réservé !')
   }
 
-  /** What the confirmation shows above its card. */
   const theConfirmationTop = () => screen.getByRole('main').firstElementChild?.firstElementChild
 
   it("shows the logo of its host's account at its top, outlined by a thin white contour", async () => {
