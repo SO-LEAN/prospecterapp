@@ -1,5 +1,5 @@
 # language: fr
-@ArrangeContacts @RebuildFollowUps
+@ArrangeContacts @RebuildFollowUps @ViewContactsIntents
 Fonctionnalité: Trier et filtrer mes contacts par température
   En tant que prospecteur
   Je veux voir d'abord les contacts qui refroidissent

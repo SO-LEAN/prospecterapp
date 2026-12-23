@@ -45,3 +45,7 @@ On the same ticket, Booking's `HostIdentities` and its port `HostPresentations`,
 ## Amendment of 2026-12-21, Connectors
 
 The maintainer amends this record on SO-LEAN/prospecterapp-backlog#648. Connectors' `ViewExchangeSync` and `ViewMailCatchUpIntents` assemble the answers of ports that decide, one context each (ADR 0217's amendment of the same day). The API still composes `ViewMailCatchUpIntents` with the contact's card and the organization's timeline.
+
+## Amendment of 2026-12-22, PersonalData
+
+The maintainer amends this record on SO-LEAN/prospecterapp-backlog#648. PersonalData's adapters `ProspectingOrganizationIdentifications`, `ProspectingContactsOthersHold` and `ProspectingContactTemperatureRanking` are gone. The API's `IdentificationComposition` and `ContactSearchComposition` now ask Prospecting and PersonalData (ADR 0217's amendment of the same day). In the contact search, PersonalData's answer to a text sets which persons Prospecting arranges. Both are queries of two contexts, so this does not fall under « When the answer of one query sets or filters another query of the same context ».
