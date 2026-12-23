@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Accounts\Contract\Service\ViewMembers;
 
-/**
- * Keeps the answer unchanged for a client that reads it instead of displaying it (ADR 0085).
- */
 final class KeptMembers implements ViewMembersOutput
 {
     /**
