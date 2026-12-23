@@ -8,11 +8,6 @@ use Prospecter\Core\Booking\Domain\Model\PlannedExchange;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Port: the exchanges a host still has planned. The adapter translates them from Prospecting, the context that keeps
- * them, through its published service `ViewPlannedExchangesService` (ADR 0089, 0133, 0153). It passes on each one's
- * duration, given or not: Booking decides how long an exchange keeps its host busy.
- */
 interface HostAgendas
 {
     /**
