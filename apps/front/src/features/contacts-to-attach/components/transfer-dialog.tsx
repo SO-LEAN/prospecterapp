@@ -14,7 +14,6 @@ type Props = {
   onClose: () => void
 }
 
-/** Transfers a contact to attach to one of the colleagues the API accepts (ADR 0146). */
 export function TransferDialog({ name, transfer, colleagues, open, onClose }: Props) {
   const { t } = useTranslation()
   const transferring = useTransfer(onClose)

@@ -6,17 +6,12 @@ import { readTheExchangesAgain } from '@/shared/api/exchanges'
 import { queryKeys } from '@/shared/api/keys'
 import { readAgainAfterTheReactions } from '@/shared/api/reactions'
 
-/** The organization that offers to attach the contact (`addContact`), or the one to create (`startProspecting`). */
 type Attachment = { contactId: string } & (
   | { addContact: Link }
   | { startProspecting: Link | undefined; corporateName: string; email: string }
 )
 
-/**
- * Attaches a contact to one of my organizations that offers it. It may first create the organization for them, then
- * attaches the contact only when the new organization links `addContact`. The gesture's reactions move their exchanges
- * and to-dos with them (ADR 0146). What shows them is read again once the reactions have run.
- */
+/** The gesture's reactions move the contact's exchanges and to-dos with them (ADR 0146). */
 export function useAttach(onAttached: () => void) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
@@ -44,7 +39,6 @@ export function useAttach(onAttached: () => void) {
   })
 }
 
-/** Creates the organization, then gives its `addContact` link, when it offers to attach a contact. */
 async function createdToAttachTo({
   startProspecting,
   corporateName,
@@ -68,9 +62,8 @@ async function createdToAttachTo({
 }
 
 /**
- * Transfers a contact to attach to a colleague, who holds them from then on with the to-dos still to do (ADR 0146).
- * The page no longer says when they are erased: that is the colleague's concern. The to-dos move once the reactions
- * have run.
+ * The colleague holds the contact from then on, with the to-dos still to do (ADR 0146). The to-dos move once the
+ * reactions have run.
  */
 export function useTransfer(onTransferred: () => void) {
   const { t } = useTranslation()

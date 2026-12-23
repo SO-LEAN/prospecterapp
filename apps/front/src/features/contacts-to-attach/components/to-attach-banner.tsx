@@ -11,13 +11,12 @@ import { TransferDialog } from './transfer-dialog'
 type Props = {
   contactId: string
   toAttach: ToAttach
-  /** Their name and email, to attach them. They come with the right to manage personal data, which attaching needs. */
+  /** Only with the right to manage personal data, which linking a contact to an organization needs. */
   attaching?: { name: string; email: string | null }
-  /** Their name, and the link to transfer them, which only the member who holds them gets. */
+  /** Only the member who holds the contact gets the link. */
   transferring?: { name: string; transfer: Link }
 }
 
-/** On the page of a contact who waits for me to attach them: the day they are erased if nobody does (ADR 0146). */
 export function ToAttachBanner({ contactId, toAttach, attaching, transferring }: Props) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)

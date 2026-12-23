@@ -23,12 +23,6 @@ type Props = {
   onClose: () => void
 }
 
-/**
- * Attaches a contact to an organization: the one that their email's domain proposes, one of mine found by a search,
- * or one created for that domain. Each organization is offered only when it links attaching a contact, and the
- * creation only when the organizations list links starting to prospect. The created one's name comes from the domain
- * and its email is at the domain. The member can change both (ADR 0146).
- */
 export function AttachDialog({ contactId, name, email, open, onClose }: Props) {
   const { t } = useTranslation()
   const attach = useAttach(onClose)
@@ -90,10 +84,7 @@ function Proposed({ contactId, onAttach }: { contactId: string; onAttach: (addCo
   )
 }
 
-/**
- * One of my organizations, found by the beginning of its name or its email. A blank search finds none, even though the
- * dialog has already read the organizations list for its link.
- */
+/** A blank search finds none, even though the dialog has already read the organizations list for its link. */
 function Search({ onAttach }: { onAttach: (addContact: Link) => void }) {
   const { t } = useTranslation()
   const [q, setQ] = useState('')

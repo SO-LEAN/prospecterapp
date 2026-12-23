@@ -6,17 +6,12 @@ import { daysBeforeErasure, urgencyOf } from '../erasure'
 import { type ContactToAttach, nameOf } from '../queries'
 import { AttachDialog } from './attach-dialog'
 
-/** The browser's tabs share it. When one tab has shown a reminder, the others do not show it again. */
+/** The browser's tabs share it: when one tab has shown a reminder, the others do not show it again. */
 const STORAGE_KEY = 'prospecter.erasure-reminders'
 
 /** When the browser keeps nothing (a private window, or its storage refused), the tab remembers on its own. */
 let keptByTheTab: string[] = []
 
-/**
- * The reminders before a contact I hold to attach is erased, read from what I have to process. One comes a week
- * before, and one comes the day before, however many tabs are open. With the right to manage personal data, which
- * attaching needs, a click opens their attachment. Without it, a click opens their page (ADR 0146).
- */
 export function ErasureReminders({ contacts }: { contacts: ContactToAttach[] }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
