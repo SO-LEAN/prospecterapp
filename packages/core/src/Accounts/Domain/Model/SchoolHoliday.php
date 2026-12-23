@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Accounts\Domain\Model;
 
-/**
- * A zone's school holidays, from their first day ("2027-02-20") until the day school starts again ("2027-03-08"), as
- * the National Education publishes them.
- */
+/** From its first day ("2027-02-20") until the day school starts again ("2027-03-08"). */
 final readonly class SchoolHoliday
 {
     public function __construct(

@@ -6,9 +6,6 @@ namespace Prospecter\Core\Accounts\Domain\Model;
 
 use Prospecter\Core\SharedKernel\Domain\Link\NotAWebAddress;
 
-/**
- * The prospecting platforms a member opens from the application, in their order.
- */
 final readonly class Platforms
 {
     /**
@@ -24,8 +21,6 @@ final readonly class Platforms
     }
 
     /**
-     * Keeps each platform once, at the place it was first given.
-     *
      * @param list<string> $addresses
      *
      * @throws NotAWebAddress

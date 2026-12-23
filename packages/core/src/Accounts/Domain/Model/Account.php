@@ -26,9 +26,6 @@ use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Location\GeoPoint;
 
-/**
- * Aggregate root: an organization that uses Prospecter. Its members manage it.
- */
 final class Account implements ReleasesEvents
 {
     use RecordsEvents;
@@ -53,12 +50,7 @@ final class Account implements ReleasesEvents
         return new self($id, $legalIdentity, $contactDetails, $at);
     }
 
-    /**
-     * An organization opens its account with its founder. The founder becomes its first member under the given
-     * profile. The gesture names the new account and its founder.
-     *
-     * @throws AccountWithoutCorporateName
-     */
+    /** @throws AccountWithoutCorporateName */
     public static function openBy(Gesture $gesture, ProfileId $founderProfile, LegalIdentity $legalIdentity): self
     {
         if (!$legalIdentity->hasCorporateName()) {
@@ -104,10 +96,6 @@ final class Account implements ReleasesEvents
         $this->recordThat(new AccountLogoRemoved($this->id, $by->id(), $removed->url, $at));
     }
 
-    /**
-     * Sets where the account's organization is. The routes to the organizations it prospects start there. An address
-     * without any part erases it.
-     */
     public function relocateTo(Address $address, ?GeoPoint $geoPoint, Member $by, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(AccountIntent::Relocate, $by);
@@ -117,9 +105,6 @@ final class Account implements ReleasesEvents
         $this->recordThat(new AccountRelocated($this->id, $by->id(), $at));
     }
 
-    /**
-     * Every member of the account signs in with a second factor.
-     */
     public function requireTwoFactor(Member $by, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(AccountIntent::RequireTwoFactor, $by);
@@ -128,9 +113,6 @@ final class Account implements ReleasesEvents
         $this->recordThat(new TwoFactorRequired($this->id, $by->id(), $at));
     }
 
-    /**
-     * Every member of the account may sign in with their password alone again.
-     */
     public function stopRequiringTwoFactor(Member $by, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(AccountIntent::StopRequiringTwoFactor, $by);
@@ -140,10 +122,6 @@ final class Account implements ReleasesEvents
     }
 
     /**
-     * An account is unknown to anyone who does not belong to it. Only its administrators change or remove its logo, and
-     * require a second factor or stop requiring it.
-     * Its members are refused what its state does not offer.
-     *
      * @throws UnknownAccount
      * @throws AdministratorsOnly
      * @throws NoLogoToRemove
