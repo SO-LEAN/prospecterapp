@@ -15,10 +15,7 @@ use Prospecter\Core\Connectors\Domain\Model\RefreshToken;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 
 /**
- * Port: a member's mailbox at the provider (ADR 0154). Connectors reaches it with the member's token, through their
- * account's client, and reads its messages. While the mailbox is watched, it notifies Prospecter of its changes
- * through the account's topic. The API implements this port. A transient failure is thrown as it is, so that it is
- * tried again.
+ * A transient failure is thrown as it is, so that it is tried again.
  */
 interface ProviderMailbox
 {

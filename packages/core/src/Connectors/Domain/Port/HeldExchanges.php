@@ -9,11 +9,6 @@ use Prospecter\Core\Connectors\Domain\Model\HeldExchange;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Port: the exchanges as they currently are. It is translated from Prospecting, the context that keeps them,
- * through its published services `ViewHeldExchangesService` (ADR 0089, 0127) and `ViewPlannedExchangesService`
- * (ADR 0133).
- */
 interface HeldExchanges
 {
     /**
