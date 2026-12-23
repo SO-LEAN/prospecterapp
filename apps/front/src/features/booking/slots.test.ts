@@ -11,7 +11,6 @@ describe('the words of the slots', () => {
   })
 })
 
-/** A day's slot, free or taken, at a Paris time in November. */
 const slotAt = (day: string, time: string, taken = false) => ({ start: `${day}T${time}:00+01:00`, taken })
 
 /** "9h15" as a row says it: its minutes on the clock. */

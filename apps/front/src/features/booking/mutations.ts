@@ -7,7 +7,7 @@ import { myBookingPageQuery } from './queries'
 export type BookingPage = components['schemas']['BookingPageResource']
 export type Window = components['schemas']['WindowResource']
 
-/** Every action answers with my page as it now is. The answer replaces the cached page, refreshed on my clock. */
+/** A command answers my page on UTC, so the page is read again on my clock. */
 function useKeepMyPage() {
   const queryClient = useQueryClient()
 
@@ -45,7 +45,6 @@ export function useCloseBooking() {
   return useCommand('closeBooking', { onSuccess: useKeepMyPage() })
 }
 
-/** Books a slot through its public link. The booker's form shows the refusals. */
 export function useBookSlot() {
   return api.useMutation('post', '/api/booking-pages/{code}/appointments', {
     meta: { silentValidation: true },
