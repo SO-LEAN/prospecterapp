@@ -19,10 +19,6 @@ import { useImportOrganization } from '../mutations'
 import type { Organization } from '../queries'
 import { type StartProspectingValues, toStartProspectingInput } from '../schema'
 
-/**
- * A CSV file dropped, and the preview of its lines: those already in my base, those to create. Nothing is created
- * until the member validates the import. Each file dropped starts a new preview.
- */
 export function ImportPreview({ startProspecting }: { startProspecting: CommandLink }) {
   const { t } = useTranslation()
   const [read, setRead] = useState<ImportRead | null>(null)
@@ -117,22 +113,16 @@ function Preview({ rows, startProspecting }: { rows: ImportedRow[]; startProspec
   )
 }
 
-/** An organization a line links to: the one it created, or one the account may already know. */
 type NamedOrganization = { id: string; name: string }
 
-/**
- * What the import did with a line: created its organization, ignored it since the account may already know it, or met
- * the API's refusal.
- */
 type Outcome =
   | { kind: 'created'; organization: NamedOrganization }
   | { kind: 'ignored'; identification: Identification | undefined }
   | { kind: 'refused'; reason: string }
 
 /**
- * Imports the lines that pass the form's schema, once the member validates the import. The lines go to the API one
- * after the other, so that a file of a thousand lines never runs a thousand functions at once. Once the last line is
- * done, each line's number maps to what the import did with it.
+ * The lines go to the API one after the other, so that a file of a thousand lines never runs a thousand functions at
+ * once.
  */
 function useTheImport(importable: ImportedRow[], startProspecting: CommandLink) {
   const [outcomes, setOutcomes] = useState<Map<number, Outcome> | null>(null)
@@ -154,10 +144,7 @@ function useTheImport(importable: ImportedRow[], startProspecting: CommandLink) 
   return { outcomes, importing, validate }
 }
 
-/**
- * A line is identified again just before its creation, and created only if its organization is still new: a line
- * above it in the file may have created it since the preview.
- */
+/** A line above it in the file may have created its organization since the preview, so it is identified again. */
 async function outcomeOf(
   organization: StartProspectingValues,
   identifyNow: (clues: OrganizationClues) => Promise<Identification | undefined>,
@@ -218,7 +205,6 @@ function RowState({
   return <StateOf identification={identification} />
 }
 
-/** The clues that a line gives to identify its organization, as the creation form gives them. */
 const cluesOf = ({ legalIdentity, contactDetails, address }: StartProspectingValues) =>
   organizationCluesOf({
     name: legalIdentity.corporateName,
@@ -240,7 +226,6 @@ function Created({ organization }: { organization: NamedOrganization }) {
   )
 }
 
-/** A line that the creation would refuse, or refused, with why. */
 function RowInError({ reason }: { reason: string }) {
   const { t } = useTranslation()
 

@@ -20,10 +20,8 @@ type Props = {
 
 const TILE_IN_THE_FIELD = 'size-6 rounded-full border-0 text-[0.625rem] [&_svg]:size-3.5'
 
-/** The search's icon, before a holding is chosen. */
 const ICON_IN_THE_FIELD = 'bg-primary text-primary-foreground'
 
-/** A new organization's holding, searched among the account's organizations. */
 export function HoldingField({ value, onChange, ...control }: Props) {
   const { t } = useTranslation()
 

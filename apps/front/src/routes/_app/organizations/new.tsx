@@ -14,10 +14,7 @@ import { isProblem, messageOf } from '@/shared/api/problem'
 import { useGoBack } from '@/shared/hooks/use-go-back'
 import { PageHeader } from '@/shared/ui/page-header'
 
-/**
- * The form opens while my account offers to start prospecting (ADR 0250), which the shell read before any page.
- * Otherwise the page says that the member may not start prospecting an organization.
- */
+/** The form opens while my account offers to start prospecting (ADR 0250), which the shell read before any page. */
 export const Route = createFileRoute('/_app/organizations/new')({
   component: NewOrganization,
 })
@@ -38,10 +35,7 @@ function NewOrganization() {
   )
 }
 
-/**
- * When its tags fail to be put, the organization already exists. A toast says that it was created without them, and
- * why. Its page then opens, where the member can put them again.
- */
+/** When its tags fail to be put, the organization already exists: its page opens, where the member can put them again. */
 function useSayTheOrganizationHasNoTags() {
   const { t } = useTranslation()
 

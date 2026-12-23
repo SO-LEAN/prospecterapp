@@ -29,9 +29,8 @@ import { HoldingField } from './holding-field'
 type Props = {
   onSubmit: (input: StartProspectingInput) => Promise<unknown>
   onCancel: () => void
-  /** The tags to put on the organization once it is created. The member chooses them in the field that the page gives. */
+  /** The tags to put on the organization once it is created. */
   tags?: React.ReactNode
-  /** What the page shows of the organizations that the one being typed may be. */
   alreadyKnown?: (clues: OrganizationClues) => React.ReactNode
 }
 

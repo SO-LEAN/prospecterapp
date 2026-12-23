@@ -14,7 +14,6 @@ import {
 
 type Candidate = Identification['candidates'][number]
 
-/** The organizations of the account that the one being typed may be, each with a link to open it instead. */
 export function AlreadyKnownOrganization({ clues }: { clues: OrganizationClues }) {
   const { t } = useTranslation()
 
@@ -38,7 +37,6 @@ export function AlreadyKnownOrganization({ clues }: { clues: OrganizationClues }
   )
 }
 
-/** The contacts of the account that the person being typed may be, each with a link to open their card instead. */
 export function AlreadyKnownContact({ clues }: { clues: PersonClues }) {
   const { t } = useTranslation()
 
@@ -62,7 +60,6 @@ export function AlreadyKnownContact({ clues }: { clues: PersonClues }) {
   )
 }
 
-/** « Déjà dans votre base ? »: it warns without blocking the creation, and shows nothing for what is new. */
 function AlreadyInYourBase({
   identification,
   explanations,

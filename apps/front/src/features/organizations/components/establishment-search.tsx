@@ -17,10 +17,8 @@ import {
 import { type Establishment, establishmentsNamedQuery, establishmentsQuery } from '../queries'
 import { spacedSiret } from '../siret'
 
-/** Where the directory's establishments come from: those an organization may be, or those of a name typed. */
 export type EstablishmentsSearched = { organizationId: string } | { name: string }
 
-/** The public directory's establishments that the organization may be. The chosen one gives its identity. */
 export function EstablishmentSearch({
   searched,
   disabled = false,
@@ -73,7 +71,6 @@ function EstablishmentsOfTheName({ name, onChoose }: { name: string } & Choosing
   return <Establishments establishments={data?.establishments} error={error} onChoose={onChoose} />
 }
 
-/** The establishments the organization may be, for the member to choose one. */
 export function EstablishmentsOfTheOrganization({
   organizationId,
   onChoose,

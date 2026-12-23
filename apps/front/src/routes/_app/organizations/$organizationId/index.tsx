@@ -144,8 +144,8 @@ function OrganizationPage() {
 }
 
 /**
- * Shows what it holds once the feed is read, then lands on the section its link names. A skeleton cannot know the
- * feed's height, so what sits under the feed, as the rail does on a narrow screen, would move when the feed arrives.
+ * A skeleton cannot know the feed's height, so what sits under the feed, as the rail does on a narrow screen, would
+ * move when the feed arrives.
  */
 function AfterTheFeed({ organization, children }: { organization: Organization; children: ReactNode }) {
   return (
@@ -158,14 +158,12 @@ function AfterTheFeed({ organization, children }: { organization: Organization; 
   )
 }
 
-/** The feed is still reading its exchanges, or the to-dos it shows. */
 function useFeedStillReading(organization: Organization): boolean {
   const toDosStillReading = useToDosStillReading(organization)
 
   return useOrganizationFeedStillReading(organization.id) || toDosStillReading
 }
 
-/** The organization links its to-dos, which the feed shows, and they are not read yet. */
 function useToDosStillReading(organization: Organization): boolean {
   const toDos = useQuery(organizationToDosQuery(organization.id))
 
@@ -174,10 +172,6 @@ function useToDosStillReading(organization: Organization): boolean {
 
 type OfTheOrganization = { organization: Organization; name: string }
 
-/**
- * The gestures in the card's header, those its timeline and its to-dos offer: logging an exchange, then what follows,
- * planning one, or noting a to-do, each with the organization or one of its contacts.
- */
 function OrganizationGestures({ organization, name }: OfTheOrganization) {
   const chosen: Chosen = { kind: 'organization', id: organization.id, name }
   const offered = useGesturesOffered(chosen)
@@ -214,10 +208,6 @@ function OrganizationGestures({ organization, name }: OfTheOrganization) {
   )
 }
 
-/**
- * Who an exchange may be with, the organization or one of its contacts, and who may get a to-do: the organization and
- * the contacts who accept one.
- */
 function useInterlocutorsOf({ organization, name }: OfTheOrganization) {
   const contacts = useQuery(organizationContactsQuery(organization.id)).data?.items ?? []
   const interlocutors = {
@@ -234,11 +224,6 @@ type FeedProps = {
   name: string
 }
 
-/**
- * The organization's activity, at the heart of its card: the exchanges to come, its to-dos, then the past exchanges,
- * those logged with the organization or with one of its contacts. A completed to-do offers to log the exchange it led
- * to, while the past exchanges offer to log one. The feed keeps its skeleton until the to-dos it shows are read too.
- */
 function ActivityFeed({ organization, name }: FeedProps) {
   const salesCalendar = useSalesCalendar(new Date())
   const proposal = useLogTheExchangeProposal()

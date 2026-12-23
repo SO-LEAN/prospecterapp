@@ -5,17 +5,10 @@ import type { TagsOfOrganization } from '../queries'
 
 type Props = { name: string; tags: TagsOfOrganization }
 
-/**
- * The folded tags' count is a dashed chip, like the tags it folds. Its edge lines up with the column's chips. It sits
- * above the row's link, which covers the row.
- */
+/** The count sits above the row's link, which covers the row. */
 const FOLDED_COUNT =
   'relative cursor-pointer border-dashed text-muted-foreground hover:bg-accent hover:text-accent-foreground'
 
-/**
- * An organization's tags in the list: the tags put by hand, as chips, then the automatic ones for where it is. These
- * are folded behind their count, and dimmed once unfolded, as in the contacts' list.
- */
 export function OrganizationTags({ name, tags }: Props) {
   const { t } = useTranslation()
   const [unfolded, setUnfolded] = useState(false)

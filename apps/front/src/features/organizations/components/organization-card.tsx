@@ -6,10 +6,7 @@ import { OrganizationAvatar } from '@/shared/ui/organization-avatar'
 import { UnlocatedBadge } from '@/shared/ui/unlocated-badge'
 import type { OrganizationSummary } from '../queries'
 
-/**
- * The whole card opens the organization: its link stretches over it. The organizations it may duplicate have their own
- * links beside it, because a link never nests another.
- */
+/** The possible duplicates' links sit beside the stretched link, because a link never nests another. */
 export function OrganizationCard({ organization }: { organization: OrganizationSummary }) {
   const place = [organization.postalCode, organization.city].filter(Boolean).join(' ')
   const country = countryName(organization.country)

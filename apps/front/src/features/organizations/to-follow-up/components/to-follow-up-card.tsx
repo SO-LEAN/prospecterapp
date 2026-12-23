@@ -8,13 +8,9 @@ import { Button } from '@/shared/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { type OrganizationToFollowUp, whoToFollowUpQuery } from '../queries'
 
-/** The lines « À relancer » shows before « Voir tout », as « À traiter » does. */
+/** As many as « À traiter » shows before « Voir tout ». */
 const FIRST_LINES = 5
 
-/**
- * « À relancer » on « Aujourd’hui »: the organizations I let cool down. Each line says why, a missed call or how long
- * it has been quiet, and leads to the organization's page. It shows the first five, then unfolds the others in place.
- */
 export function ToFollowUpCard() {
   const { t } = useTranslation()
   const title = useId()
@@ -67,7 +63,6 @@ export function ToFollowUpCard() {
   )
 }
 
-/** Why the organization is to follow up: the missed call and its moment, or how long it has been quiet. */
 function WhyToFollowUp({ organization }: { organization: OrganizationToFollowUp }) {
   const { t } = useTranslation()
 

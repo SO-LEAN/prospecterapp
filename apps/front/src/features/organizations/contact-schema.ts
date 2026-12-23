@@ -6,7 +6,7 @@ import { titleSchema, UNKNOWN_TITLE } from '@/shared/forms/title'
 import { i18n } from '@/shared/i18n'
 import type { CollectContactInput } from './queries'
 
-/** A new contact for its organization. A contact never comes without an organization (ADR 0042). */
+/** Collecting a contact names their organization (ADR 0042). */
 export const collectContactSchema = z.object({
   organizationId: z.string().min(1, { error: () => i18n.t('validation.organization') }),
   name: personNameSchema,
@@ -17,7 +17,6 @@ export const collectContactSchema = z.object({
 
 export type CollectContactValues = z.infer<typeof collectContactSchema>
 
-/** The field paths that the API's violations report. */
 export const collectContactFields = [
   'name.firstName',
   'name.lastName',

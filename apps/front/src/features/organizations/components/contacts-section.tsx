@@ -32,13 +32,10 @@ import {
 } from '../queries'
 import { CollectContactForm } from './collect-contact-form'
 
-/**
- * Renders the one-click ways to reach a contact. The page passes it in, since this feature does not import the contacts
- * feature.
- */
+/** It comes from outside, since this feature does not import the contacts feature. */
 type Reach = (contact: OrganizationContact) => ReactNode
 
-/** The persons prospected in the organization, read from PersonalData (ADR 0041). */
+/** The contacts are read from PersonalData (ADR 0041). */
 export function ContactsSection({ organization, reach }: { organization: Organization; reach?: Reach }) {
   const { t } = useTranslation()
   const contacts = useQuery(organizationContactsQuery(organization.id))
@@ -60,7 +57,6 @@ export function ContactsSection({ organization, reach }: { organization: Organiz
   )
 }
 
-/** Lists the organization's contacts once they are read, or says it has none. */
 function ContactList({ contacts, reach }: { contacts: OrganizationContact[]; reach?: Reach }) {
   const { t } = useTranslation()
 
@@ -103,15 +99,11 @@ function ContactList({ contacts, reach }: { contacts: OrganizationContact[]; rea
   )
 }
 
-/** The line under a contact's name: its job title and its e-mail, joined so that every contact's row has the same height. */
+/** Joined on one line, so that every contact's row has the same height. */
 const detailsLineOf = (contact: OrganizationContact) =>
   [contact.jobTitle, contact.contactDetails.email].filter(Boolean).join(' · ')
 
-/**
- * Holds the place of the contacts the organization lists until they are read, so the cards below do not move. Each
- * placeholder draws a contact's two lines: its name, then its job title and its e-mail. An organization that lists none
- * holds only the place of the line saying so.
- */
+/** Holds the contacts' place until they are read, so the cards below do not move. */
 function ContactsSkeleton({ contactIds }: { contactIds: string[] }) {
   const { t } = useTranslation()
 
@@ -137,10 +129,6 @@ function ContactsSkeleton({ contactIds }: { contactIds: string[] }) {
 
 type Adding = 'new' | 'existing'
 
-/**
- * Adds a new contact to the organization, when the contacts list offers to collect one, or one of my contacts who
- * already works elsewhere. Until the member chooses, the editor offers a new contact once the contacts list offers it.
- */
 function ContactAdder({
   organization,
   collect,
@@ -198,7 +186,6 @@ function ContactAdder({
   )
 }
 
-/** Removing a contact from its last organization erases the contact, so the member confirms it first. */
 function RemoveContact({ contact }: { contact: OrganizationContact }) {
   const { t } = useTranslation()
   const remove = useRemoveContact()
