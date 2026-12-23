@@ -10,8 +10,7 @@ use Prospecter\Core\PersonalData\Contract\Service\PresentMembers\PresentMembers;
 use Prospecter\Core\PersonalData\Contract\Service\PresentMembers\PresentMembersService;
 
 /**
- * Anticorruption layer (ADR 0045, 0089, 0223). From PersonalData, Connectors learns the first name a member
- * presents themselves with (ADR 0175). It asks about a set of one.
+ * Anticorruption layer (ADR 0045, 0089, 0175, 0223).
  */
 final readonly class PersonalDataMemberFirstNames implements MemberFirstNames
 {

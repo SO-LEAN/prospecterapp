@@ -14,9 +14,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Anticorruption layer (ADR 0045, 0089, 0223). From Accounts, Connectors learns a member's account, whether they
- * administer it, how long before their exchanges they are reminded, and the person they are. It asks about a set of
- * one.
+ * Anticorruption layer (ADR 0045, 0089, 0223).
  */
 final readonly class AccountsMembers implements AccountMembers
 {

@@ -15,9 +15,8 @@ use Prospecter\Core\SharedKernel\Domain\Contact\PhoneNumber;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Anticorruption layer (ADR 0045, 0089). Connectors names a contact as the member reads them in PersonalData, which it
- * asks about a set of one (ADR 0127). To invite the contact, it reaches them at their e-mail and phone number, read
- * unmasked (ADR 0175).
+ * Anticorruption layer (ADR 0045, 0089, 0127). It reads the contact's e-mail and phone number unmasked, to invite
+ * them (ADR 0175).
  */
 final readonly class PersonalDataContactNames implements ContactNames
 {
