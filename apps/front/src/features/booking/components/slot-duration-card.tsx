@@ -8,7 +8,6 @@ type Duration = (typeof DURATIONS)[keyof typeof DURATIONS]
 
 type Props = { page: BookingPage }
 
-/** How long each slot of my page lasts. The duration is saved as soon as it is chosen. */
 export function SlotDurationCard({ page }: Props) {
   const { t } = useTranslation()
   const chooseSlotDuration = useChooseSlotDuration()

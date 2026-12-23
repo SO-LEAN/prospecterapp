@@ -11,7 +11,6 @@ import { type BookingPage, useAddInactivePeriod, useRemoveInactivePeriod } from 
 
 type Props = { page: BookingPage }
 
-/** My inactive periods that have not ended, each one removable alone while it carries `remove`, and the form that adds one. */
 export function InactivePeriodsCard({ page }: Props) {
   const { t } = useTranslation()
   const remove = useRemoveInactivePeriod()
