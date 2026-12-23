@@ -53,8 +53,6 @@ final readonly class ViewWhatIsToProcessHandler implements QueryHandler
     }
 
     /**
-     * The exchanges the prospector planned and let pass. An exchange in progress needs processing only once it is late.
-     *
      * @return list<ExchangeInTimeline>
      */
     private function lateExchanges(Prospector $holder, \DateTimeImmutable $at): array
@@ -65,10 +63,7 @@ final readonly class ViewWhatIsToProcessHandler implements QueryHandler
     }
 
     /**
-     * The to-dos still to do that are due on the reading day, whatever their hour, or on an earlier day. The most
-     * overdue comes first.
-     *
-     * @return list<ToDoInList>
+     * @return list<ToDoInList> the most overdue first
      */
     private function toDosDueBy(Prospector $holder, \DateTimeImmutable $at): array
     {

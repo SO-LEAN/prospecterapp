@@ -13,11 +13,6 @@ use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 
-/**
- * Reads who an agenda's exchanges are with, as Prospecting knows them (ADR 0217). Each organization met with no contact
- * is read alone: a period holds few of them, because most exchanges are with a contact. The contacts' organizations
- * come in one batch.
- */
 final readonly class AgendaInterlocutors
 {
     public function __construct(
@@ -42,7 +37,7 @@ final readonly class AgendaInterlocutors
     /**
      * @param list<ExchangeInTimeline> $exchanges
      *
-     * @return list<string> the persons the exchanges are with
+     * @return list<string> person ids
      */
     private static function contactsOf(array $exchanges): array
     {
@@ -52,7 +47,7 @@ final readonly class AgendaInterlocutors
     /**
      * @param list<ExchangeInTimeline> $exchanges
      *
-     * @return array<string, OrganizationSheet> by id, without those no longer known
+     * @return array<string, OrganizationSheet> by id
      */
     private function organizationsMetAlone(array $exchanges): array
     {

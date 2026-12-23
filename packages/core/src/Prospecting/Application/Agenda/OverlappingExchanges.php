@@ -8,22 +8,17 @@ use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Domain\Model\Duration;
 use Prospecter\Core\Prospecting\Domain\Model\Slot;
 
-/**
- * The exchanges a prospector planned near a slot, with who they are with. Its client asks which of them overlap the
- * slot.
- */
 final readonly class OverlappingExchanges
 {
     /**
-     * @param list<ExchangeInTimeline> $planned the exchanges planned in the window where an exchange may overlap the
-     *                                          slot, whose interlocutor is still known, the soonest first
+     * @param list<ExchangeInTimeline> $planned the soonest first
      */
     public function __construct(public array $planned, public Interlocutors $interlocutors)
     {
     }
 
     /**
-     * The duration is in minutes. It is half an hour when none is given.
+     * @param ?int $durationInMinutes half an hour when null
      *
      * @return list<ExchangeInTimeline> the soonest first
      */

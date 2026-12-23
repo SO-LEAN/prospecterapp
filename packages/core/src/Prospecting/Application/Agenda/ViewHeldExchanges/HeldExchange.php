@@ -10,15 +10,13 @@ use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Prospecting\Domain\Model\TrackedExchange;
 
-/**
- * An exchange as its holder holds it, read without restoring it. It has its status, its channel and its direction,
- * with the values of `ExchangeStatus`, `Channel` and `Direction`. It has the organizations it is kept for. It has none once it is left without an
- * organization and is about to be erased.
- */
 final readonly class HeldExchange
 {
     /**
-     * @param list<string> $organizationIds
+     * @param string       $status          an `ExchangeStatus` value
+     * @param string       $channel         a `Channel` value
+     * @param string       $direction       a `Direction` value
+     * @param list<string> $organizationIds none once the exchange is left without an organization
      */
     public function __construct(
         public string $id,
@@ -37,9 +35,6 @@ final readonly class HeldExchange
     ) {
     }
 
-    /**
-     * As much of it as an organization's follow-up needs.
-     */
     public function tracked(): TrackedExchange
     {
         return new TrackedExchange(new ExchangeId($this->id), ExchangeStatus::from($this->status), $this->startsAt, Channel::from($this->channel), Direction::from($this->direction));

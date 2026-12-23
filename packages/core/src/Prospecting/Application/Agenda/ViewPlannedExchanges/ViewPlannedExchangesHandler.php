@@ -14,10 +14,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Reads the exchanges a member still has planned from a given moment, the soonest first. Prospecter pushes them into
- * the member's calendar (ADR 0133).
- */
 final readonly class ViewPlannedExchangesHandler implements QueryHandler, ViewPlannedExchangesService
 {
     public function __construct(private NamedHeldExchangeRetriever $namedHeldExchangeRetriever)

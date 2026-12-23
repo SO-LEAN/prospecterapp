@@ -12,16 +12,13 @@ use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Prospecting\Domain\Model\Slot;
 use Prospecter\Core\Prospecting\Domain\Rule\Lateness;
 
-/**
- * Translates the exchanges' and the to-dos' read models into the domain's terms, and asks the domain what is late.
- */
 final class Overdue
 {
     /**
      * @param list<ExchangeInTimeline> $exchanges
      * @param list<ToDoInList>         $toDos
      *
-     * @return list<string> the ids of the late ones
+     * @return list<string> exchange and to-do ids
      */
     public static function among(array $exchanges, array $toDos, \DateTimeImmutable $at): array
     {
@@ -39,9 +36,6 @@ final class Overdue
         return Lateness::ofExchange(ExchangeStatus::from($exchange->status), self::slotOf($exchange), $at);
     }
 
-    /**
-     * The number of days since the to-do's day. It is zero on that day, and below zero before it.
-     */
     public static function daysSince(ToDoInList $toDo, \DateTimeImmutable $at): int
     {
         return self::dueOf($toDo)->daysOverdueAt($at);
