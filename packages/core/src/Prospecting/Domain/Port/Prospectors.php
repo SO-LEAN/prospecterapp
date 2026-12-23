@@ -8,10 +8,6 @@ use Prospecter\Core\Prospecting\Domain\Exception\UnknownProspector;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Port: the prospector a member is. It is translated from Accounts, the context that knows an account's members,
- * through its published service `ViewMembersService` (ADR 0045, 0089).
- */
 interface Prospectors
 {
     /**
@@ -22,7 +18,7 @@ interface Prospectors
     /**
      * @param list<MemberId> $ids
      *
-     * @return list<Prospector> the prospectors these members are, in the order given, without the unknown ones
+     * @return list<Prospector> in the order given, without the unknown ones
      */
     public function prospectorsFrom(array $ids): array;
 }

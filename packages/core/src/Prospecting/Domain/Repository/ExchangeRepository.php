@@ -24,19 +24,11 @@ interface ExchangeRepository
 
     public function remove(Exchange $exchange): void;
 
-    /**
-     * The exchange the account logged under this fingerprint, whether erased since or not (ADR 0166).
-     */
     public function fingerprinted(AccountId $accountId, ExchangeFingerprint $fingerprint): ?Fingerprinted;
 
-    /**
-     * The fingerprints of the account's exchanges with the contact, erased or not. They are forgotten with the contact.
-     */
     public function forgetFingerprintsOf(AccountId $accountId, ContactId $contact): void;
 
     /**
-     * The account's exchanges logged for the campaign.
-     *
      * @return list<Exchange>
      */
     public function ofCampaign(AccountId $accountId, CampaignId $campaign): array;
