@@ -1,4 +1,4 @@
-/** French texts. Keys are typed: a missing or misspelled key is a compile error. */
+/** A missing or misspelled key is a compile error. */
 export const fr = {
   app: { name: 'Prospecter', copyright: '© SoLean IT {{year}}' },
   nav: {
@@ -905,7 +905,6 @@ export const fr = {
     },
   },
   members: { unnamed: 'Membre sans nom' },
-  /** A contact's title, keyed by its API value. */
   titles: { ms: 'Madame', mr: 'Monsieur', x: 'Non renseignée' },
   temperatures: {
     title: 'Température',
@@ -1177,7 +1176,6 @@ export const fr = {
       },
     },
   },
-  /** My booking page (ADR 0148) and the page its public link opens. */
   booking: {
     title: 'Prise de rendez-vous',
     suspended: 'Votre lien de prise de rendez-vous est suspendu : reconnectez Google',
@@ -1986,7 +1984,7 @@ export const fr = {
       frozen: 'L’inscription est gelée.',
     },
   },
-  /** The API's refusals, keyed by their reason (ADR 0073). A reason unknown here shows as the API words it. */
+  /** A reason unknown here shows as the API words it (ADR 0073). */
   refusals: {
     windowTooShort: 'Une plage dure au moins {{minutes}} minutes.',
     windowOffTheQuarterHour:
