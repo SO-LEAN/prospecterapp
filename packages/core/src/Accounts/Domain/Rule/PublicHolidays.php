@@ -7,9 +7,6 @@ namespace Prospecter\Core\Accounts\Domain\Rule;
 use Prospecter\Core\Accounts\Domain\Model\HolidayCalendar;
 use Prospecter\Core\Accounts\Domain\Model\PublicHoliday;
 
-/**
- * A year's public holidays in an account's region. Easter comes from Meeus's algorithm, so no table needs updating.
- */
 final class PublicHolidays
 {
     private const array ON_A_FIXED_DATE = [
@@ -24,8 +21,7 @@ final class PublicHolidays
         '12-26' => PublicHoliday::SaintStephensDay,
     ];
 
-    /** The movable feasts, keyed by their distance in days from Easter Sunday. */
-    private const array AFTER_EASTER = [
+    private const array MOVABLE_BY_DAYS_FROM_EASTER = [
         -2 => PublicHoliday::GoodFriday,
         1 => PublicHoliday::EasterMonday,
         39 => PublicHoliday::Ascension,
@@ -64,16 +60,14 @@ final class PublicHolidays
     {
         $easter = self::easterSundayOf($year);
         $holidays = [];
-        foreach (self::AFTER_EASTER as $days => $holiday) {
+        foreach (self::MOVABLE_BY_DAYS_FROM_EASTER as $days => $holiday) {
             $holidays[$easter->modify(sprintf('%+d days', $days))->format('Y-m-d')] = $holiday;
         }
 
         return $holidays;
     }
 
-    /**
-     * Easter Sunday of a Gregorian year, by Meeus's algorithm (Astronomical Algorithms, chapter 8).
-     */
+    /** Meeus's algorithm (Astronomical Algorithms, chapter 8): no table needs updating. */
     private static function easterSundayOf(int $year): \DateTimeImmutable
     {
         $a = $year % 19;

@@ -7,9 +7,6 @@ namespace Prospecter\Core\Accounts\Domain\Rule;
 use Prospecter\Core\Accounts\Domain\Model\SignUpIntent;
 use Prospecter\Core\Accounts\Domain\Model\SignUpStatus;
 
-/**
- * The intents a sign-up offers, given where it stands.
- */
 final class SignUpPossibilities
 {
     /**

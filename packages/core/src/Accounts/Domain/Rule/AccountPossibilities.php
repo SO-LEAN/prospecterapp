@@ -6,12 +6,6 @@ namespace Prospecter\Core\Accounts\Domain\Rule;
 
 use Prospecter\Core\Accounts\Domain\Model\AccountIntent;
 
-/**
- * What a member may change in an account (ADR 0088). A member of the account may revise its identity and relocate it.
- * Only an administrator changes its logo, removes it while it has one, and requires its members' second factor or stops
- * requiring it. Anyone else may change nothing. The account refuses any other intent, and the member's view of their
- * account lists these.
- */
 final class AccountPossibilities
 {
     /**
