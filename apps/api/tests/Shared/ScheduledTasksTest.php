@@ -9,9 +9,6 @@ use App\Shared\ScheduledTasks;
 use PHPUnit\Framework\TestCase;
 use Tests\App\Double\InMemoryLogger;
 
-/**
- * The daily schedule of an instance runs every scheduled task, one after the other, each isolated from the others.
- */
 class ScheduledTasksTest extends TestCase
 {
     public function testItRunsEveryTaskAndAnswersWhatEachCounted(): void

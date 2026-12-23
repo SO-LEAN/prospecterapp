@@ -12,11 +12,6 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Tests\App\Double\InMemoryLambda;
 use Tests\App\Double\InMemorySqs;
 
-/**
- * The redrive gives the worker again, asynchronously, the invocation each waiting failure keeps, whether Lambda gave it
- * up or the worker refused it, or the invocation a rule of the bus could not deliver, then forgets it. A message keeping
- * none, or keeping an event the worker cannot read, is left in the queue. What the worker keeps again during the redrive waits for the next one.
- */
 class RedriveIntegrationFailuresCommandTest extends KernelTestCase
 {
     private const string FAILURES = 'prospecter-test-integration-failures';

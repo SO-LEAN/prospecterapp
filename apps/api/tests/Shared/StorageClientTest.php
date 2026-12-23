@@ -13,9 +13,6 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
-/**
- * The API talks to the storage app on its internal entry, with the token of the services.
- */
 #[Group('unit')]
 class StorageClientTest extends TestCase
 {

@@ -15,10 +15,6 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Uid\Uuid;
 use Tests\App\Double\InMemoryEventBridge;
 
-/**
- * The relay publishes on the bus the events of the items of outbox the stream of a table gives it, ten at a time,
- * the most a PutEvents takes; a bus refusing some of them fails the whole batch, for the stream to give it again.
- */
 class OutboxRelayTest extends KernelTestCase
 {
     private const string AT = '2026-10-15 09:00 UTC';

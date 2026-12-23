@@ -12,11 +12,6 @@ use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Tests\App\Base\ApiTestCase;
 
-/**
- * The events delivered through the outbox are written at the outermost commit, in one item of the table of the
- * context they happened in, with what the unit writes; none when nothing is published. A transaction spans one use
- * case, hence one context: a commit publishing in two is refused.
- */
 class CommitOutboxTest extends ApiTestCase
 {
     private DynamoUnitOfWork $unitOfWork;

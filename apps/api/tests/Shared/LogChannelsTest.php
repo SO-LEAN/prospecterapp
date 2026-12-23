@@ -13,10 +13,6 @@ use Monolog\Logger;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
-/**
- * What an instance logs at info, out of what it logs only before an error (ADR 0167): the import of the e-mails of
- * Gmail in the channel `mailbox`, the relay and the worker in the channel `messaging`.
- */
 class LogChannelsTest extends KernelTestCase
 {
     /**

@@ -13,10 +13,6 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Double\InMemoryEventBridge;
 
-/**
- * The items of outbox still in the tables can be published again, those of the commits since a moment: harmless,
- * the reactions being idempotent.
- */
 class RepublishOutboxCommandTest extends ApiTestCase
 {
     private const array EVERY_PUBLISHING_CONTEXT = ['prospecter.accounts', 'prospecter.booking', 'prospecter.campaigns', 'prospecter.connectors', 'prospecter.personal-data', 'prospecter.prospecting.internal'];

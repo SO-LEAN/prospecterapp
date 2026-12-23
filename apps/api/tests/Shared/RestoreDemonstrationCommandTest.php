@@ -23,10 +23,6 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Double\ConflictingFactRepository;
 
-/**
- * `app:demo:restore` gives a running stack the demonstration back before its journeys: what they added is removed,
- * what they changed is made again, the figures are counted, and the tables and the user pool are kept.
- */
 class RestoreDemonstrationCommandTest extends ApiTestCase
 {
     public function testTheRestoreRemovesWhatWasAddedSinceTheDemonstration(): void

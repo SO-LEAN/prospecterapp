@@ -9,10 +9,6 @@ use App\Shared\Persistence\Table;
 use Aws\DynamoDb\DynamoDbClient;
 use Tests\App\Base\ApiTestCase;
 
-/**
- * The meter measures a read: how long it takes, how many requests it sends to DynamoDB and the read capacity they
- * consume.
- */
 class ReadMeterTest extends ApiTestCase
 {
     private Table $table;

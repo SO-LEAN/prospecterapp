@@ -16,9 +16,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Tests\App\Base\ApiTestCase;
 
 /**
- * `app:tables:recreate --demo` recreates the tables with the demonstration (`make db`) and counts its figures without
- * waiting for the worker: no relay reads the new tables yet (ADR 0209). The next test gets the demonstration back
- * (ADR 0180).
+ * The next test gets the demonstration back (ADR 0180).
  */
 class CreateTablesCommandTest extends ApiTestCase
 {
