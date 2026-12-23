@@ -13,10 +13,6 @@ use Prospecter\Core\Booking\Domain\Repository\BookingPageRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Each host's booking page in the Booking table, and its code's link to it (ADR 0151). A new code is put only where no
- * code is yet. Its former link is deleted in the same transaction.
- */
 final readonly class DynamoBookingPageRepository implements BookingPageRepository
 {
     private const string NO_SUCH_CODE_YET = 'attribute_not_exists(PK)';
