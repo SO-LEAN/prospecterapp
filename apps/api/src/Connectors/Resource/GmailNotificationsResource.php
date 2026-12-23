@@ -6,10 +6,6 @@ namespace App\Connectors\Resource;
 
 use OpenApi\Attributes as OA;
 
-/**
- * The topic in the account's Google Cloud that its members' mailboxes publish their changes to. It comes with the
- * service account that the account's subscription pushes the changes with (ADR 0154).
- */
 final readonly class GmailNotificationsResource
 {
     public function __construct(

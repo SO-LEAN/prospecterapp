@@ -9,10 +9,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/**
- * My account's Google client, as its administrator configures it (ADR 0125). It also gives the topic in the account's
- * Google Cloud that the Gmail e-mail import goes through (ADR 0154).
- */
 final readonly class GoogleClientResource
 {
     public function __construct(

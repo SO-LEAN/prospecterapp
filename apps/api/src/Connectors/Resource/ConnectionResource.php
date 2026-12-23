@@ -9,11 +9,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/**
- * One of my connections to a provider. It is connected, or to reconnect once the provider refused its access. It
- * counts my upcoming exchanges that are synced in my calendar there, and those that failed (ADR 0133). It also gives my
- * e-mail import's state.
- */
 final readonly class ConnectionResource
 {
     public function __construct(

@@ -8,9 +8,6 @@ use App\Shared\Resource\LinkResource;
 use App\Shared\Resource\Offers;
 use OpenApi\Attributes as OA;
 
-/**
- * The holder pushes again an exchange that the provider refused.
- */
 final readonly class ExchangeSyncLinksResource
 {
     public function __construct(

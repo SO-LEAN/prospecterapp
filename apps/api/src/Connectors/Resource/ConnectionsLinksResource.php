@@ -8,10 +8,6 @@ use App\Shared\Resource\LinkResource;
 use App\Shared\Resource\Offers;
 use OpenApi\Attributes as OA;
 
-/**
- * A member checks their connections with their providers. They connect Google by requesting an authorization. An
- * administrator configures the account's Google client.
- */
 final readonly class ConnectionsLinksResource
 {
     public function __construct(

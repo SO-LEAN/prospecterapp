@@ -6,9 +6,6 @@ namespace App\Connectors\Input;
 
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * The client that an administrator created for their account in Google Cloud: its id and its secret.
- */
 final readonly class GoogleClientInput
 {
     public function __construct(
