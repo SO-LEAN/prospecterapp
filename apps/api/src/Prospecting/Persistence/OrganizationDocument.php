@@ -23,8 +23,7 @@ use Prospecter\Core\SharedKernel\Domain\Link\ExternalReferences;
 use Prospecter\Core\SharedKernel\Domain\Location\GeoPoint;
 
 /**
- * Turns an organization into a plain document for its DynamoDB item, and back (ADR 0048). Its value objects are
- * stored as they are. Its recorded events are never stored. Older documents lack some fields:
+ * Older documents lack some fields:
  * - a document written before Prospecter kept municipalities has no municipality code (ADR 0142);
  * - a document written before Prospecter kept websites has no website;
  * - a document written before Prospecter kept links has none. It has a LinkedIn page instead (ADR 0160);
@@ -65,9 +64,6 @@ final class OrganizationDocument
         ];
     }
 
-    /**
-     * Restores the organization from its item's untyped document.
-     */
     public static function organization(mixed $document): Organization
     {
         $document = Typed::document($document);
@@ -98,11 +94,11 @@ final class OrganizationDocument
     }
 
     /**
-     * When each contact was attached, by person id. A document written before Prospecter kept the moment has none.
+     * A document written before Prospecter kept the moment has none.
      *
      * @param array<string, mixed> $document
      *
-     * @return array<string, \DateTimeImmutable>
+     * @return array<string, \DateTimeImmutable> by person id
      */
     public static function attachedAtOf(array $document): array
     {
@@ -110,8 +106,7 @@ final class OrganizationDocument
     }
 
     /**
-     * Its links as they were recorded. A document written before Prospecter kept links gives its LinkedIn page
-     * instead.
+     * A document written before Prospecter kept links gives its LinkedIn page instead.
      *
      * @param array<string, mixed> $document
      */
@@ -121,9 +116,6 @@ final class OrganizationDocument
     }
 
     /**
-     * Returns the document with its links recognized again from their addresses. `app:keys:rebuild` writes it once
-     * Prospecter knows a new source.
-     *
      * @param array<string, mixed> $document
      *
      * @return array<string, mixed>

@@ -15,11 +15,6 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Search\Slice;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the organizations' facts, with their revision, from the items `ORGANIZATION#<id>` / `ORGANIZATION` that
- * `DynamoOrganizationRepository` writes. It does not restore the organizations (ADR 0088). A read by key sees what the
- * open unit of work is about to write. A list reads an account's organizations in `GSI1`.
- */
 final readonly class DynamoOrganizationFactsRetriever implements OrganizationFactsRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable)

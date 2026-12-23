@@ -13,10 +13,6 @@ use Prospecter\Core\Prospecting\Domain\Exception\UnknownExchange;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the files attached to an exchange from the item that `DynamoExchangeRepository` writes. It does not restore
- * the exchange (ADR 0088).
- */
 final readonly class DynamoExchangeAttachmentsRetriever implements ExchangeAttachmentsRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable)

@@ -31,8 +31,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Turns an exchange into a plain document for its DynamoDB item, and back (ADR 0048). Its facts and its attachments
- * are stored as they are. Its recorded events are never stored. Older items read as follows:
+ * Older items read as follows:
  * - an item written before exchanges could be planned reads as done;
  * - before missed was a status, a call that did not go through was written done with the fact `missed`. It reads as
  *   missed;
@@ -86,9 +85,6 @@ final class ExchangeDocument
         ];
     }
 
-    /**
-     * Restores the exchange from its item's untyped document.
-     */
     public static function exchange(mixed $document): Exchange
     {
         $document = Typed::document($document);
@@ -193,8 +189,6 @@ final class ExchangeDocument
     }
 
     /**
-     * When the exchange happens, cancelled or not.
-     *
      * @param array<string, mixed> $document
      */
     public static function occurredAtOf(array $document): \DateTimeImmutable
@@ -203,8 +197,6 @@ final class ExchangeDocument
     }
 
     /**
-     * Whether an exchange's item, read without restoring the exchange, names the campaign.
-     *
      * @param array<string, mixed> $item
      */
     public static function namesTheCampaign(array $item, CampaignId $campaign): bool
@@ -223,8 +215,6 @@ final class ExchangeDocument
     }
 
     /**
-     * Still to come: neither done, missed nor cancelled.
-     *
      * @param array<string, mixed> $document
      */
     public static function isPlanned(array $document): bool
@@ -233,8 +223,6 @@ final class ExchangeDocument
     }
 
     /**
-     * Done or missed: neither still to come nor cancelled.
-     *
      * @param array<string, mixed> $document
      */
     public static function tookPlace(array $document): bool
@@ -243,7 +231,7 @@ final class ExchangeDocument
     }
 
     /**
-     * Who called the exchange off, as a value of `Canceller`. Null while it is not cancelled, or when nobody said who.
+     * A value of `Canceller`.
      *
      * @param array<string, mixed> $document
      */
@@ -253,8 +241,6 @@ final class ExchangeDocument
     }
 
     /**
-     * When the exchange stands in its timelines (`ExchangeChronology`).
-     *
      * @param array<string, mixed> $document
      */
     public static function listedAt(array $document): \DateTimeImmutable
@@ -274,8 +260,7 @@ final class ExchangeDocument
     }
 
     /**
-     * The exchange's duration in minutes, or null when it was not given. Some durations were written as a string of
-     * digits.
+     * Some durations were written as a string of digits.
      *
      * @param array<string, mixed> $facts
      */

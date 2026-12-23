@@ -12,10 +12,6 @@ use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the contacts' follow-ups by their keys in their account's partition, in one batch, from the items that
- * `DynamoContactFollowUpRepository` writes. It does not restore them (ADR 0088).
- */
 final readonly class DynamoContactFollowUpRetriever implements ContactFollowUpRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable)

@@ -19,9 +19,8 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Turns a to-do into a plain document for its DynamoDB item, and back (ADR 0048). Its recorded events are never
- * stored. The document's `createdBy` keeps the to-do's holder: the member who logged it, or the colleague its contact
- * was transferred to.
+ * The document's `createdBy` keeps the to-do's holder: the member who logged it, or the colleague its contact was
+ * transferred to.
  */
 final class ToDoDocument
 {
@@ -47,9 +46,6 @@ final class ToDoDocument
         ];
     }
 
-    /**
-     * Restores the to-do from its item's untyped document.
-     */
     public static function toDo(mixed $document): ToDo
     {
         $document = Typed::document($document);
@@ -70,9 +66,6 @@ final class ToDoDocument
         ]);
     }
 
-    /**
-     * Builds the read model from its item's untyped document, without restoring the to-do (ADR 0088).
-     */
     public static function inList(mixed $document): ToDoInList
     {
         $document = Typed::document($document);

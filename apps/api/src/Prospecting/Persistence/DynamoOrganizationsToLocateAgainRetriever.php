@@ -10,9 +10,7 @@ use Prospecter\Core\Prospecting\Application\Port\OrganizationsToLocateAgainRetri
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * Reads the organizations located before Prospecter kept their municipality (ADR 0142). It reads them from the items
- * that `DynamoOrganizationRepository` writes, without restoring them (ADR 0088). It scans the table, so only a command
- * run once on an instance uses it, never a request.
+ * It scans the table, so no request may read it (ADR 0142).
  */
 final readonly class DynamoOrganizationsToLocateAgainRetriever implements OrganizationsToLocateAgainRetriever
 {

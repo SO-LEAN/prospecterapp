@@ -15,10 +15,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * Reads the organization's timeline in `GSI1` (`ORGANIZATION_TIMELINE#<organization>`). After the moment, it reads
- * every exchange. Before the moment, it reads slice after slice until it finds a conversation, and keeps the
- * exchanges since, that conversation included, or all of them without one. The index is not read consistently, so it
- * may lag behind a recent change. The exchanges' items are then read by their keys.
+ * `GSI1` is not read consistently, so it may lag behind a recent change.
  */
 final readonly class DynamoFollowUpSourceRetriever implements FollowUpSourceRetriever
 {

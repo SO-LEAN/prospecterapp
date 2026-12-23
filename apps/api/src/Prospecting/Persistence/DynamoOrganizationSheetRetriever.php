@@ -22,11 +22,6 @@ use Prospecter\Core\SharedKernel\Domain\Gesture\Origin;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the items `ORGANIZATION#<id>` / `ORGANIZATION` that `DynamoOrganizationRepository` writes, as sheets. It does
- * not restore the organizations (ADR 0088). Each sheet carries the follow-up `DynamoFollowUpRepository` keeps under
- * `FOLLOW_UPS#<account>`. It finds a calling organization through the phone numbers' index (ADR 0072).
- */
 final readonly class DynamoOrganizationSheetRetriever implements OrganizationSheetRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable)

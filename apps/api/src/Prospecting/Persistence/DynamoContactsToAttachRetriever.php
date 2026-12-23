@@ -16,11 +16,6 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the contacts to attach from the items that `DynamoContactToAttachRepository` writes, without restoring them
- * (ADR 0088). It reads a holder's contacts in `GSI1`. It reads in `GSI2` the contacts of every account that are left
- * unattached at a given moment, by the moment from which they are erased.
- */
 final readonly class DynamoContactsToAttachRetriever implements ContactsToAttachRetriever
 {
     private const string FIRST = '0';

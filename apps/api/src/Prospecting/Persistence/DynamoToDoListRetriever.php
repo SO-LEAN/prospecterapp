@@ -19,9 +19,6 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the to-dos from the items `DynamoToDoRepository` writes, without restoring them (ADR 0088).
- */
 final readonly class DynamoToDoListRetriever implements ToDoListRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable, private DynamoAccountContacts $accountContacts)
@@ -53,8 +50,7 @@ final readonly class DynamoToDoListRetriever implements ToDoListRetriever
     }
 
     /**
-     * Reads the organization's item `ORGANIZATION#<id>` / `ORGANIZATION` first, to refuse an organization no longer
-     * prospected.
+     * It reads the organization's item first, to refuse an organization no longer prospected.
      */
     public function ofOrganization(OrganizationId $organization): array
     {
@@ -71,12 +67,9 @@ final readonly class DynamoToDoListRetriever implements ToDoListRetriever
     }
 
     /**
-     * Returns the to-dos the member holds that are due on a day of the period, done or not. The days are read on the
-     * reader's clock. The to-dos are sorted by their due as written: by day, a to-do without an hour before those of
-     * the same day with one, then by id (ADR 0134). It reads the links in the holder's calendar between the period's
-     * first and last days, in one query, and leaves out a to-do erased meanwhile.
+     * The days are read on the reader's clock.
      *
-     * @return list<ToDoInList>
+     * @return list<ToDoInList> by due date as written, then by id (ADR 0134)
      */
     public function dueIn(MemberId $holder, CalendarPeriod $period): array
     {

@@ -12,10 +12,6 @@ use Prospecter\Core\Prospecting\Domain\Repository\FollowUpRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Keeps each organization's follow-up under `FOLLOW_UPS#<account>` / `ORGANIZATION#<id>`, so that an account's
- * follow-ups are read in one partition. A follow-up is written under the lock of the revision it read (ADR 0181).
- */
 final readonly class DynamoFollowUpRepository implements FollowUpRepository
 {
     public function __construct(#[Target] private Table $prospectingTable)

@@ -12,11 +12,6 @@ use Prospecter\Core\Prospecting\Domain\Repository\ContactFollowUpRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Keeps each contact's follow-up under `CONTACT_FOLLOW_UPS#<account>` / `CONTACT#<id>`, listed in the contacts' list by
- * the keys of `ContactStandingKeys` while the account knows the contact. A follow-up is written under the lock of the
- * revision it read (ADR 0181).
- */
 final readonly class DynamoContactFollowUpRepository implements ContactFollowUpRepository
 {
     public function __construct(#[Target] private Table $prospectingTable)

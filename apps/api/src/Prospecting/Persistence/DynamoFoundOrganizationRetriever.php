@@ -21,12 +21,6 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Search\SearchKey;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the items `ORGANIZATION#<id>` / `ORGANIZATION` that `DynamoOrganizationRepository` writes, as a list shows
- * them. It does not restore the organizations (ADR 0088). It lists an account's organizations in `GSI1`, finds them
- * through the search indexes (ADR 0071), lists those to locate through their links (ADR 0241), and reads those asked
- * for by their keys.
- */
 final readonly class DynamoFoundOrganizationRetriever implements FoundOrganizationRetriever, OrganizationsToLocateRetriever, OrganizationSummaryRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable)
@@ -42,9 +36,6 @@ final readonly class DynamoFoundOrganizationRetriever implements FoundOrganizati
         return $this->pageOf($items, $max);
     }
 
-    /**
-     * Reads all the keys that the search finds in the `NAME` and `EMAIL` indexes, without the organizations' items.
-     */
     public function idsFoundBy(AccountId $accountId, SearchKey $search): array
     {
         $keys = SearchIndexes::found($this->prospectingTable, $accountId->value, $search, null, PHP_INT_MAX);
@@ -52,10 +43,6 @@ final readonly class DynamoFoundOrganizationRetriever implements FoundOrganizati
         return array_map(static fn (string $key): OrganizationId => new OrganizationId(OrganizationKeys::idOf($key)), $keys);
     }
 
-    /**
-     * Reads the links `TO_LOCATE#<account>` / `ORGANIZATION#<id>` that `DynamoOrganizationRepository` writes while an
-     * organization has no geo point, newest first, then the organizations' items.
-     */
     public function sliceOf(AccountId $accountId, ?string $after, int $max): FoundOrganizationPage
     {
         $links = $this->prospectingTable->query(OrganizationKeys::toLocate($accountId->value), null, null === $after ? null : OrganizationKeys::organization($after), $max + 1);
@@ -64,8 +51,6 @@ final readonly class DynamoFoundOrganizationRetriever implements FoundOrganizati
     }
 
     /**
-     * Reads the organizations' items in one `BatchGetItem`, and keeps those that `GSI1` lists in the account.
-     *
      * @param list<OrganizationId> $organizations
      */
     public function summariesOf(AccountId $accountId, array $organizations): array

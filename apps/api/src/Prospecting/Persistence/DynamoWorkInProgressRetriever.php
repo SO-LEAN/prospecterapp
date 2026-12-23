@@ -10,10 +10,6 @@ use Prospecter\Core\Prospecting\Application\ToDoInList;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Counts what a member still has in progress in an account, from their links in the table: the exchanges in their
- * agenda and the to-dos they still have to do.
- */
 final readonly class DynamoWorkInProgressRetriever implements WorkInProgressRetriever
 {
     public function __construct(private DynamoHeldExchangeRetriever $heldExchanges, private DynamoToDoListRetriever $toDos)

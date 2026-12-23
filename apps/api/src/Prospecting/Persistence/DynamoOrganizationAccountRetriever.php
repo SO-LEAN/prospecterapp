@@ -12,10 +12,6 @@ use Prospecter\Core\Prospecting\Application\Port\OrganizationAccountRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the organizations' account and email, in one batch, from the items that `DynamoOrganizationRepository`
- * writes. It does not restore the organizations (ADR 0088).
- */
 final readonly class DynamoOrganizationAccountRetriever implements OrganizationAccountRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable)

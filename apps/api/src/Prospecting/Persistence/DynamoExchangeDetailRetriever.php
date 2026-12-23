@@ -24,12 +24,6 @@ use Prospecter\Core\Prospecting\Domain\Rule\ExchangeReading;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Origin;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads an exchange's detail from the item `EXCHANGE#<id>` / `EXCHANGE` that `DynamoExchangeRepository` writes,
- * without restoring the exchange (ADR 0088). It reads the exchange as its reader may read it, and adds what is to
- * redact. The core's rules decide both. For an exchange without a contact, it also reads the sheet of the organization
- * itself.
- */
 final readonly class DynamoExchangeDetailRetriever implements ExchangeDetailRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable, private DynamoOrganizationSheetRetriever $organizationSheets)

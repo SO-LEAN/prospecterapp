@@ -9,11 +9,6 @@ use App\Shared\Typed;
 use Prospecter\Core\Prospecting\Application\Port\KnownContactsRetriever;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the links `CONTACT#<person>` / `ORGANIZATION#<id>` that `DynamoOrganizationRepository` writes, then the items
- * that `DynamoContactToAttachRepository` writes, without restoring the organizations or the contacts to attach (ADR
- * 0088).
- */
 final readonly class DynamoKnownContactsRetriever implements KnownContactsRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable)

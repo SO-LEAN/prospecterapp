@@ -15,12 +15,6 @@ use Prospecter\Core\Prospecting\Domain\Model\ContactPresence;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads a member's calendar in `GSI1`, from the links that `DynamoExchangeRepository` writes with every exchange
- * (`CALENDAR#<member>`). One query between two positions reads the period. It then reads the to-dos due in the period
- * (`DynamoToDoListRetriever`) and who the exchanges are with (`AgendaInterlocutors`). It does not restore the
- * exchanges (ADR 0088).
- */
 final readonly class DynamoCalendarRetriever implements CalendarRetriever
 {
     public function __construct(

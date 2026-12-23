@@ -12,12 +12,6 @@ use Prospecter\Core\Prospecting\Domain\Model\ContactToAttach;
 use Prospecter\Core\Prospecting\Domain\Repository\ContactToAttachRepository;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Stores the contacts to attach in Prospecting's table (ADR 0048, 0146), as `CONTACT_TO_ATTACH#<person>` /
- * `CONTACT_TO_ATTACH`. `GSI1` lists them among their holder's contacts (`TO_ATTACH#<member>`). `GSI2` lists them among
- * every account's contacts (`UNATTACHED_ERASURE`). Both indexes sort them by the moment from which they are erased,
- * then by their person.
- */
 final readonly class DynamoContactToAttachRepository implements ContactToAttachRepository
 {
     public const string CONTACT_TO_ATTACH = 'CONTACT_TO_ATTACH';

@@ -13,10 +13,6 @@ use Prospecter\Core\SharedKernel\Application\Response\FileResponse;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the links `CONTACT#<person>` / `ORGANIZATION#<id>` that `DynamoOrganizationRepository` writes, then the
- * organizations they name. It does not restore them (ADR 0088). One batch reads them for all the contacts.
- */
 final readonly class DynamoOrganizationOfContactRetriever implements OrganizationOfContactRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable)
@@ -60,7 +56,7 @@ final readonly class DynamoOrganizationOfContactRetriever implements Organizatio
     /**
      * @param list<string> $keys the organizations' partition keys
      *
-     * @return array<string, array<string, mixed>> the organizations' documents, indexed by key
+     * @return array<string, array<string, mixed>> by partition key
      */
     private function documentsOf(array $keys): array
     {

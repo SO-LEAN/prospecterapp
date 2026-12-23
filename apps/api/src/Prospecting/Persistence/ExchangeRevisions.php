@@ -8,10 +8,6 @@ use App\Shared\Persistence\RevisionRead;
 use App\Shared\Persistence\Table;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * An exchange's revision. The API exposes it with the exchange, and a client sends it back with its correction (ADR
- * 0187).
- */
 final readonly class ExchangeRevisions
 {
     public function __construct(#[Target] private Table $prospectingTable)
@@ -23,9 +19,6 @@ final readonly class ExchangeRevisions
         $this->prospectingTable->watchRevision(ExchangeKeys::exchange($id), ExchangeKeys::EXCHANGE);
     }
 
-    /**
-     * The revision a client read, or null when it sent none.
-     */
     public function readAt(string $id, ?int $revision): ?RevisionRead
     {
         return null === $revision ? null : $this->prospectingTable->readAt(ExchangeKeys::exchange($id), ExchangeKeys::EXCHANGE, $revision);

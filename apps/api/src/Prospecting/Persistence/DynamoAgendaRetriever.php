@@ -13,10 +13,6 @@ use Prospecter\Core\Prospecting\Domain\Model\ContactPresence;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads a member's agenda in `GSI1`, from the links that `DynamoExchangeRepository` writes while an exchange is planned
- * (`AGENDA#<member>`). It does not restore the exchanges (ADR 0088).
- */
 final readonly class DynamoAgendaRetriever implements AgendaRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable)
@@ -24,8 +20,6 @@ final readonly class DynamoAgendaRetriever implements AgendaRetriever
     }
 
     /**
-     * Returns the exchanges the prospector planned that start after `from` and before `until`, soonest first.
-     *
      * @return list<ExchangeInTimeline>
      */
     public function plannedBy(Prospector $holder, \DateTimeImmutable $from, \DateTimeImmutable $until): array
@@ -34,9 +28,6 @@ final readonly class DynamoAgendaRetriever implements AgendaRetriever
     }
 
     /**
-     * Returns the exchanges the prospector planned that happen in the period, soonest first. The period's start is
-     * included.
-     *
      * @return list<ExchangeInTimeline>
      */
     public function plannedIn(Prospector $holder, CalendarPeriod $period): array
@@ -45,8 +36,6 @@ final readonly class DynamoAgendaRetriever implements AgendaRetriever
     }
 
     /**
-     * Returns the first `count` exchanges the prospector planned that happen at `from` or later, soonest first.
-     *
      * @return list<ExchangeInTimeline>
      */
     public function firstPlannedFrom(Prospector $holder, \DateTimeImmutable $from, int $count): array
@@ -54,17 +43,11 @@ final readonly class DynamoAgendaRetriever implements AgendaRetriever
         return $this->plannedAt($this->prospectingTable->queryAfter(ExchangeKeys::agenda($holder->id->value), Table::BY_GSI1, ExchangeKeys::positionBefore($from), $count), $holder);
     }
 
-    /**
-     * Counts the exchanges the prospector planned that start after `from`.
-     */
     public function countPlannedAfter(Prospector $holder, \DateTimeImmutable $from): int
     {
         return $this->prospectingTable->countAfter(ExchangeKeys::agenda($holder->id->value), Table::BY_GSI1, ExchangeKeys::positionAfter($from));
     }
 
-    /**
-     * Reads the exchanges below the position of `until`, the latest first, then returns them oldest first.
-     */
     public function plannedBefore(Prospector $holder, \DateTimeImmutable $until): array
     {
         return array_reverse($this->plannedAt($this->prospectingTable->query(ExchangeKeys::agenda($holder->id->value), Table::BY_GSI1, ExchangeKeys::positionBefore($until)), $holder));

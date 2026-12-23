@@ -14,10 +14,6 @@ use Prospecter\Core\Prospecting\Domain\Rule\UnattachedErasure;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Turns a contact to attach into a plain document for its DynamoDB item, and back (ADR 0048). Its recorded events are
- * never stored. The clock of its last meeting is stored as its time zone's name (ADR 0146).
- */
 final class ContactToAttachDocument
 {
     /**
@@ -38,9 +34,6 @@ final class ContactToAttachDocument
         ];
     }
 
-    /**
-     * Restores the contact to attach from its item's untyped document.
-     */
     public static function contactToAttach(mixed $document): ContactToAttach
     {
         $document = Typed::document($document);
@@ -56,9 +49,6 @@ final class ContactToAttachDocument
         ]);
     }
 
-    /**
-     * Builds the read model from its item's untyped document, without restoring the contact to attach (ADR 0088).
-     */
     public static function inList(mixed $document): ContactToAttachInList
     {
         $document = Typed::document($document);

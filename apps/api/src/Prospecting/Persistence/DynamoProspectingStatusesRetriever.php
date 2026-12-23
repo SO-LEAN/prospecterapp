@@ -14,11 +14,6 @@ use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the organizations' follow-ups by their keys in their account's partition, in one batch, from the items that
- * `DynamoFollowUpRepository` writes, then the contacts' follow-ups through `DynamoContactFollowUpRetriever`. It restores
- * neither (ADR 0088).
- */
 final readonly class DynamoProspectingStatusesRetriever implements ProspectingStatusesRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable, private ContactFollowUpRetriever $contactFollowUps)

@@ -28,28 +28,6 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Link\ExternalReference;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Stores the organizations in Prospecting's table (ADR 0048):
- * - `ORGANIZATION#<id>` / `ORGANIZATION`: the organization. `GSI1` lists it by account (`ACCOUNT#<id>`, by its id),
- *   and `GSI2` lists it by holding (`HOLDING#<id>`, by its id).
- * - `EMAIL#<account>#<email>` / `EMAIL`: the email an organization holds in its account. It is EmailUniqueness's
- *   safety net (ADR 0039, 0048): when two organizations take the email at once, the second transaction is cancelled.
- * - `SIRET#<account>#<siret>` / `SIRET`: the establishment an organization is in its account. It is SiretUniqueness's
- *   safety net, like the email's.
- * - `REFERENCE#<account>#<source>#<identifier>` / `REFERENCE` and `WEBSITE#<account>#<domain>` / `WEBSITE`: each link
- *   and the website's domain that an organization has in its account. They are the safety nets of ReferenceUniqueness
- *   and WebsiteUniqueness, like the SIRET's.
- * - `CONTACT#<person>` / `ORGANIZATION#<id>`: the organizations that name a contact.
- * - `EMAIL_DOMAIN#<account>#<domain>` / `ORGANIZATION#<id>`: an account's organizations by their email's domain. The
- *   first one is proposed to attach a contact with an email in that domain (ADR 0146).
- * - `TO_LOCATE#<account>` / `ORGANIZATION#<id>`: an account's organizations without a geo point, which the map cannot
- *   place (ADR 0241).
- * - `ORGANIZATION#<id>` / `CITY`: the city's key of an organization that has one, in the `NAME` index next to the
- *   organization's name.
- * The organization carries its search keys and its phone number among its account's organizations (`SearchIndexes`).
- * It also carries its `revision`, which each save increments. It is the revision of its facts, which the aggregate
- * does not know. Its save and its removal also require the revision that their unit of work read (ADR 0181).
- */
 final readonly class DynamoOrganizationRepository implements OrganizationRepository
 {
     private const string EMAIL = OrganizationKeys::EMAIL;
@@ -164,13 +142,6 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
         return $this->organizationsOf($this->prospectingTable->items(array_values($named)));
     }
 
-    /**
-     * Writes again every organization's item, with its search keys and its keys in its lists. It also writes its city's
-     * item, its email domain's link (ADR 0146), its resemblance key's link, its link among the organizations to locate while it has no
-     * geo point (ADR 0241), and the reservations of its links and of its website's
-     * domain. It forgets the search items from before ADR 0071, and the LinkedIn pages' reservations from before the
-     * links. A table written before these keys needs this once.
-     */
     public function writeTheKeysAgain(): int
     {
         $stored = array_values(array_filter($this->prospectingTable->scan(OrganizationKeys::ORGANIZATION.'#'), static fn (array $item): bool => OrganizationKeys::ORGANIZATION === $item['SK']));
@@ -197,9 +168,6 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
     }
 
     /**
-     * The reservations of links that no organization holds any more, once the links are recognized again under another
-     * reference.
-     *
      * @param list<array<string, string>> $reservations
      *
      * @return list<array<string, mixed>>
@@ -236,9 +204,6 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
     }
 
     /**
-     * Puts the city's item when the organization has a city. Deletes it when the stored organization had one and the
-     * organization no longer has. Writes nothing otherwise.
-     *
      * @param array<string, mixed>|null $stored
      *
      * @return list<Write>
@@ -307,8 +272,6 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
     }
 
     /**
-     * Returns the links to write and to delete, so that the table names the document's contacts.
-     *
      * @param array<string, mixed> $document
      * @param list<string>         $storedContacts
      *
@@ -327,10 +290,6 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
     }
 
     /**
-     * Returns the reservations of what designates one organization in its account: its SIRET, its links and its
-     * website's domain. They go from the stored document to the one to store. An organization no longer prospected has
-     * none.
-     *
      * @param array<string, mixed>|null $document
      * @param array<string, mixed>|null $stored
      *
@@ -360,9 +319,6 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
     }
 
     /**
-     * Returns the reservation of a value that only one organization of the account may have. The new value is taken
-     * when it changes, and the former one is released.
-     *
      * @param array<string, mixed>                         $owner
      * @param \Closure(ConditionFailed): BusinessException $takenMeanwhile
      *
@@ -381,8 +337,6 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
     }
 
     /**
-     * Returns the reservations of the links taken, and releases those of the links dropped.
-     *
      * @param array<string, mixed> $owner
      * @param list<string>         $keys
      * @param list<string>         $storedKeys
@@ -417,8 +371,6 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
     }
 
     /**
-     * Returns the reservations of what designates the document's organization in its account.
-     *
      * @param array<string, mixed> $document
      *
      * @return list<array<string, string>>
@@ -459,9 +411,6 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
     }
 
     /**
-     * Writes its email domain's link when the domain changes, and deletes the former link. An email changed within its
-     * domain keeps the link.
-     *
      * @return list<Write>
      */
     private function emailDomainLinkChanged(string $accountId, string $organizationId, ?string $email, ?string $storedEmail): array
@@ -480,8 +429,6 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
     }
 
     /**
-     * Writes its resemblance key's link when the key changes, and deletes the former link.
-     *
      * @param array<string, mixed> $document
      *
      * @return list<Write>
@@ -499,8 +446,6 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
     }
 
     /**
-     * Writes the link that lists the organization to locate once it has no geo point, and deletes it once it has one.
-     *
      * @param array<string, mixed>      $document
      * @param array<string, mixed>|null $storedDocument
      *

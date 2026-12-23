@@ -19,10 +19,8 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * A contact's follow-up as its item keeps it: the moment and the channel of the last exchange held and of the last
- * conversation, the prospecting status its exchanges give, and where the contact stands in the contacts' list. A
- * follow-up kept before its status reads as never contacted, one kept before its last conversation reads without one,
- * and one kept before its standing is not listed, until `app:follow-ups:rebuild` recomputes it.
+ * A follow-up kept before its status reads as never contacted. One kept before its last conversation reads without
+ * one, and one kept before its standing is not listed. `app:follow-ups:rebuild` recomputes them (ADR 0103).
  */
 final class ContactFollowUpDocument
 {
@@ -43,9 +41,6 @@ final class ContactFollowUpDocument
         ];
     }
 
-    /**
-     * Where the contact stands in the contacts' list, none once the account no longer knows them.
-     */
     public static function listed(mixed $document): ?ListedContact
     {
         $document = Typed::document($document);
@@ -60,9 +55,6 @@ final class ContactFollowUpDocument
         );
     }
 
-    /**
-     * Reads the facts a contact's sheet shows without restoring the follow-up (ADR 0088).
-     */
     public static function sheet(mixed $document): ContactFollowUpSheet
     {
         $document = Typed::document($document);

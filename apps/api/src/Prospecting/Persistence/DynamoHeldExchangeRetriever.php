@@ -14,11 +14,6 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the items `EXCHANGE#<id>` / `EXCHANGE` that `DynamoExchangeRepository` writes, as their holders hold them. It
- * reads them in one batch and does not restore them (ADR 0088, 0127). It finds the exchanges a holder still has
- * planned through the links in their agenda (`AGENDA#<member>` in `GSI1`, ADR 0133).
- */
 final readonly class DynamoHeldExchangeRetriever implements HeldExchangeRetriever
 {
     public function __construct(#[Target] private Table $prospectingTable)
@@ -46,7 +41,7 @@ final readonly class DynamoHeldExchangeRetriever implements HeldExchangeRetrieve
     /**
      * @param list<array<string, mixed>> $documents
      *
-     * @return list<HeldExchange> the account's exchanges
+     * @return list<HeldExchange>
      */
     private static function heldOf(AccountId $accountId, array $documents): array
     {
