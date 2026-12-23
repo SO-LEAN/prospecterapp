@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts;
 
-/**
- * Keeps the answer as it is, for a client that reads it instead of showing it (ADR 0085).
- */
 final class KeptOpportunityFacts implements ListOpportunityFactsOutput
 {
     /**

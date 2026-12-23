@@ -5,20 +5,16 @@ declare(strict_types=1);
 namespace Prospecter\Core\Sales\Contract\Event;
 
 /**
- * An integration event published to the other contexts (ADR 0046, 0047). It gives an opportunity's state after a
- * change, as its facts count it. It names the organization the opportunity deals with. It lists the stages the
- * opportunity entered, in order, by their codes (`discovery`, `qualification`, `proposal`, `clientInterviews`,
- * `negotiation`), and the moment it entered each one, at the same position. A closed opportunity gives its outcome
- * (`won` or `lost`), its loss reason's code when lost (`price`, `timing`, `anotherCandidateChosen`, `projectAbandoned`,
- * `other`) and when it was closed. It names its interlocutor, the contact the account deals with, when it has one.
- * The highest revision is the latest. An erased opportunity is absent, at revision 0, with no stage, and still names
- * its organization. Its first version names no organization, and its second no interlocutor.
+ * Its first version names no organization, and its second no interlocutor.
  */
 final readonly class OpportunityFactsChanged
 {
     /**
-     * @param list<string>             $stages
-     * @param list<\DateTimeImmutable> $stagesEnteredAt
+     * @param list<string>             $stages          in the order entered: `discovery`, `qualification`, `proposal`,
+     *                                                  `clientInterviews` or `negotiation`
+     * @param list<\DateTimeImmutable> $stagesEnteredAt at the same position as their stage
+     * @param string|null              $outcome         `won` or `lost`
+     * @param string|null              $lossReason      `price`, `timing`, `anotherCandidateChosen`, `projectAbandoned` or `other`
      */
     public function __construct(
         public string $accountId,
