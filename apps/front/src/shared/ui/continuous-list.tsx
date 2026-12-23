@@ -10,7 +10,7 @@ export type { Slices }
 type Props = {
   slices: Slices
   loaded: number
-  /** A table's rows by default. */
+  /** The rows are a table's by default. */
   rows?: string
   /** False for one part of a longer whole. */
   saysItsEnd?: boolean

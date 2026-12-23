@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\SharedKernel\Domain\Exception;
 
 /**
- * Also what the caller cannot reach: the caller never learns that it exists.
+ * The caller also gets it for an aggregate they cannot reach, so they never learn that it exists.
  */
 abstract class NotFound extends BusinessException
 {

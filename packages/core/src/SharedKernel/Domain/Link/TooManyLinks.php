@@ -7,7 +7,7 @@ namespace Prospecter\Core\SharedKernel\Domain\Link;
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
 
 /**
- * Forgetting a person or an organization costs a write per link.
+ * The links are few because forgetting a person or an organization costs a write per link.
  */
 final class TooManyLinks extends BusinessRuleViolation
 {

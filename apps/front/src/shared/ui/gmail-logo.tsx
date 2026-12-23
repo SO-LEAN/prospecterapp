@@ -1,4 +1,4 @@
-/** In Gmail's colours, not one of our tokens. */
+/** The logo keeps Gmail's colours, not one of our tokens. */
 export function GmailLogo({ className }: { className?: string }) {
   return (
     <svg viewBox="52 42 88 66" className={className} aria-hidden>

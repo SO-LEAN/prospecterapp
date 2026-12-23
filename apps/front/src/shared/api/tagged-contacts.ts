@@ -5,7 +5,7 @@ import { dataOf, nextSliceOf } from './slices'
 const MARK = '#'
 const SEPARATOR = ','
 
-/** As the URL keeps them, so that a filter can be shared as a link: the names without their mark (`ESN,EMAIL`). */
+/** The URL keeps the tags' names without their mark (`ESN,EMAIL`), so that a filter can be shared as a link. */
 export const chosenTagsIn = (search: string): string[] =>
   search === '' ? [] : search.split(SEPARATOR).map((name) => MARK + name)
 

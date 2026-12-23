@@ -4,7 +4,7 @@ import { isProblem } from '@/shared/api/problem'
 
 const uuid = z.uuid()
 
-/** Anything else is a 404 before any request. */
+/** Any other value is a 404 before any request. */
 export const uuidParams = <Key extends string>(key: Key) => ({
   parse: (params: Record<Key, string>): Record<Key, string> => {
     if (!uuid.safeParse(params[key]).success) {
@@ -23,12 +23,12 @@ export const openedExchangeSearch = z.object({
   on: z.enum(OPENED_ON).optional().catch(undefined),
 })
 
-/** So that going back or a shared link finds the chosen row again. */
+/** The address names the chosen row, so that going back or a shared link finds it again. */
 export const chosenRowSearch = z.object({
   selected: uuid.optional().catch(undefined),
 })
 
-/** Like a malformed id. */
+/** A resource the API does not show is a missing page, as a malformed id is. */
 export const notFoundWhenTheApiSaysSo = (error: unknown): never => {
   if (isProblem(error) && error.status === 404) {
     throw notFound()

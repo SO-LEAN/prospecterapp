@@ -6,7 +6,7 @@ export type ChosenRow = { id: string; following?: string; preceding?: string }
 type Choice = {
   chosen: ChosenRow | undefined
   choose: (row: ChosenRow) => void
-  /** Or no more of them can be read. */
+  /** True when the list holds all its rows, or can read no more of them. */
   complete: boolean
 }
 
@@ -28,7 +28,7 @@ export function useReadingPane<Row extends { id: string }>(
       setOpened(true)
       choose(rowsAround(rows, row))
     },
-    /** As following one of its links does. */
+    /** Following a row's link chooses the row without previewing it. */
     choose: (row: Row) => choose(rowsAround(rows, row)),
     close: () => setOpened(false),
   }

@@ -21,7 +21,7 @@ export const TABLE_ROWS = 'tbody > tr'
 type Options = {
   /** A feed's part passes its own ordered list's items (ADR 0249). */
   rows?: string
-  /** It then reads its slices, its end in view or not. */
+  /** A list that seeks a row reads its slices, whether its end is in view or not. */
   seeks: boolean
 }
 
@@ -43,7 +43,7 @@ export function useNextSlices(slices: Slices, loaded: number, { rows = TABLE_ROW
   return { list, end, loadNext }
 }
 
-/** As the keyboard moves the focus there. */
+/** The keyboard moves the focus to the last row, which asks for the next slice. */
 function useLastRowFocused(
   list: { current: HTMLElement | null },
   rows: string,
@@ -93,7 +93,7 @@ function useArrivals(
   }, [loaded, fetchNextPage])
 }
 
-/** So that the next slice arrives in time. */
+/** The end counts as reached 200 px before it shows, so that the next slice arrives in time. */
 const AHEAD_OF_THE_END = '0px 0px 200px 0px'
 
 function useEndInView(onChange: (inView: boolean) => void) {

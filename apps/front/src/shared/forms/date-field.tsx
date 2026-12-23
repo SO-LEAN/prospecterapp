@@ -18,7 +18,7 @@ import { TimeSlotsList } from './time-slots-list'
 
 type Props = {
   id?: string
-  /** « Moment : mar. 17 nov. · 16h00 ». A form's field takes its label's. */
+  /** A sentence names its token, such as « Moment : mar. 17 nov. · 16h00 ». A form's field takes its label's. */
   'aria-label'?: string
   'aria-invalid'?: boolean
   'aria-describedby'?: string
@@ -30,7 +30,7 @@ type Props = {
   offersToday?: boolean
   /**
    * No shortcut leads to a later day, no banner proposes another day, and no slot is struck for an overlap: none of
-   * them means anything once the moment has passed.
+   * them means anything once the date has passed.
    */
   past?: boolean
   look?: 'field' | 'token'
@@ -41,7 +41,7 @@ type TimeChoice = {
   /** "10:00", or empty while no time is chosen. */
   value: string
   onChange: (time: string) => void
-  /** A quarter hour when left out. */
+  /** The duration is a quarter hour when left out. */
   durationInMinutes?: number
   optional?: boolean
 }
@@ -49,7 +49,7 @@ type TimeChoice = {
 const QUARTER_HOUR = 15
 const SHORTCUT_TIME = '09:00'
 
-/** So that the arrows move the chosen day at once. */
+/** The grid opens with the focus on the chosen day, so that the arrows move it at once. */
 function focusTheChosenDay(event: Event) {
   event.preventDefault()
   if (event.currentTarget instanceof HTMLElement) {
@@ -78,7 +78,6 @@ export function DateField({
     if (opening) setMonth(chosen ?? new Date())
     setOpen(opening)
   }
-  /** Unless its time remains to choose. */
   const choose = (picked: Date) => {
     onDayChange(isoDayOf(picked))
     setMonth(picked)

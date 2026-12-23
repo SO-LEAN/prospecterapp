@@ -14,7 +14,7 @@ type ChosenPassword = { password: string; passwordConfirmation: string }
 const typedTwiceAlike = ({ password, passwordConfirmation }: ChosenPassword) =>
   password === passwordConfirmation
 
-/** On the confirmation's field, so that a typo cannot lock a member out. */
+/** The refusal sits on the confirmation's field. The check keeps a typo from locking a member out. */
 export const confirmedTwice = <Values extends ChosenPassword>(schema: z.ZodType<Values, Values>) =>
   schema.refine(typedTwiceAlike, {
     path: ['passwordConfirmation'],

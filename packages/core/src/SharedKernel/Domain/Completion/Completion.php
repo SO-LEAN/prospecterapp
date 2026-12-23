@@ -27,7 +27,7 @@ final readonly class Completion
     }
 
     /**
-     * For a field with several values, such as the links.
+     * This variant fills a field with several values, such as the links.
      */
     public function withSome(string $field, int $filled, int $left): self
     {

@@ -28,9 +28,9 @@ type Props<Values extends FieldValues> = {
   columns?: 1 | 2
   save: (values: Values, revision: number | undefined) => Promise<unknown>
   onDone: () => void
-  /** For a refusal that does not come from the API, such as the user pool's. */
+  /** It reads a refusal that does not come from the API, such as the user pool's. */
   refusalOf?: (error: unknown, setError: UseFormSetError<Values>) => string[]
-  /** When the form does more than save: « Inviter ». */
+  /** It replaces the submit button's label when the form does more than save: « Inviter ». */
   submitLabel?: string
   children: (form: UseFormReturn<Values>) => ReactNode
 }

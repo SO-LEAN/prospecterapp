@@ -10,7 +10,7 @@ import { SCHOOL_ZONE_TINTS } from '@/shared/ui/school-zone-tints'
 import { noteOf } from './sales-day-note'
 
 type Props = {
-  /** Any day of the month. */
+  /** It may be any day of the month shown. */
   month: Date
   chosen: Date | null
   calendar: SalesCalendar
@@ -20,7 +20,7 @@ type Props = {
   onBrowse: (month: Date) => void
 }
 
-/** The chosen day, or else the month's first. */
+/** Tab reaches one day of the grid: the chosen day, or else the month's first. */
 export const THE_DAY_IN_THE_TAB_ORDER = '[data-day][tabindex="0"]'
 
 const DAYS_IN_A_WEEK = 7
@@ -166,7 +166,7 @@ function ZoneMarks({ zones }: { zones: SchoolZone[] }) {
   )
 }
 
-/** In the order A, B, C, even when the zones spend different holidays. */
+/** The zones come in the order A, B, C, even when they spend different holidays. */
 const zonesOnHolidayOf = (salesDay: SalesDay): SchoolZone[] =>
   salesDay.nature === 'schoolHolidays'
     ? SCHOOL_ZONES.filter((zone) => salesDay.zonesOnHoliday.some(({ zones }) => zones.includes(zone)))

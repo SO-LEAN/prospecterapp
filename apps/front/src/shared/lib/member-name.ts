@@ -1,6 +1,6 @@
 import { i18n } from '@/shared/i18n'
 
-/** Both may be empty. */
+/** Both names may be empty. */
 export type ShownMember = {
   name: { firstName?: string | null; lastName?: string | null }
   email?: string | null

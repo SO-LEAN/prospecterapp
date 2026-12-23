@@ -4,7 +4,7 @@ import { isoDayOf } from './iso-day'
 /** "2026-12-21" and "10:00". */
 export type SpokenDate = { day: string; time: string | null }
 
-/** Written as `plainly` writes them. */
+/** `plainly` writes these words the same way. */
 const TODAY = "aujourd'hui"
 const DAYS_FROM_TODAY: Record<string, number> = {
   'avant-hier': -2,
@@ -14,7 +14,7 @@ const DAYS_FROM_TODAY: Record<string, number> = {
   'apres-demain': 2,
 }
 
-/** By their number in `Date.getDay()`. */
+/** The days are indexed by their number in `Date.getDay()`. */
 const WEEKDAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
 /** "jeu" names Thursday, "j" names nothing. */
 const SHORTEST_WEEKDAY = 3
@@ -23,7 +23,7 @@ const WEEK = 7
 const HOURS_IN_A_DAY = 24
 const MINUTES_IN_AN_HOUR = 60
 
-/** For a day named without its date, « jeudi » or « 21/12 ». */
+/** It applies to a day named without its full date, « jeudi » or « 21/12 ». */
 export type Towards = 'future' | 'past'
 
 /** "jeu 10h", "dans 2 sem", "21/12", "demain 14h30". */
@@ -59,7 +59,7 @@ const aDayOfTheWeek: DayReader = (dayPart, now, towards) => {
 /** "dans 3 j", "dans 2 sem", "dans 1 mois". */
 const A_DELAY = /^dans (\d+) (j|jours?|sem|semaines?|mois)$/
 
-/** By the unit's first letter. */
+/** The units are keyed by their first letter. */
 const DELAY_UNITS: Record<string, (day: Date, count: number) => Date> = {
   j: daysAfter,
   s: (day, count) => daysAfter(day, count * WEEK),

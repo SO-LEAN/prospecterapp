@@ -55,7 +55,7 @@ export function LateMarker() {
   )
 }
 
-/** By the campaign's current name in Campaigns (ADR 0145, 0152). */
+/** The marker shows the campaign's current name in Campaigns (ADR 0145, 0152). */
 export function CampaignMarker({ name }: { name?: string | null }) {
   const { t } = useTranslation()
 

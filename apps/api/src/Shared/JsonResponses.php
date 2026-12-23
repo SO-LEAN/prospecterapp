@@ -9,7 +9,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Serializer\SerializerInterface;
 
 /**
- * The Serializer and `json_encode` write a date, an enum or a private property differently.
+ * Every answer goes through the Serializer, because it and `json_encode` write a date, an enum or a private property
+ * differently.
  */
 final readonly class JsonResponses
 {

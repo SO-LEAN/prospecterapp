@@ -23,14 +23,14 @@ const isThePageOrOneOf = (target: EventTarget | null, holders: readonly (HTMLEle
   target === document.body || holders.some((holder) => holder === target)
 
 type Keys = {
-  /** As `keyNamed` names them. */
+  /** `keyNamed` names the keys. */
   keys: readonly string[]
   onKey: (key: string, active: number) => void
-  /** So that the keys act at once. */
+  /** The first row's holder takes the focus once the list opens, so that the keys act at once. */
   focusesTheFirstRow?: boolean
   /** The row the list shows elsewhere, as its preview does; -1 for none. */
   follows?: number
-  /** -1 for none. The list returns to it once: the same row shown elsewhere later leaves the focus where it is. */
+  /** The value -1 means none. The list returns to the row once: the same row shown later leaves the focus where it is. */
   landsOn?: number
 }
 
@@ -66,7 +66,6 @@ export function useActiveRow<Holder extends HTMLElement>(
   return {
     active,
     activate: setActivated,
-    /** Unless the member types in a field. */
     pointAt: (index: number) => {
       setActivated(index)
       if (!isTyping(document.activeElement)) holders.current[index]?.focus({ preventScroll: true })

@@ -1,4 +1,4 @@
-/** At midnight on the browser's clock. */
+/** The day starts at midnight on the browser's clock. */
 export function daysAfter(day: Date, days: number) {
   return new Date(day.getFullYear(), day.getMonth(), day.getDate() + days)
 }

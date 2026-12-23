@@ -9,7 +9,7 @@ import { Input } from '@/shared/ui/input'
 type Props = {
   /** A field without a time keeps the day alone. */
   withTime: boolean
-  /** « jeudi » is then the last Thursday, and a later moment is refused. */
+  /** « jeudi » is then the last Thursday, and a later date is refused. */
   past: boolean
   onRead: (said: SpokenDate) => void
 }

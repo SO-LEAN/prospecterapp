@@ -3,13 +3,13 @@ import { useCallback, useMemo } from 'react'
 import { z } from 'zod'
 import type { ChosenRow } from './use-reading-pane'
 
-/** So that going back leaves the list at once. */
+/** Choosing a row replaces the list's address, so that going back leaves the list at once. */
 const IN_PLACE = { replace: true, resetScroll: false } as const
 
 /** The address does not name the rows around the chosen one. */
 const AROUND = 'aroundTheChosenRow'
 
-/** Anything else counts as none. */
+/** Any other value counts as none. */
 const around = z
   .object({ following: z.string().optional(), preceding: z.string().optional() })
   .optional()

@@ -30,7 +30,7 @@ export interface Session {
   signInWithCode(code: string): Promise<void>
   /** An unknown email gets the same answer. */
   requestPasswordReset(email: string): Promise<void>
-  /** Then signs the member in with the new password. */
+  /** It signs the member in with the new password once it is set. */
   resetPassword(email: string, code: string, newPassword: string): Promise<void>
   changePassword(currentPassword: string, newPassword: string): Promise<void>
   authenticatorAppIsOn(): Promise<boolean>
@@ -41,7 +41,7 @@ export interface Session {
   signOut(): Promise<void>
   /** Revokes all the member's refresh tokens, their AIs' tokens included. */
   signOutEverywhere(): Promise<void>
-  /** Renewed once expired. */
+  /** The token is renewed once it expires. */
   accessToken(): Promise<string | null>
   renewedAccessToken(): Promise<string | null>
 }
