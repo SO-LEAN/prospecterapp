@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { SettingsNavigation } from '@/features/settings/components/settings-navigation'
 import { PageHeader } from '@/shared/ui/page-header'
 
-/** The member's settings, a section and an address each. */
 export const Route = createFileRoute('/_app/settings')({
   component: SettingsPage,
 })
