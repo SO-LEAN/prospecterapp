@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App;
 
 /**
- * The sizes an image is served in. The list is closed, so nobody can make the storage compute a size of their own. The
- * value is the width in pixels, and the height follows the ratio.
+ * The list is closed, so nobody can make the storage compute a size of their own. The value is the width in pixels.
  */
 enum ImageSize: int
 {

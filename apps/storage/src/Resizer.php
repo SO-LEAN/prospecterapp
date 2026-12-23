@@ -8,9 +8,7 @@ use Imagine\Image\ImagineInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * Makes an image's copy in a size, once. The copy goes in the bucket next to the original, and the bucket serves it
- * from then on. It never enlarges an image: a smaller image stays as it is, because blurring it would only make it
- * heavier.
+ * It never enlarges an image: blurring it would only make it heavier.
  */
 final readonly class Resizer
 {

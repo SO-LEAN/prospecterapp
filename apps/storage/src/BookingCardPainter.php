@@ -5,10 +5,7 @@ declare(strict_types=1);
 namespace App;
 
 /**
- * Paints a booking link's preview card, 1200 × 630 px, on the ink of the public booking page
- * (docs/architecture/design-system.md, "Booking card"). Nothing important comes closer than 64 px to the edges.
- * The host's picture sits in a gold ring, or their initials when they have none. The account's logo sits at the top,
- * or Prospecter's when the account has none. A long name runs on two lines, smaller if it must.
+ * docs/architecture/design-system.md, "Booking card", describes the card (ADR 0259).
  */
 final readonly class BookingCardPainter
 {
@@ -48,7 +45,7 @@ final readonly class BookingCardPainter
     private const string INVITATION = 'PRENDRE RENDEZ-VOUS AVEC';
     private const string ACTION = 'Choisir un créneau →';
     /**
-     * The slots' pattern, row by row: a decoration, never the host's real slots.
+     * A decoration, never the host's real slots.
      */
     private const array SLOTS = [
         [self::DEEP, self::PETROL, self::DEEP, self::PETROL, self::DEEP],
@@ -89,7 +86,7 @@ final readonly class BookingCardPainter
     }
 
     /**
-     * Prospecter's logo (the front's public/favicon.svg, drawn on a 64 unit tile) and its name.
+     * The front's public/favicon.svg, drawn on a 64 unit tile.
      */
     private function paintProspecter(Canvas $canvas): void
     {
@@ -151,8 +148,7 @@ final readonly class BookingCardPainter
     }
 
     /**
-     * Where the baseline falls in a line of the font, from the line's top, as a browser centres Inter's ascender and
-     * descender in the line.
+     * As a browser does, it centres Inter's ascender and descender in the line.
      */
     private static function baselineIn(Font $font, float $lineHeight): float
     {
@@ -172,9 +168,6 @@ final readonly class BookingCardPainter
         $canvas->text($channels, self::LEFT + $pillWidth + 14, $pillTop + 34, $channelsFont, self::SOFT);
     }
 
-    /**
-     * The slots' pattern above the gold button, both against the right margin.
-     */
     private function paintInvitation(Canvas $canvas): void
     {
         $actionFont = $this->font('Inter-Bold', 26);
@@ -192,9 +185,6 @@ final readonly class BookingCardPainter
         }
     }
 
-    /**
-     * The largest size, from 64 px down to 40 px, at which the name holds on two lines.
-     */
     private function nameFontFor(Canvas $canvas, string $name): Font
     {
         for ($size = self::NAME_SIZE; $size > self::SMALLEST_NAME_SIZE; $size -= 4) {
@@ -216,7 +206,7 @@ final readonly class BookingCardPainter
     }
 
     /**
-     * @return list<string> the name on two lines at most, the second cut when the name is longer still
+     * @return list<string>
      */
     private function linesOf(Canvas $canvas, string $name, Font $font): array
     {

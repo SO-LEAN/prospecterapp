@@ -9,8 +9,7 @@ use Aws\S3\S3Client;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 
 /**
- * Requests that a browser sends to S3 itself, signed for a short time by the storage (ADR 0077). They go to the address
- * where the browsers reach the bucket: the static host locally, S3 on AWS.
+ * A browser sends these requests to the bucket itself, so the files never pass through the storage (ADR 0077).
  */
 final readonly class SignedRequests
 {
@@ -21,8 +20,6 @@ final readonly class SignedRequests
     }
 
     /**
-     * The form that sends one file under the key, up to the size limit.
-     *
      * @return array{url: string, fields: array<string, string>}
      */
     public function uploadForm(string $bucket, string $key, int $heaviest, string $lasting): array
@@ -37,9 +34,6 @@ final readonly class SignedRequests
         return ['url' => Typed::string($form->getFormAttributes()['action']), 'fields' => Typed::namedStrings($form->getFormInputs())];
     }
 
-    /**
-     * A link that downloads the object under this name.
-     */
     public function download(string $bucket, string $key, string $name, string $lasting): string
     {
         $command = $this->browserClient->getCommand('GetObject', [
@@ -52,8 +46,7 @@ final readonly class SignedRequests
     }
 
     /**
-     * Accepts any name a prospect gave a file, in UTF-8, with a plain ASCII fallback for the browsers that read no
-     * other.
+     * The ASCII fallback is for the browsers that read no UTF-8 name.
      */
     private function attachmentNamed(string $name): string
     {

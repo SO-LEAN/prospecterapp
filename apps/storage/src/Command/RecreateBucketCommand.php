@@ -10,9 +10,6 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Recreates the files' and the private files' buckets empty (`make db`).
- */
 #[AsCommand(name: 'app:bucket:recreate', description: 'Drop and create the S3 buckets of the files and the private files (destroys them)')]
 final readonly class RecreateBucketCommand
 {

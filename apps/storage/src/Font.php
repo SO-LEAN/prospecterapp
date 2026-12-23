@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App;
 
 /**
- * A TrueType font at a size in pixels, with the spacing added after each letter, in pixels too.
+ * The size and the spacing after each letter are in pixels.
  */
 final readonly class Font
 {

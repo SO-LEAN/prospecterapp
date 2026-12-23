@@ -7,17 +7,13 @@ namespace App;
 use Bref\SymfonyBridge\BrefKernel;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 
-/**
- * In an AWS Lambda (ADR 0063), BrefKernel moves the cache and the logs to /tmp, the only writable place. It copies
- * there the cache that was warmed in the package. Elsewhere, it is Symfony's kernel.
- */
 class Kernel extends BrefKernel
 {
     use MicroKernelTrait;
 
     /**
-     * An AWS Lambda runs its package read-only. MiniStack's local Lambdas and the command line also run on Bref's
-     * images. They write in the mounted repository and share its cache (ADR 0054, 0082).
+     * MiniStack's local Lambdas and the command line also run on Bref's images, but they write in the mounted
+     * repository and share its cache (ADR 0054, 0082).
      */
     public function isLambda(): bool
     {
@@ -25,7 +21,7 @@ class Kernel extends BrefKernel
     }
 
     /**
-     * @return list<string> An array of allowed values for APP_ENV
+     * @return list<string>
      */
     private function getAllowedEnvs(): array
     {
