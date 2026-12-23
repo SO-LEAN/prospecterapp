@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Me;
 
-/**
- * The roles a member works with, by their names in the API. Every member signs in, so `ROLE_USER` says nothing.
- */
+/** Every member signs in, so `ROLE_USER` says nothing. */
 final class TeamRoles
 {
     public const array NAMES = ['prospector', 'personalData', 'administrator'];

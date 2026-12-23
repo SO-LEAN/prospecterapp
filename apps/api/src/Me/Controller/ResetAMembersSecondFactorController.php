@@ -20,10 +20,6 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-/**
- * An administrator resets the second factor another member lost. Cognito forgets the member's authenticator app, and
- * the member adds a new one at their next sign-in.
- */
 #[OA\Tag('My account')]
 #[IsGranted('ROLE_USER')]
 final readonly class ResetAMembersSecondFactorController

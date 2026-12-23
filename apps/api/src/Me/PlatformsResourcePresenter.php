@@ -12,9 +12,6 @@ use Prospecter\Core\Accounts\Application\Platforms\MyPlatform;
 use Prospecter\Core\Accounts\Application\Platforms\MyPlatforms;
 use Prospecter\Core\Accounts\Application\Platforms\ViewMyPlatforms\ViewMyPlatformsOutput;
 
-/**
- * Presents my prospecting platforms as the API shows them. Each call builds its own presenter (ADR 0085).
- */
 final class PlatformsResourcePresenter implements ViewMyPlatformsOutput
 {
     public private(set) PlatformsResource $resource;

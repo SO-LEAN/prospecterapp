@@ -22,9 +22,6 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-/**
- * An administrator changes the roles a member of their account works with. The core decides who may (ADR 0193).
- */
 #[OA\Tag('My account')]
 #[IsGranted('ROLE_USER')]
 final readonly class ChangeAMembersRolesController

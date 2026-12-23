@@ -10,9 +10,6 @@ use Prospecter\Core\Accounts\Application\SalesCalendar\ViewMySalesCalendar\ViewM
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads my account's sales calendar as the API shows it, for the endpoint and its tool.
- */
 final readonly class MySalesCalendarReader
 {
     public function __construct(
