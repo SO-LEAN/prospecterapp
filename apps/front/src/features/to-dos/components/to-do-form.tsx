@@ -15,28 +15,20 @@ import { Input } from '@/shared/ui/input'
 import type { ToDoInput } from '../queries'
 import { contactIdOf, ITSELF, newToDo, type ToDoValues, toDoFields, toDoSchema, toToDoInput } from '../schema'
 
-/**
- * Whom a to-do on an organization's card may be for: the organization itself, first and by default, or one of its
- * contacts, through the contact's `noteToDo` link.
- */
 export type Recipients = { organization: string; contacts: { id: string; name: string; noteToDo: Link }[] }
 
-/** Gets the to-do and the contact chosen. The contact is null for the organization itself, or when the form offers no choice. */
+/** The contact is null for the organization itself, or when the form offers no choice. */
 type Submit = (toDo: ToDoInput, contactId: string | null) => Promise<unknown>
 
 type Props = {
   onSubmit: Submit
   submitLabel: string
   onCancel: () => void
-  /** The to-do to revise. Without it, a new to-do is due tomorrow. */
   defaultValues?: ToDoValues
-  /** Logs the new to-do and readies the form for another one. The form offers it beside the submit button. */
   onSubmitThenAnother?: Submit
-  /** Without them, or without a contact among them, the form offers no choice of whom the to-do is for. */
   recipients?: Recipients
 }
 
-/** What there is to do, then its day in the date picker, « Aujourd’hui » among its shortcuts, and an hour when it matters. The text has the focus once the form opens. */
 export function ToDoForm({
   onSubmit,
   submitLabel,

@@ -6,11 +6,7 @@ import { queryKeys } from '@/shared/api/keys'
 import { useUndoable, useUndoToast } from '@/shared/ui/undo-toast'
 import { type ToDo, toDoKeys } from './queries'
 
-/**
- * A to-do shows on its contact's card, on its organizations' cards, among my to-dos, in my calendar and in what I have
- * to process. Each of them is read again, and the gesture stays pending until they are. So no list shows the former
- * state once the gesture is over.
- */
+/** The gesture stays pending until every list is read again, so that no list shows the former state once it is over. */
 const readTheListsAgain = (queryClient: QueryClient) =>
   Promise.all([
     queryClient.invalidateQueries({ queryKey: toDoKeys.ofContacts }),
@@ -46,7 +42,10 @@ export function useNoteOrganizationToDo() {
   })
 }
 
-/** A form shows the refusals of a revision it sends. A toast shows them for a revision from elsewhere, such as a to-do dropped on another day. */
+/**
+ * A form shows the refusals of a revision it sends. A toast shows them for a revision from elsewhere, such as a to-do
+ * dropped on another day.
+ */
 export function useReviseToDo({ fromAForm = true } = {}) {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
@@ -60,10 +59,6 @@ export function useReviseToDo({ fromAForm = true } = {}) {
   })
 }
 
-/**
- * Says that the to-do is done, by its text (« Relancer Avila : fait »). Its « Annuler » unticks it, while the to-do
- * carries the link that does it.
- */
 function useTickedOffToast() {
   const { t } = useTranslation()
   const untick = useUntickToDo()
@@ -82,9 +77,8 @@ type TickOffOptions = {
 }
 
 /**
- * Ticks a to-do off. Where the tick takes the to-do away, it is `undoable`: its toast can take the tick back. The toast
- * and `onTickedOff` live in the mutation's options, so they outlive the line that the lists, read again, take away.
- * TanStack Query skips the callbacks given to `mutate()` once their component is gone.
+ * The toast and `onTickedOff` live in the mutation's options, so they outlive the line that the lists, read again, take
+ * away. TanStack Query skips the callbacks given to `mutate()` once their component is gone.
  */
 export function useTickOffToDo({ undoable = false, onTickedOff }: TickOffOptions = {}) {
   const queryClient = useQueryClient()
@@ -107,10 +101,6 @@ export function useUntickToDo() {
   })
 }
 
-/**
- * Erases a to-do without asking, once its toast no longer lets the member take it back, or at once when the page
- * leaves. Its line leaves meanwhile, and comes back on « Annuler » or on a refusal.
- */
 export function useEraseToDoOnceItsToastCloses() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()

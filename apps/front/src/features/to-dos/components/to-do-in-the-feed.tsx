@@ -20,16 +20,11 @@ import { EraseMenu } from './to-do-line'
 
 type Props = {
   toDo: ToDo
-  /** Called once the to-do is ticked off. */
   onTickedOff?: () => void
-  /** Leaves out its contact, on the contact's own card. */
   withoutItsContact?: boolean
 }
 
-/**
- * The name of the member who holds the to-do, unless it is mine: the account shows its members by their names, as I am
- * shown. Until my account is read, the line names whoever holds it.
- */
+/** Until my account is read, the line names whoever holds the to-do. */
 function useAnotherHolder(toDo: ToDo): string | null {
   const { data: myName } = useQuery({
     ...api.queryOptions('get', '/api/me'),
@@ -41,11 +36,6 @@ function useAnotherHolder(toDo: ToDo): string | null {
   return holder === myName ? null : holder
 }
 
-/**
- * One to-do in a record's feed, read like an exchange's line: its amber tile, which is its box, its day in bold and its
- * hour below it, its text as its title, then a grey line naming its contact and, when it is not me, the member who
- * holds it.
- */
 export function ToDoInTheFeed({ toDo, onTickedOff, withoutItsContact = false }: Props) {
   const { t } = useTranslation()
   const toggle = useToggle(toDo, { onTickedOff, undoable: true })
@@ -106,7 +96,6 @@ export function ToDoInTheFeed({ toDo, onTickedOff, withoutItsContact = false }: 
   )
 }
 
-/** « Reporter », which opens its revision, then its menu, each as its links allow, on hover and on keyboard focus. */
 function Gestures({ toDo }: { toDo: ToDo }) {
   const { t } = useTranslation()
   const [postponing, setPostponing] = useState(false)
@@ -126,10 +115,8 @@ function Gestures({ toDo }: { toDo: ToDo }) {
   )
 }
 
-/** Still to do, and due on the day it is read. */
 const isDueToday = (toDo: ToDo, now: Date) => !toDo.doneAt && toDo.dueOn === dayOf(now)
 
-/** « aujourd’hui », in an amber badge. */
 function DueToday() {
   const { t } = useTranslation()
 

@@ -2,10 +2,6 @@ import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib/utils'
 import { A_ROW_OF_THE_TABLE } from '@/shared/ui/line-columns'
 
-/**
- * A to-do's line folds away once it is ticked off, until the lists read again leave it out. Under reduced motion, it
- * only fades out. A to-do already done stays unfolded.
- */
 export function FoldsOnceTicked({ folded, children }: { folded: boolean; children: ReactNode }) {
   return (
     <div

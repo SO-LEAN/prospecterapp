@@ -22,26 +22,17 @@ import { ReviseToDoDialog } from './revise-to-do-dialog'
 
 type Props = {
   toDo: ToDo
-  /** How many days ago it was due, zero for a to-do due today, as « À traiter » reads it. */
+  /** Zero for a to-do due today. */
   daysOverdue: number
-  /** Called once the to-do is ticked off. */
   onTickedOff?: () => void
-  /** Takes the line away while its erasing can be taken back, and returns the function that puts it back. */
+  /** Returns the function that puts the line back. */
   onLeave: () => () => void
 }
 
-/** A late to-do's stripe, drawn inside the line so that it shifts nothing. */
+/** Drawn inside the line, so that it shifts nothing. */
 const LATE_STRIPE = 'shadow-[inset_4px_0_0_var(--color-warning)]'
 
-/**
- * One to-do in « À traiter », in an exchange's columns: its pill, which is its box, when it is due and how many days
- * late it is, its text and for whom, then its gestures, each in its column. A late one has a stripe. Once the to-do is ticked
- * off, its text is struck through and the line folds away. Under reduced motion, the line only fades out. Its toast
- * offers to take the tick back. « Fait » ticks it off as its pill does. « Reporter » opens its revision, where a
- * shortcut sets its new day. « Supprimer » asks first. On a line that answers keys, they show their keys, F, R and Suppr,
- * which the queue handles. Its links decide which gestures it offers. A record's feed shows a to-do its own way
- * (`ToDoInTheFeed`).
- */
+/** The line takes an exchange's columns, so that it lines up with the exchanges in « À traiter ». */
 export function ToDoLine({ toDo, daysOverdue, onTickedOff, onLeave }: Props) {
   const toggle = useToggle(toDo, { onTickedOff, undoable: true })
   const [postponing, setPostponing] = useState(false)
@@ -82,10 +73,6 @@ export function ToDoLine({ toDo, daysOverdue, onTickedOff, onLeave }: Props) {
 
 type Toggle = ReturnType<typeof useToggle>
 
-/**
- * The to-do's pill, which is its box: a round box, empty while the to-do is open, which shows its tick on hover and on
- * focus. An exchange shows its square tile in its place.
- */
 function Pill({ toDo, toggle }: { toDo: ToDo; toggle: Toggle }) {
   const { t } = useTranslation()
 
@@ -107,10 +94,7 @@ function Pill({ toDo, toggle }: { toDo: ToDo; toggle: Toggle }) {
 
 type GesturesProps = Pick<Props, 'toDo' | 'onLeave'> & { toggle: Toggle; onPostpone: () => void }
 
-/**
- * The to-do's gestures in their columns, as its links allow: « Fait », « Reporter », an empty column where an exchange
- * offers « Manqué », then « Supprimer », which asks first, then erases the to-do once its toast closes.
- */
+/** An empty column stands where an exchange offers « Manqué », so that the gestures line up. */
 function ToDoGestures({ toDo, toggle, onPostpone, onLeave }: GesturesProps) {
   const { t } = useTranslation()
   const [confirming, setConfirming] = useState(false)
@@ -182,7 +166,6 @@ function ToDoGestures({ toDo, toggle, onPostpone, onLeave }: GesturesProps) {
   )
 }
 
-/** The menu that erases the to-do. */
 export function EraseMenu({ toDo }: { toDo: ToDo }) {
   const { t } = useTranslation()
   const erase = useEraseToDo()
