@@ -6,10 +6,6 @@ namespace Prospecter\Core\Prospecting\Application\Duplicate\DismissSuspicionInRe
 
 final readonly class DismissSuspicionInReturn
 {
-    /**
-     * @param string $organizationId the organization that dismisses its suspicion in return
-     * @param string $duplicateId    the organization it knows is no duplicate
-     */
     public function __construct(
         public string $memberId,
         public string $organizationId,

@@ -12,10 +12,6 @@ use Prospecter\Core\Prospecting\Domain\Event\ExchangeEvent;
 use Prospecter\Core\SharedKernel\Application\Handler\EventHandler;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 
-/**
- * Tells the other contexts an exchange's facts each time something happens to it. It reads them as the exchange's
- * service does, before the commit: the unit of work gives them when the command is about to write them.
- */
 final readonly class PublishExchangeFactsHandler implements EventHandler
 {
     public function __construct(
@@ -42,10 +38,6 @@ final readonly class PublishExchangeFactsHandler implements EventHandler
         ));
     }
 
-    /**
-     * An erased exchange is no longer read. Its last facts name the contact and the campaign that its erasure tells
-     * (ADR 0152). They also say whether it went with its organization (ADR 0155).
-     */
     private function factsOf(ExchangeEvent $event): ExchangeFactsResponse
     {
         return $event instanceof ExchangeErased

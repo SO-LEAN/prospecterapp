@@ -13,9 +13,6 @@ use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Reads the statuses in the account's follow-ups, those of the organizations and those of the contacts.
- */
 final readonly class ViewProspectingStatusesHandler implements QueryHandler, ViewProspectingStatusesService
 {
     public function __construct(private ProspectingStatusesRetriever $prospectingStatusesRetriever)

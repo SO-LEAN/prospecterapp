@@ -8,10 +8,6 @@ use Prospecter\Core\Prospecting\Application\Contact\ContactFollowUps;
 use Prospecter\Core\Prospecting\Application\FollowUpSheet;
 use Prospecter\Core\Prospecting\Domain\Model\ProspectingStatus;
 
-/**
- * The follow-ups an account keeps for some of its organizations and contacts. An organization's status asks the rule
- * its follow-up asks. An organization or a contact without a follow-up was never contacted.
- */
 final readonly class ProspectingStatuses
 {
     /**
@@ -24,8 +20,7 @@ final readonly class ProspectingStatuses
     /**
      * @param list<string> $organizationIds
      *
-     * @return array<string, string> a value of `ProspectingStatus` by organization id, with every organization asked
-     *                               about
+     * @return array<string, string> a `ProspectingStatus` value by organization id
      */
     #[\NoDiscard]
     public function ofOrganizations(array $organizationIds): array
@@ -41,7 +36,7 @@ final readonly class ProspectingStatuses
     /**
      * @param list<string> $contactIds
      *
-     * @return array<string, string> a value of `ProspectingStatus` by contact id, with every contact asked about
+     * @return array<string, string> a `ProspectingStatus` value by contact id
      */
     #[\NoDiscard]
     public function ofContacts(array $contactIds): array

@@ -10,10 +10,6 @@ use Prospecter\Core\Prospecting\Domain\Event\OrganizationEvent;
 use Prospecter\Core\SharedKernel\Application\Handler\EventHandler;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 
-/**
- * Tells the other contexts an organization's facts each time something happens to it. It reads them as the
- * organization's service does, before the commit: the unit of work gives them when the command is about to write them.
- */
 final readonly class PublishOrganizationFactsHandler implements EventHandler
 {
     public function __construct(
