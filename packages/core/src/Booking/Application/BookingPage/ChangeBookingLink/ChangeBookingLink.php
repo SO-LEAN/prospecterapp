@@ -7,7 +7,7 @@ namespace Prospecter\Core\Booking\Application\BookingPage\ChangeBookingLink;
 final readonly class ChangeBookingLink
 {
     /**
-     * @param string $drawnCode the link's new code: 22 random base-62 characters that the API drew
+     * @param string $drawnCode 22 random base-62 characters
      */
     public function __construct(
         public string $memberId,

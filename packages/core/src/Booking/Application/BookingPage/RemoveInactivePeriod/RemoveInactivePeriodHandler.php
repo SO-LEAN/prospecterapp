@@ -22,9 +22,6 @@ final readonly class RemoveInactivePeriodHandler implements CommandHandler
     ) {
     }
 
-    /**
-     * A page that was never set up has no period to remove.
-     */
     public function __invoke(RemoveInactivePeriod $command): void
     {
         $period = new InactivePeriodId($command->periodId);

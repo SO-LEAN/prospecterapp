@@ -10,10 +10,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Closes the booking of a host removed from their account. Their settings stay. A host without a page, or whose page is
- * already closed, leaves nothing to do.
- */
 final readonly class CloseTheRemovedHostsBookingHandler implements CommandHandler
 {
     use PublishesEvents;
