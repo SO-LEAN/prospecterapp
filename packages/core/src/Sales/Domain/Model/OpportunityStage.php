@@ -7,9 +7,6 @@ namespace Prospecter\Core\Sales\Domain\Model;
 use Prospecter\Core\Sales\Domain\Exception\ClosingIsNotAMove;
 use Prospecter\Core\Sales\Domain\Exception\UnknownStage;
 
-/**
- * Where an open opportunity stands, in the order a deal goes through them. Won and lost are not stages: they close it.
- */
 enum OpportunityStage: string
 {
     case Discovery = 'discovery';

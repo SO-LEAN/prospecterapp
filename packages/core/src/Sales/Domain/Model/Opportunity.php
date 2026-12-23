@@ -26,21 +26,15 @@ use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Aggregate root: a deal a member declares with an organization of their account, from its discovery to its closing,
- * won or lost (ADR 0263). It keeps each stage it entered with its moment. A closed opportunity is never reopened.
- */
 final class Opportunity implements ReleasesEvents
 {
     use RecordsEvents;
 
-    /** @var list<ExchangeId> the exchanges that made it progress, in the order they were linked */
+    /** @var list<ExchangeId> in the order they were linked */
     private array $exchanges = [];
 
-    /** what the member wrote to keep its context */
     private ?string $notes = null;
 
-    /** when a member last opened, moved or revised it, or linked an exchange to it */
     private \DateTimeImmutable $lastActivityAt;
 
     /**
@@ -73,8 +67,6 @@ final class Opportunity implements ReleasesEvents
     }
 
     /**
-     * Forward or back, to any stage. It enters the stage at this moment. Its current stage changes nothing.
-     *
      * @throws ClosedOpportunity
      */
     public function moveTo(OpportunityStage $stage, MemberId $by, \DateTimeImmutable $at): void
@@ -91,8 +83,6 @@ final class Opportunity implements ReleasesEvents
     }
 
     /**
-     * It keeps the stage it had reached.
-     *
      * @throws ClosedOpportunity
      */
     public function win(MemberId $by, \DateTimeImmutable $at): void
@@ -103,8 +93,6 @@ final class Opportunity implements ReleasesEvents
     }
 
     /**
-     * Nobody loses it when the organization it deals with stops being prospected.
-     *
      * @throws ClosedOpportunity
      */
     public function lose(LossReason $reason, ?string $comment, ?MemberId $by, \DateTimeImmutable $at): void
@@ -115,9 +103,6 @@ final class Opportunity implements ReleasesEvents
     }
 
     /**
-     * Open or closed, a member can correct it and write its notes. A new end client must be an organization the
-     * account prospects. A new interlocutor must be a contact of the organization it deals with.
-     *
      * @throws UnknownOrganization
      * @throws NotAContactOfTheOrganization
      */
@@ -143,9 +128,6 @@ final class Opportunity implements ReleasesEvents
         $this->recordThat(new OpportunityRevised($this->accountId, $gesture->by, $this->id, $gesture->at));
     }
 
-    /**
-     * Open or closed, after a typing error. The repository removes it next.
-     */
     public function erase(MemberId $by, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(OpportunityIntent::EraseOpportunity);
@@ -153,8 +135,6 @@ final class Opportunity implements ReleasesEvents
     }
 
     /**
-     * The account no longer prospects the organization it deals with: nobody loses it, for an abandoned project.
-     *
      * @throws ClosedOpportunity
      */
     public function abandon(\DateTimeImmutable $at): void
@@ -162,9 +142,6 @@ final class Opportunity implements ReleasesEvents
         $this->lose(LossReason::ProjectAbandoned, null, null, $at);
     }
 
-    /**
-     * PersonalData forgot its interlocutor. Open or closed, it no longer names them.
-     */
     public function forgetInterlocutor(\DateTimeImmutable $at): void
     {
         $this->deal = $this->deal->withoutInterlocutor();
@@ -173,10 +150,6 @@ final class Opportunity implements ReleasesEvents
     }
 
     /**
-     * Open or closed, it takes an exchange kept for an organization it involves: the one it deals with, or its end
-     * client. An exchange already linked changes nothing. No member links it when it is the only open opportunity of
-     * the exchange's organizations.
-     *
      * @throws ExchangeOfAnotherOrganization
      */
     public function linkExchange(LinkableExchange $exchange, ?MemberId $by, \DateTimeImmutable $at): void
@@ -194,9 +167,6 @@ final class Opportunity implements ReleasesEvents
         $this->recordThat(new ExchangeLinked($this->accountId, $by, $this->id, $exchange->id, $at));
     }
 
-    /**
-     * Open or closed. An exchange it does not link changes nothing. Nobody unlinks it when Prospecting erases it.
-     */
     public function unlinkExchange(ExchangeId $exchange, ?MemberId $by, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(OpportunityIntent::UnlinkExchange);
@@ -249,9 +219,6 @@ final class Opportunity implements ReleasesEvents
         return null !== $deal->interlocutor && (null === $current || !$deal->interlocutor->equals($current));
     }
 
-    /**
-     * Blank notes are no notes.
-     */
     private static function notesOf(?string $typed): ?string
     {
         return '' === trim($typed ?? '') ? null : $typed;
@@ -274,8 +241,6 @@ final class Opportunity implements ReleasesEvents
     }
 
     /**
-     * The opportunity deals only with organizations the account prospects.
-     *
      * @param list<OrganizationId> $organizations
      *
      * @throws UnknownOrganization
@@ -291,8 +256,6 @@ final class Opportunity implements ReleasesEvents
     }
 
     /**
-     * The end client it already has stays, even once the account no longer prospects it.
-     *
      * @throws UnknownOrganization
      */
     private function ensureANewEndClientIsProspected(?OrganizationId $endClient, DealOrganizations $organizations): void
