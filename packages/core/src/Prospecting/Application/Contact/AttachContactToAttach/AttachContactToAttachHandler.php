@@ -12,10 +12,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Once a member adds a contact to attach to an organization, the contact is no longer to attach (ADR 0146). The
- * command does nothing for any other contact.
- */
 final readonly class AttachContactToAttachHandler implements CommandHandler
 {
     use PublishesEvents;

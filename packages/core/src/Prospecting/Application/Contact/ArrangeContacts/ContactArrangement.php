@@ -7,11 +7,6 @@ namespace Prospecter\Core\Prospecting\Application\Contact\ArrangeContacts;
 use Prospecter\Core\Prospecting\Domain\Model\Temperature;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * How the contacts' list is ordered and which contacts it keeps. From the coldest, the contacts without a conversation
- * come first and the hot ones last; from the warmest, the other way round. The list keeps the contacts with the
- * temperatures asked, all of them without any, and may leave out those another member holds.
- */
 final readonly class ContactArrangement
 {
     private const array COLDEST_FIRST = [Temperature::None, Temperature::Cold, Temperature::Cool, Temperature::Mild, Temperature::Warm, Temperature::Hot];
@@ -51,9 +46,6 @@ final readonly class ContactArrangement
         return $temperatureKept && !(null !== $this->leavingOutThoseOthersHold && $contact->isHeldByAnotherThan($this->leavingOutThoseOthersHold));
     }
 
-    /**
-     * @return int|null the position among the ranges of the one that holds the contact, none outside them
-     */
     public function rangeOf(ListedContact $contact): ?int
     {
         return array_find_key($this->ranges(), static fn (ContactRange $range): bool => $range->holds($contact));
@@ -62,7 +54,7 @@ final readonly class ContactArrangement
     /**
      * @param list<ListedContact> $contacts
      *
-     * @return list<ListedContact> those the ranges hold, in the order they read them
+     * @return list<ListedContact> those the ranges hold, in their order
      */
     public function sorted(array $contacts): array
     {

@@ -13,10 +13,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Detaches the contact. When it leaves its last organization, the event that the organization records erases it in
- * PersonalData (ContactsLeftWithoutOrganization).
- */
 final readonly class RemoveContactHandler implements CommandHandler
 {
     use PublishesEvents;

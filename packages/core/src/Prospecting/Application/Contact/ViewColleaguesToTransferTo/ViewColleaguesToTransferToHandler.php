@@ -11,10 +11,6 @@ use Prospecter\Core\Prospecting\Domain\Port\Prospectors;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * The colleagues a contact to attach may go to: the members of the holder's account who manage personal data
- * (ADR 0146). A member who does not hold the contact transfers them to nobody.
- */
 final readonly class ViewColleaguesToTransferToHandler implements QueryHandler
 {
     public function __construct(private ContactsToAttachRetriever $contactsToAttachRetriever, private Prospectors $prospectors)

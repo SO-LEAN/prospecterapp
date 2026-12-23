@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Contact\RemoveContact;
 
-/**
- * Detaches a contact from the organization. Their personal data stay in PersonalData.
- */
 final readonly class RemoveContact
 {
     public function __construct(

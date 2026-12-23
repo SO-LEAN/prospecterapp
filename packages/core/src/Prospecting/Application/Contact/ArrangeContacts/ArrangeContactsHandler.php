@@ -15,11 +15,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Reads the account's contacts range after range from the cursor, keeping those the arrangement keeps, until the
- * slice is full. The persons another context found are read by their keys, then ordered the same way. A cursor no
- * longer listed ends the list.
- */
 final readonly class ArrangeContactsHandler implements QueryHandler, ArrangeContactsService
 {
     public function __construct(private ContactStandingsRetriever $contactStandingsRetriever, private Prospectors $prospectors)
@@ -39,7 +34,7 @@ final readonly class ArrangeContactsHandler implements QueryHandler, ArrangeCont
     }
 
     /**
-     * @return list<ListedContact> the contacts after the cursor, one more than the slice when a next slice follows
+     * @return list<ListedContact> one more than the slice when a next slice follows
      */
     private function listed(AccountId $accountId, ContactArrangement $arrangement, ?string $after, int $max): array
     {
@@ -66,7 +61,7 @@ final readonly class ArrangeContactsHandler implements QueryHandler, ArrangeCont
     /**
      * @param list<string> $personIds
      *
-     * @return list<ListedContact> the persons found after the cursor, one more than the slice when a next slice follows
+     * @return list<ListedContact> one more than the slice when a next slice follows
      */
     private function amongFound(AccountId $accountId, ContactArrangement $arrangement, array $personIds, ?string $after, int $max): array
     {

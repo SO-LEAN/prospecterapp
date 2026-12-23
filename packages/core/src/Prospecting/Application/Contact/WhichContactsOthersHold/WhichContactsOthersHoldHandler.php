@@ -13,10 +13,6 @@ use Prospecter\Core\Prospecting\Domain\Port\Prospectors;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Until a contact is attached, only the member who met them deals with them (ADR 0146). A list tells the other members
- * who holds them, so that they do not try a gesture that is refused.
- */
 final readonly class WhichContactsOthersHoldHandler implements QueryHandler, WhichContactsOthersHoldService
 {
     public function __construct(private ContactsToAttachRetriever $contactsToAttachRetriever, private Prospectors $prospectors)

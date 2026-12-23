@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Contact\ViewColleaguesToTransferTo;
 
-/**
- * Asks to which of these members the prospector may transfer a contact to attach they hold (ADR 0146). The members
- * are the prospector's team, as Accounts lists it.
- */
 final readonly class ViewColleaguesToTransferTo
 {
     /**

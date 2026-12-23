@@ -14,11 +14,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * An erased contact leaves one organization that names it, and the member who erased it is the author. The policy
- * sends one command per organization (ADR 0243). An organization gone, or that no longer names the contact, is left
- * as it is.
- */
 final readonly class DetachForgottenContactHandler implements CommandHandler
 {
     use PublishesEvents;

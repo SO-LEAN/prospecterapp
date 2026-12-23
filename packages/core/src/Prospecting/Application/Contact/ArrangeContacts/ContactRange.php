@@ -7,13 +7,6 @@ namespace Prospecter\Core\Prospecting\Application\Contact\ArrangeContacts;
 use Prospecter\Core\Prospecting\Domain\Model\ConversationPeriod;
 use Prospecter\Core\Prospecting\Domain\Model\Temperature;
 
-/**
- * A part of the contacts' list that one read of an index gives, in its order. Every contact, the newest first. Or the
- * contacts of one temperature, from the coldest or from the warmest: a hot contact and a contact without a
- * conversation come the most recently known first; the others come by their last conversation, the oldest first from
- * the coldest, the latest first from the warmest, and the most recently known first on the same moment. Contacts known
- * at the same moment come the newest first.
- */
 final readonly class ContactRange
 {
     public const string NEWEST = 'newest';
@@ -21,8 +14,7 @@ final readonly class ContactRange
     public const string WARMEST = 'warmest';
 
     /**
-     * @param ConversationPeriod|null $period the last conversations of the temperature, none for every contact or for a
-     *                                        temperature no conversation gives
+     * @param ConversationPeriod|null $period none for every contact or for a temperature no conversation gives
      */
     public function __construct(
         private string $order,

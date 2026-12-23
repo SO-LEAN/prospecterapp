@@ -20,11 +20,6 @@ use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Recomputes a contact's follow-up from the exchanges with them, whatever changed and in whatever order the changes
- * come. A change to an exchange asks for it, and so does a rebuild. When the contact's prospecting status changes, the
- * other contexts are told.
- */
 final readonly class ContactFollowUpTracker
 {
     public function __construct(
@@ -49,10 +44,6 @@ final readonly class ContactFollowUpTracker
         }
     }
 
-    /**
-     * The account knows a contact since the earliest attachment to one of its organizations, an attachment without a
-     * moment counting as the oldest, or since the moment the account recorded them as a contact to attach.
-     */
     private function standingOf(AccountId $accountId, ContactId $contact, ?ContactStanding $kept): ?ContactStanding
     {
         $attachments = array_map(static fn (OrganizationOfContact $organization): \DateTimeImmutable => $organization->attachedAt ?? new \DateTimeImmutable('@0'), $this->organizationsOfContacts->ofNamedContacts([$contact], $accountId)[$contact->value] ?? []);

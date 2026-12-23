@@ -10,9 +10,6 @@ use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Recomputes the follow-up of a contact that a change to an exchange concerns.
- */
 final readonly class TrackContactFollowUpHandler implements CommandHandler
 {
     public function __construct(private ContactFollowUpTracker $tracker)

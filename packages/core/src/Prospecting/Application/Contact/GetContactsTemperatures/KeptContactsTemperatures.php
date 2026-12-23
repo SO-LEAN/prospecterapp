@@ -6,9 +6,6 @@ namespace Prospecter\Core\Prospecting\Application\Contact\GetContactsTemperature
 
 use Prospecter\Core\Prospecting\Application\Contact\ContactsTemperatures;
 
-/**
- * Keeps the answer unchanged, for a client that reads it instead of showing it (ADR 0085).
- */
 final class KeptContactsTemperatures implements GetContactsTemperaturesOutput
 {
     public private(set) ContactsTemperatures $temperatures;

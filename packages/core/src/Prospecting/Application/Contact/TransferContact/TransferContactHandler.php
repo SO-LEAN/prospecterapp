@@ -14,10 +14,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * The holder of a contact to attach transfers them to a colleague of the account (ADR 0146). The colleague holds
- * them from then on.
- */
 final readonly class TransferContactHandler implements CommandHandler
 {
     use PublishesEvents;

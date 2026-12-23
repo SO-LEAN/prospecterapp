@@ -10,9 +10,6 @@ use Prospecter\Core\Prospecting\Domain\Port\Prospectors;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Reads the follow-ups of the reader's account, so another account's contact has no last exchange.
- */
 final readonly class ViewLastExchangesOfContactsHandler implements QueryHandler
 {
     public function __construct(private ContactFollowUpRetriever $contactFollowUpRetriever, private Prospectors $prospectors)

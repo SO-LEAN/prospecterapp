@@ -12,10 +12,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Hands a removed member's contact to attach over to the administrator who removed them. What the former holder logged
- * with the contact stays theirs. Nothing happens once the contact is attached, erased or held by another member.
- */
 final readonly class HandOverContactToAttachHandler implements CommandHandler
 {
     use PublishesEvents;
