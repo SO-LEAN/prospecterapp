@@ -547,7 +547,6 @@ use Prospecter\Core\Prospecting\Application\Policy\StopKeepingExchangePolicy;
 use Prospecter\Core\Prospecting\Application\Policy\StopKeepingToDoPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\SuspectDuplicateInReturnPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\TrackContactFollowUpPolicy;
-use Prospecter\Core\Prospecting\Application\Policy\TrackContactStandingPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\TrackFollowUpPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\TrackOpportunityPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\TransferToDoOfTransferredContactPolicy;
@@ -2624,7 +2623,6 @@ final class Application
             new EraseToDoOfForgottenContactPolicy($this->toDoListRetriever),
             new TrackFollowUpPolicy($this->heldExchangeRetriever, $this->toDoListRetriever),
             new TrackContactFollowUpPolicy($this->heldExchangeRetriever),
-            new TrackContactStandingPolicy(),
             new TrackOpportunityPolicy(),
             new DiscardRemovedLogoPolicy(),
             new DiscardRemovedAccountLogoPolicy(),
