@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\PersonalData\Domain\Model;
 
-/**
- * A contact a member collects: the person, their card, and the organizations where they work, which the account
- * prospects (ADR 0042).
- */
 final readonly class NewContact
 {
     /**

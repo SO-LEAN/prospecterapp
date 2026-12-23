@@ -42,17 +42,14 @@ use Prospecter\Core\SharedKernel\Domain\Link\ExternalReference;
 use Prospecter\Core\SharedKernel\Domain\Link\ExternalReferences;
 use Prospecter\Core\SharedKernel\Domain\Search\SearchKeys;
 
-/**
- * Aggregate root: a natural person's personal data, kept for one account and one purpose. The account collected them.
- * Another account does not even learn that the person exists (ADR 0031).
- */
 final class Person implements ReleasesEvents
 {
     use RecordsEvents;
 
+    /** Each reference a forgotten contact holds costs one write (ADR 0165). */
     private const int FORMER_REFERENCES_KEPT = 3;
 
-    /** The field's name in a completion. The contact recording's answer has always named it so. */
+    /** The contact recording's answer has always named this field so. */
     private const string TITLE = 'civility';
     private const string JOB_TITLE = 'jobTitle';
     private const string EMAIL = 'email';
@@ -84,10 +81,6 @@ final class Person implements ReleasesEvents
         $this->modifiedAt = $createdAt;
     }
 
-    /**
-     * The gesture names the account that keeps the person and the member who brought the person in. That member is the
-     * administrator who registers a newcomer, or the founder who opens the account.
-     */
     public static function collect(Gesture $gesture, PersonId $id, Purpose $purpose, ContactCard $card = new ContactCard()): self
     {
         $person = self::carded($id, $gesture->accountId, $purpose, $card, $gesture->at);
@@ -97,10 +90,6 @@ final class Person implements ReleasesEvents
     }
 
     /**
-     * Collects a person the member's account prospects, as a contact. Only a member with the right to manage personal
-     * data collects one. The contact works in at least one of the organizations the account prospects: a contact is
-     * never alone (ADR 0042). The member collects the contact by hand, or an AI collects it on the member's behalf.
-     *
      * @throws PersonalDataManagersOnly
      * @throws ContactWithoutOrganization
      */
@@ -120,10 +109,6 @@ final class Person implements ReleasesEvents
     }
 
     /**
-     * Collects a person who met the member before anyone knows which organization they work for. The person is a
-     * contact of the account, waiting to be attached (ADR 0146). As for any contact, only a member with the right to
-     * manage personal data collects it.
-     *
      * @throws PersonalDataManagersOnly
      */
     public static function collectToAttach(Reader $by, PersonId $id, ContactCard $card, \DateTimeImmutable $at): self
@@ -155,9 +140,6 @@ final class Person implements ReleasesEvents
         }
     }
 
-    /**
-     * This contact booked an appointment with the host through the host's public link. The host meets them (ADR 0164).
-     */
     public function identifyAsBookerOf(string $appointmentId, MemberId $host, \DateTimeImmutable $at): void
     {
         $this->recordThat(new BookerIdentified($this->accountId, $host, $this->id, $appointmentId, $at));
@@ -198,9 +180,6 @@ final class Person implements ReleasesEvents
         return $this->title;
     }
 
-    /**
-     * Their links to outside tools.
-     */
     public function references(): ExternalReferences
     {
         return $this->references;
@@ -212,8 +191,6 @@ final class Person implements ReleasesEvents
     }
 
     /**
-     * Their current links and their former ones. Both still recognize them.
-     *
      * @return list<ExternalReference>
      */
     public function referencesHeld(): array
@@ -221,26 +198,18 @@ final class Person implements ReleasesEvents
         return [...$this->references->all(), ...$this->formerReferences];
     }
 
-    /**
-     * A search finds the person by the beginning of their last name, their first name or their email.
-     */
     public function searchKeys(): SearchKeys
     {
         return new SearchKeys($this->name->lastName, $this->contactDetails->email, $this->name->firstName);
     }
 
-    /**
-     * What a contact shares with the contacts who resemble them. A member's profile has none, and neither has a contact
-     * without both names.
-     */
     public function resemblanceKey(): ?PersonResemblanceKey
     {
         return Purpose::Prospecting === $this->purpose ? PersonResemblanceKey::of($this->name) : null;
     }
 
     /**
-     * Suspects the contact of being a duplicate of each contact who resembles them, and no longer of the others. No
-     * member suspects anything here, so the modification time stays the same.
+     * The modification time stays the same: no member suspects anything here.
      *
      * @param list<PersonId> $resembling
      */
@@ -257,10 +226,6 @@ final class Person implements ReleasesEvents
         }
     }
 
-    /**
-     * Suspects the contact, once, of being this contact's duplicate. Nothing happens if a member already checked that
-     * they are not.
-     */
     public function suspectDuplicateOf(PersonId $duplicate, MemberId $by, \DateTimeImmutable $at): void
     {
         if ($this->isSuspectedDuplicateOf($duplicate) || $this->isNotADuplicateOf($duplicate)) {
@@ -271,10 +236,6 @@ final class Person implements ReleasesEvents
         $this->recordThat(new DuplicateSuspected($this->accountId, $by, $this->id, $duplicate, $at));
     }
 
-    /**
-     * Lifts the suspicion that the contact is this contact's duplicate. Nothing changes if the contact was never
-     * suspected.
-     */
     public function liftSuspicionOf(PersonId $duplicate, MemberId $by, \DateTimeImmutable $at): void
     {
         if (!$this->isSuspectedDuplicateOf($duplicate)) {
@@ -286,8 +247,6 @@ final class Person implements ReleasesEvents
     }
 
     /**
-     * A member checked that the contact is not a duplicate of the contact they are suspected of being.
-     *
      * @throws NotASuspectedDuplicateContact|UnknownPerson|NotAllowed
      */
     public function dismissSuspicionOf(PersonId $duplicate, Reader $by, \DateTimeImmutable $at): void
@@ -301,10 +260,6 @@ final class Person implements ReleasesEvents
         $this->knowItIsNoDuplicateOf($duplicate, $by->id, $at);
     }
 
-    /**
-     * A member checked that the contact is not this contact's duplicate, suspected or not. Nothing changes when this is
-     * already known.
-     */
     public function knowItIsNoDuplicateOf(PersonId $duplicate, MemberId $by, \DateTimeImmutable $at): void
     {
         if ($this->isNotADuplicateOf($duplicate)) {
@@ -351,9 +306,6 @@ final class Person implements ReleasesEvents
         $this->recordThat(new JobTitleChanged($this->accountId, $by->id, $this->id, $at));
     }
 
-    /**
-     * Only for a contact. A member's profile does not log a title.
-     */
     public function changeTitle(Title $title, Reader $by, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(PersonIntent::ChangeTitle, $by);
@@ -382,10 +334,6 @@ final class Person implements ReleasesEvents
         }
     }
 
-    /**
-     * A member's profile takes the email the member signs in with, the only email a member has. A profile that already
-     * has it records nothing.
-     */
     public function receiveTheLoginEmail(Email $loginEmail, MemberId $member, \DateTimeImmutable $at): void
     {
         if (true === $this->contactDetails->email?->equals($loginEmail)) {
@@ -398,8 +346,7 @@ final class Person implements ReleasesEvents
     }
 
     /**
-     * Fills what the contact lacks, and never changes what is logged (ADR 0177). Nothing happens when there is nothing
-     * to fill.
+     * Never changes what is logged (ADR 0177).
      */
     public function completeWith(ContactSupplement $supplement, Reader $by, \DateTimeImmutable $at): void
     {
@@ -421,9 +368,6 @@ final class Person implements ReleasesEvents
         $this->recordThat(new ContactCompleted($this->accountId, $by->id, $this->id, $at));
     }
 
-    /**
-     * What the supplement would fill in the contact, and what it gives with a value other than the logged one.
-     */
     public function completionWith(ContactSupplement $supplement, Reader $by): Completion
     {
         $this->ensurePossible(PersonIntent::Complete, $by);
@@ -452,9 +396,6 @@ final class Person implements ReleasesEvents
     }
 
     /**
-     * Erases a prospected person. Once the repository removed the person, no organization may name them any more
-     * (ContactForgotten). No contact may suspect them of being a duplicate either. Their picture goes with them.
-     *
      * @throws UnknownPerson|NotAllowed
      */
     public function forget(Reader $by, \DateTimeImmutable $at): void
@@ -472,10 +413,6 @@ final class Person implements ReleasesEvents
         $this->recordThat(new ContactForgotten($this->accountId, $by->id, $this->id, $at));
     }
 
-    /**
-     * Keeps the references the person held, except the ones logged now, as former references. It keeps only the last
-     * ones, the most recent first, whatever their source. Each reference a forgotten contact holds costs one write.
-     */
     private function noteReferences(ExternalReferences $references): void
     {
         $formers = array_filter($this->referencesHeld(), static fn (ExternalReference $held): bool => !$references->holds($held));

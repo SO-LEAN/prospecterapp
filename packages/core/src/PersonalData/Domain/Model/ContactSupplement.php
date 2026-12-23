@@ -15,10 +15,6 @@ use Prospecter\Core\SharedKernel\Domain\Link\NotAWebAddress;
 use Prospecter\Core\SharedKernel\Domain\Link\ReferenceOfAnotherKind;
 use Prospecter\Core\SharedKernel\Domain\Link\UnrecognizedPage;
 
-/**
- * What a client knows about a contact, to fill what the contact lacks (ADR 0177). Each part is optional. The links may
- * go beyond the five links a person holds.
- */
 final readonly class ContactSupplement
 {
     /**
@@ -34,7 +30,7 @@ final readonly class ContactSupplement
     }
 
     /**
-     * @param list<string> $links the addresses of their links
+     * @param list<string> $links the addresses
      *
      * @throws InvalidTitle|InvalidEmail|InvalidPhoneNumber|NotAWebAddress|ReferenceOfAnotherKind|UnrecognizedPage
      */
