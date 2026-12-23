@@ -1,6 +1,6 @@
 /**
- * The SPA's configuration. An installation sets it in /config.js: its Terraform writes the file, and index.html
- * loads it before the app (ADR 0066). Without it, the build's Vite `VITE_*` variables apply (see .env).
+ * An installation sets it in /config.js, which index.html loads before the app (ADR 0066). Without it, the build's
+ * `VITE_*` variables apply.
  */
 declare global {
   interface Window {
