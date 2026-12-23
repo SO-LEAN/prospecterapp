@@ -47,20 +47,13 @@ const firstCodeSchema = z.object({ code: authenticatorCode() })
 
 type FirstCode = z.infer<typeof firstCodeSchema>
 
-/**
- * My authenticator app: whether my sign-in asks for its code after my password, turning it on and off. In a member's
- * place, the super administrator reads the member's app from the API instead, and may only turn it off.
- */
 export function AuthenticatorAppSection() {
   const impersonating = useImpersonation((state) => state.member !== null)
 
   return impersonating ? <TheMembersAuthenticatorApp /> : <MyAuthenticatorApp />
 }
 
-/**
- * The authenticator app of the member whose place I take. Turning it on needs the member's phone, so the section
- * offers « Désactiver » alone.
- */
+/** Turning the app on needs the member's phone, so the section offers only « Désactiver ». */
 function TheMembersAuthenticatorApp() {
   const { t } = useTranslation()
   const titleId = useId()
@@ -110,10 +103,9 @@ function MyAuthenticatorApp() {
   )
 }
 
-/** What turns the app off: the user pool for my own, the API for a member whose place I take. */
 type TurningOff = { mutate: () => void; reset: () => void; isPending: boolean; isError: boolean }
 
-/** Turns the authenticator app off once I confirm. Cognito checks no code outside the sign-in, so none is asked. */
+/** Cognito checks no code outside the sign-in, so the section asks for none. */
 function TurnOffButton({ turnOff }: { turnOff: TurningOff }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -152,7 +144,6 @@ function TurnOffButton({ turnOff }: { turnOff: TurningOff }) {
   )
 }
 
-/** The QR code my app scans to add Prospecter, drawn in the browser, and its secret for an app that cannot scan. */
 function TheAppToAdd({ setup, onClose }: { setup: AuthenticatorAppSetup; onClose: () => void }) {
   const { t } = useTranslation()
   const image = useQrCodeOf(setup.setupUri)

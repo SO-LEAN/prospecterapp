@@ -28,7 +28,6 @@ type Props = {
   onCompleted: () => void
 }
 
-/** The name of a member who signs in for the first time. Their profile already has the email they sign in with. */
 export function CompleteMyProfileForm({ account, onCompleted }: Props) {
   const { t } = useTranslation()
   const complete = useCompleteMyProfile()

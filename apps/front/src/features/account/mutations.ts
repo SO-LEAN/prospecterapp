@@ -34,10 +34,8 @@ export function useChangeMyName() {
   return useCommand('changeMyName', { ...formIntention, onSuccess: useStoreAccount() })
 }
 
-/** What a member gives to complete their profile, on their account: their name. */
 export type MyProfile = { account: Account; name: PersonNameInput }
 
-/** Completes the signed-in member's profile with their name, by their account's link: once it is stored, the application shows. */
 export function useCompleteMyProfile() {
   const queryClient = useQueryClient()
 
@@ -49,10 +47,6 @@ export function useCompleteMyProfile() {
   })
 }
 
-/**
- * Changes, in a member's place, the email they sign in with: the banner then names the member by it, and their profile,
- * which holds it too, is read again.
- */
 export function useChangeMyLoginEmail() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
@@ -68,14 +62,10 @@ export function useChangeMyLoginEmail() {
   })
 }
 
-/** Asks to sign in with another email: the API has a code sent to it, and nothing changes until I give it. */
 export function useRequestMyEmailChange() {
   return useCommand('requestMyEmailChange', formIntention)
 }
 
-/**
- * Gives the code sent to my new email. I then sign in with it, and my profile shows it: my account is read again.
- */
 export function useConfirmMyEmailChange() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
@@ -102,12 +92,10 @@ export function useRelocateMyOrganization() {
   return useCommand('relocateMyOrganization', { ...formIntention, onSuccess: useStoreAccount() })
 }
 
-/** Requires every member of my account to sign in with a second factor. */
 export function useRequireTwoFactor() {
   return useCommand('requireTwoFactor', { onSuccess: useStoreAccount() })
 }
 
-/** Lets every member of my account sign in with their password alone again. */
 export function useStopRequiringTwoFactor() {
   return useCommand('stopRequiringTwoFactor', { onSuccess: useStoreAccount() })
 }
@@ -124,15 +112,12 @@ export function useRemoveMyOrganizationLogo() {
   return useCommand('removeMyOrganizationLogo', { onSuccess: useStoreAccount() })
 }
 
-/** The password a member signs in with now, and the one they choose instead. */
 export type PasswordChange = { currentPassword: string; password: string }
 
-/** Starts adding an authenticator app to my sign-in: the user pool gives its secret. */
 export function useAssociateAuthenticatorApp() {
   return useMutation({ mutationFn: (loginEmail: string) => session.associateAuthenticatorApp(loginEmail) })
 }
 
-/** Turns my authenticator app on with its first code. My settings then read that it is on. */
 export function useTurnAuthenticatorAppOn() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
@@ -147,7 +132,6 @@ export function useTurnAuthenticatorAppOn() {
   })
 }
 
-/** Turns my authenticator app off. My settings then read that it is off. */
 export function useTurnAuthenticatorAppOff() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
@@ -162,20 +146,12 @@ export function useTurnAuthenticatorAppOff() {
   })
 }
 
-/**
- * Sets a new password for the member whose place the super administrator takes, through the API, without the current
- * one (ADR 0232, 0262).
- */
 export function useSetTheMembersPassword() {
   const { t } = useTranslation()
 
   return useCommand('setMyPassword', { ...formIntention, onSuccess: () => toast.success(t('common.saved')) })
 }
 
-/**
- * Turns off the authenticator app of the member whose place the super administrator takes, through the API, then reads
- * their sign-in again (ADR 0232, 0262).
- */
 export function useTurnTheMembersAuthenticatorAppOff(link: Link | undefined) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
@@ -190,10 +166,6 @@ export function useTurnTheMembersAuthenticatorAppOff(link: Link | undefined) {
   })
 }
 
-/**
- * Signs out everywhere the member whose place the super administrator takes, through the API. The super administrator
- * stays signed in, in the member's place (ADR 0232, 0262).
- */
 export function useSignTheMemberOutEverywhere() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
@@ -208,7 +180,6 @@ export function useSignTheMemberOutEverywhere() {
   })
 }
 
-/** Changes the member's password on the user pool, which checks the current one. The form shows every failure. */
 export function useChangeMyPassword() {
   const { t } = useTranslation()
 
