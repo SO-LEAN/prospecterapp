@@ -16,9 +16,8 @@ use Symfony\Component\Routing\Exception\ExceptionInterface as RoutingFailure;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
 /**
- * Answers a call that matches no API route, by its path or by its method, with a problem+json, whatever the
- * client accepts. Symfony would otherwise render its HTML error page to a client that does not ask for JSON. Only
- * the router's own failures count: an argument that fails its validation is also a 404, with its violations.
+ * Symfony would otherwise render its HTML error page to a client that does not ask for JSON. Only the router's
+ * own failures count: an argument that fails its validation is also a 404, with its violations.
  */
 #[AsEventListener]
 final readonly class UnroutedRequestListener

@@ -8,9 +8,8 @@ use Bref\Context\Context;
 use Bref\Event\Handler;
 
 /**
- * The function an instance's daily schedule calls. It runs every task that no member starts, among them the erasure of
- * unattached contacts (ADR 0146) and the renewal of the Gmail watches (ADR 0154). A failing task does not fail the
- * invocation. The function logs it and names it in the answer, which the function's logs keep.
+ * A failing task does not fail the invocation: the answer names it, and the function's logs keep the answer
+ * (ADR 0161).
  */
 final readonly class ScheduledTasksFunction implements Handler
 {

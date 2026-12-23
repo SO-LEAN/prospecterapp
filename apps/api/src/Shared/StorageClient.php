@@ -9,9 +9,6 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mime\Part\DataPart;
 use Symfony\Component\Mime\Part\Multipart\FormDataPart;
 
-/**
- * The storage app keeps the files (ADR 0033). The API sends them to its internal entry and keeps their public URL.
- */
 final readonly class StorageClient implements Storage
 {
     public function __construct(
