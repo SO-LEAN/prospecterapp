@@ -20,18 +20,12 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 
 /**
- * The French State's company directory (Recherche d'entreprises). It is free, needs no key, and takes a few requests a
- * second. It answers the companies with a similar name, the closest first. Each company comes with its establishments
- * that match the search, and its legal category (`nature_juridique`, INSEE's code). An establishment's activity is its
- * NAF code, because the directory gives no label.
- *
  * @see https://recherche-entreprises.api.gouv.fr/docs/
  */
 final readonly class RechercheEntreprisesDirectory implements EstablishmentDirectory
 {
     /** The administrative state of a closed establishment (`A` while it is active). */
     private const string CLOSED = 'F';
-    /** A handful of proposals to choose from: several establishments of one company, or several companies. */
     private const int PROPOSITIONS = 10;
     private const int CLIENT_ERROR = 400;
     private const int TOO_MANY_REQUESTS = 429;
@@ -41,9 +35,9 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
      * searches, each of up to two requests and one wait: 24 s at worst, under the API's timeout.
      */
     private const float TIMEOUT = 5.0;
-    /** In seconds, before the second try at a search the directory rate limits without saying how long to wait. */
+    /** In seconds, for a rate limited search whose answer says no delay. */
     private const float SHORT_DELAY = 1.0;
-    /** In seconds, the longest delay the member waits for the second try at a search. */
+    /** In seconds. */
     private const float LONGEST_DELAY = 2.0;
     /** For each city with arrondissements: its INSEE code, its first arrondissement's code, and their number. */
     private const array ARRONDISSEMENTS = ['75056' => [75101, 20], '69123' => [69381, 9], '13055' => [13201, 16]];
@@ -71,8 +65,7 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
     }
 
     /**
-     * The directory searches a SIRET as it searches a name. It answers the establishment's company, with the
-     * establishment among those that match.
+     * The directory searches a SIRET as it searches a name, and answers the establishment's whole company.
      */
     public function withSiret(Siret $siret): ?Establishment
     {
@@ -157,7 +150,7 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
     }
 
     /**
-     * In seconds: what the directory's `Retry-After` asks, as a number of seconds or as a date, or else a short delay.
+     * In seconds.
      */
     private function delayAskedBy(ResponseInterface $response): float
     {
@@ -194,9 +187,6 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
         }
     }
 
-    /**
-     * A search that the directory refuses, such as a name of less than three letters, finds nothing.
-     */
     private static function isRefused(int $status): bool
     {
         return $status >= self::CLIENT_ERROR;
@@ -225,9 +215,6 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
     }
 
     /**
-     * The directory gives a country only to a head office abroad (`libelle_pays_etranger`), not to the establishments
-     * it matches. Any other establishment is in France.
-     *
      * @param array<string, mixed> $establishment
      * @param array<string, mixed> $headOffice
      */
@@ -240,8 +227,7 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
     }
 
     /**
-     * The directory names a country in French capitals without accents (`ETATS-UNIS`). Returns null for a name that no
-     * country bears in French.
+     * The directory names a country in French capitals without accents (`ETATS-UNIS`).
      */
     private static function countryNamed(string $name): ?string
     {
@@ -270,9 +256,6 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
     }
 
     /**
-     * The directory writes an address on one line: its street, its postal code, its city, and possibly CEDEX. It gives
-     * the postal code and the city apart, so the street is what comes before the postal code.
-     *
      * @param array<string, mixed> $establishment
      */
     private static function addressOf(array $establishment, ?string $country): Address
@@ -284,9 +267,6 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
         return new Address(self::streetOf($line, $postalCode), $postalCode, $city, $country);
     }
 
-    /**
-     * Returns null for an address that starts with its postal code, and the whole line for one that does not hold it.
-     */
     private static function streetOf(string $line, ?string $postalCode): ?string
     {
         $end = null === $postalCode ? false : strrpos(' '.$line.' ', ' '.$postalCode.' ');

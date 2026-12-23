@@ -14,10 +14,6 @@ use Prospecter\Core\Prospecting\Domain\Exception\UnknownUpload;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 
-/**
- * The storage app's private files (ADR 0077), on its internal entry. It gives the form a browser sends a file with, and
- * what the storage measured of the file. It keeps the file, gives links that read it for a short time, and removes it.
- */
 final readonly class PrivateStorageClient implements PrivateStorage, UploadForms
 {
     public function __construct(private StorageEntry $entry)

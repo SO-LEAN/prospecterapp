@@ -13,9 +13,6 @@ use Prospecter\Core\Prospecting\Domain\Port\Prospectors;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089). Prospecting knows prospectors. Accounts publishes its members.
- */
 final readonly class AccountsProspectors implements Prospectors
 {
     public function __construct(private ViewMembersService $viewMembersService)

@@ -14,10 +14,6 @@ use Prospecter\Core\Prospecting\Domain\Model\RecipientInCampaign;
 use Prospecter\Core\Prospecting\Domain\Port\CampaignRecipients;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089, 0145). Prospecting logs a recipient's exchange. Campaigns tells whether the
- * contact is a recipient still to handle. Prospecting asks it about a set of one contact.
- */
 final readonly class CampaignsCampaignRecipients implements CampaignRecipients
 {
     public function __construct(private WhichRecipientsArePendingService $whichRecipientsArePendingService)

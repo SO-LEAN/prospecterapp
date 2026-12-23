@@ -11,10 +11,6 @@ use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Port\KnownContacts;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Anticorruption layer (ADR 0045, 0089). Prospecting knows the persons it prospects. PersonalData tells which persons
- * are an account's contacts.
- */
 final readonly class PersonalDataKnownContacts implements KnownContacts
 {
     public function __construct(private WhichAreContactsService $whichAreContactsService)
