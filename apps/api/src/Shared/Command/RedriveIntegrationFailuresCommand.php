@@ -15,11 +15,8 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Gives each event waiting in the failure queue to the worker again, then forgets it. An event lands there
- * when Lambda gave it up, when the worker refused it, or when a rule of the bus could not deliver it. Give a refused
- * event again once its cause is fixed and deployed. An event delivered twice is applied once: the inbox keeps an event
- * for 15 days, longer than the queue's 14 days. A message without an invocation, or with an event the worker cannot
- * read, stays in the queue, hidden while the redrive runs: the worker would only refuse it again.
+ * An event delivered twice is applied once: the inbox keeps an event for 15 days, longer than the queue's 14 days
+ * (ADR 0101).
  */
 #[AsCommand(name: 'app:integration:redrive', description: 'Give the failure queue\'s events to the worker again')]
 final readonly class RedriveIntegrationFailuresCommand
@@ -53,9 +50,6 @@ final readonly class RedriveIntegrationFailuresCommand
         return [] === $whyLeft ? Command::SUCCESS : Command::FAILURE;
     }
 
-    /**
-     * Why the message stays in the queue, or null when the worker can read its event.
-     */
     private static function whyNotRedriven(FailedInvocation $failed): ?string
     {
         if (null === $failed->invocation) {
@@ -72,8 +66,8 @@ final readonly class RedriveIntegrationFailuresCommand
     }
 
     /**
-     * Every message waiting when the redrive starts, read before any is given again: the worker keeps a refused event
-     * again in the same queue, under a new message, which this redrive must not read.
+     * Read before any is given again: the worker keeps a refused event again in the same queue, under a new message,
+     * which this redrive must not read.
      *
      * @return list<FailedInvocation>
      */

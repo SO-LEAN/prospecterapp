@@ -13,9 +13,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Publishes on the bus again the outbox items that the tables still keep, for the commits since a given moment. Use it
- * when the relay could not publish them: the relay's failures are kept for two weeks, and the items for one. It is
- * harmless, because the reactions are idempotent.
+ * Republishing is harmless, because the reactions are idempotent.
  */
 #[AsCommand(name: 'app:outbox:republish', description: 'Republish on the bus the outbox events of the commits made since a given time')]
 final readonly class RepublishOutboxCommand

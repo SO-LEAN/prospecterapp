@@ -13,8 +13,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Recreates the bounded contexts' tables empty, with the demonstration data on request (`make db`). With the
- * demonstration, it counts its figures: no relay reads the new tables yet, so nothing else writes (ADR 0209).
+ * It counts the demonstration's figures itself, because no relay reads the new tables yet (ADR 0209).
  */
 #[AsCommand(name: 'app:tables:recreate', description: 'Drop and create the bounded contexts\' DynamoDB tables (destroys their data)')]
 final readonly class CreateTablesCommand
