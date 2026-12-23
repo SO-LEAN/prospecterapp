@@ -24,6 +24,13 @@ Fonctionnalité: Rechercher mes organisations par tags
       | Initech |
       | ACME    |
 
+  Scénario: Des tags choisis laissent de côté le texte cherché
+    Quand je cherche "globex" parmi mes organisations taguées "#ESN"
+    Alors la liste affiche :
+      | nom     |
+      | Initech |
+      | ACME    |
+
   Scénario: Plusieurs tags, tous portés
     Soit "ACME" est tagué "#PHP"
     Quand je cherche mes organisations taguées "#ESN #PHP"
