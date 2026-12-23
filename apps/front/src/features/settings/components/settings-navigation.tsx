@@ -2,7 +2,6 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib/utils'
 
-/** The settings' sections, in their order. Each one has its own address, `/settings/<section>`. */
 export const SETTINGS_SECTIONS = [
   'profile',
   'organization',
@@ -15,7 +14,6 @@ export const SETTINGS_SECTIONS = [
   'connectors',
 ] as const
 
-/** A side navigation on a computer. Tabs above the section on a phone. The link to the section shown is current. */
 export function SettingsNavigation() {
   const { t } = useTranslation()
 

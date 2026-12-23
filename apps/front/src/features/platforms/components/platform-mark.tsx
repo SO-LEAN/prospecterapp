@@ -1,10 +1,6 @@
 import { Globe } from 'lucide-react'
 import { knownPlatformOf } from '../known-platforms'
 
-/**
- * A platform's mark, beside its name: a known platform's logo on a plain ground, its brand's colour or white (not one
- * of our tokens). A platform the application does not know shows the web.
- */
 export function PlatformMark({ host }: { host: string }) {
   const mark = knownPlatformOf(host)?.mark
 
