@@ -13,11 +13,6 @@ use Prospecter\Core\PersonalData\Contract\Service\PresentMembers\MemberPresentat
 use Prospecter\Core\PersonalData\Contract\Service\PresentMembers\PresentMembers;
 use Prospecter\Core\PersonalData\Contract\Service\PresentMembers\PresentMembersService;
 
-/**
- * Part of a public booking link's compositions (ADR 0217): Accounts gives the host's person and their account's
- * organization and logo, PersonalData presents that person. A part that Accounts or PersonalData no longer gives stays
- * empty.
- */
 final readonly class PublicHostComposition
 {
     public function __construct(

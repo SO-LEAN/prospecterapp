@@ -14,9 +14,6 @@ use App\Shared\Resource\LinkResource;
 use Prospecter\Core\Booking\Application\BookingPage\MyBookingPage;
 use Prospecter\Core\Booking\Application\BookingPage\ViewMyBookingPage\ViewMyBookingPageOutput;
 
-/**
- * Presents my booking page as the API shows it, as a per-call object (ADR 0085).
- */
 final class BookingPageResourcePresenter implements ViewMyBookingPageOutput
 {
     public private(set) BookingPageResource $resource;

@@ -11,10 +11,6 @@ use Prospecter\Core\Booking\Application\PublicLink\ViewPublicBookingCard\ViewPub
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * The preview card of a public booking link (ADR 0217): Booking says whether the link offers slots, and how, and names
- * its host by their id. `PublicHostComposition` says who the host is.
- */
 final readonly class PublicBookingCardComposition
 {
     public function __construct(

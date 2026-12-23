@@ -13,13 +13,6 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
-/**
- * Limits Booking's public routes by the link's code (ADR 0153). Anyone with a link reads these routes without signing
- * in. A route asks for the limit with its default `LIMITED_BY_ITS_CODE`. Over the limit, the answer is a problem+json
- * 429 that nobody caches, and the client writes its wording. The limit per address belongs to the installation's edge,
- * and to the HTTP API on AWS. An oversized code leads nowhere: it is neither counted nor looked up, because a table key
- * holds 2 KB at most.
- */
 #[AsEventListener(priority: self::ONCE_ROUTED)]
 final readonly class PublicBookingRoutes
 {

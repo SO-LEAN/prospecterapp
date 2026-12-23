@@ -14,10 +14,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * The booking page that a public link leads to (ADR 0217): Booking says whether the link offers slots, and which, and
- * names its host by their id. `PublicHostComposition` says who the host is.
- */
 final readonly class PublicBookingPageComposition
 {
     public function __construct(
