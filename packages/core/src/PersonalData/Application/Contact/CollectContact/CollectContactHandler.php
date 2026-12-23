@@ -30,11 +30,6 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Prospecter\Core\SharedKernel\Domain\Link\Designated;
 use Prospecter\Core\SharedKernel\Domain\Link\ExternalReferences;
 
-/**
- * Collects the person. The event it records attaches the person to their organizations in Prospecting
- * (ContactCollected). The handler checks every organization first, so that the attachment cannot leave the person
- * alone.
- */
 final readonly class CollectContactHandler implements CommandHandler
 {
     use PublishesEvents;

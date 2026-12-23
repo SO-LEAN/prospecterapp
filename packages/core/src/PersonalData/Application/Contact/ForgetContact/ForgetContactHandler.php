@@ -12,9 +12,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * Erases the person. The event it records detaches the person from their organizations (ContactForgotten).
- */
 final readonly class ForgetContactHandler implements CommandHandler
 {
     use PublishesEvents;

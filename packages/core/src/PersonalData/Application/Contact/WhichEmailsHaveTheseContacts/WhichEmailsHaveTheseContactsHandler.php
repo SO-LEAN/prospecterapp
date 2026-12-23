@@ -26,9 +26,6 @@ final readonly class WhichEmailsHaveTheseContactsHandler implements QueryHandler
     ) {
     }
 
-    /**
-     * An unknown reader reads nobody. The service refuses nothing.
-     */
     public function __invoke(WhichEmailsHaveTheseContacts $query, WhichEmailsHaveTheseContactsOutput $output): void
     {
         try {

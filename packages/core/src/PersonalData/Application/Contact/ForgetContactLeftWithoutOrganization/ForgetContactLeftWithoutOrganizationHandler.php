@@ -12,11 +12,6 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * A contact is never alone (ADR 0042). So the handler erases a person that no organization names any more. The member
- * whose gesture left them alone erases them. The policy sends one command per person (ADR 0243). A person erased since
- * is left alone.
- */
 final readonly class ForgetContactLeftWithoutOrganizationHandler implements CommandHandler
 {
     use PublishesEvents;

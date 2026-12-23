@@ -9,10 +9,6 @@ use Prospecter\Core\PersonalData\Contract\Service\NameContacts\ContactNameRespon
 use Prospecter\Core\SharedKernel\Domain\Contact\InvalidPhoneNumber;
 use Prospecter\Core\SharedKernel\Domain\Contact\PhoneNumber;
 
-/**
- * The persons a reader reaches among the ids asked. Each one comes as a card, unmasked or masked, as the reader reads
- * it. A masked card gives neither its e-mail nor its phone.
- */
 final readonly class ReachedPersons
 {
     /**
@@ -53,9 +49,7 @@ final readonly class ReachedPersons
         );
     }
 
-    /**
-     * A number kept before numbers were checked may be one that nobody can dial. Such a number counts as none.
-     */
+    /** A number kept before numbers were checked may be one nobody can dial (ADR 0072). */
     private static function e164Of(?string $phoneNumber): ?string
     {
         try {

@@ -22,9 +22,6 @@ final readonly class NameContactsHandler implements QueryHandler, NameContactsSe
     ) {
     }
 
-    /**
-     * An unknown reader reads nobody. The service refuses nothing.
-     */
     public function __invoke(NameContacts $query, NameContactsOutput $output): void
     {
         try {
