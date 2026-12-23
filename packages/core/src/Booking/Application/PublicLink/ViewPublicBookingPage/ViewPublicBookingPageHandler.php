@@ -28,7 +28,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 final readonly class ViewPublicBookingPageHandler implements QueryHandler
 {
     /**
-     * A page whose windows were never set has no clock yet. It has no slot, whatever the clock.
+     * Any clock does: a page without windows has no slot.
      */
     private const string NO_CLOCK_YET = 'UTC';
 

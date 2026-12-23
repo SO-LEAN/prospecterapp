@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Booking\Application\PublicLink;
 
-/**
- * What a public link's preview card shows: who the booker would meet, and how. It holds no slot, because the platforms
- * keep a preview for days. A link that offers nothing names nobody, and does not say why.
- */
+/** It holds no slot, since the platforms keep a preview for days (ADR 0259). */
 final readonly class PublicBookingCard
 {
     /**
      * @param list<string> $channels    `call`, `videoCall`
-     * @param ?int         $slotMinutes how long each slot lasts: 15, 30 or 60
+     * @param ?int         $slotMinutes 15, 30 or 60
      */
     public function __construct(
         public bool $open,

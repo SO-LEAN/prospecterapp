@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Booking\Application\PublicLink\ViewPublicBookingPage;
 
-/**
- * A booking page as its public link needs it: its host, whether it is open, and how, when and for how long the host is
- * bookable.
- */
 final readonly class BookingSchedule
 {
     /**
@@ -15,7 +11,7 @@ final readonly class BookingSchedule
      * @param list<array{weekday: string, from: string, to: string}>     $windows         Monday first, times HH:MM
      * @param ?string                                                    $timeZone        the clock of the windows, null until they are set
      * @param list<array{id: string, firstDay: string, lastDay: string}> $inactivePeriods
-     * @param int                                                        $slotMinutes     how long each slot lasts: 15, 30 or 60
+     * @param int                                                        $slotMinutes     15, 30 or 60
      */
     public function __construct(
         public string $host,
