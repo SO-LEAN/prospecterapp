@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App;
 
 /**
- * A picture painted with GD, in CSS pixels. GD smooths neither shapes nor pictures' edges, so the canvas paints at
- * twice the size and shrinks the result. Its text is TrueType: Imagick's ImageMagick has no FreeType to write it.
+ * GD smooths neither shapes nor pictures' edges, so the canvas paints at twice the size and shrinks the result. GD
+ * writes the text, because Imagick's ImageMagick has no FreeType.
  */
 final readonly class Canvas
 {
@@ -59,8 +59,6 @@ final readonly class Canvas
     }
 
     /**
-     * A line through the points, its joins and ends rounded.
-     *
      * @param list<array{float, float}> $points
      */
     public function polyline(array $points, float $thickness, string $color): void
@@ -76,9 +74,6 @@ final readonly class Canvas
         }
     }
 
-    /**
-     * Writes a line of text from its baseline's left end, with the font's spacing after each letter.
-     */
     public function text(string $text, float $x, float $baseline, Font $font, string $color): void
     {
         foreach ($this->piecesOf($text, $font) as [$piece, $offset]) {
@@ -92,7 +87,7 @@ final readonly class Canvas
     }
 
     /**
-     * Draws the picture to fill the square, cut to a circle.
+     * Cuts the picture to a circle.
      */
     public function round(\GdImage $picture, float $x, float $y, float $diameter): void
     {
@@ -109,8 +104,6 @@ final readonly class Canvas
     }
 
     /**
-     * Draws the picture as large as the box holds, centred vertically, from the box's left side.
-     *
      * @return float the drawn width
      */
     public function fit(\GdImage $picture, float $x, float $y, float $maxWidth, float $height): float
@@ -134,7 +127,7 @@ final readonly class Canvas
     }
 
     /**
-     * Without spacing, the text is written at once, kerned by FreeType. With spacing, each letter is written alone.
+     * Without spacing, the text is written at once, so that FreeType kerns it.
      *
      * @return list<array{string, float}> each piece, with its distance from the text's start
      */

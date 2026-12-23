@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App;
 
-/**
- * Takes an untyped value from the AWS SDK as the type the storage expects. It refuses any other type.
- */
 final class Typed
 {
     public static function string(mixed $value): string

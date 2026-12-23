@@ -7,10 +7,6 @@ namespace App;
 use Aws\S3\Exception\S3Exception;
 use Aws\S3\S3Client;
 
-/**
- * One of the storage's S3 buckets, on MiniStack locally: the files (ADR 0051) or the private files (ADR 0077). An
- * object never changes under its key (a new file gets a new name), so whoever serves it caches it for a year.
- */
 final readonly class Bucket
 {
     public const int A_YEAR = 31536000;
@@ -43,9 +39,6 @@ final readonly class Bucket
         return new StoredFile(Typed::string($object['Body']), Typed::string($object['ContentType']));
     }
 
-    /**
-     * The object's size and media type, or null when there is no object under the key.
-     */
     public function describe(string $key): ?ObjectDescription
     {
         try {
@@ -57,9 +50,6 @@ final readonly class Bucket
         return new ObjectDescription(Typed::int($object['ContentLength']), Typed::string($object['ContentType'] ?? 'application/octet-stream'));
     }
 
-    /**
-     * Moves an object under another key, in the bucket itself.
-     */
     public function move(string $from, string $to): void
     {
         $this->client->copyObject(['Bucket' => $this->name, 'Key' => $to, 'CopySource' => sprintf('%s/%s', $this->name, $from)]);
@@ -67,8 +57,6 @@ final readonly class Bucket
     }
 
     /**
-     * Deletes the objects. An object that does not exist counts as already deleted.
-     *
      * @param list<string> $keys
      */
     public function delete(array $keys): void
@@ -81,9 +69,6 @@ final readonly class Bucket
         }
     }
 
-    /**
-     * Drops the bucket and its objects, then creates it empty.
-     */
     public function recreate(): void
     {
         if ($this->client->doesBucketExistV2($this->name)) {
