@@ -11,10 +11,6 @@ use Prospecter\Core\Sales\Domain\Model\ExchangeId;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * When Prospecting erases an exchange, it leaves the timeline of each opportunity that links it, one command per
- * opportunity.
- */
 final readonly class UnlinkErasedExchangePolicy implements Policy
 {
     public function __construct(private OpportunitiesOfExchangeRetriever $opportunities)
