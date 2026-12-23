@@ -58,23 +58,13 @@ import { VenueCorrectionForm } from './venue-correction-form'
 type Props = {
   exchangeId: string | null
   onClose: () => void
-  /** A line's gesture opens it on its report, to mark it done, or on its move. */
   startWith?: StartWith
   contactSummary?: ContactSummaryOf
   opportunitiesOf?: OpportunitiesOf
 }
 
-/**
- * What the layout shows of the opportunities the exchange may join, which Sales gives with it, and of the opportunity
- * it may open.
- */
 export type OpportunitiesOf = (exchange: ExchangeDetail) => ReactNode
 
-/**
- * The whole exchange, in the panel that slides from the right on every screen, over the page it was opened from. That
- * page stays where it was. Échap or a click outside closes it. The panel has no trigger: once it closes, the focus goes
- * back to what held it when the panel opened, such as the line opened, without scrolling the page.
- */
 export function ExchangeDetailSheet({
   exchangeId,
   onClose,
@@ -107,7 +97,6 @@ export function ExchangeDetailSheet({
   )
 }
 
-/** Notes what holds the focus as the panel opens, and gives it the focus back once it closes, leaving the page as is. */
 function useTheFocusBackOnClose() {
   const openedFrom = useRef<Element | null>(null)
 
@@ -125,7 +114,6 @@ function useTheFocusBackOnClose() {
 type PanelProps = {
   exchangeId: string
   onErased: () => void
-  /** The dashboard opens it on its report, to mark it done at once, or on its move. */
   startWith?: StartWith
   contactSummary?: ContactSummaryOf
   opportunitiesOf?: OpportunitiesOf
@@ -133,14 +121,12 @@ type PanelProps = {
 
 export type StartWith = (typeof OPENED_ON)[number]
 
-/** What the panel opens on, when the exchange offers it. */
 function offered(startWith: StartWith | undefined, { _links }: ExchangeDetail): StartWith | null {
   if (startWith === 'report') return _links.markDone ? startWith : null
   if (startWith === 'move') return _links.move ? startWith : null
   return null
 }
 
-/** The whole exchange and what it offers, read from the API, then who it is with. */
 function ExchangePanel({ exchangeId, onErased, startWith, contactSummary, opportunitiesOf }: PanelProps) {
   const exchange = useQuery(exchangeQuery(exchangeId))
 
@@ -166,10 +152,6 @@ function ExchangePanel({ exchangeId, onErased, startWith, contactSummary, opport
   )
 }
 
-/**
- * What the member is doing with the exchange: correcting all its facts, its text only, or its place or link. Or
- * writing its report once it is done, then planning what follows, or moving its moment. Null while they only read it.
- */
 type Correcting = 'facts' | 'text' | 'venue' | 'report' | 'followUp' | 'move' | null
 
 /**
@@ -384,7 +366,6 @@ function Exchange({
   )
 }
 
-/** A member plans an exchange that is to come or was cancelled. A member notes one that took place or was missed. */
 const MEMBER_ORIGIN_BY_STATUS = {
   planned: 'exchanges.detail.planned',
   cancelled: 'exchanges.detail.plannedThenCancelled',
@@ -392,9 +373,6 @@ const MEMBER_ORIGIN_BY_STATUS = {
   missed: 'exchanges.detail.noted',
 } as const satisfies Record<ExchangeDetail['status'], string>
 
-/**
- * Where the exchange came from: booked through the public link, imported from Gmail, or planned or logged by a member.
- */
 function originOf(exchange: ExchangeDetail, t: TFunction): string {
   const moment = formatMoment(exchange.noted.at)
   if (exchange.bookedByLink) return t('exchanges.detail.booked', { moment })
@@ -402,7 +380,6 @@ function originOf(exchange: ExchangeDetail, t: TFunction): string {
   return t(MEMBER_ORIGIN_BY_STATUS[exchange.status], { moment, author: memberName(exchange.noted.by) })
 }
 
-/** The `planExchange` link of the interlocutor's upcoming exchanges. The report has already read them to check that it may plan. */
 function usePlanExchangeLinkOf(interlocutor: ExchangeDetail['interlocutor']) {
   const ofAContact = interlocutor.kind === 'person'
   const contact = useInfiniteQuery({ ...upcomingQuery(interlocutor.id), enabled: ofAContact })
@@ -414,10 +391,6 @@ function usePlanExchangeLinkOf(interlocutor: ExchangeDetail['interlocutor']) {
   return (ofAContact ? contact : organization).data?.pages[0]?._links.planExchange
 }
 
-/**
- * The interlocutor's upcoming exchanges offer to plan one with them. A forgotten contact, or an organization no longer
- * known, has no card to read them from.
- */
 async function mayPlanWithTheInterlocutor(
   queryClient: QueryClient,
   exchange: ExchangeDetail,
@@ -434,10 +407,6 @@ async function mayPlanWithTheInterlocutor(
   return Boolean(upcoming.pages[0]?._links.planExchange)
 }
 
-/**
- * Once the exchange is done, plans what follows with the same interlocutor, on the same channel. The interlocutor is
- * the contact or the organization itself.
- */
 function PlanTheFollowUp({ exchange, onDone }: { exchange: ExchangeDetail; onDone: () => void }) {
   const { interlocutor } = exchange
   const planWithTheContact = usePlanExchange(interlocutor.id)
@@ -462,10 +431,6 @@ function PlanTheFollowUp({ exchange, onDone }: { exchange: ExchangeDetail; onDon
   )
 }
 
-/**
- * What one click does to hold an upcoming exchange: show the route to a meeting's place, join a video call, or call
- * the interlocutor's number. A meeting's place shows even once the meeting is done.
- */
 function Venue({ exchange }: { exchange: ExchangeDetail }) {
   const { t } = useTranslation()
   const planned = exchange.status === 'planned'
@@ -498,7 +463,6 @@ function Venue({ exchange }: { exchange: ExchangeDetail }) {
   )
 }
 
-/** Corrects a meeting's place or a video call's link, or adds the link the video call does not have yet. */
 const venueCorrectionOf = (exchange: ExchangeDetail) =>
   exchange.channel === 'meeting'
     ? 'exchanges.detail.correctPlace'

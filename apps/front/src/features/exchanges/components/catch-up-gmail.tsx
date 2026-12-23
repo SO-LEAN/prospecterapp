@@ -10,12 +10,6 @@ import {
 } from '@/shared/ui/dropdown-menu'
 import { CATCH_UP_PERIODS, type CatchUpCorrespondent, useCatchUpGmail } from '../mutations'
 
-/**
- * Catches up the e-mails that my Gmail mailbox exchanged with a contact, or with an organization itself. I choose how
- * far back: the last 12, 24 or 36 months, or the whole mailbox. It takes the 200 newest ones of that period, and the
- * menu says so. They arrive in the timeline as the import logs them. The button shows when the contact or the
- * organization's timeline gives its link, and follows it.
- */
 export function CatchUpGmail(correspondent: CatchUpCorrespondent) {
   const { t } = useTranslation()
   const catchUp = useCatchUpGmail()

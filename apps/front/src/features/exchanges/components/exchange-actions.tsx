@@ -5,7 +5,6 @@ import { JoinTheVideoCall } from './join-the-video-call'
 
 type Props = { exchange: Exchange; onOpen: (startWith: StartWith) => void }
 
-/** What a timeline's line offers at hand: joining its video call, then the gestures its links offer. */
 export function ExchangeActions({ exchange, onOpen }: Props) {
   return (
     <>

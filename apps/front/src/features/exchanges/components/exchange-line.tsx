@@ -49,15 +49,6 @@ export const INTERLOCUTOR_ICONS: Record<Interlocutor['kind'], LucideIcon> = {
   person: UserRound,
 }
 
-/**
- * One exchange, the same in every timeline, read as a sentence: its type tile in its status's material, its day and
- * its hours, then its title, which says what happened and with whom, and its markers. One grey line below says the
- * rest, and the text of an exchange done reads in a tinted box, in full on a record's feed and beside an opened
- * exchange. Once its contact is forgotten, it shows what is to redact. A click on the line opens its detail. Its
- * actions, its campaign and its markers stay outside the button that opens it. Its text keeps a legible width: when the
- * line is too narrow for the text and the actions side by side, the actions go below, to the right. At a glance, in a
- * list's preview, it keeps its tile, its day and hours and its title, and its text hides behind an icon.
- */
 export function ExchangeLine({
   exchange,
   interlocutor,
@@ -72,20 +63,13 @@ export function ExchangeLine({
 }: {
   exchange: Exchange
   interlocutor?: Interlocutor
-  /** The name of the interlocutor's organization, when the timeline knows it. */
   organization?: string | null
   onOpen?: () => void
-  /** What the line warns about in context, beside its markers: a day off. */
   notice?: ReactNode
-  /** What the line offers at hand: its gestures, joining its video call. */
   actions?: ReactNode
-  /** Its actions show on hover and on keyboard focus only, and always on a touch screen: a record's feed. */
   gesturesOnHover?: boolean
-  /** Its tile sits on the rule of a record's feed, and hides it. */
   onTheTimeline?: boolean
-  /** Its text reads in full, its line breaks kept: on a record's feed, and beside an opened exchange. */
   wholeText?: boolean
-  /** A preview's line: its tile, its day and hours, and its title, nothing more. */
   atAGlance?: boolean
 }) {
   const id = useId()
@@ -151,15 +135,11 @@ export function ExchangeLine({
   )
 }
 
-/**
- * The tile hides the timeline's rule behind it, even a tile without a fill (missed, cancelled). It takes the line's
- * colour on hover.
- */
+/** The tile hides the timeline's rule behind it, even a tile without a fill (missed, cancelled). */
 function OverTheRule({ children }: { children: ReactNode }) {
   return <span className="relative flex rounded-md bg-card group-hover/line:bg-accent">{children}</span>
 }
 
-/** Its channel and how it went: its direction once done, or its status. */
 function titleOf(exchange: Pick<Exchange, 'channel' | 'direction' | 'status'>, t: TFunction) {
   const direction =
     exchange.status === 'done'
@@ -169,7 +149,6 @@ function titleOf(exchange: Pick<Exchange, 'channel' | 'direction' | 'status'>, t
   return t('exchanges.summary', { channel: t(`exchanges.channels.${exchange.channel}`), direction })
 }
 
-/** Its day in bold, and its hour below it. An exchange to come says when it starts and when it ends. */
 function When({ id, exchange }: { id: string; exchange: Exchange }) {
   return (
     <time
@@ -191,11 +170,6 @@ function hoursOf({ occurredAt, status, durationInMinutes }: Exchange): string {
 
 type DetailsProps = { exchange: Exchange; interlocutor?: Interlocutor; organization?: string | null }
 
-/**
- * The rest, on one grey line: the organization of whom it is with, who missed it or cancelled it, where it is held,
- * where it comes from, how many files are attached to it, its campaign, then the text of an exchange that is not done.
- * It ends with « … » when it is too long, as on a phone. Its title shows all of it on hover.
- */
 function Details({ exchange, interlocutor, organization }: DetailsProps) {
   const { t } = useTranslation()
   const maybeSaid: (string | Detail | false | null | undefined)[] = [
@@ -234,7 +208,6 @@ function Details({ exchange, interlocutor, organization }: DetailsProps) {
   )
 }
 
-/** A detail's words, and what shows them when they are more than text: the campaign's link. */
 type Detail = { said: string; shown?: ReactNode }
 
 const SEPARATOR = ' · '
@@ -246,10 +219,6 @@ function linkOf(link: string, t: TFunction): string {
   return service ? t('exchanges.line.link', { service }) : t('exchanges.line.anyLink')
 }
 
-/**
- * « Pauline Martin n’a pas répondu » to a call or a message, « … n’est pas venu » to a meeting or a video call. The
- * contact's card names no one: « Le contact n’a pas répondu ».
- */
 function whoMissedIt(
   exchange: Pick<Exchange, 'channel'>,
   interlocutor: Interlocutor | undefined,
@@ -262,30 +231,18 @@ function whoMissedIt(
     : t('exchanges.line.noAnswer', { who })
 }
 
-/**
- * The text of an exchange that is not done, its agenda, reads in the grey line, unless it keeps the yellow ground of
- * what may hold personal data.
- */
 const readsInTheGreyLine = (exchange: Pick<Exchange, 'status' | 'textFlagged' | 'textToRedact'>) =>
   exchange.status !== 'done' && isPlain(exchange)
 
-/** Its text needs no yellow ground: it holds no personal data to warn about. */
 const isPlain = (exchange: Pick<Exchange, 'textFlagged' | 'textToRedact'>) =>
   !exchange.textFlagged && !exchange.textToRedact
 
-/** A record's feed reads what was said in full, line breaks kept; the other lists keep two lines. */
 const WHOLE_TEXT = 'whitespace-pre-wrap'
 
-/** What was said in an exchange done reads in a box tinted like the page. */
 const TINTED_BOX = 'mt-1 rounded-md bg-muted px-3 py-2 text-sm'
 
 type SentenceProps = { exchange: Exchange; interlocutor?: Interlocutor }
 
-/**
- * What happened, and with whom: « Appel émis avec Pauline Martin », « E-mail reçu d’Anaïs Andre ». A meeting or a video
- * call says only its channel: « Rendez-vous avec Pauline Martin ». A missed one says it was missed, and leaves whom to
- * the line below it: « Appel émis, manqué ».
- */
 function Sentence({ exchange, interlocutor }: SentenceProps) {
   const { t } = useTranslation()
   const what = whatOf(exchange, t)
@@ -302,7 +259,6 @@ function Sentence({ exchange, interlocutor }: SentenceProps) {
   )
 }
 
-/** The interlocutor's name, struck through once the contact has left the organization. */
 function Name({ name, removed }: { name: string; removed: boolean }) {
   const { t } = useTranslation()
 
@@ -326,14 +282,9 @@ function whatOf(exchange: Pick<Exchange, 'channel' | 'direction' | 'status'>, t:
   })
 }
 
-/** Whether it took place, done or missed, rather than still to come or called off. */
 const happened = (exchange: Pick<Exchange, 'status'>) =>
   exchange.status === 'done' || exchange.status === 'missed'
 
-/**
- * « avec » after a call made, an encounter or what did not happen yet, « à » after a message sent, « de » after what was
- * received, elided before a vowel: « d’Anaïs ».
- */
 function prepositionBefore(
   name: string,
   exchange: Pick<Exchange, 'channel' | 'direction' | 'status'>,
@@ -348,16 +299,13 @@ function prepositionBefore(
 
 const withoutTheName = (phrase: string, name: string) => phrase.slice(0, phrase.length - name.length)
 
-/** The line's campaign shows apart, as a link to the campaign when the API gives it. */
 const withoutItsCampaign = <Line extends Marked>(exchange: Line) => ({ ...exchange, campaign: null })
 
-/** The line's grey line says where it was imported from. */
 const withoutWhatItsGreyLineSays = (exchange: Exchange) => ({
   ...withoutItsCampaign(exchange),
   importedFrom: null,
 })
 
-/** The detail shows its campaign below its title, and its AI badge beside it, with a name for screen readers. */
 const withoutWhatTheDetailShowsApart = (exchange: Marked) => ({
   ...withoutItsCampaign(exchange),
   createdByAnAI: false,
@@ -365,14 +313,12 @@ const withoutWhatTheDetailShowsApart = (exchange: Marked) => ({
 
 type TitleProps = {
   id: string
-  /** The parts of the line that name the button: its moment, its title and who it is with. */
   labelledBy: string
   cancelled: boolean
   onOpen?: () => void
   children: ReactNode
 }
 
-/** The line's title. When the line opens a detail, it is the button that covers the whole line. */
 function LineTitle({ id, labelledBy, cancelled, onOpen, children }: TitleProps) {
   const className = cn('font-medium', cancelled && 'text-muted-foreground line-through')
 
@@ -398,16 +344,9 @@ function LineTitle({ id, labelledBy, cancelled, onOpen, children }: TitleProps) 
   )
 }
 
-/** The interlocutor's name. It reads « Contact effacé » once the contact is forgotten. */
 const nameOf = (interlocutor: Interlocutor, t: TFunction) =>
   (interlocutor.presence === 'forgotten' ? null : interlocutor.name) ?? t('exchanges.unknownPerson')
 
-/**
- * Who communicated, when known, with a link to their card when given. Then the exchange's type tile, its channel and
- * direction, or what became of it (missed, or cancelled and struck through, with who cancelled it when known), its
- * markers, and when. Then the content given as its children. A planned exchange shows how soon it comes and how long
- * it lasts. Its campaign shows apart, below it.
- */
 export function ExchangeSummary({
   exchange,
   interlocutor,
@@ -483,7 +422,6 @@ export function formatDuration(minutes: number, t: TFunction): string {
     : t('exchanges.hoursAndMinutes', { hours, minutes: String(rest).padStart(2, '0') })
 }
 
-/** The interlocutor's name, struck through once the contact has left the organization. It reads "Contact effacé" once the contact is forgotten. */
 function InterlocutorName({
   interlocutor,
   linkedToTheCard,
@@ -531,7 +469,6 @@ function CardLink({ interlocutor, className, children }: CardLinkProps) {
   )
 }
 
-/** At a glance, what was said hides behind a small icon, whose hover or focus shows it in a tooltip. */
 function TextTip({
   exchange,
 }: {
@@ -560,13 +497,11 @@ function TextTip({
   )
 }
 
-/** What the reader should know about a text before reading it: it is still to redact, or it may hold personal data. */
 function warningOf(exchange: Pick<Exchange, 'textFlagged' | 'textToRedact'>, t: TFunction) {
   if (exchange.textToRedact) return t('exchanges.toRedact')
   return exchange.textFlagged ? t('exchanges.mayHoldPersonalData') : null
 }
 
-/** The exchange's files are still to redact, while its text is redacted or empty. */
 function ToRedact() {
   const { t } = useTranslation()
 

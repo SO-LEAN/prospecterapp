@@ -17,22 +17,14 @@ import { ExchangeWith } from './exchange-with-someone'
 import { useOpenTheExchange } from './opened-exchange'
 import type { Chosen } from './with-the-chosen'
 
-/** How many of the last exchanges show. */
 const LAST_EXCHANGES_SHOWN = 3
 
-/** An exchange as a glance shows it: with whom, when the timeline names them. */
 type Seen = { exchange: Exchange; interlocutor?: Interlocutor }
 
-/** What a glance reads: the exchanges to come and the past ones, once both are read. */
 type Read = { upcoming: Seen[] | undefined; past: Seen[] | undefined; mayNote: boolean }
 
 type OfAContact = { contactId: string; name: string }
 
-/**
- * A contact's exchanges at a glance: the next one planned with them, then the past ones that nobody handled yet, then
- * their last three handled. For a contact without any exchange, it says that none is noted yet. It offers to note one
- * when the timeline carries the link. A click on an exchange opens it in its panel, over the page.
- */
 export function ExchangesAtAGlance({ contactId, name }: OfAContact) {
   const upcoming = useInfiniteQuery(upcomingQuery(contactId))
   const timeline = useInfiniteQuery(timelineQuery(contactId))
@@ -52,7 +44,6 @@ export function ExchangesAtAGlance({ contactId, name }: OfAContact) {
 
 type OfAnOrganization = { organizationId: string; name: string }
 
-/** An organization's exchanges at a glance, as a contact's, each line naming whom it was with. */
 export function OrganizationExchangesAtAGlance({ organizationId, name }: OfAnOrganization) {
   const upcoming = useInfiniteQuery(organizationUpcomingQuery(organizationId))
   const timeline = useInfiniteQuery(organizationTimelineQuery(organizationId))

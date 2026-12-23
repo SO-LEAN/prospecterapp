@@ -4,7 +4,6 @@ import { QUICK_DURATIONS } from '../planning'
 
 type Props = { chosen: number | undefined; onChoose: (minutes: number) => void }
 
-/** The usual durations, one click each. The chosen duration is pressed. */
 export function QuickDurations({ chosen, onChoose }: Props) {
   const { t } = useTranslation()
 

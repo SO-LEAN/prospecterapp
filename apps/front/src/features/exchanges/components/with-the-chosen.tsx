@@ -17,21 +17,17 @@ import { ContactPlanForm } from './contact-activity-feed'
 import { LogForm } from './log-form'
 import { PlanForm } from './plan-form'
 
-/** Who the exchange is with: a contact or the organization itself. */
 export type Chosen = { kind: 'person' | 'organization'; id: string; name: string }
 
-/** The search for a contact or an organization. The page that composes the exchanges with them gives it. */
 export type InterlocutorSearch = (onChoose: (chosen: Chosen) => void) => ReactNode
 
 type PlanWithProps = {
   chosen: Chosen
-  /** The free slot it is planned in, whose moment and duration the form proposes. */
   slot?: Slot
   onCancel: () => void
   onPlanned: () => void
 }
 
-/** Plans with the chosen contact or organization, when its timeline offers it. */
 export function PlanWith(props: PlanWithProps) {
   return props.chosen.kind === 'person' ? (
     <PlanWithTheContact {...props} />
@@ -82,19 +78,16 @@ function PlanWithTheOrganization({ chosen, slot, onCancel, onPlanned }: PlanWith
   )
 }
 
-/** Each gesture's refusal, shown when the timeline does not carry the gesture's link. */
 const REFUSALS = { planExchange: 'calendar.mayNotPlan', noteExchange: 'exchanges.mayNotNote' } as const
 
 type MayProps = {
   chosen: Chosen
   gesture: keyof typeof REFUSALS
-  /** The first slice of its timeline, which carries the gesture's link when the gesture is allowed. */
   timeline: { _links: Partial<Record<keyof typeof REFUSALS, unknown>> } | undefined
   onCancel: () => void
   children: ReactNode
 }
 
-/** The form, once the chosen one's timeline is read and offers the gesture. Otherwise it says why not and goes back to the search. */
 function May({ chosen, gesture, timeline, onCancel, children }: MayProps) {
   const { t } = useTranslation()
 
@@ -121,7 +114,6 @@ function May({ chosen, gesture, timeline, onCancel, children }: MayProps) {
 
 type NoteWithProps = { chosen: Chosen; onCancel: () => void; onNoted: () => void }
 
-/** Logs an exchange with the chosen contact or organization. */
 export function NoteWith(props: NoteWithProps) {
   return props.chosen.kind === 'person' ? (
     <NoteWithTheContact {...props} />

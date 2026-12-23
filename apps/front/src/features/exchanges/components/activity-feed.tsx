@@ -7,17 +7,11 @@ import { ON_THE_RULE, Timeline } from '@/shared/ui/feed-section'
 import { Skeleton } from '@/shared/ui/skeleton'
 
 type Props = {
-  /** The gestures in its header, beside its title. */
   actions?: ReactNode
   className?: string
   children: ReactNode
 }
 
-/**
- * The card that tells a relation's activity: what is to come, what is to handle, what is to do, then what is past, as
- * its title's legend says, ahead of its header's gestures. Until all of it has loaded, `FeedSkeleton` holds its place,
- * so that nothing below it moves when it arrives.
- */
 export function ActivityFeedCard({ actions, className, children }: Props) {
   const { t } = useTranslation()
   const titleId = useId()
@@ -66,7 +60,6 @@ export function FeedSkeleton({ className }: { className?: string }) {
   )
 }
 
-/** A part of the feed while it loads: its title on the rule, then its lines. */
 function PartSkeleton({ children }: { children: ReactNode }) {
   return (
     <div>
@@ -78,7 +71,6 @@ function PartSkeleton({ children }: { children: ReactNode }) {
   )
 }
 
-/** A line while it loads: its tile over the rule, its day and its title. */
 function LineSkeleton() {
   return (
     <div className="flex items-start gap-3 px-2 py-2">
@@ -89,18 +81,14 @@ function LineSkeleton() {
   )
 }
 
-/** A part's rows: the items of its own ordered list, never those of a list nested in a line. */
+/** Never the rows of a list nested in a line. */
 const PART_ROWS = ':scope > ol > li'
 
-/** Its status starts on the rule, right below the part's last line. */
 const STATUS_ON_THE_RULE = cn(ON_THE_RULE, 'justify-start py-0')
 
 type ContinuedPartProps = { slices: Slices; loaded: number; children: ReactNode }
 
-/**
- * A part of the feed that loads its next slice by itself once the member reaches its end, as the lists do (ADR 0249).
- * Other parts follow it, so it does not say « Fin de la liste ».
- */
+/** Other parts follow it, so it does not say « Fin de la liste » (ADR 0249). */
 export function ContinuedPart({ slices, loaded, children }: ContinuedPartProps) {
   return (
     <ContinuousList

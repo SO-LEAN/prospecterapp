@@ -48,25 +48,15 @@ import { QuickDurations } from './quick-durations'
 import { VideoCallLinkInput } from './video-call-link-input'
 
 type Props = {
-  /** Gets the chosen person, null for the organization itself or on a contact's card. */
   onSubmit: (exchange: PlannedExchangeInput, personId: string | null) => Promise<unknown>
   onCancel: () => void
   interlocutors?: Interlocutors
-  /** The proposed channel: the previous exchange's channel. */
   channel?: PlannedChannel
-  /** Where the form proposes to hold a meeting: the organization's address, written on one line. */
   proposedPlace?: string
-  /** The proposed slot, chosen in the calendar, instead of the next quarter hour for half an hour. */
   slot?: Slot
-  /** Where the prospect is: their organizations' addresses, whose school zones may be on holiday. */
   prospectPlaces?: readonly ProspectPlace[]
 }
 
-/**
- * Plans an exchange in a few clicks. By default it starts at the next free working slot and lasts half an hour.
- * Shortcuts set the usual moments and durations, and a meeting gets a proposed place. The form warns me of an exchange
- * of mine that it overlaps, without stopping me.
- */
 export function PlanForm({
   onSubmit,
   onCancel,
@@ -176,7 +166,6 @@ export function PlanForm({
   )
 }
 
-/** The first working slot, half an hour long, to plan when nothing else is proposed. */
 const slotAt = (moment: WorkingSlot | null): Slot | undefined =>
   moment
     ? { startsAt: new Date(`${moment.day}T${moment.time}`), durationInMinutes: USUAL_DURATION }
@@ -184,10 +173,6 @@ const slotAt = (moment: WorkingSlot | null): Slot | undefined =>
 
 type WorkingSlot = { day: string; time: string }
 
-/**
- * Moves the proposed moment to the first slot my planned exchanges leave free, once they are read. A moment I chose
- * meanwhile stays.
- */
 function useTheFreeSlotOnceKnown(form: UseFormReturn<PlanValues>, now: Date, proposed: WorkingSlot | null) {
   const free = useNextFreeWorkingSlot(now, USUAL_DURATION, proposed !== null)
 
@@ -199,7 +184,6 @@ function useTheFreeSlotOnceKnown(form: UseFormReturn<PlanValues>, now: Date, pro
   }, [form, free, proposed])
 }
 
-/** When the exchange starts, chosen in the sales calendar among the day's quarter hours. */
 function PlanMoment({ form }: { form: UseFormReturn<PlanValues> }) {
   const { t } = useTranslation()
   const durationInMinutes = useWatch({ control: form.control, name: 'durationInMinutes' })
@@ -215,10 +199,6 @@ function PlanMoment({ form }: { form: UseFormReturn<PlanValues> }) {
   )
 }
 
-/**
- * Where a meeting is held, written freely. Or a video call's optional link. When a whole invitation is pasted, the
- * field takes its first Meet, Teams or Zoom link.
- */
 function Venue({ form }: { form: UseFormReturn<PlanValues> }) {
   const { t } = useTranslation()
   const channel = useWatch({ control: form.control, name: 'channel' })
@@ -251,7 +231,6 @@ function Venue({ form }: { form: UseFormReturn<PlanValues> }) {
   return null
 }
 
-/** Creates a Google Meet link for a video call without a link, while Google is connected. The box is checked by default. */
 function MeetLink({ form, googleConnected }: { form: UseFormReturn<PlanValues>; googleConnected: boolean }) {
   const { t } = useTranslation()
   const [channel, link] = useWatch({ control: form.control, name: ['channel', 'link'] })
@@ -268,7 +247,6 @@ function MeetLink({ form, googleConnected }: { form: UseFormReturn<PlanValues>; 
   )
 }
 
-/** The usual durations, one click each, for the exchange being planned. */
 function PlanDurations({ form }: { form: UseFormReturn<PlanValues> }) {
   const durationInMinutes = useWatch({ control: form.control, name: 'durationInMinutes' })
 
@@ -280,7 +258,6 @@ function PlanDurations({ form }: { form: UseFormReturn<PlanValues> }) {
   )
 }
 
-/** The prospect's school zones on holiday on the day being chosen. */
 function ProspectOnTheDayChosen({
   form,
   places,
@@ -293,10 +270,7 @@ function ProspectOnTheDayChosen({
   return <ProspectOnHoliday places={places} date={date} />
 }
 
-/**
- * The exchanges I planned in the slot being chosen. It is a warning, and planning stays possible. The check runs once
- * the slot stops changing, not for each key typed on the way.
- */
+/** The check runs once the slot stops changing, not for each key typed on the way. */
 function Overlaps({ form }: { form: UseFormReturn<PlanValues> }) {
   const { t } = useTranslation()
   const [date, time, durationInMinutes] = useWatch({

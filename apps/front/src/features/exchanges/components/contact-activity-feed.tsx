@@ -35,14 +35,9 @@ import { LogForm } from './log-form'
 import { useOpenTheExchange } from './opened-exchange'
 import { PlanForm } from './plan-form'
 
-/**
- * The contact's organization an exchange is kept for, as the other timelines name it. The contact is the card's
- * subject: their line names only that organization. Once the contact has left it, the line names no organization.
- */
 const organizationKeptFor = (exchange: Exchange, organizations: OrganizationOfContact[]) =>
   organizations.find((organization) => exchange.organizationIds.includes(organization.id))?.name
 
-/** The contact's timeline offers to log an exchange with them. */
 export function useMayNoteWithTheContact(contactId: string): boolean {
   const timeline = useInfiniteQuery(timelineQuery(contactId))
 
@@ -51,7 +46,6 @@ export function useMayNoteWithTheContact(contactId: string): boolean {
 
 type ProposedProps = { contactId: string; contactName: string; open: boolean; onClose: () => void }
 
-/** The exchange with the contact that a gesture led to. It is logged now when the member accepts. */
 export function LogTheExchangeWithTheContact({ contactId, contactName, open, onClose }: ProposedProps) {
   const note = useLogExchange()
   const timeline = useContactTimelineLinks(contactId)
@@ -74,17 +68,12 @@ export function LogTheExchangeWithTheContact({ contactId, contactName, open, onC
 
 type FeedProps = {
   contactId: string
-  /** The contact's link to catch up the e-mails exchanged with them, when it gives one. */
   reimportGmail?: Link
-  /** The public holidays of the account's region, to warn about an exchange planned on a day off. */
   salesCalendar: SalesCalendar
-  /** The contact's to-dos, between what is to come and what is past. */
   toDos?: ReactNode
-  /** The page is still reading what it passes in, such as its to-dos. The feed keeps its skeleton until it is done. */
   stillReading?: boolean
 }
 
-/** The feed is still reading its exchanges to come or its past exchanges, and shows its skeleton meanwhile. */
 export function useContactFeedStillReading(contactId: string): boolean {
   const past = useInfiniteQuery(timelineQuery(contactId))
   const upcoming = useInfiniteQuery(upcomingQuery(contactId))
@@ -92,12 +81,7 @@ export function useContactFeedStillReading(contactId: string): boolean {
   return past.isPending || upcoming.isPending
 }
 
-/**
- * The contact's activity, told in one feed: the exchanges to come, the soonest first, then the past ones that nobody
- * handled yet, then their to-dos, then the past exchanges, the most recent first. An exchange planned on a day off
- * says so. Each part loads its next slice by itself once the member reaches its end (ADR 0249). Until all of it has
- * loaded, a skeleton holds its place.
- */
+/** Each part loads its next slice by itself once the member reaches its end (ADR 0249). */
 export function ContactActivityFeed({
   contactId,
   reimportGmail,
@@ -158,11 +142,9 @@ type LinesProps = {
   contactId: string
   label: string
   exchanges: Exchange[]
-  /** What the line warns about, beside its markers. */
   notice?: (exchange: Exchange) => ReactNode
 }
 
-/** Each exchange on the line every timeline shares, with the gestures its links offer. A click opens its panel. */
 function Lines({ contactId, label, exchanges, notice }: LinesProps) {
   const open = useOpenTheExchange()
   const organizations = useQuery(organizationsOfContactQuery(contactId)).data?.items ?? []
@@ -191,11 +173,9 @@ function Lines({ contactId, label, exchanges, notice }: LinesProps) {
 type GestureProps = {
   contactId: string
   contactName: string
-  /** The page opens the dialog from its gesture in the card's header. */
   openedByThePage: OpenedByThePage
 }
 
-/** Plans an exchange with the contact, at their organization's address when it is a meeting. */
 export function PlanAnExchangeWithTheContact({ contactId, contactName, openedByThePage }: GestureProps) {
   const plan = usePlanExchange(contactId)
   const timeline = useContactTimelineLinks(contactId)
@@ -218,11 +198,9 @@ export function PlanAnExchangeWithTheContact({ contactId, contactName, openedByT
 
 type NoteProps = GestureProps & {
   mayPlan: boolean
-  /** The form of a to-do for the contact, which « Et ensuite ? » offers once an exchange is logged. */
   toDo?: ToDoForm
 }
 
-/** Logs an exchange with the contact, then asks what comes next. */
 export function LogAnExchangeWithTheContact({
   contactId,
   contactName,
@@ -264,7 +242,6 @@ type ContactPlanFormProps = {
   slot?: Slot
 }
 
-/** Plans once the place to meet the contact is known. That place is their organization's address, read when planning. */
 export function ContactPlanForm({ contactId, onSubmit, onCancel, slot }: ContactPlanFormProps) {
   const meetingPlace = useQuery(meetingPlaceQuery(contactId))
   const prospectPlaces = useProspectPlaces({ kind: 'person', id: contactId })

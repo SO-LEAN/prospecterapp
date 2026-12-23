@@ -8,18 +8,12 @@ import { type ExchangeDetail, timelineQuery } from '../queries'
 import { toHandleApart } from '../still-to-handle'
 import { ExchangeLine } from './exchange-line'
 
-/** How many of the last exchanges with the contact show beside the opened one. */
 const LAST_EXCHANGES_SHOWN = 3
 
-/** Who a contact is, a short version of their card. The page that composes the exchanges with the contacts gives it. */
 export type ContactSummaryOf = (contactId: string) => ReactNode
 
 type Props = { exchange: ExchangeDetail; contactSummary?: ContactSummaryOf }
 
-/**
- * Who the exchange is with, below it: the contact's summary and their last exchanges, when the page gives the summary,
- * then their card or the organization's. A forgotten contact has neither. Over that card, the page already shows them.
- */
 export function ExchangeInterlocutor({ exchange, contactSummary }: Props) {
   const { t } = useTranslation()
   const { interlocutor } = exchange

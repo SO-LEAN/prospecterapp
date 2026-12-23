@@ -5,7 +5,6 @@ import type { Exchange } from '../queries'
 
 type Props = { exchange: Pick<Exchange, 'status' | 'link'> }
 
-/** One click joins an upcoming video call in a new tab. It shows nothing without the call's link. */
 export function JoinTheVideoCall({ exchange }: Props) {
   const { t } = useTranslation()
 

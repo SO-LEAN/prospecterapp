@@ -25,11 +25,6 @@ import { QuickDurations } from './quick-durations'
 
 type ActionsProps = { exchange: ExchangeDetail; onReport: () => void; onMove: () => void }
 
-/**
- * What its holder can do with a planned exchange, as its links offer it. Once its time has come, they mark it done
- * or missed. They also move it or cancel it. Marking it missed and cancelling it run once their toast no longer lets
- * the holder take them back.
- */
 export function PlannedExchangeActions({ exchange, onReport, onMove }: ActionsProps) {
   const { t } = useTranslation()
   const markMissed = useMarkExchangeMissed()
@@ -64,7 +59,6 @@ export function PlannedExchangeActions({ exchange, onReport, onMove }: ActionsPr
   )
 }
 
-/** Cancels the exchange once confirmed, and says who called it off if the prospector wants. It stays struck through in the timeline. */
 function CancelExchange({ link }: { link: Link }) {
   const { t } = useTranslation()
   const cancel = useCancelExchange()
@@ -92,10 +86,6 @@ type ReportProps = {
   onCancel: () => void
 }
 
-/**
- * The exchange's report, written from its agenda, with the moment it really took place and, while the exchange offers
- * to attach them, the files it brought.
- */
 export function ReportForm({ exchange, onSubmit, onCancel }: ReportProps) {
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
@@ -143,11 +133,6 @@ type MoveProps = {
   onCancel: () => void
 }
 
-/**
- * Moves the exchange to another upcoming moment, from its own moment or a shortcut. Its duration changes in the same
- * gesture, or stays when the member leaves it as it is. It warns that the prospect's school zone is on holiday on the
- * day chosen.
- */
 export function MoveForm({ exchange, onSubmit, onCancel }: MoveProps) {
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])

@@ -40,11 +40,8 @@ import { PlanForm } from './plan-form'
 
 type Props = {
   organizationId: string
-  /** The public holidays of the account's region, to warn about an exchange planned on a day off. */
   salesCalendar: SalesCalendar
-  /** The organization's to-dos, between what is to come and what is past. */
   toDos?: ReactNode
-  /** The page is still reading what it passes in, such as its to-dos. The feed keeps its skeleton until it is done. */
   stillReading?: boolean
   className?: string
 }
@@ -54,20 +51,17 @@ type Item = OrganizationTimeline['items'][number]
 type ProposedProps = {
   organizationId: string
   interlocutors: Interlocutors
-  /** The chosen contact, or none for the organization itself. */
   personId: string | null
   open: boolean
   onClose: () => void
 }
 
-/** The organization's past exchanges offer to log an exchange with it or with one of its contacts. */
 export function useMayNoteWithTheOrganization(organizationId: string): boolean {
   const timeline = useInfiniteQuery(organizationTimelineQuery(organizationId))
 
   return Boolean(timeline.data?.pages[0]?._links.noteExchange)
 }
 
-/** The feed is still reading its exchanges to come or its past exchanges, and shows its skeleton meanwhile. */
 export function useOrganizationFeedStillReading(organizationId: string): boolean {
   const past = useInfiniteQuery(organizationTimelineQuery(organizationId))
   const upcoming = useInfiniteQuery(organizationUpcomingQuery(organizationId))
@@ -75,7 +69,6 @@ export function useOrganizationFeedStillReading(organizationId: string): boolean
   return past.isPending || upcoming.isPending
 }
 
-/** The exchange with the organization or one of its contacts that a gesture led to. It is logged now when the member accepts. */
 export function LogTheExchangeWithTheOrganization({
   organizationId,
   interlocutors,
@@ -109,12 +102,8 @@ export function LogTheExchangeWithTheOrganization({
 }
 
 /**
- * The organization's activity, told in one feed: the exchanges to come, the soonest first, then the past ones that
- * nobody handled yet, then its to-dos, then the past exchanges, the most recent first (ADR 0076). Each exchange is with
- * the organization or one of its contacts, and says who communicated. An exchange planned on a day off says so. Each
- * part loads its next slice by itself once the member reaches its end (ADR 0249).
- * The badge that counts the exchanges to redact, because their contact was forgotten, narrows the feed to them
- * (ADR 0079). Until all of it has loaded, a skeleton holds its place, so that nothing below it moves when it arrives.
+ * The parts' order follows ADR 0076. Each part loads its next slice by itself once the member reaches its end
+ * (ADR 0249).
  */
 export function OrganizationActivityFeed({
   organizationId,
@@ -193,11 +182,9 @@ export function OrganizationActivityFeed({
 type LinesProps = {
   label: string
   items: Item[]
-  /** What the line warns about, beside its markers. */
   notice?: (item: Item) => ReactNode
 }
 
-/** Each exchange on the line every timeline shares, with the gestures its links offer. A click opens its panel. */
 function Lines({ label, items, notice }: LinesProps) {
   const open = useOpenTheExchange()
 
@@ -228,16 +215,13 @@ function Lines({ label, items, notice }: LinesProps) {
 type GestureProps = {
   organizationId: string
   interlocutors: Interlocutors
-  /** The page opens the dialog from its gesture in the card's header. */
   openedByThePage: OpenedByThePage
 }
 
 type PlanProps = GestureProps & {
-  /** The organization's address on one line, where the form proposes to hold a meeting. */
   meetingPlace?: string
 }
 
-/** Plans an exchange with the organization or one of its contacts. */
 export function PlanAnExchangeWithTheOrganization({
   organizationId,
   interlocutors,
@@ -268,11 +252,9 @@ export function PlanAnExchangeWithTheOrganization({
 
 type NoteProps = GestureProps & {
   mayPlan: boolean
-  /** The form of a to-do for whoever an exchange was just logged with, which « Et ensuite ? » offers. */
   toDoFor?: ToDoFor
 }
 
-/** Logs an exchange with the organization or one of its contacts, then asks what comes next. */
 export function LogAnExchangeWithTheOrganization({
   organizationId,
   interlocutors,
@@ -319,7 +301,7 @@ export function LogAnExchangeWithTheOrganization({
 
 type BadgeProps = { count: number; pressed: boolean; onPress: (pressed: boolean) => void }
 
-/** How many exchanges are to redact. When it is pressed, the feed shows only them. */
+/** An exchange is to redact once its contact was forgotten (ADR 0079). */
 function ToRedactBadge({ count, pressed, onPress }: BadgeProps) {
   const { t } = useTranslation()
 

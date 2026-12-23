@@ -14,13 +14,11 @@ import { RedactedField } from './redacted-field'
 
 type Props = {
   text: string | null | undefined
-  /** Once its contact is forgotten, the correction may declare the exchange redacted. */
   mayDeclareConform: boolean
   onSubmit: (correction: TextCorrection) => Promise<unknown>
   onCancel: () => void
 }
 
-/** Corrects only an exchange's text, to redact it. Its other facts stay. */
 export function TextCorrectionForm({ text, mayDeclareConform, onSubmit, onCancel }: Props) {
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])

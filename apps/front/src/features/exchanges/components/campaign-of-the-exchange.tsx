@@ -7,10 +7,7 @@ import { CampaignMarker } from '@/shared/ui/event/markers'
 type Campaign = components['schemas']['CampaignOfExchangeResource']
 type Props = { campaign: Campaign; linked: boolean }
 
-/**
- * The campaign that an exchange was logged in, with its current name in Campaigns (ADR 0145). It links to the
- * campaign when the reader may read it. It says the campaign is erased once the operations erased it (ADR 0152).
- */
+/** The campaign's current name comes from Campaigns (ADR 0145). */
 export function CampaignOfTheExchange({ campaign, linked }: Props) {
   const marker = <CampaignMarker name={campaign.name} />
 
@@ -27,10 +24,7 @@ export function CampaignOfTheExchange({ campaign, linked }: Props) {
   )
 }
 
-/**
- * The campaign of an exchange in a timeline, written in the line's grey line: « Campagne « Relance » ». It links to the
- * campaign when the API gives the link, above the button that covers the line.
- */
+/** The link sits above the button that covers the line. */
 export function CampaignOfTheLine({ campaign, linked }: Props) {
   const { t } = useTranslation()
   const named = campaignInTheLine(campaign, t)
@@ -48,6 +42,5 @@ export function CampaignOfTheLine({ campaign, linked }: Props) {
   )
 }
 
-/** « Campagne « Relance » », or « Campagne effacée » once the operations erased it. */
 export const campaignInTheLine = (campaign: Pick<Campaign, 'name'>, t: TFunction): string =>
   campaign.name ? t('exchanges.line.campaign', { name: campaign.name }) : t('events.markers.campaignErased')

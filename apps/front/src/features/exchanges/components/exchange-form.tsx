@@ -21,21 +21,15 @@ import { RedactedField } from './redacted-field'
 type Props = {
   onSubmit: (facts: ExchangeFacts) => Promise<unknown>
   onCancel: () => void
-  /** The exchange to correct, as it was logged. */
   defaultValues: ExchangeValues
-  /** Once its contact is forgotten, the correction may declare the exchange redacted. */
   mayDeclareConform?: boolean
 }
 
 const DIRECTION_ICONS = { inbound: ArrowDownLeft, outbound: ArrowUpRight }
 
-/** A file chosen to attach. The same file may be chosen twice. */
+/** The same file may be chosen twice. */
 export type ChosenFile = { key: string; file: File }
 
-/**
- * Corrects a logged exchange: its channel, its direction, whether it was missed, its moment and its text. Its files are
- * in its detail. A new exchange is logged in one sentence (`LogForm`).
- */
 export function ExchangeForm({ onSubmit, onCancel, defaultValues, mayDeclareConform = false }: Props) {
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
@@ -118,7 +112,6 @@ export function ExchangeForm({ onSubmit, onCancel, defaultValues, mayDeclareConf
   )
 }
 
-/** The files chosen to attach to an exchange. One click removes one. The member drops or chooses more. */
 export function FilesField({
   files,
   onChange,
