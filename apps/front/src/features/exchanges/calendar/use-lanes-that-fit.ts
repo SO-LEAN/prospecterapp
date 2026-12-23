@@ -5,7 +5,6 @@ import { lanesThatFit } from './time-grid'
 const READABLE_LANE_IN_REM = 5.5
 const DEFAULT_REM_IN_PIXELS = 16
 
-/** How many readable lanes the column holds, measured again whenever its width changes. The ref goes on the column. */
 export function useLanesThatFit() {
   const [width, setWidth] = useState(0)
   const measure = useCallback((column: HTMLElement | null) => {

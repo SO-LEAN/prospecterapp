@@ -14,15 +14,12 @@ export type ExchangeToWatch = {
 }
 
 export type WatchLine =
-  /** An exchange to come on a weekend day or a public holiday. */
   | { kind: 'exchange'; day: Date; id: string; channel: Channel; holiday: PublicHoliday | null }
-  /** School holidays that start on a day in some of the chosen zones. */
   | { kind: 'schoolHolidays'; day: Date; holidays: SchoolHolidays; zones: SchoolZone[] }
-  /** Public holidays in a row from a day. They are regional when Alsace-Moselle alone keeps one of them. */
+  /** Regional when Alsace-Moselle alone keeps one of them. */
   | { kind: 'publicHolidays'; day: Date; holidays: PublicHoliday[]; regional: boolean }
 
 type Watched = {
-  /** The shown month's first day. */
   month: Date
   now: Date
   /** The exchanges of the shown month and of the next. */
@@ -31,10 +28,6 @@ type Watched = {
   zones: readonly SchoolZone[]
 }
 
-/**
- * What the calendar flags in the shown month and the next, from now on, the soonest first and five lines at most: an
- * exchange to come on a day off, the school holidays that start in the chosen zones, and the public holidays.
- */
 export function watchListOf({ month, now, exchanges, calendar, zones }: Watched): WatchLine[] {
   const end = firstOfTheMonthAfterTheNext(month)
   const days = daysOf({ first: laterOf(month, startOfDay(now)), end })

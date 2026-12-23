@@ -7,10 +7,6 @@ import type { Slot } from '../../planning'
 
 type Props = { slot: Slot | null; onClose: () => void; interlocutorSearch: InterlocutorSearch }
 
-/**
- * A free calendar slot, clicked or dragged. The member searches the contact or the organization as everywhere else,
- * by the start of the name or the email. Then they plan in the slot, with its moment and duration proposed.
- */
 export function PlanInASlot({ slot, onClose, interlocutorSearch }: Props) {
   const { t } = useTranslation()
   const [chosen, setChosen] = useState<Chosen | null>(null)

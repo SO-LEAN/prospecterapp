@@ -36,7 +36,7 @@ import { PlanInASlot } from './plan-in-a-slot'
 import { TimeGridView } from './time-grid-view'
 import { WatchList } from './watch-list'
 
-/** Two periods' exchanges, each one once: a month's grid reads the days at its edges twice. */
+/** A month's grid reads the days at its edges twice. */
 const onceEach = (exchanges: CalendarExchange[]) => [
   ...new Map(exchanges.map((each) => [each.exchange.id, each])).values(),
 ]
@@ -60,27 +60,15 @@ type Props = {
   view: View
   day: Date
   onShow: (view: View, day: Date) => void
-  /** Shows today. The page scrolls the hours to now itself, so the route leaves the scroll as it is. */
+  /** The page scrolls the hours to now itself, so the scroll stays as it is. */
   onShowToday: (view: View, today: Date) => void
-  /** What the member hides from the legend. The URL keeps it, as it keeps the view and the day. */
   hidden: readonly LegendEntry[]
   onFilter: (hidden: LegendEntry[]) => void
-  /** The search for who to plan with in a free slot. The page that composes the contacts and organizations gives it. */
   interlocutorSearch: InterlocutorSearch
-  /** The box that ticks a to-do off or unticks it. The page that composes the to-dos gives it. */
   toDoBox: (toDo: CalendarToDo) => ReactNode
-  /** Revises a to-do dropped on another day. The page that composes the to-dos gives it. */
   reviseToDo: ReviseToDo
 }
 
-/**
- * My calendar. The shown view and day come from the URL, and each change goes back to it. Only the shown period is
- * read. The next and the previous ones are read when the member hovers their arrow, and the days around a day are
- * read ahead. It shows my exchanges and my to-dos, except those its legend hides, and flags what is late. An
- * exchange opens in the exchange's panel. An upcoming exchange can be dragged, and a to-do can be dragged to another day. A free
- * slot can be planned when the API offers the search for contacts to plan with. The same search lets an empty agenda
- * note an exchange.
- */
 export function CalendarPage({
   view,
   day,

@@ -9,25 +9,17 @@ import { CalendarToDoChip } from './calendar-to-do'
 
 type Props = {
   day: Date
-  /** How many the day holds beyond those its cell shows. */
   more: number
   toDos: CalendarToDo[]
   items: CalendarExchange[]
-  /** The ids of the late exchanges and to-dos, as the API says. */
   late: ReadonlySet<string>
   now: Date
   onOpen: (item: CalendarExchange) => void
   /** Absent in the day view, which already shows the day. */
   onOpenDay?: (day: Date) => void
-  /** Styles its « +n ». */
   className?: string
 }
 
-/**
- * « +3 » under a day of the month that holds more than its cell shows, or under a moment of the week or the day that
- * holds more lanes than its column. It lists the whole day or the whole moment, its to-dos first. An exchange opens
- * from there, in its dialog that takes the list's place. Outside the day view, « Voir la journée » opens the day.
- */
 export function TheWholeDay({ day, more, toDos, items, late, now, onOpen, onOpenDay, className }: Props) {
   const { t } = useTranslation()
 
