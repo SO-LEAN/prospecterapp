@@ -27,9 +27,7 @@ Each context's language and rules are in `docs/domain/accounts.md`, `personal-da
   - `App\Campaigns\AntiCorruption\ProspectingCampaignExchanges`: the campaign's recipients that Prospecting already logged a campaign exchange with, and when it happens, for the next recipient and the daily count (ADR 0195, 0261);
   - `AccountsCampaigners`, `PersonalDataAddresseeNames`, `ProspectingAddresseeOrganizations`: the account of a member who runs campaigns, a contact's name, and the organizations they work for with the moment of each attachment (ADR 0144, 0223);
   - `App\Prospecting\AntiCorruption\CampaignsCampaignRecipients`: whether a contact is a recipient a started campaign still has to handle (ADR 0145);
-  - `App\Prospecting\AntiCorruption\PersonalDataFoundContacts`: the contacts a member finds by their name, by which the organizations' search finds their organizations;
-  - `App\Prospecting\AntiCorruption\CampaignsTaggedOrganizations`: the organizations that carry every chosen tag, which the organizations' search keeps (ADR 0217);
-  - `App\Prospecting\AntiCorruption\PersonalDataContactEmails`: the e-mail of a contact to attach, from which Prospecting proposes their organization (ADR 0217). `PersonalDataKnownContacts` also tells which persons are still the account's contacts, so that an organization's contacts and the contacts to attach leave out a contact just erased;
+  - `App\Prospecting\AntiCorruption\PersonalDataContactEmails`: the e-mail of a contact to attach, from which Prospecting proposes their organization (ADR 0217);
   - `App\Booking\AntiCorruption\AccountsHosts`, `AccountsHolidays`, `ConnectorsConnectedCalendars`, `ProspectingHostAgendas`: a host's account, the host's right on personal data, their account's public holidays, whether their calendar is connected, and the exchanges they still have planned with their duration (ADR 0148, 0153, 0223, 0248);
   - `App\PersonalData\AntiCorruption\BookingBookers`, `App\Prospecting\AntiCorruption\BookingBookedAppointments`: who booked an appointment, and what they booked (ADR 0164);
 
