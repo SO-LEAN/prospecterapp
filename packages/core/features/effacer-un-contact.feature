@@ -1,5 +1,5 @@
 # language: fr
-@ForgetContact @DetachForgottenContact
+@ForgetContact @DetachForgottenContact @ForgetContactToAttach
 Fonctionnalité: Effacer un contact
   En tant que prospecteur
   Je veux effacer la fiche d'une personne que mon compte ne prospecte plus
@@ -43,6 +43,41 @@ Fonctionnalité: Effacer un contact
     Alors la réaction aboutit
     Et les contacts de "ACME" sont :
       | Ada Lovelace |
+
+  Scénario: Effacer un contact à rattacher le retire des contacts à rattacher
+    Soit nous sommes le 18/11/2026 à 10h00
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et "Grace Hopper" (grace@acme.fr) a pris une visio avec moi le 20/11/2026 à 14h00
+    Quand j'efface la fiche de "Grace Hopper"
+    Alors "Grace Hopper" n'est plus à rattacher
+    Et l'événement « ContactToAttachForgotten » n'est publié qu'une fois
+
+  Scénario: La réaction à l'effacement ne fait rien pour un contact qui n'a jamais été à rattacher
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Quand la réaction à l'effacement de "Ada Lovelace" la retire des contacts à rattacher
+    Alors la réaction aboutit
+    Et les contacts de "ACME" sont :
+      | Ada Lovelace |
+
+  Scénario: La réaction à l'effacement ne fait rien pour un contact rattaché depuis
+    Soit nous sommes le 18/11/2026 à 10h00
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et "Grace Hopper" (grace@acme.fr) a pris une visio avec moi le 20/11/2026 à 14h00
+    Et je rattache le contact "Grace Hopper" à "ACME"
+    Quand la réaction à l'effacement de "Grace Hopper" la retire des contacts à rattacher
+    Alors la réaction aboutit
+    Et les contacts de "ACME" sont :
+      | Ada Lovelace |
+      | Grace Hopper |
+
+  Scénario: La réaction à l'effacement ne fait rien pour un contact à rattacher déjà retiré
+    Soit nous sommes le 18/11/2026 à 10h00
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et "Grace Hopper" (grace@acme.fr) a pris une visio avec moi le 20/11/2026 à 14h00
+    Et la réaction à l'effacement de "Grace Hopper" la retire des contacts à rattacher
+    Quand la réaction à l'effacement de "Grace Hopper" la retire des contacts à rattacher
+    Alors la réaction aboutit
+    Et "Grace Hopper" n'est plus à rattacher
 
   Scénario: Sans le droit, je ne peux pas effacer un contact
     Soit je suis connecté en tant que prospecteur de "SOLEAN IT" sans le droit aux données personnelles

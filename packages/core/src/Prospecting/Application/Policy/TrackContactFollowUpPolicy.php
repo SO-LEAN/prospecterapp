@@ -9,6 +9,7 @@ use Prospecter\Core\Prospecting\Application\Port\HeldExchangeRetriever;
 use Prospecter\Core\Prospecting\Domain\Event\ContactAdded;
 use Prospecter\Core\Prospecting\Domain\Event\ContactsLeftWithoutOrganization;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachAttached;
+use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachForgotten;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachHandedOver;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachMet;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachTransferred;
@@ -40,11 +41,11 @@ final readonly class TrackContactFollowUpPolicy implements Policy
     /**
      * @return array<string, TrackContactFollowUp> by contact
      */
-    public function __invoke(ExchangeNoted|ExchangePlanned|ExchangeMarkedDone|ExchangeMarkedMissed|ExchangeCorrected|ExchangeErased|ContactAdded|ContactsLeftWithoutOrganization|InterlocutorsOfOpenOpportunitiesChanged|ContactToAttachMet|ContactToAttachAttached|ContactToAttachTransferred|ContactToAttachHandedOver|UnattachedContactErased $event): array
+    public function __invoke(ExchangeNoted|ExchangePlanned|ExchangeMarkedDone|ExchangeMarkedMissed|ExchangeCorrected|ExchangeErased|ContactAdded|ContactsLeftWithoutOrganization|InterlocutorsOfOpenOpportunitiesChanged|ContactToAttachMet|ContactToAttachAttached|ContactToAttachTransferred|ContactToAttachHandedOver|UnattachedContactErased|ContactToAttachForgotten $event): array
     {
         return match (true) {
             $event instanceof ContactsLeftWithoutOrganization, $event instanceof InterlocutorsOfOpenOpportunitiesChanged => self::standingsOf($event->accountId, $event->contacts, $event->occurredAt),
-            $event instanceof ContactAdded, $event instanceof ContactToAttachMet, $event instanceof ContactToAttachAttached, $event instanceof ContactToAttachTransferred, $event instanceof ContactToAttachHandedOver, $event instanceof UnattachedContactErased => self::standingsOf($event->accountId, [$event->contact], $event->occurredAt),
+            $event instanceof ContactAdded, $event instanceof ContactToAttachMet, $event instanceof ContactToAttachAttached, $event instanceof ContactToAttachTransferred, $event instanceof ContactToAttachHandedOver, $event instanceof UnattachedContactErased, $event instanceof ContactToAttachForgotten => self::standingsOf($event->accountId, [$event->contact], $event->occurredAt),
             default => $this->followUpAfter($event),
         };
     }
