@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Shared\Messaging;
 
 /**
- * The rule comes from an older or newer version: nothing reacts.
+ * The bus rule that invoked the worker comes from an older or newer version, so nothing reacts.
  */
 final class UnknownSubscription extends \RuntimeException
 {

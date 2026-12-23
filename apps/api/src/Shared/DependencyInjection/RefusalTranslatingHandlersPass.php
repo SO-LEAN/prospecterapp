@@ -23,7 +23,7 @@ final class RefusalTranslatingHandlersPass implements CompilerPassInterface
     public const string QUERY_HANDLER = 'app.query_handler';
     public const string EVENT_HANDLER = 'app.event_handler';
 
-    /** From the innermost to the outermost: a refusal detected at commit time is translated too. */
+    /** The decorators run from the innermost to the outermost, so a refusal detected at commit time is translated too. */
     private const array COMMAND_DECORATORS = ['transactional' => TransactionalCommandHandler::class, 'refusal_translating' => RefusalTranslatingCommandHandler::class];
     private const array QUERY_DECORATORS = ['refusal_translating' => RefusalTranslatingQueryHandler::class];
 

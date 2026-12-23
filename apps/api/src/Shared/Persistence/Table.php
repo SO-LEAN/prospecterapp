@@ -90,7 +90,7 @@ final readonly class Table
     }
 
     /**
-     * In the partitions' order, without a partition that has none.
+     * It returns the items in the partitions' order, and leaves out a partition that has none.
      *
      * @param list<string> $partitions
      *
@@ -169,7 +169,7 @@ final readonly class Table
     }
 
     /**
-     * Descending: the newest first for UUID v7 keys.
+     * It reads the items in descending order, so UUID v7 keys come newest first.
      *
      * @return list<array<string, mixed>>
      */
@@ -179,7 +179,7 @@ final readonly class Table
     }
 
     /**
-     * Ascending: the soonest first for keys that begin with a time.
+     * It reads the items in ascending order, so keys that begin with a time come soonest first.
      *
      * @return list<array<string, mixed>>
      */
@@ -189,7 +189,7 @@ final readonly class Table
     }
 
     /**
-     * Both bounds included: ascending, or descending from `upper`.
+     * Both bounds are included. The items come ascending, or descending from `upper`.
      *
      * @return list<array<string, mixed>>
      */
@@ -381,7 +381,7 @@ final readonly class Table
     }
 
     /**
-     * Under an optimistic lock on its revision (ADR 0181).
+     * The write holds to the revision the unit read (ADR 0181).
      *
      * @param array{PK: string, SK: string, ...} $item
      */
@@ -509,7 +509,7 @@ final readonly class Table
     }
 
     /**
-     * Under an optimistic lock on its revision (ADR 0181).
+     * The write holds to the revision the unit read (ADR 0181).
      */
     public function deletingRevised(string $pk, string $sk): Write
     {
@@ -524,7 +524,7 @@ final readonly class Table
     }
 
     /**
-     * All or nothing, with what the open unit of work writes.
+     * The writes go all or nothing, with what the open unit of work writes.
      *
      * @param list<Write> $writes made by putting(), replacing(), adding() and deleting()
      *
@@ -538,7 +538,7 @@ final readonly class Table
     }
 
     /**
-     * Independently, for a projection that can be rebuilt.
+     * Each write goes on its own, because a projection can be rebuilt.
      *
      * @param list<array<string, mixed>>  $puts
      * @param list<array{string, string}> $deletes PK and SK of each item
@@ -611,7 +611,7 @@ final readonly class Table
     }
 
     /**
-     * None after the last page.
+     * It returns null after the last page.
      *
      * @return array<string, array{S: string}>|null
      */

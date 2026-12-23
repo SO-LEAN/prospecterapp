@@ -7,7 +7,7 @@ namespace App\Shared;
 use App\Shared\Resource\UploadResource;
 
 /**
- * The forms a browser uses to send a private file to the storage itself (ADR 0077).
+ * The browser sends the file to the bucket itself, so that a private file never passes through the API (ADR 0077).
  */
 interface UploadForms
 {

@@ -45,7 +45,7 @@ final readonly class BookingCardPainter
     private const string INVITATION = 'PRENDRE RENDEZ-VOUS AVEC';
     private const string ACTION = 'Choisir un créneau →';
     /**
-     * A decoration, never the host's real slots.
+     * The pattern is a decoration, never the host's real slots.
      */
     private const array SLOTS = [
         [self::DEEP, self::PETROL, self::DEEP, self::PETROL, self::DEEP],
@@ -86,7 +86,7 @@ final readonly class BookingCardPainter
     }
 
     /**
-     * The front's public/favicon.svg, drawn on a 64 unit tile.
+     * The logo is the front's public/favicon.svg, drawn on a 64-unit tile.
      */
     private function paintProspecter(Canvas $canvas): void
     {

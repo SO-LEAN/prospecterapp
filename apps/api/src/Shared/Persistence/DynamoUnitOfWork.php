@@ -262,7 +262,7 @@ final class DynamoUnitOfWork implements UnitOfWork
     }
 
     /**
-     * Without the values the keys may hold (an email, a link): only their kind, the key's part before its first `#`.
+     * It logs each key's kind, the part before its first `#`, never the values a key may hold (an email, a link).
      *
      * @param list<Write> $writes
      */

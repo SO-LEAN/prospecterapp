@@ -10,9 +10,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 
 /**
- * An installation's edge (ADR 0067) adds a secret to the requests it passes on. Behind the edge, the API answers only
- * the requests that carry this secret. Without a secret (locally, or on an installation without a domain), the API
- * answers every request.
+ * An installation's edge adds a secret to the requests it passes on, so that nothing reaches the API around it
+ * (ADR 0067).
  */
 #[AsEventListener(priority: self::BEFORE_ROUTING_AND_SECURITY)]
 final readonly class OnlyThroughTheEdge

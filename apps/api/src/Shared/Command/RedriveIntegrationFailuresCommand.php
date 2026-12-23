@@ -66,7 +66,7 @@ final readonly class RedriveIntegrationFailuresCommand
     }
 
     /**
-     * Read before any is given again: the worker keeps a refused event again in the same queue, under a new message,
+     * It reads every waiting message before it gives any again: the worker keeps a refused event again in the same queue, under a new message,
      * which this redrive must not read.
      *
      * @return list<FailedInvocation>
