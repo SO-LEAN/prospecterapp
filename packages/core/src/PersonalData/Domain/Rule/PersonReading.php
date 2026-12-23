@@ -10,12 +10,6 @@ use Prospecter\Core\PersonalData\Domain\Model\Reader;
 use Prospecter\Core\PersonalData\Domain\Model\Reading;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * Who reads a person, and how (ADR 0031). Another account does not even learn that the person exists. The person
- * themself, and a member of the account with the right to read personal data, read them unmasked. The other members
- * read them masked, except a person's name and a colleague's e-mail. The person and their reading both ask this rule
- * (ADR 0088).
- */
 final class PersonReading
 {
     #[\NoDiscard]
@@ -31,9 +25,7 @@ final class PersonReading
     }
 
     /**
-     * Every member reads a person's name unmasked: a contact's, to know who they have an exchange with (ADR 0129), and a
-     * colleague's. A colleague's e-mail is unmasked too, so that each member knows their team (ADR 0129, amended). A
-     * contact's e-mail is read like the rest of the person.
+     * A contact's name tells who an exchange is with, and a colleague's e-mail tells who is in the team (ADR 0129).
      */
     #[\NoDiscard]
     public static function ofTheEmail(Reader $reader, PersonId $person, Purpose $purpose): Reading
@@ -41,10 +33,6 @@ final class PersonReading
         return Purpose::Membership === $purpose ? Reading::Clear : self::by($reader, $person);
     }
 
-    /**
-     * Only a member with the right to manage personal data reads which contact a contact is suspected of duplicating.
-     * Only that member says, after checking, that the contact is not a duplicate.
-     */
     #[\NoDiscard]
     public static function showsPossibleDuplicatesTo(Reader $reader): bool
     {
