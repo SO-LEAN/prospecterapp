@@ -10,11 +10,6 @@ use Prospecter\Core\Accounts\Domain\Model\SalesPeriod;
 use Prospecter\Core\Accounts\Domain\Rule\LikelyBridges;
 use Prospecter\Core\Accounts\Domain\Rule\PublicHolidays;
 
-/**
- * What my account's region makes of a period's days: its public holidays, and the likely bridges between one of
- * them and a weekend. The account's postal code says which public holidays apply. The school holidays come from the
- * last synchronization. A period is a year, or one of its months.
- */
 final readonly class MySalesCalendar
 {
     /**
@@ -26,9 +21,7 @@ final readonly class MySalesCalendar
     ) {
     }
 
-    /**
-     * The name of the region's public holidays: national, or alsaceMoselle.
-     */
+    /** `national` or `alsaceMoselle`. */
     public function holidayCalendar(): string
     {
         return $this->calendar()->value;
