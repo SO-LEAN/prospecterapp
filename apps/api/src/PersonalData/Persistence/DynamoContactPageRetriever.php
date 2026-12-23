@@ -17,11 +17,6 @@ use Prospecter\Core\PersonalData\Domain\Model\Reader;
 use Prospecter\Core\SharedKernel\Domain\Search\SearchKey;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads an account's contacts as cards (`PersonCards`) in the items that `DynamoPersonRepository` writes. It does not
- * restore them (ADR 0088). It lists them by account and purpose in `GSI1`, and finds them by the search indexes
- * (ADR 0071).
- */
 final readonly class DynamoContactPageRetriever implements ContactPageRetriever
 {
     public function __construct(#[Target] private Table $personalDataTable)
@@ -38,9 +33,6 @@ final readonly class DynamoContactPageRetriever implements ContactPageRetriever
         return new ContactPage($slice->content, $slice->next, array_map(static fn (ContactsIntent $intent): string => $intent->name, $reader->contactsIntents()));
     }
 
-    /**
-     * Reads all the keys that the search finds in the `NAME` index, without the persons' items.
-     */
     public function idsFoundByName(Reader $reader, SearchKey $search): array
     {
         $keys = SearchIndexes::foundByName($this->personalDataTable, PersonalDataKeys::scopeOf($reader->accountId, Purpose::Prospecting), $search, null, PHP_INT_MAX);

@@ -14,11 +14,6 @@ use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\SharedKernel\Application\Response\FileResponse;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * Reads the items `PERSON#<id>` / `PERSON` that `DynamoPersonRepository` writes. It does not restore the persons
- * (ADR 0088). It reads their name and picture unmasked, and their purpose. The purpose decides whether they present
- * themselves (ADR 0153).
- */
 final readonly class DynamoMemberPresentationRetriever implements MemberPresentationRetriever
 {
     public function __construct(#[Target] private Table $personalDataTable)

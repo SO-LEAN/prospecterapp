@@ -21,10 +21,6 @@ use Prospecter\Core\SharedKernel\Domain\Link\ExternalReference;
 use Prospecter\Core\SharedKernel\Domain\Link\ExternalReferences;
 use Prospecter\Core\SharedKernel\Domain\Link\KnownSource;
 
-/**
- * Turns a person into a plain document for its DynamoDB item, and back (ADR 0048). It keeps the value objects as
- * they are, and never the recorded events. A person written before the origin was kept gets the origin "by hand".
- */
 final class PersonDocument
 {
     /**
@@ -54,9 +50,6 @@ final class PersonDocument
         ];
     }
 
-    /**
-     * Restores the person from its item's untyped document.
-     */
     public static function person(mixed $document): Person
     {
         $document = Typed::document($document);
@@ -92,8 +85,7 @@ final class PersonDocument
     }
 
     /**
-     * Returns their links as they were logged. A person saved before links existed has their LinkedIn profile as
-     * their only link (ADR 0139). A person saved before LinkedIn profiles were logged has none.
+     * A person saved before links existed has their LinkedIn profile as their only link (ADR 0139).
      *
      * @param array<string, mixed> $document
      */
@@ -103,8 +95,6 @@ final class PersonDocument
     }
 
     /**
-     * Whether they are reached on LinkedIn, through a LinkedIn profile among their links.
-     *
      * @param array<string, mixed> $document
      */
     public static function isOnLinkedIn(array $document): bool
@@ -113,8 +103,6 @@ final class PersonDocument
     }
 
     /**
-     * Returns the key that recognizes each link they hold, current or former.
-     *
      * @param array<string, mixed> $document
      *
      * @return list<string>
@@ -125,9 +113,6 @@ final class PersonDocument
     }
 
     /**
-     * Returns the document with their current and former links recognized again from their addresses.
-     * `app:keys:rebuild` writes it once a new source is known.
-     *
      * @param array<string, mixed> $document
      *
      * @return array<string, mixed>
@@ -141,8 +126,7 @@ final class PersonDocument
     }
 
     /**
-     * Returns their former links. A person saved before links existed has their former LinkedIn profiles instead
-     * (ADR 0159).
+     * A person saved before links existed has their former LinkedIn profiles instead (ADR 0159).
      *
      * @param array<string, mixed> $document
      */
