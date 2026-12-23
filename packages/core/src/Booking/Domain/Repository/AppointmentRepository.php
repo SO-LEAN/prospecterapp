@@ -14,7 +14,7 @@ interface AppointmentRepository
     public function find(AppointmentId $id): ?Appointment;
 
     /**
-     * The host's appointments that have not ended at this moment, the soonest first.
+     * The host's appointments that have not ended at this moment, the soonest first, those under way included.
      *
      * @return list<Appointment>
      */
@@ -25,8 +25,5 @@ interface AppointmentRepository
      */
     public function save(Appointment $appointment): void;
 
-    /**
-     * Forgets the appointment and frees the slot it holds.
-     */
     public function remove(Appointment $appointment): void;
 }
