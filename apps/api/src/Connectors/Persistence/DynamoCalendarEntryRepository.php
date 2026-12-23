@@ -21,8 +21,8 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 /**
  * The `CONTACT#<person>` link item finds a forgotten contact's entries (ADR 0127).
  *
- * An entry written before ADR 0133 has no state and no moment. It reads as synced since its exchange was pushed. An
- * entry written before ADR 0175 invites nobody.
+ * An entry written before ADR 0133 has no state and no `since`. It reads as synced since its exchange was pushed.
+ * An entry written before ADR 0175 invites nobody.
  */
 final readonly class DynamoCalendarEntryRepository implements CalendarEntryRepository
 {

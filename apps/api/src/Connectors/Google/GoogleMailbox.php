@@ -99,8 +99,8 @@ final readonly class GoogleMailbox implements ProviderMailbox
 
     /**
      * The reading keeps the point of the last record that it listed whole. It never keeps the point that the mailbox
-     * reached in the meantime. So a message whose record Gmail did not list yet is read next
-     * time, not skipped. A reading that stops at its maximum leaves the later records to the next reading.
+     * reached in the meantime. So a message whose record Gmail did not list yet is read next time, not skipped. A
+     * reading that stops at its maximum leaves the later records to the next reading.
      *
      * @see https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.history/list
      */
@@ -191,7 +191,7 @@ final readonly class GoogleMailbox implements ProviderMailbox
 
     /**
      * Gmail searches for the address as the sender or as a recipient (`{from: to:}`, either of them), copies included.
-     * Without a moment, it searches the whole mailbox. The newest messages come first, on one page.
+     * Without a date, it searches the whole mailbox. The newest messages come first, on one page.
      *
      * @see https://support.google.com/mail/answer/7190
      */

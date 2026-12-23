@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Prospecter\Core\Connectors\Application\Calendar;
 
 /**
- * The state is `pending`, `synced` or `failed` (ADR 0133). The reason of a failed push is the provider's refusal
- * (`calendarRefusedThePush`). The reason of a pending push may be `toReconnect`.
+ * The state is `pending`, `synced` or `failed` (ADR 0133). A failed push's reason is the provider's refusal
+ * (`calendarRefusedThePush`). A pending push's reason may be `toReconnect`.
  */
 final readonly class ExchangeSync
 {

@@ -303,7 +303,7 @@ final class Connection implements ReleasesEvents
     }
 
     /**
-     * A reading that stops before the end keeps the moment of the last complete reading. If the history expires in the
+     * A reading that stops before the end keeps the time of its last complete reading. If the history expires in the
      * meantime, the next reading then resumes from before the first unread message (ADR 0154).
      */
     public function readMailboxHistory(Member $reader, ClientCredentials $client, ProviderMailbox $mailbox, \DateTimeImmutable $at): void

@@ -81,7 +81,7 @@ function NotificationEndpoint({ address }: { address: string }) {
   )
 }
 
-/** Keyed on the saved values, the form opens again on them once saved, with no unsaved change. */
+/** The form is keyed on the saved values, so it reopens with them once saved and shows no unsaved change. */
 const savedValuesOf = ({ gmailNotifications }: GoogleClient) =>
   `${gmailNotifications?.topic ?? ''} ${gmailNotifications?.pushAccount ?? ''}`
 
