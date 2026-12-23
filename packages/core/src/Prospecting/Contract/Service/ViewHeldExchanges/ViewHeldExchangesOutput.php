@@ -7,7 +7,7 @@ namespace Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges;
 interface ViewHeldExchangesOutput
 {
     /**
-     * @param list<HeldExchangeResponse> $exchanges the account's exchanges among those asked, none of them erased
+     * @param list<HeldExchangeResponse> $exchanges
      */
     public function present(array $exchanges): void;
 }

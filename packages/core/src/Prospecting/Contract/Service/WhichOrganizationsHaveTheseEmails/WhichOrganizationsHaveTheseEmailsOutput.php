@@ -7,9 +7,7 @@ namespace Prospecter\Core\Prospecting\Contract\Service\WhichOrganizationsHaveThe
 interface WhichOrganizationsHaveTheseEmailsOutput
 {
     /**
-     * @param array<string, string> $organizations the id of the organization that has each address, by the address
-     *                                             in lower case. An address that none of the account's organizations
-     *                                             has is absent
+     * @param array<string, string> $organizations organization ids by address in lower case
      */
     public function present(array $organizations): void;
 }
