@@ -11,8 +11,7 @@ use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * The public keys that Google signs its tokens with. They are read from Google's JWKS and cached, like the user pool's
- * keys. Google rotates its keys, so they are read again once when a token names a key not seen yet (ADR 0154).
+ * Google rotates its keys, so they are read again once when a token names a key not seen yet (ADR 0154).
  */
 final readonly class GoogleSigningKeys
 {

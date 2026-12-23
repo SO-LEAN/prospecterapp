@@ -10,8 +10,7 @@ use Prospecter\Core\Connectors\Domain\Model\RefreshToken;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * The one-hour access token that Google gives for a member's refresh token, through their account's client. Each push
- * asks for one, and it is never kept (ADR 0120, 0127).
+ * Google's access token lasts one hour, so it is never kept (ADR 0120, 0127).
  */
 final readonly class GoogleTokens
 {

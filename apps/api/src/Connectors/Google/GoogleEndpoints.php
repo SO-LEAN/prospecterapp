@@ -7,8 +7,8 @@ namespace App\Connectors\Google;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Google's addresses (its double, locally) and the SPA page that Google brings the member back to. The page is the
- * same for every account of the instance. Each account declares it in its own client (ADR 0120, 0125).
+ * The redirect page is the same for every account of the instance. Each account declares it in its own Google client
+ * (ADR 0120, 0125).
  */
 final readonly class GoogleEndpoints
 {

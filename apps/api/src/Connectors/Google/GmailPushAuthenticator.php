@@ -35,15 +35,7 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
 
 /**
- * Trusts a Gmail notification that Pub/Sub pushes to an account's endpoint (ADR 0154). Its token must meet these
- * conditions:
- * - Google signed it with one of its published keys;
- * - Google issued it for that endpoint;
- * - it names the service account that the account gave with its topic, and that address is verified;
- * - it has not expired.
- *
- * The check calls Google only for its keys. Any other notification is refused, and so is an account without a topic.
- * Pub/Sub then retries the notification until its retention ends.
+ * Pub/Sub retries a refused notification until its retention ends (ADR 0154).
  */
 final class GmailPushAuthenticator extends AbstractAuthenticator
 {

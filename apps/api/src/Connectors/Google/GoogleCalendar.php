@@ -20,19 +20,8 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 
 /**
- * A member's « Prospecter » calendar in Google Calendar, as spike #92 established it (ADR 0127).
- *
- * An event's id is `p` followed by its exchange's id without the dashes (base32hex). The event is first put with
- * `status: confirmed`, which brings back a removed event. It is created with its id when Google does not know it. It is
- * put again when someone created it in the meantime.
- *
- * Nobody is notified except the event's guest. The guest is the person who booked the exchange through the public link
- * (ADR 0175). Google tells the guest about the event's creation, its changes and its cancellation.
- *
- * The event uses the member's words: the channel, the contact, the organization, and the link to the card in the SPA.
- * An event that invites a guest does not show the guest that link. For a call, it tells the guest who calls them, and
- * at which number. A video call that asks for a link is put with a Meet conference request. Google returns the link at
- * once (ADR 0137).
+ * Google wants an event id in base32hex, so the id is `p` followed by the exchange's id without its dashes. The event
+ * is put with `status: confirmed`, which brings back an event that someone removed (spike #92, ADR 0127).
  *
  * @see https://developers.google.com/calendar/api/v3/reference/events
  */
@@ -100,7 +89,7 @@ final readonly class GoogleCalendar implements ProviderCalendar
     }
 
     /**
-     * The link of the conference that Google created for the event. Google returns it at once (spike #92).
+     * Google returns the conference's link at once (spike #92).
      */
     private static function conferenceLinkOf(ResponseInterface $response): ?string
     {
@@ -242,8 +231,7 @@ final readonly class GoogleCalendar implements ProviderCalendar
     }
 
     /**
-     * The card in Prospecter that the event leads the member to. An event that invites a guest shows the guest no card.
-     * For a call, it tells the guest who calls them, and at which number (ADR 0175).
+     * An event that invites a guest shows the guest no card (ADR 0175).
      */
     private function descriptionOf(CalendarEvent $event): ?string
     {
