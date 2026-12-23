@@ -10,8 +10,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Runs every scheduled task, as an instance's daily schedule does. Run it by hand on the local stack, because its
- * MiniStack runs no schedule. Run it on an instance whose schedule missed a day. Each task also keeps its own command.
+ * MiniStack runs no schedule, so the local stack runs this command by hand (ADR 0161).
  */
 #[AsCommand(name: 'app:scheduled-tasks:run', description: 'Run every scheduled task, as an instance\'s daily schedule does')]
 final readonly class RunScheduledTasksCommand
