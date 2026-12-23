@@ -10,7 +10,8 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * It names the organization the opportunity dealt with, which its facts no longer give. Its first version names none.
+ * The event names the organization the opportunity dealt with, which its facts no longer give. Its first version names
+ * none.
  *
  * @extends OpportunityEvent<MemberId>
  */

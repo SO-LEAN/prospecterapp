@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\Sales\Contract\Event;
 
 /**
- * Its first version names no organization, and its second no interlocutor.
+ * The event's first version names no organization, and its second no interlocutor.
  */
 final readonly class OpportunityFactsChanged
 {
