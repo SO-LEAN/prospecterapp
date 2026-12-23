@@ -6,9 +6,6 @@ namespace Prospecter\Core\Accounts\Application\Platforms\ViewMyPlatforms;
 
 use Prospecter\Core\Accounts\Application\Platforms\MyPlatforms;
 
-/**
- * Keeps the answer unchanged for a client that reads it instead of displaying it (ADR 0085).
- */
 final class KeptPlatforms implements ViewMyPlatformsOutput
 {
     public private(set) MyPlatforms $platforms;
