@@ -13,8 +13,7 @@ type Props = {
 }
 
 /**
- * The page that Google brings the member back to. The code that Google gave goes to the API once. Then the member sees
- * how it went on the connectors page. A refusal at Google (`error=access_denied`) connects nothing.
+ * Google's code serves only once, so the answer goes to the API once.
  */
 export function GoogleAnswerPage({ answer, onDone }: Props) {
   const { t } = useTranslation()

@@ -14,11 +14,6 @@ type Props = {
   goTo?: (address: string) => void
 }
 
-/**
- * My Gmail e-mail import (ADR 0154). It is offered while the account has a Gmail topic and I may manage personal data.
- * I activate it by asking Google for access to my mailbox. I stop it without touching my calendar. The switch turns
- * only the way the connection's links allow: on while it carries `importGmail`, off while it carries `stopGmailImport`.
- */
 export function GmailImport({ connection, goTo }: Props) {
   const { t } = useTranslation()
   const switchId = useId()

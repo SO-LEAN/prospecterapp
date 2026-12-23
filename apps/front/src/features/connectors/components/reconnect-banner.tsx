@@ -4,7 +4,6 @@ import { CircleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { connectionsQuery, isAnyToReconnect } from '../queries'
 
-/** A discreet line above every page while a provider refuses one of my connections' access. */
 export function ReconnectBanner() {
   const { t } = useTranslation()
   const { data: connections } = useQuery(connectionsQuery())

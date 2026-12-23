@@ -11,14 +11,9 @@ import { GoogleCalendarCard } from './google-calendar-card'
 import { GoogleClientCard } from './google-client-card'
 
 type Props = {
-  /** Google did not answer the check when the page opened. The connection is shown as last seen. */
   googleUnreachable?: boolean
 }
 
-/**
- * The services that the member connects their accounts at. Google Calendar is the only one so far. The connections
- * are checked when the page opens. An administrator also sees the account's Google client, below, in a section of its own.
- */
 export function ConnectorsSection({ googleUnreachable = false }: Props) {
   const { data: connections } = useSuspenseQuery(connectionsQuery())
 
@@ -34,7 +29,6 @@ export function ConnectorsSection({ googleUnreachable = false }: Props) {
   )
 }
 
-/** What only the account's administrator sees: its Google client. */
 function Administration() {
   const { t } = useTranslation()
   const headingId = useId()

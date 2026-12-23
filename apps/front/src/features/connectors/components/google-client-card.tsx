@@ -36,11 +36,6 @@ const CLIENT_FIELDS = ['clientId', 'clientSecret'] as const
 
 type Props = { client: GoogleClient }
 
-/**
- * The OAuth client that the organization created in its Google Cloud. Its members connect through it (ADR 0125). The
- * card shows the redirect URI to declare in it and its id. It says whether the secret is set, but never shows it. Its
- * form saves it while it carries `configure`.
- */
 export function GoogleClientCard({ client }: Props) {
   const { t } = useTranslation()
 
