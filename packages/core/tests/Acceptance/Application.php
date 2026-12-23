@@ -1745,7 +1745,7 @@ final class Application
     {
         $kept = new KeptOrganizationContacts();
 
-        return $this->ask(new ListOrganizationContactsHandler($this->organizationSheetRetriever, $this->knownContacts), $query, $kept) ? $kept->contacts : null;
+        return $this->ask(new ListOrganizationContactsHandler($this->organizationSheetRetriever), $query, $kept) ? $kept->contacts : null;
     }
 
     /**

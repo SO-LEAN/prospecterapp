@@ -7,8 +7,8 @@ namespace Prospecter\Core\Prospecting\Application\Contact\ListOrganizationContac
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 
 /**
- * An organization's contacts, by their ids, in the order they were attached. A contact that PersonalData no longer
- * knows is left out. The organization tells what the reader may do with its contacts.
+ * An organization's contacts, by their ids, in the order they were attached. A forgotten contact leaves the
+ * organization once Prospecting reacts to it. The organization tells what the reader may do with its contacts.
  */
 final readonly class OrganizationContacts
 {
