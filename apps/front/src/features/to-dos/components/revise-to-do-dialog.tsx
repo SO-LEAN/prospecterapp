@@ -7,7 +7,6 @@ import { ToDoForm } from './to-do-form'
 
 type Props = { toDo: ToDo; open: boolean; onOpenChange: (open: boolean) => void }
 
-/** Revises a to-do's text, its day and its hour. Its shortcuts set a new day, which postpones it. */
 export function ReviseToDoDialog({ toDo, open, onOpenChange }: Props) {
   const { t } = useTranslation()
   const revise = useReviseToDo()

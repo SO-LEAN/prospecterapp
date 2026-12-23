@@ -5,13 +5,8 @@ import { contactToDosQuery, organizationToDosQuery } from '../queries'
 import type { Recipients } from './to-do-form'
 import { AddToDoForm, useNoteForTheOrganization } from './to-dos-section'
 
-/** A to-do's form, which calls `onDone` once the to-do is noted or the member gives up. */
 type ToDoForm = (onDone: () => void) => ReactNode
 
-/**
- * The form of a to-do for the contact an exchange was just logged with, while their to-dos offer to note one. They are
- * read only while the contact links them.
- */
 export function useToDoAfterAnExchangeWithTheContact(
   contactId: string,
   linked: boolean,
@@ -25,10 +20,6 @@ export function useToDoAfterAnExchangeWithTheContact(
   )
 }
 
-/**
- * The form of a to-do for whoever an exchange was just logged with on the organization's card: the contact, among those
- * a to-do can be noted for, or the organization itself (null) while its to-dos offer to note one.
- */
 export function useToDoAfterAnExchangeWithTheOrganization(
   organizationId: string,
   recipients: Recipients,

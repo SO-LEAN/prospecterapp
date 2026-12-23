@@ -10,15 +10,14 @@ import { AddToDoContent, AddToDoForm, useNoteForTheOrganization } from './to-dos
 type Organization = { id: string; name: string }
 
 type Props = {
-  /** The organization a list's row holds, or none while the dialog is closed. */
+  /** None while the dialog is closed. */
   organization: Organization | null
   recipients?: Recipients
   onClose: () => void
-  /** Where the focus goes once the dialog closes. Without a trigger, the dialog would leave it nowhere. */
+  /** Without a trigger, the dialog would leave the focus nowhere. */
   onCloseAutoFocus?: (event: Event) => void
 }
 
-/** A to-do noted from a list's row, for the row's organization or for one of its contacts. */
 export function ToDoForTheOrganization({ organization, recipients, onClose, onCloseAutoFocus }: Props) {
   return (
     <Dialog open={organization !== null} onOpenChange={(open) => !open && onClose()}>
@@ -29,7 +28,6 @@ export function ToDoForTheOrganization({ organization, recipients, onClose, onCl
   )
 }
 
-/** The form, once the organization's to-dos are read and offer to note one. Otherwise it says that the member may not. */
 function NoteFor({ organization, recipients, onClose }: Props & { organization: Organization }) {
   const { t } = useTranslation()
   const list = useQuery(organizationToDosQuery(organization.id))

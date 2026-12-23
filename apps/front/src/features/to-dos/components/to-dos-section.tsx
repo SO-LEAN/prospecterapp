@@ -18,12 +18,10 @@ import {
 import { type Recipients, ToDoForm } from './to-do-form'
 import { ToDoInTheFeed } from './to-do-in-the-feed'
 
-/** Called once a to-do is ticked off. The page may then propose to log the exchange it led to. */
 export type OnTickedOff = (toDo: ToDo) => void
 
 type SectionProps = { onTickedOff?: OnTickedOff; className?: string }
 
-/** The contact's to-dos, as the « À faire » section of their activity. */
 export function ContactToDosSection({ contactId, ...props }: SectionProps & { contactId: string }) {
   const { data } = useQuery(contactToDosQuery(contactId))
   const note = useNoteToDo()
@@ -39,11 +37,6 @@ export function ContactToDosSection({ contactId, ...props }: SectionProps & { co
   )
 }
 
-/**
- * The to-dos kept for the organization, as the « À faire » section of its activity: those for the organization itself
- * and those for its contacts, each contact named. A new one is noted for the organization, or for the contact chosen
- * among the recipients.
- */
 export function OrganizationToDosSection({
   organizationId,
   ...props
@@ -54,10 +47,6 @@ export function OrganizationToDosSection({
   return data && <ToDosSection list={data} onNote={note} withTheirContact {...props} />
 }
 
-/**
- * Notes a to-do for the organization itself, through its to-dos' link, or for the contact chosen among its recipients,
- * through that contact's link.
- */
 export function useNoteForTheOrganization(toDos: ToDoList | undefined, recipients: Recipients | undefined) {
   const noteForTheOrganization = useNoteOrganizationToDo()
   const noteForTheContact = useNoteToDo()
@@ -73,7 +62,7 @@ export function useNoteForTheOrganization(toDos: ToDoList | undefined, recipient
 
 type SectionListProps = SectionProps & {
   list: ToDoList
-  /** Gets the to-do and the contact chosen among the recipients. The contact is null for the organization itself, or without recipients. */
+  /** The contact is null for the organization itself, or without recipients. */
   onNote: (body: ToDoInput, contactId: string | null) => Promise<unknown>
   withTheirContact?: boolean
   recipients?: Recipients
@@ -84,7 +73,6 @@ type AddProps = Pick<SectionListProps, 'onNote' | 'recipients'> & {
   onOpenChange: (open: boolean) => void
 }
 
-/** Adds a new to-do in a dialog. */
 function AddToDoDialog({ onNote, recipients, open, onOpenChange }: AddProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -95,7 +83,6 @@ function AddToDoDialog({ onNote, recipients, open, onOpenChange }: AddProps) {
   )
 }
 
-/** A new to-do's window, with its title and description. */
 export function AddToDoContent({
   children,
   onCloseAutoFocus,
@@ -119,9 +106,8 @@ export function AddToDoContent({
 type AddFormProps = Pick<SectionListProps, 'onNote' | 'recipients'> & { onDone: () => void }
 
 /**
- * The form is done once the to-do is added, or stays for another one. It then shows a new, empty form, due tomorrow,
- * with its text focused. Emptying the same form in place would count on a render that registers its fields again, and
- * the React Compiler skips that render (`docs/architecture/front.md`, Forms).
+ * Another to-do gets a new, empty form. Emptying the same form in place would count on a render that registers its
+ * fields again, and the React Compiler skips that render (`docs/architecture/front.md`, Forms).
  */
 export function AddToDoForm({ onNote, recipients, onDone }: AddFormProps) {
   const { t } = useTranslation()
@@ -145,11 +131,6 @@ export function AddToDoForm({ onNote, recipients, onDone }: AddFormProps) {
   )
 }
 
-/**
- * The « À faire » section of an activity feed: what there is to do on its timeline, the soonest due first and the
- * overdue ones in red. The done ones are folded beneath. « Ajouter » sits beside its title while the list links the
- * noting of a to-do.
- */
 export function ToDosSection({
   list,
   onNote,
@@ -187,7 +168,6 @@ export function ToDosSection({
 
 type ToDosProps = Pick<SectionListProps, 'list' | 'onTickedOff'> & { withTheirContact: boolean }
 
-/** The to-dos still to do, then the done ones folded under their count. */
 function ToDos({ list, withTheirContact, onTickedOff }: ToDosProps) {
   const { t } = useTranslation()
   const { toDo, done } = split(list.toDos)
@@ -224,7 +204,6 @@ type LinesProps = {
   onTickedOff?: OnTickedOff
 }
 
-/** Shows each to-do on the feed's timeline, its contact named on an organization's card. */
 function ToDoLines({ label, toDos, withTheirContact, onTickedOff }: LinesProps) {
   return (
     <ul aria-label={label}>

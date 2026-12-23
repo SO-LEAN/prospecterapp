@@ -6,13 +6,9 @@ import type { ToDo, ToDoInput } from './queries'
 
 const MAX_TEXT = 500
 
-/** The value that chooses the organization itself rather than one of its contacts. */
 export const ITSELF = ''
 
-/**
- * Mirrors the API's `ToDoInput`: a text, a day, and an hour on that day when one is given. On an organization's card,
- * the to-do is also for the organization itself or for one of its contacts.
- */
+/** Mirrors the API's `ToDoInput`. */
 export const toDoSchema = z.object({
   text: text(MAX_TEXT).min(1, { error: () => i18n.t('validation.required') }),
   dueOn: z.string().min(1, { error: () => i18n.t('validation.required') }),
@@ -24,7 +20,7 @@ export type ToDoValues = z.input<typeof toDoSchema>
 
 export const toDoFields = ['text', 'dueOn', 'dueAt'] as const
 
-/** Quick to log: due tomorrow, at no hour. Only the text remains to write. */
+/** Quick to log: only the text remains to write. */
 export const newToDo = (now: Date): ToDoValues => ({
   text: '',
   dueOn: tomorrowOf(now),
@@ -32,7 +28,6 @@ export const newToDo = (now: Date): ToDoValues => ({
   forContact: ITSELF,
 })
 
-/** The to-do as it currently is, to revise it. */
 export const revisionOf = (toDo: ToDo): ToDoValues => ({
   text: toDo.text,
   dueOn: toDo.dueOn,
@@ -46,6 +41,5 @@ export const toToDoInput = (values: ToDoValues): ToDoInput => ({
   dueAt: orNull(values.dueAt),
 })
 
-/** The contact the to-do is for, null for the organization itself. */
 export const contactIdOf = (values: ToDoValues): string | null =>
   values.forContact === ITSELF ? null : values.forContact

@@ -10,14 +10,13 @@ import { AddToDoContent, AddToDoForm } from './to-dos-section'
 type Contact = { id: string; name: string }
 
 type Props = {
-  /** The contact the to-do is for, or none while the dialog is closed. */
+  /** None while the dialog is closed. */
   contact: Contact | null
   onClose: () => void
-  /** Where the focus goes once the dialog closes, when nothing triggered it. */
   onCloseAutoFocus?: (event: Event) => void
 }
 
-/** A to-do noted for a contact away from their card: the dialog names them, since no card does. */
+/** The dialog names the contact, since no card does. */
 export function ToDoForTheContact({ contact, onClose, onCloseAutoFocus }: Props) {
   const { t } = useTranslation()
 
@@ -35,7 +34,6 @@ export function ToDoForTheContact({ contact, onClose, onCloseAutoFocus }: Props)
   )
 }
 
-/** The form, once the contact's to-dos are read and offer to note one. Otherwise it says that the member may not. */
 function NoteFor({ contact, onClose }: { contact: Contact; onClose: () => void }) {
   const { t } = useTranslation()
   const note = useNoteToDo()

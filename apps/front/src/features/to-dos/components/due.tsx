@@ -6,11 +6,9 @@ import type { ToDo } from '../queries'
 
 type Props = {
   toDo: Pick<ToDo, 'dueOn' | 'dueAt'>
-  /** How many days ago it was due, as « À traiter » reads it: a late one says so in red, under its day. */
   daysOverdue?: number
 }
 
-/** Its day in bold, and its hour below it when it has one, in the column where an exchange says when it happens. */
 export function Due({ toDo, daysOverdue = 0 }: Props) {
   const { t } = useTranslation()
 
