@@ -11,10 +11,6 @@ use Prospecter\Core\Sales\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * When PersonalData forgets a contact, each opportunity that names it as its interlocutor forgets it, one command per
- * opportunity (ADR 0041, 0243).
- */
 final readonly class ForgetInterlocutorOfForgottenContactPolicy implements Policy
 {
     public function __construct(private OpportunitiesOfInterlocutorRetriever $opportunities)

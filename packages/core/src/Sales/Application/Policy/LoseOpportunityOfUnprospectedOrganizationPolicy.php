@@ -11,10 +11,6 @@ use Prospecter\Core\Sales\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/**
- * When the account no longer prospects an organization, its terminal fact loses each open opportunity dealing with it,
- * one command per opportunity (ADR 0243, 0263).
- */
 final readonly class LoseOpportunityOfUnprospectedOrganizationPolicy implements Policy
 {
     public function __construct(private OpportunitiesOfOrganizationRetriever $opportunities)
