@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Domain\Rule;
 
-/**
- * Once its contact is forgotten, an exchange may still hold their personal data. Its text holds them until a member
- * declares it redacted. Its files hold them until a member removes them (ADR 0079). The exchange and its reading both
- * ask this rule (ADR 0088).
- */
 final class ExchangeConformity
 {
     #[\NoDiscard]
@@ -23,9 +18,6 @@ final class ExchangeConformity
         return $hasText && self::awaitsRedaction($contactForgotten, $declaredConform);
     }
 
-    /**
-     * A member redacts a file by removing it.
-     */
     #[\NoDiscard]
     public static function areAttachmentsToRedact(bool $contactForgotten): bool
     {

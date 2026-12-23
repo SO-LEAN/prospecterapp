@@ -6,9 +6,6 @@ namespace Prospecter\Core\Prospecting\Domain\Rule;
 
 use Prospecter\Core\Prospecting\Domain\Model\ToDoIntent;
 
-/**
- * What a to-do's state offers now (ADR 0088). The to-do refuses the rest, and the to-do's reading tells it.
- */
 final class ToDoPossibilities
 {
     /**

@@ -6,10 +6,7 @@ namespace Prospecter\Core\Prospecting\Domain\Rule;
 
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 
-/**
- * The domains of the mailboxes that anyone can open. A person's email there says nothing about the organization they
- * work for. So Prospecter proposes no organization to attach them to (ADR 0146).
- */
+/** A person's email there says nothing about the organization they work for (ADR 0146). */
 final class PublicMailDomains
 {
     private const array DOMAINS = [
