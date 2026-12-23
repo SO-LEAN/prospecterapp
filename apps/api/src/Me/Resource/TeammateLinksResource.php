@@ -8,9 +8,6 @@ use App\Shared\Resource\LinkResource;
 use App\Shared\Resource\Offers;
 use OpenApi\Attributes as OA;
 
-/**
- * What I may do on a member of my team.
- */
 final readonly class TeammateLinksResource
 {
     public function __construct(

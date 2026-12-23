@@ -6,9 +6,6 @@ namespace App\Me\Resource;
 
 use OpenApi\Attributes as OA;
 
-/**
- * One of my prospecting platforms.
- */
 final readonly class PlatformResource
 {
     public function __construct(

@@ -7,10 +7,6 @@ namespace App\Me\Resource;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-/**
- * My account's sales calendar over a period: the public holidays of its region and the likely bridges, by day, and
- * every zone's school holidays that overlap the period.
- */
 final readonly class SalesCalendarResource
 {
     /**

@@ -7,10 +7,6 @@ namespace App\Me\Resource;
 use App\Shared\Resource\LinkResource;
 use App\Shared\Resource\Offers;
 
-/**
- * The links Accounts offers on my account: what I may change on my organization. My account's composition copies them
- * into `AccountLinksResource` (ADR 0217).
- */
 final readonly class MyOrganizationLinksResource
 {
     public function __construct(

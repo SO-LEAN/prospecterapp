@@ -7,10 +7,6 @@ namespace App\Me\Resource;
 use App\Shared\Resource\LinkResource;
 use App\Shared\Resource\Offers;
 
-/**
- * The creations my roles let me start from anywhere. Each one acts on a collection. My account's composition copies
- * them into `AccountLinksResource` (ADR 0250).
- */
 final readonly class MyCreationLinksResource
 {
     public function __construct(

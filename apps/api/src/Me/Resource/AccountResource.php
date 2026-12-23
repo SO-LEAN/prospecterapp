@@ -12,9 +12,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/**
- * Each part has its own intent to change it: PATCH name, contact-details, organization/legal-identity.
- */
 final readonly class AccountResource
 {
     public function __construct(

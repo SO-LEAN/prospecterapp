@@ -11,9 +11,6 @@ use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
-/**
- * A member of my account, named by their profile as I may read it.
- */
 final readonly class TeammateResource
 {
     /**

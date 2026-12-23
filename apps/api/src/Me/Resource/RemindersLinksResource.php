@@ -7,9 +7,6 @@ namespace App\Me\Resource;
 use App\Shared\Resource\LinkResource;
 use App\Shared\Resource\Offers;
 
-/**
- * A member may always change their own reminders.
- */
 final readonly class RemindersLinksResource
 {
     public function __construct(
