@@ -11,8 +11,8 @@ use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 /**
- * A 404 for another account's resource, so that the member does not even learn that it exists (ADR 0081). A 403
- * for a role or a right they lack.
+ * The member gets a 404 for another account's resource, so they do not even learn that it exists (ADR 0081). They
+ * get a 403 for a role or a right they lack.
  */
 final readonly class AccessProblems
 {

@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\PHPStan\EventStorming;
 
-/**
- * The colours of the event storming.
- */
 enum StickyType: string
 {
     case Actor = 'actor';

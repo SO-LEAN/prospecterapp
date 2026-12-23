@@ -17,8 +17,8 @@ class Kernel extends BrefKernel
     use MicroKernelTrait;
 
     /**
-     * MiniStack's local Lambdas and the command line also run on Bref's images, but they write in the mounted
-     * repository and share its cache (ADR 0053, 0082).
+     * An AWS Lambda runs its package read-only. MiniStack's local Lambdas and the command line run on Bref's images
+     * too, but they write in the mounted repository and share its cache (ADR 0053, 0082).
      */
     public function isLambda(): bool
     {

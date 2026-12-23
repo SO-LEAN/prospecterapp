@@ -9,9 +9,7 @@ use Symfony\Component\Security\Core\Authorization\AccessDecision;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 /**
- * Tells who calls an MCP server tool, and makes the checks that the `#[IsGranted]` attributes make on the adapted
- * controller (ADR 0163). It checks the member's role and, through a resource's voter, their access to it. It refuses
- * as the endpoint refuses.
+ * It refuses as the endpoint refuses, because a tool adapts its endpoint's controller (ADR 0163).
  */
 final readonly class ToolAccess
 {

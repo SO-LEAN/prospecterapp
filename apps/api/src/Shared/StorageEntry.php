@@ -9,7 +9,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 
 /**
- * On AWS, the call is also signed with the API's role (ADR 0068).
+ * On AWS, the API signs the call with its role, besides the services' token (ADR 0068).
  */
 final readonly class StorageEntry
 {

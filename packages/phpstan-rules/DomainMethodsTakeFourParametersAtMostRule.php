@@ -11,7 +11,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
 /**
- * ADR 0191. A constructor is exempt: a value object or an aggregate lists its fields there.
+ * A constructor is exempt, because a value object or an aggregate lists its fields there (ADR 0191).
  *
  * @implements Rule<ClassMethod>
  */

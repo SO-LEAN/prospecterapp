@@ -292,7 +292,7 @@ final readonly class ClassFactsCollector implements Collector
     }
 
     /**
-     * As written: the attribute's class need not be known to the analysis.
+     * It reads the attributes as written, so the analysis need not know the attribute's class.
      *
      * @return list<Attribute>
      */

@@ -25,7 +25,7 @@ final readonly class IntegrationFailures
     }
 
     /**
-     * In the envelope Lambda writes for an invocation it gave up on.
+     * It writes the invocation in the envelope Lambda writes for one it gave up on.
      */
     public function keep(mixed $invocation, \Throwable $refusal, Context $context, string $condition = self::REFUSED): void
     {

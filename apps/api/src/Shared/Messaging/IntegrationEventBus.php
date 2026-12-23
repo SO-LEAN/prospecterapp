@@ -57,7 +57,7 @@ final readonly class IntegrationEventBus
     }
 
     /**
-     * As EventBridge counts it.
+     * EventBridge counts the source, the detail-type and the detail, in bytes.
      *
      * @param array{Source: string, DetailType: string, Detail: string, EventBusName: string} $entry
      */

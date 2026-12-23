@@ -7,7 +7,8 @@ namespace App\Security;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /**
- * So a shown link is an accepted call (ADR 0027, 0081).
+ * A resource shows an intent's link only when the core offers the intent and the member holds its controller's role,
+ * so a shown link is an accepted call (ADR 0027, 0081).
  */
 final readonly class IntentLinks
 {

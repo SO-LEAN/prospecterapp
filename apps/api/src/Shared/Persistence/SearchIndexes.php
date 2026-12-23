@@ -40,7 +40,7 @@ final class SearchIndexes
     }
 
     /**
-     * Newest first: the UUID v7 keys descend.
+     * The keys come newest first, because UUID v7 keys descend.
      *
      * @return list<string>
      */
@@ -50,7 +50,7 @@ final class SearchIndexes
     }
 
     /**
-     * For a reader who does not search the emails (ADR 0129).
+     * It searches the names only, for a reader who does not search the emails (ADR 0129).
      *
      * @return list<string>
      */

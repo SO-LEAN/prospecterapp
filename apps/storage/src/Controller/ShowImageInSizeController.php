@@ -13,7 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 
 /**
- * Reached only when the bucket does not hold the size yet.
+ * A request reaches it only when the bucket does not hold the size yet.
  */
 final readonly class ShowImageInSizeController
 {

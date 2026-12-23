@@ -8,7 +8,8 @@ use App\Shared\Resource\UploadResource;
 use Symfony\Component\HttpFoundation\File\File;
 
 /**
- * Sends a file to the private bucket itself, with an upload form, as a browser does (ADR 0172).
+ * The API sends the file as a browser does, because the bucket takes a private file only through an upload form
+ * (ADR 0172).
  */
 interface UploadSender
 {

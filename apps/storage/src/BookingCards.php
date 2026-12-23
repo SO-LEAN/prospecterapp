@@ -29,7 +29,7 @@ final readonly class BookingCards
     }
 
     /**
-     * The medium size, because the small one is smaller than the card shows it.
+     * It reads the medium size, because the small one is smaller than the card shows it.
      */
     private function imageAt(?string $url): ?\GdImage
     {

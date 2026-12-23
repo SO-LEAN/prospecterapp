@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Shared\Messaging;
 
 /**
- * Those that succeeded are in their inbox, so another attempt runs only the others (ADR 0243).
+ * The commands that succeeded are in their inbox, so another attempt runs only the others (ADR 0243).
  */
 final class ReactionsFailed extends \RuntimeException
 {
