@@ -13,7 +13,6 @@ type Tab = {
   to: '/' | '/calendar' | '/organizations' | '/contacts'
   label: 'nav.today' | 'nav.agenda' | 'nav.organizations' | 'nav.contacts'
   icon: LucideIcon
-  /** The section's link on my account. The tab shows only while my account carries it, as in the sidebar. */
   link: keyof Account['_links']
 }
 
@@ -30,12 +29,6 @@ const AFTER_THE_NEW_TAB: Tab[] = [
 /** A tab is at least 44 px high, the smallest target a thumb hits without aiming. */
 const TAB = 'flex min-h-14 flex-col items-center justify-center gap-0.5'
 
-/**
- * At the foot of a phone's screen, under the thumb: the four pages a member uses in the field, with « + » between
- * them to create. Each page shows only while my account links its section. The remaining tabs share the width. It
- * stays inside the safe area, above the bar the phone keeps at the bottom of its screen. A wider screen has the
- * sidebar instead.
- */
 export function TabBar() {
   const { t } = useTranslation()
   const account = useQuery(accountQuery())
@@ -71,7 +64,6 @@ export function TabBar() {
   )
 }
 
-/** The gold mark above a tab says its page is the one shown, as in the sidebar. */
 function TabLink({ tab: { to, label, icon: Icon } }: { tab: Tab }) {
   const { t } = useTranslation()
 

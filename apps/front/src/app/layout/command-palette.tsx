@@ -43,19 +43,14 @@ type Page = {
   to: Entry['to'] | '/settings'
   label: Entry['label'] | 'nav.settings'
   icon: LucideIcon
-  /** Offered only when my account carries this link, as in the sidebar. */
+  /** Offered only when my account carries this link. */
   link?: keyof Account['_links']
 }
 
-/** The pages the palette leads to: the sidebar's. */
 const PAGES: Page[] = [...MAIN_ENTRIES, { to: '/settings', label: 'nav.settings', icon: SlidersHorizontal }]
 
 type Props = { open: boolean; onOpenChange: (open: boolean) => void }
 
-/**
- * The ⌘K palette: from any page, it finds an organization, a contact or a page, and goes there. On the active
- * organization or contact, it also starts a gesture: an exchange to note or to plan, or a to-do to note.
- */
 export function CommandPalette({ open, onOpenChange }: Props) {
   const { t } = useTranslation()
   usePaletteShortcut(() => onOpenChange(true))
@@ -94,14 +89,14 @@ export function CommandPalette({ open, onOpenChange }: Props) {
 
 type OnChosen = { onChosen: () => void }
 
-/** Each gesture on the active result, its label and its key, pressed with Alt so that a letter typed in the field stays a letter. */
+/** Pressed with Alt, so that a letter typed in the field stays a letter. */
 const GESTURES = [
   { gesture: 'note', label: 'palette.gestures.note', key: 'L' },
   { gesture: 'plan', label: 'palette.gestures.plan', key: 'P' },
   { gesture: 'toDo', label: 'palette.gestures.toDo', key: 'A' },
 ] as const satisfies { gesture: ResultGesture; label: string; key: string }[]
 
-/** The gesture a key pressed with Alt alone starts, if any. Windows reports AltGr as Ctrl and Alt. */
+/** Windows reports AltGr as Ctrl and Alt. */
 function gestureOf(event: KeyPressed) {
   if (!event.altKey || event.ctrlKey || event.metaKey) return undefined
   return GESTURES.find(({ key }) => key === letterOf(event))?.gesture
@@ -114,18 +109,12 @@ function gestureOf(event: KeyPressed) {
  */
 const COMPOSED_BY_OPTION: Record<string, string> = { '¬': 'L', π: 'P', å: 'A', æ: 'A' }
 
-/** The letter of a key pressed with Alt, or the one Option composed a character with. */
 function letterOf(event: KeyPressed) {
   return /^[a-z]$/i.test(event.key) ? event.key.toUpperCase() : COMPOSED_BY_OPTION[event.key]
 }
 
-/** The gestures, in their order, that a result offers. */
 const theOffered = (offered: Offered) => GESTURES.filter(({ gesture }) => offered[gesture])
 
-/**
- * The two searches the lists run, sent together once the member pauses their typing, then the pages whose names
- * start like the text. What is chosen opens.
- */
 function Search({ onChosen, onGesture }: OnChosen & { onGesture: (started: Started) => void }) {
   const { t } = useTranslation()
   const [text, setText] = useState('')
@@ -181,10 +170,8 @@ function Search({ onChosen, onGesture }: OnChosen & { onGesture: (started: Start
   )
 }
 
-/** A result: an organization or a contact, by its name and its details. */
 type Result = Chosen & { details: (string | null | undefined)[] }
 
-/** The organizations, then the contacts, found once the member typed something. */
 function useFound(q: string): Result[] {
   const { t } = useTranslation()
   const organizations = useInfiniteQuery({ ...organizationSlicesQuery(q), enabled: q !== '' })
@@ -206,7 +193,6 @@ function useFound(q: string): Result[] {
   ]
 }
 
-/** The contacts whose names the search found the organization by, if any. */
 function contactsFoundIn({ contactsFound }: OrganizationInList, t: TFunction) {
   if (contactsFound.length === 0) return undefined
   const names = contactsFound.map(({ firstName, lastName }) =>
@@ -215,14 +201,12 @@ function contactsFoundIn({ contactsFound }: OrganizationInList, t: TFunction) {
   return t('palette.foundByContacts', { count: names.length, names: names.join(', ') })
 }
 
-/** A contact as a result, named `unnamed` when they have no name. */
 function contactFound(contact: ContactInList, unnamed: string): Result {
   return { kind: 'person', id: contact.id, name: fullNameOf(contact) || unnamed, details: detailsOf(contact) }
 }
 
 /**
- * The organizations, then the contacts, that have the number the text looks like, once the API answered. The palette
- * asks only when the contacts list links `recognizeCaller`, which it reads on the list's first slice.
+ * Asked only when the contacts list links `recognizeCaller`, which it reads on the list's first slice.
  */
 function useCaller(q: string): Result[] | undefined {
   const { t } = useTranslation()
@@ -245,8 +229,8 @@ function useCaller(q: string): Result[] | undefined {
 }
 
 /**
- * A contact who has the number. Their organization comes right after their name: it tells who calls, and the active
- * result's gestures would cut it off after a long job.
+ * Their organization comes right after their name: it tells who calls, and the active result's gestures would cut it
+ * off after a long job.
  */
 function callerFound(contact: ContactInList, unnamed: string): Result {
   return { ...contactFound(contact, unnamed), details: [contact.organizations[0]?.name, contact.jobTitle] }
@@ -259,13 +243,11 @@ function looksLikeAPhoneNumber(text: string) {
   return (text.match(/\d/g) ?? []).length >= DIGITS_OF_A_PHONE_NUMBER
 }
 
-/** The value cmdk knows a result by. */
 const cmdkValueOf = ({ kind, id }: Chosen) => `${kind} ${id}`
 
-/** The value cmdk knows a caller by. It differs from the value of the same result found by its name. */
+/** It differs from the value of the same result found by its name. */
 const callerValueOf = (result: Chosen) => `caller ${cmdkValueOf(result)}`
 
-/** The icon of each kind of result. */
 const ICONS = { organization: Building2, person: UserRound } as const satisfies Record<
   Chosen['kind'],
   LucideIcon
@@ -273,7 +255,7 @@ const ICONS = { organization: Building2, person: UserRound } as const satisfies 
 
 type CallerFoundProps = OnChosen & { caller: Result[] | undefined; gesturesOf: (result: Result) => Offered }
 
-/** « Appelant »: who has the number the text looks like. When nobody has it, it offers to note a new contact. */
+/** When nobody has the number, it offers to note a new contact. */
 function CallerFound({ caller, gesturesOf, onChosen }: CallerFoundProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -310,7 +292,6 @@ function CallerFound({ caller, gesturesOf, onChosen }: CallerFoundProps) {
   )
 }
 
-/** Where the card of each kind of result is. */
 const CARDS = {
   organization: (id: string) => ({ to: '/organizations/$organizationId', params: { organizationId: id } }),
   person: (id: string) => ({ to: '/contacts/$contactId', params: { contactId: id } }),
@@ -325,7 +306,6 @@ type FoundInProps = OnChosen & {
   gesturesOf: (result: Result) => Offered
 }
 
-/** The section of the results of one kind, if any. Each one opens its card. */
 function FoundIn({ heading, icon, found, kind, gesturesOf, onChosen }: FoundInProps) {
   const ofItsKind = found.filter((result) => result.kind === kind)
   if (ofItsKind.length === 0) return null
@@ -348,7 +328,6 @@ function FoundIn({ heading, icon, found, kind, gesturesOf, onChosen }: FoundInPr
 
 type ResultItemProps = OnChosen & { result: Result; value: string; icon: LucideIcon; offered: Offered }
 
-/** A result, with the gestures it offers. It opens its card. */
 function ResultItem({ result, value, icon: Icon, offered, onChosen }: ResultItemProps) {
   const navigate = useNavigate()
 
@@ -370,7 +349,6 @@ function ResultItem({ result, value, icon: Icon, offered, onChosen }: ResultItem
 
 type RecentlyViewedProps = OnChosen & { viewed: Result[]; gesturesOf: (result: Result) => Offered }
 
-/** The cards this tab viewed recently, the latest first, each by the name its card shows. */
 function RecentlyViewed({ viewed, gesturesOf, onChosen }: RecentlyViewedProps) {
   const { t } = useTranslation()
   if (viewed.length === 0) return null
@@ -391,10 +369,6 @@ function RecentlyViewed({ viewed, gesturesOf, onChosen }: RecentlyViewedProps) {
   )
 }
 
-/**
- * The cards viewed when the palette opened, each listed once its read returns its name, and whether a read is still
- * pending.
- */
 function useViewed() {
   const { t } = useTranslation()
   const [viewed] = useState(theCardsViewed)
@@ -411,17 +385,15 @@ function useViewed() {
   })
 }
 
-/** A viewed card's read, the one its page makes, narrowed to the name its header shows. */
 function nameRead({ kind, id }: CardViewed, unnamed: string) {
   return kind === 'organization'
     ? { ...organizationQuery(id), select: nameOfTheOrganization }
     : { ...contactQuery(id), select: (contact: Contact) => fullNameOf(contact) || unnamed }
 }
 
-/** The value cmdk knows a card viewed by. It differs from the value of the same result found by its name. */
+/** It differs from the value of the same result found by its name. */
 const recentValueOf = (result: Chosen) => `recent ${cmdkValueOf(result)}`
 
-/** The pages my account reaches whose name has a word starting with the text. */
 function PagesFound({ text, onChosen }: { text: string } & OnChosen) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -452,8 +424,7 @@ function PagesFound({ text, onChosen }: { text: string } & OnChosen) {
 }
 
 /**
- * The gestures of the active result, each with its key. A phone hides them: its keyboard has no Alt key, and they
- * would leave no room for the result.
+ * A phone hides them: its keyboard has no Alt key, and they would leave no room for the result.
  */
 function Gestures({ offered }: { offered: Offered }) {
   const { t } = useTranslation()
@@ -472,13 +443,12 @@ function Gestures({ offered }: { offered: Offered }) {
   )
 }
 
-/** The shortcuts of the offered gestures, as `aria-keyshortcuts` names them, or none. */
 function keyShortcutsOf(offered: Offered) {
   const shortcuts = theOffered(offered).map(({ key }) => `Alt+${key}`)
   return shortcuts.length > 0 ? shortcuts.join(' ') : undefined
 }
 
-/** What was found: its name, then each detail it has, after a middle dot. Its tooltip shows what the line cuts off. */
+/** Its tooltip shows what the line cuts off. */
 function Found({ name, details }: { name: string; details: (string | null | undefined)[] }) {
   const dotted = details
     .filter(Boolean)
@@ -494,22 +464,18 @@ function Found({ name, details }: { name: string; details: (string | null | unde
   )
 }
 
-/** The organization's postal code and city, leaving out whichever it lacks. */
 function placeOf({ postalCode, city }: Partial<Pick<OrganizationSummary, 'postalCode' | 'city'>>) {
   return [postalCode, city].filter(Boolean).join(' ')
 }
 
-/** A contact's job, then the first organization they work for. */
 function detailsOf(contact: ContactInList) {
   return [contact.jobTitle, contact.organizations[0]?.name]
 }
 
-/** A name's words, ready to compare with what the member typed. */
 function wordsOf(name: string) {
   return comparable(name).split(' ')
 }
 
-/** Lower case, without its accents. */
 function comparable(text: string) {
   return text
     .normalize('NFD')
@@ -517,7 +483,7 @@ function comparable(text: string) {
     .toLowerCase()
 }
 
-/** ⌘K, or Ctrl K, opens the palette from anywhere. Listens once and calls the latest `onOpen`. */
+/** Listens once and calls the latest `onOpen`. */
 function usePaletteShortcut(onOpen: () => void) {
   const onOpenNow = useEffectEvent(onOpen)
 

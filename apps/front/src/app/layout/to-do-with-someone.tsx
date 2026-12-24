@@ -9,10 +9,6 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 
 type Props = { open: boolean; onClose: () => void }
 
-/**
- * A to-do noted away from any card: the member first chooses the contact or the organization with the search, then
- * writes the to-do as on that card.
- */
 export function ToDoWithSomeone({ open, onClose }: Props) {
   const { t } = useTranslation()
   const [chosen, setChosen] = useState<Chosen | null>(null)
@@ -37,7 +33,6 @@ export function ToDoWithSomeone({ open, onClose }: Props) {
   )
 }
 
-/** « Ajouter une action », which notes a to-do for the contact or the organization the member chooses first. */
 export function AddAToDo() {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)

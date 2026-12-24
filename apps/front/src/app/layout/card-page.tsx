@@ -5,11 +5,6 @@ import { BrandMark } from './brand'
 
 type Props = { title: string; description: string; brand?: ReactNode; foot?: ReactNode; children?: ReactNode }
 
-/**
- * A page with one card under the brand, outside the application shell: signing in, completing a profile, a booking page.
- * A page given its own brand and foot, such as the logo of the account that invites, shows them in place of Prospecter's
- * brand and copyright.
- */
 export function CardPage({
   title,
   description,

@@ -10,12 +10,11 @@ const SECTIONS: Section[] = [...MAIN_ENTRIES, { to: '/settings', label: 'nav.set
 
 declare module '@tanstack/react-router' {
   interface StaticDataRouteOption {
-    /** A card's name in the breadcrumb, after its section. It reads the name through the card's own query. */
+    /** It reads the name through the card's own query. */
     nameInTheBreadcrumb?: ComponentType
   }
 }
 
-/** A card's name, after its section: the current page, never a link. Nothing while the card's query has no answer. */
 export function CardNameInTheBreadcrumb({ name }: { name: string | undefined }) {
   if (name === undefined) return null
 
@@ -30,9 +29,8 @@ export function CardNameInTheBreadcrumb({ name }: { name: string | undefined }) 
 }
 
 /**
- * Where the page shown sits: its section, a link back to it from a page inside it, then the page's own name when it
- * gives one. The sidebar already names my account, so the breadcrumb starts at the section. On a phone, it keeps only
- * the link back to the section, « ‹ Organisations »: the page's header already names the page.
+ * The sidebar already names my account, so the breadcrumb starts at the section. On a phone, it keeps only the link
+ * back to the section: the page's header already names the page.
  */
 export function Breadcrumb() {
   const { t } = useTranslation()
@@ -95,7 +93,7 @@ function usePathOfTheEntryBefore() {
   return () => pathsByEntry.current.get(location.state.__TSR_index - 1)
 }
 
-/** A click without a modifier key. With one, the browser opens the link in a new tab or window. */
+/** With a modifier key, the browser opens the link in a new tab or window. */
 function isAPlainClick(event: MouseEvent) {
   return !(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
 }

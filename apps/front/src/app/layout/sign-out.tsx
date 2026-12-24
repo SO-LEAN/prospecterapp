@@ -16,10 +16,6 @@ const signOutOf: Record<SignOutScope, () => Promise<void>> = {
   everywhere: () => session.signOutEverywhere(),
 }
 
-/**
- * Signs the member out, forgets what the tab read, the cards it viewed and the member whose place it took, and opens
- * the sign-in screen.
- */
 export function useSignOut(scope: SignOutScope = 'thisApp') {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -42,7 +38,7 @@ export function useSignOutEverywhere() {
   return inAMembersPlace ? () => signTheMemberOut.mutate() : signMeOut
 }
 
-/** Signs out from a page outside the shell, which has no user menu. */
+/** For a page outside the shell, which has no user menu. */
 export function SignOutButton() {
   const { t } = useTranslation()
   const signOut = useSignOut()

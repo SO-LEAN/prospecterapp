@@ -16,19 +16,12 @@ import { KeyTooltip } from '@/shared/ui/key-tooltip'
 
 const PLAN = 'P'
 
-/** « Planifier »'s key, as the help lists it. */
 export const PLANNING_SHORTCUTS: readonly KeyShortcut[] = [{ keys: [PLAN], does: 'plan' }]
 
-/** Reads P, whatever its case, when the page may read it (`readsAPageKey`). */
 function planningOf(event: KeyboardEvent): true | undefined {
   return (readsAPageKey(event) && keyNamed(event.key) === PLAN) || undefined
 }
 
-/**
- * « Planifier », or its key P, which plans an exchange with the contact or the organization the member chooses first,
- * as « Nouveau » does. It sits in a card with keys, my day's agenda, and its tooltip shows P while that card is the
- * active one, where P acts.
- */
 export function PlanAnExchange() {
   const { t } = useTranslation()
   const [planning, setPlanning] = useState(false)
