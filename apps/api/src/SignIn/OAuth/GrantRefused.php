@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\SignIn\OAuth;
 
-/**
- * The facade's token endpoint refuses the AI's request with an RFC 6749 error (5.2).
- */
 final class GrantRefused extends \RuntimeException
 {
     private function __construct(public readonly string $error, string $description, ?\Throwable $previous = null)

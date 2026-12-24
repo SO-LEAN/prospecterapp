@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\SignIn\OAuth;
 
-/**
- * A code's proof key (RFC 7636), S256 only: a verifier and the challenge it answers.
- */
 final readonly class Pkce
 {
     public const string METHOD = 'S256';

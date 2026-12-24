@@ -10,9 +10,8 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * Reads the AIs' Client ID Metadata Documents at the URL that their `client_id` gives (ADR 0157). Anyone may give
- * such a URL. So the reader uses https only, never follows a redirect, waits briefly and reads a small document at
- * most. It never reaches a private network: the injected client refuses one (`NoPrivateNetworkHttpClient`).
+ * Anyone may give a `client_id` URL. So the reader uses https only, never follows a redirect, waits briefly and reads a
+ * small document at most. The injected client refuses a private network (`NoPrivateNetworkHttpClient`, ADR 0157).
  */
 final readonly class ClientMetadataDocuments
 {

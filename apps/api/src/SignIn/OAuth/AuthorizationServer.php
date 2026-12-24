@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\SignIn\OAuth;
 
 /**
- * The API as the authorization server that the AIs see (RFC 8414). It is a facade over Cognito and keeps nothing
- * (ADR 0157). Its endpoints are named after the API's host, as the protected resource names them.
+ * Its endpoints are named after the API's host, as the protected resource names them (ADR 0157).
  */
 final readonly class AuthorizationServer
 {
@@ -30,7 +29,7 @@ final readonly class AuthorizationServer
     }
 
     /**
-     * Where Cognito sends the member back once they are signed in. The AIs' Cognito client declares no other address.
+     * The AIs' Cognito client declares no other address.
      */
     public function callbackEndpoint(): string
     {
