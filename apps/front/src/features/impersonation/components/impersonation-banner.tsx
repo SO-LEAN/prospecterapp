@@ -5,11 +5,6 @@ import { useTranslation } from 'react-i18next'
 import { useImpersonation } from '@/shared/auth/impersonation'
 import { Button } from '@/shared/ui/button'
 
-/**
- * While the super administrator takes a member's place, a pink banner stays above Prospecter, and the shell moves its
- * sticky header and sidebar below it. The banner names the member, and its button leaves their place: what the tab
- * read as the member is forgotten, and the super administrator's mode opens again.
- */
 export function ImpersonationBanner() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()

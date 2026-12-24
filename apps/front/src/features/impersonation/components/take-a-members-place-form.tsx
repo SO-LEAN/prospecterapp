@@ -11,10 +11,6 @@ import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { type MemberLookupValues, memberLookupSchema } from '../schema'
 
-/**
- * Finds the member who signs in with an email, then takes their place: what the tab read as the super administrator is
- * forgotten, and Prospecter opens as the member sees it.
- */
 export function TakeAMembersPlaceForm() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
