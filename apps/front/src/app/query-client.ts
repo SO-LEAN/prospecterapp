@@ -21,7 +21,6 @@ const isShownByItsForm = (error: unknown, mutation: Mutation<unknown, unknown, u
   )
 }
 
-/** A toast shows a mutation's refusal or failure, unless the mutation's form shows it. */
 export function mutationsToastingTheirRefusals() {
   return new MutationCache({
     onError: (error, _variables, _context, mutation) => {
@@ -33,10 +32,7 @@ export function mutationsToastingTheirRefusals() {
   })
 }
 
-/**
- * The server state cache. Its defaults keep the UI fast. Data stays fresh for 30 s, so a mount does not refetch it.
- * The cache keeps data for 5 min after its last use. A window focus refetches it in the background.
- */
+/** Data stays fresh for 30 s, so that a mount does not read it again. */
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
