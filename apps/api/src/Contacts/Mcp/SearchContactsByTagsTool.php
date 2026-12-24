@@ -13,9 +13,6 @@ use App\Tags\Input\ChosenTagsQuery;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 
-/**
- * `GET /api/tagged-contacts`, for an AI (ADR 0163).
- */
 #[Adapts('api_contacts_search_by_tags')]
 final readonly class SearchContactsByTagsTool
 {
