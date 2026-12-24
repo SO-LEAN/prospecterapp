@@ -7,9 +7,7 @@ namespace App\SignIn\Resource;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
 /**
- * The facade's metadata as an authorization server (RFC 8414), with the RFC's field names. The facade offers the
- * authorization code with PKCE S256. It knows the AIs by their Client ID Metadata Document, without any secret of
- * theirs and without registration (ADR 0157).
+ * The field names are RFC 8414's (ADR 0157).
  */
 final readonly class AuthorizationServerMetadataResource
 {

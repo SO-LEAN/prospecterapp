@@ -7,7 +7,7 @@ namespace App\SignIn\Resource;
 use OpenApi\Attributes as OA;
 
 /**
- * A sign-up just made, by its id, which its confirmation names. An email already known gets the same answer.
+ * An email already known gets the same answer, with a fresh id.
  */
 final readonly class SignUpResource
 {
