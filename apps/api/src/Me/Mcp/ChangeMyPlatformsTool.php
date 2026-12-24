@@ -16,9 +16,6 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Accounts\Application\Platforms\ChangeMyPlatforms\ChangeMyPlatforms;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * `PATCH /api/me/platforms`, for an AI (ADR 0163).
- */
 #[Adapts('api_me_change_platforms')]
 final readonly class ChangeMyPlatformsTool
 {

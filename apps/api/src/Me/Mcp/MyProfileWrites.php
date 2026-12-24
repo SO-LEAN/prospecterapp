@@ -12,11 +12,6 @@ use App\Shared\Mcp\ToolInputs;
 use App\Shared\Mcp\ToolResults;
 use Symfony\Component\Clock\ClockInterface;
 
-/**
- * What every tool that writes its member's profile does, as its controller does (ADR 0163). Any member may write
- * their own profile. The tool checks the endpoint's input and dispatches its command. It then returns the member's
- * account as the screen reads it.
- */
 final readonly class MyProfileWrites
 {
     public function __construct(
@@ -59,8 +54,7 @@ final readonly class MyProfileWrites
     }
 
     /**
-     * Returns the member, or refuses them when they may not write their profile. Call it before downloading anything
-     * for the profile.
+     * Call it before downloading anything for the profile.
      */
     public function writable(): User
     {

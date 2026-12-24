@@ -14,7 +14,7 @@ use Prospecter\Core\PersonalData\Application\Person\ChangePersonPicture\ChangePe
 use Symfony\Component\HttpFoundation\File\File;
 
 /**
- * `POST /api/me/picture`, for an AI (ADR 0163). The AI gives the image's web address (ADR 0168).
+ * The AI gives the image's web address (ADR 0168).
  */
 #[Adapts('api_me_change_picture')]
 final readonly class ChangeMyPictureTool
