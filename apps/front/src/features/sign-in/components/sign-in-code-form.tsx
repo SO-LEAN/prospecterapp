@@ -13,11 +13,9 @@ import { Refusal } from './refusal'
 const isWrongCode = (error: unknown) => isUserPoolRefusal(error) && error.code === 'CodeMismatchException'
 
 type Props = {
-  /** Ends the sign-in with the authenticator app's code. */
   onSubmit: (values: SignInCodeValues) => Promise<unknown>
 }
 
-/** Asks a member who turned their authenticator app on for its code, once their password is checked. */
 export function SignInCodeForm({ onSubmit }: Props) {
   const { t } = useTranslation()
   const [refusal, setRefusal] = useState<string | null>(null)

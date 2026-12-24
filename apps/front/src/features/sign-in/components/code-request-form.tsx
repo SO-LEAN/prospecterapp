@@ -10,7 +10,6 @@ import { type CodeRequestValues, codeRequestSchema } from '../schema'
 import { Refusal } from './refusal'
 
 type Props = {
-  /** Asks the user pool to email a code to the member who signs in with this email. The form shows its refusals. */
   onSubmit: (values: CodeRequestValues) => Promise<unknown>
 }
 

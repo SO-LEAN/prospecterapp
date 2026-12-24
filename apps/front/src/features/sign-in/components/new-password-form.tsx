@@ -19,9 +19,7 @@ const isWrongCode = (error: unknown) => isUserPoolRefusal(error) && WRONG_CODE.i
 type Refused = { message: string; offersAnotherCode: boolean }
 
 type Props = {
-  /** Sets the new password with the code the member received. The form shows the user pool's refusals. */
   onSubmit: (values: NewPasswordValues) => Promise<unknown>
-  /** Asks the user pool for another code, when the one entered is wrong or expired. */
   onAnotherCode: () => Promise<unknown>
 }
 

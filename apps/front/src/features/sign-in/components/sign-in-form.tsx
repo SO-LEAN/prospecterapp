@@ -13,7 +13,6 @@ import { Refusal } from './refusal'
 const WRONG_CREDENTIALS = ['NotAuthorizedException', 'UserNotFoundException']
 
 type Props = {
-  /** Signs in. The form shows the user pool's refusals here (wrong credentials, too many attempts). */
   onSubmit: (values: SignInValues) => Promise<unknown>
   /** Why the member signs in again, shown until they try (an expired sign-in). */
   refused?: string
