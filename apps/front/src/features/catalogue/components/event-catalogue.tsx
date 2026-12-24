@@ -26,7 +26,7 @@ const A_SUNDAY = new Date(2026, 10, 29, 9).toISOString()
 
 const STATUSES: ExchangeStatus[] = ['planned', 'done', 'missed', 'cancelled']
 
-/** To check every shared event component by eye, in both themes. No screen links to it. */
+/** It shows every shared event component, to check them by eye in both themes. No screen links to it. */
 export function EventCatalogue() {
   return (
     <div className="space-y-8">

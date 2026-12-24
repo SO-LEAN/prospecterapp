@@ -30,7 +30,10 @@ const ENTRY = cn(
   'after:absolute after:right-0 after:bottom-0 after:left-0 after:h-0.5 after:rounded-full after:bg-super-administrator after:opacity-0 data-[status=active]:after:opacity-100',
 )
 
-/** Apart from Prospecter's shell, under a pink banner, so that nobody takes the mode for an account's screens (ADR 0262). */
+/**
+ * The mode stays apart from Prospecter's shell, under a pink banner, so that nobody takes it for an account's screens
+ * (ADR 0262).
+ */
 export function SuperAdministratorShell({
   offersMembers,
   offersSchoolHolidays,

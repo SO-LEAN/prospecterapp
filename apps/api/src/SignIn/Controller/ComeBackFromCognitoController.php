@@ -15,7 +15,7 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * Public, outside the API's contract (ADR 0157).
+ * The route is public and outside the API's contract (ADR 0157).
  */
 final readonly class ComeBackFromCognitoController
 {
