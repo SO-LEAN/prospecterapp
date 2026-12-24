@@ -8,7 +8,7 @@ use App\SignIn\UserPool;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * The organization signing up, and what its person will sign in with. The core requires the corporate name.
+ * The core requires the corporate name.
  */
 final readonly class SignUpInput
 {
