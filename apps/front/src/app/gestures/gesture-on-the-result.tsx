@@ -10,12 +10,10 @@ import { contactToDosQuery, organizationToDosQuery } from '@/features/to-dos/que
 /** What the member does with a result: note an exchange, plan one, or note a to-do. */
 export type ResultGesture = 'note' | 'plan' | 'toDo'
 
-/** A gesture started on a result, with the result. */
 export type Started = { gesture: ResultGesture; chosen: Chosen }
 
 /**
- * The gestures the result offers: those whose link its timeline and its to-dos carry, which the dialogs read again
- * from the cache.
+ * The dialogs read the result's timeline and to-dos again from the cache.
  */
 export function useGesturesOffered(result: Chosen | null): Offered {
   const id = result?.id ?? ''
@@ -38,10 +36,8 @@ export function useGesturesOffered(result: Chosen | null): Offered {
   }
 }
 
-/** Whether a result offers each gesture. */
 export type Offered = Record<ResultGesture, boolean>
 
-/** What a result that is not active offers. */
 export const NOTHING_OFFERED: Offered = { note: false, plan: false, toDo: false }
 
 type Props = {
@@ -51,10 +47,6 @@ type Props = {
   onCloseAutoFocus?: (event: Event) => void
 }
 
-/**
- * The dialog of a gesture started on a result, its contact or organization already chosen: from the command palette,
- * the « Nouveau » menu or a row of the organizations' list.
- */
 export function GestureOnTheResult({ started, onClose, onCloseAutoFocus }: Props) {
   const toDoFor = started?.gesture === 'toDo' ? started.chosen : null
 
@@ -83,7 +75,6 @@ export function GestureOnTheResult({ started, onClose, onCloseAutoFocus }: Props
 
 type ForAnOrganizationProps = Pick<Props, 'onClose' | 'onCloseAutoFocus'> & { organization: Chosen | null }
 
-/** A to-do for the organization itself, or for one of its contacts, whom it reads once the dialog opens. */
 function ToDoForAnOrganization({ organization, onClose, onCloseAutoFocus }: ForAnOrganizationProps) {
   const contacts = useQuery({
     ...organizationContactsQuery(organization?.id ?? ''),
