@@ -10,13 +10,8 @@ use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
 use Symfony\Contracts\Cache\CacheInterface;
 
 /**
- * The Cognito user pool that the members sign in with (ADR 0052), and its clients. One client is the SPA. Another one
- * is for the AIs, which sign their member in through the API's facade (ADR 0157). The last one signs a person up, and
- * nobody signs in through it. Only the API knows these two clients' secrets. On AWS, the API is given the pool's id and
- * its clients' ids, so a new instance does not look for them. Locally, MiniStack makes random ids: the API finds the
- * pool and its clients by name, and caches their ids. The API reads the secrets from Cognito and caches them. A member
- * is a user named after their member id, who signs in with their alias's email. The group `super_administrators` holds
- * the members who validate the sign-ups (ADR 0262).
+ * On AWS, the pool's id and its clients' ids are given, so a new instance does not look for them. Locally, MiniStack
+ * makes random ids, so they are found by name and cached (ADR 0052).
  */
 final readonly class UserPool
 {
@@ -86,24 +81,18 @@ final readonly class UserPool
     }
 
     /**
-     * The issuer that the pool's tokens name. It is the same locally and on AWS.
+     * The same locally and on AWS.
      */
     public function issuer(): string
     {
         return sprintf('https://cognito-idp.%s.amazonaws.com/%s', $this->region, $this->id());
     }
 
-    /**
-     * Where the public keys that sign the tokens are published (JWKS).
-     */
     public function keysUrl(): string
     {
         return sprintf($this->keysUrl, $this->id());
     }
 
-    /**
-     * Drops the pool and its users, and creates it empty with its client.
-     */
     public function recreate(): void
     {
         $foundId = $this->foundId();

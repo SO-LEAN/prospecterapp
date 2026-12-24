@@ -12,10 +12,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
-/**
- * Refuses a code Cognito emailed like an invalid field: a problem+json 422, named the way a domain refusal would be
- * (ADR 0073).
- */
 #[AsEventListener]
 final readonly class CodeRefusedListener
 {

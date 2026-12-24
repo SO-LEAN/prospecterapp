@@ -9,11 +9,8 @@ use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 
 /**
- * Whether a member signs in with an authenticator app, as Cognito says (ADR 0260). A yes is kept a few minutes, so that
- * a member whose account requires the app costs no call to Cognito on each request. A no is never kept: the member
- * turns the app on on the user pool, and the API learns it at their next request. Turned off through the API, the app
- * is off at once on this instance. Another instance, or the user pool itself, may still read it as on for those few
- * minutes.
+ * A no is never kept, so that a member who just turned the app on is let in at once. Another instance may still read a
+ * turned-off app as on until its yes expires (ADR 0260).
  */
 final readonly class AuthenticatorApps
 {

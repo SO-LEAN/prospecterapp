@@ -12,9 +12,6 @@ use App\SignIn\Resource\SignInLinksResource;
 use App\SignIn\Resource\SignInResource;
 use Symfony\Component\Security\Core\Authorization\Voter\AuthenticatedVoter;
 
-/**
- * Reads what a member signs in with from the user pool, with the changes the member may make to it.
- */
 final readonly class SignInReader
 {
     public function __construct(private Credentials $credentials, private Links $links, private IntentLinks $intentLinks)
@@ -37,7 +34,7 @@ final readonly class SignInReader
     }
 
     /**
-     * A gesture that the member makes as themselves alone: Cognito checks its code with their own access token.
+     * Cognito checks the code with the member's own access token.
      */
     private function themselvesLinkTo(string $route): ?LinkResource
     {
@@ -45,8 +42,7 @@ final readonly class SignInReader
     }
 
     /**
-     * A gesture that recovers a member's sign-in through the API, offered to the super administrator in their place
-     * alone: the member does it on the user pool.
+     * The member themselves does it on the user pool.
      */
     private function recoveryLinkTo(string $route): ?LinkResource
     {

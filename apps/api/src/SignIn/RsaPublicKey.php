@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\SignIn;
 
 /**
- * Turns an RSA public key from a JWKS (its modulus and exponent, base64url) into the PEM that checks a signature. The
- * PEM holds the DER of a SubjectPublicKeyInfo, which OpenSSL cannot build from the two numbers alone.
+ * OpenSSL cannot build a SubjectPublicKeyInfo from a JWKS's modulus and exponent alone, so its DER is written here.
  */
 final class RsaPublicKey
 {

@@ -13,8 +13,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * Finds the member who signs in with a login email. The user pool knows who signs in with it, and Accounts whether
- * that user is a member: a sign-up's user is none, nor is a removed member's.
+ * A sign-up's user is no member, nor is a removed member's.
  */
 final readonly class Members
 {
@@ -25,9 +24,6 @@ final readonly class Members
     ) {
     }
 
-    /**
-     * @return string|null the member's id, or null when no member signs in with this email
-     */
     public function signingInWith(string $loginEmail): ?string
     {
         $user = $this->credentials->memberSigningInWith($loginEmail);

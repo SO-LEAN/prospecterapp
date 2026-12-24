@@ -12,9 +12,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
-/**
- * Refuses a login email that another member signs in with, like an invalid field: a problem+json 422.
- */
 #[AsEventListener]
 final readonly class LoginEmailTakenListener
 {
@@ -22,7 +19,6 @@ final readonly class LoginEmailTakenListener
     {
     }
 
-    /** Named the way a domain refusal would be (ADR 0073). */
     private const string REASON = 'loginEmailTaken';
 
     public function __invoke(ExceptionEvent $event): void
