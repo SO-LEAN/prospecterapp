@@ -11,10 +11,7 @@ const REFUSALS_AT_SIGN_IN = ['signUpRefused', 'memberRemoved']
 const isARefusalAtSignIn = (problem: unknown) =>
   isProblem(problem) && REFUSALS_AT_SIGN_IN.includes(problem.reason ?? '')
 
-/**
- * A person whose sign-up was refused, or a member removed from their account, signs in, and their account answers why.
- * They are signed out and the form tells them. Any other failure to read the account is the signed-in pages' to tell.
- */
+/** Any other failure to read the account is the signed-in pages' to tell. */
 async function unlessMyAccountRefusesMe() {
   const refusal = await fetchClient.GET('/api/me').then(
     ({ error }) => error,
@@ -26,7 +23,6 @@ async function unlessMyAccountRefusesMe() {
   }
 }
 
-/** Sends the credentials to the user pool. The form shows every failure: a refusal (wrong password, too many attempts, a refused sign-up, a removed member), or the user pool out of reach. */
 export function useSignIn() {
   return useMutation({
     mutationFn: async ({ email, password }: SignInValues) => {
@@ -37,7 +33,6 @@ export function useSignIn() {
   })
 }
 
-/** Ends the sign-in with the authenticator app's code. The form shows every failure. */
 export function useSignInWithCode() {
   return useMutation({
     mutationFn: async ({ code }: SignInCodeValues) => {
@@ -55,7 +50,6 @@ const unlessNoMemberSignsInWithIt = (error: unknown) => {
   }
 }
 
-/** Asks the user pool to email a code to the member. The form shows every other failure. */
 export function useRequestPasswordReset() {
   return useMutation({
     mutationFn: ({ email }: CodeRequestValues) =>
@@ -64,7 +58,6 @@ export function useRequestPasswordReset() {
   })
 }
 
-/** Sets the new password with the code the member received, then signs them in with it. The form shows every failure. */
 export function useResetPassword(email: string) {
   return useMutation({
     mutationFn: ({ code, password }: NewPasswordValues) => session.resetPassword(email, code, password),
