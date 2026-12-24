@@ -82,6 +82,26 @@ Fonctionnalité: Rechercher mes organisations par tags
       | Initech |
     Et 1 organisation est trouvée
 
+  Scénario: Une organisation que je ne prospecte plus ne laisse pas de tranche vide
+    Soit les réactions aux gestes n'ont pas encore suivi
+    Quand j'arrête de prospecter "Initech"
+    Et je cherche mes organisations taguées "#ESN" par tranches de 1
+    Alors la liste affiche :
+      | nom  |
+      | ACME |
+    Et 1 organisation est trouvée
+    Et il n'y a pas de suite
+
+  Scénario: Une organisation que je ne prospecte plus n'est plus comptée dans un autre ordre
+    Soit les réactions aux gestes n'ont pas encore suivi
+    Et le suivi des organisations est recalculé
+    Quand j'arrête de prospecter "ACME"
+    Et je cherche mes organisations taguées "#ESN" du dernier échange le plus ancien au plus récent
+    Alors la liste affiche :
+      | nom     |
+      | Initech |
+    Et 1 organisation est trouvée
+
   Scénario: Chaque organisation taguée donne où j'en suis avec elle
     Soit le contact "Nicolas Bonnet" de "ACME"
     Et le suivi des organisations est recalculé
