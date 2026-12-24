@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\SignIn\Command;
 
-/**
- * The member that an administrator registers from the console, as the command's arguments and options describe them.
- */
 final readonly class MemberToRegister
 {
     /**

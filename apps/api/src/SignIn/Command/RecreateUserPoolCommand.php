@@ -11,9 +11,6 @@ use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-/**
- * Recreates the user pool empty, or with the demonstration members on request (`make db`).
- */
 #[AsCommand(name: 'app:user-pool:recreate', description: 'Drop and create the Cognito user pool and its client (destroys the users)')]
 final readonly class RecreateUserPoolCommand
 {

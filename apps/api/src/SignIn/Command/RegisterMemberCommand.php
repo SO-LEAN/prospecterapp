@@ -16,11 +16,6 @@ use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-/**
- * An administrator registers a colleague from the console, with their password. The team page invites one without a
- * password (ADR 0075). The command registers what they sign in with, then the member (the core). Their profile starts
- * with their login email, and they fill in the rest once signed in.
- */
 #[AsCommand(name: 'app:member:register', description: 'Register a member, who signs in with the given email, in an administrator\'s account')]
 final readonly class RegisterMemberCommand
 {
