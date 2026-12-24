@@ -7,9 +7,8 @@ namespace App\SignIn\OAuth;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * The MCP server as the AIs know it (RFC 9728). It gives the server's address exactly as the member types it in their
- * AI, and the server that signs them in (the API itself). The addresses use the API's host, without the port that a
- * worktree serves its stack on.
+ * The addresses use the API's host, without the port that a worktree serves its stack on: the member types them so in
+ * their AI.
  */
 final readonly class ProtectedResource
 {

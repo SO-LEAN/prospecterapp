@@ -7,10 +7,6 @@ namespace App\SignIn\OAuth;
 use App\SignIn\UserPool;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-/**
- * Cognito's sign-in page (its managed login, on the pool's domain; MiniStack locally) for the AIs' client. It uses the
- * authorization code with the API's own PKCE (ADR 0157).
- */
 final readonly class CognitoSignIn
 {
     public function __construct(
@@ -21,9 +17,6 @@ final readonly class CognitoSignIn
     ) {
     }
 
-    /**
-     * The page that the member's browser goes to. Cognito gives back the state with its code.
-     */
     public function pageFor(string $state, string $codeChallenge): string
     {
         return $this->signInUrl.'/oauth2/authorize?'.http_build_query([

@@ -9,9 +9,6 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 
-/**
- * Answers a grant that the facade refuses as RFC 6749 says (5.2), in the shape that every OAuth client reads.
- */
 #[AsEventListener]
 final readonly class GrantRefusedListener
 {
