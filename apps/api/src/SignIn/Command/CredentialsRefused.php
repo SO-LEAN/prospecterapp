@@ -6,9 +6,6 @@ namespace App\SignIn\Command;
 
 use Symfony\Component\Console\Command\Command;
 
-/**
- * Refuses the credentials of a new member. The command's exit status tells how they were refused.
- */
 final class CredentialsRefused extends \RuntimeException
 {
     private function __construct(string $message, public readonly int $exitStatus)

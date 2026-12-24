@@ -8,9 +8,6 @@ use Prospecter\Core\SharedKernel\Application\Exception\UseCaseRefused;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-/**
- * A console command that registers someone tells why it was refused, and exits with the matching status.
- */
 trait TellsTheRefusal
 {
     private static function refused(CredentialsRefused|UseCaseRefused $refusal, SymfonyStyle $io): int

@@ -16,11 +16,6 @@ use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-/**
- * Opens an installation's first account, and any account until the members can open theirs. The command registers what
- * the founder signs in with, then opens the account with its founder (the core). The founder's profile starts with their
- * login email, and they fill in the rest once signed in.
- */
 #[AsCommand(name: 'app:account:open', description: 'Open an organization\'s account, whose founder signs in with the given email')]
 final readonly class OpenAccountCommand
 {

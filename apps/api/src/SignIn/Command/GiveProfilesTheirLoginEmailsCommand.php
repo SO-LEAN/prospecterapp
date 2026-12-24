@@ -13,9 +13,8 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Gives every member's profile without an email the email the member signs in with. The members registered before a
- * profile started with it have none (ADR 0032, amended). Run it once on an instance, after the deployment; run again,
- * it changes nothing.
+ * The members registered before a profile started with the login email have none (ADR 0032, amended). Run again, it
+ * changes nothing.
  */
 #[AsCommand(name: 'app:profiles:give-login-emails', description: 'Give every member\'s profile the email the member signs in with, in place of any other one')]
 final readonly class GiveProfilesTheirLoginEmailsCommand

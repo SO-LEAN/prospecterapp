@@ -8,10 +8,6 @@ use App\SignIn\Credentials;
 use App\SignIn\UserPool;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-/**
- * What a new member signs in with, as the console commands take it: a login email that nobody else signs in with,
- * and a long enough password. The command asks for the password without echo when it is not given.
- */
 final readonly class NewCredentials
 {
     public function __construct(private Credentials $credentials)
