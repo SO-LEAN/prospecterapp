@@ -26,10 +26,7 @@ const A_SUNDAY = new Date(2026, 10, 29, 9).toISOString()
 
 const STATUSES: ExchangeStatus[] = ['planned', 'done', 'missed', 'cancelled']
 
-/**
- * Every shared event component in every state, to check them by eye in both themes: each channel in each status,
- * the type tiles, the to-dos and the markers. No screen links to it.
- */
+/** To check every shared event component by eye, in both themes. No screen links to it. */
 export function EventCatalogue() {
   return (
     <div className="space-y-8">
