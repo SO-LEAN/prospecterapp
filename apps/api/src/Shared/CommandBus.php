@@ -14,10 +14,9 @@ use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
- * Sends a core command to its handler, synchronously. The bus throws a core refusal back unchanged, so the API
- * translates it like any other refusal (404, 409, 422). A transaction can cancel an addition because the data it read
- * changed in the meantime. The bus then runs the command again on the new data, three times at most, after a short
- * random wait (ADR 0181). A command that carries the revision its client read applies to that revision only (ADR 0187).
+ * A core refusal is thrown back unchanged, so that the API translates it like any other. A transaction cancels an
+ * addition whose data changed since it was read: the addition then runs again on the new data (ADR 0181). A command
+ * given the revision its client read applies to that revision only (ADR 0187).
  */
 final readonly class CommandBus
 {
