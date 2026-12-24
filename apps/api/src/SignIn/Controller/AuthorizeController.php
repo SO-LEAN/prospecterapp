@@ -18,10 +18,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * Public, outside the API and its contract. An AI asks to sign its member in (RFC 6749, ADR 0157). It only
- * redirects, once the AI's metadata document confirms the address it asks to be sent back to. The member's browser
- * then goes to Cognito's sign-in page, with the AI's request sealed as its state. Or it goes back to the AI with what
- * the AI got wrong.
+ * Public, outside the API's contract (ADR 0157).
  */
 final readonly class AuthorizeController
 {
@@ -45,8 +42,6 @@ final readonly class AuthorizeController
     }
 
     /**
-     * What the AI got wrong in its request, as RFC 6749 names it, or null.
-     *
      * @param InputBag<string> $query
      *
      * @return array{string, string}|null

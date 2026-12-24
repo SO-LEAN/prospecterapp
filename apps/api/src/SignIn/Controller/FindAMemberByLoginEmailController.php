@@ -25,7 +25,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(User::SUPER_ADMIN)]
 final readonly class FindAMemberByLoginEmailController
 {
-    /** Named the way a domain refusal would be (ADR 0073). */
     private const string UNKNOWN = 'unknownLoginEmail';
 
     public function __construct(private Members $members, private Links $links, private JsonResponses $jsonResponses)

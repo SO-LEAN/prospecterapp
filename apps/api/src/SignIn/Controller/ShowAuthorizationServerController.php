@@ -11,8 +11,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * Public, outside the API and its contract. It tells how an AI signs its member in through the facade over Cognito
- * (RFC 8414).
+ * Public, outside the API's contract (ADR 0157).
  */
 final readonly class ShowAuthorizationServerController
 {

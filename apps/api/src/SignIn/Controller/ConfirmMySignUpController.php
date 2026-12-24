@@ -17,10 +17,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 
-/**
- * The person confirms their email with the code Cognito sent, without signing in. The firewall lets every call
- * through.
- */
 #[OA\Tag('Sign-in')]
 final readonly class ConfirmMySignUpController
 {

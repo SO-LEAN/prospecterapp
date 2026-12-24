@@ -22,10 +22,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-/**
- * A member asks to sign in with another email (ADR 0032). Cognito emails a code to it, and the member signs in with
- * their current email until they give the code.
- */
 #[OA\Tag('Sign-in')]
 #[IsGranted('ROLE_USER')]
 #[IsGranted(MemberThemselvesVoter::THEMSELVES)]

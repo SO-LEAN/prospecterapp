@@ -15,10 +15,7 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * Public, outside the API and its contract. Cognito sends the member back here once they are signed in (ADR 0157).
- * It only redirects to the AI, and gives back the AI's state. When the member signed in, the code it gives is the
- * AI's request and Cognito's code sealed together. Otherwise, it gives Cognito's error. A state that the facade did
- * not seal leads nowhere.
+ * Public, outside the API's contract (ADR 0157).
  */
 final readonly class ComeBackFromCognitoController
 {

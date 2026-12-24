@@ -24,10 +24,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-/**
- * The member gives the code Cognito emailed to their new email (ADR 0032). Cognito checks it with the member's own
- * access token, then the member signs in with the new email, and their profile takes it.
- */
 #[OA\Tag('Sign-in')]
 #[IsGranted('ROLE_USER')]
 #[IsGranted(MemberThemselvesVoter::THEMSELVES)]
