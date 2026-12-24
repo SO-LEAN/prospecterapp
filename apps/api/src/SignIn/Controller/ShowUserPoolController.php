@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * Public: the SPA calls it before anyone signs in.
+ * Public: it is read before anyone signs in.
  */
 #[OA\Tag('Sign-in')]
 final readonly class ShowUserPoolController

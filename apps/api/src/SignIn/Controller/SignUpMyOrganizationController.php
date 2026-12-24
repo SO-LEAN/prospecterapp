@@ -22,9 +22,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 
-/**
- * Anyone signs their organization up without signing in. The firewall lets every call through.
- */
 #[OA\Tag('Sign-in')]
 final readonly class SignUpMyOrganizationController
 {
@@ -62,9 +59,6 @@ final readonly class SignUpMyOrganizationController
         return $id;
     }
 
-    /**
-     * The person whose sign-up was refused signs up again under the same sign-up (ADR 0262).
-     */
     private function signUpAgain(string $refused, SignUpInput $input): string
     {
         $this->commandBus->dispatch(new SignUpAgain(id: $refused, corporateName: $input->corporateName, form: $input->form, executedAt: $this->clock->now()));
