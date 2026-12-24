@@ -10,9 +10,6 @@ use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonContactDetails\ChangePersonContactDetails;
 
-/**
- * `PATCH /api/me/contact-details`, for an AI (ADR 0163).
- */
 #[Adapts('api_me_change_contact_details')]
 final readonly class ChangeMyContactDetailsTool
 {

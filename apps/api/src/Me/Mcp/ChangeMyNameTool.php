@@ -10,9 +10,6 @@ use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\PersonalData\Application\Person\RenamePerson\RenamePerson;
 
-/**
- * `PATCH /api/me/name`, for an AI (ADR 0163).
- */
 #[Adapts('api_me_change_name')]
 final readonly class ChangeMyNameTool
 {

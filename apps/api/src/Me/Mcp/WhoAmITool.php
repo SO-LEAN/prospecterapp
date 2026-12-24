@@ -13,8 +13,7 @@ use Mcp\Server\Capability\Attribute\McpTool;
 use Symfony\Bundle\SecurityBundle\Security;
 
 /**
- * Tells whom the AI serves: the member that its access token names, and their account, as `/api/me` reads them. It
- * also tells the member's right to the personal data. The AI has the same right as the member (ADR 0156).
+ * The AI has the same right to the personal data as its member (ADR 0156).
  */
 final readonly class WhoAmITool
 {
