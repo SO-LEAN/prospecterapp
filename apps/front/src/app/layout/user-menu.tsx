@@ -28,7 +28,6 @@ const themes = [
   { value: 'system', icon: Monitor },
 ] as const
 
-/** My avatar at the foot of the sidebar, and its menu: my settings, the theme, the architecture, the sign-out. */
 export function UserMenu({ collapsed }: { collapsed: boolean }) {
   const { t } = useTranslation()
   const { data: account, isPending } = useQuery(accountQuery())

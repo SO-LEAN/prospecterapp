@@ -17,7 +17,6 @@ import { ToDoWithSomeone } from './to-do-with-someone'
 
 type Opened = { open: boolean; onOpenChange: (open: boolean) => void }
 
-/** « Nouveau », at the top of every page. The shell opens it on its shortcut too. */
 export function NewMenu(opened: Opened) {
   const { t } = useTranslation()
 
@@ -36,16 +35,12 @@ export function NewMenu(opened: Opened) {
 }
 
 type Props = Partial<Opened> & {
-  /** The button that opens the menu. */
   trigger: ReactElement
   align: 'center' | 'end'
 }
 
 /**
- * The creation forms that exist, behind « Nouveau » and the tab bar's « + ». To note or plan an exchange, or to note
- * a to-do, the member first chooses the contact or the organization with the search. Each creation follows my
- * account's link: `collect`, `startProspecting`, `prepare` (ADR 0250). The shell shows once my account is read, so the
- * menu knows its entries before it opens.
+ * The shell shows once my account is read, so the menu knows its entries before it opens (ADR 0250).
  */
 export function CreationMenu({ trigger, align, open, onOpenChange }: Props) {
   const { t } = useTranslation()

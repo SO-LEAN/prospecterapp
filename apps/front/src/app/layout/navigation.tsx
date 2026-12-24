@@ -41,9 +41,8 @@ type Item = {
     | 'nav.campaigns'
   icon: LucideIcon
   exact?: boolean
-  /** What waits for me there, as a badge beside the link. It shows nothing when nothing waits. */
   badge?: ComponentType<{ className?: string }>
-  /** The section's link on my account. The entry shows only while my account carries it: the API says what I may reach. */
+  /** The entry shows only while my account carries it: the API says what I may reach. */
   link: keyof Account['_links']
 }
 
@@ -57,12 +56,10 @@ export const MAIN_ENTRIES: Item[] = [
   { to: '/campaigns', label: 'nav.campaigns', icon: Megaphone, link: 'campaigns' },
 ]
 
-/** Whether my account reaches an entry: it carries the entry's link, when the entry has one. */
 export function reaches(account: Account | undefined, { link }: { link?: keyof Account['_links'] }) {
   return !link || account?._links[link] !== undefined
 }
 
-/** An entry of the ink sidebar. The gold mark at its left says the page is the one shown. */
 const ENTRY = cn(
   'group relative flex h-9 items-center gap-3 rounded-lg px-2.5 font-medium text-sidebar-muted-foreground text-sm transition-colors',
   'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
@@ -72,10 +69,6 @@ const ENTRY = cn(
 
 type Props = { collapsed?: boolean; onNavigate?: () => void; onSearch: () => void }
 
-/**
- * My account, the palette's entry, the main links, then the settings and my avatar: the desktop sidebar and the
- * mobile sheet.
- */
 export function Navigation({ collapsed = false, onNavigate, onSearch }: Props) {
   const { t } = useTranslation()
   const toggleSidebar = usePreferences((state) => state.toggleSidebar)
@@ -161,10 +154,6 @@ export function Navigation({ collapsed = false, onNavigate, onSearch }: Props) {
 /** The folded sidebar is 64 px wide, so 40 px fit inside its padding. A wide logo narrows to that width. */
 const FOLDED_LOGO_WIDTH = 'max-w-10'
 
-/**
- * My account at the sidebar's top. It anchors the account's space: its logo, which leads to « Aujourd’hui », then its
- * name.
- */
 function MyAccount({
   account,
   collapsed,
@@ -186,7 +175,7 @@ function MyAccount({
   )
 }
 
-/** My prospecting platforms, each opening in a new tab. A member without any sees nothing, nor when they fail to load. */
+/** Nothing shows when they fail to load. */
 function MyPlatforms({ collapsed }: { collapsed: boolean }) {
   const { t } = useTranslation()
   const { data } = useQuery({ ...myPlatformsQuery(), retry: false })
@@ -222,7 +211,6 @@ function MyPlatforms({ collapsed }: { collapsed: boolean }) {
   )
 }
 
-/** A folded entry shows its icon only: a tooltip names it. */
 function Explained({
   collapsed,
   label,

@@ -24,17 +24,13 @@ const SCHOOL_HOLIDAYS = {
   label: 'superAdministrator.schoolHolidays.title',
 } as const
 
-/** An entry of the mode's menu. The pink mark under it says the page is the one shown. */
 const ENTRY = cn(
   'relative flex h-10 items-center px-1 font-medium text-muted-foreground text-sm transition-colors hover:text-foreground',
   'data-[status=active]:text-foreground',
   'after:absolute after:right-0 after:bottom-0 after:left-0 after:h-0.5 after:rounded-full after:bg-super-administrator after:opacity-0 data-[status=active]:after:opacity-100',
 )
 
-/**
- * The super administrator's mode (ADR 0262), apart from Prospecter's shell: a pink banner, so that nobody takes it for
- * an account's screens, its own menu, and the way back to Prospecter.
- */
+/** Apart from Prospecter's shell, under a pink banner, so that nobody takes the mode for an account's screens (ADR 0262). */
 export function SuperAdministratorShell({
   offersMembers,
   offersSchoolHolidays,
@@ -88,10 +84,6 @@ export function SuperAdministratorShell({
   )
 }
 
-/**
- * The way into the mode, beside « Nouveau », shown only while my account leads me to the sign-ups. A bubble counts the
- * sign-ups awaiting validation.
- */
 export function SuperAdministratorModeButton() {
   const { t } = useTranslation()
   const { data: account } = useQuery(accountQuery())
