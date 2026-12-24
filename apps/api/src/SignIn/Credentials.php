@@ -8,16 +8,10 @@ use App\Shared\Typed;
 use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
 use Aws\CognitoIdentityProvider\Exception\CognitoIdentityProviderException;
 
-/**
- * What a member signs in with, which Cognito keeps (ADR 0032, 0052): a login email and a password. The login email is
- * unique on the platform, and distinct from the contact email in the member's profile. The Cognito user's name is the
- * member id.
- */
 final readonly class Credentials
 {
     private const string USER_NOT_FOUND = 'UserNotFoundException';
 
-    /** The factor an authenticator app gives, as the user pool names it. */
     private const string AUTHENTICATOR_APP = 'SOFTWARE_TOKEN_MFA';
 
     public function __construct(private CognitoIdentityProviderClient $cognito, private UserPool $pool)
@@ -37,8 +31,8 @@ final readonly class Credentials
     }
 
     /**
-     * The invited member will sign in with this email. Cognito resets only a confirmed user's password, so the user
-     * gets a password that nobody knows until `sendTheInvitation()`. Nothing is emailed yet.
+     * Cognito resets only a confirmed user's password, so the user gets a password that nobody knows until
+     * `sendTheInvitation()`. Nothing is emailed yet.
      *
      * @throws LoginEmailTaken
      */
@@ -48,25 +42,20 @@ final readonly class Credentials
     }
 
     /**
-     * Cognito emails the invited member a code to choose their password, as for a forgotten one.
+     * Cognito emails the member a code to choose their password, as for a forgotten one.
      */
     public function sendTheInvitation(string $memberId): void
     {
         $this->cognito->adminResetUserPassword(['UserPoolId' => $this->pool->id(), 'Username' => $memberId]);
     }
 
-    /**
-     * Withdraws the credentials of a member whom the core refused to register: nobody signs in as that member.
-     */
     public function withdraw(string $memberId): void
     {
         $this->cognito->adminDeleteUser(['UserPoolId' => $this->pool->id(), 'Username' => $memberId]);
     }
 
     /**
-     * A removed member is signed out everywhere, so that they get no new token. Their user stays enabled: once they
-     * sign in with their password, the API tells them their access was removed. The user keeps their email, so that the
-     * member can be invited back with it (ADR 0075).
+     * The user stays enabled and keeps their email, so that the member can be invited back with it (ADR 0075).
      */
     public function revoke(string $memberId): void
     {
@@ -74,8 +63,7 @@ final readonly class Credentials
     }
 
     /**
-     * The member signs in again, once invited back: a no-op for a newcomer, and for a member removed since their user
-     * stays enabled. A member removed before that change still has a disabled user (ADR 0075).
+     * A member removed before ADR 0075's amendment still has a disabled user.
      */
     public function letSignInAgain(string $memberId): void
     {
@@ -89,9 +77,6 @@ final readonly class Credentials
         return Typed::string(array_column(Typed::array($attributes), 'Value', 'Name')['email']);
     }
 
-    /**
-     * The app is off while the member has no credentials yet.
-     */
     public function authenticatorAppIsOn(string $memberId): bool
     {
         try {
@@ -103,9 +88,6 @@ final readonly class Credentials
         return in_array(self::AUTHENTICATOR_APP, Typed::strings($factors), true);
     }
 
-    /**
-     * None while the member has no credentials yet.
-     */
     public function loginEmailIfAnyOf(string $memberId): ?string
     {
         try {
@@ -130,8 +112,7 @@ final readonly class Credentials
     }
 
     /**
-     * Cognito keeps the new email pending and emails it a code. The member signs in with their current email until they
-     * verify the new one.
+     * The pool keeps the new email pending until its code is verified.
      */
     public function requestEmailChange(string $memberId, string $newEmail): void
     {
@@ -139,9 +120,6 @@ final readonly class Credentials
     }
 
     /**
-     * Cognito checks the code it emailed to the new email, with the member's own access token, then the member signs in
-     * with the new email.
-     *
      * @throws CodeRefused for a wrong code, or one that expired or that nobody asked for
      */
     public function confirmEmailChange(string $accessToken, string $code): void
@@ -168,7 +146,7 @@ final readonly class Credentials
     }
 
     /**
-     * Revokes every refresh token of the member, their AIs' included. Their access tokens stay valid until they expire.
+     * Their AIs' refresh tokens are revoked too. Their access tokens stay valid until they expire.
      */
     public function signOutEverywhere(string $memberId): void
     {
@@ -181,7 +159,7 @@ final readonly class Credentials
     }
 
     /**
-     * Checks the email before writing. As a safety net, Cognito also refuses a second holder of a verified alias.
+     * Cognito also refuses a second holder of a verified alias, but MiniStack does not.
      *
      * @throws LoginEmailTaken
      */

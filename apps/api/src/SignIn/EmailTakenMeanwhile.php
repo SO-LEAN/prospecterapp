@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\SignIn;
 
 /**
- * Another user confirmed the sign-up's email before this one: the sign-up stays unconfirmed. The caller answers as for
- * a confirmed sign-up, so that nobody learns who holds the email (ADR 0262).
+ * It is answered as a confirmed sign-up, so that nobody learns who holds the email (ADR 0262).
  */
 final class EmailTakenMeanwhile extends \RuntimeException
 {

@@ -9,8 +9,7 @@ use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Who signs in with an email, as Cognito keeps it: the user named by their member id, a disabled one included (ADR
- * 0032, 0075).
+ * A disabled user still holds their email (ADR 0075).
  */
 final readonly class CognitoLoginEmailHolders implements LoginEmailHolders
 {

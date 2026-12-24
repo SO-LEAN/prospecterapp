@@ -9,8 +9,7 @@ use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * The public keys that sign the user pool's tokens, read from its JWKS and cached. When a token names an unknown key,
- * they are read again once (Cognito rotated its keys).
+ * An unknown key is read again once: Cognito may have rotated its keys.
  */
 final readonly class SigningKeys
 {
