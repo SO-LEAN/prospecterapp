@@ -108,3 +108,11 @@ The maintainer amends this record again on SO-LEAN/prospecterapp-backlog#648, fo
 - `ListOrganizationContacts` and `ViewWhatIsToProcess` no longer ask PersonalData whether a contact is still known: `KnownContacts` keeps only `isAContactOf`, which decides for `AddContact`. Prospecting forgets a contact on PersonalData's `ContactForgotten`: `DetachForgottenContact` already detached them from their organizations, and `ForgetContactToAttach` now removes a contact to attach. During the delay, `OrganizationContactsComposition` and `AgendaComposition` leave out a contact without a card.
 - `ProposeOrganizationToAttach` keeps `ContactEmailRetriever`: the e-mail decides which organization is proposed, and the port refuses a contact the member does not read in clear.
 - Implemented by: `docs/architecture/core.md`, `api.md`, `contexts.md`, `persistence.md`, `tests.md`, `docs/domain/prospecting.md`.
+
+## Amendment of 2026-12-24, Campaigns
+
+The maintainer amends this record again on SO-LEAN/prospecterapp-backlog#671, for the search of the organizations by tags.
+
+- Campaigns' `WhichOrganizationsCarryTheseTags` no longer asks Prospecting which organizations the account still prospects. It gives every organization of the account that carries the chosen tags. `TaggableHolders::prospectedAmong` is gone. The port `TaggableOrganizations` stays for the commands `PutTags` and `TakeOffTag`, which refuse an organization the account does not prospect.
+- `SearchProspectedOrganizations` first leaves out the given organizations (`organizationIds`) the account no longer prospects, from its own data. It then filters, orders, slices and counts the others, so its slices stay full and its total right, even before Campaigns forgets the tags of an organization no longer prospected. `TaggedOrganizationsComposition` does not change.
+- Implemented by: `docs/architecture/core.md`, `api.md`, `contexts.md`, `persistence.md`, `tests.md`, `docs/domain/campaigns.md`, `docs/domain/prospecting.md`.
