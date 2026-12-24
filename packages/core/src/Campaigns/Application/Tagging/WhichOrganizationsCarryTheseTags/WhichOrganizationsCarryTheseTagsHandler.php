@@ -9,38 +9,21 @@ use Prospecter\Core\Campaigns\Application\Port\TaggedOrganizationsRetriever;
 use Prospecter\Core\Campaigns\Contract\Service\WhichOrganizationsCarryTheseTags\WhichOrganizationsCarryTheseTags;
 use Prospecter\Core\Campaigns\Contract\Service\WhichOrganizationsCarryTheseTags\WhichOrganizationsCarryTheseTagsOutput;
 use Prospecter\Core\Campaigns\Contract\Service\WhichOrganizationsCarryTheseTags\WhichOrganizationsCarryTheseTagsService;
-use Prospecter\Core\Campaigns\Domain\Model\OrganizationId;
 use Prospecter\Core\Campaigns\Domain\Model\TagSelection;
-use Prospecter\Core\Campaigns\Domain\Service\TaggableHolders;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 final readonly class WhichOrganizationsCarryTheseTagsHandler implements QueryHandler, WhichOrganizationsCarryTheseTagsService
 {
-    public function __construct(
-        private TaggedOrganizationsRetriever $taggedOrganizationsRetriever,
-        private TaggableHolders $holders,
-    ) {
+    public function __construct(private TaggedOrganizationsRetriever $taggedOrganizationsRetriever)
+    {
     }
 
     public function __invoke(WhichOrganizationsCarryTheseTags $query, WhichOrganizationsCarryTheseTagsOutput $output): void
     {
         $selection = TagSelection::of($query->tags);
-        $accountId = new AccountId($query->accountId);
-        $carrying = array_filter($this->taggedOrganizationsRetriever->sourcesOfEveryOrganization($accountId), static fn (OrganizationTagSources $organization): bool => $selection->isAllAmong($organization->carried()));
+        $carrying = array_filter($this->taggedOrganizationsRetriever->sourcesOfEveryOrganization(new AccountId($query->accountId)), static fn (OrganizationTagSources $organization): bool => $selection->isAllAmong($organization->carried()));
 
-        $output->present($this->stillProspected(array_column($carrying, 'organizationId'), $accountId));
-    }
-
-    /**
-     * @param list<string> $organizationIds
-     *
-     * @return list<string>
-     */
-    private function stillProspected(array $organizationIds, AccountId $accountId): array
-    {
-        $prospected = $this->holders->prospectedAmong($accountId, array_map(static fn (string $id): OrganizationId => new OrganizationId($id), $organizationIds));
-
-        return array_map(static fn (OrganizationId $organization): string => $organization->value, $prospected);
+        $output->present(array_column($carrying, 'organizationId'));
     }
 }

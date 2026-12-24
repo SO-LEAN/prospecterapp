@@ -1384,7 +1384,7 @@ final class Application
     {
         $kept = new KeptOrganizationPage();
 
-        return $this->ask(new SearchProspectedOrganizationsHandler($this->foundOrganizationRetriever, $this->foundOrganizationRetriever, $this->followUps, $this->prospectors, new InMemoryOrganizationOfContactRetriever($this->database)), $query, $kept) ? $kept->page : null;
+        return $this->ask(new SearchProspectedOrganizationsHandler($this->foundOrganizationRetriever, $this->foundOrganizationRetriever, $this->followUps, $this->prospectors, new InMemoryOrganizationOfContactRetriever($this->database), new InMemoryOrganizationAccountRetriever($this->database)), $query, $kept) ? $kept->page : null;
     }
 
     public function viewWhoToFollowUp(ViewWhoToFollowUp $query): ?AccountFollowUps
@@ -2498,7 +2498,7 @@ final class Application
     {
         $kept = new KeptOrganizationsCarryingTags();
 
-        return $this->ask(new WhichOrganizationsCarryTheseTagsHandler($this->taggedOrganizationsRetriever, $this->taggableHolders), $query, $kept) ? $kept->organizationIds : null;
+        return $this->ask(new WhichOrganizationsCarryTheseTagsHandler($this->taggedOrganizationsRetriever), $query, $kept) ? $kept->organizationIds : null;
     }
 
     /**
