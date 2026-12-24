@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations;
 
 use Prospecter\Core\Prospecting\Application\Port\FoundOrganizationRetriever;
+use Prospecter\Core\Prospecting\Application\Port\OrganizationAccountRetriever;
 use Prospecter\Core\Prospecting\Application\Port\OrganizationOfContactRetriever;
 use Prospecter\Core\Prospecting\Application\Port\OrganizationSummaryRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
@@ -28,6 +29,7 @@ final readonly class SearchProspectedOrganizationsHandler implements QueryHandle
         private FollowUpRepository $followUps,
         private Prospectors $prospectors,
         private OrganizationOfContactRetriever $organizationOfContactRetriever,
+        private OrganizationAccountRetriever $organizationAccountRetriever,
     ) {
     }
 
@@ -37,7 +39,7 @@ final readonly class SearchProspectedOrganizationsHandler implements QueryHandle
         $search = SearchKey::of($query->query);
         $order = OrganizationOrder::from($query->order);
         $contactsFound = null === $search ? [] : $this->contactsFoundByOrganization($accountId, $query->personIds);
-        $given = null === $query->organizationIds ? null : array_map(static fn (string $id): OrganizationId => new OrganizationId($id), $query->organizationIds);
+        $given = null === $query->organizationIds ? null : $this->stillProspected($accountId, $query->organizationIds);
         $found = $given ?? (null === $search ? null : $this->idsFoundBy($accountId, $search, array_keys($contactsFound)));
 
         if (OrganizationOrder::Newest === $order && !$query->withoutNextStep && [] === $query->statuses && [] === $query->temperatures) {
@@ -52,6 +54,18 @@ final readonly class SearchProspectedOrganizationsHandler implements QueryHandle
 
         $page = null === $given ? $page : $page->counted(count($kept ?? []));
         $output->present($page->with(self::withContactsFound($this->followedUp($page->organizations, $followUps, $query->asOf), $contactsFound)));
+    }
+
+    /**
+     * @param list<string> $organizationIds
+     *
+     * @return list<OrganizationId>
+     */
+    private function stillProspected(AccountId $accountId, array $organizationIds): array
+    {
+        $organizations = $this->organizationAccountRetriever->ofIds(array_map(static fn (string $id): OrganizationId => new OrganizationId($id), $organizationIds));
+
+        return array_map(static fn (string $id): OrganizationId => new OrganizationId($id), $organizations->prospectedBy($accountId));
     }
 
     /**
