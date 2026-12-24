@@ -7,8 +7,7 @@ namespace App\SignIn\OAuth;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * The addresses use the API's host, without the port that a worktree serves its stack on: the member types them so in
- * their AI.
+ * The addresses use the API's host without a worktree's port, because the member types them that way in their AI.
  */
 final readonly class ProtectedResource
 {

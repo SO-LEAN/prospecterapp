@@ -13,7 +13,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * A sign-up's user is no member, nor is a removed member's.
+ * Neither a sign-up's user nor a removed member's user is a member.
  */
 final readonly class Members
 {

@@ -11,7 +11,7 @@ const REFUSALS_AT_SIGN_IN = ['signUpRefused', 'memberRemoved']
 const isARefusalAtSignIn = (problem: unknown) =>
   isProblem(problem) && REFUSALS_AT_SIGN_IN.includes(problem.reason ?? '')
 
-/** Any other failure to read the account is the signed-in pages' to tell. */
+/** The signed-in pages tell any other failure to read the account. */
 async function unlessMyAccountRefusesMe() {
   const refusal = await fetchClient.GET('/api/me').then(
     ({ error }) => error,

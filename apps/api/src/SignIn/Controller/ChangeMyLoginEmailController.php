@@ -24,7 +24,8 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * Without a code: the member may no longer read their old email (ADR 0032, 0262).
+ * The super administrator changes the email without a code, because the member may no longer read their old one
+ * (ADR 0032, 0262).
  */
 #[OA\Tag('Sign-in')]
 #[IsGranted(AuthenticatedVoter::IS_IMPERSONATOR)]

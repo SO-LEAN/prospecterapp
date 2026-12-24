@@ -81,7 +81,7 @@ final readonly class UserPool
     }
 
     /**
-     * The same locally and on AWS.
+     * The issuer is the same locally and on AWS.
      */
     public function issuer(): string
     {

@@ -9,7 +9,7 @@ use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * An unknown key is read again once: Cognito may have rotated its keys.
+ * The keys are read again once for an unknown key: Cognito may have rotated them.
  */
 final readonly class SigningKeys
 {

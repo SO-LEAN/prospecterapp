@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\SignIn\OAuth;
 
 /**
- * A sign-in seal lasts the time of a sign-in on Cognito, an authorization-code seal an authorization code's lifetime
- * (ADR 0157).
+ * A sign-in seal lasts as long as a sign-in on Cognito. An authorization-code seal lasts as long as an authorization
+ * code (ADR 0157).
  */
 enum SealPurpose: string
 {

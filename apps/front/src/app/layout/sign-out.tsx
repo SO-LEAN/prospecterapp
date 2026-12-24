@@ -38,7 +38,7 @@ export function useSignOutEverywhere() {
   return inAMembersPlace ? () => signTheMemberOut.mutate() : signMeOut
 }
 
-/** For a page outside the shell, which has no user menu. */
+/** It serves a page outside the shell, which has no user menu. */
 export function SignOutButton() {
   const { t } = useTranslation()
   const signOut = useSignOut()

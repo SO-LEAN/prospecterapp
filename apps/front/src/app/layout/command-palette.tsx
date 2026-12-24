@@ -43,7 +43,7 @@ type Page = {
   to: Entry['to'] | '/settings'
   label: Entry['label'] | 'nav.settings'
   icon: LucideIcon
-  /** Offered only when my account carries this link. */
+  /** The palette offers the page only when my account carries this link. */
   link?: keyof Account['_links']
 }
 
@@ -89,7 +89,7 @@ export function CommandPalette({ open, onOpenChange }: Props) {
 
 type OnChosen = { onChosen: () => void }
 
-/** Pressed with Alt, so that a letter typed in the field stays a letter. */
+/** Each key is pressed with Alt, so that a letter typed in the field stays a letter. */
 const GESTURES = [
   { gesture: 'note', label: 'palette.gestures.note', key: 'L' },
   { gesture: 'plan', label: 'palette.gestures.plan', key: 'P' },
@@ -206,7 +206,7 @@ function contactFound(contact: ContactInList, unnamed: string): Result {
 }
 
 /**
- * Asked only when the contacts list links `recognizeCaller`, which it reads on the list's first slice.
+ * The palette asks only when the contacts list links `recognizeCaller`, which it reads on the list's first slice.
  */
 function useCaller(q: string): Result[] | undefined {
   const { t } = useTranslation()
