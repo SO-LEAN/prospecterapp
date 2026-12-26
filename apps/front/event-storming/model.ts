@@ -1,12 +1,6 @@
 /** The event storming of one context, as `make event-storming` writes it from the code (model.json). */
 export type StickyType =
-  | 'actor'
-  | 'command'
-  | 'aggregate'
-  | 'event'
-  | 'policy'
-  | 'readModel'
-  | 'externalSystem'
+  'actor' | 'command' | 'aggregate' | 'event' | 'policy' | 'readModel' | 'externalSystem'
 
 export interface Sticky {
   id: string

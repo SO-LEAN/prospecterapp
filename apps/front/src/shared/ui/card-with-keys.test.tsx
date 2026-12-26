@@ -42,6 +42,21 @@ function CardsOnAPage({ onX, secondOpensActive = true, firstReads = true }: Card
   )
 }
 
+/** A first card where X is read once, or twice when both of its components read it, beside an active second card. */
+function FirstReadingTwice({ onX, both }: { onX: Pressed; both: boolean }) {
+  return (
+    <>
+      <CardWithKeys aria-label="Première">
+        <ReadsX card="Première" onX={onX} />
+        {both && <ReadsX card="Première, encore" onX={onX} />}
+      </CardWithKeys>
+      <CardWithKeys aria-label="Seconde" opensActive>
+        <ReadsX card="Seconde" onX={onX} />
+      </CardWithKeys>
+    </>
+  )
+}
+
 describe('a page’s cards with keys', () => {
   it('gives the keys to the card active as the page opens, and to it alone', async () => {
     const onX = vi.fn<Pressed>()
@@ -116,21 +131,10 @@ describe('a page’s cards with keys', () => {
 
   it('keeps the keys on the card I chose while one of its components still reads them', async () => {
     const onX = vi.fn<Pressed>()
-    const FirstReadingTwice = ({ both }: { both: boolean }) => (
-      <>
-        <CardWithKeys aria-label="Première">
-          <ReadsX card="Première" onX={onX} />
-          {both && <ReadsX card="Première, encore" onX={onX} />}
-        </CardWithKeys>
-        <CardWithKeys aria-label="Seconde" opensActive>
-          <ReadsX card="Seconde" onX={onX} />
-        </CardWithKeys>
-      </>
-    )
-    const { rerender } = render(<FirstReadingTwice both />)
+    const { rerender } = render(<FirstReadingTwice onX={onX} both />)
     await userEvent.pointer({ keys: '[MouseLeft]', target: screen.getByLabelText('Première') })
 
-    rerender(<FirstReadingTwice both={false} />)
+    rerender(<FirstReadingTwice onX={onX} both={false} />)
     await userEvent.keyboard('x')
 
     expect(onX.mock.calls).toEqual([['Première']])

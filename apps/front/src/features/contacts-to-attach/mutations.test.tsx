@@ -18,10 +18,11 @@ vi.mock('@/shared/auth/session', () => ({
 const ADA = '0190a1c0-0000-7000-8000-00000000a000'
 const GRACE = '0190a1c0-0000-7000-8000-00000000b000'
 
-const withTheCache = (queryClient: QueryClient) =>
-  function Cache({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  }
+function withTheCache(queryClient: QueryClient) {
+  return ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  )
+}
 
 afterEach(() => {
   vi.useRealTimers()

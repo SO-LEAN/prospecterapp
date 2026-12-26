@@ -21,6 +21,22 @@ function showTheButton(answering?: boolean) {
   return screen.getByRole('button', { name: 'Supprimer' })
 }
 
+/** A line that starts answering keys once the focus reaches it. */
+function LineAnsweringOnFocus() {
+  const [answering, setAnswering] = useState(false)
+  return (
+    <ul>
+      <li onFocus={() => setAnswering(true)}>
+        <LineWithKeys answering={answering}>
+          <KeyOfTheLine shortcut="F" label="Fait">
+            <Button>Fait</Button>
+          </KeyOfTheLine>
+        </LineWithKeys>
+      </li>
+    </ul>
+  )
+}
+
 describe('a button’s key on a line that answers keys', () => {
   it('shows its name, then its key, in a tooltip on hover, by the word the help shows it by', async () => {
     await userEvent.hover(showTheButton(true))
@@ -62,20 +78,6 @@ describe('a button’s key on a line that answers keys', () => {
   })
 
   it('keeps the focus on the button whose line starts answering keys as the focus reaches it', async () => {
-    function LineAnsweringOnFocus() {
-      const [answering, setAnswering] = useState(false)
-      return (
-        <ul>
-          <li onFocus={() => setAnswering(true)}>
-            <LineWithKeys answering={answering}>
-              <KeyOfTheLine shortcut="F" label="Fait">
-                <Button>Fait</Button>
-              </KeyOfTheLine>
-            </LineWithKeys>
-          </li>
-        </ul>
-      )
-    }
     render(
       <TooltipProvider>
         <LineAnsweringOnFocus />

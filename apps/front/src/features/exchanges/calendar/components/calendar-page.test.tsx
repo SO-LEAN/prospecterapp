@@ -1175,6 +1175,38 @@ const IN_THE_EVENING = 20 * AN_HOUR
 
 type Shown = { view: View; day: Date }
 
+type Browsing = {
+  opened: Shown
+  readsThePeriodLater: boolean
+  /** Receives each period the page asks for, when the route reads it later. */
+  onAsk: (asked: Shown) => void
+  /** Receives what shows a period, for the test to show the asked one once it is read. */
+  lendTheShow: (show: (shown: Shown) => void) => void
+}
+
+/** The calendar as its route shows it. */
+function Browsed({ opened, readsThePeriodLater, onAsk, lendTheShow }: Browsing) {
+  const [shown, setShown] = useState(opened)
+  lendTheShow(setShown)
+  const showOrWait = (view: View, day: Date) => {
+    if (readsThePeriodLater) onAsk({ view, day })
+    else setShown({ view, day })
+  }
+  return (
+    <CalendarPage
+      view={shown.view}
+      day={shown.day}
+      onShow={showOrWait}
+      onShowToday={showOrWait}
+      hidden={[]}
+      onFilter={filtered}
+      interlocutorSearch={() => null}
+      toDoBox={() => null}
+      reviseToDo={() => undefined}
+    />
+  )
+}
+
 /**
  * The calendar as its route shows it: each view and day the page asks for is then shown. A route that reads the
  * period later shows it only once the test says the period is read.
@@ -1188,30 +1220,18 @@ async function browseTheCalendar(view: View, day: Date, { readsThePeriodLater = 
   mySalesCalendarIs(queryClient)
   let asked: Shown | undefined
   let show: (shown: Shown) => void = () => undefined
-  function Browsed() {
-    const [shown, setShown] = useState({ view, day })
-    show = setShown
-    const showOrWait = (view: View, day: Date) => {
-      if (readsThePeriodLater) asked = { view, day }
-      else setShown({ view, day })
-    }
-    return (
-      <CalendarPage
-        view={shown.view}
-        day={shown.day}
-        onShow={showOrWait}
-        onShowToday={showOrWait}
-        hidden={[]}
-        onFilter={filtered}
-        interlocutorSearch={() => null}
-        toDoBox={() => null}
-        reviseToDo={() => undefined}
-      />
-    )
-  }
   await renderInARouter(
     <QueryClientProvider client={queryClient}>
-      <Browsed />
+      <Browsed
+        opened={{ view, day }}
+        readsThePeriodLater={readsThePeriodLater}
+        onAsk={(period) => {
+          asked = period
+        }}
+        lendTheShow={(showing) => {
+          show = showing
+        }}
+      />
     </QueryClientProvider>,
   )
   await screen.findByRole('button', { name: 'Aujourd’hui' })
