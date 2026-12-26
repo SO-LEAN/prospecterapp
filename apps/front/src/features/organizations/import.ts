@@ -8,9 +8,7 @@ export type RowError = { column: string; message: string }
 export type ImportedRow = { line: number; organization: StartProspectingValues; error: RowError | null }
 
 export type ImportRead =
-  | { kind: 'rows'; rows: ImportedRow[] }
-  | { kind: 'unreadable' }
-  | { kind: 'tooManyRows' }
+  { kind: 'rows'; rows: ImportedRow[] } | { kind: 'unreadable' } | { kind: 'tooManyRows' }
 
 /** The preview asks the API about each line, so the lines are bounded. */
 export const AT_MOST_ROWS = 1_000
