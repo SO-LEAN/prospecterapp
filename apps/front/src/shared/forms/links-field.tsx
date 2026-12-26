@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { X } from 'lucide-react'
 import { type KeyboardEvent, useState } from 'react'
 import {
+  type FieldErrors,
   type FieldValues,
   get,
   type Path,
@@ -94,6 +95,9 @@ export function LinksField<Values extends FieldValues>({
   )
 }
 
+/** The refusal of a link another contact holds, whose context `problem.ts` gives as the error's types. */
+type HeldLinkError = { types?: { holder?: string; holderId?: string } }
+
 function HolderOfTheLink<Values extends FieldValues>({
   form,
   name,
@@ -103,7 +107,7 @@ function HolderOfTheLink<Values extends FieldValues>({
 }) {
   const { t } = useTranslation()
   const { errors } = useFormState({ control: form.control, name })
-  const holder: { holder?: string; holderId?: string } | undefined = get(errors, name)?.types
+  const holder = get<FieldErrors<Values>, HeldLinkError | undefined>(errors, name)?.types
 
   if (!holder?.holder || !holder.holderId) {
     return null
