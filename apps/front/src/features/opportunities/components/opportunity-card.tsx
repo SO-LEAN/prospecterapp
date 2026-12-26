@@ -40,7 +40,7 @@ export function OpportunityCard({ opportunity, onDragStart, onDragEnd, onStep, o
         )}
         <span>{t('pipeline.daysInStage', { count: opportunity.daysInStage })}</span>
       </span>
-      {opportunity.daysAsleep !== null && (
+      {typeof opportunity.daysAsleep === 'number' && (
         <span className="font-medium text-destructive text-xs">
           {t('sleepingOpportunities.asleep', { count: opportunity.daysAsleep })}
         </span>
