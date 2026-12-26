@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForCommonObjectDenominatorRector;
+use Rector\TypeDeclarationDocblocks\Rector\Property\MergePhpstanDocTagIntoNativeRector;
 
 $config = RectorConfig::configure()
     ->withPaths([
@@ -22,7 +23,12 @@ $config = RectorConfig::configure()
     )
     ->withComposerBased(phpunit: true)
     ->withImportNames(importShortClasses: false, removeUnusedImports: true)
-    ->withSkip([AddReturnDocblockForCommonObjectDenominatorRector::class, __DIR__.'/../phpstan-rules/tests/EventStorming/Fixtures']);
+    ->withSkip([
+        AddReturnDocblockForCommonObjectDenominatorRector::class,
+        __DIR__.'/../phpstan-rules/tests/EventStorming/Fixtures',
+        // Symfony's TypeInfo reads @param but not @phpstan-param: with @param, the API would decode $by as the template TBy
+        MergePhpstanDocTagIntoNativeRector::class => [__DIR__.'/src/Prospecting/Domain/Event/ExchangeEvent.php'],
+    ]);
 
 // some files (make lint FILTER=...) in one process, a worker taking as long to start as to check them (make/php.mk);
 // the whole project in as many workers as the php container has processors (2, docker-compose.agents.yml), not as the

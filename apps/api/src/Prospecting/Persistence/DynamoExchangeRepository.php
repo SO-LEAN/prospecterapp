@@ -72,7 +72,7 @@ final readonly class DynamoExchangeRepository implements ExchangeRepository
     /**
      * `GSI1` lists the registration among its contact's fingerprints, so that it is forgotten with them.
      *
-     * @return array{PK: string, SK: string, ...}|null
+     * @return array{PK: string, SK: string, ...<string, mixed>}|null
      */
     private static function registrationOf(Exchange $exchange): ?array
     {
@@ -185,7 +185,7 @@ final readonly class DynamoExchangeRepository implements ExchangeRepository
     /**
      * @param array<string, mixed> $document
      *
-     * @return array{PK: string, SK: string, ...}
+     * @return array{PK: string, SK: string, ...<string, mixed>}
      */
     private function itemOf(array $document, int $revision): array
     {

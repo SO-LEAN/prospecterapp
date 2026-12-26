@@ -16,6 +16,7 @@ use Prospecter\Core\Prospecting\Application\Attachment\RemoveAttachment\RemoveAt
 use Prospecter\Core\Prospecting\Application\Exchange\LogExchange\LogExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\AttachmentDetail;
 use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ViewExchange;
+use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ViewTimeline\ViewTimeline;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\Direction;
@@ -146,7 +147,7 @@ final class AttachmentContext implements Context
     public function theTimelineCountsTheAttachments(string $contact, int $count): void
     {
         $timeline = $this->application->viewTimeline(new ViewTimeline($this->application->signedIn(), $this->scenario->personIdOf($contact), $this->application->now()));
-        Expect::same([$count], array_map(static fn ($exchange): int => $exchange->attachmentCount, $timeline->exchanges ?? []));
+        Expect::same([$count], array_map(static fn (ExchangeInTimeline $exchange): int => $exchange->attachmentCount, $timeline->exchanges ?? []));
     }
 
     private function attach(string $name, string $contents): void

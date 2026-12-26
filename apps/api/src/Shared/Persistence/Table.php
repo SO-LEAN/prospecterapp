@@ -371,7 +371,7 @@ final readonly class Table
     }
 
     /**
-     * @param array{PK: string, SK: string, ...}                  $item
+     * @param array{PK: string, SK: string, ...<string, mixed>}   $item
      * @param array<string, mixed>                                $values  the values the condition names
      * @param (\Closure(ConditionFailed): BusinessException)|null $refusal
      */
@@ -383,7 +383,7 @@ final readonly class Table
     /**
      * The write holds to the revision the unit read (ADR 0181).
      *
-     * @param array{PK: string, SK: string, ...} $item
+     * @param array{PK: string, SK: string, ...<string, mixed>} $item
      */
     public function revising(array $item): Write
     {
@@ -393,7 +393,7 @@ final readonly class Table
     }
 
     /**
-     * @param array{PK: string, SK: string, ...} $item
+     * @param array{PK: string, SK: string, ...<string, mixed>} $item
      */
     private function lockedPut(array $item, RevisionLock $lock): Write
     {
@@ -414,9 +414,9 @@ final readonly class Table
      * When the same unit puts the item again, the new put keeps the first put's condition, since the stored item
      * is the same (ADR 0104).
      *
-     * @param array{PK: string, SK: string, ...} $item
-     * @param array<string, mixed>               $values the values the condition names
-     * @param array<string, string>              $names  the attributes that the condition names by a placeholder, such as a reserved word
+     * @param array{PK: string, SK: string, ...<string, mixed>} $item
+     * @param array<string, mixed>                              $values the values the condition names
+     * @param array<string, string>                             $names  the attributes that the condition names by a placeholder, such as a reserved word
      */
     public function replacing(array $item, string $condition, array $values = [], array $names = []): Write
     {
@@ -424,8 +424,8 @@ final readonly class Table
     }
 
     /**
-     * @param array{PK: string, SK: string, ...} $item
-     * @param array<string, mixed>               $condition the put's condition, as DynamoDB takes it
+     * @param array{PK: string, SK: string, ...<string, mixed>} $item
+     * @param array<string, mixed>                              $condition the put's condition, as DynamoDB takes it
      */
     private function replacingUnder(array $item, array $condition): Write
     {
@@ -644,7 +644,7 @@ final readonly class Table
      */
     private function documentOf(mixed $item): array
     {
-        return Typed::document($this->marshaler->unmarshalItem(Typed::array($item)));
+        return Typed::document($this->marshaler->unmarshalItem(Typed::dynamoItem($item)));
     }
 
     /**

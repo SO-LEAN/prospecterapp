@@ -12207,10 +12207,16 @@
                     },
                     "address": {
                         "description": "Replaces the whole address",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/AddressInput"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ],
                         "default": null
@@ -12382,10 +12388,16 @@
                         "$ref": "#/components/schemas/OrganizationContactDetailsInput"
                     },
                     "address": {
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/AddressInput"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ],
                         "default": null
@@ -13764,10 +13776,16 @@
                         "nullable": true
                     },
                     "picture": {
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/ImageResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -14013,26 +14031,44 @@
                         "$ref": "#/components/schemas/LegalIdentityResource"
                     },
                     "logo": {
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/ImageResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
                     "address": {
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/AddressResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
                     "location": {
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/LocationResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     }
@@ -14132,10 +14168,16 @@
                         "$ref": "#/components/schemas/PersonContactDetailsResource"
                     },
                     "picture": {
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/ImageResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -14479,10 +14521,16 @@
                     },
                     "picture": {
                         "description": "The contact's picture. It is personal data: a reader without the right to read it unmasked gets none",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/ImageResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -14674,18 +14722,30 @@
                         "$ref": "#/components/schemas/OrganizationContactDetailsResource"
                     },
                     "address": {
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/AddressResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
                     "location": {
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/LocationResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -14694,10 +14754,16 @@
                         "nullable": true
                     },
                     "logo": {
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/ImageResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -14925,19 +14991,31 @@
                 "properties": {
                     "lastExchange": {
                         "description": "The latest exchange marked done or missed. A past exchange that nobody marked counts as neither the last nor the next",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/FollowUpExchangeResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
                     "nextExchange": {
                         "description": "The first planned exchange still to come",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/FollowUpExchangeResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -15017,18 +15095,30 @@
                         "nullable": true
                     },
                     "location": {
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/LocationResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
                     "logo": {
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/ImageResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -15240,10 +15330,16 @@
                     },
                     "campaign": {
                         "description": "The campaign it was logged in. Null for an exchange outside any campaign",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/CampaignOfExchangeResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -15321,10 +15417,16 @@
                 "properties": {
                     "address": {
                         "description": "The address of the contact's first organization that has one. Null when none of their organizations has one",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/AddressResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     }
@@ -15399,18 +15501,30 @@
                         "nullable": true
                     },
                     "location": {
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/LocationResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
                     "logo": {
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/ImageResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -15544,10 +15658,16 @@
                     },
                     "lastExchange": {
                         "description": "Its last exchange done or missed",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/FollowUpExchangeResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -15965,10 +16085,16 @@
                     },
                     "picture": {
                         "description": "The contact's picture. It is personal data: a reader without the right to read it unmasked gets none",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/ImageResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -16042,10 +16168,16 @@
                     },
                     "logo": {
                         "description": "Its logo, to recognize it at a glance. None when it has no logo",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/ImageResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -16201,10 +16333,16 @@
                     },
                     "picture": {
                         "description": "The contact's picture. It is personal data: a reader without the right to read it unmasked gets none",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/ImageResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -16219,19 +16357,31 @@
                     },
                     "heldBy": {
                         "description": "The colleague who holds the contact until they attach them to an organization. Only they deal with the contact until then (ADR 0146). None for an attached contact, or one the reader holds",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/HolderResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
                     "lastExchange": {
                         "description": "The latest exchange with the contact marked done or missed. A past exchange that nobody marked does not count",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/FollowUpExchangeResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -16474,10 +16624,16 @@
                     },
                     "organization": {
                         "description": "The organization of the contact the exchange is kept for. An exchange with the organization itself has none, and so does a contact who is no longer part of it",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/OrganizationOfContactResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     }
@@ -16575,10 +16731,16 @@
                     },
                     "contact": {
                         "description": "Its contact. None for a to-do for the organization itself",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/ToDoContactResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -16655,10 +16817,16 @@
                     },
                     "month": {
                         "description": "The month the period holds whole, from its first day to its last, summed up. A month view's grid and an agenda's month hold one. A week or a day holds none",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/CalendarMonthResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -16884,10 +17052,16 @@
                 "properties": {
                     "organization": {
                         "description": "The account's organization whose email has the same domain as the contact's. There is none for a public mailbox, or for a domain no organization has",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/OrganizationProposedResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     }
@@ -17190,19 +17364,31 @@
                     },
                     "corrected": {
                         "description": "The last correction. Null while it is as it was logged",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/StampResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
                     "redacted": {
                         "description": "Who declared it redacted, and when. Null while it is not redacted",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/StampResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -17219,10 +17405,16 @@
                     },
                     "campaign": {
                         "description": "The campaign it was logged in. None for an exchange outside any campaign",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/CampaignOfExchangeResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -17911,10 +18103,16 @@
                 ],
                 "properties": {
                     "sync": {
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/SyncResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -18159,10 +18357,16 @@
                 "properties": {
                     "contact": {
                         "description": "The contact, null once erased. The status is kept",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/ContactInListResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -18597,19 +18801,31 @@
                     },
                     "endClient": {
                         "description": "The end client, when an IT services company brings the deal",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/DealPartyResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
                     "interlocutor": {
                         "description": "The contact it deals with, a contact of its organization",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/OpportunityInterlocutorResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -18725,10 +18941,16 @@
                     },
                     "via": {
                         "description": "The IT services company that brings it, when the listed organization is its end client",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/DealPartyResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     }
@@ -18839,10 +19061,16 @@
                         "$ref": "#/components/schemas/DealPartyResource"
                     },
                     "interlocutor": {
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/OpportunityInterlocutorResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -19219,10 +19447,16 @@
                         "nullable": true
                     },
                     "picture": {
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/ImageResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },
@@ -19231,10 +19465,16 @@
                         "nullable": true
                     },
                     "organizationLogo": {
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/ImageResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     }
@@ -19254,10 +19494,16 @@
                     },
                     "host": {
                         "description": "Who the booker meets. Null when the page offers nothing",
-                        "nullable": true,
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/PublicHostResource"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
                             }
                         ]
                     },

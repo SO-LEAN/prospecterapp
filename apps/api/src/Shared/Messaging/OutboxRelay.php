@@ -34,6 +34,6 @@ final class OutboxRelay extends DynamoDbHandler
     {
         $item = $record->getNewImage();
 
-        return null === $item ? [] : OutboxItem::fromDocument(Typed::document($this->marshaler->unmarshalItem($item)))->events;
+        return null === $item ? [] : OutboxItem::fromDocument(Typed::document($this->marshaler->unmarshalItem(Typed::dynamoItem($item))))->events;
     }
 }

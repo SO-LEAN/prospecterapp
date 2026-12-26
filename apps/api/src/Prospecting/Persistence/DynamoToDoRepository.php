@@ -99,7 +99,7 @@ final readonly class DynamoToDoRepository implements ToDoRepository
     /**
      * @param array<string, mixed> $document
      *
-     * @return array{PK: string, SK: string, ...}
+     * @return array{PK: string, SK: string, ...<string, mixed>}
      */
     private function itemOf(array $document): array
     {

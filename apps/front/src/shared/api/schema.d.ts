@@ -2797,7 +2797,7 @@ export interface components {
              * @description Replaces the whole address
              * @default null
              */
-            address: components["schemas"]["AddressInput"] | null;
+            address: components["schemas"]["AddressInput"] | (never | null);
         };
         OrganizationLegalIdentityInput: {
             /** @default null */
@@ -2892,7 +2892,7 @@ export interface components {
             legalIdentity?: components["schemas"]["OrganizationLegalIdentityInput"];
             contactDetails?: components["schemas"]["OrganizationContactDetailsInput"];
             /** @default null */
-            address: components["schemas"]["AddressInput"] | null;
+            address: components["schemas"]["AddressInput"] | (never | null);
             /** @default null */
             observations: string | null;
             /** @default null */
@@ -3659,7 +3659,7 @@ export interface components {
             name: components["schemas"]["PersonNameResource"];
             /** @description Their profile's email. Every member of the account reads it unmasked (ADR 0129, amended). */
             email?: string | null;
-            picture?: components["schemas"]["ImageResource"] | null;
+            picture?: components["schemas"]["ImageResource"] | (never | null);
             /** @description What they work with, besides signing in */
             roles: ("prospector" | "personalData" | "administrator")[];
             _links: components["schemas"]["TeammateLinksResource"];
@@ -3755,9 +3755,9 @@ export interface components {
         };
         AccountOrganizationResource: {
             legalIdentity: components["schemas"]["LegalIdentityResource"];
-            logo?: components["schemas"]["ImageResource"] | null;
-            address?: components["schemas"]["AddressResource"] | null;
-            location?: components["schemas"]["LocationResource"] | null;
+            logo?: components["schemas"]["ImageResource"] | (never | null);
+            address?: components["schemas"]["AddressResource"] | (never | null);
+            location?: components["schemas"]["LocationResource"] | (never | null);
         };
         AccountLinksResource: {
             self: components["schemas"]["LinkResource"];
@@ -3787,7 +3787,7 @@ export interface components {
         AccountResource: {
             name: components["schemas"]["PersonNameResource"];
             contactDetails: components["schemas"]["PersonContactDetailsResource"];
-            picture?: components["schemas"]["ImageResource"] | null;
+            picture?: components["schemas"]["ImageResource"] | (never | null);
             organization: components["schemas"]["AccountOrganizationResource"];
             /** @description Whether every member of my account signs in with a second factor. A member without one may only add it */
             twoFactorRequired: boolean;
@@ -3897,7 +3897,7 @@ export interface components {
             contactDetails: components["schemas"]["PersonContactDetailsResource"];
             masked: boolean;
             /** @description The contact's picture. It is personal data: a reader without the right to read it unmasked gets none */
-            picture?: components["schemas"]["ImageResource"] | null;
+            picture?: components["schemas"]["ImageResource"] | (never | null);
             _links: components["schemas"]["OrganizationContactLinksResource"];
         };
         OrganizationContactsResource: {
@@ -3955,10 +3955,10 @@ export interface components {
             name: string;
             legalIdentity: components["schemas"]["LegalIdentityResource"];
             contactDetails: components["schemas"]["OrganizationContactDetailsResource"];
-            address?: components["schemas"]["AddressResource"] | null;
-            location?: components["schemas"]["LocationResource"] | null;
+            address?: components["schemas"]["AddressResource"] | (never | null);
+            location?: components["schemas"]["LocationResource"] | (never | null);
             observations?: string | null;
-            logo?: components["schemas"]["ImageResource"] | null;
+            logo?: components["schemas"]["ImageResource"] | (never | null);
             holdingId?: string | null;
             contactIds: string[];
             /** Format: date-time */
@@ -4051,9 +4051,9 @@ export interface components {
         };
         FollowUpResource: {
             /** @description The latest exchange marked done or missed. A past exchange that nobody marked counts as neither the last nor the next */
-            lastExchange?: components["schemas"]["FollowUpExchangeResource"] | null;
+            lastExchange?: components["schemas"]["FollowUpExchangeResource"] | (never | null);
             /** @description The first planned exchange still to come */
-            nextExchange?: components["schemas"]["FollowUpExchangeResource"] | null;
+            nextExchange?: components["schemas"]["FollowUpExchangeResource"] | (never | null);
             /** @description How many open to-dos the organization and its contacts have */
             openToDos: number;
             /**
@@ -4082,8 +4082,8 @@ export interface components {
             postalCode?: string | null;
             city?: string | null;
             country?: string | null;
-            location?: components["schemas"]["LocationResource"] | null;
-            logo?: components["schemas"]["ImageResource"] | null;
+            location?: components["schemas"]["LocationResource"] | (never | null);
+            logo?: components["schemas"]["ImageResource"] | (never | null);
             possibleDuplicates: components["schemas"]["PossibleDuplicateResource"][];
             /** @description How many contacts the organization has */
             contacts: number;
@@ -4155,7 +4155,7 @@ export interface components {
             /** @description The number of files attached to it */
             attachmentCount: number;
             /** @description The campaign it was logged in. Null for an exchange outside any campaign */
-            campaign?: components["schemas"]["CampaignOfExchangeResource"] | null;
+            campaign?: components["schemas"]["CampaignOfExchangeResource"] | (never | null);
             /** @description Its contact waits for its holder to attach them to an organization. Until then, no organization keeps it (ADR 0146) */
             contactToAttach: boolean;
             /** @description Its contact booked it through its holder's public link (ADR 0164) */
@@ -4183,7 +4183,7 @@ export interface components {
         };
         MeetingPlaceResource: {
             /** @description The address of the contact's first organization that has one. Null when none of their organizations has one */
-            address?: components["schemas"]["AddressResource"] | null;
+            address?: components["schemas"]["AddressResource"] | (never | null);
         };
         TagsOfOrganizationResource: {
             own: string[];
@@ -4200,8 +4200,8 @@ export interface components {
             postalCode?: string | null;
             city?: string | null;
             country?: string | null;
-            location?: components["schemas"]["LocationResource"] | null;
-            logo?: components["schemas"]["ImageResource"] | null;
+            location?: components["schemas"]["LocationResource"] | (never | null);
+            logo?: components["schemas"]["ImageResource"] | (never | null);
             possibleDuplicates: components["schemas"]["PossibleDuplicateResource"][];
             tags: components["schemas"]["TagsOfOrganizationResource"];
             /** @description How many contacts the organization has */
@@ -4246,7 +4246,7 @@ export interface components {
             /** @description The days since its last exchange held, on the reader's clock. None without one */
             quietDays?: number | null;
             /** @description Its last exchange done or missed */
-            lastExchange?: components["schemas"]["FollowUpExchangeResource"] | null;
+            lastExchange?: components["schemas"]["FollowUpExchangeResource"] | (never | null);
             /**
              * Format: date-time
              * @description When the oldest call missed since its last exchange done was to take place
@@ -4371,7 +4371,7 @@ export interface components {
             /** @description The data are masked, except the contact's name, because the reader has no right to read personal data unmasked */
             masked: boolean;
             /** @description The contact's picture. It is personal data: a reader without the right to read it unmasked gets none */
-            picture?: components["schemas"]["ImageResource"] | null;
+            picture?: components["schemas"]["ImageResource"] | (never | null);
             _links: components["schemas"]["ContactLinksResource"];
             possibleDuplicates: components["schemas"]["PossibleDuplicateOfContactResource"][];
             /** @description An AI created it, acting as its member through the MCP server, never named */
@@ -4397,7 +4397,7 @@ export interface components {
             id: string;
             name: string;
             /** @description Its logo, to recognize it at a glance. None when it has no logo */
-            logo?: components["schemas"]["ImageResource"] | null;
+            logo?: components["schemas"]["ImageResource"] | (never | null);
             /** @description Its postal code, which tells its school holiday zone. None when its address has none */
             postalCode?: string | null;
             city?: string | null;
@@ -4445,13 +4445,13 @@ export interface components {
             contactDetails: components["schemas"]["PersonContactDetailsResource"];
             masked: boolean;
             /** @description The contact's picture. It is personal data: a reader without the right to read it unmasked gets none */
-            picture?: components["schemas"]["ImageResource"] | null;
+            picture?: components["schemas"]["ImageResource"] | (never | null);
             organizations: components["schemas"]["OrganizationOfContactResource"][];
             tags: components["schemas"]["TagsOfContactResource"];
             /** @description The colleague who holds the contact until they attach them to an organization. Only they deal with the contact until then (ADR 0146). None for an attached contact, or one the reader holds */
-            heldBy?: components["schemas"]["HolderResource"] | null;
+            heldBy?: components["schemas"]["HolderResource"] | (never | null);
             /** @description The latest exchange with the contact marked done or missed. A past exchange that nobody marked does not count */
-            lastExchange?: components["schemas"]["FollowUpExchangeResource"] | null;
+            lastExchange?: components["schemas"]["FollowUpExchangeResource"] | (never | null);
             /**
              * @description Where my account stands with the contact, deduced from all the exchanges with them, whatever their organization, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that they sent or that was spoken (a call, a meeting, a video call). Only an organization becomes a client
              * @enum {string}
@@ -4526,7 +4526,7 @@ export interface components {
             exchange: components["schemas"]["ExchangeResource"];
             interlocutor: components["schemas"]["InterlocutorResource"];
             /** @description The organization of the contact the exchange is kept for. An exchange with the organization itself has none, and so does a contact who is no longer part of it */
-            organization?: components["schemas"]["OrganizationOfContactResource"] | null;
+            organization?: components["schemas"]["OrganizationOfContactResource"] | (never | null);
         };
         AuthorResource: {
             name: components["schemas"]["PersonNameResource"];
@@ -4564,7 +4564,7 @@ export interface components {
             doneAt?: string | null;
             heldBy: components["schemas"]["AuthorResource"];
             /** @description Its contact. None for a to-do for the organization itself */
-            contact?: components["schemas"]["ToDoContactResource"] | null;
+            contact?: components["schemas"]["ToDoContactResource"] | (never | null);
             _links: components["schemas"]["ToDoLinksResource"];
         };
         CalendarMonthResource: {
@@ -4589,7 +4589,7 @@ export interface components {
             /** @description The ids of the exchanges and to-dos that are late when read, on the reader's clock. A planned exchange is late when its slot has ended. A to-do is late when it is not done and its hour, or day, has passed */
             late: string[];
             /** @description The month the period holds whole, from its first day to its last, summed up. A month view's grid and an agenda's month hold one. A week or a day holds none */
-            month?: components["schemas"]["CalendarMonthResource"] | null;
+            month?: components["schemas"]["CalendarMonthResource"] | (never | null);
             _links: components["schemas"]["CalendarLinksResource"];
         };
         ToDoToProcessResource: {
@@ -4656,7 +4656,7 @@ export interface components {
         };
         ProposedOrganizationResource: {
             /** @description The account's organization whose email has the same domain as the contact's. There is none for a public mailbox, or for a domain no organization has */
-            organization?: components["schemas"]["OrganizationProposedResource"] | null;
+            organization?: components["schemas"]["OrganizationProposedResource"] | (never | null);
         };
         StampResource: {
             /** Format: date-time */
@@ -4759,15 +4759,15 @@ export interface components {
             organizationIds: string[];
             noted: components["schemas"]["StampResource"];
             /** @description The last correction. Null while it is as it was logged */
-            corrected?: components["schemas"]["StampResource"] | null;
+            corrected?: components["schemas"]["StampResource"] | (never | null);
             /** @description Who declared it redacted, and when. Null while it is not redacted */
-            redacted?: components["schemas"]["StampResource"] | null;
+            redacted?: components["schemas"]["StampResource"] | (never | null);
             /** @description The files attached to it, in the order they were attached */
             attachments: components["schemas"]["AttachmentResource"][];
             /** @description How many attached files are hidden from a prospector who reads it without the right to manage personal data */
             hiddenAttachments: number;
             /** @description The campaign it was logged in. None for an exchange outside any campaign */
-            campaign?: components["schemas"]["CampaignOfExchangeResource"] | null;
+            campaign?: components["schemas"]["CampaignOfExchangeResource"] | (never | null);
             /** @description Its contact booked it through its holder's public link. The holder planned nothing themselves (ADR 0164) */
             bookedByLink: boolean;
             /**
@@ -4997,7 +4997,7 @@ export interface components {
             retry?: components["schemas"]["LinkResource"];
         };
         ExchangeSyncResource: {
-            sync?: components["schemas"]["SyncResource"] | null;
+            sync?: components["schemas"]["SyncResource"] | (never | null);
             _links: components["schemas"]["ExchangeSyncLinksResource"];
         };
         TagLinksResource: {
@@ -5098,7 +5098,7 @@ export interface components {
         };
         RecipientResource: {
             /** @description The contact, null once erased. The status is kept */
-            contact?: components["schemas"]["ContactInListResource"] | null;
+            contact?: components["schemas"]["ContactInListResource"] | (never | null);
             /**
              * @description To handle, processed by an exchange, dismissed without one, or erased while still to handle
              * @enum {string}
@@ -5236,9 +5236,9 @@ export interface components {
             name: string;
             organization: components["schemas"]["DealPartyResource"];
             /** @description The end client, when an IT services company brings the deal */
-            endClient?: components["schemas"]["DealPartyResource"] | null;
+            endClient?: components["schemas"]["DealPartyResource"] | (never | null);
             /** @description The contact it deals with, a contact of its organization */
-            interlocutor?: components["schemas"]["OpportunityInterlocutorResource"] | null;
+            interlocutor?: components["schemas"]["OpportunityInterlocutorResource"] | (never | null);
             /**
              * @description The stage it reached
              * @enum {string}
@@ -5289,7 +5289,7 @@ export interface components {
         ListedOpportunityResource: {
             opportunity: components["schemas"]["OpportunityResource"];
             /** @description The IT services company that brings it, when the listed organization is its end client */
-            via?: components["schemas"]["DealPartyResource"] | null;
+            via?: components["schemas"]["DealPartyResource"] | (never | null);
         };
         OpportunityListLinksResource: {
             self: components["schemas"]["LinkResource"];
@@ -5317,7 +5317,7 @@ export interface components {
             id: string;
             name: string;
             organization: components["schemas"]["DealPartyResource"];
-            interlocutor?: components["schemas"]["OpportunityInterlocutorResource"] | null;
+            interlocutor?: components["schemas"]["OpportunityInterlocutorResource"] | (never | null);
             /** @description The daily rate, in euro cents */
             dailyRate?: number | null;
             /** @description The daily rate times the days, in euro cents */
@@ -5444,15 +5444,15 @@ export interface components {
         PublicHostResource: {
             firstName?: string | null;
             lastName?: string | null;
-            picture?: components["schemas"]["ImageResource"] | null;
+            picture?: components["schemas"]["ImageResource"] | (never | null);
             organization?: string | null;
-            organizationLogo?: components["schemas"]["ImageResource"] | null;
+            organizationLogo?: components["schemas"]["ImageResource"] | (never | null);
         };
         PublicBookingPageResource: {
             /** @description Whether the page offers slots. A closed, changed, unknown or suspended page offers none and says nothing else */
             open: boolean;
             /** @description Who the booker meets. Null when the page offers nothing */
-            host?: components["schemas"]["PublicHostResource"] | null;
+            host?: components["schemas"]["PublicHostResource"] | (never | null);
             channels: ("call" | "videoCall")[];
             /**
              * @description The host's clock, on which the days and the slots are given. Null when the page offers nothing
