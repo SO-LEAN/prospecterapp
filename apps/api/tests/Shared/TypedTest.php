@@ -100,6 +100,18 @@ final class TypedTest extends TestCase
         Typed::documents([['name' => 'Ada'], 'Grace']);
     }
 
+    public function testADynamoItemKeepsItsAttributesByName(): void
+    {
+        $this->assertSame(['PK' => ['S' => 'ACCOUNT#1']], Typed::dynamoItem(['PK' => ['S' => 'ACCOUNT#1']]));
+    }
+
+    public function testAStringIsNoDynamoItem(): void
+    {
+        $this->expectException(\UnexpectedValueException::class);
+
+        Typed::dynamoItem('ACCOUNT#1');
+    }
+
     public function testNamedStringsRefuseAValueThatIsNoString(): void
     {
         $this->expectException(\UnexpectedValueException::class);

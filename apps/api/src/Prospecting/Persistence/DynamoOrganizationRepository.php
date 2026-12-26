@@ -182,7 +182,7 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
     /**
      * @param array<string, mixed> $document
      *
-     * @return array{PK: string, SK: string, ...}
+     * @return array{PK: string, SK: string, ...<string, mixed>}
      */
     private function itemOf(Organization $organization, array $document, int $revision): array
     {
@@ -225,7 +225,7 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
     }
 
     /**
-     * @return array{PK: string, SK: string, ...}|null
+     * @return array{PK: string, SK: string, ...<string, mixed>}|null
      */
     private static function cityItemOf(Organization $organization): ?array
     {

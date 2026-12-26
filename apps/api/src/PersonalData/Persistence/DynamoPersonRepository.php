@@ -212,7 +212,7 @@ final readonly class DynamoPersonRepository implements PersonRepository
     /**
      * @param array<string, mixed> $document
      *
-     * @return array{PK: string, SK: string, ...}
+     * @return array{PK: string, SK: string, ...<string, mixed>}
      */
     private function itemOf(Person $person, array $document, int $revision): array
     {
@@ -302,7 +302,7 @@ final readonly class DynamoPersonRepository implements PersonRepository
     }
 
     /**
-     * @return array{PK: string, SK: string, ...}|null
+     * @return array{PK: string, SK: string, ...<string, mixed>}|null
      */
     private function firstNameItemOf(Person $person): ?array
     {

@@ -137,7 +137,7 @@ final readonly class DynamoMemberRepository implements MemberRepository
     /**
      * @param array<string, mixed> $document
      *
-     * @return array{PK: string, SK: string, ...}
+     * @return array{PK: string, SK: string, ...<string, mixed>}
      */
     private static function itemOf(array $document): array
     {
