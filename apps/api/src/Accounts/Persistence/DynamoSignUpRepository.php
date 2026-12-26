@@ -60,7 +60,7 @@ final readonly class DynamoSignUpRepository implements SignUpRepository
     }
 
     /**
-     * @return array{PK: string, SK: string, ...}
+     * @return array{PK: string, SK: string, ...<string, mixed>}
      */
     private static function itemOf(SignUp $signUp): array
     {

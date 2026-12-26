@@ -101,7 +101,7 @@ final readonly class DynamoConnectionRepository implements ConnectionRepository
     /**
      * @param array{member: string, accountId: string, provider: string, externalAccount: string, mailImport: string, ...} $document
      *
-     * @return array{PK: string, SK: string, ...}
+     * @return array{PK: string, SK: string, ...<string, mixed>}
      */
     private static function itemOf(array $document): array
     {

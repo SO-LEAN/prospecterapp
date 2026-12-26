@@ -30,7 +30,7 @@ class RefusalTranslatingCommandHandlerTest extends TestCase
         $refusal = NotAllowed::because('Only the person may change it');
 
         try {
-            new RefusalTranslatingCommandHandler($this->handlerDoing(static fn () => throw $refusal))(new \stdClass());
+            new RefusalTranslatingCommandHandler($this->handlerDoing(static fn (): never => throw $refusal))(new \stdClass());
             $this->fail('The refusal was expected');
         } catch (UseCaseRefused $translated) {
             $this->assertSame(ErrorType::NotAllowed, $translated->type);
@@ -44,7 +44,7 @@ class RefusalTranslatingCommandHandlerTest extends TestCase
 
         $this->expectExceptionObject($failure);
 
-        new RefusalTranslatingCommandHandler($this->handlerDoing(static fn () => throw $failure))(new \stdClass());
+        new RefusalTranslatingCommandHandler($this->handlerDoing(static fn (): never => throw $failure))(new \stdClass());
     }
 
     /**

@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Shared;
 
+use Aws\DynamoDb\Marshaler;
+
+/**
+ * @phpstan-import-type Item from Marshaler
+ */
 final class Typed
 {
     public static function string(mixed $value): string
@@ -74,6 +79,20 @@ final class Typed
         }
 
         return $document;
+    }
+
+    /**
+     * DynamoDB gives its items, and a stream's record carries them, as untyped arrays. Their attributes are in
+     * DynamoDB's own format, which only the Marshaler reads.
+     *
+     * @return Item
+     */
+    public static function dynamoItem(mixed $value): array
+    {
+        /** @var Item $item */
+        $item = self::document($value);
+
+        return $item;
     }
 
     /**
