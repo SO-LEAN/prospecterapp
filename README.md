@@ -14,6 +14,7 @@ Prospecter is a B2B prospecting application for small teams. An account's member
 - **Connectors**: a member connects Google. Prospecter pushes their planned exchanges into Google Calendar and imports the e-mails Gmail exchanged with their contacts.
 - **Campaigns**: tags on organizations and contacts, some derived automatically (location, how a contact is reached), to target the recipients of a campaign.
 - **Booking**: each member's public booking page, which offers their free slots and turns a booked slot into a planned exchange.
+- **Sales**: the business opportunities a member declares with the organizations their account prospects, followed stage by stage in a pipeline, won or lost, then kept in a history. A deal that has seen no activity for two weeks is flagged as asleep.
 - **Reporting**: each account's figures on its dashboard.
 - **AI assistants**: an MCP server lets an AI act as its member, signed in like them.
 
@@ -37,6 +38,7 @@ flowchart LR
                 connectors[Connectors]
                 campaigns[Campaigns]
                 booking[Booking]
+                sales[Sales]
                 reporting[Reporting]
             end
         end
@@ -59,7 +61,7 @@ flowchart LR
 ```
 
 - **Clean architecture.** The business rules live in `packages/core`, a pure PHP library with no framework. The API adapts it to HTTP, DynamoDB and Cognito; the front only presents.
-- **Bounded contexts.** Prospecter has seven contexts. Each one has its own language and its own table. Most of them publish the questions the others ask. A context never reads another's tables. It asks the services the other context publishes, through an anticorruption layer. It also reacts to the other context's integration events.
+- **Bounded contexts.** Prospecter has eight contexts. Each one has its own language and its own table. Most of them publish the questions the others ask. A context never reads another's tables. It asks the services the other context publishes, through an anticorruption layer. It also reacts to the other context's integration events.
 - **Asynchronous reactions.** A command writes its aggregate and its events in one transaction (an outbox). A relay publishes the events on an EventBridge bus, and a worker runs each reaction in its own transaction.
 - **Serverless.** The API and the storage run in Lambdas, locally too: MiniStack emulates the AWS services in Docker.
 
@@ -69,7 +71,7 @@ flowchart LR
 | `apps/api/` | Symfony 8.2 JSON API (Bref Lambda), documented by OpenAPI, with DynamoDB, Cognito and the MCP server |
 | `apps/storage/` | Symfony 8.2 app keeping uploaded files in S3 and serving images in named sizes |
 | `apps/front/` | React 19 SPA: TypeScript, Vite, TanStack Router and Query, shadcn/ui and Tailwind CSS, MapLibre |
-| `docker/` | The PHP 8.5, Node 24, nginx and Lambda images |
+| `docker/` | The PHP 8.5, Node 26, nginx and Lambda images |
 
 ## Key decisions
 
