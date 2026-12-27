@@ -6,35 +6,53 @@ namespace Tests\Core\Domain;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Prospecter\Core\PersonalData\Domain\Person;
-use Prospecter\Core\PersonalData\Domain\PersonIntent;
-use Prospecter\Core\PersonalData\Domain\PersonName;
-use Prospecter\Core\PersonalData\Domain\Purpose;
-use Prospecter\Core\PersonalData\Domain\Reader;
-use Prospecter\Core\SharedKernel\Domain\AccountId;
-use Prospecter\Core\SharedKernel\Domain\ContactDetails;
+use Prospecter\Core\PersonalData\Domain\Event\ProfileCollected;
+use Prospecter\Core\PersonalData\Domain\Model\ContactSupplement;
+use Prospecter\Core\PersonalData\Domain\Model\Person;
+use Prospecter\Core\PersonalData\Domain\Model\PersonId;
+use Prospecter\Core\PersonalData\Domain\Model\PersonIntent;
+use Prospecter\Core\PersonalData\Domain\Model\PersonName;
+use Prospecter\Core\PersonalData\Domain\Model\Purpose;
+use Prospecter\Core\PersonalData\Domain\Model\Reader;
+use Prospecter\Core\PersonalData\Domain\Model\Title;
+use Prospecter\Core\PersonalData\Domain\Rule\PersonPossibilities;
+use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
+use Prospecter\Core\SharedKernel\Domain\Contact\PhoneNumber;
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
 use Prospecter\Core\SharedKernel\Domain\Exception\NotFound;
-use Prospecter\Core\SharedKernel\Domain\File;
-use Prospecter\Core\SharedKernel\Domain\MemberId;
-use Prospecter\Core\SharedKernel\Domain\PersonId;
+use Prospecter\Core\SharedKernel\Domain\File\File;
+use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Link\ExternalReferences;
 
 /**
- * Like the organizations and the accounts: a person refuses a change exactly when it does not offer it, and
- * offers it to the person themself, or to a member with the right for a person their account prospects.
+ * A person refuses a change exactly when the rule does not offer it, like organizations and accounts do (ADR
+ * 0088). The rule offers it to the person themself. It also offers it to a member with the right, for a person
+ * their account prospects.
  */
 class PersonIntentsTest extends TestCase
 {
+    private const string AT = '2026-10-15 09:00 UTC';
+
     private const string ACCOUNT = '0190a1c0-0000-7000-8000-000000000001';
     private const string OTHER_ACCOUNT = '0190a1c0-0000-7000-8000-000000000002';
     private const string PERSON = '0190a1c0-0000-7000-8000-000000000003';
     private const string COLLEAGUE = '0190a1c0-0000-7000-8000-000000000004';
 
+    public function testCollectingAProfileRecordsIt(): void
+    {
+        $person = Person::collect(new Gesture(new AccountId(self::ACCOUNT), new MemberId(self::COLLEAGUE), new \DateTimeImmutable(self::AT)), new PersonId(self::PERSON), Purpose::Membership);
+
+        $this->assertEquals([new ProfileCollected(new AccountId(self::ACCOUNT), new MemberId(self::COLLEAGUE), new PersonId(self::PERSON), new \DateTimeImmutable(self::AT))], $person->releaseEvents());
+    }
+
     #[DataProvider('situations')]
     public function testAnIntentionIsRefusedExactlyWhenItIsNotOffered(PersonIntent $intent, Purpose $purpose, Reader $reader): void
     {
-        $person = Person::collect(new PersonId(self::PERSON), new AccountId(self::ACCOUNT), $purpose, new \DateTimeImmutable());
-        $offered = in_array($intent, $person->possibleIntentsOf($reader), true);
+        $person = Person::collect(new Gesture(new AccountId(self::ACCOUNT), new MemberId(self::COLLEAGUE), new \DateTimeImmutable(self::AT)), new PersonId(self::PERSON), $purpose);
+        $person->releaseEvents();
+        $offered = in_array($intent, PersonPossibilities::given($reader, new PersonId(self::PERSON), new AccountId(self::ACCOUNT), $purpose), true);
 
         $accepted = $this->isAccepted($intent, $person, $reader);
 
@@ -67,8 +85,8 @@ class PersonIntentsTest extends TestCase
     {
         $withTheRight = new Reader(self::member(), new AccountId(self::ACCOUNT), new PersonId(self::COLLEAGUE), true);
 
-        $this->assertSame(PersonIntent::cases(), Person::collect(new PersonId(self::PERSON), new AccountId(self::ACCOUNT), Purpose::Prospecting, new \DateTimeImmutable())->possibleIntentsOf($withTheRight));
-        $this->assertSame([], Person::collect(new PersonId(self::PERSON), new AccountId(self::ACCOUNT), Purpose::Membership, new \DateTimeImmutable())->possibleIntentsOf($withTheRight));
+        $this->assertSame(PersonIntent::cases(), PersonPossibilities::given($withTheRight, new PersonId(self::PERSON), new AccountId(self::ACCOUNT), Purpose::Prospecting));
+        $this->assertSame([], PersonPossibilities::given($withTheRight, new PersonId(self::PERSON), new AccountId(self::ACCOUNT), Purpose::Membership));
     }
 
     private static function member(): MemberId
@@ -76,15 +94,31 @@ class PersonIntentsTest extends TestCase
         return new MemberId('0190a1c0-0000-7000-8000-0000000000aa');
     }
 
+    /**
+     * Flags the person as a possible duplicate and discards the events this records. The test then judges the
+     * dismissal only.
+     */
+    private function suspectedDuplicateOf(Person $person): PersonId
+    {
+        $duplicate = new PersonId('0190a1c0-0000-7000-8000-000000000005');
+        $person->suspectDuplicateOf($duplicate, self::member(), new \DateTimeImmutable(self::AT));
+        $person->releaseEvents();
+
+        return $duplicate;
+    }
+
     private function isAccepted(PersonIntent $intent, Person $person, Reader $by): bool
     {
         try {
             match ($intent) {
-                PersonIntent::Rename => $person->rename(new PersonName('Ada'), $by, new \DateTimeImmutable()),
-                PersonIntent::ChangeJobTitle => $person->changeJobTitle('Directrice commerciale', $by, new \DateTimeImmutable()),
-                PersonIntent::ChangeContactDetails => $person->changeContactDetails(new ContactDetails(phoneNumber: '0388000000'), $by, new \DateTimeImmutable()),
-                PersonIntent::ChangePicture => $person->changePicture(new File('https://storage.test/ada.png', 'png', 1024), $by, new \DateTimeImmutable()),
-                PersonIntent::Forget => $person->forget($by, new \DateTimeImmutable()),
+                PersonIntent::Rename => $person->rename(new PersonName('Ada'), $by, new \DateTimeImmutable(self::AT)),
+                PersonIntent::ChangeJobTitle => $person->changeJobTitle('Directrice commerciale', $by, new \DateTimeImmutable(self::AT)),
+                PersonIntent::ChangeTitle => $person->changeTitle(Title::Ms, $by, new \DateTimeImmutable(self::AT)),
+                PersonIntent::ChangeContactDetails => $person->changeContactDetails(new ContactDetails(phoneNumber: PhoneNumber::of('03 88 00 00 00')), ExternalReferences::none(), $by, new \DateTimeImmutable(self::AT)),
+                PersonIntent::ChangePicture => $person->changePicture(new File('https://storage.test/ada.png', 'png', 1024), $by, new \DateTimeImmutable(self::AT)),
+                PersonIntent::Forget => $person->forget($by, new \DateTimeImmutable(self::AT)),
+                PersonIntent::DismissPossibleDuplicate => $person->dismissSuspicionOf($this->suspectedDuplicateOf($person), $by, new \DateTimeImmutable(self::AT)),
+                PersonIntent::Complete => $person->completeWith(new ContactSupplement(Title::Ms, 'Directrice technique'), $by, new \DateTimeImmutable(self::AT)),
             };
         } catch (NotFound|BusinessRuleViolation) {
             return false;

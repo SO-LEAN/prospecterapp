@@ -4,18 +4,16 @@ import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { countryName } from '@/shared/lib/countries'
+import { telUrl } from '@/shared/lib/format'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
+import { OrganizationAvatar } from '@/shared/ui/organization-avatar'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { organizationQuery } from '../queries'
-import { OrganizationAvatar } from './organization-avatar'
 
 type Props = { id: string; name: string; logoUrl?: string | null }
 
-/**
- * Quick look at an organization (map popup). Loads the full organization, which also puts it in the
- * cache: opening its page afterwards is instant.
- */
+/** It loads the full organization, which also puts it in the cache: opening its page afterwards is instant. */
 export function OrganizationPreview({ id, name, logoUrl }: Props) {
   const { t } = useTranslation()
   const { data: organization, isPending } = useQuery(organizationQuery(id))
@@ -33,7 +31,7 @@ export function OrganizationPreview({ id, name, logoUrl }: Props) {
   return (
     <div className="w-64 space-y-3 p-4">
       <div className="flex items-center gap-3">
-        <OrganizationAvatar name={name} logoUrl={logoUrl} className="size-10" />
+        <OrganizationAvatar id={id} name={name} logoUrl={logoUrl} className="size-10" />
         <div className="min-w-0">
           <p className="truncate font-medium">{name}</p>
           {organization?.legalIdentity.type && (
@@ -64,7 +62,7 @@ export function OrganizationPreview({ id, name, logoUrl }: Props) {
           )}
           {organization?.contactDetails.phoneNumber && (
             <Line icon={<Phone />}>
-              <a href={`tel:${organization.contactDetails.phoneNumber}`} className="hover:underline">
+              <a href={telUrl(organization.contactDetails.phoneNumber)} className="hover:underline">
                 {organization.contactDetails.phoneNumber}
               </a>
             </Line>

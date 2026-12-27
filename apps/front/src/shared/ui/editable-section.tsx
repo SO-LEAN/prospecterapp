@@ -1,44 +1,79 @@
 import { Pencil } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
+import { createContext, type ReactNode, use, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/shared/ui/dialog'
 
 type Props = {
   title: string
   children: ReactNode
   editable: boolean
   editor: (close: () => void) => ReactNode
+  id?: string
+  /** A form too wide for the section's column opens in a dialog. */
+  editInADialog?: Heading
   className?: string
 }
 
-/**
- * A card showing one part of a resource, changed in place through its own small form when `editable`:
- * when the API offers the action (its link is there).
- */
-export function EditableSection({ title, children, editable, editor, className }: Props) {
+type Heading = { title: string; description: string }
+
+type Opening = { field?: string }
+
+const StartEditing = createContext<((field?: string) => void) | null>(null)
+
+const OpenedEditor = createContext<Opening | null>(null)
+
+/** Null when the enclosing section offers no editing. */
+export const useStartEditing = () => use(StartEditing)
+
+/** Null outside an editable section. */
+export const useOpening = () => use(OpenedEditor)
+
+/** `editable` means the API offers the action: its link is there. */
+export function EditableSection({ title, children, editable, editor, id, editInADialog, className }: Props) {
   const { t } = useTranslation()
-  const [editing, setEditing] = useState(false)
-  const close = () => setEditing(false)
+  const [opening, setOpening] = useState<Opening | null>(null)
+  const editing = opening !== null
+  const close = () => setOpening(null)
+  const editsInPlace = editing && editable && !editInADialog
 
   return (
-    <Card className={className}>
+    <Card id={id} className={cn('scroll-mt-20', className)}>
       <CardHeader>
-        <CardTitle className="text-base">{title}</CardTitle>
-        {editable && !editing && (
+        <CardTitle>{title}</CardTitle>
+        {editable && !editsInPlace && (
           <CardAction>
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setEditing(true)}
-              aria-label={`${t('common.edit')} : ${title}`}
+              onClick={() => setOpening({})}
+              aria-label={t('common.editSection', { section: title })}
             >
               <Pencil /> {t('common.edit')}
             </Button>
           </CardAction>
         )}
       </CardHeader>
-      <CardContent className="text-sm">{editing && editable ? editor(close) : children}</CardContent>
+      <CardContent className="text-sm">
+        {editsInPlace ? (
+          <OpenedEditor value={opening}>{editor(close)}</OpenedEditor>
+        ) : (
+          <StartEditing value={editable ? (field) => setOpening({ field }) : null}>{children}</StartEditing>
+        )}
+      </CardContent>
+      {editInADialog && editable && (
+        <Dialog open={editing} onOpenChange={(open) => !open && close()}>
+          <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-3xl">
+            <DialogHeader>
+              <DialogTitle>{editInADialog.title}</DialogTitle>
+              <DialogDescription>{editInADialog.description}</DialogDescription>
+            </DialogHeader>
+            {opening && <OpenedEditor value={opening}>{editor(close)}</OpenedEditor>}
+          </DialogContent>
+        </Dialog>
+      )}
     </Card>
   )
 }

@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Domain\Event;
 
-use Prospecter\Core\SharedKernel\Domain\Event\OrganizationEvent;
+use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * The account started prospecting the organization.
- */
 final readonly class ProspectingStarted extends OrganizationEvent
 {
+    public function __construct(AccountId $accountId, MemberId $by, OrganizationId $organization, public ?OrganizationId $holding, \DateTimeImmutable $occurredAt)
+    {
+        parent::__construct($accountId, $by, $organization, $occurredAt);
+    }
 }

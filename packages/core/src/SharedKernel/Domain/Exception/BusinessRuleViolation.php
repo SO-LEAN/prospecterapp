@@ -5,19 +5,25 @@ declare(strict_types=1);
 namespace Prospecter\Core\SharedKernel\Domain\Exception;
 
 /**
- * A business rule refuses the change, naming the faulty field when there is one.
+ * ADR 0073.
  */
 class BusinessRuleViolation extends BusinessException
 {
     public const string WHOLE = '*';
 
-    final protected function __construct(string $message, public readonly string $field, ?\Throwable $previous)
+    /**
+     * @param array<string, string> $context
+     */
+    final protected function __construct(string $message, public readonly string $field, ?\Throwable $previous, public readonly array $context)
     {
         parent::__construct($message, previous: $previous);
     }
 
-    public static function because(string $message, string $field = self::WHOLE, ?\Throwable $previous = null): static
+    /**
+     * @param array<string, string> $context
+     */
+    public static function because(string $message, string $field = self::WHOLE, ?\Throwable $previous = null, array $context = []): static
     {
-        return new static($message, $field, $previous);
+        return new static($message, $field, $previous, $context);
     }
 }

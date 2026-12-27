@@ -11,13 +11,15 @@
     ],
     "require": {
         "php": ">=8.5",
-        "ext-intl": "*"
+        "ext-intl": "*",
+        "giggsey/libphonenumber-for-php": "^9"
     },
     "require-dev": {
         "behat/behat": "^4.0",
         "friendsofphp/php-cs-fixer": "^3.95",
+        "infection/infection": "^0.35.8",
         "phpstan/phpstan": "^2.3",
-        "phpunit/phpunit": "^13.4",
+        "phpunit/phpunit": "^13.4.4",
         "rector/rector": "^2.7"
     },
     "autoload": {
@@ -28,11 +30,15 @@
     "autoload-dev": {
         "psr-4": {
             "Tests\\Core\\": "tests/",
-            "Prospecter\\Tools\\PHPStan\\": "../../tools/phpstan/"
+            "Prospecter\\PHPStan\\": "../../packages/phpstan-rules/",
+            "Tests\\PHPStan\\": "../../packages/phpstan-rules/tests/"
         }
     },
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "allow-plugins": {
+            "infection/extension-installer": true
+        }
     },
     "scripts": {
         "test": [

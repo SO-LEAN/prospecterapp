@@ -1,20 +1,45 @@
-import { AlertTriangle } from 'lucide-react'
+import { AlertTriangle, Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { isProblem } from '@/shared/api/problem'
+import { isProblem, messageOf, type Problem } from '@/shared/api/problem'
+import type { fr } from '@/shared/i18n/fr'
 import { Button } from '@/shared/ui/button'
 import { EmptyState } from './empty-state'
 
 type Props = { error: unknown; reset?: () => void }
 
-/** Error boundary content for routes: problem details from the API or a network failure. */
+const isForbidden = (error: unknown): error is Problem => isProblem(error) && error.status === 403
+
+/** It names no right, and the page's title already says it. */
+const ROLE_NOT_ALLOWED: keyof typeof fr.refusals = 'roleNotAllowed'
+
+const namesTheRightLacked = (problem: Problem) =>
+  Boolean(problem.reason) && problem.reason !== ROLE_NOT_ALLOWED
+
 export function ErrorState({ error, reset }: Props) {
+  return isForbidden(error) ? <Forbidden problem={error} /> : <Failure error={error} reset={reset} />
+}
+
+/** It names the right when the API names it, and offers no retry. */
+function Forbidden({ problem }: { problem: Problem }) {
+  const { t } = useTranslation()
+
+  return (
+    <EmptyState
+      icon={Lock}
+      title={t('errors.forbidden')}
+      description={namesTheRightLacked(problem) ? messageOf(problem) : undefined}
+    />
+  )
+}
+
+function Failure({ error, reset }: Props) {
   const { t } = useTranslation()
 
   return (
     <EmptyState
       icon={AlertTriangle}
       title={t('errors.title')}
-      description={isProblem(error) ? error.detail || error.title : t('errors.network')}
+      description={isProblem(error) ? messageOf(error) : t('errors.network')}
       action={
         reset && (
           <Button variant="outline" onClick={reset}>

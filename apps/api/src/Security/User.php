@@ -1,16 +1,25 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Security;
 
-use Prospecter\Core\Accounts\Application\AccountResponse;
+use App\Shared\Typed;
+use Prospecter\Core\Accounts\Application\Account\MyAccount;
 use Symfony\Component\Security\Core\User\UserInterface;
 
-/**
- * The member an access token names, as Symfony security sees it: its roles, and its identities for the
- * commands and queries.
- */
 final readonly class User implements UserInterface
 {
+    /**
+     * The role of a member who may manage personal data (ADR 0031).
+     */
+    public const string PERSONAL_DATA = 'ROLE_PERSONAL_DATA';
+
+    /**
+     * The role of a member of the user pool's group `super_administrators`, who validates the sign-ups (ADR 0262).
+     */
+    public const string SUPER_ADMIN = 'ROLE_SUPER_ADMIN';
+
     /**
      * @param list<string> $roles
      */
@@ -19,12 +28,13 @@ final readonly class User implements UserInterface
         private string $accountId,
         private string $personId,
         private array $roles,
+        private bool $secondFactorRequired = false,
     ) {
     }
 
-    public static function from(AccountResponse $myAccount): self
+    public static function from(MyAccount $myAccount, bool $superAdministrator = false): self
     {
-        return new self($myAccount->memberId, $myAccount->accountId, $myAccount->personId, $myAccount->roles);
+        return new self($myAccount->memberId, $myAccount->accountId, $myAccount->personId, [...$myAccount->roles, ...($superAdministrator ? [self::SUPER_ADMIN] : [])], $myAccount->twoFactorRequired);
     }
 
     public function getRoles(): array
@@ -34,7 +44,7 @@ final readonly class User implements UserInterface
 
     public function getUserIdentifier(): string
     {
-        return $this->id;
+        return Typed::filledString($this->id);
     }
 
     public function memberId(): string
@@ -50,5 +60,10 @@ final readonly class User implements UserInterface
     public function personId(): string
     {
         return $this->personId;
+    }
+
+    public function isRequiredASecondFactor(): bool
+    {
+        return $this->secondFactorRequired;
     }
 }

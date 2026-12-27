@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Prospecting\Controller;
+
+use App\Prospecting\OrganizationReader;
+use App\Prospecting\OrganizationVoter;
+use App\Prospecting\Resource\OrganizationResource;
+use App\Shared\JsonResponses;
+use App\Shared\Resource\ProblemContent;
+use Nelmio\ApiDocBundle\Attribute\Model;
+use OpenApi\Attributes as OA;
+use Prospecter\Core\Prospecting\Application\OrganizationSheet;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+#[OA\Tag('Organizations')]
+#[IsGranted('ROLE_PROSPECTOR')]
+final readonly class ShowOrganizationController
+{
+    public function __construct(
+        private OrganizationReader $organizationReader,
+        private JsonResponses $jsonResponses,
+    ) {
+    }
+
+    #[Route('/api/organizations/{id}', name: 'api_organizations_show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
+    #[IsGranted(OrganizationVoter::ACCESS, subject: 'organization')]
+    #[OA\Get(summary: 'View an organization that my account owns or prospects')]
+    #[OA\Response(response: 200, description: 'The organization', content: new Model(type: OrganizationResource::class))]
+    #[OA\Response(response: 401, description: 'Missing or invalid access token')]
+    #[OA\Response(response: 403, description: 'The signed-in user is not a prospector', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown organization, or one that my account neither owns nor prospects', content: new ProblemContent())]
+    public function __invoke(OrganizationSheet $organization): JsonResponse
+    {
+        return $this->jsonResponses->of($this->organizationReader->resourceOf($organization));
+    }
+}

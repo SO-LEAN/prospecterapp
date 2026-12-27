@@ -1,6 +1,8 @@
 monolog:
     channels: # To see all channels, run bin/console debug:autowiring logger
         - deprecation # Deprecations are logged in the dedicated "deprecation" channel when it exists
+        - mailbox # the import of the e-mails of Gmail, written at info on an instance (ADR 0167)
+        - messaging # the relay and the worker, written at info on an instance (ADR 0167)
 
 when@dev:
     monolog:
@@ -43,6 +45,14 @@ when@prod:
                 type: stream
                 path: php://stderr
                 level: debug
+                formatter: monolog.formatter.json
+            # what is followed on an instance, without personal data: written at info, never only before an error; still
+            # in main too, so that an error of theirs writes the lines the other channels kept before it
+            traced:
+                type: stream
+                path: php://stderr
+                level: info
+                channels: [mailbox, messaging]
                 formatter: monolog.formatter.json
             console:
                 type: console

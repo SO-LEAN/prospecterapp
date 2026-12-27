@@ -2,39 +2,42 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import type { SignInRefusal } from '@/shared/auth/session'
+import { isProblem, messageOf } from '@/shared/api/problem'
+import { isAccountNotOpen, isTooManyAttempts, isUserPoolRefusal } from '@/shared/auth/user-pool-refusal'
 import { FormField } from '@/shared/forms/form-field'
-import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { type SignInValues, signInSchema } from '../schema'
+import { Refusal } from './refusal'
 
 const WRONG_CREDENTIALS = ['NotAuthorizedException', 'UserNotFoundException']
-const TOO_MANY_ATTEMPTS = ['TooManyRequestsException', 'LimitExceededException']
-const ATTEMPTS_EXCEEDED = /attempts exceeded/i
-
-const isRefusal = (error: unknown): error is SignInRefusal =>
-  typeof error === 'object' && error !== null && 'code' in error && typeof error.code === 'string'
 
 type Props = {
-  /** Signs in; a refusal of the user pool (wrong credentials, too many attempts) is shown here. */
   onSubmit: (values: SignInValues) => Promise<unknown>
+  /** Why the member signs in again, shown until they try (an expired sign-in). */
+  refused?: string
 }
 
-export function SignInForm({ onSubmit }: Props) {
+export function SignInForm({ onSubmit, refused }: Props) {
   const { t } = useTranslation()
-  const [refusal, setRefusal] = useState<string | null>(null)
+  const [refusal, setRefusal] = useState<string | null>(refused ?? null)
   const form = useForm<SignInValues>({
     resolver: zodResolver(signInSchema),
     defaultValues: { email: '', password: '' },
   })
 
   const refusalOf = (error: unknown) => {
-    if (!isRefusal(error)) {
+    if (isProblem(error)) {
+      return messageOf(error)
+    }
+    if (!isUserPoolRefusal(error)) {
       return t('signIn.failed')
     }
-    if (TOO_MANY_ATTEMPTS.includes(error.code) || ATTEMPTS_EXCEEDED.test(error.message)) {
+    if (isTooManyAttempts(error)) {
       return t('signIn.tooManyAttempts')
+    }
+    if (isAccountNotOpen(error)) {
+      return t('signIn.accountNotOpen')
     }
     return WRONG_CREDENTIALS.includes(error.code) ? t('signIn.wrongCredentials') : t('signIn.failed')
   }
@@ -50,11 +53,6 @@ export function SignInForm({ onSubmit }: Props) {
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-4">
-      {refusal && (
-        <Alert variant="destructive">
-          <AlertDescription>{refusal}</AlertDescription>
-        </Alert>
-      )}
       <FormField form={form} name="email" label={t('signIn.email')}>
         <Input type="email" autoComplete="username" autoFocus {...form.register('email')} />
       </FormField>
@@ -64,6 +62,7 @@ export function SignInForm({ onSubmit }: Props) {
       <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
         {form.formState.isSubmitting ? t('signIn.submitting') : t('signIn.submit')}
       </Button>
+      {refusal && <Refusal>{refusal}</Refusal>}
     </form>
   )
 }

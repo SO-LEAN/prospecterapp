@@ -1,0 +1,84 @@
+# Dependabot keeps the dependencies up to date (docs/architecture/workflow.md, "Dependencies and security").
+# Each ecosystem opens one grouped pull request a week for its version updates. Composer and the front also group
+# their security fixes in one pull request. The prefix chore gives the subjects "chore: bump ...", which
+# make commit-subjects accepts: by default Dependabot writes a scope between parentheses, which the repository refuses.
+# A subject over 72 characters still fails the rule, since Dependabot cannot shorten it: the group names stay short for
+# that reason.
+version: 2
+
+updates:
+  - package-ecosystem: composer
+    directories:
+      - /packages/core
+      - /apps/api
+      - /apps/storage
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    groups:
+      php:
+        patterns: ["*"]
+      php-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /apps/front
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    # Vitest 5.1.2 cannot read the bytes of a jsdom 31 Blob: every test that sends a file or a form fails under it.
+    # Remove this once a Vitest release reads them.
+    ignore:
+      - dependency-name: jsdom
+        versions: [">=31"]
+    groups:
+      front:
+        patterns: ["*"]
+      front-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  # The Bref images follow the layers that Terraform pins (apps/*/infra/lambda.tf): a new Bref version changes
+  # docker/php, docker/lambda and the layers together, by hand.
+  - package-ecosystem: docker
+    directories:
+      - /docker/lambda
+      - /docker/nginx
+      - /docker/node
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    ignore:
+      - dependency-name: "bref/*"
+    groups:
+      docker:
+        patterns: ["*"]
+
+  - package-ecosystem: terraform
+    directories:
+      - /apps/api/infra
+      - /apps/front/infra
+      - /apps/storage/infra
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    groups:
+      terraform:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/infra-instance
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    groups:
+      actions:
+        patterns: ["*"]

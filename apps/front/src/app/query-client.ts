@@ -1,6 +1,6 @@
 import { type Mutation, MutationCache, type Query, QueryCache, QueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { isProblem } from '@/shared/api/problem'
+import { isProblem, messageOf } from '@/shared/api/problem'
 import { i18n } from '@/shared/i18n'
 
 const isClientError = (error: unknown) => isProblem(error) && error.status < 500
@@ -9,18 +9,30 @@ const shouldRetry = (failureCount: number, error: unknown) => !isClientError(err
 
 const stillShowsCachedData = (query: Query<unknown, unknown>) => query.state.data !== undefined
 
+/** The problems a form shows itself (`applyViolations`): its fields' validation errors and the role's refusal. */
+const isWordedByAForm = (error: unknown) => isProblem(error) && (error.status === 422 || error.status === 403)
+
 const isShownByItsForm = (error: unknown, mutation: Mutation<unknown, unknown, unknown, unknown>) => {
   const meta = mutation.options.meta
   return (
-    (meta?.silentValidation === true && isProblem(error) && error.status === 422) ||
+    meta?.silentErrors === true ||
+    (meta?.silentValidation === true && isWordedByAForm(error)) ||
     (meta?.silentClientErrors === true && isClientError(error))
   )
 }
 
-/**
- * Server state cache. Defaults favour a snappy UI: data is fresh for 30 s (no refetch on every
- * mount), kept 5 min after its last use, refetched in background on window focus.
- */
+export function mutationsToastingTheirRefusals() {
+  return new MutationCache({
+    onError: (error, _variables, _context, mutation) => {
+      if (isShownByItsForm(error, mutation)) {
+        return
+      }
+      toast.error(isProblem(error) ? messageOf(error) : i18n.t('errors.network'))
+    },
+  })
+}
+
+/** Data stays fresh for 30 s, so that a mount does not read it again. */
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -36,18 +48,11 @@ export const queryClient = new QueryClient({
       }
     },
   }),
-  mutationCache: new MutationCache({
-    onError: (error, _variables, _context, mutation) => {
-      if (isShownByItsForm(error, mutation)) {
-        return
-      }
-      toast.error(isProblem(error) ? error.detail || error.title : i18n.t('errors.network'))
-    },
-  }),
+  mutationCache: mutationsToastingTheirRefusals(),
 })
 
 declare module '@tanstack/react-query' {
   interface Register {
-    mutationMeta: { silentValidation?: boolean; silentClientErrors?: boolean }
+    mutationMeta: { silentErrors?: boolean; silentValidation?: boolean; silentClientErrors?: boolean }
   }
 }

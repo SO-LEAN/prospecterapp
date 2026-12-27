@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Connectors;
+
+use App\Connectors\Resource\ConnectionsResource;
+use App\Security\IntentLinks;
+use App\Shared\Links;
+use Prospecter\Core\Connectors\Application\Connection\ViewMyConnections\ViewMyConnections;
+use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
+
+final readonly class MyConnectionsReader
+{
+    public function __construct(
+        #[Target]
+        private QueryHandler $viewMyConnections,
+        private Links $links,
+        private IntentLinks $intentLinks,
+        private ClockInterface $clock,
+    ) {
+    }
+
+    public function read(string $me): ConnectionsResource
+    {
+        $presenter = new ConnectionsResourcePresenter($this->links, $this->intentLinks);
+        $this->viewMyConnections->__invoke(new ViewMyConnections($me, $this->clock->now()), $presenter);
+
+        return $presenter->resource;
+    }
+}

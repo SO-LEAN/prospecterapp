@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App;
 
 use Aws\CloudFront\CloudFrontClient;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * On AWS, CloudFront keeps the files for a year (ADR 0070): the paths of the removed ones are invalidated.
+ * CloudFront keeps the files for a year (ADR 0070).
  */
 final readonly class CloudFrontPublicCache implements PublicCache
 {

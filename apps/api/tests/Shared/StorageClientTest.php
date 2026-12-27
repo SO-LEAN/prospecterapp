@@ -1,17 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\App\Shared;
 
 use App\Shared\StorageClient;
+use App\Shared\StorageEntry;
 use App\Shared\TokenOnlyStorageAuthentication;
+use App\Shared\Typed;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
-/**
- * The API talks to the storage app on its internal entry, with the token of the services.
- */
 #[Group('unit')]
 class StorageClientTest extends TestCase
 {
@@ -46,7 +47,7 @@ class StorageClientTest extends TestCase
             return $response;
         });
 
-        return new StorageClient($http, new TokenOnlyStorageAuthentication(), 'http://storage.internal', 'https://static.test/storage', 'the-token');
+        return new StorageClient(new StorageEntry($http, new TokenOnlyStorageAuthentication(), 'http://storage.internal', 'the-token'), 'https://static.test/storage');
     }
 
     /**
@@ -55,12 +56,12 @@ class StorageClientTest extends TestCase
     private static function bodyOf(mixed $body): string
     {
         if (!$body instanceof \Closure) {
-            return (string) $body;
+            return Typed::string($body);
         }
 
         $read = '';
         while ('' !== $chunk = $body(8192)) {
-            $read .= $chunk;
+            $read .= Typed::string($chunk);
         }
 
         return $read;

@@ -2,20 +2,38 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f8fafc" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <title>Prospecter</title>
+    <!-- The site card the link previews show (docs/architecture/design-system.md, "Site card"). Its addresses start
+         with https://prospecter.invalid, which make release-front and the dev server replace (vite/site-address.ts) -->
+    <meta property="og:title" content="Prospecter" />
+    <meta property="og:description" content="Vos prospects, vos échanges et vos rendez-vous, au même endroit." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Prospecter" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:url" content="https://prospecter.invalid/" />
+    <meta property="og:image" content="https://prospecter.invalid/site-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Prospecter : vos prospects, vos échanges et vos rendez-vous, au même endroit." />
+    <meta name="twitter:card" content="summary_large_image" />
     <script src="/config.js"></script>
     <script>
-      // apply the theme before the first paint to avoid a flash of the wrong theme
+      // Apply the theme before the first paint, to avoid a flash of the wrong theme. useThemeClass keeps it in sync after.
+      // The bar colors are BROWSER_BAR's, in shared/stores/preferences.ts.
       try {
         const stored = JSON.parse(localStorage.getItem('prospecter-preferences') ?? '{}')
         const theme = stored.state?.theme ?? 'system'
         const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
         document.documentElement.classList.toggle('dark', dark)
+        document.querySelector('meta[name="color-scheme"]').content = dark ? 'dark' : 'light'
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#07141b' : '#f8fafc'
       } catch {}
     </script>
   </head>

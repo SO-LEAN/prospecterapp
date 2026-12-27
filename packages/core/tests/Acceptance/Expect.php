@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Tests\Core\Acceptance;
 
 /**
- * Assertions of the scenarios. PHPUnit's need its runner to describe a failure, Behat is not that runner.
+ * The scenarios' assertions. PHPUnit's assertions need PHPUnit's runner to describe a failure, and Behat is not that
+ * runner.
  */
 final class Expect
 {
@@ -16,13 +17,25 @@ final class Expect
         }
     }
 
+    /**
+     * @template T
+     *
+     * @param T|null $value
+     *
+     * @return T
+     */
+    public static function present(mixed $value, string $failure): mixed
+    {
+        return $value ?? throw new \RuntimeException($failure);
+    }
+
     public static function same(mixed $expected, mixed $actual): void
     {
         self::that($expected === $actual, sprintf("Expected:\n%s\nActual:\n%s", self::export($expected), self::export($actual)));
     }
 
     /**
-     * The labels of the scenario table are described this way, whatever their order.
+     * Describes the scenario table's labels this way, whatever their order.
      *
      * @param array<string, string> $expected labels the scenario cares about
      * @param array<string, string> $actual   everything that can be said

@@ -1,14 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App;
 
 use Aws\S3\Exception\S3Exception;
 use Aws\S3\S3Client;
 
-/**
- * The S3 bucket of the files (ADR 0051), MiniStack locally. Every object is public and never changes under its
- * key (a new file gets a new name), so it is cached for a year by whoever serves it.
- */
 final readonly class Bucket
 {
     public const int A_YEAR = 31536000;
@@ -38,12 +36,27 @@ final readonly class Bucket
             return 'NoSuchKey' === $failure->getAwsErrorCode() ? null : throw $failure;
         }
 
-        return new StoredFile((string) $object['Body'], (string) $object['ContentType']);
+        return new StoredFile(Typed::string($object['Body']), Typed::string($object['ContentType']));
+    }
+
+    public function describe(string $key): ?ObjectDescription
+    {
+        try {
+            $object = $this->client->headObject(['Bucket' => $this->name, 'Key' => $key]);
+        } catch (S3Exception $failure) {
+            return in_array($failure->getStatusCode(), [403, 404], true) ? null : throw $failure;
+        }
+
+        return new ObjectDescription(Typed::int($object['ContentLength']), Typed::string($object['ContentType'] ?? 'application/octet-stream'));
+    }
+
+    public function move(string $from, string $to): void
+    {
+        $this->client->copyObject(['Bucket' => $this->name, 'Key' => $to, 'CopySource' => sprintf('%s/%s', $this->name, $from)]);
+        $this->delete([$from]);
     }
 
     /**
-     * Deletes the objects, those that do not exist being already deleted.
-     *
      * @param list<string> $keys
      */
     public function delete(array $keys): void
@@ -56,9 +69,6 @@ final readonly class Bucket
         }
     }
 
-    /**
-     * Drops the bucket and its objects and creates it empty.
-     */
     public function recreate(): void
     {
         if ($this->client->doesBucketExistV2($this->name)) {
@@ -77,7 +87,7 @@ final readonly class Bucket
         $keys = [];
 
         foreach ($this->client->getPaginator('ListObjectsV2', ['Bucket' => $this->name]) as $page) {
-            $keys = [...$keys, ...array_column($page['Contents'] ?? [], 'Key')];
+            $keys = [...$keys, ...Typed::strings(array_column(Typed::array($page['Contents'] ?? []), 'Key'))];
         }
 
         return $keys;

@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Prospecter\Core\Campaigns\Domain\Model;
+
+use Prospecter\Core\SharedKernel\Domain\Identity\Uuid;
+
+final readonly class Holder
+{
+    private function __construct(public HolderKind $kind, public Uuid $id)
+    {
+    }
+
+    public static function organization(OrganizationId $organization): self
+    {
+        return new self(HolderKind::Organization, $organization);
+    }
+
+    public static function contact(ContactId $contact): self
+    {
+        return new self(HolderKind::Contact, $contact);
+    }
+
+    public static function of(string $kind, string $id): self
+    {
+        return match (HolderKind::from($kind)) {
+            HolderKind::Organization => self::organization(new OrganizationId($id)),
+            HolderKind::Contact => self::contact(new ContactId($id)),
+        };
+    }
+}

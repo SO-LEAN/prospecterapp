@@ -1,109 +1,192 @@
+import { Amplify } from 'aws-amplify'
 import {
-  AuthenticationDetails,
-  CognitoUser,
-  CognitoUserPool,
-  type CognitoUserSession,
-} from 'amazon-cognito-identity-js'
+  AuthError,
+  confirmResetPassword,
+  confirmSignIn,
+  fetchAuthSession,
+  fetchMFAPreference,
+  resetPassword,
+  setUpTOTP,
+  signIn,
+  signOut,
+  updateMFAPreference,
+  updatePassword,
+  verifyTOTPSetup,
+} from 'aws-amplify/auth'
+import { cognitoUserPoolsTokenProvider } from 'aws-amplify/auth/cognito'
+import { sessionStorage } from 'aws-amplify/utils'
 import createFetchClient from 'openapi-fetch'
 import type { paths } from '@/shared/api/schema'
 import { env } from '@/shared/config/env'
+import type { UserPoolRefusal } from './user-pool-refusal'
 
 /**
- * The members sign in with the Cognito user pool the API names (ADR 0052), by SRP: the password never leaves
- * the browser. The tokens live in sessionStorage (per tab, gone when the tab closes); the access token is
- * renewed with the refresh token once expired.
+ * By SRP, the password never leaves the browser (ADR 0052). The tokens live in sessionStorage: each tab has its own.
  */
 export interface Session {
+  /** A member who turned their authenticator app on is refused with `CodeRequired`. */
   signIn(email: string, password: string): Promise<void>
+  /** The member may try another code. */
+  signInWithCode(code: string): Promise<void>
+  /** An unknown email gets the same answer. */
+  requestPasswordReset(email: string): Promise<void>
+  /** It signs the member in with the new password once it is set. */
+  resetPassword(email: string, code: string, newPassword: string): Promise<void>
+  changePassword(currentPassword: string, newPassword: string): Promise<void>
+  authenticatorAppIsOn(): Promise<boolean>
+  associateAuthenticatorApp(loginEmail: string): Promise<AuthenticatorAppSetup>
+  turnAuthenticatorAppOn(code: string): Promise<void>
+  turnAuthenticatorAppOff(): Promise<void>
+  /** The member's AIs stay signed in. */
   signOut(): Promise<void>
-  /** The access token to call the API with, renewed when expired; null when nobody is signed in. */
+  /** Revokes all the member's refresh tokens, their AIs' tokens included. */
+  signOutEverywhere(): Promise<void>
+  /** The token is renewed once it expires. */
   accessToken(): Promise<string | null>
-  /** A new access token, after the API refused the current one; null when it cannot be renewed. */
   renewedAccessToken(): Promise<string | null>
 }
 
-/** A refusal of Cognito: its code tells why (`NotAuthorizedException`, `TooManyRequestsException`…). */
-export type SignInRefusal = { code: string; message: string }
+export type AuthenticatorAppSetup = { secret: string; setupUri: string }
+
+/** What the authenticator app shows beside the member's codes. */
+const APP_NAME = 'Prospecter'
+
+const NEW_PASSWORD_REQUIRED: UserPoolRefusal = {
+  code: 'NewPasswordRequired',
+  message: 'A new password is required',
+}
+
+const CODE_REQUIRED: UserPoolRefusal = {
+  code: 'CodeRequired',
+  message: "An authenticator app's code is required",
+}
 
 const whereToSignIn = createFetchClient<paths>({ baseUrl: env.apiUrl })
 
-let userPool: Promise<CognitoUserPool> | null = null
+let configured: Promise<void> | null = null
 
-function theUserPool(): Promise<CognitoUserPool> {
-  userPool ??= whereToSignIn.GET('/api/user-pool').then(({ data, error }) => {
+/** Amplify keeps its tokens in the tab's storage. */
+function onTheUserPool(): Promise<void> {
+  configured ??= whereToSignIn.GET('/api/user-pool').then(({ data, error }) => {
     if (!data) {
-      userPool = null
+      configured = null
       throw error
     }
-    return new CognitoUserPool({
-      UserPoolId: data.userPoolId,
-      ClientId: data.clientId,
-      endpoint: data.endpoint ?? undefined,
-      Storage: window.sessionStorage,
+    Amplify.configure({
+      Auth: {
+        Cognito: {
+          userPoolId: data.userPoolId,
+          userPoolClientId: data.clientId,
+          ...(data.endpoint ? { userPoolEndpoint: data.endpoint } : {}),
+        },
+      },
     })
+    cognitoUserPoolsTokenProvider.setKeyValueStorage(sessionStorage)
   })
-  return userPool
+  return configured
 }
 
-const sessionOf = (user: CognitoUser) =>
-  new Promise<CognitoUserSession | null>((resolve) => {
-    user.getSession((error: Error | null, session: CognitoUserSession | null) =>
-      resolve(error ? null : session),
-    )
+const refusalOf = (error: unknown): unknown =>
+  error instanceof AuthError
+    ? ({ code: error.name, message: error.message } satisfies UserPoolRefusal)
+    : error
+
+const toldByItsCode = <T>(call: Promise<T>): Promise<T> =>
+  call.catch((error: unknown) => {
+    throw refusalOf(error)
   })
 
-const renewed = (user: CognitoUser, session: CognitoUserSession) =>
-  new Promise<CognitoUserSession | null>((resolve) => {
-    user.refreshSession(session.getRefreshToken(), (error: Error | null, fresh: CognitoUserSession | null) =>
-      resolve(error ? null : fresh),
-    )
-  })
+function refusedUnlessDone(signInStep: string) {
+  if (signInStep !== 'DONE') {
+    throw {
+      code: signInStep,
+      message: 'Another step is required to sign in',
+    } satisfies UserPoolRefusal
+  }
+}
 
-async function signedInUser(): Promise<CognitoUser | null> {
-  return (await theUserPool()).getCurrentUser()
+async function accessTokenOfTheTab(forceRefresh: boolean): Promise<string | null> {
+  await onTheUserPool()
+  try {
+    const { tokens } = await fetchAuthSession({ forceRefresh })
+    return tokens?.accessToken.toString() ?? null
+  } catch {
+    return null
+  }
 }
 
 export const session: Session = {
   async signIn(email, password) {
-    const user = new CognitoUser({
-      Username: email,
-      Pool: await theUserPool(),
-      Storage: window.sessionStorage,
-    })
-    await new Promise<void>((resolve, reject) => {
-      user.authenticateUser(new AuthenticationDetails({ Username: email, Password: password }), {
-        onSuccess: () => resolve(),
-        onFailure: (refusal: SignInRefusal) => reject(refusal),
-        newPasswordRequired: () =>
-          reject({
-            code: 'NewPasswordRequired',
-            message: 'A new password is required',
-          } satisfies SignInRefusal),
-      })
-    })
+    await onTheUserPool()
+    await signOut()
+    const { nextStep } = await toldByItsCode(
+      signIn({ username: email, password, options: { authFlowType: 'USER_SRP_AUTH' } }),
+    )
+    if (nextStep.signInStep === 'CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED') {
+      throw NEW_PASSWORD_REQUIRED
+    }
+    if (nextStep.signInStep === 'CONFIRM_SIGN_IN_WITH_TOTP_CODE') {
+      throw CODE_REQUIRED
+    }
+    refusedUnlessDone(nextStep.signInStep)
+  },
+
+  async signInWithCode(code) {
+    await onTheUserPool()
+    const { nextStep } = await toldByItsCode(confirmSignIn({ challengeResponse: code }))
+    refusedUnlessDone(nextStep.signInStep)
+  },
+
+  async requestPasswordReset(email) {
+    await onTheUserPool()
+    await toldByItsCode(resetPassword({ username: email }))
+  },
+
+  async resetPassword(email, code, newPassword) {
+    await onTheUserPool()
+    await toldByItsCode(confirmResetPassword({ username: email, confirmationCode: code, newPassword }))
+    await session.signIn(email, newPassword)
+  },
+
+  async changePassword(currentPassword, newPassword) {
+    await onTheUserPool()
+    await toldByItsCode(updatePassword({ oldPassword: currentPassword, newPassword }))
+  },
+
+  async authenticatorAppIsOn() {
+    await onTheUserPool()
+    const { enabled } = await toldByItsCode(fetchMFAPreference())
+    return enabled?.includes('TOTP') ?? false
+  },
+
+  async associateAuthenticatorApp(loginEmail) {
+    await onTheUserPool()
+    const setup = await toldByItsCode(setUpTOTP())
+    return { secret: setup.sharedSecret, setupUri: setup.getSetupUri(APP_NAME, loginEmail).toString() }
+  },
+
+  async turnAuthenticatorAppOn(code) {
+    await onTheUserPool()
+    await toldByItsCode(verifyTOTPSetup({ code }))
+    await toldByItsCode(updateMFAPreference({ totp: 'PREFERRED' }))
+  },
+
+  async turnAuthenticatorAppOff() {
+    await onTheUserPool()
+    await toldByItsCode(updateMFAPreference({ totp: 'DISABLED' }))
   },
 
   async signOut() {
-    const user = await signedInUser()
-    if (!user) {
-      return
-    }
-    await new Promise<void>((resolve) => {
-      user.globalSignOut({ onSuccess: () => resolve(), onFailure: () => resolve() })
-    })
-    user.signOut()
+    await onTheUserPool()
+    await signOut({ global: false })
   },
 
-  async accessToken() {
-    const user = await signedInUser()
-    const current = user ? await sessionOf(user) : null
-    return current?.getAccessToken().getJwtToken() ?? null
+  async signOutEverywhere() {
+    await onTheUserPool()
+    await signOut({ global: true })
   },
 
-  async renewedAccessToken() {
-    const user = await signedInUser()
-    const current = user ? await sessionOf(user) : null
-    const fresh = user && current ? await renewed(user, current) : null
-    return fresh?.getAccessToken().getJwtToken() ?? null
-  },
+  accessToken: () => accessTokenOfTheTab(false),
+
+  renewedAccessToken: () => accessTokenOfTheTab(true),
 }

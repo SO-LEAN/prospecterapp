@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Campaigning;
+
+use App\Security\User;
+use Prospecter\Core\Campaigns\Application\Campaign\ViewCampaign\KeptCampaign;
+use Prospecter\Core\Campaigns\Application\Campaign\ViewCampaign\ViewCampaign;
+use Prospecter\Core\Campaigns\Application\CampaignSheet;
+use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
+use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
+
+final readonly class CampaignResolver implements ValueResolverInterface
+{
+    private const string ANY_CLOCK = 'UTC';
+
+    public function __construct(#[Target] private QueryHandler $viewCampaign, private Security $security, private ClockInterface $clock)
+    {
+    }
+
+    /**
+     * @return list<CampaignSheet>
+     */
+    public function resolve(Request $request, ArgumentMetadata $argument): iterable
+    {
+        $member = $this->security->getUser();
+
+        if (CampaignSheet::class !== $argument->getType() || !$member instanceof User) {
+            return [];
+        }
+
+        return [$this->read($member, $request->attributes->getString('id'))];
+    }
+
+    /** The core refuses another account's campaign as unknown. */
+    public function read(User $member, string $id): CampaignSheet
+    {
+        $kept = new KeptCampaign();
+        $this->viewCampaign->__invoke(new ViewCampaign(memberId: $member->memberId(), campaignId: $id, timeZone: self::ANY_CLOCK, at: $this->clock->now()), $kept);
+
+        return $kept->campaign->sheet ?? throw new \LogicException('The campaign was not presented');
+    }
+}

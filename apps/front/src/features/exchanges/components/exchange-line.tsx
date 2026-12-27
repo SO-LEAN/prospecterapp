@@ -1,0 +1,509 @@
+import { Link } from '@tanstack/react-router'
+import type { TFunction } from 'i18next'
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  Building2,
+  CalendarClock,
+  CalendarX2,
+  FileText,
+  type LucideIcon,
+  PhoneMissed,
+  UserRound,
+} from 'lucide-react'
+import { Fragment, type ReactNode, useId } from 'react'
+import { useTranslation } from 'react-i18next'
+import { de } from '@/shared/i18n/de'
+import { formatDay, formatHour, formatHours, formatMoment, formatUpcoming } from '@/shared/lib/format'
+import { cn } from '@/shared/lib/utils'
+import { Button } from '@/shared/ui/button'
+import { CreatedByAnAIBadge } from '@/shared/ui/created-by-an-ai-badge'
+import { ExchangeMarkers, type Marked } from '@/shared/ui/event/markers'
+import { TypeTile } from '@/shared/ui/event/type-tile'
+import { GESTURES_COLUMN, LINE_COLUMNS, TITLE_COLUMN, WHEN_COLUMN } from '@/shared/ui/line-columns'
+import { SHOWN_ON_HOVER } from '@/shared/ui/shown-on-hover'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
+import { endOf } from '../planning'
+import { directionWordsOf, type Exchange, type Interlocutor } from '../queries'
+import { videoCallServiceOf } from '../video-call-link'
+import { CampaignOfTheLine, campaignInTheLine } from './campaign-of-the-exchange'
+import { ExchangeText, PersonalDataWarning } from './exchange-text'
+
+type Summarized = Pick<
+  Exchange,
+  'channel' | 'direction' | 'occurredAt' | 'status' | 'canceller' | 'durationInMinutes'
+> &
+  Partial<Pick<Exchange, 'contactToAttach' | 'importedFrom' | 'createdByAnAI'>>
+
+const STATUS_ICONS: Partial<Record<Exchange['status'], LucideIcon>> = {
+  planned: CalendarClock,
+  missed: PhoneMissed,
+  cancelled: CalendarX2,
+}
+
+const iconOf = (exchange: Summarized) =>
+  STATUS_ICONS[exchange.status] ?? (exchange.direction === 'inbound' ? ArrowDownLeft : ArrowUpRight)
+
+export const INTERLOCUTOR_ICONS: Record<Interlocutor['kind'], LucideIcon> = {
+  organization: Building2,
+  person: UserRound,
+}
+
+export function ExchangeLine({
+  exchange,
+  interlocutor,
+  organization,
+  onOpen,
+  actions,
+  gesturesOnHover = false,
+  onTheTimeline = false,
+  wholeText = onTheTimeline,
+  atAGlance = false,
+  notice,
+}: {
+  exchange: Exchange
+  interlocutor?: Interlocutor
+  organization?: string | null
+  onOpen?: () => void
+  notice?: ReactNode
+  actions?: ReactNode
+  gesturesOnHover?: boolean
+  onTheTimeline?: boolean
+  wholeText?: boolean
+  atAGlance?: boolean
+}) {
+  const id = useId()
+  const parts = { when: `${id}-when`, title: `${id}-title` }
+  const cancelled = exchange.status === 'cancelled'
+
+  return (
+    <div
+      className={cn(
+        LINE_COLUMNS,
+        'group/line relative rounded-row transition-colors hover:bg-accent has-[[data-opens]:focus-visible]:ring-[3px] has-[[data-opens]:focus-visible]:ring-ring/50',
+      )}
+    >
+      {onTheTimeline ? (
+        <OverTheRule>
+          <TypeTile channel={exchange.channel} status={exchange.status} />
+        </OverTheRule>
+      ) : (
+        <TypeTile channel={exchange.channel} status={exchange.status} />
+      )}
+      <When id={parts.when} exchange={exchange} />
+      <div className={TITLE_COLUMN}>
+        <p className="flex flex-wrap items-center gap-1.5">
+          <LineTitle
+            id={parts.title}
+            labelledBy={`${parts.when} ${parts.title}`}
+            cancelled={cancelled}
+            onOpen={onOpen}
+          >
+            <Sentence exchange={exchange} interlocutor={interlocutor} />
+          </LineTitle>
+          {atAGlance && exchange.text && <TextTip exchange={{ ...exchange, text: exchange.text }} />}
+          {!atAGlance && (
+            <span className="relative z-10 inline-flex flex-wrap items-center gap-1.5">
+              <ExchangeMarkers exchange={withoutWhatItsGreyLineSays(exchange)} />
+              {notice}
+            </span>
+          )}
+        </p>
+        {!atAGlance && (
+          <Details exchange={exchange} interlocutor={interlocutor} organization={organization} />
+        )}
+        {exchange.text && !atAGlance && !readsInTheGreyLine(exchange) && (
+          <ExchangeText
+            text={exchange.text}
+            flagged={exchange.textFlagged}
+            toRedact={exchange.textToRedact}
+            className={cn(
+              'break-words',
+              wholeText ? WHOLE_TEXT : 'line-clamp-2',
+              isPlain(exchange) && TINTED_BOX,
+            )}
+          />
+        )}
+        {exchange.toRedact && !exchange.textToRedact && <ToRedact />}
+      </div>
+      {actions && (
+        <div data-slot="line-gestures" className={cn(GESTURES_COLUMN, gesturesOnHover && SHOWN_ON_HOVER)}>
+          {actions}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** The tile hides the timeline's rule behind it, even a tile without a fill (missed, cancelled). */
+function OverTheRule({ children }: { children: ReactNode }) {
+  return <span className="relative flex rounded-md bg-card group-hover/line:bg-accent">{children}</span>
+}
+
+function titleOf(exchange: Pick<Exchange, 'channel' | 'direction' | 'status'>, t: TFunction) {
+  const direction =
+    exchange.status === 'done'
+      ? t(`exchanges.directions.${directionWordsOf(exchange.channel)}.${exchange.direction}`)
+      : t(`exchanges.statuses.${exchange.status}`)
+
+  return t('exchanges.summary', { channel: t(`exchanges.channels.${exchange.channel}`), direction })
+}
+
+function When({ id, exchange }: { id: string; exchange: Exchange }) {
+  return (
+    <time
+      id={id}
+      dateTime={exchange.occurredAt}
+      className={cn(WHEN_COLUMN, 'text-sm', exchange.status === 'cancelled' && 'line-through')}
+    >
+      <span className="block font-semibold">{formatDay(new Date(exchange.occurredAt))}</span>{' '}
+      <span className="block text-muted-foreground text-xs">{hoursOf(exchange)}</span>
+    </time>
+  )
+}
+
+function hoursOf({ occurredAt, status, durationInMinutes }: Exchange): string {
+  return status === 'planned' && durationInMinutes
+    ? formatHours(occurredAt, endOf(occurredAt, durationInMinutes))
+    : formatHour(occurredAt)
+}
+
+type DetailsProps = { exchange: Exchange; interlocutor?: Interlocutor; organization?: string | null }
+
+function Details({ exchange, interlocutor, organization }: DetailsProps) {
+  const { t } = useTranslation()
+  const maybeSaid: (string | Detail | false | null | undefined)[] = [
+    organization,
+    exchange.status === 'missed' && whoMissedIt(exchange, interlocutor, t),
+    exchange.canceller && t(`exchanges.cancelledBy.${exchange.canceller}`),
+    exchange.place,
+    exchange.link && linkOf(exchange.link, t),
+    exchange.importedFrom === 'google' && t('events.markers.importedFromGmail'),
+    exchange.attachmentCount > 0 && t('exchanges.attachments.count', { count: exchange.attachmentCount }),
+    exchange.campaign && {
+      said: campaignInTheLine(exchange.campaign, t),
+      shown: <CampaignOfTheLine campaign={exchange.campaign} linked={Boolean(exchange._links.campaign)} />,
+    },
+    readsInTheGreyLine(exchange) && exchange.text,
+  ]
+  const details = maybeSaid
+    .filter((detail): detail is string | Detail => Boolean(detail))
+    .map((detail) => (typeof detail === 'string' ? { said: detail } : detail))
+
+  if (details.length === 0) return null
+  return (
+    <p
+      data-slot="line-details"
+      title={details.map(({ said }) => said).join(SEPARATOR)}
+      className="truncate text-muted-foreground text-sm"
+    >
+      {details.map(({ said, shown }, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: the details keep their order, and none moves
+        <Fragment key={index}>
+          {index > 0 && SEPARATOR}
+          {shown ?? said}
+        </Fragment>
+      ))}
+    </p>
+  )
+}
+
+type Detail = { said: string; shown?: ReactNode }
+
+const SEPARATOR = ' · '
+
+/** « Lien Meet », « Lien Teams », « Lien Zoom », or « Lien de visio » for any other service. */
+function linkOf(link: string, t: TFunction): string {
+  const service = videoCallServiceOf(link)
+
+  return service ? t('exchanges.line.link', { service }) : t('exchanges.line.anyLink')
+}
+
+function whoMissedIt(
+  exchange: Pick<Exchange, 'channel'>,
+  interlocutor: Interlocutor | undefined,
+  t: TFunction,
+) {
+  const who = interlocutor ? nameOf(interlocutor, t) : t('exchanges.line.theContact')
+
+  return directionWordsOf(exchange.channel) === 'encounter'
+    ? t('exchanges.line.didNotCome', { who })
+    : t('exchanges.line.noAnswer', { who })
+}
+
+const readsInTheGreyLine = (exchange: Pick<Exchange, 'status' | 'textFlagged' | 'textToRedact'>) =>
+  exchange.status !== 'done' && isPlain(exchange)
+
+const isPlain = (exchange: Pick<Exchange, 'textFlagged' | 'textToRedact'>) =>
+  !exchange.textFlagged && !exchange.textToRedact
+
+const WHOLE_TEXT = 'whitespace-pre-wrap'
+
+const TINTED_BOX = 'mt-1 rounded-md bg-muted px-3 py-2 text-sm'
+
+type SentenceProps = { exchange: Exchange; interlocutor?: Interlocutor }
+
+function Sentence({ exchange, interlocutor }: SentenceProps) {
+  const { t } = useTranslation()
+  const what = whatOf(exchange, t)
+
+  if (exchange.status === 'missed') return t('exchanges.line.missed', { what })
+  if (!interlocutor) return what
+
+  const name = nameOf(interlocutor, t)
+  return (
+    <>
+      {what} {prepositionBefore(name, exchange, t)}
+      <Name name={name} removed={interlocutor.presence === 'removed'} />
+    </>
+  )
+}
+
+function Name({ name, removed }: { name: string; removed: boolean }) {
+  const { t } = useTranslation()
+
+  if (!removed) return name
+  return (
+    <>
+      <span className="line-through">{name}</span>
+      <span className="sr-only"> {t('exchanges.removedContact')}</span>
+    </>
+  )
+}
+
+function whatOf(exchange: Pick<Exchange, 'channel' | 'direction' | 'status'>, t: TFunction): string {
+  const channel = t(`exchanges.channels.${exchange.channel}`)
+  const words = directionWordsOf(exchange.channel)
+
+  if (words === 'encounter' || !happened(exchange)) return channel
+  return t('exchanges.line.what', {
+    channel,
+    direction: t(`exchanges.line.directions.${words}.${exchange.direction}`),
+  })
+}
+
+const happened = (exchange: Pick<Exchange, 'status'>) =>
+  exchange.status === 'done' || exchange.status === 'missed'
+
+function prepositionBefore(
+  name: string,
+  exchange: Pick<Exchange, 'channel' | 'direction' | 'status'>,
+  t: TFunction,
+): string {
+  const words = directionWordsOf(exchange.channel)
+
+  if (words === 'encounter' || !happened(exchange)) return `${t('exchanges.line.with')} `
+  if (exchange.direction === 'inbound') return withoutTheName(de(name), name)
+  return words === 'message' ? `${t('exchanges.line.to')} ` : `${t('exchanges.line.with')} `
+}
+
+const withoutTheName = (phrase: string, name: string) => phrase.slice(0, phrase.length - name.length)
+
+const withoutItsCampaign = <Line extends Marked>(exchange: Line) => ({ ...exchange, campaign: null })
+
+const withoutWhatItsGreyLineSays = (exchange: Exchange) => ({
+  ...withoutItsCampaign(exchange),
+  importedFrom: null,
+})
+
+const withoutWhatTheDetailShowsApart = (exchange: Marked) => ({
+  ...withoutItsCampaign(exchange),
+  createdByAnAI: false,
+})
+
+type TitleProps = {
+  id: string
+  labelledBy: string
+  cancelled: boolean
+  onOpen?: () => void
+  children: ReactNode
+}
+
+function LineTitle({ id, labelledBy, cancelled, onOpen, children }: TitleProps) {
+  const className = cn('font-medium', cancelled && 'text-muted-foreground line-through')
+
+  if (!onOpen) {
+    return (
+      <span id={id} data-slot="line-title" className={className}>
+        {children}
+      </span>
+    )
+  }
+  return (
+    <button
+      type="button"
+      data-opens
+      aria-labelledby={labelledBy}
+      onClick={onOpen}
+      className={cn(className, "text-left outline-none after:absolute after:inset-0 after:content-['']")}
+    >
+      <span id={id} data-slot="line-title">
+        {children}
+      </span>
+    </button>
+  )
+}
+
+const nameOf = (interlocutor: Interlocutor, t: TFunction) =>
+  (interlocutor.presence === 'forgotten' ? null : interlocutor.name) ?? t('exchanges.unknownPerson')
+
+export function ExchangeSummary({
+  exchange,
+  interlocutor,
+  linkedToTheCard = false,
+  children,
+}: {
+  exchange: Summarized & Marked
+  interlocutor?: Interlocutor
+  linkedToTheCard?: boolean
+  children?: ReactNode
+}) {
+  const { t } = useTranslation()
+  const planned = exchange.status === 'planned'
+  const cancelled = exchange.status === 'cancelled'
+  const StatusIcon = iconOf(exchange)
+
+  return (
+    <div className="flex items-start gap-3">
+      <TypeTile channel={exchange.channel} direction={exchange.direction} />
+      <div className="min-w-0 flex-1">
+        {interlocutor && <InterlocutorName interlocutor={interlocutor} linkedToTheCard={linkedToTheCard} />}
+        <p
+          className={cn(
+            'flex items-center gap-1.5 font-medium',
+            cancelled && 'text-muted-foreground line-through',
+          )}
+        >
+          {titleOf(exchange, t)}
+          <StatusIcon
+            aria-hidden
+            className={
+              exchange.status === 'missed' ? 'size-4 text-destructive' : 'size-4 text-muted-foreground'
+            }
+          />
+          {exchange.createdByAnAI && <CreatedByAnAIBadge />}
+          <ExchangeMarkers exchange={withoutWhatTheDetailShowsApart(exchange)} />
+        </p>
+        {exchange.canceller && (
+          <p className="text-muted-foreground text-xs">{t(`exchanges.cancelledBy.${exchange.canceller}`)}</p>
+        )}
+        <p className="text-muted-foreground text-xs">
+          {planned ? (
+            <time dateTime={exchange.occurredAt}>
+              {t('exchanges.lasting', {
+                moment: formatUpcoming(exchange.occurredAt),
+                duration: formatDuration(exchange.durationInMinutes ?? 0, t),
+              })}
+            </time>
+          ) : (
+            <time dateTime={exchange.occurredAt} className={cn(cancelled && 'line-through')}>
+              {formatMoment(exchange.occurredAt)}
+            </time>
+          )}
+        </p>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+const MINUTES_IN_AN_HOUR = 60
+
+/** "30 min", "1 h", "1 h 30". */
+export function formatDuration(minutes: number, t: TFunction): string {
+  const hours = Math.floor(minutes / MINUTES_IN_AN_HOUR)
+  const rest = minutes % MINUTES_IN_AN_HOUR
+
+  if (hours === 0) {
+    return t('exchanges.minutes', { count: minutes })
+  }
+  return rest === 0
+    ? t('exchanges.hours', { hours })
+    : t('exchanges.hoursAndMinutes', { hours, minutes: String(rest).padStart(2, '0') })
+}
+
+function InterlocutorName({
+  interlocutor,
+  linkedToTheCard,
+}: {
+  interlocutor: Interlocutor
+  linkedToTheCard: boolean
+}) {
+  const { t } = useTranslation()
+  const Icon = INTERLOCUTOR_ICONS[interlocutor.kind]
+  const removed = interlocutor.presence === 'removed'
+  const name = nameOf(interlocutor, t)
+  const className = cn('truncate', removed && 'text-muted-foreground line-through')
+
+  return (
+    <p className="flex min-w-0 items-center gap-1.5 font-semibold">
+      <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+      <span className="sr-only">{t(`exchanges.interlocutors.${interlocutor.kind}`)}</span>
+      {linkedToTheCard ? (
+        <CardLink interlocutor={interlocutor} className={cn(className, 'hover:underline')}>
+          {name}
+        </CardLink>
+      ) : (
+        <span className={className}>{name}</span>
+      )}
+      {removed && <span className="sr-only">{t('exchanges.removedContact')}</span>}
+    </p>
+  )
+}
+
+type CardLinkProps = { interlocutor: Interlocutor; className: string; children: ReactNode }
+
+function CardLink({ interlocutor, className, children }: CardLinkProps) {
+  return interlocutor.kind === 'person' ? (
+    <Link to="/contacts/$contactId" params={{ contactId: interlocutor.id }} className={className}>
+      {children}
+    </Link>
+  ) : (
+    <Link
+      to="/organizations/$organizationId"
+      params={{ organizationId: interlocutor.id }}
+      className={className}
+    >
+      {children}
+    </Link>
+  )
+}
+
+function TextTip({
+  exchange,
+}: {
+  exchange: Pick<Exchange, 'textFlagged' | 'textToRedact'> & { text: string }
+}) {
+  const { t } = useTranslation()
+  const warning = warningOf(exchange, t)
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label={t('exchanges.atAGlance.text')}
+          className="relative z-10 text-muted-foreground"
+        >
+          <FileText aria-hidden />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent className="max-w-xs whitespace-pre-wrap text-left">
+        {warning && <p className="font-medium">{warning}</p>}
+        <p>{exchange.text}</p>
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
+function warningOf(exchange: Pick<Exchange, 'textFlagged' | 'textToRedact'>, t: TFunction) {
+  if (exchange.textToRedact) return t('exchanges.toRedact')
+  return exchange.textFlagged ? t('exchanges.mayHoldPersonalData') : null
+}
+
+function ToRedact() {
+  const { t } = useTranslation()
+
+  return <PersonalDataWarning warning={t('exchanges.toRedact')} />
+}

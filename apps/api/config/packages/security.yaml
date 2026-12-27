@@ -1,7 +1,7 @@
 security:
-    # an administrator may do what any user may
+    # an administrator may do what any member may, the personal data managed included, as the core lets them read them
     role_hierarchy:
-        ROLE_ADMIN: [ROLE_PROSPECTOR, ROLE_USER]
+        ROLE_ADMIN: [ROLE_PROSPECTOR, ROLE_PERSONAL_DATA, ROLE_USER]
 
     providers:
         members:
@@ -18,6 +18,35 @@ security:
         user_pool:
             pattern: ^/api/user-pool$
             security: false
+        # the page a public link of a booking leads to, read and booked by whomever holds the link (ADR 0151, 0164)
+        booking_page:
+            pattern: ^/api/booking-pages/[^/]+(/appointments)?$
+            security: false
+        # a person signing their organization up alone, then confirming their email, before anyone signs them in
+        sign_ups:
+            pattern: ^/api/sign-ups(/[^/]+/confirmation)?$
+            methods: [POST]
+            security: false
+        # the notifications of Gmail Pub/Sub pushes to an account, with a token Google signed for the account of service
+        # of its subscription (ADR 0154)
+        gmail_notifications:
+            pattern: ^/api/accounts/[^/]+/gmail-notifications$
+            stateless: true
+            custom_authenticators: [App\Connectors\Google\GmailPushAuthenticator]
+        # the MCP server: the access tokens of Cognito, as for the API, those of the AIs too, its callers the members
+        # they name (ADR 0156, 0157)
+        mcp:
+            pattern: ^/mcp$
+            stateless: true
+            provider: members
+            access_token:
+                token_handler: app.mcp_token_handler
+                # the protected resource's metadata (RFC 9728), which the 401 names. There an AI learns that the API
+                # signs its member in. The resource is a path, which Symfony resolves against the request's origin: it
+                # would read a URL when it compiles the container, and the package is built without the instance's host.
+                resource_metadata:
+                    resource: /mcp
+                    authorization_servers: ['https://%app_api_host%']
         # resource server: every API call carries an access token of the Cognito user pool (ADR 0052)
         api:
             pattern: ^/api/
@@ -25,8 +54,15 @@ security:
             provider: members
             access_token:
                 token_handler: App\Security\AccessTokenHandler
+                failure_handler: App\Security\ApiAuthenticationEntryPoint
             entry_point: App\Security\ApiAuthenticationEntryPoint
             access_denied_handler: App\Security\ApiAccessDeniedHandler
+            # the super administrator in a member's place: each call that names the member runs as them (ADR 0262)
+            switch_user:
+                role: ROLE_SUPER_ADMIN
+                parameter: X-Switch-User
 
     access_control:
+        - { path: ^/api/accounts/[^/]+/gmail-notifications$, roles: ROLE_GMAIL_PUSHER }
         - { path: ^/api/, roles: ROLE_USER }
+        - { path: ^/mcp$, roles: ROLE_USER }

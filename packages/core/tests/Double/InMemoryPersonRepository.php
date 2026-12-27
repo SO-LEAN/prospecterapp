@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Tests\Core\Double;
 
 use Prospecter\Core\PersonalData\Domain\Exception\UnknownPerson;
-use Prospecter\Core\PersonalData\Domain\Person;
-use Prospecter\Core\PersonalData\Domain\PersonRepository;
-use Prospecter\Core\PersonalData\Domain\Purpose;
-use Prospecter\Core\SharedKernel\Domain\AccountId;
-use Prospecter\Core\SharedKernel\Domain\Email;
-use Prospecter\Core\SharedKernel\Domain\PersonId;
-use Prospecter\Core\SharedKernel\Domain\SearchTerms;
-use Prospecter\Core\SharedKernel\Domain\Slice;
+use Prospecter\Core\PersonalData\Domain\Model\Person;
+use Prospecter\Core\PersonalData\Domain\Model\PersonId;
+use Prospecter\Core\PersonalData\Domain\Model\PersonResemblanceKey;
+use Prospecter\Core\PersonalData\Domain\Model\Purpose;
+use Prospecter\Core\PersonalData\Domain\Repository\PersonRepository;
+use Prospecter\Core\SharedKernel\Domain\Contact\Email;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Prospecter\Core\SharedKernel\Domain\Link\ExternalReference;
 
 final readonly class InMemoryPersonRepository implements PersonRepository
 {
@@ -35,21 +35,31 @@ final readonly class InMemoryPersonRepository implements PersonRepository
         return array_values(array_filter(array_map(fn (PersonId $id): ?Person => $this->database->person((string) $id), $ids)));
     }
 
-    public function sliceOf(AccountId $accountId, Purpose $purpose, SearchTerms $search, ?string $after, int $max): Slice
-    {
-        $kept = array_values(array_filter($this->database->persons(), static fn (Person $person): bool => $person->accountId()->equals($accountId) && $person->purpose() === $purpose));
-
-        return NewestFirst::slice($kept, static fn (Person $person): string => (string) $person->id(), static fn (Person $person): SearchTerms => $person->searchTerms(), $search, $after, $max);
-    }
-
     public function remove(Person $person): void
     {
         $this->database->forgetPerson((string) $person->id());
     }
 
+    public function resembling(AccountId $accountId, PersonResemblanceKey $key, PersonId $except): array
+    {
+        $resembling = array_filter($this->database->persons(), static fn (Person $person): bool => !$person->id()->equals($except) && $person->accountId()->equals($accountId) && $person->resemblanceKey()?->value === $key->value);
+
+        return array_values(array_map(static fn (Person $person): PersonId => $person->id(), $resembling));
+    }
+
     public function isEmailUsed(AccountId $accountId, Purpose $purpose, Email $email, PersonId $except): bool
     {
         return array_any($this->database->persons(), fn (Person $person): bool => !$person->id()->equals($except) && $person->accountId()->equals($accountId) && $person->purpose() === $purpose && $person->contactDetails()->email?->value === $email->value);
+    }
+
+    public function contactWithEmail(AccountId $accountId, Email $email): ?Person
+    {
+        return array_find($this->database->persons(), static fn (Person $person): bool => $person->isAContactOf($accountId) && $person->contactDetails()->email?->value === $email->value);
+    }
+
+    public function contactHoldingReference(AccountId $accountId, ExternalReference $reference, PersonId $except): ?Person
+    {
+        return array_find($this->database->persons(), static fn (Person $person): bool => !$person->id()->equals($except) && $person->isAContactOf($accountId) && $person->holdsReference($reference));
     }
 
     public function save(Person $person): void

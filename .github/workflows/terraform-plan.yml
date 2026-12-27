@@ -11,9 +11,9 @@ on:
       - 'packages/**'
       - '.terraform-version'
       - 'Makefile'
+      - 'make/**'
       - '.github/workflows/terraform-plan.yml'
       - '.github/actions/infra-instance/**'
-      - 'tools/ci/**'
 
 concurrency:
   group: terraform-plan-${{ github.event.pull_request.number }}
@@ -24,8 +24,11 @@ permissions:
 
 jobs:
   apps:
-    # A pull request from a fork gets neither the secrets nor an OIDC token
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # A pull request from a fork gets neither the secrets nor an OIDC token. A pull request that Dependabot opens gets
+    # only the Dependabot secrets. The job tests its author, not github.actor, which is a maintainer when they push to it
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -39,7 +42,9 @@ jobs:
         id: changed
         env:
           BASE_REF: ${{ github.base_ref }}
-        run: echo "apps=$(tools/ci/infra-changed-apps "origin/$BASE_REF...HEAD")" >> "$GITHUB_OUTPUT"
+        run: |
+          apps=$(make changed-apps RANGE="origin/$BASE_REF...HEAD")
+          echo "apps=$apps" >> "$GITHUB_OUTPUT"
 
   plan:
     needs: apps
@@ -66,9 +71,9 @@ jobs:
         uses: ./.github/actions/infra-instance
         with:
           instance: ${{ matrix.instance }}
-          tfvars: ${{ secrets[format('INFRA_TFVARS_{0}', matrix.instance)] }}
-          tfbackend: ${{ secrets[format('INFRA_TFBACKEND_{0}', matrix.instance)] }}
-          role-to-assume: ${{ secrets[format('AWS_PLAN_ROLE_ARN_{0}', matrix.instance)] }}
+          tfvars: ${{ matrix.instance == 'dev' && secrets.INFRA_TFVARS_DEV || matrix.instance == 'prod' && secrets.INFRA_TFVARS_PROD || '' }}
+          tfbackend: ${{ matrix.instance == 'dev' && secrets.INFRA_TFBACKEND_DEV || matrix.instance == 'prod' && secrets.INFRA_TFBACKEND_PROD || '' }}
+          role-to-assume: ${{ matrix.instance == 'dev' && secrets.AWS_PLAN_ROLE_ARN_DEV || matrix.instance == 'prod' && secrets.AWS_PLAN_ROLE_ARN_PROD || '' }}
 
       - name: Plan
         id: plan

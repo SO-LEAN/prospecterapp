@@ -60,6 +60,18 @@
             "config/packages/nyholm_psr7.yaml"
         ]
     },
+    "php-http/discovery": {
+        "version": "1.20",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "1.18",
+            "ref": "f45b5dd173a27873ab19f5e3180b2f661c21de02"
+        },
+        "files": [
+            "config/packages/http_discovery.yaml"
+        ]
+    },
     "phpstan/phpstan": {
         "version": "2.3",
         "recipe": {
@@ -145,6 +157,9 @@
             "AGENTS.md"
         ]
     },
+    "symfony/mcp-bundle": {
+        "version": "dev-main"
+    },
     "symfony/messenger": {
         "version": "8.1",
         "recipe": {
@@ -205,6 +220,18 @@
         "files": [
             "config/packages/security.yaml",
             "config/routes/security.yaml"
+        ]
+    },
+    "symfony/security-csrf": {
+        "version": "8.2",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "8.2",
+            "ref": "939ab3e95126f02c1d7a481abf72c40f810ea1cb"
+        },
+        "files": [
+            "config/packages/csrf_protection.yaml"
         ]
     },
     "symfony/twig-bundle": {

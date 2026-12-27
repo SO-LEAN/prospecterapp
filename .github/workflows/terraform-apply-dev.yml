@@ -14,9 +14,9 @@ on:
       - 'packages/**'
       - '.terraform-version'
       - 'Makefile'
+      - 'make/**'
       - '.github/workflows/terraform-apply-dev.yml'
       - '.github/actions/infra-instance/**'
-      - 'tools/ci/**'
 
 permissions:
   contents: read
@@ -39,7 +39,8 @@ jobs:
         run: |
           # A push without a known former commit (a new branch, a forced push) or a run by hand applies every app
           if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then range="$BEFORE..HEAD"; else range="$(git hash-object -t tree /dev/null)..HEAD"; fi
-          echo "apps=$(tools/ci/infra-changed-apps "$range")" >> "$GITHUB_OUTPUT"
+          apps=$(make changed-apps RANGE="$range")
+          echo "apps=$apps" >> "$GITHUB_OUTPUT"
 
   apply:
     needs: apps
@@ -68,9 +69,9 @@ jobs:
         uses: ./.github/actions/infra-instance
         with:
           instance: ${{ matrix.instance }}
-          tfvars: ${{ secrets[format('INFRA_TFVARS_{0}', matrix.instance)] }}
-          tfbackend: ${{ secrets[format('INFRA_TFBACKEND_{0}', matrix.instance)] }}
-          role-to-assume: ${{ secrets[format('AWS_TF_ROLE_ARN_{0}', matrix.instance)] }}
+          tfvars: ${{ matrix.instance == 'dev' && secrets.INFRA_TFVARS_DEV || '' }}
+          tfbackend: ${{ matrix.instance == 'dev' && secrets.INFRA_TFBACKEND_DEV || '' }}
+          role-to-assume: ${{ matrix.instance == 'dev' && secrets.AWS_TF_ROLE_ARN_DEV || '' }}
 
       - name: Package the app, if it has a package (ADR 0063)
         run: if make -n "package-$APP" > /dev/null 2>&1; then make "package-$APP"; fi

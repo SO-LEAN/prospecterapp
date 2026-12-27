@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shared\Messaging;
+
+/**
+ * The commands that succeeded are in their inbox, so another attempt runs only the others (ADR 0243).
+ */
+final class ReactionsFailed extends \RuntimeException
+{
+    /**
+     * @param non-empty-list<\Throwable> $failures
+     */
+    private function __construct(public readonly array $failures)
+    {
+        parent::__construct(implode(' / ', array_map(static fn (\Throwable $failure): string => $failure->getMessage(), $failures)), previous: $failures[0]);
+    }
+
+    /**
+     * @param non-empty-list<\Throwable> $failures
+     */
+    public static function of(array $failures): \Throwable
+    {
+        return 1 === count($failures) ? $failures[0] : new self($failures);
+    }
+}

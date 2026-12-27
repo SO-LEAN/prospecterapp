@@ -8,12 +8,15 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A class of a domain is final: an aggregate or a value object is not extended, and nothing of the
- * persistence needs to (ADR 0048, the DynamoDB adapters restore an aggregate without a proxy). Only what the
- * domain extends itself is open: the abstract bases of the events, the kinds of refusal.
+ * A domain class is final. Nothing extends an aggregate or a value object, and the persistence needs no extension
+ * either (ADR 0048: the DynamoDB adapters restore an aggregate without a proxy). Only what the domain itself
+ * extends stays open: the events' abstract bases and the kinds of refusal.
  */
 class DomainClassesAreFinalTest extends TestCase
 {
+    /**
+     * @param class-string $class
+     */
     #[DataProvider('domainClasses')]
     public function testAClassOfTheDomainIsFinalUnlessTheDomainExtendsIt(string $class): void
     {
@@ -30,8 +33,8 @@ class DomainClassesAreFinalTest extends TestCase
         $root = dirname(__DIR__, 2).'/src/';
 
         foreach (glob($root.'*/Domain', GLOB_ONLYDIR) ?: [] as $domain) {
-            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($domain, \FilesystemIterator::SKIP_DOTS)) as $file) {
-                $class = 'Prospecter\Core\\'.str_replace(['/', '.php'], ['\\', ''], substr($file->getPathname(), strlen($root)));
+            foreach (FilesUnder::the($domain) as $path) {
+                $class = 'Prospecter\Core\\'.str_replace(['/', '.php'], ['\\', ''], substr($path, strlen($root)));
 
                 if (class_exists($class)) {
                     yield $class => [$class];

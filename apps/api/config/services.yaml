@@ -5,6 +5,8 @@ parameters:
         key: '%env(AWS_ACCESS_KEY_ID)%'
         secret: '%env(AWS_SECRET_ACCESS_KEY)%'
         token: '%env(default::AWS_SESSION_TOKEN)%'
+    # app.context_tables keeps a commit's outbox and a subscription's inbox. ContextTablesPass reads its tables from
+    # the contexts that config/tables.json declares as publishing (App\Shared\DependencyInjection\ContextTablesPass)
 
 services:
     _defaults:
@@ -13,42 +15,113 @@ services:
 
     _instanceof:
         # every command handler of the core is registered on the command bus, through the translation of its
-        # refusals (App\Shared\DependencyInjection\RefusalTranslatingHandlersPass)
-        Prospecter\Core\SharedKernel\Application\CommandHandler:
+        # refusals, then its unit of work (App\Shared\DependencyInjection\RefusalTranslatingHandlersPass)
+        Prospecter\Core\SharedKernel\Application\Handler\CommandHandler:
             tags: [app.command_handler]
         # every query handler of the core is injected through the translation of its refusals, by the name of
-        # its intent: RefusalTranslatingHandler $consultOrganization
-        Prospecter\Core\SharedKernel\Application\QueryHandler:
+        # its intent: #[Target] QueryHandler $viewOrganization
+        Prospecter\Core\SharedKernel\Application\Handler\QueryHandler:
             tags: [app.query_handler]
-        # every event handler of the core reacts on the event bus, within the command that published
-        Prospecter\Core\SharedKernel\Application\EventHandler:
-            tags: [{ name: messenger.message_handler, bus: event.bus }]
+        # every event handler of the core is a translator, on the event bus as it is, within the decorators of the
+        # command that publishes (ADR 0203); a reaction is a policy that config/subscriptions.json names
+        # (App\Shared\DependencyInjection\SubscriptionsPass)
+        Prospecter\Core\SharedKernel\Application\Handler\EventHandler:
+            tags: [app.event_handler]
 
     App\:
         resource: '../src/'
         exclude:
             - '../src/*/Input/'
             - '../src/*/Resource/'
+            - '../src/*/Presenter/'
+            - '../src/*/*Presenter.php'
+            - '../src/Connectors/Google/AuthorizationRequest.php'
             - '../src/Dashboard/DashboardResource.php'
             - '../src/Security/User.php'
             - '../src/Kernel.php'
+            - '../src/Booking/BookingCard.php'
             - '../src/Shared/Persistence/Table.php'
-            - '../src/Shared/Persistence/SearchProjection.php'
+            - '../src/Shared/Persistence/Write.php'
 
     # Handlers of the core: commands go through the command bus, queries are called by the controllers, the
-    # published queries by the anticorruption layers of the other contexts (ADR 0045)
+    # published services by the anticorruption layers of the other contexts (ADR 0045, 0089)
     Prospecter\Core\:
-        resource: '../vendor/prospecter/core/src/{Accounts,PersonalData,Prospecting}/Application/*/*Handler.php'
+        resource: '../vendor/prospecter/core/src/{Accounts,Booking,Campaigns,Connectors,PersonalData,Prospecting,Reporting,Sales}/Application/{*,*/*}/*Handler.php'
+        exclude:
+            - '../vendor/prospecter/core/src/Reporting/Application/RebuildFigures/RebuildFiguresHandler.php'
+            - '../vendor/prospecter/core/src/Campaigns/Application/Tagging/RebuildTags/RebuildTagsHandler.php'
+            - '../vendor/prospecter/core/src/Prospecting/Application/Organization/RebuildFollowUps/RebuildFollowUpsHandler.php'
+            - '../vendor/prospecter/core/src/Sales/Application/Opportunity/RebuildExchangeFacts/RebuildExchangeFactsHandler.php'
+    # its steps commit their own units (ADR 0103): called through App\Reporting\RebuildOfTheFigures, out of the command
+    # bus. It waits for the worker's recordings in flight (ADR 0106)
+    Prospecter\Core\Reporting\Application\RebuildFigures\RebuildFiguresHandler:
+        autoconfigure: false
+    # the same for a command that loads the demonstration, the only one to write: it waits for no recording (ADR 0209)
+    app.reporting.rebuild_figures_alone:
+        class: Prospecter\Core\Reporting\Application\RebuildFigures\RebuildFiguresHandler
+        autoconfigure: false
+        arguments: { $recordingsInFlight: '@App\Reporting\NoRecordingsInFlight' }
+    # app:reporting:rebuild waits for the worker at each attempt; the demonstration's commands count their first attempt
+    # alone, and wait for the worker only on a retry after a conflict (ADR 0209)
+    App\Reporting\RebuildOfTheFigures:
+        arguments:
+            $firstAttempt: '@Prospecter\Core\Reporting\Application\RebuildFigures\RebuildFiguresHandler'
+            $retry: '@Prospecter\Core\Reporting\Application\RebuildFigures\RebuildFiguresHandler'
+    app.reporting.rebuild_of_the_figures_alone:
+        class: App\Reporting\RebuildOfTheFigures
+        arguments:
+            $firstAttempt: '@app.reporting.rebuild_figures_alone'
+            $retry: '@Prospecter\Core\Reporting\Application\RebuildFigures\RebuildFiguresHandler'
+    App\Demo\DemoFigures:
+        arguments: { $rebuild: '@app.reporting.rebuild_of_the_figures_alone' }
+    # each fact commits its own unit (ADR 0141): called by app:tags:rebuild, out of the command bus
+    Prospecter\Core\Campaigns\Application\Tagging\RebuildTags\RebuildTagsHandler:
+        autoconfigure: false
+    # each organization's follow-up commits its own unit (ADR 0103): called by app:follow-ups:rebuild, out of the
+    # command bus
+    Prospecter\Core\Prospecting\Application\Organization\RebuildFollowUps\RebuildFollowUpsHandler:
+        autoconfigure: false
+    # each fact commits its own unit (ADR 0141): called by app:sales:exchange-facts:rebuild, out of the command bus
+    Prospecter\Core\Sales\Application\Opportunity\RebuildExchangeFacts\RebuildExchangeFactsHandler:
+        autoconfigure: false
 
     # Services of the hexagon, injected in its handlers (ADR 0044)
-    Prospecter\Core\SharedKernel\Application\FileStore: ~
-    Prospecter\Core\Prospecting\Application\GeoLocalizer: ~
-    Prospecter\Core\Prospecting\Domain\EmailUniqueness: ~
-    Prospecter\Core\Prospecting\Domain\OrphanContacts: ~
-    Prospecter\Core\PersonalData\Domain\EmailUniqueness: ~
+    Prospecter\Core\SharedKernel\Application\Service\FileStore: ~
+    Prospecter\Core\SharedKernel\Application\Service\GeoLocalizer: ~
+    Prospecter\Core\Accounts\Domain\Service\AccountAdministrators: ~
+    Prospecter\Core\Prospecting\Domain\Service\EmailUniqueness: ~
+    Prospecter\Core\Prospecting\Domain\Service\SiretUniqueness: ~
+    Prospecter\Core\Prospecting\Domain\Service\ReferenceUniqueness: ~
+    Prospecter\Core\Prospecting\Domain\Service\WebsiteUniqueness: ~
+    Prospecter\Core\Prospecting\Domain\Service\DuplicateSuspicion: ~
+    Prospecter\Core\Prospecting\Domain\Service\OrphanContacts: ~
+    Prospecter\Core\Prospecting\Domain\Service\ContactOrganizations: ~
+    Prospecter\Core\Prospecting\Domain\Service\NotedOnce: ~
+    Prospecter\Core\PersonalData\Domain\Service\EmailUniqueness: ~
+    Prospecter\Core\PersonalData\Domain\Service\AvailableLoginEmail: ~
+    Prospecter\Core\PersonalData\Domain\Service\ReferenceUniqueness: ~
+    Prospecter\Core\PersonalData\Domain\Service\DuplicateSuspicion: ~
+    Prospecter\Core\Reporting\Application\FactRecorder: ~
+    Prospecter\Core\Reporting\Application\RebuildFigures\SourceFacts: ~
+    Prospecter\Core\Connectors\Application\Calendar\CalendarPusher: ~
+    Prospecter\Core\Prospecting\Application\Organization\FollowUpTracker: ~
+    Prospecter\Core\Prospecting\Application\Contact\ContactFollowUpTracker: ~
+    Prospecter\Core\Prospecting\Application\LatestExchanges: ~
+    Prospecter\Core\Campaigns\Domain\Service\TaggableHolders: ~
+    Prospecter\Core\Campaigns\Domain\Service\Addressees: ~
+    Prospecter\Core\Campaigns\Application\Tagging\FactRecorder: ~
+    Prospecter\Core\Sales\Application\Opportunity\ExchangeFactKeeper: ~
+    Prospecter\Core\Campaigns\Application\Tagging\ProspectingStatusRecorder: ~
+    Prospecter\Core\Campaigns\Application\TagsOfEveryContact: ~
+    Prospecter\Core\Prospecting\Application\Agenda\AgendaInterlocutors: ~
+    Prospecter\Core\PersonalData\Application\Identification\PersonIdentifier: ~
+    Prospecter\Core\Booking\Application\BookingPage\BookingPages: ~
+    Prospecter\Core\Booking\Domain\Service\BusyPeriods: ~
+    Prospecter\Core\Booking\Domain\Service\LinkAvailability: ~
+    Prospecter\Core\Booking\Domain\Service\HostHolidays: ~
 
     # DynamoDB (ADR 0048): MiniStack locally (DYNAMODB_ENDPOINT), AWS in production (DYNAMODB_ENDPOINT empty);
-    # one table per bounded context, injected by name in its repositories only (Table $prospectingTable)
+    # one table per bounded context, injected by name in its repositories only (#[Target] Table $prospectingTable)
     Aws\DynamoDb\DynamoDbClient:
         arguments:
             - region: '%env(AWS_REGION)%'
@@ -65,31 +138,322 @@ services:
     app.table.prospecting:
         class: App\Shared\Persistence\Table
         arguments: { $name: '%env(DYNAMODB_TABLE_PREFIX)%-prospecting' }
-    # the search projections (ADR 0050), in the table of their context: SearchProjection $prospectingSearch
-    app.search.personal_data:
-        class: App\Shared\Persistence\SearchProjection
-        arguments: ['@app.table.personal_data']
-    app.search.prospecting:
-        class: App\Shared\Persistence\SearchProjection
-        arguments: ['@app.table.prospecting']
-    App\Shared\Persistence\SearchProjection $personalDataSearch: '@app.search.personal_data'
-    App\Shared\Persistence\SearchProjection $prospectingSearch: '@app.search.prospecting'
+    app.table.reporting:
+        class: App\Shared\Persistence\Table
+        arguments: { $name: '%env(DYNAMODB_TABLE_PREFIX)%-reporting' }
+    app.table.connectors:
+        class: App\Shared\Persistence\Table
+        arguments: { $name: '%env(DYNAMODB_TABLE_PREFIX)%-connectors' }
+    app.table.campaigns:
+        class: App\Shared\Persistence\Table
+        arguments: { $name: '%env(DYNAMODB_TABLE_PREFIX)%-campaigns' }
+    app.table.booking:
+        class: App\Shared\Persistence\Table
+        arguments: { $name: '%env(DYNAMODB_TABLE_PREFIX)%-booking' }
+    app.table.sales:
+        class: App\Shared\Persistence\Table
+        arguments: { $name: '%env(DYNAMODB_TABLE_PREFIX)%-sales' }
     App\Shared\Persistence\Table $accountsTable: '@app.table.accounts'
     App\Shared\Persistence\Table $personalDataTable: '@app.table.personal_data'
     App\Shared\Persistence\Table $prospectingTable: '@app.table.prospecting'
+    App\Shared\Persistence\Table $reportingTable: '@app.table.reporting'
+    App\Shared\Persistence\Table $connectorsTable: '@app.table.connectors'
+    App\Shared\Persistence\Table $campaignsTable: '@app.table.campaigns'
+    App\Shared\Persistence\Table $bookingTable: '@app.table.booking'
+    App\Shared\Persistence\Table $salesTable: '@app.table.sales'
+    # each table's indexes and whether its context publishes, a declaration the infrastructure reads too
+    App\Shared\Persistence\Tables:
+        arguments: { $declaration: '%kernel.project_dir%/config/tables.json' }
+
+    # The services the contexts offer each other, answered in process by the handlers of their Contracts (ADR 0089)
+    Prospecter\Core\Accounts\Contract\Service\ViewMembers\ViewMembersService: '@Prospecter\Core\Accounts\Application\Member\ViewMembers\ViewMembersHandler'
+    Prospecter\Core\Accounts\Contract\Service\ViewPublicHolidays\ViewPublicHolidaysService: '@Prospecter\Core\Accounts\Application\SalesCalendar\ViewPublicHolidays\ViewPublicHolidaysHandler'
+    Prospecter\Core\PersonalData\Contract\Service\WhichAreContacts\WhichAreContactsService: '@Prospecter\Core\PersonalData\Application\Contact\WhichAreContacts\WhichAreContactsHandler'
+    Prospecter\Core\PersonalData\Contract\Service\WhichContactsHaveTheseEmails\WhichContactsHaveTheseEmailsService: '@Prospecter\Core\PersonalData\Application\Contact\WhichContactsHaveTheseEmails\WhichContactsHaveTheseEmailsHandler'
+    Prospecter\Core\PersonalData\Contract\Service\WhichEmailsHaveTheseContacts\WhichEmailsHaveTheseContactsService: '@Prospecter\Core\PersonalData\Application\Contact\WhichEmailsHaveTheseContacts\WhichEmailsHaveTheseContactsHandler'
+    Prospecter\Core\PersonalData\Contract\Service\WhichContactsAreFoundBy\WhichContactsAreFoundByService: '@Prospecter\Core\PersonalData\Application\Contact\WhichContactsAreFoundBy\WhichContactsAreFoundByHandler'
+    Prospecter\Core\Prospecting\Contract\Service\WhichAreProspected\WhichAreProspectedService: '@Prospecter\Core\Prospecting\Application\Organization\WhichAreProspected\WhichAreProspectedHandler'
+    Prospecter\Core\Prospecting\Contract\Service\WhichContactsOthersHold\WhichContactsOthersHoldService: '@Prospecter\Core\Prospecting\Application\Contact\WhichContactsOthersHold\WhichContactsOthersHoldHandler'
+    Prospecter\Core\Prospecting\Contract\Service\WhichContactsHaveExchangesOfCampaign\WhichContactsHaveExchangesOfCampaignService: '@Prospecter\Core\Prospecting\Application\Exchange\WhichContactsHaveExchangesOfCampaign\WhichContactsHaveExchangesOfCampaignHandler'
+    Prospecter\Core\Prospecting\Contract\Service\WhichOrganizationsHaveTheseEmails\WhichOrganizationsHaveTheseEmailsService: '@Prospecter\Core\Prospecting\Application\Organization\WhichOrganizationsHaveTheseEmails\WhichOrganizationsHaveTheseEmailsHandler'
+    Prospecter\Core\Prospecting\Contract\Service\WhichEmailsHaveTheseOrganizations\WhichEmailsHaveTheseOrganizationsService: '@Prospecter\Core\Prospecting\Application\Organization\WhichEmailsHaveTheseOrganizations\WhichEmailsHaveTheseOrganizationsHandler'
+    Prospecter\Core\Prospecting\Contract\Service\ViewProspectingStatuses\ViewProspectingStatusesService: '@Prospecter\Core\Prospecting\Application\Facts\ViewProspectingStatuses\ViewProspectingStatusesHandler'
+    Prospecter\Core\Prospecting\Contract\Service\ListOrganizationFacts\ListOrganizationFactsService: '@Prospecter\Core\Prospecting\Application\Facts\ListOrganizationFacts\ListOrganizationFactsHandler'
+    Prospecter\Core\Prospecting\Contract\Service\ListExchangeFacts\ListExchangeFactsService: '@Prospecter\Core\Prospecting\Application\Facts\ListExchangeFacts\ListExchangeFactsHandler'
+    Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\ListOpportunityFactsService: '@Prospecter\Core\Sales\Application\Facts\ListOpportunityFacts\ListOpportunityFactsHandler'
+    Prospecter\Core\PersonalData\Contract\Service\ListContactFacts\ListContactFactsService: '@Prospecter\Core\PersonalData\Application\Facts\ListContactFacts\ListContactFactsHandler'
+    Prospecter\Core\Accounts\Contract\Service\ListAccounts\ListAccountsService: '@Prospecter\Core\Accounts\Application\Account\ListAccounts\ListAccountsHandler'
+    Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\ViewHeldExchangesService: '@Prospecter\Core\Prospecting\Application\Agenda\ViewHeldExchanges\ViewHeldExchangesHandler'
+    Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\ViewPlannedExchangesService: '@Prospecter\Core\Prospecting\Application\Agenda\ViewPlannedExchanges\ViewPlannedExchangesHandler'
+    Prospecter\Core\PersonalData\Contract\Service\NameContacts\NameContactsService: '@Prospecter\Core\PersonalData\Application\Contact\NameContacts\NameContactsHandler'
+    Prospecter\Core\PersonalData\Contract\Service\PresentMembers\PresentMembersService: '@Prospecter\Core\PersonalData\Application\Profile\PresentMembers\PresentMembersHandler'
+    Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\IdentifyOrganizationsService: '@Prospecter\Core\Prospecting\Application\Identification\IdentifyOrganizations\IdentifyOrganizationsHandler'
+    Prospecter\Core\Prospecting\Contract\Service\NameOrganizationsOfContacts\NameOrganizationsOfContactsService: '@Prospecter\Core\Prospecting\Application\Contact\NameOrganizationsOfContacts\NameOrganizationsOfContactsHandler'
+    Prospecter\Core\Prospecting\Contract\Service\WhichOrganizationsNameTheseContacts\WhichOrganizationsNameTheseContactsService: '@Prospecter\Core\Prospecting\Application\Contact\WhichOrganizationsNameTheseContacts\WhichOrganizationsNameTheseContactsHandler'
+    Prospecter\Core\Campaigns\Contract\Service\WhichRecipientsArePending\WhichRecipientsArePendingService: '@Prospecter\Core\Campaigns\Application\Recipient\WhichRecipientsArePending\WhichRecipientsArePendingHandler'
+    Prospecter\Core\Campaigns\Contract\Service\WhichOrganizationsCarryTheseTags\WhichOrganizationsCarryTheseTagsService: '@Prospecter\Core\Campaigns\Application\Tagging\WhichOrganizationsCarryTheseTags\WhichOrganizationsCarryTheseTagsHandler'
+    Prospecter\Core\Campaigns\Contract\Service\NameCampaigns\NameCampaignsService: '@Prospecter\Core\Campaigns\Application\Campaign\NameCampaigns\NameCampaignsHandler'
+    Prospecter\Core\Connectors\Contract\Service\WhichHaveAConnectedCalendar\WhichHaveAConnectedCalendarService: '@Prospecter\Core\Connectors\Application\Connection\WhichHaveAConnectedCalendar\WhichHaveAConnectedCalendarHandler'
+    Prospecter\Core\Booking\Contract\Service\ViewAppointments\ViewAppointmentsService: '@Prospecter\Core\Booking\Application\Appointment\ViewAppointments\ViewAppointmentsHandler'
+    Prospecter\Core\Prospecting\Contract\Service\NameOrganizations\NameOrganizationsService: '@Prospecter\Core\Prospecting\Application\Organization\NameOrganizations\NameOrganizationsHandler'
 
     # Ports of the core, implemented by the application
-    Prospecter\Core\Accounts\Domain\AccountRepository: '@App\Accounts\Persistence\DynamoAccountRepository'
-    Prospecter\Core\Accounts\Domain\MemberRepository: '@App\Accounts\Persistence\DynamoMemberRepository'
-    Prospecter\Core\PersonalData\Domain\PersonRepository: '@App\PersonalData\Persistence\DynamoPersonRepository'
-    Prospecter\Core\PersonalData\Domain\ReaderService: '@App\PersonalData\AccountsReaderService'
-    Prospecter\Core\Prospecting\Domain\OrganizationRepository: '@App\Prospecting\Persistence\DynamoOrganizationRepository'
-    Prospecter\Core\Prospecting\Domain\ProspectorService: '@App\Prospecting\AccountsProspectorService'
-    Prospecter\Core\Prospecting\Domain\KnownContacts: '@App\Prospecting\PersonalDataKnownContacts'
-    Prospecter\Core\PersonalData\Domain\ProspectedOrganizations: '@App\PersonalData\ProspectingOrganizations'
-    Prospecter\Core\SharedKernel\Application\Port\Events: '@App\Shared\MessengerEvents'
-    Prospecter\Core\Prospecting\Application\Port\GeoLocation: '@App\Prospecting\GeoplateformeGeoLocation'
+    Prospecter\Core\Accounts\Domain\Repository\AccountRepository: '@App\Accounts\Persistence\DynamoAccountRepository'
+    Prospecter\Core\Accounts\Domain\Repository\MemberRepository: '@App\Accounts\Persistence\DynamoMemberRepository'
+    Prospecter\Core\Accounts\Application\Port\MyAccountRetriever: '@App\Accounts\Persistence\DynamoMyAccountRetriever'
+    Prospecter\Core\Accounts\Application\Port\MyRemindersRetriever: '@App\Accounts\Persistence\DynamoMyRemindersRetriever'
+    Prospecter\Core\Accounts\Application\Port\MyPlatformsRetriever: '@App\Accounts\Persistence\DynamoMyPlatformsRetriever'
+    Prospecter\Core\Accounts\Application\Port\MyTeamRetriever: '@App\Accounts\Persistence\DynamoMyTeamRetriever'
+    Prospecter\Core\Accounts\Application\Port\MemberRetriever: '@App\Accounts\Persistence\DynamoMemberRetriever'
+    Prospecter\Core\Accounts\Application\Port\AccountListRetriever: '@App\Accounts\Persistence\DynamoAccountListRetriever'
+    Prospecter\Core\Accounts\Application\Port\ListedAccountRetriever: '@App\Accounts\Persistence\DynamoListedAccountRetriever'
+    Prospecter\Core\Accounts\Domain\Repository\SignUpRepository: '@App\Accounts\Persistence\DynamoSignUpRepository'
+    Prospecter\Core\Accounts\Application\Port\MySignUpRetriever: '@App\Accounts\Persistence\DynamoMySignUpRetriever'
+    Prospecter\Core\Accounts\Application\Port\ListedSignUpRetriever: '@App\Accounts\Persistence\DynamoListedSignUpRetriever'
+    Prospecter\Core\Accounts\Application\Port\SynchronizedSchoolHolidays: '@App\Accounts\Persistence\DynamoSynchronizedSchoolHolidays'
+    Prospecter\Core\Accounts\Application\Port\MySalesCalendarRetriever: '@App\Accounts\Persistence\DynamoMySalesCalendarRetriever'
+    Prospecter\Core\Accounts\Application\Port\SchoolCalendar: '@App\Accounts\SchoolCalendar\DataEducationSchoolCalendar'
+    Prospecter\Core\PersonalData\Domain\Repository\PersonRepository: '@App\PersonalData\Persistence\DynamoPersonRepository'
+    Prospecter\Core\PersonalData\Application\Port\PersonCardRetriever: '@App\PersonalData\Persistence\DynamoPersonCardRetriever'
+    Prospecter\Core\PersonalData\Application\Port\DesignatedContactRetriever: '@App\PersonalData\Persistence\DynamoDesignatedContactRetriever'
+    Prospecter\Core\PersonalData\Application\Port\MemberPresentationRetriever: '@App\PersonalData\Persistence\DynamoMemberPresentationRetriever'
+    Prospecter\Core\PersonalData\Application\Port\PersonPurposeRetriever: '@App\PersonalData\Persistence\DynamoPersonPurposeRetriever'
+    Prospecter\Core\PersonalData\Application\Port\ContactPageRetriever: '@App\PersonalData\Persistence\DynamoContactPageRetriever'
+    Prospecter\Core\PersonalData\Application\Port\ContactFactsRetriever: '@App\PersonalData\Persistence\DynamoContactFactsRetriever'
+    Prospecter\Core\PersonalData\Domain\Port\Readers: '@App\PersonalData\AntiCorruption\AccountsReaders'
+    Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository: '@App\Prospecting\Persistence\DynamoOrganizationRepository'
+    Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository: '@App\Prospecting\Persistence\DynamoExchangeRepository'
+    Prospecter\Core\Prospecting\Domain\Repository\ToDoRepository: '@App\Prospecting\Persistence\DynamoToDoRepository'
+    Prospecter\Core\Prospecting\Domain\Repository\FollowUpRepository: '@App\Prospecting\Persistence\DynamoFollowUpRepository'
+    Prospecter\Core\Prospecting\Domain\Repository\ContactFollowUpRepository: '@App\Prospecting\Persistence\DynamoContactFollowUpRepository'
+    Prospecter\Core\Prospecting\Application\Port\ContactStandingsRetriever: '@App\Prospecting\Persistence\DynamoContactStandingsRetriever'
+    Prospecter\Core\Prospecting\Domain\Repository\ContactToAttachRepository: '@App\Prospecting\Persistence\DynamoContactToAttachRepository'
+    Prospecter\Core\Prospecting\Application\Port\ContactsToAttachRetriever: '@App\Prospecting\Persistence\DynamoContactsToAttachRetriever'
+    Prospecter\Core\Prospecting\Application\Port\ProposedOrganizationRetriever: '@App\Prospecting\Persistence\DynamoProposedOrganizationRetriever'
+    Prospecter\Core\Prospecting\Application\Port\IdentifiedOrganizationsRetriever: '@App\Prospecting\Persistence\DynamoIdentifiedOrganizationsRetriever'
+    Prospecter\Core\Prospecting\Application\Port\ToDoListRetriever: '@App\Prospecting\Persistence\DynamoToDoListRetriever'
+    Prospecter\Core\Prospecting\Application\Port\FoundOrganizationRetriever: '@App\Prospecting\Persistence\DynamoFoundOrganizationRetriever'
+    Prospecter\Core\Prospecting\Application\Port\OrganizationsToLocateRetriever: '@App\Prospecting\Persistence\DynamoFoundOrganizationRetriever'
+    Prospecter\Core\Prospecting\Application\Port\OrganizationSummaryRetriever: '@App\Prospecting\Persistence\DynamoFoundOrganizationRetriever'
+    Prospecter\Core\Prospecting\Application\Port\OrganizationAccountRetriever: '@App\Prospecting\Persistence\DynamoOrganizationAccountRetriever'
+    Prospecter\Core\Prospecting\Application\Port\CampaignExchangeRetriever: '@App\Prospecting\Persistence\DynamoCampaignExchangeRetriever'
+    Prospecter\Core\Prospecting\Application\Port\NotedExchangeRetriever: '@App\Prospecting\Persistence\DynamoNotedExchangeRetriever'
+    Prospecter\Core\Prospecting\Application\Port\ExchangeAttachmentsRetriever: '@App\Prospecting\Persistence\DynamoExchangeAttachmentsRetriever'
+    Prospecter\Core\Prospecting\Application\Port\ContactFollowUpRetriever: '@App\Prospecting\Persistence\DynamoContactFollowUpRetriever'
+    Prospecter\Core\Prospecting\Application\Port\ProspectingStatusesRetriever: '@App\Prospecting\Persistence\DynamoProspectingStatusesRetriever'
+    Prospecter\Core\Prospecting\Application\Port\DesignatedOrganizationRetriever: '@App\Prospecting\Persistence\DynamoDesignatedOrganizationRetriever'
+    Prospecter\Core\Prospecting\Application\Port\OrganizationSheetRetriever: '@App\Prospecting\Persistence\DynamoOrganizationSheetRetriever'
+    Prospecter\Core\Prospecting\Application\Port\AccountFollowUpsRetriever: '@App\Prospecting\Persistence\DynamoAccountFollowUpsRetriever'
+    Prospecter\Core\Prospecting\Application\Port\ContactsTemperaturesRetriever: '@App\Prospecting\Persistence\DynamoContactsTemperaturesRetriever'
+    Prospecter\Core\Prospecting\Application\Port\ExchangeDetailRetriever: '@App\Prospecting\Persistence\DynamoExchangeDetailRetriever'
+    Prospecter\Core\Prospecting\Application\Port\MeetingPlaceRetriever: '@App\Prospecting\Persistence\DynamoMeetingPlaceRetriever'
+    Prospecter\Core\Prospecting\Application\Port\TimelineRetriever: '@App\Prospecting\Persistence\DynamoTimelineRetriever'
+    Prospecter\Core\Prospecting\Application\Port\AgendaRetriever: '@App\Prospecting\Persistence\DynamoAgendaRetriever'
+    Prospecter\Core\Prospecting\Application\Port\MyDayRetriever: '@App\Prospecting\Persistence\DynamoMyDayRetriever'
+    Prospecter\Core\Prospecting\Application\Port\OverlappingExchangesRetriever: '@App\Prospecting\Persistence\DynamoOverlappingExchangesRetriever'
+    Prospecter\Core\Prospecting\Application\Port\CalendarRetriever: '@App\Prospecting\Persistence\DynamoCalendarRetriever'
+    Prospecter\Core\Prospecting\Application\Port\OrganizationOfContactRetriever: '@App\Prospecting\Persistence\DynamoOrganizationOfContactRetriever'
+    Prospecter\Core\Prospecting\Application\Port\OrganizationFactsRetriever: '@App\Prospecting\Persistence\DynamoOrganizationFactsRetriever'
+    Prospecter\Core\Prospecting\Application\Port\OrganizationsToLocateAgainRetriever: '@App\Prospecting\Persistence\DynamoOrganizationsToLocateAgainRetriever'
+    Prospecter\Core\Prospecting\Application\Port\ProspectedOrganizationsRetriever: '@App\Prospecting\Persistence\DynamoProspectedOrganizationsRetriever'
+    Prospecter\Core\Prospecting\Application\Port\ContactsWithExchangesRetriever: '@App\Prospecting\Persistence\DynamoContactsWithExchangesRetriever'
+    Prospecter\Core\Prospecting\Application\Port\KnownContactsRetriever: '@App\Prospecting\Persistence\DynamoKnownContactsRetriever'
+    Prospecter\Core\Prospecting\Application\Port\ExchangeFactsRetriever: '@App\Prospecting\Persistence\DynamoExchangeFactsRetriever'
+    Prospecter\Core\Prospecting\Application\Port\HeldExchangeRetriever: '@App\Prospecting\Persistence\DynamoHeldExchangeRetriever'
+    Prospecter\Core\Prospecting\Application\Port\NamedHeldExchangeRetriever: '@App\Prospecting\Persistence\DynamoNamedHeldExchangeRetriever'
+    Prospecter\Core\Prospecting\Application\Port\WorkInProgressRetriever: '@App\Prospecting\Persistence\DynamoWorkInProgressRetriever'
+    Prospecter\Core\Prospecting\Application\Port\FollowUpSourceRetriever: '@App\Prospecting\Persistence\DynamoFollowUpSourceRetriever'
+    Prospecter\Core\Prospecting\Application\Port\ContactFollowUpSourceRetriever: '@App\Prospecting\Persistence\DynamoContactFollowUpSourceRetriever'
+    Prospecter\Core\Prospecting\Application\Port\ExchangeIdsRetriever: '@App\Prospecting\Persistence\DynamoExchangeIdsRetriever'
+    Prospecter\Core\Prospecting\Application\Port\SubsidiaryIdsRetriever: '@App\Prospecting\Persistence\DynamoSubsidiaryIdsRetriever'
+    Prospecter\Core\Reporting\Domain\Repository\FactRepository: '@App\Reporting\Persistence\DynamoFactRepository'
+    Prospecter\Core\Reporting\Application\Port\FiguresRetriever: '@App\Reporting\Persistence\DynamoFiguresRetriever'
+    Prospecter\Core\Reporting\Application\Port\ProjectionVersions: '@App\Reporting\Persistence\DynamoProjectionVersions'
+    Prospecter\Core\Reporting\Application\Port\RecordingsInFlight: '@App\Reporting\RecordingsOfTheWorker'
+    Prospecter\Core\Reporting\Domain\Port\SourceAccounts: '@App\Reporting\AntiCorruption\AccountsSourceAccounts'
+    Prospecter\Core\Reporting\Domain\Port\ProspectingFacts: '@App\Reporting\AntiCorruption\ProspectingFactsFromProspecting'
+    Prospecter\Core\Reporting\Domain\Port\PersonalDataFacts: '@App\Reporting\AntiCorruption\PersonalDataFactsFromPersonalData'
+    Prospecter\Core\Reporting\Domain\Port\SalesFacts: '@App\Reporting\AntiCorruption\SalesFactsFromSales'
+    # the moment a terminal fact is forgotten at counted from now, the real one
+    App\Reporting\Persistence\DynamoFactRepository:
+        arguments: { $clock: '@app.commit_clock' }
+    App\Reporting\Persistence\DynamoProjectionVersions:
+        arguments: { $clock: '@app.commit_clock' }
+    Prospecter\Core\Connectors\Domain\Repository\ConnectionRepository: '@App\Connectors\Persistence\DynamoConnectionRepository'
+    Prospecter\Core\Connectors\Domain\Repository\AuthorizationRepository: '@App\Connectors\Persistence\DynamoAuthorizationRepository'
+    # the moment an authorization is forgotten at counted from now, the real one
+    App\Connectors\Persistence\DynamoAuthorizationRepository:
+        arguments: { $clock: '@app.commit_clock' }
+    Prospecter\Core\Connectors\Application\Port\MyConnectionsRetriever: '@App\Connectors\Persistence\DynamoMyConnectionsRetriever'
+    Prospecter\Core\Connectors\Application\Port\ExchangeSyncRetriever: '@App\Connectors\Persistence\DynamoExchangeSyncRetriever'
+    Prospecter\Core\Connectors\Application\Port\MailImportsRetriever: '@App\Connectors\Persistence\DynamoMailImportsRetriever'
+    Prospecter\Core\Connectors\Application\Port\ConnectionStateRetriever: '@App\Connectors\Persistence\DynamoConnectionStateRetriever'
+    Prospecter\Core\Connectors\Domain\Repository\ProviderClientRepository: '@App\Connectors\Persistence\DynamoProviderClientRepository'
+    Prospecter\Core\Connectors\Application\Port\AccountClientsRetriever: '@App\Connectors\Persistence\DynamoAccountClientsRetriever'
+    Prospecter\Core\Connectors\Domain\Port\AccountMembers: '@App\Connectors\AntiCorruption\AccountsMembers'
+    Prospecter\Core\Connectors\Domain\Port\MemberFirstNames: '@App\Connectors\AntiCorruption\PersonalDataMemberFirstNames'
+    Prospecter\Core\Connectors\Domain\Service\Members: ~
+    Prospecter\Core\Connectors\Domain\Port\ProviderAccess: '@App\Connectors\Google\GoogleProviderAccess'
+    Prospecter\Core\Connectors\Domain\Port\ProviderCalendar: '@App\Connectors\Google\GoogleCalendar'
+    Prospecter\Core\Connectors\Domain\Port\ProviderMailbox: '@App\Connectors\Google\GoogleMailbox'
+    Prospecter\Core\Connectors\Domain\Port\HeldExchanges: '@App\Connectors\AntiCorruption\ProspectingHeldExchanges'
+    Prospecter\Core\Connectors\Domain\Port\ContactNames: '@App\Connectors\AntiCorruption\PersonalDataContactNames'
+    Prospecter\Core\Connectors\Domain\Port\ContactCorrespondents: '@App\Connectors\AntiCorruption\PersonalDataContactCorrespondents'
+    Prospecter\Core\Connectors\Domain\Port\OrganizationCorrespondents: '@App\Connectors\AntiCorruption\ProspectingOrganizationCorrespondents'
+    Prospecter\Core\Connectors\Domain\Port\ContactAddresses: '@App\Connectors\AntiCorruption\PersonalDataContactAddresses'
+    Prospecter\Core\Connectors\Domain\Port\OrganizationAddresses: '@App\Connectors\AntiCorruption\ProspectingOrganizationAddresses'
+    Prospecter\Core\Connectors\Domain\Repository\CalendarEntryRepository: '@App\Connectors\Persistence\DynamoCalendarEntryRepository'
+    Prospecter\Core\Campaigns\Domain\Repository\TaggingRepository: '@App\Campaigns\Persistence\DynamoTaggingRepository'
+    Prospecter\Core\Campaigns\Application\Port\TagsRetriever: '@App\Campaigns\Persistence\DynamoTagsRetriever'
+    Prospecter\Core\Campaigns\Domain\Port\Taggers: '@App\Campaigns\AntiCorruption\AccountsTaggers'
+    Prospecter\Core\Campaigns\Domain\Port\TaggableOrganizations: '@App\Campaigns\AntiCorruption\ProspectingTaggableOrganizations'
+    Prospecter\Core\Campaigns\Domain\Port\TaggableContacts: '@App\Campaigns\AntiCorruption\PersonalDataTaggableContacts'
+    Prospecter\Core\Campaigns\Domain\Repository\FactRepository: '@App\Campaigns\Persistence\DynamoFactRepository'
+    Prospecter\Core\Campaigns\Application\Port\ContactTagsRetriever: '@App\Campaigns\Persistence\DynamoContactTagsRetriever'
+    Prospecter\Core\Campaigns\Application\Port\TaggedContactsRetriever: '@App\Campaigns\Persistence\DynamoTaggedContactsRetriever'
+    Prospecter\Core\Campaigns\Application\Port\TaggedOrganizationsRetriever: '@App\Campaigns\Persistence\DynamoTaggedOrganizationsRetriever'
+    Prospecter\Core\Campaigns\Domain\Port\TaggedAccounts: '@App\Campaigns\AntiCorruption\AccountsTaggedAccounts'
+    Prospecter\Core\Campaigns\Domain\Port\OrganizationsAndTheirContacts: '@App\Campaigns\AntiCorruption\ProspectingOrganizationsAndTheirContacts'
+    Prospecter\Core\Campaigns\Domain\Port\ContactsReach: '@App\Campaigns\AntiCorruption\PersonalDataContactsReach'
+    Prospecter\Core\Campaigns\Domain\Repository\CampaignRepository: '@App\Campaigns\Persistence\DynamoCampaignRepository'
+    Prospecter\Core\Campaigns\Application\Port\CampaignSheetRetriever: '@App\Campaigns\Persistence\DynamoCampaignSheetRetriever'
+    Prospecter\Core\Campaigns\Domain\Port\Campaigners: '@App\Campaigns\AntiCorruption\AccountsCampaigners'
+    Prospecter\Core\Campaigns\Domain\Port\AddresseeNames: '@App\Campaigns\AntiCorruption\PersonalDataAddresseeNames'
+    Prospecter\Core\Campaigns\Domain\Port\AddresseeOrganizations: '@App\Campaigns\AntiCorruption\ProspectingAddresseeOrganizations'
+    Prospecter\Core\Campaigns\Domain\Port\CampaignExchanges: '@App\Campaigns\AntiCorruption\ProspectingCampaignExchanges'
+    Prospecter\Core\Campaigns\Domain\Port\ProspectingStatuses: '@App\Campaigns\AntiCorruption\ProspectingProspectingStatuses'
+    Prospecter\Core\Campaigns\Domain\Repository\ProspectingStatusRepository: '@App\Campaigns\Persistence\DynamoProspectingStatusRepository'
+    # the moment a terminal fact is forgotten at counted from now, the real one
+    App\Campaigns\Persistence\DynamoFactRepository:
+        arguments: { $clock: '@app.commit_clock' }
+    Prospecter\Core\Prospecting\Domain\Port\Prospectors: '@App\Prospecting\AntiCorruption\AccountsProspectors'
+    Prospecter\Core\Prospecting\Application\Port\ContactEmailRetriever: '@App\Prospecting\AntiCorruption\PersonalDataContactEmails'
+    Prospecter\Core\Prospecting\Domain\Port\KnownContacts: '@App\Prospecting\AntiCorruption\PersonalDataKnownContacts'
+    Prospecter\Core\Prospecting\Domain\Port\CampaignRecipients: '@App\Prospecting\AntiCorruption\CampaignsCampaignRecipients'
+    Prospecter\Core\PersonalData\Domain\Port\ProspectedOrganizations: '@App\PersonalData\AntiCorruption\ProspectingOrganizations'
+    Prospecter\Core\PersonalData\Domain\Port\OrganizationsOfContacts: '@App\PersonalData\AntiCorruption\ProspectingOrganizationsOfContacts'
+    Prospecter\Core\PersonalData\Domain\Port\Bookers: '@App\PersonalData\AntiCorruption\BookingBookers'
+    Prospecter\Core\PersonalData\Domain\Port\LoginEmails: '@App\SignIn\CognitoLoginEmails'
+    Prospecter\Core\Accounts\Domain\Port\LoginEmailHolders: '@App\SignIn\CognitoLoginEmailHolders'
+    Prospecter\Core\Accounts\Domain\Port\LoginEmailVerifications: '@App\SignIn\CognitoLoginEmailVerifications'
+    Prospecter\Core\Accounts\Domain\Port\SecondFactors: '@App\SignIn\CognitoSecondFactors'
+    Prospecter\Core\Prospecting\Domain\Port\BookedAppointments: '@App\Prospecting\AntiCorruption\BookingBookedAppointments'
+    Prospecter\Core\Prospecting\Domain\Port\ReportedOpportunities: '@App\Prospecting\AntiCorruption\SalesReportedOpportunities'
+    Prospecter\Core\Sales\Domain\Repository\OpportunityRepository: '@App\Sales\Persistence\DynamoOpportunityRepository'
+    Prospecter\Core\Sales\Domain\Repository\ExchangeFactRepository: '@App\Sales\Persistence\DynamoExchangeFactRepository'
+    Prospecter\Core\Sales\Application\Port\OpportunitySheetRetriever: '@App\Sales\Persistence\DynamoOpportunitySheetRetriever'
+    Prospecter\Core\Sales\Application\Port\OpportunityFactsRetriever: '@App\Sales\Persistence\DynamoOpportunityFactsRetriever'
+    Prospecter\Core\Sales\Application\Port\OpportunitiesOfOrganizationRetriever: '@App\Sales\Persistence\DynamoOpportunitySheetRetriever'
+    Prospecter\Core\Sales\Application\Port\OpportunitiesOfInterlocutorRetriever: '@App\Sales\Persistence\DynamoOpportunitySheetRetriever'
+    Prospecter\Core\Sales\Application\Port\OpportunitiesOfExchangeRetriever: '@App\Sales\Persistence\DynamoOpportunitySheetRetriever'
+    Prospecter\Core\Sales\Domain\Port\Sellers: '@App\Sales\AntiCorruption\AccountsSellers'
+    Prospecter\Core\Sales\Domain\Port\DealOrganizations: '@App\Sales\AntiCorruption\ProspectingDealOrganizations'
+    Prospecter\Core\Sales\Domain\Port\Interlocutors: '@App\Sales\AntiCorruption\ProspectingInterlocutors'
+    Prospecter\Core\Sales\Domain\Port\OpeningExchanges: '@App\Sales\AntiCorruption\ProspectingOpeningExchanges'
+    Prospecter\Core\Sales\Domain\Port\LinkableExchanges: '@App\Sales\AntiCorruption\ProspectingLinkableExchanges'
+    Prospecter\Core\Sales\Domain\Port\SalesAccounts: '@App\Sales\AntiCorruption\AccountsSalesAccounts'
+    Prospecter\Core\Sales\Domain\Port\PublishedExchangeFacts: '@App\Sales\AntiCorruption\ProspectingPublishedExchangeFacts'
+    Prospecter\Core\Sales\Domain\Port\KnownContacts: '@App\Sales\AntiCorruption\PersonalDataContacts'
+    Prospecter\Core\Booking\Domain\Repository\BookingPageRepository: '@App\Booking\Persistence\DynamoBookingPageRepository'
+    Prospecter\Core\Booking\Domain\Repository\AppointmentRepository: '@App\Booking\Persistence\DynamoAppointmentRepository'
+    # the moment an appointment is forgotten at counted from now, the real one (ADR 0164)
+    App\Booking\Persistence\DynamoAppointmentRepository:
+        arguments: { $clock: '@app.commit_clock' }
+    Prospecter\Core\Booking\Application\Port\MyBookingPageRetriever: '@App\Booking\Persistence\DynamoMyBookingPageRetriever'
+    Prospecter\Core\Booking\Application\Port\AppointmentRetriever: '@App\Booking\Persistence\DynamoAppointmentRetriever'
+    Prospecter\Core\Booking\Application\Port\PublicBookingPageRetriever: '@App\Booking\Persistence\DynamoPublicBookingPageRetriever'
+    Prospecter\Core\Booking\Domain\Port\Hosts: '@App\Booking\AntiCorruption\AccountsHosts'
+    Prospecter\Core\Booking\Domain\Port\ConnectedCalendars: '@App\Booking\AntiCorruption\ConnectorsConnectedCalendars'
+    Prospecter\Core\Booking\Domain\Port\HostAgendas: '@App\Booking\AntiCorruption\ProspectingHostAgendas'
+    Prospecter\Core\Booking\Domain\Port\AccountHolidays: '@App\Booking\AntiCorruption\AccountsHolidays'
+    # the moment the counts of a limiter are forgotten at counted from now, the real one (ADR 0153)
+    App\Booking\Persistence\DynamoRateLimiterStorage:
+        arguments: { $clock: '@app.commit_clock' }
+    # a domain event to the translators of its context on the event bus, every event to the reactions of the
+    # subscriptions of config/subscriptions.json, delivered the way INTEGRATION_EVENTS_DELIVERY names: sync, for the
+    # tests, once the command is written, or outbox, written with it and relayed to the bus
+    Prospecter\Core\SharedKernel\Application\Port\Events: '@App\Shared\Messaging\RoutingEvents'
+    app.deliveries:
+        class: Symfony\Component\DependencyInjection\ServiceLocator
+        arguments: [{ sync: '@App\Shared\Messaging\SynchronousDelivery', outbox: '@App\Shared\Messaging\OutboxDelivery' }]
+        tags: [container.service_locator]
+    App\Shared\Messaging\Delivery:
+        factory: ['@app.deliveries', 'get']
+        arguments: ['%env(INTEGRATION_EVENTS_DELIVERY)%']
+    # the outbox of a commit, written in the table of the context its events happened in, named as their sources
+    # name it; the moment of the commit the real one, the table forgetting the item a week later
+    App\Shared\Messaging\CommitOutbox:
+        arguments:
+            $tables: '%app.context_tables%'
+            $clock: '@app.commit_clock'
+    app.commit_clock:
+        class: Symfony\Component\Clock\NativeClock
+    # EventBridge (ADR 0098): MiniStack locally (EVENTBRIDGE_ENDPOINT), AWS in production (EVENTBRIDGE_ENDPOINT
+    # empty); the relay, a function of its own, publishes the outbox on the bus INTEGRATION_EVENT_BUS
+    Aws\EventBridge\EventBridgeClient:
+        arguments:
+            - region: '%env(AWS_REGION)%'
+              endpoint: '%env(default::EVENTBRIDGE_ENDPOINT)%'
+              credentials: '%app.aws_credentials%'
+    App\Shared\Messaging\IntegrationEventBus:
+        arguments: { $name: '%env(INTEGRATION_EVENT_BUS)%' }
+    App\Shared\Messaging\OutboxRelay:
+        public: true
+    # the worker (ADR 0101), a function of its own the rules of the subscriptions invoke: the inbox of a subscription
+    # in the table of its context, what it could not apply kept in INTEGRATION_FAILURES_QUEUE, invoked again by
+    # app:integration:redrive; SQS and Lambda of MiniStack locally (SQS_ENDPOINT, LAMBDA_ENDPOINT), of AWS in
+    # production (empty)
+    App\Shared\Messaging\IntegrationEventConsumer:
+        public: true
+    # the function the daily schedule of an instance calls, running every scheduled task: the erasure of the contacts
+    # left unattached (ADR 0146), the renewal of the watches of Gmail (ADR 0154)
+    App\Shared\ScheduledTasksFunction:
+        public: true
+    # the worker of the local stack, taking the invocations of the rules from a queue (docker/lambda/deploy.sh)
+    App\Shared\Messaging\QueuedIntegrationEventConsumer:
+        public: true
+    App\Shared\Messaging\Inbox:
+        arguments:
+            $tables: '%app.context_tables%'
+            $clock: '@app.commit_clock'
+    Aws\Sqs\SqsClient:
+        arguments:
+            - region: '%env(AWS_REGION)%'
+              endpoint: '%env(default::SQS_ENDPOINT)%'
+              credentials: '%app.aws_credentials%'
+    # the secrets the accounts give the api, SecureStrings of SSM under the path of the instance (ADR 0125): the SSM of
+    # MiniStack locally (SSM_ENDPOINT), that of AWS in production (SSM_ENDPOINT empty)
+    Aws\Ssm\SsmClient:
+        arguments:
+            - region: '%env(AWS_REGION)%'
+              endpoint: '%env(default::SSM_ENDPOINT)%'
+              credentials: '%app.aws_credentials%'
+    App\Shared\Persistence\AccountSecrets:
+        arguments: { $path: '%env(ACCOUNT_SECRETS_PATH)%' }
+    App\Shared\Messaging\IntegrationFailures:
+        arguments: { $name: '%env(INTEGRATION_FAILURES_QUEUE)%', $clock: '@app.commit_clock' }
+    # app:consistency:check counts what waits in the failures of the worker and in those of the relay (ADR 0105)
+    App\Consistency\FailureQueues:
+        arguments: { $integrationFailures: '%env(INTEGRATION_FAILURES_QUEUE)%', $relayFailures: '%env(RELAY_FAILURES_QUEUE)%' }
+    Aws\Lambda\LambdaClient:
+        arguments:
+            - region: '%env(AWS_REGION)%'
+              endpoint: '%env(default::LAMBDA_ENDPOINT)%'
+              credentials: '%app.aws_credentials%'
+    App\Shared\Messaging\IntegrationWorker:
+        arguments: { $name: '%env(INTEGRATION_WORKER)%' }
+    # what a command writes, and what its reactions write, in one transaction of DynamoDB, all or nothing
+    Prospecter\Core\SharedKernel\Application\Port\UnitOfWork: '@App\Shared\Persistence\DynamoUnitOfWork'
+    Prospecter\Core\SharedKernel\Application\Port\GeoLocation: '@App\Shared\GeoplateformeGeoLocation'
+    Prospecter\Core\Prospecting\Domain\Port\EstablishmentDirectory: '@App\Prospecting\Directory\RechercheEntreprisesDirectory'
     Prospecter\Core\SharedKernel\Application\Port\Storage: '@App\Shared\StorageClient'
+    # the private files of the storage, sent by the browsers themselves (ADR 0077)
+    Prospecter\Core\Prospecting\Application\Port\PrivateStorage: '@App\Prospecting\Storage\PrivateStorageClient'
+    App\Shared\UploadForms: '@App\Prospecting\Storage\PrivateStorageClient'
+    # the files the AIs join, sent by the API itself with the form of an upload (ADR 0172)
+    App\Shared\UploadSender: '@App\Shared\UploadsSentByTheApi'
+    App\Shared\UploadsSentByTheApi:
+        arguments: { $endpoint: '%env(PRIVATE_UPLOADS_ENDPOINT)%' }
     # the files of Swagger UI asked at the installed version of NelmioApiDocBundle
     App\Doc\VersionedNelmioAssets:
         decorates: nelmio_api_doc.render_docs.html.asset
@@ -109,29 +473,194 @@ services:
             $name: '%env(COGNITO_USER_POOL_NAME)%'
             $region: '%env(AWS_REGION)%'
             $keysUrl: '%env(COGNITO_KEYS_URL)%'
+            $configuredId: '%env(COGNITO_USER_POOL_ID)%'
+            $configuredClientIds: '%env(json:COGNITO_CLIENT_IDS)%'
     # the keys of the user pool are read for real, in the tests too (they run on MiniStack)
     app.signing_keys_client:
         class: Symfony\Contracts\HttpClient\HttpClientInterface
         factory: [Symfony\Component\HttpClient\HttpClient, create]
     App\SignIn\SigningKeys:
         arguments: { $httpClient: '@app.signing_keys_client' }
+    # the facade signing the AIs in (ADR 0157): the metadata documents of their clients, at an address anyone may give,
+    # never read on a private network
+    app.client_metadata_http:
+        class: Symfony\Component\HttpClient\NoPrivateNetworkHttpClient
+        arguments: ['@http_client']
+    App\SignIn\OAuth\ClientMetadataDocuments:
+        arguments: { $http: '@app.client_metadata_http' }
+    # the files the AIs give by their address on the web, images or attachments (ADR 0168), never read on a private network
+    app.files_on_the_web_http:
+        class: Symfony\Component\HttpClient\NoPrivateNetworkHttpClient
+        arguments: ['@http_client']
+    App\Shared\Mcp\FilesOnTheWeb:
+        arguments: { $http: '@app.files_on_the_web_http' }
+    # and the token endpoint of Cognito, asked for real, in the tests too (they run on MiniStack)
+    app.cognito_oauth_http:
+        class: Symfony\Contracts\HttpClient\HttpClientInterface
+        factory: [Symfony\Component\HttpClient\HttpClient, create]
+    # the MCP server takes the access tokens of the AIs beside those of the SPA, the API those of the SPA only
+    app.mcp_token_handler:
+        class: App\Security\AccessTokenHandler
+        arguments: { $clientNames: !php/const App\SignIn\UserPool::CLIENT_NAMES_OF_THE_MCP_SERVER }
     # the time the access tokens are checked at: the real one (the controllers use the clock of the tests)
     app.token_clock:
         class: Symfony\Component\Clock\NativeClock
 
 when@test:
     services:
-        # no network in tests: every outgoing request gets an empty answer (a geocoding finds nothing)
-        http_client:
-            class: Symfony\Component\HttpClient\MockHttpClient
+        # each link a resource carries leads to the route its property declares it offers (docs/architecture/api.md, "Links")
+        Tests\App\Base\OffersMatchTheirLinks:
+            arguments: ['@router']
+            tags: [{ name: serializer.normalizer, priority: 1000 }]
+        # no network in tests: the services outside the API answer by this double (config/packages/framework.yaml)
+        Tests\App\Double\OutsideServices:
+            arguments: ['%env(APP_GEOCODER_URL)%', '%env(APP_DIRECTORY_URL)%', '%env(APP_SCHOOL_CALENDAR_URL)%', '@Tests\App\Double\GoogleDouble', '@Tests\App\Double\ClientsOfTheAIs', '@Tests\App\Double\TheWeb']
+            public: true
+        # the metadata documents of the AIs, their hosts resolved by the double, the private networks still refused
+        Tests\App\Double\ClientsOfTheAIs: ~
+        app.client_metadata_http.resolved_by_the_double:
+            class: Symfony\Component\HttpClient\DnsResolvingHttpClient
+            decorates: app.client_metadata_http
+            arguments: ['@.inner', '@Tests\App\Double\ClientsOfTheAIs']
+        # the files the AIs give by their address, their hosts resolved by the double, the private networks still refused
+        Tests\App\Double\TheWeb:
+            public: true
+        app.files_on_the_web_http.resolved_by_the_double:
+            class: Symfony\Component\HttpClient\DnsResolvingHttpClient
+            decorates: app.files_on_the_web_http
+            arguments: ['@.inner', '@Tests\App\Double\TheWeb']
+        # Google, its tokens and its revocations, by its double behind OutsideServices
+        Tests\App\Double\GoogleDouble:
+            arguments: ['%env(GOOGLE_TOKEN_URL)%', '%env(GOOGLE_REVOKE_URL)%', '%env(GOOGLE_CALENDAR_URL)%', '%env(GOOGLE_GMAIL_URL)%', '%env(GOOGLE_CERTS_URL)%']
+            public: true
         # the files stay in memory: the storage app is tested on its own
         Prospecter\Core\SharedKernel\Application\Port\Storage: '@Tests\App\Double\InMemoryStorage'
         Tests\App\Double\InMemoryStorage:
+            public: true
+        # the booking cards are not painted: the storage app paints them in its own tests
+        App\Booking\BookingCards: '@Tests\App\Double\InMemoryBookingCards'
+        Tests\App\Double\InMemoryBookingCards:
+            public: true
+        # the data of the demonstration each API test starts from, made once in each process of the tests
+        Tests\App\Base\DataOfTheDemonstration:
+            arguments:
+                $tables: '@App\Shared\Persistence\Tables'
+                $demoData: '@App\Demo\DemoData'
+                $dynamoDb: '@Aws\DynamoDb\DynamoDbClient'
+                $accountSecrets: '@App\Shared\Persistence\AccountSecrets'
+                $ssm: '@Aws\Ssm\SsmClient'
+                $secretsPath: '%env(ACCOUNT_SECRETS_PATH)%'
+            public: true
+        # the user pool each API test starts from, with the members of the demonstration, made once in each process
+        Tests\App\Base\MembersOfTheDemonstration:
+            arguments:
+                $pool: '@App\SignIn\UserPool'
+                $demoCredentials: '@App\Demo\DemoCredentials'
+                $demoMembers: '@App\Demo\DemoMembers'
+            public: true
+        Prospecter\Core\Prospecting\Application\Port\PrivateStorage: '@Tests\App\Double\InMemoryPrivateStorage'
+        App\Shared\UploadForms: '@Tests\App\Double\InMemoryPrivateStorage'
+        App\Shared\UploadSender: '@Tests\App\Double\InMemoryPrivateStorage'
+        Tests\App\Double\InMemoryPrivateStorage:
+            public: true
+        # the recordings of the facts, cancelled when a test asks it to
+        Tests\App\Double\ConflictingFactRepository:
+            decorates: Prospecter\Core\Reporting\Domain\Repository\FactRepository
+            arguments: ['@.inner']
+            public: true
+        # the figures, read by their tests at the month they choose
+        Prospecter\Core\Reporting\Application\Port\FiguresRetriever:
+            alias: App\Reporting\Persistence\DynamoFiguresRetriever
+            public: true
+        # a policy whose command throws when a test asks it to, a subscription like those of the core
+        Tests\App\Double\FailingReactionPolicy:
+            tags:
+                - { name: app.subscription, subscription: prospecting-failing-reaction, context: prospecting, source: prospecter.prospecting.internal, event: ObservationsWritten.v1, inbox: true }
+        Tests\App\Double\FailingReaction:
+            public: true
+            tags: [app.command_handler]
+        # a policy that reads, like the core's (ADR 0243): written observations send one command per organization
+        # that ConcernedOrganizations names
+        Tests\App\Double\FailingReactionsPolicy:
+            arguments: ['@Tests\App\Double\ConcernedOrganizations']
+            tags:
+                - { name: app.subscription, subscription: prospecting-failing-reactions, context: prospecting, source: prospecter.prospecting.internal, event: ObservationsWritten.v1, inbox: true }
+        Tests\App\Double\ConcernedOrganizations:
+            public: true
+        # a command failed when a test asks it to, before its use case runs
+        Tests\App\Double\FailingCommands:
+            public: true
+        # another request attaching a contact to an organization meanwhile, when a test asks it to (ADR 0181)
+        Tests\App\Double\OrganizationChangedMeanwhile:
+            decorates: Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository
+            autowire: true
+            arguments: { $organizations: '@.inner', $commitClock: '@app.commit_clock' }
+            public: true
+        # another request correcting the text of an exchange meanwhile, when a test asks it to (ADR 0181)
+        Tests\App\Double\ExchangeChangedMeanwhile:
+            decorates: Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository
+            autowire: true
+            arguments: { $exchanges: '@.inner', $commitClock: '@app.commit_clock' }
+            public: true
+        # another request taking an email meanwhile, when a test asks it to
+        Tests\App\Double\EmailTakenMeanwhile:
+            autowire: true
+            arguments: { $commitClock: '@app.commit_clock' }
+            public: true
+            tags: [app.event_handler]
+        # what the worker and the sync delivery log, read by their tests
+        App\Shared\Messaging\IntegrationEventConsumer:
+            autowire: true
+            public: true
+            arguments: { $logger: '@Tests\App\Double\InMemoryLogger' }
+        App\Shared\Messaging\SynchronousDelivery:
+            autowire: true
+            arguments: { $logger: '@Tests\App\Double\InMemoryLogger' }
+        Tests\App\Double\InMemoryLogger:
+            public: true
+        # the queue of the failures and the worker in memory: the worker is tested on its own
+        Aws\Sqs\SqsClient:
+            arguments:
+                - region: '%env(AWS_REGION)%'
+                  credentials: '%app.aws_credentials%'
+                  handler: '@Tests\App\Double\InMemorySqs'
+        Tests\App\Double\InMemorySqs:
+            public: true
+        Aws\Lambda\LambdaClient:
+            arguments:
+                - region: '%env(AWS_REGION)%'
+                  credentials: '%app.aws_credentials%'
+                  handler: '@Tests\App\Double\InMemoryLambda'
+        Tests\App\Double\InMemoryLambda:
+            public: true
+        # the SSM of MiniStack, refusing the operations a test names
+        Aws\Ssm\SsmClient:
+            arguments:
+                - region: '%env(AWS_REGION)%'
+                  endpoint: '%env(default::SSM_ENDPOINT)%'
+                  credentials: '%app.aws_credentials%'
+            configurator: ['@Tests\App\Double\RefusingSsm', 'refuseThrough']
+        Tests\App\Double\RefusingSsm:
+            public: true
+        # the bus in memory: the relay is tested on its own
+        Aws\EventBridge\EventBridgeClient:
+            arguments:
+                - region: '%env(AWS_REGION)%'
+                  credentials: '%app.aws_credentials%'
+                  handler: '@Tests\App\Double\InMemoryEventBridge'
+        Tests\App\Double\InMemoryEventBridge:
             public: true
         # the moment the controllers give the commands: fixed, so that the tests can name it
         clock:
             class: Symfony\Component\Clock\MockClock
             arguments: ['2026-10-15 09:00:00 UTC']
+        # the moment the tables count what they forget from (the outbox, the inbox, the terminal facts, the
+        # authorizations): fixed, and long after any run, so that MiniStack, forgetting on the real clock, forgets
+        # nothing a test reads
+        app.commit_clock:
+            class: Symfony\Component\Clock\MockClock
+            arguments: ['2100-01-01 00:00:00 UTC']
+            public: true
         # the tokens come from MiniStack, issued now: checked now, a test may wait for one to expire
         app.token_clock:
             class: Symfony\Component\Clock\MockClock

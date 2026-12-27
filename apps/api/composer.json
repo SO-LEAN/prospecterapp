@@ -8,33 +8,39 @@
         "php": ">=8.5",
         "ext-ctype": "*",
         "ext-iconv": "*",
-        "aws/aws-sdk-php": "^3.401",
-        "bref/bref": "^3.0.14",
-        "bref/secrets-loader": "^1.2",
-        "bref/symfony-bridge": "^3.0",
-        "lcobucci/jwt": "^5.5",
-        "nelmio/api-doc-bundle": "^5.13",
+        "aws/aws-sdk-php": "^3.415.6",
+        "bref/bref": "^3.0.18",
+        "bref/secrets-loader": "^1.3",
+        "bref/symfony-bridge": "^3.0.4",
+        "lcobucci/jwt": "^5.7",
+        "mcp/sdk": "0.10.0",
+        "nelmio/api-doc-bundle": "^5.14",
         "nelmio/cors-bundle": "^2.6",
-        "phpstan/phpdoc-parser": "^2.3",
+        "phpstan/phpdoc-parser": "^2.6.1",
         "prospecter/core": "*@dev",
-        "symfony/asset": "8.1.*",
-        "symfony/console": "8.1.*",
-        "symfony/dotenv": "8.1.*",
-        "symfony/flex": "^2.11",
-        "symfony/framework-bundle": "8.1.*",
-        "symfony/http-client": "8.1.*",
-        "symfony/intl": "8.1.*",
-        "symfony/messenger": "8.1.*",
-        "symfony/mime": "8.1.*",
+        "soundasleep/html2text": "^2.1",
+        "symfony/asset": "8.2.*",
+        "symfony/console": "8.2.*",
+        "symfony/dotenv": "8.2.*",
+        "symfony/flex": "^2.12",
+        "symfony/framework-bundle": "8.2.*",
+        "symfony/http-client": "8.2.*",
+        "symfony/intl": "8.2.*",
+        "symfony/mcp-bundle": "dev-main#790442a88016037745ce6b7420108d6dbe2a9de7",
+        "symfony/messenger": "8.2.*",
+        "symfony/mime": "8.2.*",
         "symfony/monolog-bundle": "^4.1",
-        "symfony/property-access": "8.1.*",
-        "symfony/runtime": "8.1.*",
-        "symfony/security-bundle": "8.1.*",
-        "symfony/serializer": "8.1.*",
-        "symfony/twig-bundle": "8.1.*",
-        "symfony/uid": "8.1.*",
-        "symfony/validator": "8.1.*",
-        "symfony/yaml": "8.1.*"
+        "symfony/property-access": "8.2.*",
+        "symfony/rate-limiter": "8.2.*",
+        "symfony/runtime": "8.2.*",
+        "symfony/security-bundle": "8.2.*",
+        "symfony/serializer": "8.2.*",
+        "symfony/twig-bundle": "8.2.*",
+        "symfony/type-info": "8.2.*",
+        "symfony/uid": "8.2.*",
+        "symfony/validator": "8.2.*",
+        "symfony/yaml": "8.2.*",
+        "willdurand/email-reply-parser": "^2.10"
     },
     "repositories": [
         {
@@ -47,7 +53,8 @@
             "php-http/discovery": true,
             "symfony/flex": true,
             "symfony/runtime": true,
-            "phpstan/extension-installer": true
+            "phpstan/extension-installer": true,
+            "infection/extension-installer": true
         },
         "bump-after-update": true,
         "sort-packages": true
@@ -60,7 +67,7 @@
     "autoload-dev": {
         "psr-4": {
             "Tests\\App\\": "tests/",
-            "Prospecter\\Tools\\PHPStan\\": "../../tools/phpstan/"
+            "Prospecter\\PHPStan\\": "../../packages/phpstan-rules/"
         }
     },
     "replace": {
@@ -95,22 +102,29 @@
     "extra": {
         "symfony": {
             "allow-contrib": true,
-            "require": "8.1.*"
+            "require": "8.2.*"
         },
         "aws/aws-sdk-php": [
             "CognitoIdentityProvider",
-            "DynamoDb"
+            "DynamoDb",
+            "EventBridge",
+            "Lambda",
+            "Sqs",
+            "Ssm"
         ]
     },
     "require-dev": {
-        "friendsofphp/php-cs-fixer": "^3.95",
-        "phpstan/extension-installer": "^1.4",
-        "phpstan/phpstan": "^2.3",
-        "phpunit/phpunit": "^13.4",
-        "rector/rector": "^2.7",
-        "symfony/browser-kit": "8.1.*",
-        "symfony/debug-bundle": "8.1.*",
-        "symfony/stopwatch": "8.1.*",
-        "symfony/web-profiler-bundle": "8.1.*"
+        "brianium/paratest": "^7.31",
+        "friendsofphp/php-cs-fixer": "^3.95.33",
+        "infection/infection": "^0.35.16",
+        "nikic/php-parser": "^5.10",
+        "phpstan/extension-installer": "^1.4.4",
+        "phpstan/phpstan": "^2.4.1",
+        "phpunit/phpunit": "^13.5.6",
+        "rector/rector": "^2.9.7",
+        "symfony/browser-kit": "8.2.*",
+        "symfony/debug-bundle": "8.2.*",
+        "symfony/stopwatch": "8.2.*",
+        "symfony/web-profiler-bundle": "8.2.*"
     }
 }

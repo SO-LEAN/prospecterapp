@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Prospecter\Core\Connectors\Application\Calendar\UnnameForgottenContact;
+
+use Prospecter\Core\Connectors\Application\Calendar\CalendarPusher;
+use Prospecter\Core\Connectors\Domain\Model\CalendarEntry;
+use Prospecter\Core\Connectors\Domain\Model\ContactId;
+use Prospecter\Core\Connectors\Domain\Port\HeldExchanges;
+use Prospecter\Core\Connectors\Domain\Repository\CalendarEntryRepository;
+use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+
+final readonly class UnnameForgottenContactHandler implements CommandHandler
+{
+    public function __construct(
+        private HeldExchanges $exchanges,
+        private CalendarEntryRepository $entries,
+        private CalendarPusher $pusher,
+    ) {
+    }
+
+    public function __invoke(UnnameForgottenContact $command): void
+    {
+        $accountId = new AccountId($command->accountId);
+
+        foreach ($this->entries->ofContact(new ContactId($command->contactId)) as $entry) {
+            $this->unname($entry, $accountId, $command->executedAt);
+        }
+    }
+
+    private function unname(CalendarEntry $entry, AccountId $accountId, \DateTimeImmutable $at): void
+    {
+        $exchange = $this->exchanges->find($accountId, $entry->exchange());
+        if (null !== $exchange && $exchange->staysInTheCalendar()) {
+            $this->pusher->push($exchange, null, $at);
+        }
+    }
+}

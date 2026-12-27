@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Contacts\Controller;
+
+use App\Contacts\OrganizationContactsComposition;
+use App\Contacts\Resource\OrganizationContactsResource;
+use App\Prospecting\OrganizationVoter;
+use App\Security\User;
+use App\Shared\JsonResponses;
+use App\Shared\Resource\ProblemContent;
+use Nelmio\ApiDocBundle\Attribute\Model;
+use OpenApi\Attributes as OA;
+use Prospecter\Core\Prospecting\Application\OrganizationSheet;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+#[OA\Tag('Organizations')]
+#[IsGranted('ROLE_PROSPECTOR')]
+final readonly class ShowOrganizationContactsController
+{
+    public function __construct(
+        private OrganizationContactsComposition $organizationContacts,
+        private JsonResponses $jsonResponses,
+    ) {
+    }
+
+    #[Route('/api/organizations/{id}/contacts', name: 'api_organizations_contacts', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
+    #[IsGranted(OrganizationVoter::ACCESS, subject: 'organization')]
+    #[OA\Get(summary: 'List the organization\'s contacts, unmasked or masked')]
+    #[OA\Response(response: 200, description: 'The contacts, in the order they were attached', content: new Model(type: OrganizationContactsResource::class))]
+    #[OA\Response(response: 401, description: 'Missing or invalid access token')]
+    #[OA\Response(response: 403, description: 'The signed-in user is not a prospector', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'The organization is unknown or belongs to another account', content: new ProblemContent())]
+    public function __invoke(OrganizationSheet $organization, #[CurrentUser] User $user): JsonResponse
+    {
+        return $this->jsonResponses->of($this->organizationContacts->read($user->memberId(), $organization->id));
+    }
+}

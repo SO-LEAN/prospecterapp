@@ -1,6 +1,7 @@
 services:
   # the command line of the PHP apps (tests, Composer, console): the apps themselves run in their Lambdas
   php:
+    image: ${PHP_IMAGE:-prospecter-php:local}
     build:
       context: docker/php
       args:
@@ -14,44 +15,52 @@ services:
     extra_hosts:
       - host.docker.internal:host-gateway
     profiles: [cli]
-    container_name: pro-php
   node:
+    image: ${NODE_IMAGE:-prospecter-node:local}
     build: docker/node
     user: "${UID:-1000}:${GID:-1000}"
     volumes:
       - ./:/var/www/src
       - pnpm-store:/pnpm-store
     command: pnpm dev
-    container_name: pro-node
+    environment:
+      # the port of the host the browser reaches the stack on (ADR 0116), for the live reload of Vite
+      PUBLIC_PORT: ${PUBLIC_PORT:-443}
+  # the ports of the host are published by the main checkout only (docker-compose.host.yml, ADR 0116): the stack of
+  # a worktree is reached in its Docker network, by its journeys
   nginx:
+    image: ${NGINX_IMAGE:-prospecter-nginx:local}
     build: docker/nginx
-    ports:
-      - "127.0.0.1:80:80"
-      - "127.0.0.1:443:443"
     depends_on:
       - node
       - ministack
     volumes:
       - ./docker/data/ssl/certs/:/etc/ssl/certs
+      # the certificate the local authority of the machine signed (make ca), served by the stack of every checkout:
+      # that of the main checkout, its authority key never mounted
+      - ${LOCAL_CA_DIR:-./docker/data/ssl}/signed/:/etc/ssl/signed:ro
     environment:
-      NGINX_HOST: local.prospecter.io
+      NGINX_HOST: prospecter.localhost
+      # the port its hosts listen on, that of the host the browser reaches (ADR 0116)
+      PUBLIC_PORT: ${PUBLIC_PORT:-443}
       FRONT_HOST: node
-      # MiniStack, behind the API and static hosts: the HTTP APIs of the Lambdas, the bucket of the files
-      # (apps/storage/.env) and Cognito
+      # MiniStack, behind the API and static hosts: the HTTP APIs of the Lambdas, the buckets of the files and of the
+      # private files (apps/storage/.env) and Cognito
       MINISTACK_HOST: ministack:4566
       FILES_BUCKET: prospecter-dev-files
-    container_name: pro-nginx
+      PRIVATE_FILES_BUCKET: prospecter-dev-private-files
 
   # the AWS services emulated locally, kept between restarts: DynamoDB for the API (ADR 0048), S3 for the storage
   # (ADR 0051), Cognito for the sign-in (ADR 0052), and the Lambdas of the API and the storage behind their HTTP
   # APIs (ADR 0055). It runs the functions in containers of the Docker of the host, whose socket it gets: the
   # rights of root on the host, accepted locally. The repository is mounted in the functions as in php.
   ministack:
-    image: ministackorg/ministack:1.5.27
-    ports:
-      - "127.0.0.1:4566:4566"
+    image: ministackorg/ministack:1.6.3
     environment:
       MINISTACK_REGION: eu-west-3
+      # the host it is reached under in the network of the stack: by default localhost, which made it read the hosts
+      # of the stack in .localhost as virtual-hosted buckets (static.prospecter.localhost the bucket static, ADR 0126)
+      MINISTACK_HOST: ministack
       PERSIST_STATE: "1"
       S3_PERSIST: "1"
       S3_DATA_DIR: /var/lib/ministack/s3
@@ -61,24 +70,53 @@ services:
       LAMBDA_DOCKER_FLAGS: -v ${PROJECT_DIR:-${PWD}}:/var/www/src
       # the code being mounted, a warm function stays up to date: keep it an hour rather than 5 minutes
       LAMBDA_WARM_TTL_SECONDS: "3600"
+      # a burst of reactions starts tens of containers at once, the Docker daemon answering each beyond the 10 s
+      # MiniStack waits by default: the invocation of a rule failing to start is lost, only logged
+      MINISTACK_DOCKER_TIMEOUT: "120"
     volumes:
       - ministack-data:/var/lib/ministack
       - /var/run/docker.sock:/var/run/docker.sock
-    container_name: pro-ministack
+
+  # the AWS services of the tests of the API and the storage (.env.test), one per checkout: neither port nor container
+  # name of its own, nor state kept, nor Lambdas, so that the tests never wait for the stack another checkout holds
+  ministack-test:
+    image: ministackorg/ministack:1.6.3
+    environment:
+      MINISTACK_REGION: eu-west-3
+      # checks a signed link's signature as S3 does: since 1.6, MiniStack checks it only with AUTH on
+      AUTH: "true"
+    # the health check of the image, more often: the tests wait for it
+    healthcheck:
+      interval: 1s
+    profiles: [test]
 
   # deploys the Lambdas and their HTTP APIs (docker/lambda/deploy.sh, make start)
   lambda-deploy:
+    image: ${LAMBDA_DEPLOY_IMAGE:-prospecter-lambda-deploy:local}
     build: docker/lambda
     environment:
       AWS_ENDPOINT_URL: http://ministack:4566
       AWS_REGION: eu-west-3
       AWS_ACCESS_KEY_ID: test
       AWS_SECRET_ACCESS_KEY: test
-      API_HOST: api.local.prospecter.io
+      API_HOST: api.prospecter.localhost
+      # in the addresses the functions give the browser (ADR 0116)
+      PUBLIC_PORT: ${PUBLIC_PORT:-443}
+    # the subscriptions the worker's rules are made of, and the tables whose streams the relay reads
+    volumes:
+      - ./apps/api/config/subscriptions.json:/build/subscriptions.json:ro
+      - ./apps/api/config/tables.json:/build/tables.json:ro
     depends_on:
       - ministack
     profiles: [deploy]
 volumes:
+  # the downloads of Composer and pnpm, shared by the stacks of every checkout (ADR 0116): a new worktree installs its
+  # dependencies from them; of no project, created by make (make/common.mk), so that make down keeps them and no stack
+  # warns they belong to another; the data of MiniStack stay those of the stack
   composer-cache:
+    name: prospecter-composer-cache
+    external: true
   pnpm-store:
+    name: prospecter-pnpm-store
+    external: true
   ministack-data:

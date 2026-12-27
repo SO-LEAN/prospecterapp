@@ -25,9 +25,15 @@ variable "region" {
 }
 
 variable "code_version" {
-  description = "The version of the code of the front (tools/ci/code-version front, passed by make as TF_VAR_code_version): the release the SPA serves, put by tools/deploy/front"
+  description = "The version of the code of the front (code-version of make/aws.mk, passed by make as TF_VAR_code_version): the release the SPA serves, put by apps/front/script/release"
   type        = string
   default     = "none"
+}
+
+variable "serves_the_documents" {
+  description = "Whether the instance serves the documents generated from the code, under the SPA's /docs/ path (the event storming of the contexts): dev does, prod answers 404"
+  type        = bool
+  default     = false
 }
 
 # tflint-ignore: terraform_unused_declarations

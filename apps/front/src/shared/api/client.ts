@@ -1,5 +1,6 @@
 import createFetchClient, { type Middleware } from 'openapi-fetch'
 import createQueryClient from 'openapi-react-query'
+import { SWITCH_USER, useImpersonation } from '@/shared/auth/impersonation'
 import { session } from '@/shared/auth/session'
 import { signInPage } from '@/shared/auth/sign-in-page'
 import { env } from '@/shared/config/env'
@@ -7,12 +8,15 @@ import type { paths } from './schema'
 
 const retried = new WeakSet<Request>()
 
-/** Adds the access token, and on a 401 renews it once before sending the member to sign in again. */
 const authentication: Middleware = {
   async onRequest({ request }) {
     const token = await session.accessToken()
     if (token) {
       request.headers.set('Authorization', `Bearer ${token}`)
+    }
+    const impersonated = useImpersonation.getState().member
+    if (impersonated) {
+      request.headers.set(SWITCH_USER, impersonated.id)
     }
     request.headers.set('Accept', 'application/json')
     return request
@@ -33,9 +37,7 @@ const authentication: Middleware = {
   },
 }
 
-/** Typed fetch client generated from the API OpenAPI contract (`pnpm api:types`). */
 export const fetchClient = createFetchClient<paths>({ baseUrl: env.apiUrl })
 fetchClient.use(authentication)
 
-/** TanStack Query bindings: `api.useQuery('get', '/api/me')`, `api.queryOptions(...)`, `api.useMutation(...)`. */
 export const api = createQueryClient(fetchClient)

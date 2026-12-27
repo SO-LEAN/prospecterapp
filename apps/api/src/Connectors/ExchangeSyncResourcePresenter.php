@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Connectors;
+
+use App\Connectors\Resource\ExchangeSyncLinksResource;
+use App\Connectors\Resource\ExchangeSyncResource;
+use App\Connectors\Resource\SyncResource;
+use App\Shared\Links;
+use Prospecter\Core\Connectors\Application\Calendar\ExchangeSync;
+use Prospecter\Core\Connectors\Application\Calendar\ViewExchangeSync\ViewExchangeSyncOutput;
+
+final class ExchangeSyncResourcePresenter implements ViewExchangeSyncOutput
+{
+    private const string FAILED = 'failed';
+
+    public private(set) ExchangeSyncResource $resource;
+
+    public function __construct(private readonly Links $links, private readonly string $exchangeId)
+    {
+    }
+
+    public function present(?ExchangeSync $sync): void
+    {
+        $this->resource = new ExchangeSyncResource(
+            null === $sync ? null : new SyncResource($sync->provider, $sync->state, $sync->at, $sync->reason),
+            new ExchangeSyncLinksResource(
+                $this->links->to('api_exchanges_google_sync', ['id' => $this->exchangeId]),
+                self::FAILED === $sync?->state ? $this->links->to('api_exchanges_google_sync_retry', ['id' => $this->exchangeId]) : null,
+            ),
+        );
+    }
+}

@@ -1,13 +1,19 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { useRef, useState } from 'react'
+import type { UseFormSetError } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
+import type { Link } from '@/shared/api/commands'
+import { fileBody } from '@/shared/api/upload'
+import { confirmedTwice, newPassword, PASSWORD_MINIMUM_LENGTH } from '@/shared/auth/password-rule'
+import { isPasswordRefused, isTooManyAttempts, isUserPoolRefusal } from '@/shared/auth/user-pool-refusal'
 import {
-  ContactDetailsFields,
-  contactDetailsFields,
-  contactDetailsSchema,
-  toContactDetails,
-  toContactDetailsValues,
-} from '@/shared/forms/contact-details'
+  AddressFields,
+  addressFields,
+  addressSchema,
+  toAddress,
+  toAddressValues,
+} from '@/shared/forms/address'
 import { FormField } from '@/shared/forms/form-field'
 import {
   LegalIdentityFields,
@@ -17,6 +23,12 @@ import {
   toLegalIdentityValues,
 } from '@/shared/forms/legal-identity'
 import {
+  PersonContactDetailsFields,
+  personContactDetailsSchema,
+  toPersonContactDetails,
+  toPersonContactDetailsValues,
+} from '@/shared/forms/person-contact-details'
+import {
   PersonNameFields,
   personNameFields,
   personNameSchema,
@@ -25,13 +37,20 @@ import {
 } from '@/shared/forms/person-name'
 import { SectionForm } from '@/shared/forms/section-form'
 import { i18n } from '@/shared/i18n'
+import { addressLines } from '@/shared/lib/address'
 import { countryName } from '@/shared/lib/countries'
 import { initials } from '@/shared/lib/format'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Detail } from '@/shared/ui/detail'
 import { EditableSection } from '@/shared/ui/editable-section'
+import { EmptyValue } from '@/shared/ui/empty-value'
+import { ExternalLinks } from '@/shared/ui/external-links'
 import { ImageUpload } from '@/shared/ui/form/image-upload'
 import { Input } from '@/shared/ui/input'
+import { PasswordInput } from '@/shared/ui/password-input'
+import { useUndoable } from '@/shared/ui/undo-toast'
+import { ExplainedUnlocatedBadge } from '@/shared/ui/unlocated-badge'
+import { myName } from '../me'
 import {
   type Account,
   useChangeMyContactDetails,
@@ -40,44 +59,80 @@ import {
   useChangeMyOrganizationLogo,
   useChangeMyPassword,
   useChangeMyPicture,
+  useConfirmMyEmailChange,
+  useRelocateMyOrganization,
+  useRemoveMyOrganizationLogo,
+  useRequestMyEmailChange,
   useReviseMyOrganizationIdentity,
+  useSetTheMembersPassword,
 } from '../mutations'
 import { signInQuery } from '../queries'
 
-const loginEmailSchema = z.object({ email: z.email({ error: () => i18n.t('validation.email') }) })
-const passwordSchema = z.object({
-  password: z
+const myContactDetailsFields = ['phoneNumber', 'language', 'links'] as const
+const newEmailSchema = z.object({ email: z.email({ error: () => i18n.t('validation.email') }) })
+const emailCodeSchema = z.object({
+  code: z
     .string()
-    .min(8, { error: () => i18n.t('validation.min', { min: 8 }) })
-    .max(4096),
+    .trim()
+    .min(1, { error: () => i18n.t('validation.required') }),
 })
+const passwordChangeSchema = confirmedTwice(
+  z.object({
+    currentPassword: z.string().min(1, { error: () => i18n.t('validation.required') }),
+    password: newPassword(),
+    passwordConfirmation: z.string(),
+  }),
+)
 
-export const fullNameOf = (account: Account) =>
-  [account.name.firstName, account.name.lastName].filter(Boolean).join(' ') ||
-  account.contactDetails.email ||
-  ''
+type PasswordChangeValues = z.infer<typeof passwordChangeSchema>
+
+const newPasswordSchema = confirmedTwice(
+  z.object({ password: newPassword(), passwordConfirmation: z.string() }),
+)
+
+const isWrongCurrentPassword = (error: unknown) =>
+  isUserPoolRefusal(error) && error.code === 'NotAuthorizedException'
+
+/** Too many wrong passwords are a `NotAuthorizedException` too, so they come first. */
+function passwordChangeRefusal(error: unknown, setError: UseFormSetError<PasswordChangeValues>) {
+  if (isTooManyAttempts(error)) {
+    return [i18n.t('signIn.tooManyAttempts')]
+  }
+  if (isWrongCurrentPassword(error)) {
+    setError('currentPassword', { message: i18n.t('account.wrongCurrentPassword') })
+    return []
+  }
+  if (isPasswordRefused(error)) {
+    setError('password', { message: i18n.t('passwordRule', { min: PASSWORD_MINIMUM_LENGTH }) })
+    return []
+  }
+  return [i18n.t('account.passwordChangeFailed')]
+}
 
 export function PictureSection({ account }: { account: Account }) {
   const { t } = useTranslation()
   const change = useChangeMyPicture()
+  const { changeMyPicture } = account._links
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{t('account.sections.picture')}</CardTitle>
+        <CardTitle>{t('account.sections.picture')}</CardTitle>
       </CardHeader>
       <CardContent>
         <ImageUpload
           shape="circle"
           imageUrl={account.picture?.mediumUrl}
-          alt={fullNameOf(account)}
+          alt={myName(account)}
           label={t('account.changePicture')}
           pending={change.isPending}
-          onUpload={account._links.changeMyPicture ? (file) => change.mutate(file) : undefined}
+          onUpload={
+            changeMyPicture
+              ? (file) => change.mutate({ link: changeMyPicture, ...fileBody(file) })
+              : undefined
+          }
           fallback={
-            <span className="font-semibold text-2xl text-muted-foreground">
-              {initials(fullNameOf(account))}
-            </span>
+            <span className="font-semibold text-2xl text-muted-foreground">{initials(myName(account))}</span>
           }
         />
       </CardContent>
@@ -98,49 +153,127 @@ export function NameSection({ account }: { account: Account }) {
           schema={personNameSchema}
           defaultValues={toPersonNameValues(account.name)}
           fields={personNameFields}
-          save={(values) => change.mutateAsync({ body: toPersonName(values) })}
+          save={(values) =>
+            change.mutateAsync({ link: account._links.changeMyName, body: toPersonName(values) })
+          }
           onDone={close}
         >
           {(form) => <PersonNameFields form={form} />}
         </SectionForm>
       )}
     >
-      <Detail label={t('fields.firstName')}>{account.name.firstName}</Detail>
-      <Detail label={t('fields.lastName')}>{account.name.lastName}</Detail>
+      <Detail label={t('fields.firstName')} invitation={t('fields.invitations.firstName')} field="firstName">
+        {account.name.firstName}
+      </Detail>
+      <Detail label={t('fields.lastName')} invitation={t('fields.invitations.lastName')} field="lastName">
+        {account.name.lastName}
+      </Detail>
     </EditableSection>
   )
 }
 
-export function LoginEmailSection() {
+export function EmailSection() {
   const { t } = useTranslation()
   const { data: signIn } = useSuspenseQuery(signInQuery())
-  const change = useChangeMyLoginEmail()
+  const { requestMyEmailChange, confirmMyEmailChange, changeMyLoginEmail } = signIn._links
 
   return (
     <EditableSection
-      title={t('account.sections.loginEmail')}
-      editable={Boolean(signIn._links.changeMyLoginEmail)}
-      editor={(close) => (
-        <SectionForm
-          schema={loginEmailSchema}
-          defaultValues={{ email: signIn.loginEmail }}
-          fields={['email']}
-          save={(values) => change.mutateAsync({ body: values })}
-          onDone={close}
-        >
-          {(form) => (
-            <FormField form={form} name="email" label={t('fields.loginEmail')}>
-              <Input type="email" autoComplete="username" {...form.register('email')} />
-            </FormField>
-          )}
-        </SectionForm>
-      )}
+      title={t('account.sections.email')}
+      editable={Boolean(requestMyEmailChange ?? changeMyLoginEmail)}
+      editor={(close) =>
+        requestMyEmailChange && confirmMyEmailChange ? (
+          <EmailChange links={{ requestMyEmailChange, confirmMyEmailChange }} close={close} />
+        ) : (
+          <EmailChangeWithoutACode link={changeMyLoginEmail} close={close} />
+        )
+      }
     >
-      <Detail label={t('fields.loginEmail')}>{signIn.loginEmail}</Detail>
+      <Detail label={t('fields.email')}>{signIn.loginEmail}</Detail>
+      <p className="text-muted-foreground text-sm">{t('account.emailChange.hint')}</p>
     </EditableSection>
   )
 }
 
+function EmailChangeWithoutACode({ link, close }: { link: Link | undefined; close: () => void }) {
+  const { t } = useTranslation()
+  const change = useChangeMyLoginEmail()
+
+  return (
+    <SectionForm
+      schema={newEmailSchema}
+      defaultValues={{ email: '' }}
+      fields={['email']}
+      columns={1}
+      save={(values) => change.mutateAsync({ link, body: values })}
+      onDone={close}
+    >
+      {(form) => (
+        <FormField form={form} name="email" label={t('fields.newEmail')}>
+          <Input type="email" autoComplete="email" {...form.register('email')} />
+        </FormField>
+      )}
+    </SectionForm>
+  )
+}
+
+type SignInLinks = { requestMyEmailChange: Link; confirmMyEmailChange: Link }
+
+function EmailChange({ links, close }: { links: SignInLinks; close: () => void }) {
+  const { t } = useTranslation()
+  const request = useRequestMyEmailChange()
+  const confirm = useConfirmMyEmailChange()
+  const [newEmail, setNewEmail] = useState<string | null>(null)
+  const requested = useRef<string | null>(null)
+
+  if (newEmail === null) {
+    return (
+      <SectionForm
+        key="email"
+        schema={newEmailSchema}
+        defaultValues={{ email: '' }}
+        fields={['email']}
+        columns={1}
+        submitLabel={t('account.emailChange.sendCode')}
+        save={async (values) => {
+          await request.mutateAsync({ link: links.requestMyEmailChange, body: values })
+          requested.current = values.email
+        }}
+        onDone={() => (requested.current === null ? close() : setNewEmail(requested.current))}
+      >
+        {(form) => (
+          <FormField form={form} name="email" label={t('fields.newEmail')}>
+            <Input type="email" autoComplete="email" {...form.register('email')} />
+          </FormField>
+        )}
+      </SectionForm>
+    )
+  }
+
+  return (
+    <SectionForm
+      key="code"
+      schema={emailCodeSchema}
+      defaultValues={{ code: '' }}
+      fields={['code']}
+      columns={1}
+      submitLabel={t('account.emailChange.confirm')}
+      save={(values) => confirm.mutateAsync({ link: links.confirmMyEmailChange, body: values })}
+      onDone={close}
+    >
+      {(form) => (
+        <>
+          <p className="text-sm">{t('account.emailChange.codeSent', { email: newEmail })}</p>
+          <FormField form={form} name="code" label={t('fields.emailCode')}>
+            <Input inputMode="numeric" autoComplete="one-time-code" {...form.register('code')} />
+          </FormField>
+        </>
+      )}
+    </SectionForm>
+  )
+}
+
+/** The email is changed in « Connexion », so the form sends it back unchanged. */
 export function ContactDetailsSection({ account }: { account: Account }) {
   const { t } = useTranslation()
   const change = useChangeMyContactDetails()
@@ -152,44 +285,133 @@ export function ContactDetailsSection({ account }: { account: Account }) {
       editable={Boolean(account._links.changeMyContactDetails)}
       editor={(close) => (
         <SectionForm
-          schema={contactDetailsSchema}
-          defaultValues={toContactDetailsValues(contact)}
-          fields={contactDetailsFields}
-          save={(values) => change.mutateAsync({ body: toContactDetails(values) })}
+          schema={personContactDetailsSchema}
+          defaultValues={toPersonContactDetailsValues(contact)}
+          fields={myContactDetailsFields}
+          save={(values) =>
+            change.mutateAsync({
+              link: account._links.changeMyContactDetails,
+              body: toPersonContactDetails(values),
+            })
+          }
           onDone={close}
         >
-          {(form) => <ContactDetailsFields form={form} />}
+          {(form) => <PersonContactDetailsFields form={form} withEmail={false} />}
         </SectionForm>
       )}
     >
-      <Detail label={t('fields.email')}>{contact.email}</Detail>
-      <Detail label={t('fields.phoneNumber')}>{contact.phoneNumber}</Detail>
-      <Detail label={t('fields.language')}>{countryName(contact.language)}</Detail>
+      <Detail
+        label={t('fields.phoneNumber')}
+        invitation={t('fields.invitations.phoneNumber')}
+        field="phoneNumber"
+      >
+        {contact.phoneNumber}
+      </Detail>
+      <Detail label={t('fields.language')} invitation={t('fields.invitations.language')} field="language">
+        {countryName(contact.language)}
+      </Detail>
+      <Detail label={t('fields.links')} invitation={t('fields.invitations.links')} field="links">
+        {contact.links.length > 0 && <ExternalLinks links={contact.links} masked={false} />}
+      </Detail>
     </EditableSection>
   )
 }
 
 export function PasswordSection() {
-  const { t } = useTranslation()
   const { data: signIn } = useSuspenseQuery(signInQuery())
+
+  return signIn._links.setMyPassword ? (
+    <NewPasswordSection link={signIn._links.setMyPassword} />
+  ) : (
+    <PasswordChangeSection />
+  )
+}
+
+function NewPasswordSection({ link }: { link: Link }) {
+  const { t } = useTranslation()
+  const set = useSetTheMembersPassword()
+
+  return (
+    <EditableSection
+      title={t('account.sections.password')}
+      editable
+      editor={(close) => (
+        <SectionForm
+          schema={newPasswordSchema}
+          defaultValues={{ password: '', passwordConfirmation: '' }}
+          fields={['password', 'passwordConfirmation']}
+          columns={1}
+          save={({ password }) => set.mutateAsync({ link, body: { password } })}
+          onDone={close}
+        >
+          {(form) => (
+            <>
+              <FormField form={form} name="password" label={t('fields.password')}>
+                <PasswordInput
+                  label={t('fields.password')}
+                  autoComplete="new-password"
+                  {...form.register('password')}
+                />
+              </FormField>
+              <FormField form={form} name="passwordConfirmation" label={t('fields.passwordConfirmation')}>
+                <PasswordInput
+                  label={t('fields.passwordConfirmation')}
+                  autoComplete="new-password"
+                  {...form.register('passwordConfirmation')}
+                />
+              </FormField>
+            </>
+          )}
+        </SectionForm>
+      )}
+    >
+      <p className="text-muted-foreground">••••••••</p>
+    </EditableSection>
+  )
+}
+
+function PasswordChangeSection() {
+  const { t } = useTranslation()
   const change = useChangeMyPassword()
 
   return (
     <EditableSection
       title={t('account.sections.password')}
-      editable={Boolean(signIn._links.changeMyPassword)}
+      editable
       editor={(close) => (
         <SectionForm
-          schema={passwordSchema}
-          defaultValues={{ password: '' }}
-          fields={['password']}
-          save={(values) => change.mutateAsync({ body: values })}
+          schema={passwordChangeSchema}
+          defaultValues={{ currentPassword: '', password: '', passwordConfirmation: '' }}
+          fields={['currentPassword', 'password', 'passwordConfirmation']}
+          columns={1}
+          save={(values) => change.mutateAsync(values)}
           onDone={close}
+          refusalOf={passwordChangeRefusal}
         >
           {(form) => (
-            <FormField form={form} name={'password'} label={t('fields.password')}>
-              <Input type="password" autoComplete="new-password" {...form.register('password')} />
-            </FormField>
+            <>
+              <FormField form={form} name="currentPassword" label={t('fields.currentPassword')}>
+                <PasswordInput
+                  label={t('fields.currentPassword')}
+                  autoComplete="current-password"
+                  {...form.register('currentPassword')}
+                />
+              </FormField>
+              <FormField form={form} name="password" label={t('fields.password')}>
+                <PasswordInput
+                  label={t('fields.password')}
+                  autoComplete="new-password"
+                  {...form.register('password')}
+                />
+              </FormField>
+              <FormField form={form} name="passwordConfirmation" label={t('fields.passwordConfirmation')}>
+                <PasswordInput
+                  label={t('fields.passwordConfirmation')}
+                  autoComplete="new-password"
+                  {...form.register('passwordConfirmation')}
+                />
+              </FormField>
+            </>
           )}
         </SectionForm>
       )}
@@ -213,15 +435,71 @@ export function MyOrganizationIdentitySection({ account }: { account: Account })
           schema={legalIdentitySchema}
           defaultValues={toLegalIdentityValues(identity)}
           fields={legalIdentityFields}
-          save={(values) => revise.mutateAsync({ body: toLegalIdentity(values) })}
+          save={(values) =>
+            revise.mutateAsync({
+              link: account._links.reviseMyOrganizationIdentity,
+              body: toLegalIdentity(values),
+            })
+          }
           onDone={close}
         >
           {(form) => <LegalIdentityFields form={form} withType={false} />}
         </SectionForm>
       )}
     >
-      <Detail label={t('fields.corporateName')}>{identity.corporateName}</Detail>
-      <Detail label={t('fields.form')}>{identity.form}</Detail>
+      <Detail
+        label={t('fields.corporateName')}
+        invitation={t('fields.invitations.corporateName')}
+        field="corporateName"
+      >
+        {identity.corporateName}
+      </Detail>
+      <Detail label={t('fields.form')} invitation={t('fields.invitations.form')} field="form">
+        {identity.form}
+      </Detail>
+    </EditableSection>
+  )
+}
+
+export function MyOrganizationAddressSection({ account }: { account: Account }) {
+  const { t } = useTranslation()
+  const relocate = useRelocateMyOrganization()
+  const { address, location } = account.organization
+  const lines = addressLines(address)
+
+  return (
+    <EditableSection
+      title={t('account.sections.organizationAddress')}
+      editable={Boolean(account._links.relocateMyOrganization)}
+      editor={(close) => (
+        <SectionForm
+          schema={addressSchema}
+          defaultValues={toAddressValues(address)}
+          fields={addressFields}
+          save={(values) =>
+            relocate.mutateAsync({ link: account._links.relocateMyOrganization, body: toAddress(values) })
+          }
+          onDone={close}
+        >
+          {(form) => <AddressFields form={form} />}
+        </SectionForm>
+      )}
+    >
+      {lines.length > 0 ? (
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <address className="not-italic">
+            {lines.map((line) => (
+              <div key={line}>{line}</div>
+            ))}
+          </address>
+          {!location && <ExplainedUnlocatedBadge />}
+        </div>
+      ) : (
+        <p>
+          <EmptyValue invitation={t('fields.invitations.address')} />
+        </p>
+      )}
+      <p className="text-muted-foreground text-sm">{t('account.organizationAddressHint')}</p>
     </EditableSection>
   )
 }
@@ -229,23 +507,52 @@ export function MyOrganizationIdentitySection({ account }: { account: Account })
 export function MyOrganizationLogoSection({ account }: { account: Account }) {
   const { t } = useTranslation()
   const change = useChangeMyOrganizationLogo()
+  const removal = useMyOrganizationLogoRemoval()
+  const { changeMyOrganizationLogo, removeMyOrganizationLogo } = account._links
   const name = account.organization.legalIdentity.corporateName ?? ''
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{t('account.sections.organizationLogo')}</CardTitle>
+        <CardTitle>{t('account.sections.organizationLogo')}</CardTitle>
       </CardHeader>
       <CardContent>
         <ImageUpload
-          imageUrl={account.organization.logo?.mediumUrl}
+          imageUrl={removal.leaving ? undefined : account.organization.logo?.mediumUrl}
           alt={name}
           label={t('account.changeLogo')}
-          pending={change.isPending}
-          onUpload={account._links.changeMyOrganizationLogo ? (file) => change.mutate(file) : undefined}
+          pending={change.isPending || removal.isPending}
+          onUpload={
+            changeMyOrganizationLogo
+              ? (file) => change.mutate({ link: changeMyOrganizationLogo, ...fileBody(file) })
+              : undefined
+          }
+          onRemove={
+            removeMyOrganizationLogo && !removal.leaving
+              ? () => removal.remove(removeMyOrganizationLogo)
+              : undefined
+          }
+          removeLabel={t('account.removeLogo')}
           fallback={<span className="font-semibold text-2xl text-muted-foreground">{initials(name)}</span>}
         />
       </CardContent>
     </Card>
   )
+}
+
+function useMyOrganizationLogoRemoval() {
+  const { t } = useTranslation()
+  const remove = useRemoveMyOrganizationLogo()
+  const undoable = useUndoable()
+  const [leaving, setLeaving] = useState(false)
+  const back = () => setLeaving(false)
+
+  return {
+    leaving,
+    isPending: remove.isPending,
+    remove: (link: Link) => {
+      setLeaving(true)
+      undoable(t('account.logoRemoved'), () => remove.mutate({ link }, { onSettled: back }), back)
+    },
+  }
 }

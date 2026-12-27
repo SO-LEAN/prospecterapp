@@ -1,8 +1,17 @@
 includes:
-    - ../../tools/phpstan/rules.neon
+    - ../../packages/phpstan-rules/rules.neon
 
 parameters:
-    level: 5
+    level: max
+    ignoreErrors:
+        # an array is typed where its values are read, never by a docblock the tool alone asks for (ADR 0022)
+        - identifier: missingType.iterableValue
+          reportUnmatched: false
+    # its result cache in the checkout, kept from one run to the next (the /tmp of the container goes with it)
+    tmpDir: var/cache/phpstan
     paths:
         - src/
         - tests/
+    # as many workers as the php container has processors (2, docker-compose.agents.yml), not as the host shows it
+    parallel:
+        maximumNumberOfProcesses: 2

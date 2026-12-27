@@ -1,4 +1,3 @@
-/** openapi-fetch serializer for the multipart upload endpoints (single `file` field). */
 export function fileBody(file: File) {
   return {
     body: {},

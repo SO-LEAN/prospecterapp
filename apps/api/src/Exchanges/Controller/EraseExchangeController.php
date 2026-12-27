@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Exchanges\Controller;
+
+use App\Exchanges\ExchangeVoter;
+use App\Security\User;
+use App\Shared\CommandBus;
+use App\Shared\Resource\ProblemContent;
+use OpenApi\Attributes as OA;
+use Prospecter\Core\Prospecting\Application\Exchange\EraseExchange\EraseExchange;
+use Prospecter\Core\Prospecting\Application\Exchange\ViewExchange\ExchangeDetail;
+use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+#[OA\Tag('Contacts')]
+#[IsGranted('ROLE_PROSPECTOR')]
+final readonly class EraseExchangeController
+{
+    public function __construct(
+        private CommandBus $commandBus,
+        private ClockInterface $clock,
+    ) {
+    }
+
+    #[Route('/api/exchanges/{id}', name: 'api_exchanges_erase', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]
+    #[IsGranted(ExchangeVoter::ACCESS, subject: 'exchange')]
+    #[IsGranted(User::PERSONAL_DATA)]
+    #[OA\Delete(summary: 'Erase an exchange from every timeline')]
+    #[OA\Response(response: 204, description: 'Erased')]
+    #[OA\Response(response: 401, description: 'Missing or invalid access token')]
+    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown exchange, or one of another account', content: new ProblemContent())]
+    public function __invoke(ExchangeDetail $exchange, #[CurrentUser] User $user): Response
+    {
+        $this->commandBus->dispatch(new EraseExchange($user->memberId(), $exchange->id, $this->clock->now()));
+
+        return new Response(status: Response::HTTP_NO_CONTENT);
+    }
+}

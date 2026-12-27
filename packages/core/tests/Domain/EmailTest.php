@@ -6,7 +6,7 @@ namespace Tests\Core\Domain;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Prospecter\Core\SharedKernel\Domain\Email;
+use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
 
 class EmailTest extends TestCase
@@ -19,9 +19,19 @@ class EmailTest extends TestCase
     #[DataProvider('notEmails')]
     public function testAnInvalidAddressIsRefusedOnTheEmailField(string $notAnEmail): void
     {
-        $this->expectExceptionObject(BusinessRuleViolation::because(sprintf('Email "%s" is not valid', $notAnEmail), 'email'));
+        $this->expectExceptionObject(BusinessRuleViolation::because(sprintf('E-mail address "%s" is not valid', $notAnEmail), 'email'));
 
         new Email($notAnEmail);
+    }
+
+    public function testARefusedAddressNamesWhatWasTyped(): void
+    {
+        try {
+            new Email('contact@');
+            $this->fail('The address should have been refused');
+        } catch (BusinessRuleViolation $refusal) {
+            $this->assertSame(['email' => 'contact@'], $refusal->context);
+        }
     }
 
     /**
@@ -32,6 +42,17 @@ class EmailTest extends TestCase
         yield 'no at sign' => ['contact.acme.test'];
         yield 'no domain' => ['contact@'];
         yield 'spaces' => ['contact @acme.test'];
+    }
+
+    public function testAnAddressIsTheSameWhateverItsCase(): void
+    {
+        $this->assertTrue(new Email('Michel@Exemple.fr')->equals(new Email('michel@exemple.fr')));
+        $this->assertFalse(new Email('michel@exemple.fr')->equals(new Email('autre@exemple.fr')));
+    }
+
+    public function testItsDomainIsWhatFollowsTheAt(): void
+    {
+        $this->assertSame('acme.fr', new Email('"ada@home"@ACME.fr')->domain());
     }
 
     public function testNoAddressIsNoEmail(): void

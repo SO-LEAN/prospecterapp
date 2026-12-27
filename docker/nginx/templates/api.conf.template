@@ -1,7 +1,8 @@
 # The API (apps/api) in its Lambda behind its HTTP API on MiniStack (ADR 0055), addressed by path: the host of the
 # request is kept for the routes of the API, the gateway telling the API it was https. And the Cognito of
-# MiniStack for the SPA (ADR 0052): the SPA, served in https, signs in there through this host. MiniStack serves
-# every AWS service on one port: only the calls of Cognito pass.
+# MiniStack for the SPA (ADR 0052): the SPA, served in https, signs in there through this host, and the members of
+# the AIs on its sign-in page (ADR 0157). MiniStack serves every AWS service on one port: only the calls and the
+# sign-in page of Cognito pass.
 map "$request_method $http_x_amz_target" $cognito_call {
     default 0;
     "~^OPTIONS " 1;
@@ -9,10 +10,10 @@ map "$request_method $http_x_amz_target" $cognito_call {
 }
 
 server {
-    listen 443 ssl;
+    listen ${PUBLIC_PORT} ssl;
     http2 on;
-    ssl_certificate /etc/ssl/certs/project.crt;
-    ssl_certificate_key /etc/ssl/certs/project.key;
+    ssl_certificate /etc/ssl/served/project.crt;
+    ssl_certificate_key /etc/ssl/served/project.key;
     server_name api.${NGINX_HOST};
     # resolved on each request: MiniStack may be recreated with another address
     resolver 127.0.0.11 valid=10s;
@@ -26,10 +27,28 @@ server {
         proxy_pass http://$ministack;
     }
 
+    # the sign-in page of the Cognito of MiniStack, where the facade of the API sends the member of an AI (ADR 0157),
+    # and the form it posts to /login of the host serving it
+    location = /cognito/oauth2/authorize {
+        limit_except GET { deny all; }
+        proxy_pass http://$ministack/oauth2/authorize$is_args$args;
+    }
+
+    location = /login {
+        limit_except POST { deny all; }
+        proxy_pass http://$ministack/login;
+    }
+
+    # the authorization page of the double of Google (conf.d/google-double.conf, ADR 0120): the member grants at
+    # once, the browser sent back to the SPA with a fixed code and the state it brought
+    location = /google/authorize {
+        return 302 https://${NGINX_HOST}:${PUBLIC_PORT}/settings/connectors/google?code=code-of-the-double&state=$arg_state;
+    }
+
     location / {
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto https;
-        proxy_set_header X-Forwarded-Port 443;
+        proxy_set_header X-Forwarded-Port ${PUBLIC_PORT};
         proxy_read_timeout 60s;
         proxy_pass http://$ministack/_aws/execute-api/prospecter-dev-api/local$request_uri;
     }

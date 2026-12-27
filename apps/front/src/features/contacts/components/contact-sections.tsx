@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import {
-  ContactDetailsFields,
-  contactDetailsFields,
-  contactDetailsSchema,
-  toContactDetails,
-  toContactDetailsValues,
-} from '@/shared/forms/contact-details'
 import { FormField } from '@/shared/forms/form-field'
+import {
+  PersonContactDetailsFields,
+  personContactDetailsFields,
+  personContactDetailsSchema,
+  toPersonContactDetails,
+  toPersonContactDetailsValues,
+} from '@/shared/forms/person-contact-details'
 import {
   PersonNameFields,
   personNameFields,
@@ -18,17 +18,30 @@ import {
 } from '@/shared/forms/person-name'
 import { SectionForm } from '@/shared/forms/section-form'
 import { orNull } from '@/shared/forms/text'
+import { TitleField, titleSchema, UNKNOWN_TITLE } from '@/shared/forms/title'
 import { countryName } from '@/shared/lib/countries'
 import { Detail } from '@/shared/ui/detail'
 import { EditableSection } from '@/shared/ui/editable-section'
+import { ExternalLinks } from '@/shared/ui/external-links'
 import { Input } from '@/shared/ui/input'
-import { useChangeContactDetailsOfContact, useChangeJobTitle, useRenameContact } from '../mutations'
+import {
+  useChangeContactDetailsOfContact,
+  useChangeJobTitle,
+  useChangeTitle,
+  useRenameContact,
+} from '../mutations'
 import { type Contact, organizationsOfContactQuery } from '../queries'
 import { jobTitleSchema } from '../schema'
+
+const nameAndTitleSchema = personNameSchema.extend({ title: titleSchema })
+
+const nameAndTitleFields = [...personNameFields, 'title'] as const
 
 export function NameSection({ contact }: { contact: Contact }) {
   const { t } = useTranslation()
   const rename = useRenameContact()
+  const changeTitle = useChangeTitle()
+  const { title } = contact
 
   return (
     <EditableSection
@@ -36,20 +49,48 @@ export function NameSection({ contact }: { contact: Contact }) {
       editable={Boolean(contact._links.rename)}
       editor={(close) => (
         <SectionForm
-          schema={personNameSchema}
-          defaultValues={toPersonNameValues(contact.name)}
-          fields={personNameFields}
-          save={(values) =>
-            rename.mutateAsync({ params: { path: { id: contact.id } }, body: toPersonName(values) })
-          }
+          schema={nameAndTitleSchema}
+          defaultValues={{ ...toPersonNameValues(contact.name), title }}
+          fields={nameAndTitleFields}
+          revision={contact.revision}
+          save={async (values, revision) => {
+            const renamed = await rename.mutateAsync({
+              link: contact._links.rename,
+              params: { query: { revision } },
+              body: toPersonName(values),
+            })
+            if (renamed._links.changeTitle && values.title !== title) {
+              await changeTitle.mutateAsync({
+                link: renamed._links.changeTitle,
+                params: { query: { revision: renamed.revision } },
+                body: { title: values.title },
+              })
+            }
+          }}
           onDone={close}
         >
-          {(form) => <PersonNameFields form={form} />}
+          {(form) => (
+            <>
+              <PersonNameFields form={form} />
+              {contact._links.changeTitle && <TitleField form={form} name="title" />}
+            </>
+          )}
         </SectionForm>
       )}
     >
-      <Detail label={t('fields.firstName')}>{contact.name.firstName}</Detail>
-      <Detail label={t('fields.lastName')}>{contact.name.lastName}</Detail>
+      <Detail
+        label={t('fields.title')}
+        invitation={contact._links.changeTitle ? t('fields.invitations.title') : undefined}
+        field="title"
+      >
+        {title !== UNKNOWN_TITLE && t(`titles.${title}`)}
+      </Detail>
+      <Detail label={t('fields.firstName')} invitation={t('fields.invitations.firstName')} field="firstName">
+        {contact.name.firstName}
+      </Detail>
+      <Detail label={t('fields.lastName')} invitation={t('fields.invitations.lastName')} field="lastName">
+        {contact.name.lastName}
+      </Detail>
     </EditableSection>
   )
 }
@@ -67,9 +108,12 @@ export function JobTitleSection({ contact }: { contact: Contact }) {
           schema={jobTitleSchema}
           defaultValues={{ jobTitle: contact.jobTitle ?? '' }}
           fields={['jobTitle']}
-          save={(values) =>
+          revision={contact.revision}
+          columns={1}
+          save={(values, revision) =>
             change.mutateAsync({
-              params: { path: { id: contact.id } },
+              link: contact._links.changeJobTitle,
+              params: { query: { revision } },
               body: { jobTitle: orNull(values.jobTitle) },
             })
           }
@@ -83,7 +127,9 @@ export function JobTitleSection({ contact }: { contact: Contact }) {
         </SectionForm>
       )}
     >
-      <Detail label={t('fields.jobTitle')}>{contact.jobTitle}</Detail>
+      <Detail label={t('fields.jobTitle')} invitation={t('fields.invitations.jobTitle')}>
+        {contact.jobTitle}
+      </Detail>
     </EditableSection>
   )
 }
@@ -99,19 +145,25 @@ export function ContactDetailsSection({ contact }: { contact: Contact }) {
       editable={Boolean(contact._links.changeContactDetails)}
       editor={(close) => (
         <SectionForm
-          schema={contactDetailsSchema}
-          defaultValues={toContactDetailsValues(details)}
-          fields={contactDetailsFields}
-          save={(values) =>
-            change.mutateAsync({ params: { path: { id: contact.id } }, body: toContactDetails(values) })
+          schema={personContactDetailsSchema}
+          defaultValues={toPersonContactDetailsValues(details)}
+          fields={personContactDetailsFields}
+          revision={contact.revision}
+          columns={1}
+          save={(values, revision) =>
+            change.mutateAsync({
+              link: contact._links.changeContactDetails,
+              params: { query: { revision } },
+              body: toPersonContactDetails(values),
+            })
           }
           onDone={close}
         >
-          {(form) => <ContactDetailsFields form={form} />}
+          {(form) => <PersonContactDetailsFields form={form} />}
         </SectionForm>
       )}
     >
-      <Detail label={t('fields.email')}>
+      <Detail label={t('fields.email')} invitation={t('fields.invitations.email')} field="email">
         {details.email &&
           (contact.masked ? (
             details.email
@@ -121,13 +173,24 @@ export function ContactDetailsSection({ contact }: { contact: Contact }) {
             </a>
           ))}
       </Detail>
-      <Detail label={t('fields.phoneNumber')}>{details.phoneNumber}</Detail>
-      <Detail label={t('fields.language')}>{countryName(details.language)}</Detail>
+      <Detail
+        label={t('fields.phoneNumber')}
+        invitation={t('fields.invitations.phoneNumber')}
+        field="phoneNumber"
+      >
+        {details.phoneNumber}
+      </Detail>
+      <Detail label={t('fields.language')} invitation={t('fields.invitations.language')} field="language">
+        {countryName(details.language)}
+      </Detail>
+      <Detail label={t('fields.links')} invitation={t('fields.invitations.links')} field="links">
+        {details.links.length > 0 && <ExternalLinks links={details.links} masked={contact.masked} />}
+      </Detail>
     </EditableSection>
   )
 }
 
-/** The organizations the contact works for; a contact is attached or removed from the organization. */
+/** The member links the contact to an organization, and unlinks them, from that organization's card. */
 export function OrganizationsSection({ contact }: { contact: Contact }) {
   const { t } = useTranslation()
   const organizations = useQuery(organizationsOfContactQuery(contact.id))

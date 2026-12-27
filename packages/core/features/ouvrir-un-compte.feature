@@ -1,4 +1,5 @@
 # language: fr
+@OpenAccount @RegisterTheFounder @CollectTheMemberProfile
 Fonctionnalité: Ouvrir un compte
   En tant qu'organisation qui découvre Prospecter
   Je veux ouvrir mon compte, dont je suis le fondateur
@@ -26,7 +27,20 @@ Fonctionnalité: Ouvrir un compte
       | changer les coordonnées |
       | changer la photo        |
 
+  Scénario: Le profil déjà recueilli du fondateur ne l'est pas une seconde fois
+    Soit j'ouvre le compte de mon organisation :
+      | raison sociale | SOLEAN IT |
+    Et je change mon nom :
+      | prénom | Michel |
+      | nom    | Maier  |
+    Quand mon inscription est publiée de nouveau
+    Et je consulte mon compte
+    Alors je vois mon compte :
+      | prénom | Michel |
+      | nom    | Maier  |
+    Et l'événement « ProfileCollected » n'est publié qu'une fois
+
   Scénario: Une organisation sans raison sociale n'ouvre pas de compte
     Quand j'ouvre le compte de mon organisation :
       | forme juridique | SARL |
-    Alors c'est refusé : "An account needs the corporate name of its organization"
+    Alors c'est refusé : "An account needs its organization's corporate name"

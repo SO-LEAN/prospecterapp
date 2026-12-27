@@ -15,6 +15,8 @@ The project had not been touched since 2021 (PHP 7.2, Symfony 4.4, webpack-encor
 - Native types everywhere, applied by Rector and checked by PHPStan level 5. Level 6 would require iterable docblocks on every array, against the rule of no type comments (0022).
 - PHPUnit 13 with attributes.
 
+Amended on 2026-12-10: the API and the storage move to Symfony 8.2, then to each new minor version once it is released, without waiting for the long-term support version. The maintainer chose this rhythm on 2026-12-10, before 8.1's support ends in January 2027. Symfony supports 8.2 until July 2027, and 8.3 comes out in May 2027. This amendment is a deliberate exception to ADR 0090, which keeps the records immutable.
+
 ## Consequences
 
 - The codebase uses current PHP (readonly classes, promotion, `match`, enums when needed).

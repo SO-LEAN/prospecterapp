@@ -1,37 +1,33 @@
 # front (React SPA)
 
-Architecture and the reasons behind each choice: `docs/front-architecture.md`. Design rules: `docs/design-system.md`. Sign-in (Cognito, SRP): `docs/auth.md`.
+## What is in force
+
+Read before working on the front: `docs/architecture/front.md` (stack, folders, state, data flow, navigation, API access, and its rules), `docs/architecture/design-system.md` (design rules), `docs/architecture/auth.md` (sign-in on Cognito with SRP).
 
 ## Commands
 
-Run through Docker from the repository root (no Node on the host): `docker compose run --rm --no-deps node pnpm <script>`, or the Makefile (`make test-front`, `make lint`, `make fix`, `make e2e`, `make api-doc`). The dev server runs in the `node` service (`make start`) behind https://local.prospecter.io.
+Run them through Docker from the repository root (there is no Node on the host): `docker compose run --rm --no-deps node pnpm <script>`, or the Makefile (`make test-front`, `make lint`, `make fix`, `make e2e`, `make api-doc`). The dev server runs in the `node` service (`make start`), behind https://prospecter.localhost.
 
-Scripts: `dev`, `build`, `preview`, `typecheck` (tsc 7), `lint` / `format` (Biome), `test` / `test:watch` (Vitest), `e2e` (Playwright, use `make e2e`: its global setup `e2e/wait-for-the-stack.ts` waits for the stack to answer), `api:types`.
+Scripts: `dev`, `build`, `preview`, `typecheck` (tsc 7), `lint` / `format` (Biome), `test` / `test:watch` (Vitest), `e2e` (Playwright; use `make e2e`, whose global setup `e2e/wait-for-the-stack.ts` waits for the stack to answer), `api:types`.
 
-Before declaring work done: `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `make e2e` for changes to a main journey.
-
-## Rules
-
-- Respect the folders: `routes/` thin (loader + page), `features/<feature>/` (queries, mutations, schema, components), `shared/` business agnostic. A feature never imports another feature; shared query keys go to `shared/api/keys.ts`. `shared` imports nothing from `app`, `features` or `routes` (Biome `noRestrictedImports` refuses it).
-- Server data only through TanStack Query with the generated client `api` (what a member signs in with included: `/api/me/sign-in`). Signing in, renewing the token and signing out go through `shared/auth/session.ts` only (Cognito). Never `fetch` by hand, never copy server data into `useState` or Zustand. Mutations update the cache with the returned resource, then invalidate the affected list prefixes.
-- Route data: `loader` with `context.queryClient.ensureQueryData(...)`, page with `useSuspenseQuery`, plus `pendingComponent` and `errorComponent`; a page that cannot load at all (the api unreachable) falls to the `PageError` of the root route. Search state in validated search params; a list comes in slices (`useInfiniteQuery`, the link `next`, "Charger plus", ADR 0049), never numbered pages.
-- Never write `useMemo`/`useCallback`/`memo` for performance: the React Compiler does it.
-- After an API change: `make api-doc` (regenerates `src/shared/api/schema.d.ts`, never edited by hand) and fix the type errors.
-- Forms: react-hook-form + zod schema mirroring the API constraints; show server violations with `applyViolations`. A resource is changed section by section, one intent each: `EditableSection` + `SectionForm`, shared field groups in `shared/forms`, fields through `FormField` (it subscribes to its own error; the React Compiler would not re-render a memoized group). Only a creation has a full form. Show an action only when the resource carries its link (`_links.<intention>`), never from the data itself.
-- UI: compose `shared/ui` components and semantic tokens (`bg-card`, `text-muted-foreground`…), no raw colors, no inline styles. Every text through `t()` with a key added to `shared/i18n/fr.ts` (keys are typed).
-- Navigation: "Retour" goes back in history (`shared/ui/back-button.tsx`, fallback link when opened directly), a creation form is left with `useGoBack` and replaces itself (`replace: true`), so going back never lands on a form already submitted or cancelled.
-- Accessibility: every control labelled (`Field`), icons `aria-hidden` next to text, keyboard reachable.
-- Style: Biome (single quotes, no semicolons, 110 columns), `import type` for types, `@/` alias for `src/`.
+Before declaring work done: `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `make e2e` for changes to a main journey. Vitest tests the screens; a journey keeps only what no other test covers (ADR 0122, `docs/architecture/tests.md`).
 
 ## Gotchas
 
-- The configuration (`shared/config/env.ts`) comes from `window.prospecter`, set by `/config.js` (empty locally, `public/config.js`; on AWS answered by the CloudFront Function of the instance, ADR 0066), else from the `VITE_*` variables of the build: a new setting goes in both.
+- No test reads the real clock (ADR 0150). `src/test/setup.ts` sets every test's date to `THE_MOMENT_OF_THE_TESTS`. `vi.setSystemTime` moves it, and `theMomentOfTheTest()` reads it. Biome refuses `Date.now()` and `new Date()` in a test or a journey (`docs/architecture/tests.md`).
+- The configuration (`shared/config/env.ts`) comes from `window.prospecter`, or else from the build's `VITE_*` variables. `/config.js` sets `window.prospecter`. Locally, that file is empty (`public/config.js`). On AWS, the instance's CloudFront Function answers it (ADR 0066). A new setting goes in both.
 
-- TypeScript 7 is the native compiler and has no JavaScript compiler API: tools that need it (openapi-typescript) run with `pnpm dlx` and their own TypeScript 5 (see the `api:types` script).
-- pnpm 12 ignores the `pnpm` field of `package.json` (settings would go in a `pnpm-workspace.yaml`, none is needed today); the store is set by `npm_config_store_dir` in the node image and lives in the `pnpm-store` Docker volume.
-- The sign-in screen (`routes/auth/sign-in.tsx`, ADR 0037, 0052) is outside the app shell: the `_app` guard sends an anonymous visitor there with `returnTo`, a path of the SPA only (`shared/auth/sign-in-page.ts`), opened once signed in.
-- `amazon-cognito-identity-js` reads the Node `global`: `vite.config.ts` defines it as `globalThis` (without it the page stays blank, "global is not defined").
-- `routeTree.gen.ts` is generated by the router plugin on `vite`/`vite build`; commit it, do not edit it.
-- shadcn's generator may write `import { cn } from "cn"`: replace with `@/shared/lib/utils`. Its sonner wrapper expects `next-themes`: ours uses `useResolvedTheme`. Do not keep the `cn` or `next-themes` packages it installs.
-- Self-signed certificate: the browser must accept it once per host (SPA, API, static).
-- MapLibre 6 loads its worker from `maplibre-gl-worker.mjs` next to its own file, which Vite bundling moves: `map-view.tsx` passes the real URL (`?url` import + `setWorkerUrl`). Without it the map stays grey (markers shown, no tiles, "Worker failed to load" in the console).
+- TypeScript 7 is the native compiler and has no JavaScript compiler API. Tools that need one (openapi-typescript) run with `pnpm dlx` and their own TypeScript 5 (see the `api:types` script). In its sandbox, Stryker would rewrite `tsconfig.json` with it (`make mutation`). So `stryker.config.json` names a `tsconfigFile` that does not exist, and Stryker rewrites none.
+- pnpm 12 ignores the `pnpm` field of `package.json`. Its settings go in `pnpm-workspace.yaml`. Its `overrides` lift a transitive dependency out of a known vulnerability when no update of a direct dependency does. Remove an override once the dependency that pulls the package requires a fixed version. `pnpm audit` lists the known vulnerabilities. The store is set by `npm_config_store_dir` in the node image and lives in the `pnpm-store` Docker volume.
+- The sign-in screen (`routes/auth/sign-in.tsx`, ADR 0037, 0052) sits outside the app shell. The `_app` guard sends an anonymous visitor there with `returnTo`. `returnTo` is only ever a path within the SPA (`shared/auth/sign-in-page.ts`). That path opens once the visitor signs in.
+- The router plugin generates `routeTree.gen.ts` on `vite`/`vite build`: commit it, do not edit it.
+- shadcn's generator may write `import { cn } from "cn"`: replace it with `@/shared/lib/utils`. Its sonner wrapper expects `next-themes`; ours uses `useResolvedTheme`. Do not keep the `cn` or `next-themes` packages it installs.
+- Certificate: once the local authority (`make ca`, ADR 0123, `docs/architecture/local-stack.md`, "Trusting the local authority") is imported in the browser, the browser trusts every checkout's stack. Without it, accept the self-signed certificate once per host (SPA, API, static) and per port.
+- The e2e journeys run in parallel (ADR 0117), on two workers by default (`E2E_WORKERS`). Each file runs in its own worker. The journeys sign in the same demonstration members. They name what they create after the moment they run. Two kinds of journey run alone, after the others (ADR 0136):
+  - a journey that signs a member out, because a Cognito global sign-out also signs out the journeys running beside it;
+  - a journey that reads what the others change in the account (a figure, a count).
+
+  Of these, the main journey runs first, in the `alone` project of `playwright.config.ts`. Then the dashboard runs in the `alone-dashboard` project (`dashboard-figures.spec.ts`), in the account that the console opens for the run (ADR 0122).
+- `make e2e` runs Playwright inside the network of the checkout's stack (ADR 0116), never on the host network. Inside, the local hosts resolve to the address of the stack's `nginx`. On the host network, each container that a function starts changes the network interfaces. Chromium then drops its requests (`net::ERR_NETWORK_CHANGED`), so the first journey after a stack switch would fail (ADR 0084).
+- MapLibre 6 loads its worker from `maplibre-gl-worker.mjs`, next to its own file. Vite's bundling moves that file. `map-view.tsx` passes the real URL (`?url` import + `setWorkerUrl`). Without it the map stays grey (markers shown, no tiles, "Worker failed to load" in the console).
+- MapLibre's stylesheet comes with the map's lazy chunk, after `app/styles.css`. A rule that restyles its elements (the popups) goes in `shared/ui/map/map-view.css`, which is imported right after it. Otherwise MapLibre wins at equal specificity (a white popup in the dark theme).

@@ -1,5 +1,5 @@
-import { ExternalLink } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import type { components } from '@/shared/api/schema'
 import {
   AddressFields,
   addressFields,
@@ -8,27 +8,34 @@ import {
   toAddressValues,
 } from '@/shared/forms/address'
 import { SectionForm } from '@/shared/forms/section-form'
-import { countryName } from '@/shared/lib/countries'
-import { Button } from '@/shared/ui/button'
+import { addressLines } from '@/shared/lib/address'
+import { DirectionsLink } from '@/shared/ui/directions-link'
 import { EditableSection } from '@/shared/ui/editable-section'
+import { EmptyValue } from '@/shared/ui/empty-value'
 import { GeoMap } from '@/shared/ui/map/geo-map'
+import { ExplainedUnlocatedBadge } from '@/shared/ui/unlocated-badge'
 import { useRelocate } from '../mutations'
 import type { Organization } from '../queries'
+import { ADDRESS_SECTION } from '../sections'
 
-export function AddressSection({ organization }: { organization: Organization }) {
+type Location = components['schemas']['LocationResource']
+
+/** `start`: where the routes to the organization start. */
+export function AddressSection({
+  organization,
+  start,
+}: {
+  organization: Organization
+  start?: Location | null
+}) {
   const { t } = useTranslation()
   const relocate = useRelocate()
   const { address, location } = organization
-  const lines = address
-    ? [
-        address.street,
-        [address.postalCode, address.city].filter(Boolean).join(' '),
-        countryName(address.country),
-      ].filter(Boolean)
-    : []
+  const lines = addressLines(address)
 
   return (
     <EditableSection
+      id={ADDRESS_SECTION}
       title={t('organizations.sections.address')}
       editable={Boolean(organization._links.relocate)}
       editor={(close) => (
@@ -36,8 +43,13 @@ export function AddressSection({ organization }: { organization: Organization })
           schema={addressSchema}
           defaultValues={toAddressValues(address)}
           fields={addressFields}
-          save={(values) =>
-            relocate.mutateAsync({ params: { path: { id: organization.id } }, body: toAddress(values) })
+          revision={organization.revision}
+          save={(values, revision) =>
+            relocate.mutateAsync({
+              link: organization._links.relocate,
+              params: { query: { revision } },
+              body: toAddress(values),
+            })
           }
           onDone={close}
         >
@@ -45,46 +57,54 @@ export function AddressSection({ organization }: { organization: Organization })
         </SectionForm>
       )}
     >
-      <div className="space-y-4">
-        {lines.length > 0 ? (
-          <address className="not-italic">
-            {lines.map((line) => (
-              <div key={line}>{line}</div>
-            ))}
-          </address>
-        ) : (
-          <p className="text-muted-foreground">{t('common.notProvided')}</p>
-        )}
-        {location ? (
-          <>
-            <GeoMap
-              className="h-72"
-              markers={[
-                {
-                  id: organization.id,
-                  ...location,
-                  label: organization.name,
-                  imageUrl: organization.logo?.smallUrl,
-                },
-              ]}
-              zoom={14}
-            />
-            <Button variant="outline" size="sm" asChild>
-              <a
-                href={`https://www.openstreetmap.org/directions?to=${location.latitude},${location.longitude}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {t('organizations.address.directions')} <ExternalLink />
-              </a>
-            </Button>
-          </>
-        ) : (
-          <p className="grid h-40 place-items-center rounded-xl border border-dashed text-muted-foreground">
-            {t('organizations.address.noLocation')}
-          </p>
-        )}
-      </div>
+      {lines.length > 0 ? (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <address className="not-italic">
+              {lines.map((line) => (
+                <div key={line}>{line}</div>
+              ))}
+            </address>
+            {!location && <ExplainedUnlocatedBadge />}
+          </div>
+          <TheMapOf organization={organization} start={start} />
+        </div>
+      ) : (
+        <p>
+          <EmptyValue invitation={t('fields.invitations.address')} />
+        </p>
+      )}
     </EditableSection>
+  )
+}
+
+function TheMapOf({ organization, start }: { organization: Organization; start?: Location | null }) {
+  const { t } = useTranslation()
+  const { location } = organization
+
+  if (!location) {
+    return (
+      <p className="grid h-40 place-items-center rounded-xl border border-dashed text-muted-foreground">
+        {t('organizations.address.noLocation')}
+      </p>
+    )
+  }
+
+  return (
+    <>
+      <GeoMap
+        className="h-72"
+        markers={[
+          {
+            id: organization.id,
+            ...location,
+            label: organization.name,
+            imageUrl: organization.logo?.smallUrl,
+          },
+        ]}
+        zoom={14}
+      />
+      <DirectionsLink to={location} start={start} />
+    </>
   )
 }

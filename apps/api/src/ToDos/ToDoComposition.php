@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\ToDos;
+
+use App\Contacts\PersonsOfAViewComposition;
+use App\Contacts\PersonsShown;
+use App\Security\IntentLinks;
+use App\Security\User;
+use App\Shared\Links;
+use App\ToDos\Resource\ToDoListLinksResource;
+use App\ToDos\Resource\ToDoListResource;
+use App\ToDos\Resource\ToDoResource;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewMyToDos\ViewMyToDos;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewOrganizationToDos\ViewOrganizationToDos;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewToDo\ViewToDo;
+use Prospecter\Core\Prospecting\Application\ToDo\ViewToDos\ViewToDos;
+use Prospecter\Core\Prospecting\Application\ToDoInList;
+use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
+
+final readonly class ToDoComposition
+{
+    public function __construct(
+        #[Target]
+        private QueryHandler $viewToDo,
+        #[Target]
+        private QueryHandler $viewToDos,
+        #[Target]
+        private QueryHandler $viewOrganizationToDos,
+        #[Target]
+        private QueryHandler $viewMyToDos,
+        private ToDoResourceFactory $factory,
+        private PersonsOfAViewComposition $personsOfAView,
+        private Links $links,
+        private IntentLinks $intentLinks,
+    ) {
+    }
+
+    public function read(string $reader, string $id): ToDoResource
+    {
+        $presenter = new ToDoPresenter($this->factory);
+        $this->viewToDo->__invoke(new ViewToDo($id), $presenter);
+
+        return $this->factory->of($presenter->toDo, $presenter->links, $this->personsOf($reader, [$presenter->toDo]));
+    }
+
+    public function ofContact(string $reader, string $personId): ToDoListResource
+    {
+        $presenter = new ToDoListPresenter($this->factory, $this->listLinks('api_contacts_to_dos', 'api_contacts_note_to_do', ['id' => $personId]));
+        $this->viewToDos->__invoke(new ViewToDos($reader, $personId), $presenter);
+
+        return $this->listOf($reader, $presenter);
+    }
+
+    public function ofOrganization(string $reader, string $organizationId): ToDoListResource
+    {
+        $presenter = new ToDoListPresenter($this->factory, $this->listLinks('api_organizations_to_dos', 'api_organizations_note_to_do', ['id' => $organizationId]));
+        $this->viewOrganizationToDos->__invoke(new ViewOrganizationToDos($organizationId), $presenter);
+
+        return $this->listOf($reader, $presenter);
+    }
+
+    public function mine(string $reader): ToDoListResource
+    {
+        $presenter = new ToDoListPresenter($this->factory, new ToDoListLinksResource($this->links->to('api_me_to_dos')));
+        $this->viewMyToDos->__invoke(new ViewMyToDos($reader), $presenter);
+
+        return $this->listOf($reader, $presenter);
+    }
+
+    /**
+     * @param list<ToDoInList> $toDos
+     */
+    private function personsOf(string $reader, array $toDos): PersonsShown
+    {
+        return $this->personsOfAView->shownTo(
+            $reader,
+            array_values(array_filter(array_map(static fn (ToDoInList $toDo): ?string => $toDo->personId, $toDos))),
+            array_map(static fn (ToDoInList $toDo): string => $toDo->heldBy, $toDos),
+        );
+    }
+
+    private function listOf(string $reader, ToDoListPresenter $presenter): ToDoListResource
+    {
+        $persons = $this->personsOf($reader, $presenter->toDos);
+
+        return new ToDoListResource(
+            array_map(fn (ToDoInList $toDo): ToDoResource => $this->factory->of($toDo, $presenter->links[$toDo->id], $persons), $presenter->toDos),
+            $presenter->listLinks,
+        );
+    }
+
+    /**
+     * @param array<string, string> $id
+     */
+    private function listLinks(string $route, string $noteRoute, array $id): ToDoListLinksResource
+    {
+        return new ToDoListLinksResource(
+            $this->links->to($route, $id),
+            $this->intentLinks->holds(User::PERSONAL_DATA) ? $this->links->to($noteRoute, $id) : null,
+        );
+    }
+}

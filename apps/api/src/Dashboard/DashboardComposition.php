@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Dashboard;
+
+use App\Dashboard\Presenter\FiguresPresenter;
+use App\Dashboard\Resource\DashboardResource;
+use App\Dashboard\Resource\DashboardStatsResource;
+use App\Prospecting\Presenter\OrganizationPagePresenter;
+use App\Prospecting\Resource\OrganizationSummaryResource;
+use App\Shared\ImageResourceFactory;
+use App\Shared\Links;
+use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\KeptAccount;
+use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\ViewMyAccount;
+use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\SearchProspectedOrganizations;
+use Prospecter\Core\Reporting\Application\ViewFigures\ViewFigures;
+use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
+
+final readonly class DashboardComposition
+{
+    private const int MAX_MARKERS = 1000;
+
+    public function __construct(
+        #[Target]
+        private QueryHandler $viewMyAccount,
+        #[Target]
+        private QueryHandler $viewFigures,
+        #[Target]
+        private QueryHandler $searchProspectedOrganizations,
+        private ImageResourceFactory $imageResourceFactory,
+        private Links $links,
+        private ClockInterface $clock,
+    ) {
+    }
+
+    public function read(string $memberId): DashboardResource
+    {
+        $myAccount = new KeptAccount();
+        $this->viewMyAccount->__invoke(new ViewMyAccount($memberId), $myAccount);
+
+        return new DashboardResource(
+            organizationName: (string) $myAccount->account->organizationCorporateName,
+            stats: $this->figuresOf($memberId),
+            markers: $this->markersOf($memberId),
+        );
+    }
+
+    private function figuresOf(string $memberId): DashboardStatsResource
+    {
+        $presenter = new FiguresPresenter();
+        $this->viewFigures->__invoke(new ViewFigures($memberId, $this->clock->now()), $presenter);
+
+        return $presenter->resource;
+    }
+
+    /**
+     * @return list<OrganizationSummaryResource>
+     */
+    private function markersOf(string $memberId): array
+    {
+        $presenter = OrganizationPagePresenter::asMarkers($this->imageResourceFactory, $this->links);
+        $this->searchProspectedOrganizations->__invoke(new SearchProspectedOrganizations($memberId, $this->clock->now(), max: self::MAX_MARKERS), $presenter);
+
+        return array_values(array_filter($presenter->resource->items, static fn (OrganizationSummaryResource $item): bool => null !== $item->location));
+    }
+}

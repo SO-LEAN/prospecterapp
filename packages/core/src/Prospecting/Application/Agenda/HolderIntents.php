@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Prospecter\Core\Prospecting\Application\Agenda;
+
+use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
+use Prospecter\Core\Prospecting\Domain\Model\ExchangeIntent;
+use Prospecter\Core\Prospecting\Domain\Model\ExchangeSituation;
+use Prospecter\Core\Prospecting\Domain\Rule\ExchangePossibilities;
+use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+
+final class HolderIntents
+{
+    /**
+     * @param list<ExchangeInTimeline> $exchanges
+     *
+     * @return list<string> exchange ids
+     */
+    public static function offering(ExchangeIntent $intent, array $exchanges, \DateTimeImmutable $at): array
+    {
+        $offering = array_filter($exchanges, static fn (ExchangeInTimeline $exchange): bool => in_array($intent, ExchangePossibilities::given(self::situationOf($exchange, $at)), true));
+
+        return array_values(array_map(static fn (ExchangeInTimeline $exchange): string => $exchange->id, $offering));
+    }
+
+    /**
+     * @param list<ExchangeInTimeline> $exchanges
+     *
+     * @return array<string, list<string>> intent names, by exchange id
+     */
+    public static function offeredBy(array $exchanges, \DateTimeImmutable $at): array
+    {
+        return array_combine(
+            array_map(static fn (ExchangeInTimeline $exchange): string => $exchange->id, $exchanges),
+            array_map(static fn (ExchangeInTimeline $exchange): array => array_map(static fn (ExchangeIntent $intent): string => $intent->name, ExchangePossibilities::given(self::situationOf($exchange, $at))), $exchanges),
+        );
+    }
+
+    private static function situationOf(ExchangeInTimeline $exchange, \DateTimeImmutable $at): ExchangeSituation
+    {
+        return $exchange->situationFor(new MemberId($exchange->holderId), $at);
+    }
+}

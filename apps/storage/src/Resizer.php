@@ -1,13 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App;
 
 use Imagine\Image\ImagineInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * Makes the copy of an image in a size, once: the copy is put in the bucket next to the original, and served
- * from there afterwards. Never enlarges: a smaller image stays as it is, blurring it would only make it heavier.
+ * It never enlarges an image: blurring it would only make it heavier.
  */
 final readonly class Resizer
 {

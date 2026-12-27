@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Prospecter\Core\Prospecting\Application\Contact\WhichContactsOthersHold;
+
+use Prospecter\Core\Prospecting\Application\Port\ContactsToAttachRetriever;
+use Prospecter\Core\Prospecting\Contract\Service\WhichContactsOthersHold\WhichContactsOthersHold;
+use Prospecter\Core\Prospecting\Contract\Service\WhichContactsOthersHold\WhichContactsOthersHoldOutput;
+use Prospecter\Core\Prospecting\Contract\Service\WhichContactsOthersHold\WhichContactsOthersHoldService;
+use Prospecter\Core\Prospecting\Domain\Model\ContactId;
+use Prospecter\Core\Prospecting\Domain\Port\Prospectors;
+use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+
+final readonly class WhichContactsOthersHoldHandler implements QueryHandler, WhichContactsOthersHoldService
+{
+    public function __construct(private ContactsToAttachRetriever $contactsToAttachRetriever, private Prospectors $prospectors)
+    {
+    }
+
+    public function __invoke(WhichContactsOthersHold $query, WhichContactsOthersHoldOutput $output): void
+    {
+        $asker = $this->prospectors->prospectorFrom(new MemberId($query->memberId));
+        $persons = array_map(static fn (string $id): ContactId => new ContactId($id), $query->personIds);
+        $heldByOthers = $this->contactsToAttachRetriever->holdersOf($persons, $asker->accountId)->otherThan($asker->id);
+
+        $output->present(array_map(static fn (MemberId $holder): string => $holder->value, $heldByOthers));
+    }
+}

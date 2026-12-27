@@ -1,52 +1,71 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Shared\DependencyInjection;
 
-use Prospecter\Core\SharedKernel\Application\RefusalTranslatingHandler;
+use App\Shared\Typed;
+use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Prospecter\Core\SharedKernel\Application\Handler\RefusalTranslatingCommandHandler;
+use Prospecter\Core\SharedKernel\Application\Handler\RefusalTranslatingQueryHandler;
+use Prospecter\Core\SharedKernel\Application\Handler\TransactionalCommandHandler;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 
 /**
- * Every handler of the core is reached through a RefusalTranslatingHandler, so that a use case refuses with a
- * UseCaseRefused (ADR 0035), and nobody builds one by hand (ADR 0044):
- * - a command handler is registered on the command bus through it; Messenger routes a message by the type of
- *   the argument of __invoke(), the decorator takes any object, so the command it handles is named explicitly;
- * - a query handler is injected through it, by the name of its intent: `RefusalTranslatingHandler
- *   $consultOrganization` for `ConsultOrganizationHandler`.
+ * The decorators take any object, so the pass names the handled message, which Messenger would read on __invoke()
+ * (ADR 0035, 0094, 0095).
  */
 final class RefusalTranslatingHandlersPass implements CompilerPassInterface
 {
     public const string COMMAND_HANDLER = 'app.command_handler';
     public const string QUERY_HANDLER = 'app.query_handler';
+    public const string EVENT_HANDLER = 'app.event_handler';
+
+    /** The decorators run from the innermost to the outermost, so a refusal detected at commit time is translated too. */
+    private const array COMMAND_DECORATORS = ['transactional' => TransactionalCommandHandler::class, 'refusal_translating' => RefusalTranslatingCommandHandler::class];
+    private const array QUERY_DECORATORS = ['refusal_translating' => RefusalTranslatingQueryHandler::class];
 
     public function process(ContainerBuilder $container): void
     {
         foreach (array_keys($container->findTaggedServiceIds(self::COMMAND_HANDLER)) as $id) {
-            $this->decorate($container, $id)
-                ->addTag('messenger.message_handler', ['bus' => 'command.bus', 'handles' => $this->commandOf($this->classOf($container, $id))]);
+            $container->getDefinition(self::decorate($container, $id, self::COMMAND_DECORATORS))
+                ->addTag('messenger.message_handler', ['bus' => 'command.bus', 'handles' => $this->messageOf(self::classOf($container, $id))]);
+        }
+
+        foreach (array_keys($container->findTaggedServiceIds(self::EVENT_HANDLER)) as $id) {
+            $container->getDefinition($id)
+                ->addTag('messenger.message_handler', ['bus' => 'event.bus', 'handles' => $this->messageOf(self::classOf($container, $id))]);
         }
 
         foreach (array_keys($container->findTaggedServiceIds(self::QUERY_HANDLER)) as $id) {
-            $this->decorate($container, $id);
-            $container->registerAliasForArgument($id.'.refusal_translating', RefusalTranslatingHandler::class, $this->intentOf($this->classOf($container, $id)));
+            $container->registerAliasForArgument(self::decorate($container, $id, self::QUERY_DECORATORS), QueryHandler::class, $this->intentOf(self::classOf($container, $id)));
         }
     }
 
-    private function decorate(ContainerBuilder $container, string $id): Definition
-    {
-        return $container->register($id.'.refusal_translating', RefusalTranslatingHandler::class)->setArguments([new Reference($id)]);
-    }
-
-    private function classOf(ContainerBuilder $container, string $id): string
-    {
-        return $container->getParameterBag()->resolveValue($container->getDefinition($id)->getClass() ?? $id);
-    }
-
     /**
-     * `ConsultOrganizationHandler` is the intent `consultOrganization`.
+     * @param array<string, class-string> $decorators from the innermost to the outermost
+     *
+     * @return string the id of the outermost
      */
+    private static function decorate(ContainerBuilder $container, string $id, array $decorators): string
+    {
+        $decorated = $id;
+
+        foreach ($decorators as $suffix => $decorator) {
+            $container->register($id.'.'.$suffix, $decorator)->setAutowired(true)->setArgument('$handler', new Reference($decorated));
+            $decorated = $id.'.'.$suffix;
+        }
+
+        return $decorated;
+    }
+
+    public static function classOf(ContainerBuilder $container, string $id): string
+    {
+        return Typed::string($container->getParameterBag()->resolveValue($container->getDefinition($id)->getClass() ?? $id));
+    }
+
     private function intentOf(string $handler): string
     {
         $shortName = substr($handler, (int) strrpos($handler, '\\') + 1);
@@ -57,10 +76,10 @@ final class RefusalTranslatingHandlersPass implements CompilerPassInterface
     /**
      * @return class-string
      */
-    private function commandOf(string $handler): string
+    private function messageOf(string $handler): string
     {
         $type = new \ReflectionMethod($handler, '__invoke')->getParameters()[0]->getType();
 
-        return $type instanceof \ReflectionNamedType && class_exists($type->getName()) ? $type->getName() : throw new \LogicException(sprintf('%s::__invoke() must take one command', $handler));
+        return $type instanceof \ReflectionNamedType && class_exists($type->getName()) ? $type->getName() : throw new \LogicException(sprintf('%s::__invoke() must take one message', $handler));
     }
 }

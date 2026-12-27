@@ -1,0 +1,11 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Prospecter\Core\Reporting\Domain\Model;
+
+use Prospecter\Core\SharedKernel\Domain\Identity\Uuid;
+
+final readonly class OpportunityId extends Uuid
+{
+}

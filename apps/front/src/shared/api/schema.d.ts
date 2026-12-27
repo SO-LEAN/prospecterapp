@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/me/team/members/{member}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change the roles a member of my account works with. */
+        patch: operations["patch_api_me_team_change_member_roles"];
+        trace?: never;
+    };
     "/api/me/contact-details": {
         parameters: {
             query?: never;
@@ -17,7 +34,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Change my email, phone number and language, nothing else changes */
+        /** Change my email, phone number, language and links. Nothing else changes. */
         patch: operations["patch_api_me_change_contact_details"];
         trace?: never;
     };
@@ -34,7 +51,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Change my first and last names, nothing else changes */
+        /** Change my first and last names. Nothing else changes. */
         patch: operations["patch_api_me_change_name"];
         trace?: never;
     };
@@ -47,9 +64,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Send the new logo of my organization (multipart, field "file") */
+        /** Send my organization's new logo (multipart, field "file") */
         post: operations["post_api_me_change_organization_logo"];
-        delete?: never;
+        /** Remove my organization's logo */
+        delete: operations["delete_api_me_remove_organization_logo"];
         options?: never;
         head?: never;
         patch?: never;
@@ -72,6 +90,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/platforms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my prospecting platforms, in my order. I alone read them. */
+        get: operations["get_api_me_platforms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Replace my prospecting platforms with the given addresses, in their order: add, order or remove them. Each address is kept once. */
+        patch: operations["patch_api_me_change_platforms"];
+        trace?: never;
+    };
+    "/api/me/reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get whether I am reminded of my planned exchanges, and how long before. The default is ten minutes before. */
+        get: operations["get_api_me_reminders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Turn the reminders of my planned exchanges on or off, and choose how long before they come: 0, 5, 10, 15, 30 or 60 minutes */
+        patch: operations["patch_api_me_change_reminders"];
+        trace?: never;
+    };
+    "/api/me/team/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Invite a member into my account. They sign in with the given email, once they have chosen their password with the code Cognito emails them. */
+        post: operations["post_api_me_team_register_member"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/organization/address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Move my organization to an address and locate it again. The routes to the organizations start there. An empty address removes it. */
+        patch: operations["patch_api_me_relocate_organization"];
+        trace?: never;
+    };
+    "/api/me/team/members/{member}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a member from my account. They no longer sign in. What they did stays, under their name. */
+        delete: operations["delete_api_me_team_remove_member"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/two-factor-requirement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Require every member of my account to sign in with a second factor */
+        put: operations["put_api_me_require_two_factor"];
+        post?: never;
+        /** Let every member of my account sign in with their password alone again */
+        delete: operations["delete_api_me_stop_requiring_two_factor"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/team/members/{member}/second-factor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Reset the second factor a member of my account lost. They sign in with their password alone, then add a new one. */
+        delete: operations["delete_api_me_team_reset_second_factor"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/organization/legal-identity": {
         parameters: {
             query?: never;
@@ -85,7 +225,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Revise the legal identity of my organization */
+        /** Revise my organization's legal identity */
         patch: operations["patch_api_me_revise_organization_identity"];
         trace?: never;
     };
@@ -96,8 +236,59 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Consult my account and my organization */
+        /** Get my account and my organization */
         get: operations["get_api_me_show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/team/members/{member}/removal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read what a member of my account still has in progress, before removing them. */
+        get: operations["get_api_me_team_member_removal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/sales-calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my account's sales calendar over a year or a month: the public holidays of its region, a weekend one included, and the likely bridges. The account's postal code gives the region: Alsace-Moselle adds Good Friday and Saint Stephen's Day */
+        get: operations["get_api_me_sales_calendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my team: the members of my account, in the order they were registered, with their roles. */
+        get: operations["get_api_me_team"];
         put?: never;
         post?: never;
         delete?: never;
@@ -113,10 +304,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The contacts of the organization, in clear or masked */
+        /** List the organization's contacts, unmasked or masked */
         get: operations["get_api_organizations_contacts"];
         put?: never;
-        /** Attach a person my organization prospects as a contact of the organization */
+        /** Add a person that my account prospects to the organization's contacts */
         post: operations["post_api_organizations_add_contact"];
         delete?: never;
         options?: never;
@@ -138,7 +329,7 @@ export interface paths {
         delete: operations["delete_api_organizations_detach_from_holding"];
         options?: never;
         head?: never;
-        /** Attach the organization to a holding my organization prospects */
+        /** Attach the organization to a holding that my account prospects */
         patch: operations["patch_api_organizations_attach_to_holding"];
         trace?: never;
     };
@@ -155,7 +346,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Change the email, phone number and language, nothing else changes */
+        /** Change the email, phone number, language, links and website. Nothing else changes */
         patch: operations["patch_api_organizations_change_contact_details"];
         trace?: never;
     };
@@ -168,10 +359,148 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Send a new logo (multipart, field "file"), stored as a new file */
+        /** Send a new logo (multipart, field "file"). It is stored as a new file */
         post: operations["post_api_organizations_change_logo"];
-        /** Remove the logo of the organization */
+        /** Remove the organization's logo */
         delete: operations["delete_api_organizations_remove_logo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organizations/{id}/directory-comparison": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The organization compared, field by field, with an establishment of the company directory: the one with the SIRET given, or else the one with the organization's SIRET */
+        get: operations["get_api_organizations_directory_comparison"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organizations/{id}/possible-duplicates/{duplicateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** State, after checking, that the organization is not a duplicate of the one it resembles. Neither one is flagged for the other again */
+        delete: operations["delete_api_organizations_dismiss_possible_duplicate"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/establishments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The company directory's establishments named like the organization I am about to prospect, to fill its identity, its address and its SIRET */
+        get: operations["get_api_establishments_find"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organizations-to-locate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the organizations that my account prospects and that the map cannot place, with how many there are */
+        get: operations["get_api_organizations_to_locate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}/recipients/{contactId}/exchanges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Log an exchange with a started campaign's recipient, through the campaign's channel. The recipient is processed, and the campaign ends once nobody is left to handle */
+        post: operations["post_api_campaigns_note_exchange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contacts/{id}/exchanges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The exchanges with the contact, the most recent first */
+        get: operations["get_api_contacts_timeline"];
+        put?: never;
+        /** Log a call, a message or a meeting with the contact. The exchange is kept for the contact's organizations */
+        post: operations["post_api_contacts_note_exchange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contacts/{id}/upcoming-exchanges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The upcoming exchanges with the contact, soonest first. The first one is the next exchange */
+        get: operations["get_api_contacts_upcoming_exchanges"];
+        put?: never;
+        /** Plan a call, a meeting or a video call with the contact. The signed-in member holds it, and it is kept for the contact's organizations */
+        post: operations["post_api_contacts_plan_exchange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contacts/{id}/meeting-place": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where to meet the contact, proposed while planning a meeting with them. It is the address of their organization */
+        get: operations["get_api_contacts_meeting_place"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -190,7 +519,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Move the organization to an address (located again); an empty address removes it */
+        /** Move the organization to an address, and locate it again. An empty address removes the address */
         patch: operations["patch_api_organizations_relocate"];
         trace?: never;
     };
@@ -204,8 +533,25 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Detach a contact from the organization; the person stays among my contacts */
+        /** Remove a contact from the organization. The person stays among my account's contacts */
         delete: operations["delete_api_organizations_remove_contact"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organizations/{id}/directory-revision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take the fields chosen in the company directory, with the values it gave: the corporate name, the legal form, the SIRET, the address. The fields left out are kept. A new address is located again */
+        post: operations["post_api_organizations_revise_from_directory"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -224,8 +570,42 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Revise the legal identity (corporate name, form, type), nothing else changes */
+        /** Revise the legal identity (corporate name, form, type, SIRET). Nothing else changes */
         patch: operations["patch_api_organizations_revise_legal_identity"];
+        trace?: never;
+    };
+    "/api/organizations/{id}/establishments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The company directory's establishments that the organization may be, to record its SIRET. Their names are like the organization's, and those in its municipality come first */
+        get: operations["get_api_organizations_establishments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tagged-organizations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search the organizations that my account prospects and that carry every chosen tag, say where my account stands with each one, and count them. A tag may be put by hand, or set by where they are or by their prospecting status */
+        get: operations["get_api_organizations_search_by_tags"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/organizations": {
@@ -235,10 +615,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Search the organizations my organization prospects, by corporate name or email */
+        /** Search the organizations that my account prospects, by corporate name, email, city or contact name, and say where my account stands with each one */
         get: operations["get_api_organizations_search"];
         put?: never;
-        /** Start prospecting an organization, owned by my organization */
+        /** Start prospecting an organization for my account */
         post: operations["post_api_organizations_start_prospecting"];
         delete?: never;
         options?: never;
@@ -253,12 +633,29 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Consult an organization: mine or one my organization prospects */
+        /** View an organization that my account owns or prospects */
         get: operations["get_api_organizations_show"];
         put?: never;
         post?: never;
-        /** Stop prospecting the organization: its subsidiaries lose their holding, its contacts that no other organization names are erased */
+        /** Stop prospecting the organization. Its subsidiaries lose their holding. Its contacts that no other organization names are erased */
         delete: operations["delete_api_organizations_stop_prospecting"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/organizations-to-follow-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the organizations of the member's account to follow up. An organization is to follow up when a call with it was marked or logged missed, and no exchange was done since. A call still planned is not missed, even once its moment has passed. It is also to follow up when it has neither an exchange to come nor an open to-do, and its last exchange held is at least the given days old, on the member's clock. That clock is UTC unless the request gives their time zone */
+        get: operations["get_api_me_organizations_to_follow_up"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -277,7 +674,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Write the observations on the organization */
+        /** Write the organization's observations */
         patch: operations["patch_api_organizations_write_observations"];
         trace?: never;
     };
@@ -288,11 +685,46 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Statistics of my organization and the organizations to place on a map */
+        /** Get my organization's figures and the organizations to place on a map */
         get: operations["get_api_dashboard"];
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contacts/{id}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a contact's new picture (multipart, field "file"). The picture is personal data */
+        post: operations["post_api_contacts_change_picture"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contacts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a person my organization keeps, unmasked or masked */
+        get: operations["get_api_contacts_show"];
+        put?: never;
+        post?: never;
+        /** Erase a person my organization prospects; the organizations that named them forget them */
+        delete: operations["delete_api_contacts_forget"];
         options?: never;
         head?: never;
         patch?: never;
@@ -311,7 +743,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Change the email, phone number and language of a contact */
+        /** Change a contact's email, phone number, language and links */
         patch: operations["patch_api_contacts_change_contact_details"];
         trace?: never;
     };
@@ -328,8 +760,25 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Change what a contact does in their organization */
+        /** Change a contact's job in their organization */
         patch: operations["patch_api_contacts_change_job_title"];
+        trace?: never;
+    };
+    "/api/contacts/{id}/title": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set how to address a contact: Ms, Mr, or unknown (x) */
+        patch: operations["patch_api_contacts_change_title"];
         trace?: never;
     };
     "/api/contacts": {
@@ -339,10 +788,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Search the persons my organization prospects, by name or email, with their organizations; a search by text needs the right to manage personal data */
+        /** Search the persons my organization prospects, with their organizations. Search by name, or by email with the right to manage personal data. Rank them by temperature, or keep some temperatures */
         get: operations["get_api_contacts_search"];
         put?: never;
-        /** Collect a person my organization prospects, as a contact of the organizations they work for (at least one) */
+        /** Collect a person my organization prospects, as a contact of the organizations they work for. At least one organization is required */
         post: operations["post_api_contacts_collect"];
         delete?: never;
         options?: never;
@@ -350,19 +799,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/contacts/{id}": {
+    "/api/contacts/{id}/possible-duplicates/{duplicateId}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Consult a person my organization keeps, in clear or masked */
-        get: operations["get_api_contacts_show"];
+        get?: never;
         put?: never;
         post?: never;
-        /** Erase a person my organization prospects; the organizations that named them forget them */
-        delete: operations["delete_api_contacts_forget"];
+        /** Say, once checked, that the contact is not a duplicate of the one they resemble. Neither of them is flagged for the other any more */
+        delete: operations["delete_api_contacts_dismiss_possible_duplicate"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organizations/{id}/exchanges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the exchanges with the organization and with its contacts, the most recent first, each with who took part */
+        get: operations["get_api_organizations_timeline"];
+        put?: never;
+        /** Log a call, a message or a meeting with the organization itself, or with one of its contacts */
+        post: operations["post_api_organizations_note_exchange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organizations/{id}/upcoming-exchanges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the exchanges to come with the organization and with its contacts, the soonest first, each with who it is with */
+        get: operations["get_api_organizations_upcoming_exchanges"];
+        put?: never;
+        /** Plan a call, a meeting or a video call with the organization itself, or with one of its contacts, held by the signed-in member */
+        post: operations["post_api_organizations_plan_exchange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/phone-numbers/{phoneNumber}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recognize who calls: the organizations my organization prospects and the contacts that have the phone number. The number is in E.164 or in the French national format. This needs the right to manage personal data */
+        get: operations["get_api_phone_numbers_recognize"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -381,8 +882,93 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Change the first and last names of a contact, nothing else changes */
+        /** Change a contact's first and last names. Nothing else changes */
         patch: operations["patch_api_contacts_rename"];
+        trace?: never;
+    };
+    "/api/tagged-contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search my organization's contacts that carry every chosen tag, and count them. A tag may be their own, inherited or automatic */
+        get: operations["get_api_contacts_search_by_tags"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the signed-in member's calendar over a period. It holds the exchanges they planned or logged, whatever their status, and their to-dos due in the period, done or not. It says what is late on the member's clock. That clock uses the period's offset unless the request gives their time zone */
+        get: operations["get_api_me_calendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/exchanges-to-process": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get what the signed-in member has to process. These are the exchanges they planned whose end has passed and that are not yet marked done, missed or cancelled. They also include the member's open to-dos due today or before, on the member's clock. That clock is UTC unless the request gives their time zone */
+        get: operations["get_api_me_exchanges_to_process"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organizations/{id}/exchanges-to-redact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the exchanges on the organization's timeline whose contact was forgotten and whose text or files are still to redact, the most recent first */
+        get: operations["get_api_organizations_exchanges_to_redact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/day": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the signed-in member's day: the exchanges they planned today, then the next five to come */
+        get: operations["get_api_me_day"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/contacts/{id}/organizations": {
@@ -392,10 +978,250 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The organizations of my organization the contact works for */
+        /** List the organizations of my organization that the contact works for */
         get: operations["get_api_contacts_organizations"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/planned-exchanges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the exchanges the signed-in member planned that overlap a slot, before they plan another one in it */
+        get: operations["get_api_me_planned_exchanges"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contacts/{id}/proposed-organization": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the organization proposed to attach a contact to. It is the organization of my account whose email has the same domain as the contact's. A public mailbox gets none (ADR 0146) */
+        get: operations["get_api_contacts_proposed_organization"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contacts/{id}/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Transfer a contact to attach that I hold to a colleague of my account. The colleague holds them from then on, with the to-dos still to do. The exchanges I planned with them stay mine */
+        post: operations["post_api_contacts_transfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exchanges/{id}/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Attach to an exchange a file that the browser sent with an upload form */
+        post: operations["post_api_exchanges_attach_file"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exchanges/{id}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a planned exchange, and optionally say who called it off. The exchange stays in the timelines as cancelled. Only its holder can cancel it */
+        post: operations["post_api_exchanges_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exchanges/{id}/facts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Correct an exchange that took place: its channel, its direction, whether it was missed, its moment and its text. Its contact stays the same */
+        patch: operations["patch_api_exchanges_correct"];
+        trace?: never;
+    };
+    "/api/exchanges/{id}/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Correct only an exchange's text, to redact it. Once its contact is forgotten, the correction can declare the text redacted. Every prospector of the account can do it */
+        patch: operations["patch_api_exchanges_correct_text"];
+        trace?: never;
+    };
+    "/api/exchanges/{id}/venue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Correct a meeting's place or a video call's link, planned or done. Every prospector of the account can do it */
+        patch: operations["patch_api_exchanges_correct_venue"];
+        trace?: never;
+    };
+    "/api/exchanges/{id}/attachments/{attachmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where to read a file attached to an exchange, for one minute */
+        get: operations["get_api_exchanges_download_attachment"];
+        put?: never;
+        post?: never;
+        /** Remove a file attached to an exchange, and forget it */
+        delete: operations["delete_api_exchanges_remove_attachment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exchanges/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An exchange in full, with who logged it and who last corrected it */
+        get: operations["get_api_exchanges_show"];
+        put?: never;
+        post?: never;
+        /** Erase an exchange from every timeline */
+        delete: operations["delete_api_exchanges_erase"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exchanges/{id}/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark a planned exchange done once its time has come, with its report and the moment it really took place. Only its holder can mark it */
+        post: operations["post_api_exchanges_mark_done"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exchanges/{id}/missed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark a planned exchange missed once its time has come: the contact did not come or did not answer. Only its holder can mark it */
+        post: operations["post_api_exchanges_mark_missed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exchanges/{id}/moment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Move a planned exchange to another moment in the future. It keeps its duration unless a new one is given. Only its holder can move it */
+        patch: operations["patch_api_exchanges_move"];
+        trace?: never;
+    };
+    "/api/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A form that the browser uses to send one private file itself, before attaching it to an exchange */
+        post: operations["post_api_uploads_prepare"];
         delete?: never;
         options?: never;
         head?: never;
@@ -415,8 +1241,76 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Change the email I sign in with, unique on the platform */
+        /** Change, without a code, the email that the member whose place the super administrator takes signs in with, and their profile's */
         patch: operations["patch_api_me_change_login_email"];
+        trace?: never;
+    };
+    "/api/me/sign-in/email-change/confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give the code Cognito emailed to my new email: I sign in with it from now on, and my profile shows it */
+        post: operations["post_api_me_confirm_email_change"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sign-ups/{id}/confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm a sign-up with the code Cognito emailed, without signing in. The sign-up then awaits its validation, and its person cannot sign in until then */
+        post: operations["post_api_sign_up_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find the member who signs in with an email, to take their place (super administrator) */
+        get: operations["get_api_members_find"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/sign-in/email-change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask to sign in with another email: Cognito emails a code to it, and I sign in with my current email until I give the code */
+        post: operations["post_api_me_request_email_change"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/me/sign-in/password": {
@@ -427,13 +1321,13 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put?: never;
+        /** Set a new password, without the current one, for the member whose place the super administrator takes */
+        put: operations["put_api_me_set_password"];
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** Change my password */
-        patch: operations["patch_api_me_change_password"];
+        patch?: never;
         trace?: never;
     };
     "/api/me/sign-in": {
@@ -443,7 +1337,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The email I sign in with */
+        /** Get the email I sign in with */
         get: operations["get_api_me_sign_in"];
         put?: never;
         post?: never;
@@ -460,10 +1354,1186 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Where the members sign in: the Cognito user pool and the client of the SPA */
+        /** Get where the members sign in: the Cognito user pool and the SPA's client */
         get: operations["get_api_user_pool"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/sign-in/global-sign-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign out everywhere, the AIs included, the member whose place the super administrator takes */
+        post: operations["post_api_me_sign_out_everywhere"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sign-ups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the sign-ups to validate, frozen ones included, or the refused ones, the oldest first */
+        get: operations["get_api_sign_ups_list"];
+        put?: never;
+        /** Sign an organization up, without signing in. Cognito emails a code to the person, who confirms their sign-up with it. A person whose sign-up was refused signs up again under the same sign-up. Any other email already known gets the same answer, and nothing is created */
+        post: operations["post_api_sign_up"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/sign-in/authenticator-app": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Stop asking for the authenticator app's code, for the member whose place the super administrator takes */
+        delete: operations["delete_api_me_turn_authenticator_app_off"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sign-ups/{id}/acceptance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept a sign-up whose email is confirmed: its account opens, and the person who signed up administers it and signs in */
+        post: operations["post_api_sign_ups_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sign-ups/{id}/attachment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Attach a sign-up whose email is confirmed to an account that already uses Prospecter: the person who signed up joins it with the chosen roles, and signs in */
+        post: operations["post_api_sign_ups_attach"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sign-ups/awaiting-validation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Count the sign-ups that await the super administrator's decision: confirmed, and neither frozen nor decided */
+        get: operations["get_api_sign_ups_awaiting_validation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sign-ups/{id}/freeze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Freeze a sign-up to validate, to decide on it later: no account opens, and the sign-up can still be accepted or refused */
+        post: operations["post_api_sign_ups_freeze"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the accounts of the organizations that use Prospecter, the newest first, to attach a sign-up to one */
+        get: operations["get_api_accounts_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sign-ups/{id}/refusal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refuse a sign-up whose email is confirmed: no account opens, the sign-up is kept among the refused ones, and the person reads the refusal when they sign in */
+        post: operations["post_api_sign_ups_refuse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/school-holidays/synchronize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take the school holidays from the National Education now, for every account */
+        post: operations["post_api_school_holidays_synchronize"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sign-ups/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** View a sign-up, with what the super administrator may decide */
+        get: operations["get_api_sign_ups_show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/to-dos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A to-do, and what the member can do with it */
+        get: operations["get_api_to_dos_show"];
+        put?: never;
+        post?: never;
+        /** Erase a to-do */
+        delete: operations["delete_api_to_dos_erase"];
+        options?: never;
+        head?: never;
+        /** Change a to-do's text and when it is due */
+        patch: operations["patch_api_to_dos_revise"];
+        trace?: never;
+    };
+    "/api/organizations/{id}/to-dos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The to-dos kept for the organization, for itself or for its contacts. Those still to do come first, the soonest due first. Those done follow */
+        get: operations["get_api_organizations_to_dos"];
+        put?: never;
+        /** Log a to-do for the organization itself */
+        post: operations["post_api_organizations_note_to_do"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contacts/{id}/to-dos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The contact's to-dos. Those still to do come first, the soonest due first. Those done follow */
+        get: operations["get_api_contacts_to_dos"];
+        put?: never;
+        /** Log a to-do for the contact. It is kept for the organizations the contact is part of */
+        post: operations["post_api_contacts_note_to_do"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/to-dos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The to-dos that the signed-in member holds and still has to do, the soonest due first */
+        get: operations["get_api_me_to_dos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/to-dos/{id}/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tick a to-do off, as done now */
+        post: operations["post_api_to_dos_tick_off"];
+        /** Untick a to-do ticked off by mistake. It is to do again */
+        delete: operations["delete_api_to_dos_untick"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/connections/google/authorizations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask Google for access to my calendar. The browser goes to the returned address. Google brings it back to the SPA with a code. The SPA gives the code to POST /api/me/connections/google within ten minutes */
+        post: operations["post_api_me_connections_google_authorize"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/connections/google/gmail-import/authorizations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask Google to read my mailbox along with my calendar, to import my Gmail e-mails (ADR 0154). The browser goes to the returned address. Google brings it back to the SPA with a code. The SPA gives the code to POST /api/me/connections/google within ten minutes */
+        post: operations["post_api_me_connections_google_import_gmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/connections/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check my connections with their providers. A connection whose access the provider refuses is then to reconnect */
+        post: operations["post_api_me_connections_check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/organization/clients/google/gmail-notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove my account's topic. The Gmail e-mail import is no longer offered. The mailboxes' watches expire within their week */
+        delete: operations["delete_api_me_remove_gmail_notifications"];
+        options?: never;
+        head?: never;
+        /** Name the topic in my account's Google Cloud that its members' mailboxes notify Prospecter through. Also name the service account that pushes the notifications. From then on, the Gmail e-mail import is offered */
+        patch: operations["patch_api_me_configure_gmail_notifications"];
+        trace?: never;
+    };
+    "/api/me/organization/clients/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my account's Google client and the redirect URI to declare in it. The client's secret is never returned */
+        get: operations["get_api_me_google_client"];
+        put?: never;
+        post?: never;
+        /** Remove my account's Google client. Google is no longer offered to its members */
+        delete: operations["delete_api_me_remove_google_client"];
+        options?: never;
+        head?: never;
+        /** Configure my account's Google client, or replace it with another one. From then on, the members connect through it. Members connected through another client reconnect */
+        patch: operations["patch_api_me_configure_google_client"];
+        trace?: never;
+    };
+    "/api/me/connections/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Connect my Google account with the code that Google gave back to the SPA. It replaces the account connected before */
+        post: operations["post_api_me_connections_google_connect"];
+        /** Disconnect my Google account. The access is revoked at Google, then forgotten */
+        delete: operations["delete_api_me_connections_google_disconnect"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/accounts/{account}/gmail-notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a change that a Gmail mailbox notified through the account's topic. The topic's Pub/Sub subscription pushes it with a token that Google signed for the account's service account, not with a member's token (ADR 0154). The change is recorded and dated. Nothing is read from Gmail during the request */
+        post: operations["post_api_gmail_notifications"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contacts/{id}/gmail-reimports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reimport the e-mails that my Gmail mailbox exchanged with the contact over the period I choose, the last 12, 24 or 36 months or the whole mailbox. It takes the 200 newest of that period. They are imported asynchronously, by the same rules as my e-mail import */
+        post: operations["post_api_contacts_reimport_gmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organizations/{id}/gmail-reimports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reimport the e-mails that my Gmail mailbox exchanged with the organization's own address over the period I choose, the last 12, 24 or 36 months or the whole mailbox. It takes the 200 newest of that period. They are imported asynchronously, by the same rules as my e-mail import */
+        post: operations["post_api_organizations_reimport_gmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/connections/google/retries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Push again into my Google calendar each of my exchanges that Google refused */
+        post: operations["post_api_me_connections_google_retry_failed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exchanges/{id}/google-sync/retries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Push an exchange again, as it is now, into my Google calendar. Only its holder can do it */
+        post: operations["post_api_exchanges_google_sync_retry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/connections/google/gmail-import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Stop importing my Gmail e-mails. My mailbox no longer notifies Prospecter. The exchanges already imported stay, and my calendar stays connected (ADR 0154) */
+        delete: operations["delete_api_me_connections_google_stop_gmail_import"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/exchanges/{id}/google-sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the state of an exchange's push into my Google calendar: pending, synced or failed. There is none while the exchange is not pushed into my calendar */
+        get: operations["get_api_exchanges_google_sync"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my connections to outside services in the state last seen, without asking the services */
+        get: operations["get_api_me_connections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contacts/{id}/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the contact's tags: its own tags, the tags it inherits from its organizations, and the automatic tags for how it is reached */
+        get: operations["get_api_contacts_tags"];
+        put?: never;
+        /** Put tags on the contact. A tag it already carries is kept once. Every prospector may do it, with or without the right to manage personal data */
+        post: operations["post_api_contacts_tag"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organizations/{id}/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the tags put by hand on the organization */
+        get: operations["get_api_organizations_tags"];
+        put?: never;
+        /** Put tags on the organization. A tag it already carries is kept once */
+        post: operations["post_api_organizations_tag"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the tags proposed to my account: the predefined tags by family, then the tags its organizations and contacts carry */
+        get: operations["get_api_tags"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contacts/{id}/tags/{tag}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take a tag off the contact. The tag is named without its `#` */
+        delete: operations["delete_api_contacts_take_off_tag"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organizations/{id}/tags/{tag}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take a tag off the organization. The tag is named without its `#` */
+        delete: operations["delete_api_organizations_take_off_tag"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}/recipients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the recipients a campaign keeps, in the order added. A draft has none */
+        get: operations["get_api_campaigns_recipients"];
+        put?: never;
+        /** Add a chosen contact to a frozen campaign's recipients. A contact is kept once. A contact to attach is refused */
+        post: operations["post_api_campaigns_add_recipient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}/recipients/by-tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add to a frozen campaign's recipients the contacts that carry every chosen tag and the channel's tag. A contact already kept is kept once, and a contact to attach is left out */
+        post: operations["post_api_campaigns_add_recipients_by_tags"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a campaign of my team, and what can be done with it */
+        get: operations["get_api_campaigns_show"];
+        put?: never;
+        post?: never;
+        /** Discard a campaign that never started */
+        delete: operations["delete_api_campaigns_discard"];
+        options?: never;
+        head?: never;
+        /** Change a draft campaign's name, channel, tags and message */
+        patch: operations["patch_api_campaigns_revise"];
+        trace?: never;
+    };
+    "/api/campaigns/{id}/recipients/{contactId}/dismissal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dismiss a started campaign's recipient without an exchange. The campaign ends once nobody is left to handle */
+        post: operations["post_api_campaigns_dismiss_recipient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}/freeze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Freeze a draft campaign: the contacts it targets now become its recipients for good, except the contacts to attach, and its channel and tags no longer change */
+        post: operations["post_api_campaigns_freeze"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List my team's campaigns, newest first, each with its target count */
+        get: operations["get_api_campaigns_list"];
+        put?: never;
+        /** Prepare a team campaign as a draft */
+        post: operations["post_api_campaigns_prepare"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}/recipients/{contactId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a recipient from a frozen campaign, but never the last one */
+        delete: operations["delete_api_campaigns_remove_recipient"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}/messages/{contactId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a campaign's message as I send or say it to one of my contacts */
+        get: operations["get_api_campaigns_message"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}/daily-cap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set a campaign's daily cap, or take it off, until the campaign is stopped or ended */
+        patch: operations["patch_api_campaigns_set_daily_cap"];
+        trace?: never;
+    };
+    "/api/campaigns/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a frozen campaign. Its recipients, message and channel no longer change. From then on it is stopped, never discarded */
+        post: operations["post_api_campaigns_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop a started campaign for good. It stays for the team to read */
+        post: operations["post_api_campaigns_stop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/opportunities/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get an opportunity of my account, its timeline, and what can be done with it */
+        get: operations["get_api_opportunities_show"];
+        put?: never;
+        post?: never;
+        /** Erase an opportunity, open or closed */
+        delete: operations["delete_api_opportunities_erase"];
+        options?: never;
+        head?: never;
+        /** Correct an opportunity's name, end client, interlocutor, engagement and notes. What is left out is taken off */
+        patch: operations["patch_api_opportunities_revise"];
+        trace?: never;
+    };
+    "/api/opportunities/{id}/exchanges/{exchangeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Link an exchange of its organizations to an opportunity's timeline. Linking it again changes nothing */
+        post: operations["post_api_opportunities_link_exchange"];
+        /** Unlink an exchange from an opportunity's timeline. Unlinking one it does not show changes nothing */
+        delete: operations["delete_api_opportunities_unlink_exchange"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/opportunities/{id}/lost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lose an open opportunity, for a reason */
+        post: operations["post_api_opportunities_lose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/opportunities/{id}/stage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Move an open opportunity to another stage, forward or back */
+        patch: operations["patch_api_opportunities_move"];
+        trace?: never;
+    };
+    "/api/opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open an opportunity with an organization, or from an exchange with one. It starts at the discovery stage */
+        post: operations["post_api_opportunities_open"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contacts/{id}/opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the opportunities that name the contact as their interlocutor, closed ones included */
+        get: operations["get_api_contacts_opportunities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/opportunities/closed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my account's closed opportunities, the last closed first, twenty at a time: the won or the lost ones, closed in a period */
+        get: operations["get_api_opportunities_closed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organizations/{id}/opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the organization's opportunities, closed ones included: those it deals in, and those it is the end client of, through the IT services company that brings them */
+        get: operations["get_api_organizations_opportunities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pipeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my account's open opportunities by stage: each stage's count and estimated amount, and its last entered opportunities, twenty at a time */
+        get: operations["get_api_pipeline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/sleeping-opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my account's open opportunities that sleep. An opportunity sleeps when nothing happened to it for more than the given days, 14 by default, and no exchange linked to it is to come. Its activity is its opening, a move, a revision, or an exchange linked to it. The days are counted on the member's clock, which is UTC unless the request gives their time zone */
+        get: operations["get_api_me_sleeping_opportunities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/opportunities/{id}/won": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Win an open opportunity */
+        post: operations["post_api_opportunities_win"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/booking-page/inactive-periods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add days when nobody can book me, whatever my windows say. Both bounds are included */
+        post: operations["post_api_booking_page_add_inactive_period"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/booking-pages/{code}/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Book a free slot on the page that a public link leads to, without signing in. The slot becomes an exchange that the host planned with the booker. The booker is a contact of the account, or a contact to attach. A form that a robot filled books nothing, and the answer does not say so */
+        post: operations["post_api_public_booking_book"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/booking-page/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Draw a new code for my booking page's link. The former link leads nowhere */
+        post: operations["post_api_booking_page_change_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/booking-page/slot-duration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Choose how long each slot of my page lasts: 15, 30 or 60 minutes. Each window must hold one slot */
+        patch: operations["patch_api_booking_page_choose_slot_duration"];
+        trace?: never;
+    };
+    "/api/me/booking-page/opening": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open my booking page. My calendar must be connected and the page must offer a channel. The first opening draws the page's link, which then offers my slots */
+        post: operations["post_api_booking_page_open"];
+        /** Close my booking page at once. Its link offers nothing. The page keeps my settings and my link */
+        delete: operations["delete_api_booking_page_close"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/booking-page/channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Choose how bookers meet me: a call, a video call, or both. An open page offers at least one */
+        patch: operations["patch_api_booking_page_offer_channels"];
+        trace?: never;
+    };
+    "/api/me/booking-page/inactive-periods/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove one of my inactive periods. Its days are bookable again, as my windows say */
+        delete: operations["delete_api_booking_page_remove_inactive_period"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/booking-page/windows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set my weekly windows in my clock's time zone. They replace the former ones. A day may hold several windows that do not overlap. A window starts and ends on a quarter hour and lasts at least 15 minutes */
+        patch: operations["patch_api_booking_page_set_windows"];
+        trace?: never;
+    };
+    "/api/me/booking-page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my booking page: my windows, my inactive periods that have not ended on my clock, my channels, whether it is open, its link, and whether my calendar is connected */
+        get: operations["get_api_booking_page"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/booking-pages/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the booking page that a public link leads to, without signing in: its slots for 14 days from tomorrow, free or taken, and how its host meets bookers. A closed, changed or unknown link, an oversized code, or a host without a connected calendar shows nothing, and the answer does not say why */
+        get: operations["get_api_public_booking_page"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/identifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Find which persons and organizations my organization already knows, before I create any. Nothing is written. A person is identified by a link, an email or a mobile number, then by their first and last names. Without the right to manage personal data, a person is identified by their names only. An organization is identified by its SIRET, a link, its website, its email or an email domain, then by its name */
+        post: operations["post_api_identifications_identify"];
         delete?: never;
         options?: never;
         head?: never;
@@ -474,13 +2544,36 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        ContactDetailsInput: {
+        MemberRolesInput: {
+            /**
+             * @description The roles the member works with from now on
+             * @default []
+             * @example [
+             *       "prospector",
+             *       "personalData"
+             *     ]
+             */
+            roles: ("prospector" | "personalData" | "administrator")[];
+        };
+        PersonContactDetailsInput: {
             /** @default null */
             email: string | null;
-            /** @default null */
+            /**
+             * @description In the international format (+33 3 88 11 22 33) or in the French national format (03 88 11 22 33). It is kept in E.164. An invalid number is refused.
+             * @default null
+             * @example 03 88 11 22 33
+             */
             phoneNumber: string | null;
             /** @default null */
             language: string | null;
+            /**
+             * @description The addresses of their pages on outside tools (a LinkedIn or Malt profile, or any other site), five at most. Each link is recognized by its source and an identifier. A link is refused when it is not a web page address, when it is a page on a known tool that designates an organization or that the tool does not recognize, or when another contact of the account has or had it.
+             * @default []
+             * @example [
+             *       "linkedin.com/in/ada-lovelace"
+             *     ]
+             */
+            links: string[];
         };
         PersonNameInput: {
             /** @default null */
@@ -488,21 +2581,37 @@ export interface components {
             /** @default null */
             lastName: string | null;
         };
-        LegalIdentityInput: {
-            /** @default null */
-            corporateName: string | null;
-            /** @default null */
-            form: string | null;
-            /** @default null */
-            type: string | null;
+        PlatformsInput: {
+            /**
+             * @description The addresses of my platforms, in my order. An empty list removes them all.
+             * @default null
+             * @example [
+             *       "https://www.malt.fr/"
+             *     ]
+             */
+            platforms: string[] | null;
         };
-        ContactInput: {
-            /** @default  */
-            personId: string;
+        RemindersInput: {
+            /** @default null */
+            enabled: boolean | null;
+            /** @default null */
+            minutesBefore: number | null;
         };
-        HoldingInput: {
-            /** @default  */
-            holdingId: string;
+        MemberInvitationInput: {
+            /**
+             * @description The email the member signs in with, unique on the platform
+             * @default
+             * @example camille@example.com
+             */
+            email: string;
+            /**
+             * @description The roles the member works with
+             * @default []
+             * @example [
+             *       "prospector"
+             *     ]
+             */
+            roles: ("prospector" | "personalData" | "administrator")[];
         };
         AddressInput: {
             /** @default null */
@@ -514,17 +2623,276 @@ export interface components {
             /** @default null */
             country: string | null;
         };
+        LegalIdentityInput: {
+            /** @default null */
+            corporateName: string | null;
+            /** @default null */
+            form: string | null;
+            /** @default null */
+            type: string | null;
+        };
+        SalesCalendarQuery: {
+            /**
+             * @description The year
+             * @default null
+             * @example 2026
+             */
+            year: number | null;
+            /**
+             * @description The month, from 1 to 12. Without it, the whole year
+             * @default null
+             * @example 4
+             */
+            month: number | null;
+        };
+        ContactInput: {
+            /** @default  */
+            personId: string;
+        };
+        HoldingInput: {
+            /** @default  */
+            holdingId: string;
+        };
+        OrganizationContactDetailsInput: {
+            /** @default null */
+            email: string | null;
+            /**
+             * @description In the international format (+33 3 88 11 22 33) or in France's national format (03 88 11 22 33). It is kept in E.164 and refused when it is not a valid number
+             * @default null
+             * @example 03 88 11 22 33
+             */
+            phoneNumber: string | null;
+            /** @default null */
+            language: string | null;
+            /**
+             * @description The addresses of its pages on outside tools (a company on LinkedIn or Welcome to the Jungle, or any other site), five at most. Each one is recognized by its source and an identifier. A link is refused when it is not a web page's address, when it is a known tool's page that designates a person or that Prospecter does not recognize, or when another organization in the account has it
+             * @default []
+             * @example [
+             *       "https://www.welcometothejungle.com/fr/companies/acme"
+             *     ]
+             */
+            links: string[];
+            /**
+             * @description A website's address, with or without its scheme. It is kept as its origin, with https when typed without a scheme. It is refused when it is not a site's address, or when another organization in the account has a website with the same domain (its host without www)
+             * @default null
+             * @example www.acme.fr
+             */
+            website: string | null;
+        };
+        EstablishmentSearchQuery: {
+            /** @default  */
+            name: string;
+        };
+        OrganizationsToLocateQuery: {
+            /** @default null */
+            after: string | null;
+        };
+        CampaignExchangeInput: {
+            /**
+             * Format: date-time
+             * @description When it happened. Now when left out. Never in the future
+             * @default null
+             */
+            occurredAt: string | null;
+            /** @default null */
+            text: string | null;
+            /**
+             * @description Missed: the contact did not answer. Only for a call. Its status is then missed
+             * @default false
+             */
+            missed: boolean;
+            /**
+             * @description The sent e-mail's Message-ID header. The account logs an e-mail with a given Message-ID only once. Only for an e-mail
+             * @default null
+             */
+            messageId: string | null;
+            /**
+             * @description The sent LinkedIn message's conversation: its identifier or its thread's address (linkedin.com/messaging/thread/<id>/). The account logs a message only once for a given conversation, minute, direction and text. Only for a LinkedIn message
+             * @default null
+             */
+            linkedInConversation: string | null;
+        };
+        ExchangeInput: {
+            /**
+             * @default
+             * @enum {string}
+             */
+            channel: "call" | "sms" | "email" | "linkedIn" | "malt" | "meeting" | "videoCall" | "other";
+            /**
+             * @default
+             * @enum {string}
+             */
+            direction: "inbound" | "outbound";
+            /**
+             * Format: date-time
+             * @description When it happened. Now when left out. Never in the future
+             * @default null
+             */
+            occurredAt: string | null;
+            /** @default null */
+            text: string | null;
+            /**
+             * @description Missed: the contact did not answer or did not come. Only for a call, a meeting or a video call. Its status is then missed
+             * @default false
+             */
+            missed: boolean;
+            /**
+             * @description An e-mail's Message-ID header, where it was read. The account logs an e-mail with a given Message-ID only once. Only for an e-mail
+             * @default null
+             */
+            messageId: string | null;
+            /**
+             * @description A LinkedIn message's conversation: its identifier or its thread's address (linkedin.com/messaging/thread/<id>/). The account logs a message only once for a given conversation, minute, direction and text. Only for a LinkedIn message
+             * @default null
+             */
+            linkedInConversation: string | null;
+        };
+        PlannedExchangeInput: {
+            /**
+             * @description Only a call, a meeting or a video call can be planned. The core's rule refuses any other channel
+             * @default
+             * @enum {string}
+             */
+            channel: "call" | "sms" | "email" | "linkedIn" | "malt" | "meeting" | "videoCall" | "other";
+            /**
+             * Format: date-time
+             * @description When it will happen, in the future
+             * @default null
+             */
+            occurredAt: string | null;
+            /**
+             * @description How long it lasts, from 5 minutes to 8 hours. 30 when left out
+             * @default null
+             */
+            durationInMinutes: number | null;
+            /**
+             * @description Its agenda
+             * @default null
+             */
+            text: string | null;
+            /**
+             * @description Where a meeting is held, written freely. Only for a meeting
+             * @default null
+             */
+            place: string | null;
+            /**
+             * @description The web address to join a video call. It is optional and may be added later. Only for a video call
+             * @default null
+             */
+            link: string | null;
+            /**
+             * @description A video call without a link requests a Google Meet link from the calendar of the member it is pushed into. Only for a video call
+             * @default false
+             */
+            linkRequested: boolean;
+        };
+        DirectoryRevisionInput: {
+            /** @default null */
+            corporateName: string | null;
+            /** @default null */
+            form: string | null;
+            /** @default null */
+            siret: string | null;
+            /**
+             * @description Replaces the whole address
+             * @default null
+             */
+            address: components["schemas"]["AddressInput"] | (never | null);
+        };
+        OrganizationLegalIdentityInput: {
+            /** @default null */
+            corporateName: string | null;
+            /** @default null */
+            form: string | null;
+            /** @default null */
+            type: string | null;
+            /** @default null */
+            siret: string | null;
+        };
+        TaggedOrganizationListQuery: {
+            /**
+             * @description The chosen tags, 1 to 5. Give their names without their mark, separated by commas
+             * @default
+             * @example ESN,67
+             */
+            tags: string;
+            /** @default null */
+            after: string | null;
+            /**
+             * @description newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after; warmest: the warmest first, those without a conversation after; coldest: those without a conversation first, then the coldest
+             * @default newest
+             * @enum {string}
+             */
+            order: "newest" | "lastExchangeAscending" | "lastExchangeDescending" | "warmest" | "coldest";
+            /**
+             * @description Only the organizations with neither an exchange to come nor an open to-do
+             * @default false
+             */
+            withoutNextStep: boolean;
+            /**
+             * @description Only the organizations with one of these prospecting statuses, separated by commas: neverContacted, contacted, inConversation, client
+             * @default
+             * @example neverContacted,contacted
+             */
+            status: string;
+            /**
+             * @description Only the organizations with one of these temperatures, separated by commas: hot, warm, mild, cool, cold, none
+             * @default
+             * @example cold,none
+             */
+            temperature: string;
+        };
         OrganizationListQuery: {
             /** @default  */
             q: string;
             /** @default null */
             after: string | null;
+            /**
+             * @description newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after; warmest: the warmest first, those without a conversation after; coldest: those without a conversation first, then the coldest
+             * @default newest
+             * @enum {string}
+             */
+            order: "newest" | "lastExchangeAscending" | "lastExchangeDescending" | "warmest" | "coldest";
+            /**
+             * @description Only the organizations with neither an exchange to come nor an open to-do
+             * @default false
+             */
+            withoutNextStep: boolean;
+            /**
+             * @description Only the organizations with one of these prospecting statuses, separated by commas: neverContacted, contacted, inConversation, client
+             * @default
+             * @example neverContacted,contacted
+             */
+            status: string;
+            /**
+             * @description Only the organizations with one of these temperatures, separated by commas: hot, warm, mild, cool, cold, none
+             * @default
+             * @example cold,none
+             */
+            temperature: string;
+        };
+        WhoToFollowUpQuery: {
+            /**
+             * @description The reader's time zone, by its name in the time zone database. Without it, UTC applies
+             * @default null
+             * @example Europe/Paris
+             */
+            timeZone: string | null;
+            /**
+             * @description The days without an exchange held after which an organization without a next step is to follow up
+             * @default 14
+             */
+            quietForDays: number;
+        };
+        TimelineQuery: {
+            /** @default null */
+            after: string | null;
         };
         StartProspectingInput: {
-            legalIdentity?: components["schemas"]["LegalIdentityInput"];
-            contactDetails?: components["schemas"]["ContactDetailsInput"];
+            legalIdentity?: components["schemas"]["OrganizationLegalIdentityInput"];
+            contactDetails?: components["schemas"]["OrganizationContactDetailsInput"];
             /** @default null */
-            address: components["schemas"]["AddressInput"] | null;
+            address: components["schemas"]["AddressInput"] | (never | null);
             /** @default null */
             observations: string | null;
             /** @default null */
@@ -538,73 +2906,791 @@ export interface components {
             /** @default null */
             jobTitle: string | null;
         };
+        TitleInput: {
+            /**
+             * @description How to address the contact. It is x when unknown.
+             * @default x
+             * @enum {string}
+             */
+            title: "ms" | "mr" | "x";
+        };
         CollectContactInput: {
             name?: components["schemas"]["PersonNameInput"];
+            /**
+             * @description How to address the contact. It is x when unknown, the default.
+             * @default x
+             * @enum {string}
+             */
+            title: "ms" | "mr" | "x";
             /** @default null */
             jobTitle: string | null;
-            contactDetails?: components["schemas"]["ContactDetailsInput"];
+            contactDetails?: components["schemas"]["PersonContactDetailsInput"];
             /** @default [] */
             organizationIds: string[];
+        };
+        OrganizationExchangeInput: {
+            exchange?: components["schemas"]["ExchangeInput"];
+            /**
+             * @description The organization's contact it was with. When left out, it was with the organization itself
+             * @default null
+             */
+            personId: string | null;
+        };
+        OrganizationPlannedExchangeInput: {
+            exchange?: components["schemas"]["PlannedExchangeInput"];
+            /**
+             * @description The organization's contact it is planned with. When left out, it is planned with the organization itself
+             * @default null
+             */
+            personId: string | null;
+        };
+        ChosenTagsQuery: {
+            /**
+             * @description The chosen tags, 1 to 5. Give their names without their mark, separated by commas
+             * @default
+             * @example ESN,EMAIL
+             */
+            tags: string;
+            /** @default null */
+            after: string | null;
         };
         ContactListQuery: {
             /** @default  */
             q: string;
             /** @default null */
             after: string | null;
+            /**
+             * @description Leaves out the contacts that wait for a colleague to attach them. Only that colleague deals with them until then (ADR 0146)
+             * @default false
+             */
+            withoutOthersContacts: boolean;
+            /**
+             * @description newest: the contacts most recently collected first; warmest: the warmest first, those without a conversation last; coldest: those without a conversation first, then the coldest. On a tie, the newest first
+             * @default newest
+             * @enum {string}
+             */
+            order: "newest" | "warmest" | "coldest";
+            /**
+             * @description Only the contacts with one of these temperatures, separated by commas: hot, warm, mild, cool, cold, none
+             * @default
+             * @example cold,none
+             */
+            temperature: string;
+        };
+        CalendarQuery: {
+            /**
+             * Format: date-time
+             * @description The start of the period's first day, included
+             * @default null
+             */
+            from: string | null;
+            /**
+             * Format: date-time
+             * @description The start of the day after the period's last day, excluded. It is six weeks after `from` at most
+             * @default null
+             */
+            to: string | null;
+            /**
+             * @description The reader's time zone, by its name in the time zone database. Without it, the offset of `from` applies
+             * @default null
+             * @example Europe/Paris
+             */
+            timeZone: string | null;
+        };
+        ReaderClockQuery: {
+            /**
+             * @description The reader's time zone, by its name in the time zone database. Without it, UTC applies
+             * @default null
+             * @example Europe/Paris
+             */
+            timeZone: string | null;
+        };
+        PeriodQuery: {
+            /**
+             * Format: date-time
+             * @description The start of the period's first day, included
+             * @default null
+             */
+            from: string | null;
+            /**
+             * Format: date-time
+             * @description The start of the day after the period's last day, excluded. It is six weeks after `from` at most
+             * @default null
+             */
+            to: string | null;
+        };
+        SlotQuery: {
+            /**
+             * Format: date-time
+             * @default null
+             */
+            startsAt: string | null;
+            /**
+             * @description From 5 minutes to 8 hours. It is 30 when left out
+             * @default null
+             */
+            durationInMinutes: number | null;
+        };
+        TransferInput: {
+            /**
+             * @description The id of the account's member who holds the contact from then on, among my team's members
+             * @default null
+             */
+            colleagueId: string | null;
+        };
+        AttachmentInput: {
+            /**
+             * @description The upload that `UploadResource` names
+             * @default
+             */
+            upload: string;
+            /** @default  */
+            name: string;
+        };
+        CancellationInput: {
+            /**
+             * @description Who called it off, when known: the prospector or the contact
+             * @default null
+             * @enum {string|null}
+             */
+            canceller: "prospector" | "contact" | null;
+        };
+        CorrectionInput: {
+            /**
+             * @default
+             * @enum {string}
+             */
+            channel: "call" | "sms" | "email" | "linkedIn" | "malt" | "meeting" | "videoCall" | "other";
+            /**
+             * @default
+             * @enum {string}
+             */
+            direction: "inbound" | "outbound";
+            /**
+             * Format: date-time
+             * @description When it happened, never in the future
+             * @default null
+             */
+            occurredAt: string | null;
+            /** @default null */
+            text: string | null;
+            /**
+             * @description Missed: the contact did not answer or did not come. Only a call, a meeting or a video call can be missed. Its status then becomes missed
+             * @default false
+             */
+            missed: boolean;
+            /**
+             * @description Declares the exchange redacted once its contact is forgotten. Allowed only while the `redact` link is offered
+             * @default false
+             */
+            redacted: boolean;
+        };
+        TextCorrectionInput: {
+            /** @default null */
+            text: string | null;
+            /**
+             * @description Declares the exchange redacted once its contact is forgotten. Allowed only while the `redact` link is offered
+             * @default false
+             */
+            redacted: boolean;
+        };
+        VenueCorrectionInput: {
+            /**
+             * @description Where a meeting is held, written freely. Only a meeting has one
+             * @default null
+             */
+            place: string | null;
+            /**
+             * @description The web address to join a video call. Only a video call has one
+             * @default null
+             */
+            link: string | null;
+        };
+        ReportInput: {
+            /**
+             * Format: date-time
+             * @description When it really took place, never in the future. The planned moment when left out
+             * @default null
+             */
+            occurredAt: string | null;
+            /**
+             * @description Its report, which replaces its agenda
+             * @default null
+             */
+            text: string | null;
+        };
+        MomentInput: {
+            /**
+             * Format: date-time
+             * @description When it is now to happen, in the future
+             * @default null
+             */
+            occurredAt: string | null;
+            /**
+             * @description How long it now lasts, from 5 minutes to 8 hours. It keeps its duration when left out
+             * @default null
+             */
+            durationInMinutes: number | null;
         };
         LoginEmailInput: {
             /** @default  */
             email: string;
         };
+        EmailCodeInput: {
+            /** @default  */
+            code: string;
+        };
+        SignUpCodeInput: {
+            /** @default  */
+            code: string;
+        };
+        MemberLookupQuery: {
+            /** @default  */
+            loginEmail: string;
+        };
         PasswordInput: {
             /** @default  */
             password: string;
         };
+        SignUpInput: {
+            /** @default null */
+            corporateName: string | null;
+            /** @default null */
+            form: string | null;
+            /** @default  */
+            email: string;
+            /** @default  */
+            password: string;
+        };
+        SignUpAttachmentInput: {
+            /** @default  */
+            account: string;
+            /**
+             * @description What the person works with, besides signing in
+             * @default []
+             */
+            roles: ("prospector" | "personalData" | "administrator")[];
+        };
+        AccountListQuery: {
+            /** @default null */
+            after: string | null;
+        };
+        SignUpListQuery: {
+            /**
+             * @default toValidate
+             * @enum {string}
+             */
+            list: "toValidate" | "refused";
+            /** @default null */
+            after: string | null;
+        };
+        ToDoInput: {
+            /** @default null */
+            text: string | null;
+            /**
+             * Format: date
+             * @description The day it is due, `Y-m-d`
+             * @default null
+             */
+            dueOn: string | null;
+            /**
+             * @description The hour of that day, `H:i`, when given
+             * @default null
+             * @example 08:30
+             */
+            dueAt: string | null;
+        };
+        GmailNotificationsInput: {
+            /** @default null */
+            topic: string | null;
+            /** @default null */
+            pushAccount: string | null;
+        };
+        GoogleClientInput: {
+            /** @default null */
+            clientId: string | null;
+            /** @default null */
+            clientSecret: string | null;
+        };
+        GoogleAnswerInput: {
+            /** @default null */
+            code: string | null;
+            /** @default null */
+            state: string | null;
+        };
+        PubSubPushInput: {
+            /** @default [] */
+            message: {
+                [key: string]: string;
+            };
+            /** @default null */
+            subscription: string | null;
+        };
+        MailCatchUpInput: {
+            /**
+             * @description The last 12, 24 or 36 months, or the whole mailbox
+             * @default null
+             * @enum {string|null}
+             */
+            period: "last12Months" | "last24Months" | "last36Months" | "wholeMailbox" | null;
+        };
+        TagsInput: {
+            /**
+             * @description Each tag is written one way: `Café owners` is #CAFE_OWNERS
+             * @default []
+             * @example [
+             *       "#ESN",
+             *       "Café owners"
+             *     ]
+             */
+            tags: string[];
+        };
+        RecipientInput: {
+            /**
+             * Format: uuid
+             * @description A contact of my organization
+             * @default null
+             */
+            contactId: string | null;
+        };
+        RecipientSearchInput: {
+            /**
+             * @description The chosen tags. The campaign's channel tag counts with them within the search's 5 tags
+             * @default null
+             */
+            tags: string[] | null;
+        };
+        DismissalInput: {
+            /**
+             * @description The reason, when given
+             * @default null
+             */
+            reason: string | null;
+        };
+        CampaignInput: {
+            /** @default null */
+            name: string | null;
+            /**
+             * @description How each contact is contacted
+             * @default null
+             * @enum {string|null}
+             */
+            channel: "email" | "call" | "sms" | "linkedIn" | null;
+            /**
+             * @description The chosen tags. The channel's tag counts with them within the target's 5 tags
+             * @default null
+             */
+            tags: string[] | null;
+            /**
+             * @description The message shown for each contact. It holds the variables that the campaign list names (`messageVariables`), each between braces
+             * @default null
+             */
+            message: string | null;
+            /**
+             * @description An e-mail's subject
+             * @default null
+             */
+            subject: string | null;
+            /**
+             * @description How an AI running the campaign treats the message for each person: it sends it as rendered, or adapts it to them and keeps its idea. `asIs` when left out
+             * @default null
+             * @enum {string|null}
+             */
+            messageMode: "asIs" | "adapted" | null;
+            /**
+             * @description The most recipients processed in a day, only a guard; no cap when left out. Read only when the campaign is prepared: afterwards, it changes through its own endpoint
+             * @default null
+             */
+            dailyCap: number | null;
+        };
+        DailyCapInput: {
+            /**
+             * @description The most recipients processed in a day. It is a guard: an AI stops at it, and the member may go beyond it. Null takes the cap off
+             * @default null
+             */
+            dailyCap: number | null;
+        };
+        MyClockQuery: {
+            /**
+             * @description The reader's time zone, by its name in the time zone database. UTC by default.
+             * @default null
+             * @example Europe/Paris
+             */
+            timeZone: string | null;
+        };
+        LossInput: {
+            /**
+             * @description Why it is lost
+             * @default null
+             * @enum {string|null}
+             */
+            reason: "price" | "timing" | "anotherCandidateChosen" | "projectAbandoned" | "other" | null;
+            /**
+             * @description What the member says about it
+             * @default null
+             */
+            comment: string | null;
+        };
+        StageInput: {
+            /**
+             * @description The stage it moves to
+             * @default
+             * @enum {string}
+             */
+            stage: "discovery" | "qualification" | "proposal" | "clientInterviews" | "negotiation";
+        };
+        OpportunityInput: {
+            /**
+             * @description Its name, which the member chooses
+             * @default
+             */
+            name: string;
+            /**
+             * @description The organization it deals with. Without it, the exchange's organization
+             * @default null
+             */
+            organizationId: string | null;
+            /**
+             * @description The exchange it is opened from. It is linked to it
+             * @default null
+             */
+            exchangeId: string | null;
+            /**
+             * @description The end client, when the organization dealt with is an IT services company
+             * @default null
+             */
+            endClientId: string | null;
+            /**
+             * @description The contact it deals with, a contact of the organization. Without it, the exchange's contact
+             * @default null
+             */
+            interlocutorId: string | null;
+            /**
+             * @description The daily rate, in euro cents
+             * @default null
+             */
+            dailyRate: number | null;
+            /**
+             * Format: date
+             * @description The day it would start, `Y-m-d`
+             * @default null
+             */
+            startsOn: string | null;
+            /**
+             * @description How many days it would last
+             * @default null
+             */
+            days: number | null;
+        };
+        OpportunityRevisionInput: {
+            /** @default  */
+            name: string;
+            /**
+             * @description The end client, when the organization dealt with is an IT services company
+             * @default null
+             */
+            endClientId: string | null;
+            /**
+             * @description The contact it deals with, a contact of its organization
+             * @default null
+             */
+            interlocutorId: string | null;
+            /**
+             * @description The daily rate, in euro cents
+             * @default null
+             */
+            dailyRate: number | null;
+            /**
+             * Format: date
+             * @description The day it would start, `Y-m-d`
+             * @default null
+             */
+            startsOn: string | null;
+            /**
+             * @description How many days it would last
+             * @default null
+             */
+            days: number | null;
+            /**
+             * @description Free text that keeps the opportunity's context. Blank notes are none
+             * @default null
+             */
+            notes: string | null;
+        };
+        OpportunityHistoryQuery: {
+            /**
+             * @description Only the won ones, or only the lost ones. Both by default.
+             * @default null
+             * @enum {string|null}
+             */
+            outcome: "won" | "lost" | null;
+            /**
+             * Format: date
+             * @description The period's first day, `Y-m-d`, from its start on the reader's clock
+             * @default null
+             */
+            from: string | null;
+            /**
+             * Format: date
+             * @description The period's last day, `Y-m-d`, to its end on the reader's clock
+             * @default null
+             */
+            to: string | null;
+            /**
+             * @description The reader's time zone, by its name in the time zone database. UTC by default.
+             * @default null
+             * @example Europe/Paris
+             */
+            timeZone: string | null;
+            /**
+             * @description The last opportunity the history showed: it goes on after it. The `next` link gives it
+             * @default null
+             */
+            after: string | null;
+        };
+        PipelineQuery: {
+            /**
+             * @description The reader's time zone, by its name in the time zone database. UTC by default.
+             * @default null
+             * @example Europe/Paris
+             */
+            timeZone: string | null;
+            /**
+             * @description The last opportunity a stage showed: that stage continues after it. A stage's `next` link gives it
+             * @default null
+             */
+            after: string | null;
+        };
+        SleepingOpportunitiesQuery: {
+            /**
+             * @description The reader's time zone, by its name in the time zone database. Without it, UTC applies
+             * @default null
+             * @example Europe/Paris
+             */
+            timeZone: string | null;
+            /**
+             * Format: date-time
+             * @description The moment of the reading. Now by default
+             * @default null
+             */
+            at: string | null;
+            /**
+             * @description The days without activity after which an open opportunity sleeps
+             * @default 14
+             */
+            asleepAfterDays: number;
+        };
+        InactivePeriodInput: {
+            /**
+             * Format: date
+             * @default null
+             * @example 2026-12-21
+             */
+            firstDay: string | null;
+            /**
+             * Format: date
+             * @default null
+             * @example 2027-01-04
+             */
+            lastDay: string | null;
+        };
+        BookingInput: {
+            /**
+             * @description The start of a free slot, as the page offers it
+             * @default null
+             * @example 2026-11-24T09:00:00+01:00
+             */
+            slot: string | null;
+            /**
+             * @default null
+             * @enum {string|null}
+             */
+            channel: "call" | "videoCall" | null;
+            /**
+             * @default
+             * @example Ada
+             */
+            firstName: string;
+            /**
+             * @default
+             * @example Lovelace
+             */
+            lastName: string;
+            /**
+             * @description As typed. A French number may leave out its country code
+             * @default
+             * @example 06 12 34 56 78
+             */
+            phone: string;
+            /**
+             * @default
+             * @example ada@acme.fr
+             */
+            email: string;
+            /**
+             * @description What the booker wants to talk about. Optional
+             * @default null
+             * @example Mission data en mars
+             */
+            subject: string | null;
+            /**
+             * @description Left empty by a person: the field is hidden
+             * @default null
+             */
+            website: string | null;
+            /**
+             * Format: date-time
+             * @description When the page showed the form
+             * @default null
+             * @example 2026-11-23T09:05:00.000Z
+             */
+            formShownAt: string | null;
+        };
+        SlotDurationInput: {
+            /**
+             * @description How long each slot lasts, in minutes
+             * @default null
+             * @enum {integer|null}
+             */
+            minutes: 15 | 30 | 60 | null;
+        };
+        ChannelsInput: {
+            /** @default null */
+            channels: ("call" | "videoCall")[] | null;
+        };
+        WindowResource: {
+            /** @enum {string} */
+            weekday: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
+            /**
+             * @description HH:MM, on the quarter hour
+             * @example 14:00
+             */
+            from: string;
+            /**
+             * @description HH:MM, on the quarter hour, at least 15 minutes after the start
+             * @example 17:00
+             */
+            to: string;
+        };
+        WindowsInput: {
+            /**
+             * @description My clock's time zone, by its name in the time zone database
+             * @default null
+             * @example Europe/Paris
+             */
+            timeZone: string | null;
+            /** @default null */
+            windows: components["schemas"]["WindowResource"][] | null;
+        };
+        PersonCluesInput: {
+            /** @default null */
+            firstName: string | null;
+            /** @default null */
+            lastName: string | null;
+            /**
+             * @description The addresses of their pages on any tool: LinkedIn, Malt, Welcome to the Jungle or any other site.
+             * @default []
+             */
+            links: string[];
+            /** @default [] */
+            emails: string[];
+            /**
+             * @description Their numbers, in the international format (+33 6 12 34 56 78) or the French national format. Only a mobile number identifies them.
+             * @default []
+             */
+            phoneNumbers: string[];
+            /**
+             * @description The position in `organizations` of the organization they work for, starting at 0. Namesakes in that organization come first among the candidates.
+             * @default null
+             */
+            organization: number | null;
+        };
+        OrganizationCluesInput: {
+            /** @default null */
+            name: string | null;
+            /** @default null */
+            siret: string | null;
+            /**
+             * @description The addresses of its pages on any tool: LinkedIn, Welcome to the Jungle or any other site.
+             * @default []
+             */
+            links: string[];
+            /** @default null */
+            website: string | null;
+            /**
+             * @description Its addresses, or the addresses of people working there. The domain of an address designates the organization with that website, unless it is a public mailbox provider.
+             * @default []
+             */
+            emails: string[];
+            /**
+             * @description Its city. Organizations with a similar name in that city come first among the candidates.
+             * @default null
+             */
+            city: string | null;
+        };
+        IdentificationInput: {
+            /** @default [] */
+            persons: components["schemas"]["PersonCluesInput"][];
+            /** @default [] */
+            organizations: components["schemas"]["OrganizationCluesInput"][];
+        };
         PersonNameResource: {
             firstName?: string | null;
             lastName?: string | null;
-        };
-        ContactDetailsResource: {
-            email?: string | null;
-            phoneNumber?: string | null;
-            language?: string | null;
         };
         ImageResource: {
             url: string;
             smallUrl: string;
             mediumUrl: string;
         };
-        LegalIdentityResource: {
-            corporateName?: string | null;
-            form?: string | null;
-            type?: string | null;
-        };
-        AccountOrganizationResource: {
-            legalIdentity: components["schemas"]["LegalIdentityResource"];
-            logo?: components["schemas"]["ImageResource"] | null;
-        };
         LinkResource: {
             href: string;
             method: string;
         };
-        AccountLinksResource: {
-            self: components["schemas"]["LinkResource"];
-            changeMyName?: components["schemas"]["LinkResource"];
-            changeMyContactDetails?: components["schemas"]["LinkResource"];
-            changeMyPicture?: components["schemas"]["LinkResource"];
-            reviseMyOrganizationIdentity?: components["schemas"]["LinkResource"];
-            changeMyOrganizationLogo?: components["schemas"]["LinkResource"];
+        TeammateLinksResource: {
+            changeRoles?: components["schemas"]["LinkResource"];
+            remove?: components["schemas"]["LinkResource"];
+            removal?: components["schemas"]["LinkResource"];
+            resetSecondFactor?: components["schemas"]["LinkResource"];
         };
-        AccountResource: {
+        TeammateResource: {
+            /** @description Their member id, which names them in my team's paths */
+            id: string;
             name: components["schemas"]["PersonNameResource"];
-            contactDetails: components["schemas"]["ContactDetailsResource"];
-            picture?: components["schemas"]["ImageResource"] | null;
-            organization: components["schemas"]["AccountOrganizationResource"];
-            _links: components["schemas"]["AccountLinksResource"];
+            /** @description Their profile's email. Every member of the account reads it unmasked (ADR 0129, amended). */
+            email?: string | null;
+            picture?: components["schemas"]["ImageResource"] | (never | null);
+            /** @description What they work with, besides signing in */
+            roles: ("prospector" | "personalData" | "administrator")[];
+            _links: components["schemas"]["TeammateLinksResource"];
+        };
+        TeamLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            registerMember?: components["schemas"]["LinkResource"];
+        };
+        TeamResource: {
+            members: components["schemas"]["TeammateResource"][];
+            _links: components["schemas"]["TeamLinksResource"];
         };
         ViolationResource: {
             propertyPath: string;
             title: string;
+            /**
+             * @description The business refusal's name, for the client to word in its language (ADR 0073). Absent for violations of the input's shape.
+             * @default null
+             * @example invalidPhoneNumber
+             */
+            reason: string | null;
+            /**
+             * @description What the refusal is about, by name
+             * @default []
+             * @example {
+             *       "phoneNumber": "03554411"
+             *     }
+             */
+            context: {
+                [key: string]: string;
+            };
         };
         ProblemResource: {
             title: string;
@@ -614,21 +3700,46 @@ export interface components {
             violations: components["schemas"]["ViolationResource"][];
             /** @default about:blank */
             type: string;
+            /**
+             * @description The business refusal's name, for the client to word in its language (ADR 0073)
+             * @default null
+             * @example unknownOrganization
+             */
+            reason: string | null;
         };
-        OrganizationContactLinksResource: {
-            contact: components["schemas"]["LinkResource"];
-            removeFromOrganization?: components["schemas"]["LinkResource"];
+        ExternalLinkResource: {
+            /**
+             * @description A known tool (linkedInProfile, linkedInCompany, malt, welcomeToTheJungle), or the address's host without www
+             * @example welcomeToTheJungle
+             */
+            source: string;
+            /**
+             * @description What the link points to on its source, in lower case. It identifies the link.
+             * @example acme
+             */
+            identifier: string;
+            /**
+             * @description The address as it was pasted, with https added when it was typed without a scheme. It opens the link.
+             * @example https://www.welcometothejungle.com/fr/companies/acme
+             */
+            address: string;
         };
-        OrganizationContactResource: {
-            id: string;
-            name: components["schemas"]["PersonNameResource"];
-            jobTitle?: string | null;
-            contactDetails: components["schemas"]["ContactDetailsResource"];
-            masked: boolean;
-            _links: components["schemas"]["OrganizationContactLinksResource"];
+        PersonContactDetailsResource: {
+            email?: string | null;
+            /**
+             * @description In the international format
+             * @example +33 3 88 11 22 33
+             */
+            phoneNumber?: string | null;
+            language?: string | null;
+            /** one link of stars when masked, whatever their number */
+            links: components["schemas"]["ExternalLinkResource"][];
         };
-        OrganizationContactsResource: {
-            items: components["schemas"]["OrganizationContactResource"][];
+        LegalIdentityResource: {
+            corporateName?: string | null;
+            form?: string | null;
+            type?: string | null;
+            siret?: string | null;
         };
         AddressResource: {
             street?: string | null;
@@ -642,9 +3753,177 @@ export interface components {
             /** Format: float */
             longitude: number;
         };
+        AccountOrganizationResource: {
+            legalIdentity: components["schemas"]["LegalIdentityResource"];
+            logo?: components["schemas"]["ImageResource"] | (never | null);
+            address?: components["schemas"]["AddressResource"] | (never | null);
+            location?: components["schemas"]["LocationResource"] | (never | null);
+        };
+        AccountLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            changeMyName?: components["schemas"]["LinkResource"];
+            changeMyContactDetails?: components["schemas"]["LinkResource"];
+            changeMyPicture?: components["schemas"]["LinkResource"];
+            reviseMyOrganizationIdentity?: components["schemas"]["LinkResource"];
+            changeMyOrganizationLogo?: components["schemas"]["LinkResource"];
+            removeMyOrganizationLogo?: components["schemas"]["LinkResource"];
+            relocateMyOrganization?: components["schemas"]["LinkResource"];
+            requireTwoFactor?: components["schemas"]["LinkResource"];
+            stopRequiringTwoFactor?: components["schemas"]["LinkResource"];
+            dashboard?: components["schemas"]["LinkResource"];
+            organizations?: components["schemas"]["LinkResource"];
+            contacts?: components["schemas"]["LinkResource"];
+            calendar?: components["schemas"]["LinkResource"];
+            campaigns?: components["schemas"]["LinkResource"];
+            toDos?: components["schemas"]["LinkResource"];
+            pipeline?: components["schemas"]["LinkResource"];
+            signUps?: components["schemas"]["LinkResource"];
+            members?: components["schemas"]["LinkResource"];
+            synchronizeSchoolHolidays?: components["schemas"]["LinkResource"];
+            startProspecting?: components["schemas"]["LinkResource"];
+            collect?: components["schemas"]["LinkResource"];
+            prepare?: components["schemas"]["LinkResource"];
+        };
+        AccountResource: {
+            name: components["schemas"]["PersonNameResource"];
+            contactDetails: components["schemas"]["PersonContactDetailsResource"];
+            picture?: components["schemas"]["ImageResource"] | (never | null);
+            organization: components["schemas"]["AccountOrganizationResource"];
+            /** @description Whether every member of my account signs in with a second factor. A member without one may only add it */
+            twoFactorRequired: boolean;
+            _links: components["schemas"]["AccountLinksResource"];
+        };
+        PlatformResource: {
+            /**
+             * @description The address that opens the platform
+             * @example https://www.malt.fr/
+             */
+            address: string;
+            /**
+             * @description The domain name without www., shown when no mark is known for it
+             * @example malt.fr
+             */
+            host: string;
+        };
+        PlatformsLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            changeMyPlatforms: components["schemas"]["LinkResource"];
+        };
+        PlatformsResource: {
+            platforms: components["schemas"]["PlatformResource"][];
+            _links: components["schemas"]["PlatformsLinksResource"];
+        };
+        RemindersLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            changeMyReminders: components["schemas"]["LinkResource"];
+        };
+        RemindersResource: {
+            enabled: boolean;
+            /** @enum {integer} */
+            minutesBefore: 0 | 5 | 10 | 15 | 30 | 60;
+            _links: components["schemas"]["RemindersLinksResource"];
+        };
+        MemberRemovalResource: {
+            /** @description The exchanges they still have planned from now on, booked appointments included */
+            upcomingExchanges: number;
+            /** @description The to-dos they have not done yet */
+            openToDos: number;
+        };
+        PublicHolidayResource: {
+            /**
+             * Format: date
+             * @example 2026-04-03
+             */
+            day: string;
+            /** @enum {string} */
+            holiday: "newYearsDay" | "goodFriday" | "easterMonday" | "labourDay" | "victoryInEurope" | "ascension" | "whitMonday" | "bastilleDay" | "assumption" | "allSaints" | "armistice" | "christmas" | "saintStephensDay";
+            regional: boolean;
+        };
+        LikelyBridgeResource: {
+            /**
+             * Format: date
+             * @example 2026-05-15
+             */
+            day: string;
+            /** @enum {string} */
+            holiday: "newYearsDay" | "goodFriday" | "easterMonday" | "labourDay" | "victoryInEurope" | "ascension" | "whitMonday" | "bastilleDay" | "assumption" | "allSaints" | "armistice" | "christmas" | "saintStephensDay";
+        };
+        SchoolHolidaysResource: {
+            /** @enum {string} */
+            holidays: "allSaints" | "christmas" | "winter" | "spring" | "ascensionBridge" | "summer";
+            /** @enum {string} */
+            zone: "A" | "B" | "C";
+            /**
+             * Format: date
+             * @example 2027-02-20
+             */
+            from: string;
+            /**
+             * Format: date
+             * @description The day school starts again
+             * @example 2027-03-08
+             */
+            until: string;
+        };
+        SalesCalendarLinksResource: {
+            self: components["schemas"]["LinkResource"];
+        };
+        SalesCalendarResource: {
+            /**
+             * @description The public holidays the account's region observes
+             * @enum {string}
+             */
+            holidayCalendar: "national" | "alsaceMoselle";
+            publicHolidays: components["schemas"]["PublicHolidayResource"][];
+            likelyBridges: components["schemas"]["LikelyBridgeResource"][];
+            /** @description Every zone's school holidays that overlap the period, from the last synchronization with the National Education */
+            schoolHolidays: components["schemas"]["SchoolHolidaysResource"][];
+            _links: components["schemas"]["SalesCalendarLinksResource"];
+        };
+        OrganizationContactLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            removeFromOrganization?: components["schemas"]["LinkResource"];
+            noteToDo?: components["schemas"]["LinkResource"];
+        };
+        OrganizationContactResource: {
+            id: string;
+            name: components["schemas"]["PersonNameResource"];
+            /**
+             * @description How to address the contact, x when unknown. It is read unmasked, like their name
+             * @enum {string}
+             */
+            title: "ms" | "mr" | "x";
+            jobTitle?: string | null;
+            contactDetails: components["schemas"]["PersonContactDetailsResource"];
+            masked: boolean;
+            /** @description The contact's picture. It is personal data: a reader without the right to read it unmasked gets none */
+            picture?: components["schemas"]["ImageResource"] | (never | null);
+            _links: components["schemas"]["OrganizationContactLinksResource"];
+        };
+        OrganizationContactsResource: {
+            items: components["schemas"]["OrganizationContactResource"][];
+        };
+        OrganizationContactDetailsResource: {
+            email?: string | null;
+            /**
+             * @description In the international format
+             * @example +33 3 88 11 22 33
+             */
+            phoneNumber?: string | null;
+            language?: string | null;
+            links: components["schemas"]["ExternalLinkResource"][];
+            /**
+             * @description Its origin, in lower case
+             * @example https://www.acme.fr
+             */
+            website?: string | null;
+        };
         OrganizationLinksResource: {
             self: components["schemas"]["LinkResource"];
             reviseLegalIdentity?: components["schemas"]["LinkResource"];
+            searchEstablishments?: components["schemas"]["LinkResource"];
+            compareWithDirectory?: components["schemas"]["LinkResource"];
+            reviseFromDirectory?: components["schemas"]["LinkResource"];
             changeContactDetails?: components["schemas"]["LinkResource"];
             relocate?: components["schemas"]["LinkResource"];
             writeObservations?: components["schemas"]["LinkResource"];
@@ -654,16 +3933,32 @@ export interface components {
             removeLogo?: components["schemas"]["LinkResource"];
             addContact?: components["schemas"]["LinkResource"];
             stopProspecting?: components["schemas"]["LinkResource"];
+            exchanges?: components["schemas"]["LinkResource"];
+            noteExchange?: components["schemas"]["LinkResource"];
+            toDos?: components["schemas"]["LinkResource"];
+            tags?: components["schemas"]["LinkResource"];
+            tag?: components["schemas"]["LinkResource"];
+            opportunities?: components["schemas"]["LinkResource"];
+            openOpportunity?: components["schemas"]["LinkResource"];
+        };
+        PossibleDuplicateLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            dismiss?: components["schemas"]["LinkResource"];
+        };
+        PossibleDuplicateResource: {
+            id: string;
+            name: string;
+            _links: components["schemas"]["PossibleDuplicateLinksResource"];
         };
         OrganizationResource: {
             id: string;
             name: string;
             legalIdentity: components["schemas"]["LegalIdentityResource"];
-            contactDetails: components["schemas"]["ContactDetailsResource"];
-            address?: components["schemas"]["AddressResource"] | null;
-            location?: components["schemas"]["LocationResource"] | null;
+            contactDetails: components["schemas"]["OrganizationContactDetailsResource"];
+            address?: components["schemas"]["AddressResource"] | (never | null);
+            location?: components["schemas"]["LocationResource"] | (never | null);
             observations?: string | null;
-            logo?: components["schemas"]["ImageResource"] | null;
+            logo?: components["schemas"]["ImageResource"] | (never | null);
             holdingId?: string | null;
             contactIds: string[];
             /** Format: date-time */
@@ -671,6 +3966,115 @@ export interface components {
             /** Format: date-time */
             modifiedAt: string;
             _links: components["schemas"]["OrganizationLinksResource"];
+            possibleDuplicates: components["schemas"]["PossibleDuplicateResource"][];
+            /** @description An AI created it, acting as its member through the MCP server, never named */
+            createdByAnAI: boolean;
+            /** @description The record's revision as read. Send it back with a change to what was read: if the record changed since, the change is refused (409 changedMeanwhile). */
+            revision: number;
+            /**
+             * @description Where my account stands with the organization, deduced from its exchanges and its opportunities, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that it sent or that was spoken (a call, a meeting, a video call); client, once an opportunity is won with it
+             * @enum {string}
+             */
+            prospectingStatus: "neverContacted" | "contacted" | "inConversation" | "client";
+            /**
+             * @description How warm the relation is, on the reader's clock, never entered: hot while an opportunity is open; then from the last conversation (a call, a meeting or a video call done, or a message received): warm under 15 days, mild up to 1 month, cool up to 3 months, cold beyond; none without a conversation
+             * @enum {string}
+             */
+            temperature: "hot" | "warm" | "mild" | "cool" | "cold" | "none";
+        };
+        EstablishmentResource: {
+            /** @example 55210055400013 */
+            siret: string;
+            /**
+             * @description Its company's name
+             * @example ACME
+             */
+            name: string;
+            /**
+             * @description Its address on one line
+             * @example 17 RUE DOCTEUR BOUCHUT 69003 LYON
+             */
+            address: string;
+            /**
+             * @description Its NAF code
+             * @example 62.02A
+             */
+            activity?: string | null;
+            closed: boolean;
+            /**
+             * @description Its street: what its address holds before its postal code
+             * @example 17 RUE DOCTEUR BOUCHUT
+             */
+            street?: string | null;
+            /** @example 69003 */
+            postalCode?: string | null;
+            /** @example LYON */
+            city?: string | null;
+            /**
+             * @description Its country's ISO 3166-1 code: FR, unless the establishment is a head office that the directory places abroad. Null when no country has the name the directory gives.
+             * @example FR
+             */
+            country?: string | null;
+        };
+        ComparedFieldResource: {
+            /** @enum {string} */
+            field: "corporateName" | "legalForm" | "siret" | "address";
+            /**
+             * @description What the organization records. An address is on one line, without its country
+             * @example Safran
+             */
+            inProspecter?: string | null;
+            /**
+             * @description What the directory gives
+             * @example SAFRAN
+             */
+            inDirectory: string;
+            /**
+             * @description `caseOnly` when the values differ only by case, accents, spaces or punctuation
+             * @enum {string}
+             */
+            difference: "none" | "caseOnly" | "toAdd" | "toReplace";
+        };
+        DirectoryComparisonResource: {
+            establishment: components["schemas"]["EstablishmentResource"];
+            /** @description The fields the directory gives, in the order of the organization's sheet */
+            fields: components["schemas"]["ComparedFieldResource"][];
+        };
+        EstablishmentsResource: {
+            establishments: components["schemas"]["EstablishmentResource"][];
+        };
+        FollowUpExchangeResource: {
+            /** Format: date-time */
+            at: string;
+            /** @enum {string} */
+            channel: "call" | "sms" | "email" | "linkedIn" | "malt" | "meeting" | "videoCall" | "other";
+        };
+        FollowUpResource: {
+            /** @description The latest exchange marked done or missed. A past exchange that nobody marked counts as neither the last nor the next */
+            lastExchange?: components["schemas"]["FollowUpExchangeResource"] | (never | null);
+            /** @description The first planned exchange still to come */
+            nextExchange?: components["schemas"]["FollowUpExchangeResource"] | (never | null);
+            /** @description How many open to-dos the organization and its contacts have */
+            openToDos: number;
+            /**
+             * Format: date
+             * @description The day the earliest open to-do is due, overdue included, `Y-m-d`
+             */
+            nextToDoDueOn?: string | null;
+            /**
+             * @description Where my account stands with the organization, deduced from its exchanges and its opportunities, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that it sent or that was spoken (a call, a meeting, a video call); client, once an opportunity is won with it
+             * @enum {string}
+             */
+            prospectingStatus: "neverContacted" | "contacted" | "inConversation" | "client";
+            /**
+             * @description How warm the relation is, on the reader's clock, never entered: hot while an opportunity is open; then from the last conversation (a call, a meeting or a video call done, or a message received): warm under 15 days, mild up to 1 month, cool up to 3 months, cold beyond; none without a conversation
+             * @enum {string}
+             */
+            temperature: "hot" | "warm" | "mild" | "cool" | "cold" | "none";
+        };
+        OrganizationSummaryLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            addContact?: components["schemas"]["LinkResource"];
         };
         OrganizationSummaryResource: {
             id: string;
@@ -678,80 +4082,1412 @@ export interface components {
             postalCode?: string | null;
             city?: string | null;
             country?: string | null;
-            location?: components["schemas"]["LocationResource"] | null;
-            logo?: components["schemas"]["ImageResource"] | null;
+            location?: components["schemas"]["LocationResource"] | (never | null);
+            logo?: components["schemas"]["ImageResource"] | (never | null);
+            possibleDuplicates: components["schemas"]["PossibleDuplicateResource"][];
+            /** @description How many contacts the organization has */
+            contacts: number;
+            followUp?: components["schemas"]["FollowUpResource"];
+            _links?: components["schemas"]["OrganizationSummaryLinksResource"];
         };
-        OrganizationPageLinksResource: {
+        OrganizationsToLocateLinksResource: {
             self: components["schemas"]["LinkResource"];
             next?: components["schemas"]["LinkResource"];
         };
-        OrganizationPageResource: {
+        OrganizationsToLocateResource: {
+            /** @description How many organizations the account prospects without a geo point, as Reporting counts them */
+            count: number;
             items: components["schemas"]["OrganizationSummaryResource"][];
+            _links: components["schemas"]["OrganizationsToLocateLinksResource"];
+        };
+        CampaignOfExchangeResource: {
+            id: string;
+            /** @description Its name, or null once the campaign is erased */
+            name?: string | null;
+        };
+        ExchangeLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            move?: components["schemas"]["LinkResource"];
+            markDone?: components["schemas"]["LinkResource"];
+            markMissed?: components["schemas"]["LinkResource"];
+            cancel?: components["schemas"]["LinkResource"];
+            campaign?: components["schemas"]["LinkResource"];
+        };
+        ExchangeResource: {
+            id: string;
+            /** @enum {string} */
+            channel: "call" | "sms" | "email" | "linkedIn" | "malt" | "meeting" | "videoCall" | "other";
+            /**
+             * @description inbound: the contact or the organization reached out. outbound: the account reached out
+             * @enum {string}
+             */
+            direction: "inbound" | "outbound";
+            /**
+             * Format: date-time
+             * @description When it happened, or when it is to happen if it is planned
+             */
+            occurredAt: string;
+            /**
+             * @description planned: still to come; done: it happened; missed: the contact did not come or did not answer; cancelled: called off before it happened
+             * @enum {string}
+             */
+            status: "planned" | "done" | "missed" | "cancelled";
+            /**
+             * @description Who called it off, if it is cancelled and someone said who
+             * @enum {string|null}
+             */
+            canceller?: "prospector" | "contact" | null;
+            /** @description How long it lasts, if it is planned */
+            durationInMinutes?: number | null;
+            text?: string | null;
+            /** @description Where a meeting is held, written freely. Null for any other channel */
+            place?: string | null;
+            /** @description The web address to join a video call. Null for any other channel, or until it is known */
+            link?: string | null;
+            /** @description Its text may hold personal data. A prospector without the right to manage personal data reads it flagged */
+            textFlagged: boolean;
+            /** @description Its contact is forgotten, and its text may still hold their personal data until someone declares it redacted */
+            textToRedact: boolean;
+            /** @description Its contact is forgotten, and its text or its files may still hold their personal data */
+            toRedact: boolean;
+            /** @description The organizations it is kept for: those the contact was part of when it was logged, or the organization itself */
+            organizationIds: string[];
+            /** @description The number of files attached to it */
+            attachmentCount: number;
+            /** @description The campaign it was logged in. Null for an exchange outside any campaign */
+            campaign?: components["schemas"]["CampaignOfExchangeResource"] | (never | null);
+            /** @description Its contact waits for its holder to attach them to an organization. Until then, no organization keeps it (ADR 0146) */
+            contactToAttach: boolean;
+            /** @description Its contact booked it through its holder's public link (ADR 0164) */
+            bookedByLink: boolean;
+            /**
+             * @description The provider of the mailbox it was imported from: google for Gmail. Null for a logged exchange (ADR 0174)
+             * @enum {string|null}
+             */
+            importedFrom?: "google" | null;
+            /** @description An AI created it, acting as its member through the MCP server, never named */
+            createdByAnAI: boolean;
+            _links: components["schemas"]["ExchangeLinksResource"];
+        };
+        TimelineLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            next?: components["schemas"]["LinkResource"];
+            noteExchange?: components["schemas"]["LinkResource"];
+            planExchange?: components["schemas"]["LinkResource"];
+            toRedact?: components["schemas"]["LinkResource"];
+            reimportGmail?: components["schemas"]["LinkResource"];
+        };
+        TimelineResource: {
+            items: components["schemas"]["ExchangeResource"][];
+            _links: components["schemas"]["TimelineLinksResource"];
+        };
+        MeetingPlaceResource: {
+            /** @description The address of the contact's first organization that has one. Null when none of their organizations has one */
+            address?: components["schemas"]["AddressResource"] | (never | null);
+        };
+        TagsOfOrganizationResource: {
+            own: string[];
+            automatic: string[];
+        };
+        FoundContactResource: {
+            id: string;
+            firstName?: string | null;
+            lastName?: string | null;
+        };
+        OrganizationInListResource: {
+            id: string;
+            name: string;
+            postalCode?: string | null;
+            city?: string | null;
+            country?: string | null;
+            location?: components["schemas"]["LocationResource"] | (never | null);
+            logo?: components["schemas"]["ImageResource"] | (never | null);
+            possibleDuplicates: components["schemas"]["PossibleDuplicateResource"][];
+            tags: components["schemas"]["TagsOfOrganizationResource"];
+            /** @description How many contacts the organization has */
+            contacts: number;
+            /**
+             * @description The organization's contacts whose first or last name begins with the search. None outside a search, and none for a member who reads the names masked
+             * @default []
+             */
+            contactsFound: components["schemas"]["FoundContactResource"][];
+            followUp?: components["schemas"]["FollowUpResource"];
+            _links?: components["schemas"]["OrganizationSummaryLinksResource"];
+        };
+        OrganizationPageLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            startProspecting: components["schemas"]["LinkResource"];
+            next?: components["schemas"]["LinkResource"];
+        };
+        TaggedOrganizationListResource: {
+            items: components["schemas"]["OrganizationInListResource"][];
+            /**
+             * @description How many organizations carry every chosen tag, across all the slices
+             * @example 12
+             */
+            found: number;
             _links: components["schemas"]["OrganizationPageLinksResource"];
+        };
+        OrganizationListResource: {
+            items: components["schemas"]["OrganizationInListResource"][];
+            _links: components["schemas"]["OrganizationPageLinksResource"];
+        };
+        OrganizationToFollowUpLinksResource: {
+            organization: components["schemas"]["LinkResource"];
+        };
+        OrganizationToFollowUpResource: {
+            id: string;
+            name: string;
+            /**
+             * @description missedCall: a call with it was marked or logged missed, and no exchange was done since; quiet: it has had no next step and no exchange held for the days asked
+             * @enum {string}
+             */
+            reason: "missedCall" | "quiet";
+            /** @description The days since its last exchange held, on the reader's clock. None without one */
+            quietDays?: number | null;
+            /** @description Its last exchange done or missed */
+            lastExchange?: components["schemas"]["FollowUpExchangeResource"] | (never | null);
+            /**
+             * Format: date-time
+             * @description When the oldest call missed since its last exchange done was to take place
+             */
+            missedCallAt?: string | null;
+            _links: components["schemas"]["OrganizationToFollowUpLinksResource"];
+        };
+        WhoToFollowUpLinksResource: {
+            self: components["schemas"]["LinkResource"];
+        };
+        WhoToFollowUpResource: {
+            /** @description The days without an exchange held after which an organization without a next step is to follow up */
+            quietForDays: number;
+            items: components["schemas"]["OrganizationToFollowUpResource"][];
+            _links: components["schemas"]["WhoToFollowUpLinksResource"];
+        };
+        RegionFigureResource: {
+            code: string;
+            name: string;
+            organizations: number;
+        };
+        MonthFigureResource: {
+            month: string;
+            exchanges: number;
+        };
+        StageFigureResource: {
+            /** @enum {string} */
+            stage: "discovery" | "qualification" | "proposal" | "clientInterviews" | "negotiation";
+            passages: number;
+            /** Format: float */
+            averageDays?: number | null;
+        };
+        LossReasonFigureResource: {
+            /** @enum {string} */
+            reason: "price" | "timing" | "anotherCandidateChosen" | "projectAbandoned" | "other";
+            opportunities: number;
+        };
+        OpportunityFiguresResource: {
+            won: number;
+            lost: number;
+            conversionRate?: number | null;
+            stages: components["schemas"]["StageFigureResource"][];
+            lossReasons: components["schemas"]["LossReasonFigureResource"][];
+        };
+        DashboardStatsResource: {
+            activeOrganizations: number;
+            locatedOrganizations: number;
+            unlocatedOrganizations: number;
+            leadingRegions: components["schemas"]["RegionFigureResource"][];
+            otherLocatedOrganizations: number;
+            contacts: number;
+            exchanges: number;
+            exchangesThisMonth: number;
+            exchangesByMonth: components["schemas"]["MonthFigureResource"][];
+            opportunities: components["schemas"]["OpportunityFiguresResource"];
         };
         DashboardResource: {
             organizationName: string;
-            stats: {
-                [key: string]: number;
-            };
+            stats: components["schemas"]["DashboardStatsResource"];
             markers: components["schemas"]["OrganizationSummaryResource"][];
         };
         ContactLinksResource: {
             self: components["schemas"]["LinkResource"];
             rename?: components["schemas"]["LinkResource"];
             changeJobTitle?: components["schemas"]["LinkResource"];
+            changeTitle?: components["schemas"]["LinkResource"];
             changeContactDetails?: components["schemas"]["LinkResource"];
+            changePicture?: components["schemas"]["LinkResource"];
             forget?: components["schemas"]["LinkResource"];
+            exchanges?: components["schemas"]["LinkResource"];
+            toDos?: components["schemas"]["LinkResource"];
+            tags?: components["schemas"]["LinkResource"];
+            proposedOrganization?: components["schemas"]["LinkResource"];
+            transfer?: components["schemas"]["LinkResource"];
+            reimportGmail?: components["schemas"]["LinkResource"];
+            opportunities?: components["schemas"]["LinkResource"];
+            openOpportunity?: components["schemas"]["LinkResource"];
+        };
+        PossibleDuplicateOfContactLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            dismiss?: components["schemas"]["LinkResource"];
+        };
+        PossibleDuplicateOfContactResource: {
+            id: string;
+            name: components["schemas"]["PersonNameResource"];
+            _links: components["schemas"]["PossibleDuplicateOfContactLinksResource"];
+        };
+        ColleagueResource: {
+            /** @description Their member id, which the transfer names */
+            id: string;
+            name: components["schemas"]["PersonNameResource"];
+            /** @description Their profile's email */
+            email?: string | null;
+        };
+        ToAttachResource: {
+            /**
+             * Format: date-time
+             * @description Their last meeting with the member, past or to come
+             */
+            lastMeetingAt: string;
+            /**
+             * Format: date-time
+             * @description The moment from which they are erased if nobody attaches them
+             */
+            erasableFrom: string;
+            /**
+             * @description The colleagues who may hold the contact from the member: those of the account with the right to manage personal data (ADR 0146)
+             * @default []
+             */
+            colleagues: components["schemas"]["ColleagueResource"][];
         };
         ContactResource: {
             id: string;
             name: components["schemas"]["PersonNameResource"];
+            /**
+             * @description How to address the contact, x when unknown. It is read unmasked, like their name
+             * @enum {string}
+             */
+            title: "ms" | "mr" | "x";
             jobTitle?: string | null;
-            contactDetails: components["schemas"]["ContactDetailsResource"];
-            /** @description The data are masked: the reader has no right to read personal data in clear */
+            contactDetails: components["schemas"]["PersonContactDetailsResource"];
+            /** @description The data are masked, except the contact's name, because the reader has no right to read personal data unmasked */
             masked: boolean;
+            /** @description The contact's picture. It is personal data: a reader without the right to read it unmasked gets none */
+            picture?: components["schemas"]["ImageResource"] | (never | null);
             _links: components["schemas"]["ContactLinksResource"];
+            possibleDuplicates: components["schemas"]["PossibleDuplicateOfContactResource"][];
+            /** @description An AI created it, acting as its member through the MCP server, never named */
+            createdByAnAI: boolean;
+            /** @description The record's revision as read. Send it back with a change to what was read: if the record changed since, the change is refused (409 changedMeanwhile). */
+            revision: number;
+            /**
+             * @description Where my account stands with the contact, deduced from all the exchanges with them, whatever their organization, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that they sent or that was spoken (a call, a meeting, a video call). Only an organization becomes a client
+             * @enum {string}
+             */
+            prospectingStatus: "neverContacted" | "contacted" | "inConversation";
+            /**
+             * @description How warm the relation is with the contact, on the reader's clock, never entered: hot while an open opportunity names them as its interlocutor; then from the last conversation with them (a call, a meeting or a video call done, or a message received): warm under 15 days, mild up to 1 month, cool up to 3 months, cold beyond; none without a conversation
+             * @enum {string}
+             */
+            temperature: "hot" | "warm" | "mild" | "cool" | "cold" | "none";
+            toAttach?: components["schemas"]["ToAttachResource"];
+        };
+        OrganizationOfContactLinksResource: {
+            self: components["schemas"]["LinkResource"];
         };
         OrganizationOfContactResource: {
             id: string;
             name: string;
-            organization: components["schemas"]["LinkResource"];
+            /** @description Its logo, to recognize it at a glance. None when it has no logo */
+            logo?: components["schemas"]["ImageResource"] | (never | null);
+            /** @description Its postal code, which tells its school holiday zone. None when its address has none */
+            postalCode?: string | null;
+            city?: string | null;
+            country?: string | null;
+            _links: components["schemas"]["OrganizationOfContactLinksResource"];
+        };
+        InheritedTagResource: {
+            /**
+             * @description Written with its `#`
+             * @example #ESN
+             */
+            name: string;
+            /** @description The organizations it comes from, sorted by id */
+            from: string[];
+            /** @description Set by where those organizations are: their big city, department or region */
+            geographic: boolean;
+        };
+        TagsOfContactResource: {
+            /** @description Put on the contact by hand */
+            own: string[];
+            /** @description Put by hand on the organizations that name the contact, or set by where they are, without the contact's own tags */
+            inherited: components["schemas"]["InheritedTagResource"][];
+            /** @description Set from how the contact is reached: #EMAIL, #PHONE, #SMS for a mobile, #LINKEDIN */
+            automatic: string[];
+            /** @description No organization names the contact yet: no campaign keeps them until a member attaches them */
+            toAttach: boolean;
+        };
+        HolderResource: {
+            name: components["schemas"]["PersonNameResource"];
+            /** @description Their email, which names them while their profile has no name */
+            email?: string | null;
+        };
+        ContactInListLinksResource: {
+            self: components["schemas"]["LinkResource"];
         };
         ContactInListResource: {
             id: string;
             name: components["schemas"]["PersonNameResource"];
+            /**
+             * @description How to address the contact, x when unknown. It is read unmasked, like their name
+             * @enum {string}
+             */
+            title: "ms" | "mr" | "x";
             jobTitle?: string | null;
-            contactDetails: components["schemas"]["ContactDetailsResource"];
+            contactDetails: components["schemas"]["PersonContactDetailsResource"];
             masked: boolean;
+            /** @description The contact's picture. It is personal data: a reader without the right to read it unmasked gets none */
+            picture?: components["schemas"]["ImageResource"] | (never | null);
             organizations: components["schemas"]["OrganizationOfContactResource"][];
-            contact: components["schemas"]["LinkResource"];
+            tags: components["schemas"]["TagsOfContactResource"];
+            /** @description The colleague who holds the contact until they attach them to an organization. Only they deal with the contact until then (ADR 0146). None for an attached contact, or one the reader holds */
+            heldBy?: components["schemas"]["HolderResource"] | (never | null);
+            /** @description The latest exchange with the contact marked done or missed. A past exchange that nobody marked does not count */
+            lastExchange?: components["schemas"]["FollowUpExchangeResource"] | (never | null);
+            /**
+             * @description Where my account stands with the contact, deduced from all the exchanges with them, whatever their organization, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that they sent or that was spoken (a call, a meeting, a video call). Only an organization becomes a client
+             * @enum {string}
+             */
+            prospectingStatus: "neverContacted" | "contacted" | "inConversation";
+            /**
+             * @description How warm the relation is with the contact, on the reader's clock, never entered: hot while an open opportunity names them as its interlocutor; then from the last conversation with them (a call, a meeting or a video call done, or a message received): warm under 15 days, mild up to 1 month, cool up to 3 months, cold beyond; none without a conversation
+             * @enum {string}
+             */
+            temperature: "hot" | "warm" | "mild" | "cool" | "cold" | "none";
+            _links: components["schemas"]["ContactInListLinksResource"];
+        };
+        TemplatedLinkResource: {
+            href: string;
+            method: string;
+            /** @enum {boolean} */
+            templated: true;
         };
         ContactListLinksResource: {
             self: components["schemas"]["LinkResource"];
             search?: components["schemas"]["LinkResource"];
+            collect?: components["schemas"]["LinkResource"];
+            recognizeCaller?: components["schemas"]["TemplatedLinkResource"];
             next?: components["schemas"]["LinkResource"];
+            searchByTags?: components["schemas"]["LinkResource"];
         };
         ContactListResource: {
             items: components["schemas"]["ContactInListResource"][];
             _links: components["schemas"]["ContactListLinksResource"];
         };
+        InterlocutorResource: {
+            /** @enum {string} */
+            kind: "organization" | "person";
+            id: string;
+            /** @description Its name. A person who is no longer known has none */
+            name?: string | null;
+            /**
+             * @description Whether the person is still a contact of the organization, removed from it, or forgotten. The organization itself has none
+             * @default null
+             * @enum {string|null}
+             */
+            presence: "present" | "removed" | "forgotten" | null;
+        };
+        OrganizationExchangeResource: {
+            exchange: components["schemas"]["ExchangeResource"];
+            interlocutor: components["schemas"]["InterlocutorResource"];
+        };
+        OrganizationTimelineResource: {
+            items: components["schemas"]["OrganizationExchangeResource"][];
+            /** @description How many of the organization's exchanges are to redact because their contact was forgotten */
+            toRedact: number;
+            _links: components["schemas"]["TimelineLinksResource"];
+        };
+        CallerResource: {
+            organizations: components["schemas"]["OrganizationResource"][];
+            contacts: components["schemas"]["ContactInListResource"][];
+        };
+        TaggedContactListLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            next?: components["schemas"]["LinkResource"];
+        };
+        TaggedContactListResource: {
+            items: components["schemas"]["ContactInListResource"][];
+            /**
+             * @description How many contacts carry every chosen tag, across all the slices
+             * @example 12
+             */
+            found: number;
+            _links: components["schemas"]["TaggedContactListLinksResource"];
+        };
+        DayExchangeResource: {
+            exchange: components["schemas"]["ExchangeResource"];
+            interlocutor: components["schemas"]["InterlocutorResource"];
+            /** @description The organization of the contact the exchange is kept for. An exchange with the organization itself has none, and so does a contact who is no longer part of it */
+            organization?: components["schemas"]["OrganizationOfContactResource"] | (never | null);
+        };
+        AuthorResource: {
+            name: components["schemas"]["PersonNameResource"];
+            /** @description Their email, which names them while their profile has no name */
+            email?: string | null;
+        };
+        ToDoContactResource: {
+            id: string;
+            name: components["schemas"]["PersonNameResource"];
+        };
+        ToDoLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            revise?: components["schemas"]["LinkResource"];
+            tickOff?: components["schemas"]["LinkResource"];
+            untick?: components["schemas"]["LinkResource"];
+            erase?: components["schemas"]["LinkResource"];
+        };
+        ToDoResource: {
+            id: string;
+            text: string;
+            /**
+             * Format: date
+             * @description The day it is due, `Y-m-d`
+             */
+            dueOn: string;
+            /**
+             * @description The hour of that day, `H:i`, when given
+             * @example 08:30
+             */
+            dueAt?: string | null;
+            /**
+             * Format: date-time
+             * @description When it was ticked off. None while it is still to do
+             */
+            doneAt?: string | null;
+            heldBy: components["schemas"]["AuthorResource"];
+            /** @description Its contact. None for a to-do for the organization itself */
+            contact?: components["schemas"]["ToDoContactResource"] | (never | null);
+            _links: components["schemas"]["ToDoLinksResource"];
+        };
+        CalendarMonthResource: {
+            /**
+             * @description The month, on the reader's clock
+             * @example 2026-11
+             */
+            month: string;
+            /** @description The member's exchanges in the month, in any status except cancelled */
+            exchanges: number;
+            /** @description Those of them still to come on the reader's clock */
+            upcoming: number;
+        };
+        CalendarLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            searchContacts?: components["schemas"]["LinkResource"];
+        };
+        CalendarResource: {
+            items: components["schemas"]["DayExchangeResource"][];
+            /** @description The member's to-dos due on a day of the period, done or not, ordered by their due date as written. A day without an hour comes before that day's hours. There are none without the right to manage personal data */
+            toDos: components["schemas"]["ToDoResource"][];
+            /** @description The ids of the exchanges and to-dos that are late when read, on the reader's clock. A planned exchange is late when its slot has ended. A to-do is late when it is not done and its hour, or day, has passed */
+            late: string[];
+            /** @description The month the period holds whole, from its first day to its last, summed up. A month view's grid and an agenda's month hold one. A week or a day holds none */
+            month?: components["schemas"]["CalendarMonthResource"] | (never | null);
+            _links: components["schemas"]["CalendarLinksResource"];
+        };
+        ToDoToProcessResource: {
+            toDo: components["schemas"]["ToDoResource"];
+            /** @description The days since its due day, on the reader's clock. A to-do due today has 0 */
+            daysOverdue: number;
+        };
+        ContactToAttachLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            proposedOrganization?: components["schemas"]["LinkResource"];
+        };
+        ContactToAttachResource: {
+            id: string;
+            name: components["schemas"]["PersonNameResource"];
+            /** @description Their email as the member reads it, masked without the right to manage personal data */
+            email?: string | null;
+            /**
+             * Format: date-time
+             * @description Their last meeting with the member, past or to come
+             */
+            lastMeetingAt: string;
+            /**
+             * Format: date-time
+             * @description The moment from which they are erased if nobody attaches them: the start of the 30th day after their last meeting, on that meeting's clock
+             */
+            erasableFrom: string;
+            _links: components["schemas"]["ContactToAttachLinksResource"];
+        };
+        ExchangesToProcessLinksResource: {
+            self: components["schemas"]["LinkResource"];
+        };
+        ExchangesToProcessResource: {
+            items: components["schemas"]["DayExchangeResource"][];
+            /** @description The open to-dos due on the day of the reading, on the reader's clock, or on the days before, the most overdue first. There are none without the right to manage personal data */
+            toDos: components["schemas"]["ToDoToProcessResource"][];
+            /** @description The contacts the member met who wait for the member to attach them to an organization. The first to be erased comes first (ADR 0146) */
+            contactsToAttach: components["schemas"]["ContactToAttachResource"][];
+            /** @description How many of the account's organizations are to follow up after 14 quiet days, as `GET /api/me/organizations-to-follow-up` lists them */
+            toFollowUp: number;
+            /** @description How many of the account's open opportunities sleep after 14 days without activity, as `GET /api/me/sleeping-opportunities` lists them */
+            sleepingOpportunities: number;
+            _links: components["schemas"]["ExchangesToProcessLinksResource"];
+        };
+        MyDayLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            searchContacts?: components["schemas"]["LinkResource"];
+        };
+        MyDayResource: {
+            today: components["schemas"]["DayExchangeResource"][];
+            next: components["schemas"]["DayExchangeResource"][];
+            upcoming: number;
+            _links: components["schemas"]["MyDayLinksResource"];
+        };
         OrganizationsOfContactResource: {
             items: components["schemas"]["OrganizationOfContactResource"][];
         };
+        PlannedExchangesResource: {
+            items: components["schemas"]["OrganizationExchangeResource"][];
+        };
+        OrganizationProposedResource: {
+            id: string;
+            name: string;
+            _links: components["schemas"]["OrganizationSummaryLinksResource"];
+        };
+        ProposedOrganizationResource: {
+            /** @description The account's organization whose email has the same domain as the contact's. There is none for a public mailbox, or for a domain no organization has */
+            organization?: components["schemas"]["OrganizationProposedResource"] | (never | null);
+        };
+        StampResource: {
+            /** Format: date-time */
+            at: string;
+            by: components["schemas"]["AuthorResource"];
+        };
+        AttachmentLinksResource: {
+            download: components["schemas"]["LinkResource"];
+            removeAttachment?: components["schemas"]["LinkResource"];
+        };
+        AttachmentResource: {
+            id: string;
+            /** @description Its name as it was sent */
+            name: string;
+            /** @description In bytes */
+            size: number;
+            mediaType: string;
+            /** @description Once the exchange's contact is forgotten, the file may hold their personal data. Removing it redacts it */
+            toRedact: boolean;
+            _links: components["schemas"]["AttachmentLinksResource"];
+        };
+        ExchangeOpportunityLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            link?: components["schemas"]["LinkResource"];
+            unlink?: components["schemas"]["LinkResource"];
+        };
+        ExchangeOpportunityResource: {
+            id: string;
+            name: string;
+            /**
+             * @description How it was closed; null while it is open
+             * @enum {string|null}
+             */
+            outcome?: "won" | "lost" | null;
+            /** @description Its timeline shows the exchange */
+            linked: boolean;
+            _links: components["schemas"]["ExchangeOpportunityLinksResource"];
+        };
+        ExchangeDetailLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            interlocutor?: components["schemas"]["LinkResource"];
+            correctExchange?: components["schemas"]["LinkResource"];
+            correctText?: components["schemas"]["LinkResource"];
+            correctVenue?: components["schemas"]["LinkResource"];
+            redact?: components["schemas"]["LinkResource"];
+            eraseExchange?: components["schemas"]["LinkResource"];
+            attachFile?: components["schemas"]["LinkResource"];
+            markDone?: components["schemas"]["LinkResource"];
+            markMissed?: components["schemas"]["LinkResource"];
+            move?: components["schemas"]["LinkResource"];
+            moveBack?: components["schemas"]["LinkResource"];
+            cancel?: components["schemas"]["LinkResource"];
+            campaign?: components["schemas"]["LinkResource"];
+            openInMailbox?: components["schemas"]["LinkResource"];
+            openOpportunity?: components["schemas"]["LinkResource"];
+        };
+        ExchangeDetailResource: {
+            id: string;
+            interlocutor: components["schemas"]["InterlocutorResource"];
+            /** @enum {string} */
+            channel: "call" | "sms" | "email" | "linkedIn" | "malt" | "meeting" | "videoCall" | "other";
+            /**
+             * @description inbound: the contact or the organization reached out. outbound: the account reached out
+             * @enum {string}
+             */
+            direction: "inbound" | "outbound";
+            /**
+             * Format: date-time
+             * @description When it happened, or when it is to happen once planned
+             */
+            occurredAt: string;
+            /**
+             * @description planned: still to come; done: it happened; missed: the contact did not come or did not answer; cancelled: called off before it happened
+             * @enum {string}
+             */
+            status: "planned" | "done" | "missed" | "cancelled";
+            /**
+             * @description Who called it off once cancelled, when known
+             * @enum {string|null}
+             */
+            canceller?: "prospector" | "contact" | null;
+            /** @description How long it lasts, once planned */
+            durationInMinutes?: number | null;
+            text?: string | null;
+            /** @description Where a meeting is held, written freely. Null for any other channel */
+            place?: string | null;
+            /** @description The web address to join a video call. Null for any other channel, or until it is known */
+            link?: string | null;
+            /** @description A video call without a link waits for the link that its holder's calendar creates. Read it again until the link comes */
+            linkAwaited: boolean;
+            /** @description The number to call the interlocutor at: the contact's number read in clear, or the organization's own. None when unknown or masked */
+            phoneNumber?: string | null;
+            /** @description Its text may hold personal data. It is flagged to a prospector who reads it without the right to manage personal data */
+            textFlagged: boolean;
+            /** @description Once its contact is forgotten, its text may still hold their personal data, until it is declared redacted */
+            textToRedact: boolean;
+            /** @description Once its contact is forgotten, its text or its files may still hold their personal data */
+            toRedact: boolean;
+            /** @description The organizations it is kept for: those the contact was part of when it was logged, or the organization itself */
+            organizationIds: string[];
+            noted: components["schemas"]["StampResource"];
+            /** @description The last correction. Null while it is as it was logged */
+            corrected?: components["schemas"]["StampResource"] | (never | null);
+            /** @description Who declared it redacted, and when. Null while it is not redacted */
+            redacted?: components["schemas"]["StampResource"] | (never | null);
+            /** @description The files attached to it, in the order they were attached */
+            attachments: components["schemas"]["AttachmentResource"][];
+            /** @description How many attached files are hidden from a prospector who reads it without the right to manage personal data */
+            hiddenAttachments: number;
+            /** @description The campaign it was logged in. None for an exchange outside any campaign */
+            campaign?: components["schemas"]["CampaignOfExchangeResource"] | (never | null);
+            /** @description Its contact booked it through its holder's public link. The holder planned nothing themselves (ADR 0164) */
+            bookedByLink: boolean;
+            /**
+             * @description The provider of the mailbox it was imported from: google for Gmail. Null for a logged exchange (ADR 0174)
+             * @enum {string|null}
+             */
+            importedFrom?: "google" | null;
+            /** @description An AI created it, acting as its member through the MCP server, never named */
+            createdByAnAI: boolean;
+            /** @description The record's revision as read. Send it back with a change to what was read: if the record changed since, the change is refused (409 changedMeanwhile). */
+            revision: number;
+            /** @description The opportunities of the organizations it is kept for, open or closed, and whether each one's timeline shows it */
+            opportunities: components["schemas"]["ExchangeOpportunityResource"][];
+            _links: components["schemas"]["ExchangeDetailLinksResource"];
+        };
+        AttachmentDownloadResource: {
+            name: string;
+            /** @description Signed for one minute. Open it at once and never keep it */
+            url: string;
+        };
+        UploadResource: {
+            /** @description The name the file is attached under once it is sent */
+            upload: string;
+            url: string;
+            fields: {
+                [key: string]: string;
+            };
+            /** @description The largest file the form accepts, in bytes */
+            heaviest: number;
+        };
         SignInLinksResource: {
             self: components["schemas"]["LinkResource"];
-            changeMyLoginEmail: components["schemas"]["LinkResource"];
-            changeMyPassword: components["schemas"]["LinkResource"];
+            requestMyEmailChange?: components["schemas"]["LinkResource"];
+            confirmMyEmailChange?: components["schemas"]["LinkResource"];
+            changeMyLoginEmail?: components["schemas"]["LinkResource"];
+            setMyPassword?: components["schemas"]["LinkResource"];
+            turnMyAuthenticatorAppOff?: components["schemas"]["LinkResource"];
+            signMeOutEverywhere?: components["schemas"]["LinkResource"];
         };
         SignInResource: {
             loginEmail: string;
+            authenticatorAppIsOn: boolean;
             _links: components["schemas"]["SignInLinksResource"];
+        };
+        FoundMemberLinksResource: {
+            self: components["schemas"]["LinkResource"];
+        };
+        FoundMemberResource: {
+            id: string;
+            _links: components["schemas"]["FoundMemberLinksResource"];
         };
         UserPoolResource: {
             region: string;
             userPoolId: string;
             clientId: string;
             endpoint?: string | null;
+        };
+        SignedUpOrganizationResource: {
+            corporateName?: string | null;
+            form?: string | null;
+        };
+        SignUpReviewLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            accept?: components["schemas"]["LinkResource"];
+            attach?: components["schemas"]["LinkResource"];
+            refuse?: components["schemas"]["LinkResource"];
+            freeze?: components["schemas"]["LinkResource"];
+        };
+        SignUpReviewResource: {
+            /** Format: uuid */
+            id: string;
+            organization: components["schemas"]["SignedUpOrganizationResource"];
+            /**
+             * Format: email
+             * @description The email the person signed up with, null when the user pool no longer knows them
+             */
+            email?: string | null;
+            /** @enum {string} */
+            status: "awaitingConfirmation" | "awaitingValidation" | "frozen" | "refused" | "accepted";
+            /** @description How many times the person signed up, the first one included */
+            attempts: number;
+            /** Format: date-time */
+            signedUpAt: string;
+            /** Format: date-time */
+            modifiedAt: string;
+            _links: components["schemas"]["SignUpReviewLinksResource"];
+        };
+        SignUpReviewListLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            next?: components["schemas"]["LinkResource"];
+        };
+        SignUpReviewListResource: {
+            items: components["schemas"]["SignUpReviewResource"][];
+            _links: components["schemas"]["SignUpReviewListLinksResource"];
+        };
+        SignUpResource: {
+            /** Format: uuid */
+            id: string;
+        };
+        SignUpCountLinksResource: {
+            self: components["schemas"]["LinkResource"];
+        };
+        SignUpCountResource: {
+            count: number;
+            _links: components["schemas"]["SignUpCountLinksResource"];
+        };
+        ListedAccountResource: {
+            id: string;
+            corporateName?: string | null;
+        };
+        AccountListLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            next?: components["schemas"]["LinkResource"];
+        };
+        AccountListResource: {
+            items: components["schemas"]["ListedAccountResource"][];
+            _links: components["schemas"]["AccountListLinksResource"];
+        };
+        ToDoListLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            noteToDo?: components["schemas"]["LinkResource"];
+        };
+        ToDoListResource: {
+            toDos: components["schemas"]["ToDoResource"][];
+            _links: components["schemas"]["ToDoListLinksResource"];
+        };
+        AuthorizationResource: {
+            /** Format: uri */
+            address: string;
+        };
+        ConnectionLinksResource: {
+            disconnect: components["schemas"]["LinkResource"];
+            reconnect?: components["schemas"]["LinkResource"];
+            retryFailed?: components["schemas"]["LinkResource"];
+            importGmail?: components["schemas"]["LinkResource"];
+            stopGmailImport?: components["schemas"]["LinkResource"];
+        };
+        ConnectionResource: {
+            /** @enum {string} */
+            provider: "google";
+            /** @enum {string} */
+            state: "connected" | "toReconnect";
+            /**
+             * Format: email
+             * @description The account connected at the provider
+             */
+            account: string;
+            /** Format: date-time */
+            connectedAt: string;
+            /** @description My upcoming exchanges in my calendar at the provider */
+            synced: number;
+            /** @description My upcoming exchanges that the provider refused */
+            failed: number;
+            /**
+             * @description My Gmail e-mail import's state: off, active, or to reconnect once Google refused to renew it (ADR 0154)
+             * @enum {string}
+             */
+            gmailImport: "off" | "active" | "toReconnect";
+            /**
+             * Format: date-time
+             * @description When my mailbox last notified Prospecter of a change. None while the import is off
+             */
+            lastGmailNotificationAt?: string | null;
+            _links: components["schemas"]["ConnectionLinksResource"];
+        };
+        ConnectionsLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            check: components["schemas"]["LinkResource"];
+            connectGoogle?: components["schemas"]["LinkResource"];
+            googleClient?: components["schemas"]["LinkResource"];
+        };
+        ConnectionsResource: {
+            connections: components["schemas"]["ConnectionResource"][];
+            _links: components["schemas"]["ConnectionsLinksResource"];
+        };
+        GoogleClientLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            configure: components["schemas"]["LinkResource"];
+            remove?: components["schemas"]["LinkResource"];
+            configureGmailNotifications?: components["schemas"]["LinkResource"];
+            removeGmailNotifications?: components["schemas"]["LinkResource"];
+        };
+        GmailNotificationsResource: {
+            /** @description The topic's full name: projects/<project>/topics/<topic> */
+            topic: string;
+            /** Format: email */
+            pushAccount: string;
+        };
+        GoogleClientResource: {
+            /** @description The client's id at Google. None while the account has no client */
+            clientId?: string | null;
+            /** @description Whether its secret is set. The secret is never returned */
+            secretSet: boolean;
+            /**
+             * Format: uri
+             * @description The redirect URI to declare in the client at Google
+             */
+            redirectUri: string;
+            /**
+             * Format: uri
+             * @description The endpoint that the account's Google subscription pushes Gmail notifications to. It is also the tokens' audience
+             */
+            gmailNotificationEndpoint: string;
+            _links: components["schemas"]["GoogleClientLinksResource"];
+            gmailNotifications?: components["schemas"]["GmailNotificationsResource"];
+        };
+        SyncResource: {
+            /** @enum {string} */
+            provider: "google";
+            /** @enum {string} */
+            state: "pending" | "synced" | "failed";
+            /**
+             * Format: date-time
+             * @description Since when the push has this state. None for an exchange never pushed
+             * @default null
+             */
+            at: string | null;
+            /**
+             * @description Why: the provider refused the push (`calendarRefusedThePush`), or my connection is to reconnect (`toReconnect`)
+             * @default null
+             * @enum {string|null}
+             */
+            reason: "calendarRefusedThePush" | "toReconnect" | null;
+        };
+        ExchangeSyncLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            retry?: components["schemas"]["LinkResource"];
+        };
+        ExchangeSyncResource: {
+            sync?: components["schemas"]["SyncResource"] | (never | null);
+            _links: components["schemas"]["ExchangeSyncLinksResource"];
+        };
+        TagLinksResource: {
+            takeOff: components["schemas"]["LinkResource"];
+        };
+        TagResource: {
+            /**
+             * @description Written with its `#`
+             * @example #ESN
+             */
+            name: string;
+            _links: components["schemas"]["TagLinksResource"];
+        };
+        TagsLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            tag: components["schemas"]["LinkResource"];
+        };
+        ContactTagsResource: {
+            /** @description Put on the contact by hand */
+            tags: components["schemas"]["TagResource"][];
+            /** @description Put by hand on the organizations that name the contact, without the contact's own tags */
+            inherited: components["schemas"]["InheritedTagResource"][];
+            /** @description Set from how the contact is reached: #EMAIL, #PHONE, #SMS for a mobile, #LINKEDIN */
+            automatic: string[];
+            _links: components["schemas"]["TagsLinksResource"];
+        };
+        TagsResource: {
+            tags: components["schemas"]["TagResource"][];
+            /** @description Set from where the organization is: the surrounding big city, its department and its region, in that order */
+            automatic: string[];
+            _links: components["schemas"]["TagsLinksResource"];
+        };
+        TagFamilyResource: {
+            /** @enum {string} */
+            family: "organizationType" | "relationship" | "technology";
+            /**
+             * @description In the order proposed
+             * @example [
+             *       "#APPORTEUR",
+             *       "#ESN"
+             *     ]
+             */
+            tags: string[];
+        };
+        SuggestedTagsResource: {
+            families: components["schemas"]["TagFamilyResource"][];
+            /**
+             * @description The tags that its organizations and contacts carry and that are not predefined, sorted by name
+             * @example [
+             *       "#SALON_2026"
+             *     ]
+             */
+            own: string[];
+            /**
+             * @description The tags that Prospecter sets, to search the contacts by and never put by hand: the tags for how a contact is reached, those of a contact's prospecting status, then the geographic tags its organizations carry, sorted by name
+             * @example [
+             *       "#EMAIL",
+             *       "#PHONE",
+             *       "#SMS",
+             *       "#LINKEDIN",
+             *       "#NEVER_CONTACTED",
+             *       "#CONTACTED",
+             *       "#IN_CONVERSATION",
+             *       "#67",
+             *       "#GRAND_EST",
+             *       "#STRASBOURG"
+             *     ]
+             */
+            automatic: string[];
+            /**
+             * @description The geographic tags its organizations carry, sorted by name, to search the organizations by
+             * @example [
+             *       "#67",
+             *       "#GRAND_EST",
+             *       "#STRASBOURG"
+             *     ]
+             */
+            geographic: string[];
+            /**
+             * @description The tags that Prospecter sets, to search the organizations by and never put by hand: those of their prospecting status, then the geographic tags they carry, sorted by name
+             * @example [
+             *       "#NEVER_CONTACTED",
+             *       "#CONTACTED",
+             *       "#IN_CONVERSATION",
+             *       "#CUSTOMER",
+             *       "#67",
+             *       "#GRAND_EST",
+             *       "#STRASBOURG"
+             *     ]
+             */
+            ofOrganizations: string[];
+        };
+        RecipientLinksResource: {
+            remove?: components["schemas"]["LinkResource"];
+            noteExchange?: components["schemas"]["LinkResource"];
+            dismiss?: components["schemas"]["LinkResource"];
+            exchange?: components["schemas"]["LinkResource"];
+        };
+        RecipientResource: {
+            /** @description The contact, null once erased. The status is kept */
+            contact?: components["schemas"]["ContactInListResource"] | (never | null);
+            /**
+             * @description To handle, processed by an exchange, dismissed without one, or erased while still to handle
+             * @enum {string}
+             */
+            status: "pending" | "processed" | "dismissed" | "erased";
+            /** @description Processed by a call that did not go through */
+            missed: boolean;
+            /** @description Why they were dismissed, when a reason was given */
+            reason?: string | null;
+            _links: components["schemas"]["RecipientLinksResource"];
+        };
+        RecipientListLinksResource: {
+            self: components["schemas"]["LinkResource"];
+        };
+        RecipientListResource: {
+            items: components["schemas"]["RecipientResource"][];
+            _links: components["schemas"]["RecipientListLinksResource"];
+        };
+        CampaignProgressResource: {
+            /** @description Its recipients processed by an exchange logged for them in the campaign */
+            processed: number;
+            /** @description Its recipients dismissed without an exchange */
+            dismissed: number;
+        };
+        CampaignLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            revise?: components["schemas"]["LinkResource"];
+            discard?: components["schemas"]["LinkResource"];
+            freeze?: components["schemas"]["LinkResource"];
+            addRecipient?: components["schemas"]["LinkResource"];
+            addRecipientsByTags?: components["schemas"]["LinkResource"];
+            start?: components["schemas"]["LinkResource"];
+            stop?: components["schemas"]["LinkResource"];
+            setDailyCap?: components["schemas"]["LinkResource"];
+            target?: components["schemas"]["LinkResource"];
+            recipients?: components["schemas"]["LinkResource"];
+        };
+        CampaignResource: {
+            id: string;
+            name: string;
+            /** @enum {string} */
+            channel: "email" | "call" | "sms" | "linkedIn";
+            /** @description The chosen tags */
+            tags: string[];
+            /** @description The tags a targeted contact carries: the chosen tags and the channel's tag */
+            targetedTags: string[];
+            /** @description The message as written, its variables not replaced. The campaign list names them (`messageVariables`) */
+            message: string;
+            /** @description An e-mail's subject */
+            subject?: string | null;
+            /**
+             * @description How an AI running the campaign treats the message for each person: it sends it as rendered, or adapts it to them and keeps its idea
+             * @enum {string}
+             */
+            messageMode: "asIs" | "adapted";
+            /** @enum {string} */
+            status: "draft" | "frozen" | "started" | "stopped" | "ended";
+            author: components["schemas"]["AuthorResource"];
+            progress: components["schemas"]["CampaignProgressResource"];
+            /** @description How many contacts it targets: a draft counts what its search finds now, and a frozen campaign counts its recipients */
+            targeted: number;
+            /**
+             * Format: date-time
+             * @description When it was started, null before
+             */
+            startedAt?: string | null;
+            /**
+             * Format: date-time
+             * @description When it was stopped, null before
+             */
+            stoppedAt?: string | null;
+            /**
+             * Format: date-time
+             * @description When it ended because nobody was left to handle, null before
+             */
+            endedAt?: string | null;
+            /** @description The most recipients processed in a day. It is a guard: an AI stops at it, and the member may go beyond it. Null without a cap */
+            dailyCap?: number | null;
+            /** @description Its recipients processed today on the reader's clock, when the campaign is read alone; null in a list */
+            processedToday?: number | null;
+            _links: components["schemas"]["CampaignLinksResource"];
+        };
+        CampaignListLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            prepare: components["schemas"]["LinkResource"];
+        };
+        CampaignListResource: {
+            items: components["schemas"]["CampaignResource"][];
+            /** @description The names of the variables a campaign's message can hold. Each one goes between braces in the message: `{firstName}` */
+            messageVariables: string[];
+            _links: components["schemas"]["CampaignListLinksResource"];
+        };
+        CampaignMessageResource: {
+            /** @description An e-mail's subject */
+            subject?: string | null;
+            text: string;
+        };
+        DealPartyResource: {
+            id: string;
+            /** @description Its name in Prospecting now. Null once the account no longer prospects it, which the screens show as « Entreprise qui n'est plus suivie » */
+            name?: string | null;
+        };
+        OpportunityInterlocutorResource: {
+            id: string;
+            name: components["schemas"]["PersonNameResource"];
+        };
+        StageEntryResource: {
+            /** @enum {string} */
+            stage: "discovery" | "qualification" | "proposal" | "clientInterviews" | "negotiation";
+            /** Format: date-time */
+            enteredAt: string;
+        };
+        LinkedExchangeLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            unlink?: components["schemas"]["LinkResource"];
+        };
+        LinkedExchangeResource: {
+            id: string;
+            _links: components["schemas"]["LinkedExchangeLinksResource"];
+        };
+        OpportunityLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            organization: components["schemas"]["LinkResource"];
+            endClient?: components["schemas"]["LinkResource"];
+            interlocutor?: components["schemas"]["LinkResource"];
+            openedFrom?: components["schemas"]["LinkResource"];
+            move?: components["schemas"]["LinkResource"];
+            win?: components["schemas"]["LinkResource"];
+            lose?: components["schemas"]["LinkResource"];
+            revise?: components["schemas"]["LinkResource"];
+            erase?: components["schemas"]["LinkResource"];
+        };
+        OpportunityResource: {
+            id: string;
+            name: string;
+            organization: components["schemas"]["DealPartyResource"];
+            /** @description The end client, when an IT services company brings the deal */
+            endClient?: components["schemas"]["DealPartyResource"] | (never | null);
+            /** @description The contact it deals with, a contact of its organization */
+            interlocutor?: components["schemas"]["OpportunityInterlocutorResource"] | (never | null);
+            /**
+             * @description The stage it reached
+             * @enum {string}
+             */
+            stage: "discovery" | "qualification" | "proposal" | "clientInterviews" | "negotiation";
+            /** @description The daily rate, in euro cents */
+            dailyRate?: number | null;
+            /**
+             * Format: date
+             * @description The day it would start, `Y-m-d`
+             */
+            startsOn?: string | null;
+            /** @description How many days it would last */
+            days?: number | null;
+            /** @description The daily rate times the days, in euro cents; null without either */
+            estimatedAmount?: number | null;
+            /** @description What the member wrote to keep its context */
+            notes?: string | null;
+            /** @description Each stage it entered, in order, and when */
+            timeline: components["schemas"]["StageEntryResource"][];
+            /**
+             * @description How it was closed; null while it is open
+             * @enum {string|null}
+             */
+            outcome?: "won" | "lost" | null;
+            /**
+             * @description Why it was lost
+             * @enum {string|null}
+             */
+            lossReason?: "price" | "timing" | "anotherCandidateChosen" | "projectAbandoned" | "other" | null;
+            /** @description What the member said when losing it */
+            lossComment?: string | null;
+            /**
+             * Format: date-time
+             * @description When it was won or lost
+             */
+            closedAt?: string | null;
+            /** @description The exchange it was opened from, which is linked to it */
+            openedFrom?: string | null;
+            /** @description The exchanges its timeline shows, in the order they were linked */
+            exchanges: components["schemas"]["LinkedExchangeResource"][];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            modifiedAt: string;
+            _links: components["schemas"]["OpportunityLinksResource"];
+        };
+        ListedOpportunityResource: {
+            opportunity: components["schemas"]["OpportunityResource"];
+            /** @description The IT services company that brings it, when the listed organization is its end client */
+            via?: components["schemas"]["DealPartyResource"] | (never | null);
+        };
+        OpportunityListLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            openOpportunity: components["schemas"]["LinkResource"];
+        };
+        OpportunityListResource: {
+            items: components["schemas"]["ListedOpportunityResource"][];
+            _links: components["schemas"]["OpportunityListLinksResource"];
+        };
+        OpportunityHistoryLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            next?: components["schemas"]["LinkResource"];
+        };
+        OpportunityHistoryResource: {
+            items: components["schemas"]["OpportunityResource"][];
+            _links: components["schemas"]["OpportunityHistoryLinksResource"];
+        };
+        PipelineOpportunityLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            move?: components["schemas"]["LinkResource"];
+            win?: components["schemas"]["LinkResource"];
+            lose?: components["schemas"]["LinkResource"];
+        };
+        PipelineOpportunityResource: {
+            id: string;
+            name: string;
+            organization: components["schemas"]["DealPartyResource"];
+            interlocutor?: components["schemas"]["OpportunityInterlocutorResource"] | (never | null);
+            /** @description The daily rate, in euro cents */
+            dailyRate?: number | null;
+            /** @description The daily rate times the days, in euro cents */
+            estimatedAmount?: number | null;
+            /** @description The days since it entered its stage, on the reader's calendar */
+            daysInStage: number;
+            /** @description The days since its last activity, on the reader's calendar, once it sleeps: more than 14 days without a move, a revision or a linked exchange, and no linked exchange to come. Null while it is awake */
+            daysAsleep?: number | null;
+            _links: components["schemas"]["PipelineOpportunityLinksResource"];
+        };
+        PipelineStageLinksResource: {
+            next?: components["schemas"]["LinkResource"];
+        };
+        PipelineStageResource: {
+            /** @enum {string} */
+            stage: "discovery" | "qualification" | "proposal" | "clientInterviews" | "negotiation";
+            /** @description How many open opportunities it holds */
+            count: number;
+            /** @description The sum of their estimated amounts, in euro cents */
+            estimatedAmount: number;
+            opportunities: components["schemas"]["PipelineOpportunityResource"][];
+            _links: components["schemas"]["PipelineStageLinksResource"];
+        };
+        PipelineLinksResource: {
+            self: components["schemas"]["LinkResource"];
+        };
+        PipelineResource: {
+            /** @description The five stages, in order */
+            stages: components["schemas"]["PipelineStageResource"][];
+            _links: components["schemas"]["PipelineLinksResource"];
+        };
+        SleepingOpportunityLinksResource: {
+            self: components["schemas"]["LinkResource"];
+        };
+        SleepingOpportunityResource: {
+            id: string;
+            name: string;
+            organization: components["schemas"]["DealPartyResource"];
+            /**
+             * @description The stage it reached
+             * @enum {string}
+             */
+            stage: "discovery" | "qualification" | "proposal" | "clientInterviews" | "negotiation";
+            /** @description The days since its last activity, on the reader's calendar: its opening, a move, a revision, or a linked exchange */
+            daysAsleep: number;
+            _links: components["schemas"]["SleepingOpportunityLinksResource"];
+        };
+        SleepingOpportunitiesLinksResource: {
+            self: components["schemas"]["LinkResource"];
+        };
+        SleepingOpportunitiesResource: {
+            /** @description The days without activity after which an open opportunity sleeps */
+            asleepAfterDays: number;
+            items: components["schemas"]["SleepingOpportunityResource"][];
+            _links: components["schemas"]["SleepingOpportunitiesLinksResource"];
+        };
+        InactivePeriodLinksResource: {
+            remove: components["schemas"]["LinkResource"];
+        };
+        InactivePeriodResource: {
+            id: string;
+            /**
+             * Format: date
+             * @example 2026-12-21
+             */
+            firstDay: string;
+            /**
+             * Format: date
+             * @example 2027-01-04
+             */
+            lastDay: string;
+            _links: components["schemas"]["InactivePeriodLinksResource"];
+        };
+        BookingPageLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            setWindows: components["schemas"]["LinkResource"];
+            addInactivePeriod: components["schemas"]["LinkResource"];
+            offerChannels: components["schemas"]["LinkResource"];
+            chooseSlotDuration: components["schemas"]["LinkResource"];
+            open?: components["schemas"]["LinkResource"];
+            close?: components["schemas"]["LinkResource"];
+            changeLink?: components["schemas"]["LinkResource"];
+        };
+        BookingPageResource: {
+            /** @description Whether the page's public link offers slots */
+            open: boolean;
+            /** @description One a day at most, Monday first */
+            windows: components["schemas"]["WindowResource"][];
+            /**
+             * @description The windows' time zone, by its name in the time zone database. Null until the windows are set
+             * @example Europe/Paris
+             */
+            timeZone?: string | null;
+            /** @description The periods that had not ended before the reading's day, the soonest first */
+            inactivePeriods: components["schemas"]["InactivePeriodResource"][];
+            channels: ("call" | "videoCall")[];
+            /**
+             * @description The public link's code, 22 base-62 characters. Null until the first opening
+             * @example AbCdEfGhIjKlMnOpQrStUv
+             */
+            code?: string | null;
+            /** @description Whether my calendar is connected. The calendar invites the bookers, so the page does not open without it */
+            calendarConnected: boolean;
+            /** @description Whether the page is open but offers nothing, because my calendar is not connected. The members are told so */
+            suspended: boolean;
+            /**
+             * @description How long each slot lasts, in minutes. 15 until I choose
+             * @enum {integer}
+             */
+            slotMinutes: 15 | 30 | 60;
+            _links: components["schemas"]["BookingPageLinksResource"];
+        };
+        BookingResource: {
+            /** @example 2026-11-24T09:00:00+01:00 */
+            slot: string;
+            /** @enum {string} */
+            channel: "call" | "videoCall";
+            /**
+             * @description Where the invitation goes
+             * @example ada@acme.fr
+             */
+            email: string;
+        };
+        PublicHostResource: {
+            firstName?: string | null;
+            lastName?: string | null;
+            picture?: components["schemas"]["ImageResource"] | (never | null);
+            organization?: string | null;
+            organizationLogo?: components["schemas"]["ImageResource"] | (never | null);
+        };
+        PublicBookingPageResource: {
+            /** @description Whether the page offers slots. A closed, changed, unknown or suspended page offers none and says nothing else */
+            open: boolean;
+            /** @description Who the booker meets. Null when the page offers nothing */
+            host?: components["schemas"]["PublicHostResource"] | (never | null);
+            channels: ("call" | "videoCall")[];
+            /**
+             * @description The host's clock, on which the days and the slots are given. Null when the page offers nothing
+             * @example Europe/Paris
+             */
+            timeZone?: string | null;
+            /** @description The 14 days from tomorrow on the host's clock, each with its slots, free or taken. Empty when the page offers nothing */
+            days: {
+                /** Format: date */
+                day: string;
+                slots: {
+                    /** Format: date-time */
+                    start: string;
+                    /** @description Whether the host is busy then. A taken slot is shown but cannot be booked, and nothing says why */
+                    taken: boolean;
+                }[];
+            }[];
+            /**
+             * @description How long each slot lasts, in minutes. Null when the page offers nothing
+             * @enum {integer|null}
+             */
+            slotMinutes?: 15 | 30 | 60 | null;
+        };
+        CandidateResource: {
+            id: string;
+            name: string;
+        };
+        IdentificationResource: {
+            /** @enum {string} */
+            status: "known" | "new" | "toConfirm";
+            candidates: components["schemas"]["CandidateResource"][];
+        };
+        IdentificationsResource: {
+            persons: components["schemas"]["IdentificationResource"][];
+            organizations: components["schemas"]["IdentificationResource"][];
         };
     };
     responses: never;
@@ -762,6 +5498,75 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    patch_api_me_team_change_member_roles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberRolesInput"];
+            };
+        };
+        responses: {
+            /** @description My team, with the member's new roles */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description I am not an administrator of my account (`administratorsOnly`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No member of my account has this id (`unknownMember`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Another role change in my account was written meanwhile (`changedMeanwhile`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description A role the API does not name, no role (`memberWithoutRole`), or the account would have no administrator left (`lastAdministrator`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
     patch_api_me_change_contact_details: {
         parameters: {
             query?: never;
@@ -771,7 +5576,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ContactDetailsInput"];
+                "application/json": components["schemas"]["PersonContactDetailsInput"];
             };
         };
         responses: {
@@ -797,7 +5602,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid contact details or email already used */
@@ -806,7 +5611,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -846,7 +5651,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid name */
@@ -855,7 +5660,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -892,13 +5697,13 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The signed-in user is not a user */
+            /** @description The signed-in member does not administer their account (administratorsOnly) */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid image */
@@ -907,7 +5712,52 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_me_remove_organization_logo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My account, its organization without a logo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in member does not administer their account (administratorsOnly) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description My organization has no logo (no removeMyOrganizationLogo link) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -950,7 +5800,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid image */
@@ -959,7 +5809,477 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_me_platforms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My platforms */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformsResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a user */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_me_change_platforms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlatformsInput"];
+            };
+        };
+        responses: {
+            /** @description My platforms */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformsResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a user */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An address is not a web page's */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_me_reminders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My reminders */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemindersResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a user */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_me_change_reminders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemindersInput"];
+            };
+        };
+        responses: {
+            /** @description My reminders */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemindersResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a user */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Delay not offered */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_me_team_register_member: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberInvitationInput"];
+            };
+        };
+        responses: {
+            /** @description My team, with the member invited */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description I am not an administrator of my account (`administratorsOnly`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description A missing or invalid email, an email that a member already signs in with (`loginEmailTaken`), a role the API does not name, or no role (`memberWithoutRole`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_me_relocate_organization: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressInput"];
+            };
+        };
+        responses: {
+            /** @description My account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a user */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid address */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_me_team_remove_member: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My team, without the member */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description I am not an administrator of my account (`administratorsOnly`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No member of my account has this id, or they are removed already (`unknownMember`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Another role change in my account was written meanwhile (`changedMeanwhile`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description I am the member (`ownRemoval`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    put_api_me_require_two_factor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description I am not an administrator of my account (`administratorsOnly`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_me_stop_requiring_two_factor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description I am not an administrator of my account (`administratorsOnly`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_me_team_reset_second_factor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My team */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description I am not an administrator of my account (`administratorsOnly`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No member of my account has this id, or they are removed (`unknownMember`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The member never turned a second factor on, or it was already reset (`noSecondFactorToReset`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description I am the member: another administrator resets my second factor (`ownSecondFactorReset`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -999,7 +6319,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid identity */
@@ -1008,7 +6328,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -1031,6 +6351,91 @@ export interface operations {
                     "application/json": components["schemas"]["AccountResource"];
                 };
             };
+            /** @description Missing or invalid access token, or a member removed from their account (reason memberRemoved) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The signed-in user is not a user, or a person whose sign-up is refused (reason signUpRefused) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_me_team_member_removal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Their upcoming exchanges and open to-dos, counted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberRemovalResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description I may not remove them: I am no administrator, they are me, or no member of my account has this id (`roleNotAllowed`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_api_me_sales_calendar: {
+        parameters: {
+            query?: {
+                /**
+                 * @description The year
+                 * @example 2026
+                 */
+                year?: number | null;
+                /**
+                 * @description The month, from 1 to 12. Without it, the whole year
+                 * @example 4
+                 */
+                month?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My sales calendar */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesCalendarResource"];
+                };
+            };
             /** @description Missing or invalid access token */
             401: {
                 headers: {
@@ -1044,7 +6449,52 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid period: a missing year, a year outside 2000 to 2100, or a month outside 1 to 12 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_me_team: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My team */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a user */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -1082,16 +6532,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Unknown organization, or one of another account */
+            /** @description The organization is unknown or belongs to another account */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -1133,25 +6583,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Unknown organization or contact, or one of another account */
+            /** @description Unknown organization or contact, or one in another account */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description The person is a contact of the organization already */
+            /** @description The person is already one of the organization's contacts */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid person id */
@@ -1160,7 +6610,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -1176,7 +6626,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The organization without holding */
+            /** @description The organization without its holding */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1198,16 +6648,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Unknown organization, or one that is neither mine nor prospected by mine */
+            /** @description Unknown organization, or one that my account neither owns nor prospects */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The organization has no holding (no detachFromHolding link) */
@@ -1216,7 +6666,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -1236,7 +6686,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The organization in its holding */
+            /** @description The organization, attached to its holding */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1258,16 +6708,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Unknown organization, or one that is neither mine nor prospected by mine */
+            /** @description Unknown organization, or one that my account neither owns nor prospects */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid holding id */
@@ -1276,14 +6726,17 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
     };
     patch_api_organizations_change_contact_details: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The record's revision as the client read it. If the record changed since, the change is refused (409 changedMeanwhile) instead of erasing the other change. Without it, the change holds to the record as the API reads it. */
+                revision?: number | null;
+            };
             header?: never;
             path: {
                 id: string;
@@ -1292,7 +6745,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ContactDetailsInput"];
+                "application/json": components["schemas"]["OrganizationContactDetailsInput"];
             };
         };
         responses: {
@@ -1318,25 +6771,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Unknown organization, or one that is neither mine nor prospected by mine */
+            /** @description Unknown organization, or one that my account neither owns nor prospects */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Invalid contact details, email already used, or neither corporate name nor email left */
+            /** @description Changed since the revision sent was read */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid contact details, an email, link or website domain already in use, or no corporate name or email left */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -1381,16 +6843,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Unknown organization, or one that is neither mine nor prospected by mine */
+            /** @description Unknown organization, or one that my account neither owns nor prospects */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid image */
@@ -1399,7 +6861,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -1415,7 +6877,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The organization without logo */
+            /** @description The organization without its logo */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1437,16 +6899,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Unknown organization, or one that is neither mine nor prospected by mine */
+            /** @description Unknown organization, or one that my account neither owns nor prospects */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The organization has no logo (no removeLogo link) */
@@ -1455,14 +6917,613 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_organizations_directory_comparison: {
+        parameters: {
+            query?: {
+                /** @description The SIRET of the establishment chosen. Without it, the organization's own SIRET */
+                siret?: string | null;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Each field the directory gives, beside the organization's, and how they differ */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectoryComparisonResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown organization, or one that my account neither owns nor prospects; or an establishment the directory does not know (`unknownEstablishment`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An invalid SIRET, or no SIRET at all (`noEstablishmentToCompare`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The company directory does not answer for now (`directoryUnreachable`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_organizations_dismiss_possible_duplicate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                duplicateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The organization without this possible duplicate */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown organization, or one in another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The organization is not suspected of being a duplicate of this one */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_establishments_find: {
+        parameters: {
+            query?: {
+                name?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The proposed establishments, the closest names first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstablishmentsResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No name to search */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The company directory does not answer for now (`directoryUnreachable`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_organizations_to_locate: {
+        parameters: {
+            query?: {
+                after?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A slice of organizations without a geo point, most recent first, and their count as Reporting keeps it. The `next` link leads to the next slice */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationsToLocateResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown query parameter, or an invalid value */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_campaigns_note_exchange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                contactId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignExchangeInput"];
+            };
+        };
+        responses: {
+            /** @description The contact's timeline, with the new exchange */
+            201: {
+                headers: {
+                    /** @description The new exchange */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, no right to manage personal data, or a recipient still to attach whom another member holds */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown campaign, one in another account, or a contact who is not its recipient */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The campaign is not started, or the recipient is already handled */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description A moment in the future, a missed exchange that is not a call, or a reference from another channel */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_contacts_timeline: {
+        parameters: {
+            query?: {
+                after?: string | null;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A slice of the exchanges. The link next leads to the next slice */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown contact, or one in another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown query parameter, or an invalid value */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_contacts_note_exchange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExchangeInput"];
+            };
+        };
+        responses: {
+            /** @description The contact's timeline, with the new exchange */
+            201: {
+                headers: {
+                    /** @description The new exchange, to attach files to */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown contact, or one in another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Another request logged the same exchange at the same moment */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid exchange: an unknown channel or direction, a missed exchange that is not a call, a meeting or a video call, a moment in the future, or a Message-ID or conversation from another channel */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_contacts_upcoming_exchanges: {
+        parameters: {
+            query?: {
+                after?: string | null;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A slice of the upcoming exchanges. The link next leads to the next slice */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown contact, or one in another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown query parameter, or an invalid value */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_contacts_plan_exchange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlannedExchangeInput"];
+            };
+        };
+        responses: {
+            /** @description The upcoming exchanges with the contact, including the new one */
+            201: {
+                headers: {
+                    /** @description The new exchange */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown contact, or one in another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid exchange: a channel that cannot be planned, a moment that is not in the future, a duration outside 5 minutes to 8 hours, a place for a channel other than a meeting, a link for a channel other than a video call, or a link that is not a web address */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_contacts_meeting_place: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The proposed place, or none */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeetingPlaceResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown contact, or one in another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
     };
     patch_api_organizations_relocate: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The record's revision as the client read it. If the record changed since, the change is refused (409 changedMeanwhile) instead of erasing the other change. Without it, the change holds to the record as the API reads it. */
+                revision?: number | null;
+            };
             header?: never;
             path: {
                 id: string;
@@ -1497,16 +7558,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Unknown organization, or one that is neither mine nor prospected by mine */
+            /** @description Unknown organization, or one that my account neither owns nor prospects */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Changed since the revision sent was read */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid address */
@@ -1515,7 +7585,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -1554,32 +7624,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Unknown organization, or one of another account */
+            /** @description Unknown organization, or one in another account */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description The person is no contact of the organization */
+            /** @description The person is not one of the organization's contacts */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
     };
-    patch_api_organizations_revise_legal_identity: {
+    post_api_organizations_revise_from_directory: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The record's revision as the client read it. If the record changed since, the change is refused (409 changedMeanwhile) instead of erasing the other change. Without it, the change holds to the record as the API reads it. */
+                revision?: number | null;
+            };
             header?: never;
             path: {
                 id: string;
@@ -1588,7 +7661,79 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["LegalIdentityInput"];
+                "application/json": components["schemas"]["DirectoryRevisionInput"];
+            };
+        };
+        responses: {
+            /** @description The organization with the fields taken */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown organization, or one that my account neither owns nor prospects */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Changed since the revision sent was read */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid field or SIRET, or a SIRET that another organization in the account has */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_organizations_revise_legal_identity: {
+        parameters: {
+            query?: {
+                /** @description The record's revision as the client read it. If the record changed since, the change is refused (409 changedMeanwhile) instead of erasing the other change. Without it, the change holds to the record as the API reads it. */
+                revision?: number | null;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrganizationLegalIdentityInput"];
             };
         };
         responses: {
@@ -1614,48 +7759,56 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Unknown organization, or one that is neither mine nor prospected by mine */
+            /** @description Unknown organization, or one that my account neither owns nor prospects */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Invalid identity, or neither corporate name nor email left */
+            /** @description Changed since the revision sent was read */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid identity or SIRET, a SIRET that another organization in the account has, or no corporate name or email left */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
     };
-    get_api_organizations_search: {
+    get_api_organizations_establishments: {
         parameters: {
-            query?: {
-                q?: string;
-                after?: string | null;
-            };
+            query?: never;
             header?: never;
-            path?: never;
+            path: {
+                id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description A slice of organizations, most recent first, the next one at the link next */
+            /** @description The proposed establishments. An organization without a corporate name gets none */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OrganizationPageResource"];
+                    "application/json": components["schemas"]["EstablishmentsResource"];
                 };
             };
             /** @description Missing or invalid access token */
@@ -1671,7 +7824,153 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown organization, or one that my account neither owns nor prospects */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The company directory does not answer for now (`directoryUnreachable`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_organizations_search_by_tags: {
+        parameters: {
+            query?: {
+                /**
+                 * @description The chosen tags, 1 to 5. Give their names without their mark, separated by commas
+                 * @example ESN,67
+                 */
+                tags?: string;
+                after?: string | null;
+                /** @description newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after; warmest: the warmest first, those without a conversation after; coldest: those without a conversation first, then the coldest */
+                order?: "newest" | "lastExchangeAscending" | "lastExchangeDescending" | "warmest" | "coldest";
+                /** @description Only the organizations with neither an exchange to come nor an open to-do */
+                withoutNextStep?: boolean;
+                /**
+                 * @description Only the organizations with one of these prospecting statuses, separated by commas: neverContacted, contacted, inConversation, client
+                 * @example neverContacted,contacted
+                 */
+                status?: string;
+                /**
+                 * @description Only the organizations with one of these temperatures, separated by commas: hot, warm, mild, cool, cold, none
+                 * @example cold,none
+                 */
+                temperature?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A slice of organizations in the order asked for, most recent first by default. The link next leads to the next slice */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaggedOrganizationListResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No tag, more than five, one that makes no tag, an unknown query parameter, or an invalid value */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_organizations_search: {
+        parameters: {
+            query?: {
+                q?: string;
+                after?: string | null;
+                /** @description newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after; warmest: the warmest first, those without a conversation after; coldest: those without a conversation first, then the coldest */
+                order?: "newest" | "lastExchangeAscending" | "lastExchangeDescending" | "warmest" | "coldest";
+                /** @description Only the organizations with neither an exchange to come nor an open to-do */
+                withoutNextStep?: boolean;
+                /**
+                 * @description Only the organizations with one of these prospecting statuses, separated by commas: neverContacted, contacted, inConversation, client
+                 * @example neverContacted,contacted
+                 */
+                status?: string;
+                /**
+                 * @description Only the organizations with one of these temperatures, separated by commas: hot, warm, mild, cool, cold, none
+                 * @example cold,none
+                 */
+                temperature?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A slice of organizations in the order asked for, most recent first by default. The link next leads to the next slice */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationListResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown query parameter, or an invalid value */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -1711,25 +8010,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Unknown holding, or one that is not prospected by mine */
+            /** @description Unknown holding, or one that my account does not prospect */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Invalid organization, email already used, or neither corporate name nor email */
+            /** @description Invalid organization or SIRET, an email, link, website domain or SIRET already in use, or no corporate name or email */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -1767,16 +8066,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Unknown organization, or one that is neither mine nor prospected by mine */
+            /** @description Unknown organization, or one that my account neither owns nor prospects */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -1806,29 +8105,85 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Not a prospector, or no right to manage personal data while the organization has contacts */
+            /** @description Not a prospector, or no right to manage personal data when the organization has contacts */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Unknown organization, or one of another account */
+            /** @description Unknown organization, or one in another account */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_me_organizations_to_follow_up: {
+        parameters: {
+            query?: {
+                /**
+                 * @description The reader's time zone, by its name in the time zone database. Without it, UTC applies
+                 * @example Europe/Paris
+                 */
+                timeZone?: string | null;
+                /** @description The days without an exchange held after which an organization without a next step is to follow up */
+                quietForDays?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The missed calls first, the oldest first, then the organizations quiet for the longest */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhoToFollowUpResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown time zone, or fewer than one quiet day */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
     };
     patch_api_organizations_write_observations: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The record's revision as the client read it. If the record changed since, the change is refused (409 changedMeanwhile) instead of erasing the other change. Without it, the change holds to the record as the API reads it. */
+                revision?: number | null;
+            };
             header?: never;
             path: {
                 id: string;
@@ -1863,16 +8218,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Unknown organization, or one that is neither mine nor prospected by mine */
+            /** @description Unknown organization, or one that my account neither owns nor prospects */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Changed since the revision sent was read */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Observations too long */
@@ -1881,7 +8245,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -1917,12 +8281,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
     };
-    patch_api_contacts_change_contact_details: {
+    post_api_contacts_change_picture: {
         parameters: {
             query?: never;
             header?: never;
@@ -1931,9 +8295,12 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
-                "application/json": components["schemas"]["ContactDetailsInput"];
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                };
             };
         };
         responses: {
@@ -1959,32 +8326,199 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Unknown contact, or one of another account */
+            /** @description The contact is unknown or belongs to another account */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Invalid contact details, or email already used by another contact */
+            /** @description Invalid image */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_contacts_show: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The contact */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The contact is unknown or belongs to another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_contacts_forget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Erased */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The caller is not a prospector or has no right to manage personal data, or the person is a member and not a contact */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The contact is unknown or belongs to another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_contacts_change_contact_details: {
+        parameters: {
+            query?: {
+                /** @description The record's revision as the client read it. If the record changed since, the change is refused (409 changedMeanwhile) instead of erasing the other change. Without it, the change holds to the record as the API reads it. */
+                revision?: number | null;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonContactDetailsInput"];
+            };
+        };
+        responses: {
+            /** @description The contact */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The contact is unknown or belongs to another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Changed since the revision sent was read */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid contact details, or email or link already used by another contact */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
     };
     patch_api_contacts_change_job_title: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The record's revision as the client read it. If the record changed since, the change is refused (409 changedMeanwhile) instead of erasing the other change. Without it, the change holds to the record as the API reads it. */
+                revision?: number | null;
+            };
             header?: never;
             path: {
                 id: string;
@@ -2019,16 +8553,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Unknown contact, or one of another account */
+            /** @description The contact is unknown or belongs to another account */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Changed since the revision sent was read */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid job title */
@@ -2037,7 +8580,79 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_contacts_change_title: {
+        parameters: {
+            query?: {
+                /** @description The record's revision as the client read it. If the record changed since, the change is refused (409 changedMeanwhile) instead of erasing the other change. Without it, the change holds to the record as the API reads it. */
+                revision?: number | null;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TitleInput"];
+            };
+        };
+        responses: {
+            /** @description The contact */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The contact is unknown or belongs to another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Changed since the revision sent was read */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown title */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -2047,6 +8662,15 @@ export interface operations {
             query?: {
                 q?: string;
                 after?: string | null;
+                /** @description Leaves out the contacts that wait for a colleague to attach them. Only that colleague deals with them until then (ADR 0146) */
+                withoutOthersContacts?: boolean;
+                /** @description newest: the contacts most recently collected first; warmest: the warmest first, those without a conversation last; coldest: those without a conversation first, then the coldest. On a tie, the newest first */
+                order?: "newest" | "warmest" | "coldest";
+                /**
+                 * @description Only the contacts with one of these temperatures, separated by commas: hot, warm, mild, cool, cold, none
+                 * @example cold,none
+                 */
+                temperature?: string;
             };
             header?: never;
             path?: never;
@@ -2054,7 +8678,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description A slice of contacts, most recent first, the next one at the link next */
+            /** @description A slice of contacts, most recent first unless ranked by temperature, the next one at the link next */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -2070,13 +8694,22 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Not a prospector, or a search by text without the right to manage personal data */
+            /** @description Not a prospector */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown query parameter, or an invalid value */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -2116,16 +8749,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Unknown organization, or one of another account */
+            /** @description The organization is unknown or belongs to another account */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid contact, no organization, or email already used by another contact */
@@ -2134,17 +8767,18 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
     };
-    get_api_contacts_show: {
+    delete_api_contacts_dismiss_possible_duplicate: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 id: string;
+                duplicateId: string;
             };
             cookie?: never;
         };
@@ -2166,29 +8800,40 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The signed-in user is not a prospector */
+            /** @description Not a prospector, or no right to manage personal data */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Unknown contact, or one of another account */
+            /** @description The contact is unknown or belongs to another account */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The contact is not suspected of being a duplicate of this one (notASuspectedDuplicateContact) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
     };
-    delete_api_contacts_forget: {
+    get_api_organizations_timeline: {
         parameters: {
-            query?: never;
+            query?: {
+                after?: string | null;
+            };
             header?: never;
             path: {
                 id: string;
@@ -2197,12 +8842,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Erased */
-            204: {
+            /** @description A slice of the exchanges, the next one at the link next */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OrganizationTimelineResource"];
+                };
             };
             /** @description Missing or invalid access token */
             401: {
@@ -2211,29 +8858,288 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Not a prospector, no right to manage personal data, or a member and not a contact */
+            /** @description Not a prospector */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Unknown contact, or one of another account */
+            /** @description The organization is unknown or belongs to another account */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown query parameter, or an invalid value */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_organizations_note_exchange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrganizationExchangeInput"];
+            };
+        };
+        responses: {
+            /** @description The organization's timeline with the new exchange */
+            201: {
+                headers: {
+                    /** @description The new exchange, to attach files to it */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationTimelineResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The organization is unknown or belongs to another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The person is not a contact of the organization, or another request logged the same exchange at the same moment */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid exchange: an unknown channel or direction, a missed exchange that is not a call, meeting or video call, a moment in the future, or a Message-ID or conversation of another channel */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_organizations_upcoming_exchanges: {
+        parameters: {
+            query?: {
+                after?: string | null;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A slice of the exchanges to come, the next one at the link next */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationTimelineResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The organization is unknown or belongs to another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown query parameter, or an invalid value */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_organizations_plan_exchange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrganizationPlannedExchangeInput"];
+            };
+        };
+        responses: {
+            /** @description The exchanges to come with the organization, the new one among them */
+            201: {
+                headers: {
+                    /** @description The new exchange */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationTimelineResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The organization is unknown or belongs to another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The person is not a contact of the organization */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid exchange: a channel that cannot be planned, a moment that is not in the future, a duration outside 5 minutes to 8 hours, a place for a channel other than a meeting, a link for a channel other than a video call, or a link that is not a web address */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_phone_numbers_recognize: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                phoneNumber: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Who has the number. Both lists are empty when nobody has it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallerResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or without the right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No valid phone number */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
     };
     patch_api_contacts_rename: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The record's revision as the client read it. If the record changed since, the change is refused (409 changedMeanwhile) instead of erasing the other change. Without it, the change holds to the record as the API reads it. */
+                revision?: number | null;
+            };
             header?: never;
             path: {
                 id: string;
@@ -2268,16 +9174,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Unknown contact, or one of another account */
+            /** @description The contact is unknown or belongs to another account */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Changed since the revision sent was read */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid name */
@@ -2286,7 +9201,273 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_contacts_search_by_tags: {
+        parameters: {
+            query?: {
+                /**
+                 * @description The chosen tags, 1 to 5. Give their names without their mark, separated by commas
+                 * @example ESN,EMAIL
+                 */
+                tags?: string;
+                after?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A slice of contacts, most recent first, the next one at the link next */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaggedContactListResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No tag, more than five, one that makes no tag, or an unknown query parameter */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_me_calendar: {
+        parameters: {
+            query?: {
+                /** @description The start of the period's first day, included */
+                from?: string | null;
+                /** @description The start of the day after the period's last day, excluded. It is six weeks after `from` at most */
+                to?: string | null;
+                /**
+                 * @description The reader's time zone, by its name in the time zone database. Without it, the offset of `from` applies
+                 * @example Europe/Paris
+                 */
+                timeZone?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The period's exchanges, by their moment */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid period: a missing bound, an end before the start, or more than six weeks. Or an unknown time zone */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_me_exchanges_to_process: {
+        parameters: {
+            query?: {
+                /**
+                 * @description The reader's time zone, by its name in the time zone database. Without it, UTC applies
+                 * @example Europe/Paris
+                 */
+                timeZone?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The exchanges to process, the oldest first, each with the links that handle it. Then the to-dos, the most overdue first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangesToProcessResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown time zone */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_organizations_exchanges_to_redact: {
+        parameters: {
+            query?: {
+                after?: string | null;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A slice of the exchanges to redact, the next one at the link next */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationTimelineResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The organization is unknown or belongs to another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown query parameter, or an invalid value */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_me_day: {
+        parameters: {
+            query?: {
+                /** @description The start of the period's first day, included */
+                from?: string | null;
+                /** @description The start of the day after the period's last day, excluded. It is six weeks after `from` at most */
+                to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The day's exchanges that are still planned, then the next ones, the soonest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDayResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid day: a missing bound, or an end before the start */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -2302,7 +9483,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The organizations of the contact */
+            /** @description The contact's organizations */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -2324,8 +9505,941 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
+            };
+        };
+    };
+    get_api_me_planned_exchanges: {
+        parameters: {
+            query?: {
+                startsAt?: string | null;
+                /** @description From 5 minutes to 8 hours. It is 30 when left out */
+                durationInMinutes?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The exchanges overlapping the slot, the soonest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannedExchangesResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An invalid slot (no start, or a duration outside 5 minutes to 8 hours), or an unknown query parameter */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_contacts_proposed_organization: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The organization proposed, or none */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposedOrganizationResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The contact is unknown or belongs to another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_contacts_transfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferInput"];
+            };
+        };
+        responses: {
+            /** @description The colleague holds the contact */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or a contact another member holds */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown colleague */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description A contact attached to an organization: it belongs to the whole account */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No colleague given, or a colleague of another account */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_exchanges_attach_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttachmentInput"];
+            };
+        };
+        responses: {
+            /** @description The exchange with the attached file */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeDetailResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown exchange, or one of another account. Or an upload that is unknown, expired or already attached */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The exchange already holds as many files as it can */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid input, or a file over 10 MB */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_exchanges_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancellationInput"];
+            };
+        };
+        responses: {
+            /** @description The exchange, cancelled */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeDetailResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or not the exchange's holder */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown exchange, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The exchange is no longer planned */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown canceller */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_exchanges_correct: {
+        parameters: {
+            query?: {
+                /** @description The record's revision as the client read it. If the record changed since, the change is refused (409 changedMeanwhile) instead of erasing the other change. Without it, the change holds to the record as the API reads it. */
+                revision?: number | null;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectionInput"];
+            };
+        };
+        responses: {
+            /** @description The corrected exchange */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeDetailResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown exchange, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Declared redacted while there is nothing to redact, or changed since the client read the revision it sent */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid correction: unknown channel or direction, a missed exchange that is no call, meeting or video call, a moment in the future, another contact */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_exchanges_correct_text: {
+        parameters: {
+            query?: {
+                /** @description The record's revision as the client read it. If the record changed since, the change is refused (409 changedMeanwhile) instead of erasing the other change. Without it, the change holds to the record as the API reads it. */
+                revision?: number | null;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TextCorrectionInput"];
+            };
+        };
+        responses: {
+            /** @description The corrected exchange */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeDetailResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown exchange, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Declared redacted while there is nothing to redact, or changed since the client read the revision it sent */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid text: too long, or another of the exchange's facts */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_exchanges_correct_venue: {
+        parameters: {
+            query?: {
+                /** @description The record's revision as the client read it. If the record changed since, the change is refused (409 changedMeanwhile) instead of erasing the other change. Without it, the change holds to the record as the API reads it. */
+                revision?: number | null;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VenueCorrectionInput"];
+            };
+        };
+        responses: {
+            /** @description The corrected exchange */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeDetailResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown exchange, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Neither a meeting nor a video call, or changed since the client read the revision it sent */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description A link that is no web address, a place for a video call, a link for a meeting */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_exchanges_download_attachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                attachmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A link signed for one minute */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttachmentDownloadResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown exchange or attachment, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_exchanges_remove_attachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                attachmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The exchange without the file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeDetailResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown exchange or attachment, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_exchanges_show: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The exchange */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeDetailResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown exchange, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_exchanges_erase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Erased */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown exchange, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_exchanges_mark_done: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportInput"];
+            };
+        };
+        responses: {
+            /** @description The exchange, done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeDetailResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or not the exchange's holder */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown exchange, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The exchange is no longer planned, or its time has not come */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid report: too long, or a moment in the future */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_exchanges_mark_missed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The exchange, missed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeDetailResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or not the exchange's holder */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown exchange, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The exchange is no longer planned, or its time has not come */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_exchanges_move: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MomentInput"];
+            };
+        };
+        responses: {
+            /** @description The moved exchange. It links a move back while the moment it was moved from is still in the future */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeDetailResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or not the exchange's holder */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown exchange, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The exchange is no longer planned */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description A missing moment, a moment in the past, or a duration out of range */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_uploads_prepare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The form, signed for a few minutes */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2339,6 +10453,55 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["LoginEmailInput"];
+            };
+        };
+        responses: {
+            /** @description What the member signs in with */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the super administrator in a member's place: a member changes their email with a code */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Missing or invalid email, or an email that another member signs in with */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_me_confirm_email_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailCodeInput"];
             };
         };
         responses: {
@@ -2358,18 +10521,165 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Missing or invalid email, or one another member signs in with */
+            /** @description The super administrator in a member's place: Cognito would check the code on the super administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description A missing code, a wrong one (`codeMismatch`), or one that expired or that nobody asked for (`emailCodeExpired`) */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
     };
-    patch_api_me_change_password: {
+    post_api_sign_up_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignUpCodeInput"];
+            };
+        };
+        responses: {
+            /** @description The sign-up awaits its validation. An email that another confirmed user signs in with gets the same answer, and its sign-up stays unconfirmed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A missing code, a wrong one or a sign-up nobody made (`codeMismatch`), or an expired code (`codeExpired`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_members_find: {
+        parameters: {
+            query?: {
+                loginEmail?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The member found */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoundMemberResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a super administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No member signs in with this email */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Missing or invalid email */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_me_request_email_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginEmailInput"];
+            };
+        };
+        responses: {
+            /** @description What I sign in with, unchanged until I give the code */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The super administrator in a member's place: the code could not be given there */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description A missing or invalid email, one that another member signs in with (`loginEmailTaken`), or the one I sign in with (`sameLoginEmail`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    put_api_me_set_password: {
         parameters: {
             query?: never;
             header?: never;
@@ -2382,7 +10692,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Password changed */
+            /** @description The member signs in with the new password */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -2396,13 +10706,22 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Password too short */
+            /** @description Not the super administrator in a member's place: a member changes their password on the user pool */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Missing password */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -2450,6 +10769,4469 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserPoolResource"];
+                };
+            };
+        };
+    };
+    post_api_me_sign_out_everywhere: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The member's refresh tokens are revoked */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the super administrator in a member's place: a member signs out everywhere on the user pool */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_sign_ups_list: {
+        parameters: {
+            query?: {
+                list?: "toValidate" | "refused";
+                after?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A slice of the list, the next one at the link next */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignUpReviewListResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a super administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown list or query parameter */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_sign_up: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignUpInput"];
+            };
+        };
+        responses: {
+            /** @description The sign-up, which waits for its confirmation */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignUpResource"];
+                };
+            };
+            /** @description An organization without its corporate name (`signUpWithoutCorporateName`), an invalid email, or a password too short */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_me_turn_authenticator_app_off: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The member signs in with their password alone */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the super administrator in a member's place: a member turns their app off on the user pool */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_sign_ups_accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The accepted sign-up */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignUpReviewResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a super administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown sign-up */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The sign-up awaits no decision: its email is unconfirmed, or it is refused or accepted already */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_sign_ups_attach: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignUpAttachmentInput"];
+            };
+        };
+        responses: {
+            /** @description The accepted sign-up */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignUpReviewResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a super administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown sign-up or account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The sign-up awaits no decision: its email is unconfirmed, or it is refused or accepted already */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No role the person works with, or an invalid account or role */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_sign_ups_awaiting_validation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The count */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignUpCountResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a super administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_sign_ups_freeze: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The frozen sign-up */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignUpReviewResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a super administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown sign-up */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The sign-up awaits no decision: its email is unconfirmed, or it is frozen, refused or accepted already */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_accounts_list: {
+        parameters: {
+            query?: {
+                after?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A slice of the accounts, the next one at the link next */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountListResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a super administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description A cursor longer than 200 characters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_sign_ups_refuse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The refused sign-up */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignUpReviewResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a super administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown sign-up */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The sign-up awaits no decision: its email is unconfirmed, or it is refused or accepted already */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_school_holidays_synchronize: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The school holidays the National Education publishes replace the previous ones */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a super administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The National Education does not answer (`schoolCalendarUnreachable`). The last school holidays stay */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_sign_ups_show: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The sign-up */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignUpReviewResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a super administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown sign-up */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_to_dos_show: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The to-do */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToDoResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown to-do, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_to_dos_erase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Erased */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown to-do, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_to_dos_revise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ToDoInput"];
+            };
+        };
+        responses: {
+            /** @description The revised to-do */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToDoResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown to-do, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid to-do: no text, a missing or invalid due day, or an invalid hour */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_organizations_to_dos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The to-dos */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToDoListResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown organization, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_organizations_note_to_do: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ToDoInput"];
+            };
+        };
+        responses: {
+            /** @description The new to-do */
+            201: {
+                headers: {
+                    /** @description The new to-do */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToDoResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown organization, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid to-do: no text, a missing or invalid due day, or an invalid hour */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_contacts_to_dos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The to-dos */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToDoListResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown contact, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_contacts_note_to_do: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ToDoInput"];
+            };
+        };
+        responses: {
+            /** @description The new to-do */
+            201: {
+                headers: {
+                    /** @description The new to-do */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToDoResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown contact, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid to-do: no text, a missing or invalid due day, or an invalid hour */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_me_to_dos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My to-dos */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToDoListResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_to_dos_tick_off: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The to-do, done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToDoResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown to-do, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Already done */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_to_dos_untick: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The to-do, to do again */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToDoResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown to-do, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Not done */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_me_connections_google_authorize: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requested authorization */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthorizationResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a user */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No Prospecter client at Google serves the account (`providerUnavailable`). The `connectGoogle` link is missing */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The client's secret cannot be stored or read right now (`secretsUnavailable`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_me_connections_google_import_gmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requested authorization */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthorizationResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not allowed to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No Prospecter client at Google serves the account (`providerUnavailable`), or the client has no Gmail topic (`mailImportUnavailable`). The `importGmail` link is missing */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The client's secret cannot be stored or read right now (`secretsUnavailable`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_me_connections_check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My connections, as their providers currently see them */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionsResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a user */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The client's secret cannot be stored or read right now (`secretsUnavailable`). Or Google does not answer, fails or limits the requests (`googleUnreachable`). The connections stay as last seen */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_me_remove_gmail_notifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My account's Google client, without its topic */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleClientResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not the account's administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description My account has no Google client */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The client's secret cannot be stored or read right now (`secretsUnavailable`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_me_configure_gmail_notifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GmailNotificationsInput"];
+            };
+        };
+        responses: {
+            /** @description My account's Google client */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleClientResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not the account's administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description My account has no Google client */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The topic is not named in full (`invalidTopic`), or the service account is not an address */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The client's secret cannot be stored or read right now (`secretsUnavailable`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_me_google_client: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My account's Google client */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleClientResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not the account's administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_me_remove_google_client: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My account, without its Google client */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleClientResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not the account's administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description My account has no Google client */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The client's secret cannot be stored or read right now (`secretsUnavailable`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_me_configure_google_client: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleClientInput"];
+            };
+        };
+        responses: {
+            /** @description My account's Google client */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleClientResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not the account's administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The client has no id or no secret */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The client's secret cannot be stored or read right now (`secretsUnavailable`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_me_connections_google_connect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleAnswerInput"];
+            };
+        };
+        responses: {
+            /** @description My connections, with Google connected */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionsResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Google did not grant access for this code */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description None of my authorizations waits for this state. It is unknown, expired, or requested by another member */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Access to the calendar was not granted, or the answer is incomplete */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The client's secret cannot be stored or read right now (`secretsUnavailable`). Or Google does not answer, fails or limits the requests (`googleUnreachable`). Nothing is connected, and the member goes through Google again */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_me_connections_google_disconnect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My connections, without Google */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionsResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a user */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No connection to Google */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_gmail_notifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PubSubPushInput"];
+            };
+        };
+        responses: {
+            /** @description Recorded, or ignored when no member of the account imports the mailbox */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The message's data is not a Gmail notification */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The token is missing, not signed by Google, not issued for this endpoint, or not issued for the account's service account. Or the account has no Gmail topic */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The message has no data */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_api_contacts_reimport_gmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MailCatchUpInput"];
+            };
+        };
+        responses: {
+            /** @description The reimport started. The e-mails reach the contact's timeline */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not allowed to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No connection to Google, an unknown contact, or another account's contact */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description My e-mail import is not active, or the contact has no e-mail */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No period, or an unknown one (`invalidCatchUpPeriod`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_organizations_reimport_gmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MailCatchUpInput"];
+            };
+        };
+        responses: {
+            /** @description The reimport started. The e-mails reach the organization's timeline */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not allowed to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown organization, or one of another account, or no connection to Google */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description My e-mail import is not active, or the organization has no e-mail */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No period, or an unknown one (`invalidCatchUpPeriod`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_me_connections_google_retry_failed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My connections, with the current count of my upcoming exchanges that are synced and of those that failed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionsResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a user */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_exchanges_google_sync_retry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Its current push state */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeSyncResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or not the holder of the exchange */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown exchange, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_me_connections_google_stop_gmail_import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My connections, with the Gmail import off */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionsResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a user */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No connection to Google */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_exchanges_google_sync: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Its push state */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeSyncResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown exchange, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_me_connections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My connections */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionsResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a user */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_contacts_tags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The contact's tags */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactTagsResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Not a contact of my account (`unknownContact`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_contacts_tag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TagsInput"];
+            };
+        };
+        responses: {
+            /** @description The contact's tags now */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactTagsResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Not a contact of my account (`unknownContact`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No tag, text that makes no tag (`invalidTag`), or an automatic tag (`automaticTag`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_organizations_tags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The organization's tags */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagsResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown organization, or an organization of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_organizations_tag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TagsInput"];
+            };
+        };
+        responses: {
+            /** @description The organization's tags now */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagsResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown organization, or an organization of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No tag, text that makes no tag (`invalidTag`), or an automatic tag (`automaticTag`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_tags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The proposed tags */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestedTagsResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_contacts_take_off_tag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                tag: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The contact's tags now */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactTagsResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Not a contact of my account (`unknownContact`), or a tag the contact does not have (`tagAbsent`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_organizations_take_off_tag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                tag: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The organization's tags now */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagsResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown organization, an organization of another account, or a tag the organization does not have (`tagAbsent`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_campaigns_recipients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every recipient */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipientListResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown campaign, or a campaign of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_campaigns_add_recipient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipientInput"];
+            };
+        };
+        responses: {
+            /** @description The campaign, with its recipient count */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown campaign or a campaign of another account, or not a contact of my organization */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Not frozen */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description A contact to attach, a contact without the means the channel needs, or more than 500 recipients */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_campaigns_add_recipients_by_tags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipientSearchInput"];
+            };
+        };
+        responses: {
+            /** @description The campaign, with its recipient count */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown campaign, or a campaign of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Not frozen */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No tag, more than five tags counting the channel's tag, or more than 500 recipients */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_campaigns_show: {
+        parameters: {
+            query?: {
+                /**
+                 * @description The reader's time zone, by its name in the time zone database. UTC by default.
+                 * @example Europe/Paris
+                 */
+                timeZone?: string | null;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The campaign */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown campaign, or a campaign of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown time zone */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_campaigns_discard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Discarded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown campaign, or a campaign of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Started: a started campaign is stopped, never discarded */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_campaigns_revise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignInput"];
+            };
+        };
+        responses: {
+            /** @description The revised campaign */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown campaign, or a campaign of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Started */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No name or a name too long, an unknown channel, no tag or more than five tags counting the channel's tag, a message too long, or a subject for a channel other than e-mail */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_campaigns_dismiss_recipient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                contactId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DismissalInput"];
+            };
+        };
+        responses: {
+            /** @description Dismissed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown campaign or a campaign of another account, or not one of its recipients */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The campaign is not started, or the recipient is already handled */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_campaigns_freeze: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The frozen campaign */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown campaign, or a campaign of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No longer a draft */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Nobody targeted, or more than 500 contacts */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_campaigns_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every campaign of my team */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignListResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_campaigns_prepare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignInput"];
+            };
+        };
+        responses: {
+            /** @description The prepared draft */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No name or a name too long, an unknown channel, no tag or more than five tags counting the channel's tag, a message too long, or a subject for a channel other than e-mail */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_campaigns_remove_recipient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                contactId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown campaign or a campaign of another account, or not one of its recipients */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Not frozen */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The campaign's last recipient */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_campaigns_message: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                contactId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The message rendered for the contact */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignMessageResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown campaign or contact, or a campaign or contact of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_campaigns_set_daily_cap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DailyCapInput"];
+            };
+        };
+        responses: {
+            /** @description The campaign with its daily cap */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown campaign, or a campaign of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Stopped or ended */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description A cap below one send */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_campaigns_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The started campaign */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown campaign, or a campaign of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Not frozen: a draft, or already started */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Frozen, but empty because its contacts were erased */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_campaigns_stop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The stopped campaign */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown campaign, or a campaign of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Not started */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_opportunities_show: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The opportunity */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown opportunity, or an opportunity of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_opportunities_erase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Erased */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown opportunity, or an opportunity of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_opportunities_revise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpportunityRevisionInput"];
+            };
+        };
+        responses: {
+            /** @description The corrected opportunity */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown opportunity, or an opportunity of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No name, an interlocutor who is not a contact of its organization, a daily rate or a duration below one, a day that is not a date, or notes of more than 5,000 characters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_opportunities_link_exchange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                exchangeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The opportunity */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown opportunity or exchange, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An exchange kept for none of the organizations the opportunity involves (`exchangeOfAnotherOrganization`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_opportunities_unlink_exchange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                exchangeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The opportunity */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown opportunity, or an opportunity of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_opportunities_lose: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LossInput"];
+            };
+        };
+        responses: {
+            /** @description The lost opportunity */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown opportunity, or an opportunity of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description A closed opportunity (`closedOpportunity`), no reason (`lossWithoutReason`), or a comment too long */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_opportunities_move: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StageInput"];
+            };
+        };
+        responses: {
+            /** @description The moved opportunity */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown opportunity, or an opportunity of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description A closed opportunity (`closedOpportunity`), an unknown stage (`unknownStage`), or won or lost given as a stage (`closingIsNotAMove`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_opportunities_open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpportunityInput"];
+            };
+        };
+        responses: {
+            /** @description The opened opportunity */
+            201: {
+                headers: {
+                    /** @description The opened opportunity */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An organization, an exchange or a member unknown to my account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No name, no organization, an exchange with no organization, an interlocutor who is not a contact of the organization, a daily rate or a duration below one, or a day that is not a date */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_contacts_opportunities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The contact's opportunities */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityListResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Not a contact of my account (`unknownContact`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_opportunities_closed: {
+        parameters: {
+            query?: {
+                /** @description Only the won ones, or only the lost ones. Both by default. */
+                outcome?: "won" | "lost" | null;
+                /** @description The period's first day, `Y-m-d`, from its start on the reader's clock */
+                from?: string | null;
+                /** @description The period's last day, `Y-m-d`, to its end on the reader's clock */
+                to?: string | null;
+                /**
+                 * @description The reader's time zone, by its name in the time zone database. UTC by default.
+                 * @example Europe/Paris
+                 */
+                timeZone?: string | null;
+                /** @description The last opportunity the history showed: it goes on after it. The `next` link gives it */
+                after?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The history */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityHistoryResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown outcome or time zone, a period's bound that is not a day, or an `after` that is not an id */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_organizations_opportunities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The organization's opportunities */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityListResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown organization, or an organization of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_pipeline: {
+        parameters: {
+            query?: {
+                /**
+                 * @description The reader's time zone, by its name in the time zone database. UTC by default.
+                 * @example Europe/Paris
+                 */
+                timeZone?: string | null;
+                /** @description The last opportunity a stage showed: that stage continues after it. A stage's `next` link gives it */
+                after?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The pipeline */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown time zone, or an `after` that is not an id */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_me_sleeping_opportunities: {
+        parameters: {
+            query?: {
+                /**
+                 * @description The reader's time zone, by its name in the time zone database. Without it, UTC applies
+                 * @example Europe/Paris
+                 */
+                timeZone?: string | null;
+                /** @description The moment of the reading. Now by default */
+                at?: string | null;
+                /** @description The days without activity after which an open opportunity sleeps */
+                asleepAfterDays?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The sleeping opportunities, the longest asleep first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SleepingOpportunitiesResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown time zone, a moment that is not one, or fewer than one day */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_opportunities_win: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The won opportunity */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown opportunity, or an opportunity of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description A closed opportunity (`closedOpportunity`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_booking_page_add_inactive_period: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InactivePeriodInput"];
+            };
+        };
+        responses: {
+            /** @description My booking page */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingPageResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A period that ends before it starts, or a day not written YYYY-MM-DD */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_public_booking_book: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingInput"];
+            };
+        };
+        responses: {
+            /** @description What the booker booked */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingResource"];
+                };
+            };
+            /** @description A link that offers nothing (`bookingUnavailable`), a channel that is not offered (`channelNotOffered`), a slot taken in the meantime or never offered (`slotNotFree`), another upcoming appointment with this e-mail (`alreadyBooked`, with its time in the `appointment` field of its violation's context), a booker who left out anything but the subject (`incompleteBooker`), or an invalid phone or e-mail */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description This link was used too often in the last minute: `tooManyRequests`, try again after `Retry-After` seconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_booking_page_change_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My booking page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingPageResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The page has no link yet */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_booking_page_choose_slot_duration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SlotDurationInput"];
+            };
+        };
+        responses: {
+            /** @description My booking page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingPageResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A duration off the list, or a window shorter than a slot */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_booking_page_open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My booking page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingPageResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The page is already open */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No connected calendar, or no offered channel */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_booking_page_close: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My booking page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingPageResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The page is already closed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_booking_page_offer_channels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChannelsInput"];
+            };
+        };
+        responses: {
+            /** @description My booking page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingPageResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No channel while the page is open, or an unknown channel */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_booking_page_remove_inactive_period: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My booking page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingPageResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description I have no inactive period with this id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_booking_page_set_windows: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WindowsInput"];
+            };
+        };
+        responses: {
+            /** @description My booking page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingPageResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A window too short or off the quarter hour, two overlapping windows on the same day, or an unknown day or time zone */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_booking_page: {
+        parameters: {
+            query?: {
+                /**
+                 * @description The reader's time zone, by its name in the time zone database. UTC by default.
+                 * @example Europe/Paris
+                 */
+                timeZone?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My booking page, closed and empty until I set it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingPageResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unknown time zone */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_public_booking_page: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The booking page, kept 30 seconds */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicBookingPageResource"];
+                };
+            };
+            /** @description This link was opened too often in the last minute: `tooManyRequests`, try again after `Retry-After` seconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_identifications_identify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdentificationInput"];
+            };
+        };
+        responses: {
+            /** @description Each person and each organization, in the order given: known (one candidate), new (none) or to confirm (several candidates) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentificationsResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid clues, or more than a hundred persons or organizations */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };

@@ -1,31 +1,33 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { DEFAULT_SCHOOL_ZONE, type SchoolZone } from '@/shared/lib/school-holidays'
 
 export type Theme = 'light' | 'dark' | 'system'
 
 type PreferencesState = {
   theme: Theme
   sidebarCollapsed: boolean
+  schoolZones: SchoolZone[]
   setTheme: (theme: Theme) => void
   toggleSidebar: () => void
+  setSchoolZones: (schoolZones: SchoolZone[]) => void
 }
 
-/**
- * Client-only UI preferences, persisted in localStorage.
- * Server data never goes here: it belongs to TanStack Query.
- */
+/** Server data never goes here: it belongs to TanStack Query. */
 export const usePreferences = create<PreferencesState>()(
   persist(
     (set) => ({
       theme: 'system',
       sidebarCollapsed: false,
+      schoolZones: [DEFAULT_SCHOOL_ZONE],
       setTheme: (theme) => set({ theme }),
       toggleSidebar: () => set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
+      setSchoolZones: (schoolZones) => set({ schoolZones }),
     }),
     {
       name: 'prospecter-preferences',
-      partialize: ({ theme, sidebarCollapsed }) => ({ theme, sidebarCollapsed }),
+      partialize: ({ theme, sidebarCollapsed, schoolZones }) => ({ theme, sidebarCollapsed, schoolZones }),
     },
   ),
 )
@@ -38,7 +40,7 @@ function subscribeToSystemTheme(onChange: () => void) {
   return () => media.removeEventListener('change', onChange)
 }
 
-/** The theme actually displayed: `system` resolved against the OS preference. */
+/** `system` resolves to the OS preference. */
 export function useResolvedTheme(): 'light' | 'dark' {
   const theme = usePreferences((state) => state.theme)
   const systemIsDark = useSyncExternalStore(
@@ -49,11 +51,23 @@ export function useResolvedTheme(): 'light' | 'dark' {
   return theme === 'system' ? (systemIsDark ? 'dark' : 'light') : theme
 }
 
-/** Keeps the `dark` class of <html> in sync with the preference (initial value set in index.html). */
+/** The page's background. index.html holds the same values. */
+const BROWSER_BAR = { light: '#f8fafc', dark: '#07141b' } as const
+
+function setMetaContent(name: string, content: string) {
+  const meta = document.head.querySelector<HTMLMetaElement>(`meta[name="${name}"]`)
+  if (meta !== null) {
+    meta.content = content
+  }
+}
+
+/** Follows the app's theme, not the system's. index.html sets the initial values. */
 export function useThemeClass() {
   const resolved = useResolvedTheme()
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', resolved === 'dark')
+    setMetaContent('color-scheme', resolved)
+    setMetaContent('theme-color', BROWSER_BAR[resolved])
   }, [resolved])
 }

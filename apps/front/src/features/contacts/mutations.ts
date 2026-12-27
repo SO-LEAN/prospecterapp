@@ -1,11 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { api } from '@/shared/api/client'
+import { useCommand } from '@/shared/api/commands'
+import { readTheExchangesAgain } from '@/shared/api/exchanges'
 import { queryKeys } from '@/shared/api/keys'
+import { readAgainAfterTheReactions } from '@/shared/api/reactions'
 import { type Contact, contactQuery } from './queries'
 
-/** The contacts listed elsewhere (the list, the contacts of the organizations) show what changed. */
+/** The contacts listed elsewhere (the list, the organizations' contacts) show what changed. */
 function useRefreshTheLists() {
   const queryClient = useQueryClient()
 
@@ -15,7 +17,7 @@ function useRefreshTheLists() {
   }
 }
 
-/** Every intention returns the fresh contact: it goes straight into the detail cache. */
+/** Every intention returns the fresh contact, which goes straight into the detail cache. */
 function useStoreContact() {
   const queryClient = useQueryClient()
   const refreshTheLists = useRefreshTheLists()
@@ -34,35 +36,72 @@ function useStoreContact() {
 const formIntention = { meta: { silentValidation: true } }
 
 export function useRenameContact() {
-  return api.useMutation('patch', '/api/contacts/{id}/name', {
+  return useCommand('renameContact', {
+    ...formIntention,
+    onSuccess: useStoreContact(),
+  })
+}
+
+export function useChangeTitle() {
+  return useCommand('changeContactTitle', {
     ...formIntention,
     onSuccess: useStoreContact(),
   })
 }
 
 export function useChangeJobTitle() {
-  return api.useMutation('patch', '/api/contacts/{id}/job-title', {
+  return useCommand('changeContactJobTitle', {
     ...formIntention,
     onSuccess: useStoreContact(),
   })
 }
 
+/** The reactions to the gesture set the contact's automatic tags from how it is reached (ADR 0141). */
 export function useChangeContactDetailsOfContact() {
-  return api.useMutation('patch', '/api/contacts/{id}/contact-details', {
+  const queryClient = useQueryClient()
+  const store = useStoreContact()
+
+  return useCommand('changeContactDetailsOfContact', {
     ...formIntention,
-    onSuccess: useStoreContact(),
+    onSuccess: (contact) => {
+      store(contact)
+      readAgainAfterTheReactions(queryClient, queryKeys.contactTags, queryKeys.contactList)
+    },
   })
 }
 
-export function useForgetContact() {
+/** The other contact stays flagged until the gesture's reaction runs. So it is read again after the reaction. */
+export function useDismissPossibleDuplicateOfContact() {
   const queryClient = useQueryClient()
-  const refreshTheLists = useRefreshTheLists()
+  const store = useStoreContact()
 
-  return api.useMutation('delete', '/api/contacts/{id}', {
-    onSuccess: (_nothing, { params }) => {
-      queryClient.removeQueries({ queryKey: contactQuery(params.path.id).queryKey })
-      refreshTheLists()
-      void queryClient.invalidateQueries({ queryKey: queryKeys.organizationList })
+  return useCommand('dismissPossibleDuplicateOfContact', {
+    onSuccess: (contact) => {
+      store(contact)
+      readAgainAfterTheReactions(queryClient, queryKeys.contact)
+    },
+  })
+}
+
+export function useChangeContactPicture() {
+  return useCommand('changeContactPicture', { onSuccess: useStoreContact() })
+}
+
+export function useForgetContact(contactId: string) {
+  const queryClient = useQueryClient()
+
+  return useCommand('forgetContact', {
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: contactQuery(contactId).queryKey })
+      readAgainAfterTheReactions(
+        queryClient,
+        queryKeys.contactList,
+        queryKeys.organizationContacts,
+        queryKeys.organization,
+        queryKeys.organizationList,
+        queryKeys.dashboard,
+      )
+      readTheExchangesAgain(queryClient)
     },
   })
 }

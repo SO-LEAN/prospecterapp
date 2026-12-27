@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Prospecter\Core\Prospecting\Application\Policy;
+
+use Prospecter\Core\Connectors\Contract\Event\EmailExchanged;
+use Prospecter\Core\Prospecting\Application\Exchange\LogImportedEmail\LogImportedEmail;
+use Prospecter\Core\SharedKernel\Application\Handler\Policy;
+
+final readonly class LogImportedEmailPolicy implements Policy
+{
+    public function __invoke(EmailExchanged $event): LogImportedEmail
+    {
+        return new LogImportedEmail(
+            memberId: $event->memberId,
+            provider: $event->provider,
+            emailId: $event->emailId,
+            direction: $event->direction,
+            contactId: $event->contactId,
+            organizationId: $event->organizationId,
+            subject: $event->subject,
+            text: $event->text,
+            exchangedAt: $event->exchangedAt,
+            providerMessageId: $event->providerMessageId,
+            attachments: $event->attachments,
+            attachmentsLeftOut: $event->attachmentsLeftOut,
+            executedAt: $event->occurredAt,
+        );
+    }
+}

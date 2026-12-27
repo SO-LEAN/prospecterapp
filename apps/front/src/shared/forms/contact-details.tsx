@@ -1,19 +1,22 @@
-import { Controller, type FieldValues } from 'react-hook-form'
+import type { FieldValues } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import type { components } from '@/shared/api/schema'
-import { CountrySelect } from '@/shared/ui/form/country-select'
 import { Input } from '@/shared/ui/input'
+import { CountryField } from './country-field'
 import { FormField } from './form-field'
 import { atRoot, type FieldsProps } from './section-form'
-import { optionalEmail, orNull, text } from './text'
+import { optionalEmail, optionalPhoneNumber, orNull } from './text'
 
-type ContactDetailsResource = components['schemas']['ContactDetailsResource']
-type ContactDetailsInput = components['schemas']['ContactDetailsInput']
+type ContactDetails = Pick<
+  components['schemas']['PersonContactDetailsInput'],
+  'email' | 'phoneNumber' | 'language'
+>
+type ContactDetailsRead = Partial<ContactDetails>
 
 export const contactDetailsSchema = z.object({
   email: optionalEmail,
-  phoneNumber: text(255),
+  phoneNumber: optionalPhoneNumber,
   language: z.string().nullable(),
 })
 
@@ -21,29 +24,37 @@ export type ContactDetailsValues = z.infer<typeof contactDetailsSchema>
 
 export const contactDetailsFields = ['email', 'phoneNumber', 'language'] as const
 
-export const toContactDetailsValues = (contact: ContactDetailsResource): ContactDetailsValues => ({
+export const toContactDetailsValues = (contact: ContactDetailsRead): ContactDetailsValues => ({
   email: contact.email ?? '',
   phoneNumber: contact.phoneNumber ?? '',
   language: contact.language ?? null,
 })
 
-export const toContactDetails = (values: ContactDetailsValues): ContactDetailsInput => ({
+export const toContactDetails = (values: ContactDetailsValues): ContactDetails => ({
   email: orNull(values.email),
   phoneNumber: orNull(values.phoneNumber),
   language: values.language,
 })
 
+/** A member's own details leave the email out: they sign in with it, and change it apart. */
+export type ContactDetailsFieldsProps<Values extends FieldValues> = FieldsProps<Values> & {
+  withEmail?: boolean
+}
+
 export function ContactDetailsFields<Values extends FieldValues>({
   form,
   path = atRoot,
-}: FieldsProps<Values>) {
+  withEmail = true,
+}: ContactDetailsFieldsProps<Values>) {
   const { t } = useTranslation()
 
   return (
     <>
-      <FormField form={form} name={path('email')} label={t('fields.email')}>
-        <Input type="email" autoComplete="email" {...form.register(path('email'))} />
-      </FormField>
+      {withEmail && (
+        <FormField form={form} name={path('email')} label={t('fields.email')}>
+          <Input type="email" autoComplete="email" {...form.register(path('email'))} />
+        </FormField>
+      )}
       <FormField
         form={form}
         name={path('phoneNumber')}
@@ -52,20 +63,12 @@ export function ContactDetailsFields<Values extends FieldValues>({
       >
         <Input type="tel" autoComplete="tel" {...form.register(path('phoneNumber'))} />
       </FormField>
-      <FormField
+      <CountryField
         form={form}
         name={path('language')}
         label={t('fields.language')}
         optional={t('common.optional')}
-      >
-        <Controller
-          control={form.control}
-          name={path('language')}
-          render={({ field: { value, onChange } }) => (
-            <CountrySelect value={value as string | null} onChange={onChange} />
-          )}
-        />
-      </FormField>
+      />
     </>
   )
 }

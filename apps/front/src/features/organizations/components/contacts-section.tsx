@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { X } from 'lucide-react'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { Link as CommandLink } from '@/shared/api/commands'
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
+import { ContactAvatar } from '@/shared/ui/contact-avatar'
 import {
   Dialog,
   DialogClose,
@@ -18,98 +20,162 @@ import {
 } from '@/shared/ui/dialog'
 import { EditableSection } from '@/shared/ui/editable-section'
 import { Input } from '@/shared/ui/input'
+import { Skeleton } from '@/shared/ui/skeleton'
+import { TitleMark } from '@/shared/ui/title-mark'
 import { useAddContact, useCollectContact, useRemoveContact } from '../mutations'
 import {
   contactCandidatesQuery,
+  fullNameOf,
   type Organization,
   type OrganizationContact,
   organizationContactsQuery,
 } from '../queries'
 import { CollectContactForm } from './collect-contact-form'
 
-const fullNameOf = (contact: Pick<OrganizationContact, 'name'>) =>
-  [contact.name.firstName, contact.name.lastName].filter(Boolean).join(' ')
+/** It comes from outside, since this feature does not import the contacts feature. */
+type Reach = (contact: OrganizationContact) => ReactNode
 
-/** The persons prospected in the organization, read in PersonalData (ADR 0041). */
-export function ContactsSection({ organization }: { organization: Organization }) {
+/** The contacts are read from PersonalData (ADR 0041). */
+export function ContactsSection({ organization, reach }: { organization: Organization; reach?: Reach }) {
   const { t } = useTranslation()
   const contacts = useQuery(organizationContactsQuery(organization.id))
+  const collect = useQuery(contactCandidatesQuery('')).data?._links.collect
 
   return (
     <EditableSection
       title={t('organizations.sections.contacts')}
-      editable={Boolean(organization._links.addContact)}
-      editor={(close) => <ContactAdder organization={organization} onDone={close} />}
+      editable={Boolean(collect ?? organization._links.addContact)}
+      editInADialog={{
+        title: t('organizations.contacts.add'),
+        description: t('organizations.contacts.addDescription'),
+      }}
+      editor={(close) => <ContactAdder organization={organization} collect={collect} onDone={close} />}
     >
-      {contacts.data && contacts.data.items.length === 0 && (
-        <p className="text-muted-foreground">{t('organizations.contacts.none')}</p>
-      )}
-      <ul className="divide-y">
-        {contacts.data?.items.map((contact) => (
-          <li key={contact.id} className="flex items-start justify-between gap-3 py-2 first:pt-0 last:pb-0">
+      {contacts.isPending && <ContactsSkeleton contactIds={organization.contactIds} />}
+      {contacts.data && <ContactList contacts={contacts.data.items} reach={reach} />}
+    </EditableSection>
+  )
+}
+
+function ContactList({ contacts, reach }: { contacts: OrganizationContact[]; reach?: Reach }) {
+  const { t } = useTranslation()
+
+  if (contacts.length === 0) {
+    return <p className="text-muted-foreground">{t('organizations.contacts.none')}</p>
+  }
+
+  return (
+    <ul aria-label={t('organizations.sections.contacts')} className="divide-y">
+      {contacts.map((contact) => (
+        <li key={contact.id} className="flex items-start justify-between gap-3 py-2 first:pt-0 last:pb-0">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <ContactAvatar
+              id={contact.id}
+              name={fullNameOf(contact)}
+              pictureUrl={contact.picture?.smallUrl}
+            />
             <div className="min-w-0">
-              <Link
-                to="/contacts/$contactId"
-                params={{ contactId: contact.id }}
-                className="font-medium text-primary hover:underline"
-              >
-                {fullNameOf(contact) || t('organizations.contacts.unnamed')}
-              </Link>
-              {contact.jobTitle && <p className="text-muted-foreground text-sm">{contact.jobTitle}</p>}
-              {contact.contactDetails.email && (
-                <p className="truncate text-muted-foreground text-sm">{contact.contactDetails.email}</p>
-              )}
+              <div className="flex items-center gap-1.5">
+                <Link
+                  to="/contacts/$contactId"
+                  params={{ contactId: contact.id }}
+                  className="font-medium text-primary hover:underline"
+                >
+                  {fullNameOf(contact) || t('organizations.contacts.unnamed')}
+                </Link>
+                <TitleMark title={contact.title} />
+              </div>
+              <p className="h-5 truncate text-muted-foreground text-sm">{detailsLineOf(contact)}</p>
             </div>
-            <div className="flex items-center gap-2">
-              {contact.masked && <Badge variant="outline">{t('organizations.contacts.masked')}</Badge>}
-              {contact._links.removeFromOrganization && (
-                <RemoveContact organization={organization} contact={contact} />
-              )}
+          </div>
+          <div className="flex items-center gap-2">
+            {reach?.(contact)}
+            {contact.masked && <Badge variant="outline">{t('organizations.contacts.masked')}</Badge>}
+            {contact._links.removeFromOrganization && <RemoveContact contact={contact} />}
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Joined on one line, so that every contact's row has the same height. */
+const detailsLineOf = (contact: OrganizationContact) =>
+  [contact.jobTitle, contact.contactDetails.email].filter(Boolean).join(' · ')
+
+/** Holds the contacts' place until they are read, so the cards below do not move. */
+function ContactsSkeleton({ contactIds }: { contactIds: string[] }) {
+  const { t } = useTranslation()
+
+  return (
+    <ul aria-label={t('organizations.sections.contacts')} aria-busy="true" className="divide-y">
+      {contactIds.length === 0 ? (
+        <li>
+          <Skeleton className="h-5 w-48" />
+        </li>
+      ) : (
+        contactIds.map((contactId) => (
+          <li key={contactId} className="py-2 first:pt-0 last:pb-0">
+            <div className="flex h-10 flex-col justify-around">
+              <Skeleton className="h-4 w-40" />
+              <Skeleton className="h-4 w-48" />
             </div>
           </li>
-        ))}
-      </ul>
-    </EditableSection>
+        ))
+      )}
+    </ul>
   )
 }
 
 type Adding = 'new' | 'existing'
 
-/** A new contact of the organization, or one of my contacts already working elsewhere. */
-function ContactAdder({ organization, onDone }: { organization: Organization; onDone: () => void }) {
+function ContactAdder({
+  organization,
+  collect,
+  onDone,
+}: {
+  organization: Organization
+  collect: CommandLink | undefined
+  onDone: () => void
+}) {
   const { t } = useTranslation()
-  const [adding, setAdding] = useState<Adding>('new')
-  const collect = useCollectContact()
+  const [chosen, setChosen] = useState<Adding | null>(null)
+  const adding = chosen ?? (collect ? 'new' : 'existing')
+  const collectContact = useCollectContact()
 
   return (
     <div className="space-y-4">
       <fieldset className="flex gap-2">
         <legend className="sr-only">{t('organizations.contacts.add')}</legend>
-        <Button
-          type="button"
-          size="sm"
-          variant={adding === 'new' ? 'secondary' : 'ghost'}
-          aria-pressed={adding === 'new'}
-          onClick={() => setAdding('new')}
-        >
-          {t('organizations.contacts.addNew')}
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant={adding === 'existing' ? 'secondary' : 'ghost'}
-          aria-pressed={adding === 'existing'}
-          onClick={() => setAdding('existing')}
-        >
-          {t('organizations.contacts.addExisting')}
-        </Button>
+        {collect && (
+          <Button
+            type="button"
+            size="sm"
+            variant={adding === 'new' ? 'secondary' : 'ghost'}
+            aria-pressed={adding === 'new'}
+            onClick={() => setChosen('new')}
+          >
+            {t('organizations.contacts.addNew')}
+          </Button>
+        )}
+        {organization._links.addContact && (
+          <Button
+            type="button"
+            size="sm"
+            variant={adding === 'existing' ? 'secondary' : 'ghost'}
+            aria-pressed={adding === 'existing'}
+            onClick={() => setChosen('existing')}
+          >
+            {t('organizations.contacts.addExisting')}
+          </Button>
+        )}
       </fieldset>
       {adding === 'new' ? (
         <CollectContactForm
           organizationId={organization.id}
           onCancel={onDone}
           onSubmit={async (body) => {
-            await collect.mutateAsync({ body })
+            await collectContact.mutateAsync({ link: collect, body })
             onDone()
           }}
         />
@@ -120,21 +186,14 @@ function ContactAdder({ organization, onDone }: { organization: Organization; on
   )
 }
 
-/** Removing a contact from its last organization erases it: it is confirmed first. */
-function RemoveContact({
-  organization,
-  contact,
-}: {
-  organization: Organization
-  contact: OrganizationContact
-}) {
+function RemoveContact({ contact }: { contact: OrganizationContact }) {
   const { t } = useTranslation()
   const remove = useRemoveContact()
   const [open, setOpen] = useState(false)
   const name = fullNameOf(contact) || t('organizations.contacts.unnamed')
 
   const confirm = async () => {
-    await remove.mutateAsync({ params: { path: { id: organization.id, personId: contact.id } } })
+    await remove.mutateAsync({ link: contact._links.removeFromOrganization })
     setOpen(false)
   }
 
@@ -173,7 +232,7 @@ function ContactPicker({ organization, onDone }: { organization: Organization; o
   )
 
   const addContact = async (personId: string) => {
-    await add.mutateAsync({ params: { path: { id: organization.id } }, body: { personId } })
+    await add.mutateAsync({ link: organization._links.addContact, body: { personId } })
     onDone()
   }
 

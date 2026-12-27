@@ -37,7 +37,7 @@ export function HoldingSection({ organization }: { organization: Organization })
               variant="ghost"
               size="sm"
               disabled={detach.isPending}
-              onClick={() => detach.mutate({ params: { path: { id: organization.id } } })}
+              onClick={() => detach.mutate({ link: organization._links.detachFromHolding })}
             >
               {t('organizations.holding.detach')}
             </Button>
@@ -58,7 +58,7 @@ function HoldingPicker({ organization, onDone }: { organization: Organization; o
   const others = (candidates.data?.items ?? []).filter((candidate) => candidate.id !== organization.id)
 
   const attachTo = async (holdingId: string) => {
-    await attach.mutateAsync({ params: { path: { id: organization.id } }, body: { holdingId } })
+    await attach.mutateAsync({ link: organization._links.attachToHolding, body: { holdingId } })
     onDone()
   }
 

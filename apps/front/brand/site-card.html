@@ -1,0 +1,95 @@
+<!doctype html>
+<!-- The site card's source, rendered once to public/site-card.png (docs/architecture/design-system.md, "Site card") -->
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      @font-face {
+        font-family: 'Inter Variable';
+        font-style: normal;
+        font-weight: 100 900;
+        src: url('../node_modules/@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2') format('woff2-variations');
+      }
+      body {
+        margin: 0;
+      }
+      .card {
+        width: 1200px;
+        height: 630px;
+        display: flex;
+        overflow: hidden;
+        background: #f7f4ee;
+        color: #07141b;
+        font-family: 'Inter Variable', sans-serif;
+        font-feature-settings: 'cv11', 'ss01';
+      }
+      .words {
+        flex: 1 1 0;
+        padding: 72px 0 72px 80px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        font-size: 40px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .pitch {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        max-width: 640px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 54px;
+        line-height: 1.06;
+        font-weight: 750;
+        letter-spacing: -0.03em;
+        font-variation-settings: 'opsz' 32;
+      }
+      p {
+        margin: 0;
+        font-size: 26px;
+        line-height: 1.35;
+        color: #5e6d7a;
+      }
+      .band {
+        width: 420px;
+        flex: none;
+        background: #0e7c84;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="words">
+        <div class="brand">
+          <svg width="72" height="72" viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="14" fill="#0E7C84" />
+            <path d="M12.5 47 27 20 34.5 30 41 24.5 51.5 47Z" fill="#FFFFFF" fill-opacity="0.18" />
+            <path d="M12.5 47 27 20 34.5 30 41 24.5 51.5 47" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="46" cy="16.5" r="5.5" fill="#F5B32E" />
+          </svg>
+          Prospecter
+        </div>
+        <div class="pitch">
+          <h1>Vos prospects, vos échanges et vos rendez&#8209;vous, au même endroit.</h1>
+          <p>Organisations, contacts, agenda, campagnes et page de rendez-vous, pour toute l’équipe.</p>
+        </div>
+      </div>
+      <div class="band">
+        <svg width="420" height="630" viewBox="0 0 420 630" aria-hidden="true">
+          <path d="M-20 560 L150 250 L240 370 L310 300 L460 560 Z" fill="#FFFFFF" fill-opacity="0.14" />
+          <path d="M-20 560 L150 250 L240 370 L310 300 L460 560" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="320" cy="170" r="44" fill="#F5B32E" />
+          <circle cx="320" cy="170" r="72" fill="none" stroke="#F5B32E" stroke-opacity="0.35" stroke-width="3" />
+        </svg>
+      </div>
+    </div>
+  </body>
+</html>

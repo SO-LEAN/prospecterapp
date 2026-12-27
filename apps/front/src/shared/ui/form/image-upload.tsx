@@ -13,21 +13,20 @@ type Props = {
   label: string
   onUpload?: (file: File) => void
   onRemove?: () => void
+  removeLabel?: string
   pending?: boolean
   shape?: 'square' | 'circle'
   fallback?: React.ReactNode
 }
 
-/**
- * Preview + drag and drop or click to upload; the file is checked before being sent (same rules as the API).
- * Without `onUpload` (the API does not offer it), only the preview.
- */
+/** The file is checked with the API's rules before it is sent. Without `onUpload`, only the preview shows. */
 export function ImageUpload({
   imageUrl,
   alt,
   label,
   onUpload,
   onRemove,
+  removeLabel,
   pending = false,
   shape = 'square',
   fallback,
@@ -114,12 +113,12 @@ export function ImageUpload({
               disabled={pending}
               className="text-muted-foreground"
             >
-              <Trash2 /> {t('common.remove')}
+              <Trash2 /> {removeLabel ?? t('common.remove')}
             </Button>
           )}
         </div>
         <p className={cn('text-xs', error ? 'text-destructive' : 'text-muted-foreground')}>
-          {error ?? 'JPEG, PNG, WebP · 2 Mo max'}
+          {error ?? t('common.imageRequirements')}
         </p>
       </div>
       <input

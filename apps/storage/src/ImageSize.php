@@ -1,10 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App;
 
 /**
- * The sizes an image is served in, a closed list: nobody can make the storage compute a size of their own.
- * The width in pixels, the height following the ratio.
+ * The list is closed, so nobody can make the storage compute a size of their own. The value is the width in pixels.
  */
 enum ImageSize: int
 {
@@ -13,13 +14,7 @@ enum ImageSize: int
 
     public static function named(string $name): ?self
     {
-        foreach (self::cases() as $size) {
-            if ($size->name() === $name) {
-                return $size;
-            }
-        }
-
-        return null;
+        return array_find(self::cases(), static fn (self $size): bool => $size->name() === $name);
     }
 
     public function name(): string

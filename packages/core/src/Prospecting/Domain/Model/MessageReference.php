@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Prospecter\Core\Prospecting\Domain\Model;
+
+use Prospecter\Core\Prospecting\Domain\Exception\ReferenceNotOfTheChannel;
+
+final readonly class MessageReference
+{
+    private const string THREAD = '#linkedin\.com/messaging/thread/(?<id>[^/?\#\s]+)#i';
+
+    private function __construct(private ?MessageId $messageId, private ?string $linkedInConversation)
+    {
+    }
+
+    /**
+     * @throws ReferenceNotOfTheChannel
+     */
+    public static function of(Channel $channel, ?string $messageId, ?string $linkedInConversation): self
+    {
+        $reference = new self(self::messageIdIn($messageId), self::conversationIn($linkedInConversation));
+        self::ensureOfItsChannel($reference->messageId, Channel::Email, $channel, 'messageId');
+        self::ensureOfItsChannel($reference->linkedInConversation, Channel::LinkedIn, $channel, 'linkedInConversation');
+
+        return $reference;
+    }
+
+    public static function none(): self
+    {
+        return new self(null, null);
+    }
+
+    private static function messageIdIn(?string $given): ?MessageId
+    {
+        $messageId = new MessageId((string) $given);
+
+        return $messageId->isMissing() ? null : $messageId;
+    }
+
+    /** Given bare or as its thread's address, `linkedin.com/messaging/thread/<id>/`. */
+    private static function conversationIn(?string $given): ?string
+    {
+        $conversation = preg_match(self::THREAD, (string) $given, $thread) ? $thread['id'] : trim((string) $given);
+
+        return '' === $conversation ? null : $conversation;
+    }
+
+    /**
+     * @throws ReferenceNotOfTheChannel
+     */
+    private static function ensureOfItsChannel(MessageId|string|null $reference, Channel $itsChannel, Channel $channel, string $field): void
+    {
+        if (null !== $reference && $itsChannel !== $channel) {
+            throw ReferenceNotOfTheChannel::because(sprintf('Only a message sent by %s can have a %s', $itsChannel->value, $field), $field, context: ['channel' => $channel->value]);
+        }
+    }
+
+    public function fingerprintOf(ExchangeFacts $facts, ContactId|OrganizationId $correspondent): ExchangeFingerprint
+    {
+        if (null !== $this->messageId) {
+            return ExchangeFingerprint::ofEmail($this->messageId->identity(), $correspondent);
+        }
+
+        if (null !== $this->linkedInConversation) {
+            return ExchangeFingerprint::ofLinkedInMessage($this->linkedInConversation, $facts->direction, $facts->occurredAt, $facts->text);
+        }
+
+        return ExchangeFingerprint::ofMessage($facts, $correspondent);
+    }
+}

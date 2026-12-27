@@ -1,18 +1,21 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { applyViolations } from '@/shared/api/problem'
+import { applyViolations, isProblem, messageOf, type Problem } from '@/shared/api/problem'
 import { AddressFields } from '@/shared/forms/address'
-import { ContactDetailsFields } from '@/shared/forms/contact-details'
 import { FormField } from '@/shared/forms/form-field'
+import { onCards } from '@/shared/forms/form-layout'
+import { useGuardedForm } from '@/shared/forms/guarded-form'
 import { LegalIdentityFields } from '@/shared/forms/legal-identity'
 import { under } from '@/shared/forms/section-form'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
+import { Input } from '@/shared/ui/input'
 import { Textarea } from '@/shared/ui/textarea'
-import type { StartProspectingInput } from '../queries'
+import { type OrganizationClues, organizationCluesOf } from '../identification'
+import { OrganizationContactDetailsFields } from '../organization-contact-details'
+import type { Establishment, StartProspectingInput } from '../queries'
 import {
   emptyStartProspecting,
   type StartProspectingValues,
@@ -20,48 +23,116 @@ import {
   startProspectingSchema,
   toStartProspectingInput,
 } from '../schema'
+import { EstablishmentSearch } from './establishment-search'
+import { HoldingField } from './holding-field'
 
 type Props = {
   onSubmit: (input: StartProspectingInput) => Promise<unknown>
   onCancel: () => void
+  /** The tags to put on the organization once it is created. */
+  tags?: React.ReactNode
+  alreadyKnown?: (clues: OrganizationClues) => React.ReactNode
 }
 
-export function StartProspectingForm({ onSubmit, onCancel }: Props) {
+export function StartProspectingForm({ onSubmit, onCancel, tags, alreadyKnown }: Props) {
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
-  const form = useForm<StartProspectingValues>({
+  const form = useGuardedForm<StartProspectingValues>({
     resolver: zodResolver(startProspectingSchema),
     defaultValues: emptyStartProspecting(),
   })
   const { isSubmitting, isDirty } = form.formState
+  const [name, siret, email, links, website, city] = useWatch({
+    control: form.control,
+    name: [
+      'legalIdentity.corporateName',
+      'legalIdentity.siret',
+      'contactDetails.email',
+      'contactDetails.links',
+      'contactDetails.website',
+      'address.city',
+    ],
+  })
+
+  const fillFrom = (establishment: Establishment) => {
+    const filled = { shouldDirty: true, shouldValidate: true }
+    form.setValue('legalIdentity.corporateName', establishment.name, filled)
+    form.setValue('legalIdentity.siret', establishment.siret, filled)
+    form.setValue('address.street', establishment.street ?? '', filled)
+    form.setValue('address.postalCode', establishment.postalCode ?? '', filled)
+    form.setValue('address.city', establishment.city ?? '', filled)
+    form.setValue('address.country', establishment.country ?? null, filled)
+  }
 
   const submit = form.handleSubmit(async (values) => {
     setGlobalErrors([])
     try {
       await onSubmit(toStartProspectingInput(values))
     } catch (error) {
+      if (isTheHoldingNotFound(error)) {
+        form.setError('holding', { type: 'server', message: messageOf(error) })
+        return
+      }
       setGlobalErrors(applyViolations(error, form.setError, startProspectingFields))
     }
   })
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-6">
+    <form onSubmit={submit} noValidate className={onCards.spacing}>
       {globalErrors.length > 0 && (
         <Alert variant="destructive">
           <AlertDescription>{globalErrors.join(' ')}</AlertDescription>
         </Alert>
       )}
 
-      <Section title={t('organizations.sections.legalIdentity')}>
+      <onCards.Group title={t('organizations.sections.legalIdentity')}>
         <LegalIdentityFields form={form} path={under<StartProspectingValues>('legalIdentity')} />
-      </Section>
-      <Section title={t('organizations.sections.contactDetails')}>
-        <ContactDetailsFields form={form} path={under<StartProspectingValues>('contactDetails')} />
-      </Section>
-      <Section title={t('organizations.sections.address')}>
+        <FormField
+          form={form}
+          name="legalIdentity.siret"
+          label={t('fields.siret')}
+          optional={t('common.optional')}
+          className="sm:col-span-2"
+        >
+          <Input {...form.register('legalIdentity.siret')} inputMode="numeric" />
+        </FormField>
+        <div className="-mt-2 sm:col-span-2">
+          <EstablishmentSearch
+            searched={{ name: name.trim() }}
+            disabled={name.trim() === ''}
+            onChoose={fillFrom}
+          />
+        </div>
+      </onCards.Group>
+      <onCards.Group title={t('organizations.sections.contactDetails')}>
+        <OrganizationContactDetailsFields
+          form={form}
+          path={under<StartProspectingValues>('contactDetails')}
+        />
+      </onCards.Group>
+      {alreadyKnown?.(organizationCluesOf({ name, siret, email, links, website, city }))}
+      <onCards.Group title={t('organizations.sections.address')}>
         <AddressFields form={form} path={under<StartProspectingValues>('address')} />
-      </Section>
-      <Section title={t('organizations.sections.observations')}>
+      </onCards.Group>
+      <onCards.Group title={t('organizations.sections.holding')}>
+        <Controller
+          control={form.control}
+          name="holding"
+          render={({ field: { value, onChange } }) => (
+            <FormField
+              form={form}
+              name="holding"
+              label={t('organizations.sections.holding')}
+              optional={t('common.optional')}
+              className="sm:col-span-2"
+            >
+              <HoldingField value={value} onChange={onChange} />
+            </FormField>
+          )}
+        />
+      </onCards.Group>
+      {tags && <onCards.Group title={t('organizations.sections.tags')}>{tags}</onCards.Group>}
+      <onCards.Group title={t('organizations.sections.observations')}>
         <FormField
           form={form}
           name="observations"
@@ -71,27 +142,19 @@ export function StartProspectingForm({ onSubmit, onCancel }: Props) {
         >
           <Textarea rows={4} {...form.register('observations')} />
         </FormField>
-      </Section>
+      </onCards.Group>
 
-      <div className="sticky bottom-0 -mx-4 flex justify-end gap-2 border-t bg-background/80 px-4 py-4 backdrop-blur md:mx-0 md:rounded-xl md:border">
+      <onCards.Actions>
         <Button type="button" variant="ghost" onClick={onCancel}>
           {t('common.cancel')}
         </Button>
         <Button type="submit" disabled={isSubmitting || !isDirty}>
           {isSubmitting ? t('common.saving') : t('organizations.start.submit')}
         </Button>
-      </div>
+      </onCards.Actions>
     </form>
   )
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">{title}</CardTitle>
-      </CardHeader>
-      <CardContent className="grid gap-5 sm:grid-cols-2">{children}</CardContent>
-    </Card>
-  )
-}
+/** Starting to prospect looks up one organization only, the holding. So a 404 means the API did not find the holding. */
+const isTheHoldingNotFound = (error: unknown): error is Problem => isProblem(error) && error.status === 404

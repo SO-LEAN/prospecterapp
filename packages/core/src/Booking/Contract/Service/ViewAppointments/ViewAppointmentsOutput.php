@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Prospecter\Core\Booking\Contract\Service\ViewAppointments;
+
+interface ViewAppointmentsOutput
+{
+    /**
+     * @param list<AppointmentResponse> $appointments an unknown appointment, or one forgotten after its slot ended, is absent
+     */
+    public function present(array $appointments): void;
+}

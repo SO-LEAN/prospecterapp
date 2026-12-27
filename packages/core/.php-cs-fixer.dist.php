@@ -2,7 +2,9 @@
 
 $finder = (new PhpCsFixer\Finder())
     ->in(__DIR__)
-    ->exclude(['vendor'])
+    ->exclude(['vendor', 'var', 'data'])
+    // the generator of the event storming and its tests, except their fixtures, which are code to analyse
+    ->append((new PhpCsFixer\Finder())->in([__DIR__.'/../phpstan-rules/EventStorming', __DIR__.'/../phpstan-rules/tests'])->exclude('EventStorming/Fixtures'))
 ;
 
 return (new PhpCsFixer\Config())
@@ -17,5 +19,6 @@ return (new PhpCsFixer\Config())
         'declare_strict_types' => true,
     ])
     ->setRiskyAllowed(true)
+    ->setCacheFile(__DIR__.'/var/cache/php-cs-fixer.cache')
     ->setFinder($finder)
 ;

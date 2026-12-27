@@ -16,7 +16,20 @@
     "isolatedModules": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src", "e2e", "vite.config.ts", "playwright.config.ts"]
+  "include": [
+    "src",
+    "e2e",
+    "lint",
+    "event-storming",
+    "infra",
+    "mutation",
+    "checks",
+    "script",
+    "vite",
+    "vite.config.ts",
+    "playwright.config.ts"
+  ]
 }

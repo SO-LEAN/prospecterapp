@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Me\Controller;
+
+use App\Me\Input\RemindersInput;
+use App\Me\MyRemindersReader;
+use App\Me\Resource\RemindersResource;
+use App\Security\User;
+use App\Shared\CommandBus;
+use App\Shared\JsonResponses;
+use App\Shared\Resource\ProblemContent;
+use Nelmio\ApiDocBundle\Attribute\Model;
+use OpenApi\Attributes as OA;
+use Prospecter\Core\Accounts\Application\Reminders\ChangeMyReminders\ChangeMyReminders;
+use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+#[OA\Tag('My account')]
+#[IsGranted('ROLE_USER')]
+final readonly class ChangeMyRemindersController
+{
+    public function __construct(
+        private CommandBus $commandBus,
+        private ClockInterface $clock,
+        private MyRemindersReader $myRemindersReader,
+        private JsonResponses $jsonResponses,
+    ) {
+    }
+
+    #[Route('/api/me/reminders', name: 'api_me_change_reminders', methods: ['PATCH'])]
+    #[OA\Patch(summary: 'Turn the reminders of my planned exchanges on or off, and choose how long before they come: 0, 5, 10, 15, 30 or 60 minutes')]
+    #[OA\Response(response: 200, description: 'My reminders', content: new Model(type: RemindersResource::class))]
+    #[OA\Response(response: 401, description: 'Missing or invalid access token')]
+    #[OA\Response(response: 403, description: 'The signed-in user is not a user', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'Delay not offered', content: new ProblemContent())]
+    public function __invoke(#[MapRequestPayload] RemindersInput $input, #[CurrentUser] User $user): JsonResponse
+    {
+        $this->commandBus->dispatch(new ChangeMyReminders(
+            memberId: $user->memberId(),
+            enabled: $input->enabled ?? throw new \LogicException('Validated reminders are either on or off'),
+            minutesBefore: $input->minutesBefore ?? throw new \LogicException('Validated reminders have a delay'),
+            executedAt: $this->clock->now(),
+        ));
+
+        return $this->jsonResponses->of($this->myRemindersReader->read($user->memberId()));
+    }
+}

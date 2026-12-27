@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Me;
+
+use App\Me\Resource\TeamLinksResource;
+use App\Me\Resource\TeammateLinksResource;
+use App\Me\Resource\TeammateResource;
+use App\Me\Resource\TeamResource;
+use App\PersonalData\Resource\PersonNameResource;
+use App\Shared\ImageResourceFactory;
+use App\Shared\Links;
+use Prospecter\Core\Accounts\Application\Member\Teammate;
+use Prospecter\Core\Accounts\Application\Member\ViewMyTeam\ViewMyTeam;
+use Prospecter\Core\PersonalData\Application\Person\ViewPersons\KeptPersons;
+use Prospecter\Core\PersonalData\Application\Person\ViewPersons\ViewPersons;
+use Prospecter\Core\PersonalData\Application\PersonCard;
+use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
+
+final readonly class MyTeamComposition
+{
+    public function __construct(
+        #[Target]
+        private QueryHandler $viewMyTeam,
+        #[Target]
+        private QueryHandler $viewPersons,
+        private ImageResourceFactory $images,
+        private Links $links,
+    ) {
+    }
+
+    public function read(string $me): TeamResource
+    {
+        $team = new MyTeamPresenter($this->links, $me);
+        $this->viewMyTeam->__invoke(new ViewMyTeam($me), $team);
+        $profiles = $this->profilesOf($me, $team->team->members);
+
+        return new TeamResource(
+            array_map(fn (Teammate $member): TeammateResource => $this->teammateOf($member, $profiles[$member->personId] ?? null, $team->teammateLinks[$member->memberId]), $team->team->members),
+            new TeamLinksResource($this->links->to('api_me_team'), $team->links->registerMember),
+        );
+    }
+
+    /**
+     * @param list<Teammate> $members
+     *
+     * @return array<string, PersonCard> by person id, the profiles PersonalData gives back
+     */
+    private function profilesOf(string $me, array $members): array
+    {
+        $kept = new KeptPersons();
+        $this->viewPersons->__invoke(new ViewPersons($me, array_map(static fn (Teammate $member): string => $member->personId, $members)), $kept);
+
+        return $kept->persons;
+    }
+
+    private function teammateOf(Teammate $member, ?PersonCard $profile, TeammateLinksResource $links): TeammateResource
+    {
+        return new TeammateResource(
+            $member->memberId,
+            new PersonNameResource($profile?->firstName, $profile?->lastName),
+            $profile?->email,
+            $this->images->create($profile?->picture?->url),
+            TeamRoles::namesOf($member->roles),
+            $links,
+        );
+    }
+}

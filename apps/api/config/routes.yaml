@@ -15,7 +15,7 @@ prospecting:
     defaults: { _format: json }
 
 dashboard:
-    resource: ../src/Dashboard/
+    resource: ../src/Dashboard/Controller/
     type: attribute
     host: '%app_api_host%'
     defaults: { _format: json }
@@ -28,7 +28,14 @@ personal_data:
 
 # the contacts across Prospecting and PersonalData, composed like the dashboard
 contacts:
-    resource: ../src/Contacts/
+    resource: ../src/Contacts/Controller/
+    type: attribute
+    host: '%app_api_host%'
+    defaults: { _format: json }
+
+# an exchange with a contact read in Prospecting, the members who noted and corrected it named by PersonalData
+exchanges:
+    resource: ../src/Exchanges/Controller/
     type: attribute
     host: '%app_api_host%'
     defaults: { _format: json }
@@ -39,3 +46,79 @@ sign_in:
     type: attribute
     host: '%app_api_host%'
     defaults: { _format: json }
+
+# Accounts: the sign-ups as the super administrator reviews them (ADR 0262)
+accounts:
+    resource: ../src/Accounts/Controller/
+    type: attribute
+    host: '%app_api_host%'
+    defaults: { _format: json }
+
+# the to-dos for a contact or an organization read in Prospecting, their holders and contacts named by PersonalData
+to_dos:
+    resource: ../src/ToDos/Controller/
+    type: attribute
+    host: '%app_api_host%'
+    defaults: { _format: json }
+
+# the connections of the member to the services outside (ADR 0120)
+connectors:
+    resource: ../src/Connectors/Controller/
+    type: attribute
+    host: '%app_api_host%'
+    defaults: { _format: json }
+
+# the tags put by hand on the organizations and the contacts, kept by Campaigns (ADR 0138)
+tags:
+    resource: ../src/Tags/Controller/
+    type: attribute
+    host: '%app_api_host%'
+    defaults: { _format: json }
+
+# the campaigns of a team, kept by Campaigns, their authors named by Accounts and PersonalData (ADR 0144)
+campaigning:
+    resource: ../src/Campaigning/Controller/
+    type: attribute
+    host: '%app_api_host%'
+    defaults: { _format: json }
+
+# the opportunities and the pipeline kept by Sales, their interlocutors named by PersonalData (ADR 0263)
+opportunities:
+    resource: ../src/Opportunities/Controller/
+    type: attribute
+    host: '%app_api_host%'
+    defaults: { _format: json }
+
+# the booking page of each member, its public page read without signing in (ADR 0148, 0151)
+booking:
+    resource: ../src/Booking/Controller/
+    type: attribute
+    host: '%app_api_host%'
+    defaults: { _format: json }
+
+# which persons and organizations the account already knows, before a creation (ADR 0173)
+identification:
+    resource: ../src/Identification/Controller/
+    type: attribute
+    host: '%app_api_host%'
+    defaults: { _format: json }
+
+# the MCP server, its callers the members signed in on Cognito (ADR 0156)
+mcp:
+    resource: .
+    type: mcp
+    host: '%app_api_host%'
+
+# the MCP server's metadata as a protected resource (RFC 9728), served by Symfony for the mcp firewall
+security:
+    resource: security.route_loader
+    type: service
+    host: '%app_api_host%'
+
+# the same metadata at the host's root, for a client that looks there first
+oauth_protected_resource_of_the_host:
+    path: /.well-known/oauth-protected-resource
+    host: '%app_api_host%'
+    methods: [GET, OPTIONS]
+    controller: security.authenticator.access_token.protected_resource_metadata_controller
+    defaults: { firewallName: mcp }

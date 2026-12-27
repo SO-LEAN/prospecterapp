@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Contacts\Resource;
+
+use App\ToDos\Resource\ToDoResource;
+use OpenApi\Attributes as OA;
+
+final readonly class ToDoToProcessResource
+{
+    public function __construct(
+        public ToDoResource $toDo,
+        #[OA\Property(description: 'The days since its due day, on the reader\'s clock. A to-do due today has 0', minimum: 0)]
+        public int $daysOverdue,
+    ) {
+    }
+}

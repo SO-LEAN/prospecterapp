@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Booking\AntiCorruption;
+
+use Prospecter\Core\Booking\Domain\Model\PlannedExchange;
+use Prospecter\Core\Booking\Domain\Port\HostAgendas;
+use Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\HeldExchangeResponse;
+use Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\KeptHeldExchanges;
+use Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\ViewPlannedExchanges;
+use Prospecter\Core\Prospecting\Contract\Service\ViewHeldExchanges\ViewPlannedExchangesService;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+
+final readonly class ProspectingHostAgendas implements HostAgendas
+{
+    public function __construct(private ViewPlannedExchangesService $viewPlannedExchangesService)
+    {
+    }
+
+    public function plannedExchangesOf(AccountId $accountId, MemberId $host, \DateTimeImmutable $from): array
+    {
+        $kept = new KeptHeldExchanges();
+        ($this->viewPlannedExchangesService)(new ViewPlannedExchanges($accountId->value, $host->value, $from), $kept);
+
+        return array_map(static fn (HeldExchangeResponse $exchange): PlannedExchange => new PlannedExchange($exchange->startsAt, $exchange->durationInMinutes), $kept->exchanges);
+    }
+}

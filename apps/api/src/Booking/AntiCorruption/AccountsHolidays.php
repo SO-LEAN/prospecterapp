@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Booking\AntiCorruption;
+
+use Prospecter\Core\Accounts\Contract\Service\ViewPublicHolidays\KeptPublicHolidays;
+use Prospecter\Core\Accounts\Contract\Service\ViewPublicHolidays\ViewPublicHolidays;
+use Prospecter\Core\Accounts\Contract\Service\ViewPublicHolidays\ViewPublicHolidaysService;
+use Prospecter\Core\Booking\Domain\Port\AccountHolidays;
+use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+
+final readonly class AccountsHolidays implements AccountHolidays
+{
+    public function __construct(private ViewPublicHolidaysService $viewPublicHolidaysService)
+    {
+    }
+
+    public function publicHolidaysOf(MemberId $host, int $year): array
+    {
+        $kept = new KeptPublicHolidays();
+        ($this->viewPublicHolidaysService)(new ViewPublicHolidays($host->value, $year), $kept);
+
+        return $kept->days;
+    }
+}

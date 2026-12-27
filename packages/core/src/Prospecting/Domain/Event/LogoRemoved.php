@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Domain\Event;
 
-use Prospecter\Core\SharedKernel\Domain\Event\OrganizationEvent;
+use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * The logo of the organization was removed.
- */
 final readonly class LogoRemoved extends OrganizationEvent
 {
+    public function __construct(AccountId $accountId, MemberId $by, OrganizationId $organization, public string $logo, \DateTimeImmutable $occurredAt)
+    {
+        parent::__construct($accountId, $by, $organization, $occurredAt);
+    }
 }

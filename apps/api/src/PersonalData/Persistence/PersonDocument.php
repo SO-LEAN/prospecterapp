@@ -1,19 +1,26 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\PersonalData\Persistence;
 
 use App\Shared\Persistence\Documents;
 use App\Shared\Persistence\Hydrator;
-use Prospecter\Core\PersonalData\Domain\Person;
-use Prospecter\Core\PersonalData\Domain\PersonName;
-use Prospecter\Core\PersonalData\Domain\Purpose;
-use Prospecter\Core\SharedKernel\Domain\AccountId;
-use Prospecter\Core\SharedKernel\Domain\PersonId;
+use App\Shared\Typed;
+use Prospecter\Core\PersonalData\Domain\Model\Person;
+use Prospecter\Core\PersonalData\Domain\Model\PersonId;
+use Prospecter\Core\PersonalData\Domain\Model\PersonName;
+use Prospecter\Core\PersonalData\Domain\Model\Purpose;
+use Prospecter\Core\PersonalData\Domain\Model\Title;
+use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
+use Prospecter\Core\SharedKernel\Domain\File\File;
+use Prospecter\Core\SharedKernel\Domain\Gesture\Origin;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Prospecter\Core\SharedKernel\Domain\Link\Designated;
+use Prospecter\Core\SharedKernel\Domain\Link\ExternalReference;
+use Prospecter\Core\SharedKernel\Domain\Link\ExternalReferences;
+use Prospecter\Core\SharedKernel\Domain\Link\KnownSource;
 
-/**
- * A person as a plain document of its DynamoDB item, and back (ADR 0048): its value objects as they are,
- * its recorded events never.
- */
 final class PersonDocument
 {
     /**
@@ -22,35 +29,109 @@ final class PersonDocument
     public static function of(Person $person): array
     {
         $state = Hydrator::stateOf($person);
+        $name = Typed::object($state['name'], PersonName::class);
 
         return [
-            'id' => (string) $state['id'],
-            'accountId' => (string) $state['accountId'],
-            'purpose' => $state['purpose']->value,
-            'name' => ['firstName' => $state['name']->firstName, 'lastName' => $state['name']->lastName],
-            'contactDetails' => Documents::contactDetails($state['contactDetails']),
-            'jobTitle' => $state['jobTitle'],
-            'picture' => Documents::file($state['picture']),
-            'createdAt' => Documents::moment($state['createdAt']),
-            'modifiedAt' => Documents::moment($state['modifiedAt']),
+            'id' => Typed::object($state['id'], PersonId::class)->value,
+            'accountId' => Typed::object($state['accountId'], AccountId::class)->value,
+            'purpose' => Typed::object($state['purpose'], Purpose::class)->value,
+            'name' => ['firstName' => $name->firstName, 'lastName' => $name->lastName],
+            'contactDetails' => Documents::contactDetails(Typed::object($state['contactDetails'], ContactDetails::class)),
+            'references' => Documents::references(Typed::object($state['references'], ExternalReferences::class)),
+            'formerReferences' => Documents::references(ExternalReferences::of(Typed::objects($state['formerReferences'], ExternalReference::class))),
+            'jobTitle' => Typed::stringOrNull($state['jobTitle']),
+            'title' => Typed::object($state['title'], Title::class)->value,
+            'picture' => Documents::file(Typed::objectOrNull($state['picture'], File::class)),
+            'possibleDuplicates' => array_map(static fn (PersonId $id): string => $id->value, Typed::objects($state['possibleDuplicates'], PersonId::class)),
+            'notDuplicates' => array_map(static fn (PersonId $id): string => $id->value, Typed::objects($state['notDuplicates'], PersonId::class)),
+            'origin' => Typed::object($state['origin'], Origin::class)->value,
+            'createdAt' => Documents::moment(Typed::object($state['createdAt'], \DateTimeImmutable::class)),
+            'modifiedAt' => Documents::moment(Typed::object($state['modifiedAt'], \DateTimeImmutable::class)),
         ];
+    }
+
+    public static function person(mixed $document): Person
+    {
+        $document = Typed::document($document);
+        $name = Typed::document($document['name']);
+
+        return Hydrator::restore(Person::class, [
+            'id' => new PersonId(Typed::string($document['id'])),
+            'accountId' => new AccountId(Typed::string($document['accountId'])),
+            'purpose' => Purpose::from(Typed::string($document['purpose'])),
+            'name' => new PersonName(Typed::stringOrNull($name['firstName'] ?? null), Typed::stringOrNull($name['lastName'] ?? null)),
+            'contactDetails' => Documents::contactDetailsOf($document['contactDetails']),
+            'references' => self::referencesOf($document),
+            'formerReferences' => self::formerReferencesOf($document)->all(),
+            'jobTitle' => Typed::stringOrNull($document['jobTitle']),
+            'title' => self::titleOf($document),
+            'picture' => Documents::fileOf($document['picture']),
+            'possibleDuplicates' => array_map(static fn (string $id): PersonId => new PersonId($id), Typed::strings($document['possibleDuplicates'] ?? [])),
+            'notDuplicates' => array_map(static fn (string $id): PersonId => new PersonId($id), Typed::strings($document['notDuplicates'] ?? [])),
+            'origin' => Documents::originOf($document),
+            'createdAt' => Documents::momentOf(Typed::string($document['createdAt'])),
+            'modifiedAt' => Documents::momentOf(Typed::string($document['modifiedAt'])),
+        ]);
+    }
+
+    /**
+     * A person saved before titles were logged has an unknown title.
+     *
+     * @param array<string, mixed> $document
+     */
+    public static function titleOf(array $document): Title
+    {
+        return Title::tryFrom(Typed::stringOrNull($document['title'] ?? null) ?? '') ?? Title::X;
+    }
+
+    /**
+     * A person saved before links existed has their LinkedIn profile as their only link (ADR 0139).
+     *
+     * @param array<string, mixed> $document
+     */
+    public static function referencesOf(array $document): ExternalReferences
+    {
+        return isset($document['references']) ? Documents::referencesOf($document['references']) : Documents::referencesBeforeTheLinks(array_filter([Typed::stringOrNull($document['linkedInProfile'] ?? null)]), Designated::Person);
     }
 
     /**
      * @param array<string, mixed> $document
      */
-    public static function person(array $document): Person
+    public static function isOnLinkedIn(array $document): bool
     {
-        return Hydrator::restore(Person::class, [
-            'id' => new PersonId($document['id']),
-            'accountId' => new AccountId($document['accountId']),
-            'purpose' => Purpose::from($document['purpose']),
-            'name' => new PersonName($document['name']['firstName'] ?? null, $document['name']['lastName'] ?? null),
-            'contactDetails' => Documents::contactDetailsOf($document['contactDetails']),
-            'jobTitle' => $document['jobTitle'],
-            'picture' => Documents::fileOf($document['picture']),
-            'createdAt' => Documents::momentOf($document['createdAt']),
-            'modifiedAt' => Documents::momentOf($document['modifiedAt']),
-        ]);
+        return self::referencesOf($document)->hasOneOf(KnownSource::LinkedInProfile);
+    }
+
+    /**
+     * @param array<string, mixed> $document
+     *
+     * @return list<string>
+     */
+    public static function referenceKeysHeld(array $document): array
+    {
+        return array_map(static fn (ExternalReference $reference): string => $reference->key(), self::person($document)->referencesHeld());
+    }
+
+    /**
+     * @param array<string, mixed> $document
+     *
+     * @return array<string, mixed>
+     */
+    public static function recognizedAgain(array $document): array
+    {
+        return [
+            'references' => Documents::referencesRecognizedAgain(Documents::references(self::referencesOf($document)), Designated::Person),
+            'formerReferences' => Documents::referencesRecognizedAgain(Documents::references(self::formerReferencesOf($document)), Designated::Person),
+        ] + $document;
+    }
+
+    /**
+     * A person saved before links existed has their former LinkedIn profiles instead (ADR 0159).
+     *
+     * @param array<string, mixed> $document
+     */
+    private static function formerReferencesOf(array $document): ExternalReferences
+    {
+        return isset($document['formerReferences']) ? Documents::referencesOf($document['formerReferences']) : Documents::referencesBeforeTheLinks(Typed::strings($document['formerLinkedInProfiles'] ?? []), Designated::Person);
     }
 }

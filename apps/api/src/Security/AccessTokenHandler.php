@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Security;
 
+use App\Shared\Typed;
 use App\SignIn\SigningKeys;
 use App\SignIn\UserPool;
 use Lcobucci\JWT\Encoding\JoseEncoder;
@@ -22,24 +25,26 @@ use Symfony\Component\Security\Http\AccessToken\AccessTokenHandlerInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 
 /**
- * The API is a resource server (ADR 0052): an access token of the user pool is a JWT signed with one of its
- * published keys, issued by it for the SPA, not expired; its user name is the member id. Checked without
- * calling Cognito, but for its keys, read once and cached.
+ * It checks a token without calling Cognito, except to read the pool's keys once and cache them (ADR 0052, 0157).
  */
 final readonly class AccessTokenHandler implements AccessTokenHandlerInterface
 {
+    /**
+     * @param list<string> $clientNames
+     */
     public function __construct(
         private SigningKeys $keys,
         private UserPool $pool,
         #[Autowire(service: 'app.token_clock')]
         private ClockInterface $clock,
+        private array $clientNames = [UserPool::CLIENT_NAME],
     ) {
     }
 
     public function getUserBadgeFrom(#[\SensitiveParameter] string $accessToken): UserBadge
     {
         try {
-            $token = new Parser(new JoseEncoder())->parse($accessToken);
+            $token = new Parser(new JoseEncoder())->parse(Typed::filledString($accessToken));
         } catch (\Throwable) {
             throw new BadCredentialsException('Invalid access token.');
         }
@@ -48,7 +53,22 @@ final readonly class AccessTokenHandler implements AccessTokenHandlerInterface
             throw new BadCredentialsException('Invalid access token.');
         }
 
-        return new UserBadge((string) $token->claims()->get('username'));
+        return new UserBadge(self::usernameOf($token), attributes: [MemberProvider::GROUPS => self::groupsOf($token)]);
+    }
+
+    /**
+     * @return list<string> the user pool's groups that the token's user belongs to
+     */
+    private static function groupsOf(UnencryptedToken $token): array
+    {
+        return Typed::strings($token->claims()->get('cognito:groups', []));
+    }
+
+    private static function usernameOf(UnencryptedToken $token): string
+    {
+        $username = $token->claims()->get('username');
+
+        return is_string($username) ? $username : throw new BadCredentialsException('Invalid access token.');
     }
 
     /**
@@ -56,17 +76,18 @@ final readonly class AccessTokenHandler implements AccessTokenHandlerInterface
      */
     private function constraintsFor(UnencryptedToken $token): array
     {
-        $key = $this->keys->named((string) $token->headers()->get('kid'));
+        $kid = $token->headers()->get('kid');
+        $key = is_string($kid) ? $this->keys->named($kid) : null;
 
         if (null === $key) {
             throw new BadCredentialsException('Invalid access token.');
         }
 
         return [
-            new SignedWith(new Sha256(), InMemory::plainText($key)),
-            new IssuedBy($this->pool->issuer()),
+            new SignedWith(new Sha256(), InMemory::plainText(Typed::filledString($key))),
+            new IssuedBy(Typed::filledString($this->pool->issuer())),
             new HasClaimWithValue('token_use', 'access'),
-            new HasClaimWithValue('client_id', $this->pool->clientId()),
+            new IssuedForOneOf(array_map($this->pool->clientIdNamed(...), $this->clientNames)),
             new Expires(),
             new LooseValidAt($this->clock),
         ];

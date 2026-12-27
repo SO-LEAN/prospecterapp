@@ -1,0 +1,210 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { CalendarClock, CalendarX2, CircleCheck, PhoneMissed } from 'lucide-react'
+import { useState } from 'react'
+import { useFormState, useWatch } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
+import type { Link } from '@/shared/api/commands'
+import { applyViolations } from '@/shared/api/problem'
+import { DateTimeField } from '@/shared/forms/date-time-field'
+import { FormField } from '@/shared/forms/form-field'
+import { useGuardedForm } from '@/shared/forms/guarded-form'
+import { PastMomentField } from '@/shared/forms/past-moment-field'
+import { Alert, AlertDescription } from '@/shared/ui/alert'
+import { Button } from '@/shared/ui/button'
+import { Input } from '@/shared/ui/input'
+import { Textarea } from '@/shared/ui/textarea'
+import { useUndoable } from '@/shared/ui/undo-toast'
+import { useCancelExchange, useMarkExchangeMissed } from '../mutations'
+import { dateAndTimeOf, type MoveValues, moveFields, moveSchema, toMoment } from '../planning'
+import { type Canceller, type ExchangeDetail, type Moment, type Report, useProspectPlaces } from '../queries'
+import { type ReportValues, reportFields, reportOf, reportSchema, toReport } from '../schema'
+import { CancelExchangeConfirmation } from './cancel-exchange-confirmation'
+import { type ChosenFile, FilesField } from './exchange-form'
+import { ProspectOnHoliday } from './prospect-on-holiday'
+import { QuickDurations } from './quick-durations'
+
+type ActionsProps = { exchange: ExchangeDetail; onReport: () => void; onMove: () => void }
+
+export function PlannedExchangeActions({ exchange, onReport, onMove }: ActionsProps) {
+  const { t } = useTranslation()
+  const markMissed = useMarkExchangeMissed()
+  const undoable = useUndoable()
+
+  return (
+    <>
+      {exchange._links.markDone && (
+        <Button onClick={onReport}>
+          <CircleCheck aria-hidden /> {t('exchanges.handling.done')}
+        </Button>
+      )}
+      {exchange._links.markMissed && (
+        <Button
+          variant="outline"
+          onClick={() =>
+            undoable(t('exchanges.handling.markedMissed'), (sending) =>
+              markMissed.mutate({ link: exchange._links.markMissed, ...sending }),
+            )
+          }
+        >
+          <PhoneMissed aria-hidden /> {t('exchanges.handling.missed')}
+        </Button>
+      )}
+      {exchange._links.move && (
+        <Button variant="outline" onClick={onMove}>
+          <CalendarClock aria-hidden /> {t('exchanges.handling.move')}
+        </Button>
+      )}
+      {exchange._links.cancel && <CancelExchange link={exchange._links.cancel} />}
+    </>
+  )
+}
+
+function CancelExchange({ link }: { link: Link }) {
+  const { t } = useTranslation()
+  const cancel = useCancelExchange()
+  const undoable = useUndoable()
+  const [open, setOpen] = useState(false)
+
+  const confirm = (canceller: Canceller | null) =>
+    undoable(t('exchanges.handling.cancelled'), (sending) =>
+      cancel.mutate({ link, body: { canceller }, ...sending }),
+    )
+
+  return (
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        <CalendarX2 aria-hidden /> {t('exchanges.handling.cancel')}
+      </Button>
+      <CancelExchangeConfirmation open={open} onOpenChange={setOpen} onConfirm={confirm} />
+    </>
+  )
+}
+
+type ReportProps = {
+  exchange: ExchangeDetail
+  onSubmit: (report: Report, files: File[]) => Promise<unknown>
+  onCancel: () => void
+}
+
+export function ReportForm({ exchange, onSubmit, onCancel }: ReportProps) {
+  const { t } = useTranslation()
+  const [globalErrors, setGlobalErrors] = useState<string[]>([])
+  const [files, setFiles] = useState<ChosenFile[]>([])
+  const form = useGuardedForm<ReportValues>({
+    resolver: zodResolver(reportSchema),
+    defaultValues: reportOf(exchange),
+  })
+  const { isSubmitting } = useFormState({ control: form.control })
+
+  const submit = form.handleSubmit(async (values) => {
+    setGlobalErrors([])
+    try {
+      await onSubmit(
+        toReport(values),
+        files.map(({ file }) => file),
+      )
+    } catch (error) {
+      setGlobalErrors(applyViolations(error, form.setError, reportFields))
+    }
+  })
+
+  return (
+    <form onSubmit={submit} noValidate className="space-y-4">
+      <h3 className="font-medium">{t('exchanges.handling.reportTitle')}</h3>
+      <Errors errors={globalErrors} />
+      <PastMomentField form={form} name="occurredAt" label={t('exchanges.occurredAt')} />
+      <FormField
+        form={form}
+        name="text"
+        label={t('exchanges.handling.report')}
+        optional={t('common.optional')}
+      >
+        <Textarea rows={5} {...form.register('text')} />
+      </FormField>
+      {exchange._links.attachFile && <FilesField files={files} onChange={setFiles} />}
+      <Actions onCancel={onCancel} submitting={isSubmitting} />
+    </form>
+  )
+}
+
+type MoveProps = {
+  exchange: ExchangeDetail
+  onSubmit: (moment: Moment) => Promise<unknown>
+  onCancel: () => void
+}
+
+export function MoveForm({ exchange, onSubmit, onCancel }: MoveProps) {
+  const { t } = useTranslation()
+  const [globalErrors, setGlobalErrors] = useState<string[]>([])
+  const form = useGuardedForm<MoveValues>({
+    resolver: zodResolver(moveSchema),
+    defaultValues: {
+      ...dateAndTimeOf(new Date(exchange.occurredAt)),
+      duration: exchange.durationInMinutes ?? undefined,
+    },
+  })
+  const { isSubmitting } = useFormState({ control: form.control })
+  const [date, duration] = useWatch({ control: form.control, name: ['date', 'duration'] })
+  const prospectPlaces = useProspectPlaces(exchange.interlocutor)
+
+  const submit = form.handleSubmit(async (values) => {
+    setGlobalErrors([])
+    try {
+      await onSubmit(toMoment(values, exchange.durationInMinutes))
+    } catch (error) {
+      setGlobalErrors(applyViolations(error, form.setError, moveFields))
+    }
+  })
+
+  return (
+    <form onSubmit={submit} noValidate className="space-y-4">
+      <h3 className="font-medium">{t('exchanges.handling.moveTitle')}</h3>
+      <Errors errors={globalErrors} />
+      <DateTimeField
+        form={form}
+        dayName="date"
+        timeName="time"
+        label={t('exchanges.when')}
+        durationInMinutes={duration}
+      />
+      <FormField form={form} name="duration" label={t('exchanges.duration')}>
+        <Input
+          type="number"
+          min={5}
+          max={480}
+          step={5}
+          {...form.register('duration', { valueAsNumber: true })}
+        />
+      </FormField>
+      <QuickDurations
+        chosen={duration}
+        onChoose={(minutes) => form.setValue('duration', minutes, { shouldValidate: true })}
+      />
+      <ProspectOnHoliday places={prospectPlaces} date={date} />
+      <Actions onCancel={onCancel} submitting={isSubmitting} />
+    </form>
+  )
+}
+
+function Errors({ errors }: { errors: string[] }) {
+  return errors.length === 0 ? null : (
+    <Alert variant="destructive">
+      <AlertDescription>{errors.join(' ')}</AlertDescription>
+    </Alert>
+  )
+}
+
+function Actions({ onCancel, submitting }: { onCancel: () => void; submitting: boolean }) {
+  const { t } = useTranslation()
+
+  return (
+    <div className="flex justify-end gap-2">
+      <Button type="button" variant="ghost" onClick={onCancel}>
+        {t('common.cancel')}
+      </Button>
+      <Button type="submit" disabled={submitting}>
+        {submitting ? t('common.saving') : t('common.save')}
+      </Button>
+    </div>
+  )
+}

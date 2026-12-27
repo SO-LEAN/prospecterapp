@@ -9,5 +9,12 @@ export const text = (max: number) =>
 
 export const optionalEmail = z.union([z.literal(''), z.email({ error: () => i18n.t('validation.email') })])
 
-/** An empty field is "not provided" for the API, not an empty value. */
+/** The API checks the number itself. */
+const PHONE_NUMBER = /^\+?[\d\s.()-]{6,}$/
+
+export const optionalPhoneNumber = text(255).refine((value) => value === '' || PHONE_NUMBER.test(value), {
+  error: () => i18n.t('validation.phoneNumber'),
+})
+
+/** For the API, an empty field is "not provided", not an empty value. */
 export const orNull = (value: string) => (value === '' ? null : value)

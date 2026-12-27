@@ -1,0 +1,472 @@
+{
+  "accounts-register-the-founder": {
+    "context": "accounts",
+    "sources": ["prospecter.accounts.internal"],
+    "events": ["AccountOpened.v1"],
+    "policy": "Prospecter\\Core\\Accounts\\Application\\Policy\\RegisterTheFounderPolicy",
+    "inbox": true
+  },
+  "accounts-open-the-accepted-account": {
+    "context": "accounts",
+    "sources": ["prospecter.accounts.internal"],
+    "events": ["SignUpAccepted.v1"],
+    "policy": "Prospecter\\Core\\Accounts\\Application\\Policy\\OpenTheAcceptedAccountPolicy",
+    "inbox": true
+  },
+  "accounts-register-the-attached-member": {
+    "context": "accounts",
+    "sources": ["prospecter.accounts.internal"],
+    "events": ["SignUpAttached.v1"],
+    "policy": "Prospecter\\Core\\Accounts\\Application\\Policy\\RegisterTheAttachedMemberPolicy",
+    "inbox": true
+  },
+  "accounts-discard-removed-logo": {
+    "context": "accounts",
+    "sources": ["prospecter.accounts.internal"],
+    "events": ["AccountLogoRemoved.v1"],
+    "policy": "Prospecter\\Core\\Accounts\\Application\\Policy\\DiscardRemovedAccountLogoPolicy",
+    "inbox": false
+  },
+  "prospecting-stop-keeping-exchanges": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["ProspectingStopped.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\StopKeepingExchangePolicy",
+    "inbox": true
+  },
+  "prospecting-detach-from-holding-no-longer-prospected": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["ProspectingStopped.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\DetachFromHoldingNoLongerProspectedPolicy",
+    "inbox": true
+  },
+  "prospecting-erase-exchange": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["ExchangeLeftWithoutOrganization.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseExchangeLeftWithoutOrganizationPolicy",
+    "inbox": true
+  },
+  "personal-data-collect-member-profile": {
+    "context": "personal-data",
+    "sources": ["prospecter.accounts"],
+    "events": ["MemberRegistered.v1", "MemberRegistered.v2"],
+    "policy": "Prospecter\\Core\\PersonalData\\Application\\Policy\\CollectTheMemberProfilePolicy",
+    "inbox": true
+  },
+  "personal-data-forget-contacts-left-without-organization": {
+    "context": "personal-data",
+    "sources": ["prospecter.prospecting"],
+    "events": ["ContactsLeftWithoutOrganization.v1"],
+    "policy": "Prospecter\\Core\\PersonalData\\Application\\Policy\\ForgetContactLeftWithoutOrganizationPolicy",
+    "inbox": true
+  },
+  "personal-data-suspect-duplicate-in-return": {
+    "context": "personal-data",
+    "sources": ["prospecter.personal-data.internal"],
+    "events": ["DuplicateSuspected.v1"],
+    "policy": "Prospecter\\Core\\PersonalData\\Application\\Policy\\SuspectDuplicateInReturnPolicy",
+    "inbox": true
+  },
+  "personal-data-lift-suspicion-in-return": {
+    "context": "personal-data",
+    "sources": ["prospecter.personal-data.internal"],
+    "events": ["DuplicateSuspicionLifted.v1"],
+    "policy": "Prospecter\\Core\\PersonalData\\Application\\Policy\\LiftSuspicionInReturnPolicy",
+    "inbox": true
+  },
+  "personal-data-discard-removed-picture": {
+    "context": "personal-data",
+    "sources": ["prospecter.personal-data.internal"],
+    "events": ["PersonPictureRemoved.v1"],
+    "policy": "Prospecter\\Core\\PersonalData\\Application\\Policy\\DiscardRemovedPicturePolicy",
+    "inbox": false
+  },
+  "personal-data-dismiss-suspicion-in-return": {
+    "context": "personal-data",
+    "sources": ["prospecter.personal-data.internal"],
+    "events": ["DuplicateSuspicionDismissed.v1"],
+    "policy": "Prospecter\\Core\\PersonalData\\Application\\Policy\\DismissSuspicionInReturnPolicy",
+    "inbox": true
+  },
+  "prospecting-attach-collected-contact": {
+    "context": "prospecting",
+    "sources": ["prospecter.personal-data"],
+    "events": ["ContactCollected.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\AttachCollectedContactPolicy",
+    "inbox": true
+  },
+  "prospecting-detach-forgotten-contact": {
+    "context": "prospecting",
+    "sources": ["prospecter.personal-data"],
+    "events": ["ContactForgotten.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\DetachForgottenContactPolicy",
+    "inbox": true
+  },
+  "prospecting-keep-exchanges-of-forgotten-contact": {
+    "context": "prospecting",
+    "sources": ["prospecter.personal-data"],
+    "events": ["ContactForgotten.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepExchangeOfForgottenContactPolicy",
+    "inbox": true
+  },
+  "prospecting-forget-fingerprints-of-forgotten-contact": {
+    "context": "prospecting",
+    "sources": ["prospecter.personal-data"],
+    "events": ["ContactForgotten.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\ForgetFingerprintsOfForgottenContactPolicy",
+    "inbox": true
+  },
+  "personal-data-identify-booker": {
+    "context": "personal-data",
+    "sources": ["prospecter.booking"],
+    "events": ["SlotBooked.v1"],
+    "policy": "Prospecter\\Core\\PersonalData\\Application\\Policy\\IdentifyBookerPolicy",
+    "inbox": true
+  },
+  "prospecting-plan-booked-appointment": {
+    "context": "prospecting",
+    "sources": ["prospecter.personal-data"],
+    "events": ["BookerIdentified.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\PlanBookedAppointmentPolicy",
+    "inbox": true
+  },
+  "prospecting-keep-created-video-call-link": {
+    "context": "prospecting",
+    "sources": ["prospecter.connectors"],
+    "events": ["VideoCallLinkCreated.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepCreatedVideoCallLinkPolicy",
+    "inbox": true
+  },
+  "prospecting-suspect-duplicate-in-return": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["DuplicateSuspected.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\SuspectDuplicateInReturnPolicy",
+    "inbox": true
+  },
+  "prospecting-lift-suspicion-in-return": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["DuplicateSuspicionLifted.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\LiftSuspicionInReturnPolicy",
+    "inbox": true
+  },
+  "prospecting-dismiss-suspicion-in-return": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["DuplicateSuspicionDismissed.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\DismissSuspicionInReturnPolicy",
+    "inbox": true
+  },
+  "prospecting-stop-keeping-to-dos": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["ProspectingStopped.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\StopKeepingToDoPolicy",
+    "inbox": true
+  },
+  "prospecting-track-follow-up": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["ProspectingStarted.v2", "ProspectingStopped.v1", "ExchangeNoted.v1", "ExchangePlanned.v1", "ExchangeMarkedDone.v1", "ExchangeMarkedMissed.v1", "ExchangeCancelled.v1", "ExchangeMoved.v1", "ExchangeCorrected.v1", "ExchangeKeptFor.v1", "ExchangeNoLongerKeptFor.v1", "ExchangeErased.v3", "ExchangeErased.v4", "ToDoNoted.v1", "ToDoRevised.v1", "ToDoTickedOff.v1", "ToDoUnticked.v1", "ToDoKeptFor.v1", "ToDoNoLongerKeptFor.v1", "ToDoErased.v1", "ToDoErased.v2"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\TrackFollowUpPolicy",
+    "inbox": false
+  },
+  "prospecting-track-contact-follow-up": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["ExchangeNoted.v1", "ExchangePlanned.v1", "ExchangeMarkedDone.v1", "ExchangeMarkedMissed.v1", "ExchangeCorrected.v1", "ExchangeErased.v3", "ExchangeErased.v4", "ContactAdded.v1", "ContactsLeftWithoutOrganization.v1", "InterlocutorsOfOpenOpportunitiesChanged.v1", "ContactToAttachMet.v1", "ContactToAttachAttached.v1", "ContactToAttachTransferred.v1", "ContactToAttachHandedOver.v1", "UnattachedContactErased.v1", "ContactToAttachForgotten.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\TrackContactFollowUpPolicy",
+    "inbox": false
+  },
+  "prospecting-track-won-opportunity": {
+    "context": "prospecting",
+    "sources": ["prospecter.sales"],
+    "events": ["OpportunityFactsChanged.v2", "OpportunityFactsChanged.v3"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\TrackOpportunityPolicy",
+    "inbox": false
+  },
+  "prospecting-erase-to-do": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["ToDoLeftWithoutOrganization.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseToDoLeftWithoutOrganizationPolicy",
+    "inbox": true
+  },
+  "prospecting-erase-to-dos-of-forgotten-contact": {
+    "context": "prospecting",
+    "sources": ["prospecter.personal-data"],
+    "events": ["ContactForgotten.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseToDoOfForgottenContactPolicy",
+    "inbox": true
+  },
+  "prospecting-forget-contact-to-attach": {
+    "context": "prospecting",
+    "sources": ["prospecter.personal-data"],
+    "events": ["ContactForgotten.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\ForgetContactToAttachPolicy",
+    "inbox": true
+  },
+  "prospecting-discard-removed-logo": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["LogoRemoved.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\DiscardRemovedLogoPolicy",
+    "inbox": false
+  },
+  "prospecting-keep-imported-attachment": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["AttachmentImported.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepImportedAttachmentPolicy",
+    "inbox": false
+  },
+  "prospecting-discard-removed-attachment": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["AttachmentRemoved.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\DiscardRemovedAttachmentPolicy",
+    "inbox": false
+  },
+  "prospecting-discard-attachments-of-erased-exchange": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["ExchangeErased.v1", "ExchangeErased.v2", "ExchangeErased.v3", "ExchangeErased.v4"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\DiscardAttachmentsOfErasedExchangePolicy",
+    "inbox": false
+  },
+  "reporting-figures": {
+    "context": "reporting",
+    "sources": ["prospecter.prospecting", "prospecter.personal-data", "prospecter.sales"],
+    "events": ["OrganizationFactsChanged.v1", "OrganizationFactsChanged.v2", "OrganizationFactsChanged.v3", "ExchangeFactsChanged.v1", "ExchangeFactsChanged.v2", "ExchangeFactsChanged.v3", "ExchangeFactsChanged.v4", "ContactFactsChanged.v1", "ContactFactsChanged.v2", "OpportunityFactsChanged.v1", "OpportunityFactsChanged.v2", "OpportunityFactsChanged.v3"],
+    "policy": "Prospecter\\Core\\Reporting\\Application\\Policy\\RecordFactsPolicy",
+    "inbox": false
+  },
+  "connectors-push-exchange": {
+    "context": "connectors",
+    "sources": ["prospecter.prospecting"],
+    "events": ["ExchangeFactsChanged.v2", "ExchangeFactsChanged.v3", "ExchangeFactsChanged.v4"],
+    "payload": {"$or": [{"status": ["planned", "cancelled"]}, {"present": [false]}]},
+    "policy": "Prospecter\\Core\\Connectors\\Application\\Policy\\PushExchangePolicy",
+    "inbox": true
+  },
+  "connectors-read-mailbox-history": {
+    "context": "connectors",
+    "sources": ["prospecter.connectors.internal"],
+    "events": ["MailboxChanged.v1", "MailWatchRenewed.v1"],
+    "policy": "Prospecter\\Core\\Connectors\\Application\\Policy\\ReadMailboxHistoryPolicy",
+    "inbox": true
+  },
+  "connectors-import-mail": {
+    "context": "connectors",
+    "sources": ["prospecter.connectors.internal"],
+    "events": ["MailboxMessageAdded.v1"],
+    "policy": "Prospecter\\Core\\Connectors\\Application\\Policy\\ImportMailPolicy",
+    "inbox": true
+  },
+  "prospecting-note-imported-email": {
+    "context": "prospecting",
+    "sources": ["prospecter.connectors"],
+    "events": ["EmailExchanged.v1", "EmailExchanged.v2", "EmailExchanged.v3"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\LogImportedEmailPolicy",
+    "inbox": true
+  },
+  "connectors-push-upcoming-exchanges": {
+    "context": "connectors",
+    "sources": ["prospecter.connectors.internal"],
+    "events": ["Connected.v1", "Reconnected.v1", "CalendarRecreated.v1"],
+    "policy": "Prospecter\\Core\\Connectors\\Application\\Policy\\PushUpcomingExchangesPolicy",
+    "inbox": true
+  },
+  "connectors-unname-forgotten-contact": {
+    "context": "connectors",
+    "sources": ["prospecter.personal-data"],
+    "events": ["ContactForgotten.v1"],
+    "policy": "Prospecter\\Core\\Connectors\\Application\\Policy\\UnnameForgottenContactPolicy",
+    "inbox": true
+  },
+  "campaigns-forget-tags-of-unprospected-organization": {
+    "context": "campaigns",
+    "sources": ["prospecter.prospecting"],
+    "events": ["OrganizationFactsChanged.v1", "OrganizationFactsChanged.v2", "OrganizationFactsChanged.v3"],
+    "payload": {"present": [false]},
+    "policy": "Prospecter\\Core\\Campaigns\\Application\\Policy\\ForgetTagsOfUnprospectedOrganizationPolicy",
+    "inbox": false
+  },
+  "campaigns-forget-tags-of-forgotten-contact": {
+    "context": "campaigns",
+    "sources": ["prospecter.personal-data"],
+    "events": ["ContactForgotten.v1"],
+    "policy": "Prospecter\\Core\\Campaigns\\Application\\Policy\\ForgetTagsOfForgottenContactPolicy",
+    "inbox": false
+  },
+  "campaigns-forget-recipient-of-forgotten-contact": {
+    "context": "campaigns",
+    "sources": ["prospecter.personal-data"],
+    "events": ["ContactForgotten.v1"],
+    "policy": "Prospecter\\Core\\Campaigns\\Application\\Policy\\ForgetRecipientOfForgottenContactPolicy",
+    "inbox": false
+  },
+  "campaigns-process-recipient": {
+    "context": "campaigns",
+    "sources": ["prospecter.prospecting"],
+    "events": ["ExchangeFactsChanged.v3", "ExchangeFactsChanged.v4"],
+    "payload": {"present": [true], "status": ["done", "missed"]},
+    "policy": "Prospecter\\Core\\Campaigns\\Application\\Policy\\ProcessRecipientOfCampaignExchangePolicy",
+    "inbox": false
+  },
+  "campaigns-reopen-recipient": {
+    "context": "campaigns",
+    "sources": ["prospecter.prospecting"],
+    "events": ["ExchangeFactsChanged.v3", "ExchangeFactsChanged.v4"],
+    "payload": {"present": [false]},
+    "policy": "Prospecter\\Core\\Campaigns\\Application\\Policy\\ReopenRecipientOfErasedExchangePolicy",
+    "inbox": false
+  },
+  "sales-lose-opportunity-of-unprospected-organization": {
+    "context": "sales",
+    "sources": ["prospecter.prospecting"],
+    "events": ["OrganizationFactsChanged.v1", "OrganizationFactsChanged.v2", "OrganizationFactsChanged.v3"],
+    "payload": {"present": [false]},
+    "policy": "Prospecter\\Core\\Sales\\Application\\Policy\\LoseOpportunityOfUnprospectedOrganizationPolicy",
+    "inbox": true
+  },
+  "sales-forget-interlocutor-of-forgotten-contact": {
+    "context": "sales",
+    "sources": ["prospecter.personal-data"],
+    "events": ["ContactForgotten.v1"],
+    "policy": "Prospecter\\Core\\Sales\\Application\\Policy\\ForgetInterlocutorOfForgottenContactPolicy",
+    "inbox": true
+  },
+  "sales-link-exchange-to-its-only-open-opportunity": {
+    "context": "sales",
+    "sources": ["prospecter.prospecting"],
+    "events": ["ExchangeFactsChanged.v4"],
+    "payload": {"present": [true], "revision": [1]},
+    "policy": "Prospecter\\Core\\Sales\\Application\\Policy\\LinkExchangeToItsOnlyOpenOpportunityPolicy",
+    "inbox": true
+  },
+  "sales-unlink-erased-exchange": {
+    "context": "sales",
+    "sources": ["prospecter.prospecting"],
+    "events": ["ExchangeFactsChanged.v4"],
+    "payload": {"present": [false]},
+    "policy": "Prospecter\\Core\\Sales\\Application\\Policy\\UnlinkErasedExchangePolicy",
+    "inbox": true
+  },
+  "sales-keep-exchange-fact": {
+    "context": "sales",
+    "sources": ["prospecter.prospecting"],
+    "events": ["ExchangeFactsChanged.v4"],
+    "policy": "Prospecter\\Core\\Sales\\Application\\Policy\\KeepExchangeFactPolicy",
+    "inbox": false
+  },
+  "booking-forget-appointment-of-erased-exchange": {
+    "context": "booking",
+    "sources": ["prospecter.prospecting"],
+    "events": ["ExchangeFactsChanged.v4"],
+    "payload": {"present": [false]},
+    "policy": "Prospecter\\Core\\Booking\\Application\\Policy\\ForgetAppointmentOfErasedExchangePolicy",
+    "inbox": false
+  },
+  "campaigns-record-facts": {
+    "context": "campaigns",
+    "sources": ["prospecter.prospecting", "prospecter.personal-data"],
+    "events": ["OrganizationFactsChanged.v2", "OrganizationFactsChanged.v3", "ContactFactsChanged.v2"],
+    "policy": "Prospecter\\Core\\Campaigns\\Application\\Policy\\RecordFactsPolicy",
+    "inbox": false
+  },
+  "campaigns-record-prospecting-status": {
+    "context": "campaigns",
+    "sources": ["prospecter.prospecting"],
+    "events": ["OrganizationStatusChanged.v1", "ContactStatusChanged.v1"],
+    "policy": "Prospecter\\Core\\Campaigns\\Application\\Policy\\RecordProspectingStatusPolicy",
+    "inbox": false
+  },
+  "personal-data-forget-contact-left-unattached": {
+    "context": "personal-data",
+    "sources": ["prospecter.prospecting"],
+    "events": ["UnattachedContactErased.v1", "ContactLeftUnattached.v1"],
+    "policy": "Prospecter\\Core\\PersonalData\\Application\\Policy\\ForgetContactLeftUnattachedPolicy",
+    "inbox": true
+  },
+  "prospecting-erase-exchanges-of-contact-left-unattached": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["UnattachedContactErased.v1", "ContactLeftUnattached.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseExchangeOfContactLeftUnattachedPolicy",
+    "inbox": true
+  },
+  "prospecting-forget-erased-campaign": {
+    "context": "prospecting",
+    "sources": ["prospecter.campaigns"],
+    "events": ["CampaignErased.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\ForgetErasedCampaignPolicy",
+    "inbox": true
+  },
+  "prospecting-forget-campaign-of-exchange": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["ExchangeCampaignErased.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\ForgetCampaignOfExchangePolicy",
+    "inbox": true
+  },
+  "prospecting-attach-contact-to-attach": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["ContactAdded.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\AttachContactToAttachPolicy",
+    "inbox": true
+  },
+  "prospecting-keep-exchanges-of-attached-contact": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["ContactAdded.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepExchangeOfAttachedContactPolicy",
+    "inbox": true
+  },
+  "prospecting-keep-to-dos-of-attached-contact": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["ContactAdded.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepToDoOfAttachedContactPolicy",
+    "inbox": true
+  },
+  "prospecting-transfer-to-dos-of-transferred-contact": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["ContactToAttachTransferred.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\TransferToDoOfTransferredContactPolicy",
+    "inbox": true
+  },
+  "prospecting-push-back-erasure-of-contact-to-attach": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["ExchangePlanned.v1", "ExchangeNoted.v1", "ExchangeMoved.v1", "ExchangeCorrected.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\PushBackErasureOfContactToAttachPolicy",
+    "inbox": true
+  },
+  "prospecting-hand-over-contacts-of-removed-member": {
+    "context": "prospecting",
+    "sources": ["prospecter.accounts"],
+    "events": ["MemberRemoved.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\HandOverContactsOfRemovedMemberPolicy",
+    "inbox": true
+  },
+  "booking-close-the-removed-hosts-booking": {
+    "context": "booking",
+    "sources": ["prospecter.accounts"],
+    "events": ["MemberRemoved.v1"],
+    "policy": "Prospecter\\Core\\Booking\\Application\\Policy\\CloseTheRemovedHostsBookingPolicy",
+    "inbox": true
+  },
+  "connectors-disconnect-removed-member": {
+    "context": "connectors",
+    "sources": ["prospecter.accounts"],
+    "events": ["MemberRemoved.v1"],
+    "policy": "Prospecter\\Core\\Connectors\\Application\\Policy\\DisconnectRemovedMemberPolicy",
+    "inbox": true
+  }
+}

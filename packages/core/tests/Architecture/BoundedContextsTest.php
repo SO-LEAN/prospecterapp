@@ -8,10 +8,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A bounded context speaks only to the shared kernel; the shared kernel speaks to nobody (ADR 0030). A
- * context asks another one through a port of its own, implemented outside the core by an anticorruption
- * layer that sees only the Contract of the other context (ADR 0045, 0047), its doubles too; it reacts to the
- * integration events of that Contract, never to the domain events of the other context (ADR 0046).
+ * A bounded context depends only on the shared kernel. The shared kernel depends on nothing (ADR 0030). A context
+ * asks another one through its own port. An anticorruption layer outside the core implements that port and sees
+ * only the other context's Contract (ADR 0045, 0047). The port's doubles follow the same rule. A context reacts to
+ * the integration events of the other context's Contract, never to its domain events (ADR 0046).
  */
 class BoundedContextsTest extends TestCase
 {
@@ -19,16 +19,11 @@ class BoundedContextsTest extends TestCase
     private const string CONTRACT_EVENTS = 'Contract\\Event\\';
 
     /**
-     * An import of the core, aliased or not: its context, then the rest of its name.
+     * A core import, aliased or not: its context, then the rest of its name.
      */
     private const string IMPORT = '/^use Prospecter\\\\Core\\\\(\w+)\\\\([\w\\\\]+)(?: as \w+)?;/m';
 
-    private const array FORBIDDEN = [
-        'Accounts' => ['PersonalData', 'Prospecting'],
-        'PersonalData' => ['Accounts', 'Prospecting'],
-        'Prospecting' => ['Accounts', 'PersonalData'],
-        'SharedKernel' => ['Accounts', 'PersonalData', 'Prospecting'],
-    ];
+    private const string SHARED_KERNEL = 'SharedKernel';
 
     public function testADoubleOfAPortSeesOfTheOtherContextsOnlyWhatTheyPublish(): void
     {
@@ -46,9 +41,27 @@ class BoundedContextsTest extends TestCase
      */
     public static function contexts(): iterable
     {
-        foreach (array_keys(self::FORBIDDEN) as $context) {
+        foreach (self::all() as $context) {
             yield $context => [$context];
         }
+    }
+
+    /**
+     * The folders in src, so that the test checks a new context as soon as it is added.
+     *
+     * @return list<string>
+     */
+    private static function all(): array
+    {
+        return array_map(basename(...), glob(dirname(__DIR__, 2).'/src/*', GLOB_ONLYDIR) ?: []);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function forbiddenTo(string $context): array
+    {
+        return array_values(array_diff(self::all(), [$context, self::SHARED_KERNEL]));
     }
 
     /**
@@ -59,12 +72,12 @@ class BoundedContextsTest extends TestCase
         $root = dirname(__DIR__, 2).'/src/';
         $forbidden = [];
 
-        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root.$context, \FilesystemIterator::SKIP_DOTS)) as $file) {
-            preg_match_all(self::IMPORT, (string) file_get_contents($file->getPathname()), $uses, PREG_SET_ORDER);
+        foreach (FilesUnder::the($root.$context) as $path) {
+            preg_match_all(self::IMPORT, (string) file_get_contents($path), $uses, PREG_SET_ORDER);
 
             foreach ($uses as [, $usedContext, $class]) {
-                if (in_array($usedContext, self::FORBIDDEN[$context], true) && !str_starts_with($class, self::CONTRACT_EVENTS)) {
-                    $forbidden[] = sprintf('%s: %s\\%s', substr($file->getPathname(), strlen($root)), $usedContext, $class);
+                if (in_array($usedContext, self::forbiddenTo($context), true) && !str_starts_with($class, self::CONTRACT_EVENTS)) {
+                    $forbidden[] = sprintf('%s: %s\\%s', substr($path, strlen($root)), $usedContext, $class);
                 }
             }
         }
@@ -73,7 +86,7 @@ class BoundedContextsTest extends TestCase
     }
 
     /**
-     * @return list<string> "file: used class" for every class of another context than the one of the port
+     * @return list<string> "file: used class" for every class from a context other than the port's
      */
     private function unpublishedUsesInTheDoubles(): array
     {
@@ -90,7 +103,7 @@ class BoundedContextsTest extends TestCase
             preg_match_all(self::IMPORT, $source, $uses, PREG_SET_ORDER);
 
             foreach ($uses as [, $usedContext, $class]) {
-                if (in_array($usedContext, self::FORBIDDEN[$port], true) && !str_starts_with($class, self::CONTRACT)) {
+                if (in_array($usedContext, self::forbiddenTo($port), true) && !str_starts_with($class, self::CONTRACT)) {
                     $forbidden[] = sprintf('%s: %s\\%s', basename($file), $usedContext, $class);
                 }
             }
@@ -100,7 +113,7 @@ class BoundedContextsTest extends TestCase
     }
 
     /**
-     * The context of the port a double implements, null when it implements none of a context.
+     * The context of the port that a double implements, or null when it implements no context's port.
      */
     private function contextOfThePortIn(string $source): ?string
     {
@@ -109,6 +122,6 @@ class BoundedContextsTest extends TestCase
             return null;
         }
 
-        return 'SharedKernel' === $port[1] ? null : $port[1];
+        return self::SHARED_KERNEL === $port[1] ? null : $port[1];
     }
 }

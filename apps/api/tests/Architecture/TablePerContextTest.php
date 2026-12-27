@@ -1,13 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\App\Architecture;
 
+use App\Shared\Typed;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each bounded context keeps its aggregates in its own table (ADR 0038, 0048): only its persistence adapters
- * reach it, through the table named after it; the shared persistence (the tables, the journal) serves them all.
+ * reach it, through the table named after it; the shared persistence (the tables) serves them all. The check of the
+ * consistency alone reads the tables of every context, and only reads them (ADR 0105).
  */
 class TablePerContextTest extends TestCase
 {
@@ -15,9 +19,20 @@ class TablePerContextTest extends TestCase
 
     private const array TABLES = [
         'Accounts' => 'accountsTable',
+        'Booking' => 'bookingTable',
+        'Campaigns' => 'campaignsTable',
+        'Connectors' => 'connectorsTable',
         'PersonalData' => 'personalDataTable',
         'Prospecting' => 'prospectingTable',
+        'Reporting' => 'reportingTable',
     ];
+
+    /** what keeps nothing derived from another context, nothing the check of the consistency compares (ADR 0148) */
+    private const array NOT_CHECKED = ['Booking'];
+
+    /** the only code reading the tables of several contexts */
+    private const string READING_EVERY_TABLE = 'Consistency/ContextTables.php';
+    private const array WRITES = ['->putting(', '->replacing(', '->adding(', '->deleting(', '->transact(', '->batch('];
 
     #[DataProvider('contexts')]
     public function testThePersistenceOfAContextUsesItsOwnTable(string $context, string $table): void
@@ -31,10 +46,20 @@ class TablePerContextTest extends TestCase
     {
         $outsideThePersistence = array_filter(
             array_keys($this->tablesIn('')),
-            static fn (string $path): bool => !str_contains($path, '/Persistence/'),
+            static fn (string $path): bool => !str_contains($path, '/Persistence/') && self::READING_EVERY_TABLE !== $path,
         );
 
         $this->assertSame([], array_values($outsideThePersistence));
+    }
+
+    public function testTheCheckOfTheConsistencyReadsEveryTableItChecksAndWritesNone(): void
+    {
+        $this->assertSame(array_values(array_diff_key(self::TABLES, array_flip(self::NOT_CHECKED))), $this->tablesIn('Consistency')[self::READING_EVERY_TABLE]);
+        $code = (string) file_get_contents(dirname(__DIR__, 2).'/src/'.self::READING_EVERY_TABLE);
+
+        foreach (self::WRITES as $write) {
+            $this->assertStringNotContainsString($write, $code);
+        }
     }
 
     /**
@@ -56,8 +81,10 @@ class TablePerContextTest extends TestCase
         $found = [];
 
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root.$folder, \FilesystemIterator::SKIP_DOTS)) as $file) {
-            if (preg_match_all(self::TABLE, (string) file_get_contents($file->getPathname()), $matches)) {
-                $found[substr($file->getPathname(), strlen($root))] = $matches[1];
+            $pathname = Typed::object($file, \SplFileInfo::class)->getPathname();
+
+            if (preg_match_all(self::TABLE, (string) file_get_contents($pathname), $matches)) {
+                $found[substr($pathname, strlen($root))] = $matches[1];
             }
         }
 

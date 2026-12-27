@@ -4,20 +4,15 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Domain\Event;
 
-use Prospecter\Core\SharedKernel\Domain\AccountId;
-use Prospecter\Core\SharedKernel\Domain\Event\OrganizationEvent;
-use Prospecter\Core\SharedKernel\Domain\MemberId;
-use Prospecter\Core\SharedKernel\Domain\OrganizationId;
-use Prospecter\Core\SharedKernel\Domain\PersonId;
+use Prospecter\Core\Prospecting\Domain\Model\ContactId;
+use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/**
- * These contacts of the organization are no contact of any organization of the account any more: they must not
- * stay (ADR 0042).
- */
 final readonly class ContactsLeftWithoutOrganization extends OrganizationEvent
 {
     /**
-     * @param list<PersonId> $contacts
+     * @param list<ContactId> $contacts
      */
     public function __construct(AccountId $accountId, MemberId $by, OrganizationId $organization, public array $contacts, \DateTimeImmutable $occurredAt)
     {

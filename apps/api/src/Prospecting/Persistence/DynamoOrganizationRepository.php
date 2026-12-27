@@ -1,44 +1,59 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Prospecting\Persistence;
 
 use App\Shared\Persistence\ConditionFailed;
 use App\Shared\Persistence\Documents;
-use App\Shared\Persistence\SearchProjection;
+use App\Shared\Persistence\Revision;
+use App\Shared\Persistence\SearchIndexes;
 use App\Shared\Persistence\Table;
+use App\Shared\Persistence\Write;
+use App\Shared\Typed;
+use Prospecter\Core\Prospecting\Domain\Exception\ReferenceAlreadyUsed;
+use Prospecter\Core\Prospecting\Domain\Exception\SiretAlreadyUsed;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
-use Prospecter\Core\Prospecting\Domain\Organization;
-use Prospecter\Core\Prospecting\Domain\OrganizationRepository;
-use Prospecter\Core\SharedKernel\Domain\AccountId;
-use Prospecter\Core\SharedKernel\Domain\Email;
-use Prospecter\Core\SharedKernel\Domain\Exception\EmailAlreadyUsed;
-use Prospecter\Core\SharedKernel\Domain\OrganizationId;
-use Prospecter\Core\SharedKernel\Domain\PersonId;
-use Prospecter\Core\SharedKernel\Domain\SearchTerms;
-use Prospecter\Core\SharedKernel\Domain\Slice;
+use Prospecter\Core\Prospecting\Domain\Exception\WebsiteAlreadyUsed;
+use Prospecter\Core\Prospecting\Domain\Model\Organization;
+use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\Prospecting\Domain\Model\ResemblanceKey;
+use Prospecter\Core\Prospecting\Domain\Model\Website;
+use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
+use Prospecter\Core\SharedKernel\Domain\Company\Siret;
+use Prospecter\Core\SharedKernel\Domain\Contact\Email;
+use Prospecter\Core\SharedKernel\Domain\Contact\EmailAlreadyUsed;
+use Prospecter\Core\SharedKernel\Domain\Exception\BusinessException;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Prospecter\Core\SharedKernel\Domain\Link\ExternalReference;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
-/**
- * The organizations in the table of Prospecting (ADR 0048):
- * - `ORGANIZATION#<id>` / `ORGANIZATION`: the organization, listed by account in `GSI1` (`ACCOUNT#<id>`, its id)
- *   and by holding in `GSI2` (`HOLDING#<id>`, its id);
- * - `EMAIL#<account>#<email>` / `EMAIL`: the email an organization holds in its account, the safety net of
- *   EmailUniqueness (ADR 0039): two organizations taking it at once, the second transaction is cancelled;
- * - `CONTACT#<person>` / `ORGANIZATION#<id>`: the organizations naming a contact.
- */
 final readonly class DynamoOrganizationRepository implements OrganizationRepository
 {
-    private const string ORGANIZATION = 'ORGANIZATION';
-    private const string EMAIL = 'EMAIL';
+    private const string EMAIL = OrganizationKeys::EMAIL;
+    private const string SIRET = OrganizationKeys::SIRET;
+    private const string REFERENCE = OrganizationKeys::REFERENCE;
+    private const string FORMER_LINKEDIN_PAGE = 'LINKEDIN_PAGE';
+    private const string WEBSITE = OrganizationKeys::WEBSITE;
+    private const string RESEMBLANCE_KEY = 'resemblanceKey';
 
-    public function __construct(private Table $prospectingTable, private SearchProjection $prospectingSearch)
+    public function __construct(#[Target] private Table $prospectingTable)
     {
     }
 
     public function get(OrganizationId $id): Organization
     {
-        $item = $this->prospectingTable->item(self::keyOf($id), self::ORGANIZATION) ?? throw UnknownOrganization::identifiedBy($id);
+        $item = $this->prospectingTable->item(OrganizationKeys::organization($id->value), OrganizationKeys::ORGANIZATION) ?? throw UnknownOrganization::identifiedBy($id);
 
         return OrganizationDocument::organization($item['organization']);
+    }
+
+    /**
+     * @param list<OrganizationId> $ids
+     */
+    public function ofIds(array $ids): array
+    {
+        return $this->organizationsOf($this->prospectingTable->items(array_map(static fn (OrganizationId $id): array => [OrganizationKeys::organization($id->value), OrganizationKeys::ORGANIZATION], $ids)));
     }
 
     public function isEmailUsed(AccountId $accountId, Email $email, OrganizationId $except): bool
@@ -48,47 +63,67 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
         return null !== $holder && $holder['ownerId'] !== $except->value;
     }
 
+    public function withSiret(AccountId $accountId, Siret $siret, OrganizationId $except): ?Organization
+    {
+        return $this->holderOf(self::SIRET, $accountId->value, $siret->value, $except);
+    }
+
+    public function withReference(AccountId $accountId, ExternalReference $reference, OrganizationId $except): ?Organization
+    {
+        return $this->holderOf(self::REFERENCE, $accountId->value, $reference->key(), $except);
+    }
+
+    public function withWebsiteOfDomain(AccountId $accountId, Website $website, OrganizationId $except): ?Organization
+    {
+        return $this->holderOf(self::WEBSITE, $accountId->value, $website->domain(), $except);
+    }
+
+    public function resembling(AccountId $accountId, ResemblanceKey $key, OrganizationId $except): array
+    {
+        $links = $this->prospectingTable->query(OrganizationKeys::ofResemblance($accountId->value, $key->value));
+        $resembling = array_map(static fn (array $link): OrganizationId => new OrganizationId(Typed::string($link['organizationId'])), $links);
+
+        return array_values(array_filter($resembling, static fn (OrganizationId $id): bool => !$id->equals($except)));
+    }
+
     public function save(Organization $organization): void
     {
         $document = OrganizationDocument::of($organization);
-        $stored = $this->prospectingTable->item(self::keyOf($organization->id()), self::ORGANIZATION);
-        $writes = [$this->prospectingTable->putting($this->itemOf($document))];
-        $email = $document['contactDetails']['email'];
-        $storedEmail = $stored['email'] ?? null;
-
-        $reservation = null;
+        $stored = $this->prospectingTable->item(OrganizationKeys::organization($organization->id()->value), OrganizationKeys::ORGANIZATION);
+        $writes = [$this->prospectingTable->revising($this->itemOf($organization, $document, Revision::after($stored)))];
+        $id = self::idOf($document);
+        $email = self::emailOf($document);
+        $storedEmail = Typed::stringOrNull($stored['email'] ?? null);
+        $storedDocument = null === $stored ? null : Typed::document($stored['organization']);
 
         if ($email !== $storedEmail && null !== $email) {
-            $reservation = count($writes);
-            $writes[] = $this->prospectingTable->putting(['PK' => self::emailKey($organization->accountId(), $email), 'SK' => self::EMAIL, 'ownerId' => $document['id']], 'attribute_not_exists(PK) OR ownerId = :owner', [':owner' => $document['id']]);
+            $writes[] = $this->prospectingTable->putting(['PK' => self::emailKey($organization->accountId(), $email), 'SK' => self::EMAIL, 'ownerId' => $id], 'attribute_not_exists(PK) OR ownerId = :owner', [':owner' => $id], EmailAlreadyUsed::byAnother(...));
         }
 
         if ($email !== $storedEmail && null !== $storedEmail) {
             $writes[] = $this->prospectingTable->deleting(self::emailKey($organization->accountId(), $storedEmail), self::EMAIL);
         }
 
-        try {
-            $this->prospectingTable->transact([...$writes, ...$this->contactLinksChanged($document, $stored['organization']['contacts'] ?? [])]);
-        } catch (ConditionFailed $taken) {
-            throw null !== $reservation && $taken->failed($reservation) ? EmailAlreadyUsed::byAnother($taken) : $taken;
-        }
+        $this->prospectingTable->transact([...$writes, ...$this->cityWrites($organization, $storedDocument), ...$this->reservationsChanged($document, $storedDocument), ...$this->emailDomainLinkChanged(self::accountOf($document), $id, $email, $storedEmail), ...$this->resemblanceLinkChanged($document, $organization->resemblanceKey()?->value, Typed::stringOrNull($stored[self::RESEMBLANCE_KEY] ?? null)), ...$this->toLocateLinkChanged($document, $storedDocument), ...$this->contactLinksChanged($document, null === $storedDocument ? [] : self::contactsOf($storedDocument))]);
     }
 
     public function remove(Organization $organization): void
     {
         $document = OrganizationDocument::of($organization);
-        $email = $document['contactDetails']['email'];
+        $email = self::emailOf($document);
 
         $this->prospectingTable->transact([
-            $this->prospectingTable->deleting(self::keyOf($organization->id()), self::ORGANIZATION),
-            ...(null === $email ? [] : [$this->prospectingTable->deleting(self::emailKey($organization->accountId(), $email), self::EMAIL)]),
-            ...$this->contactLinksChanged(['contacts' => []] + $document, $document['contacts']),
+            $this->prospectingTable->deletingRevised(OrganizationKeys::organization($organization->id()->value), OrganizationKeys::ORGANIZATION),
+            ...(null === $organization->searchKeys()->city ? [] : [$this->deletingTheCity($organization)]),
+            ...(null === $email ? [] : [
+                $this->prospectingTable->deleting(self::emailKey($organization->accountId(), $email), self::EMAIL),
+                $this->prospectingTable->deleting(...self::emailDomainKeys(self::accountOf($document), $email, self::idOf($document))),
+            ]),
+            ...$this->reservationsChanged(null, $document),
+            ...$this->resemblanceLinkChanged($document, null, $organization->resemblanceKey()?->value),
+            $this->prospectingTable->deleting(OrganizationKeys::toLocate(self::accountOf($document)), OrganizationKeys::organization(self::idOf($document))),
+            ...$this->contactLinksChanged(['contacts' => []] + $document, self::contactsOf($document)),
         ]);
-    }
-
-    public function subsidiariesOf(OrganizationId $holding): array
-    {
-        return $this->organizationsOf($this->prospectingTable->query('HOLDING#'.$holding->value, Table::BY_GSI2));
     }
 
     public function withContacts(array $contacts, AccountId $accountId): array
@@ -96,9 +131,10 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
         $named = [];
 
         foreach ($contacts as $contact) {
-            foreach ($this->prospectingTable->query(self::contactKey($contact)) as $link) {
+            foreach ($this->prospectingTable->query(OrganizationKeys::contact($contact->value)) as $link) {
                 if ($link['accountId'] === $accountId->value) {
-                    $named[$link['organizationId']] = [self::keyOf(new OrganizationId($link['organizationId'])), self::ORGANIZATION];
+                    $organizationId = Typed::string($link['organizationId']);
+                    $named[$organizationId] = [OrganizationKeys::organization($organizationId), OrganizationKeys::ORGANIZATION];
                 }
             }
         }
@@ -106,67 +142,262 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
         return $this->organizationsOf($this->prospectingTable->items(array_values($named)));
     }
 
-    /**
-     * Without a search, the account lists its organizations in GSI1; a search asks the projection (ADR 0050).
-     */
-    public function sliceProspectedBy(AccountId $accountId, SearchTerms $search, ?string $after, int $max): Slice
+    public function writeTheKeysAgain(): int
     {
-        $found = $search->isEmpty()
-            ? $this->organizationsOf($this->prospectingTable->query('ACCOUNT#'.$accountId->value, Table::BY_GSI1, $after, $max + 1))
-            : $this->inTheOrderOf(array_slice($this->prospectingSearch->find($accountId->value, $search, $after), 0, $max + 1));
+        $stored = array_values(array_filter($this->prospectingTable->scan(OrganizationKeys::ORGANIZATION.'#'), static fn (array $item): bool => OrganizationKeys::ORGANIZATION === $item['SK']));
+        $items = array_map(static fn (array $item): array => ['organization' => OrganizationDocument::recognizedAgain(Typed::document($item['organization']))] + $item, $stored);
+        $documents = array_column($items, 'organization');
+        $reservations = array_merge(...array_map(self::reservationsOf(...), $documents));
+        $withAnEmail = array_values(array_filter($documents, static fn (array $document): bool => null !== self::emailOf($document)));
+        $organizations = array_map(OrganizationDocument::organization(...), $documents);
+        $resembling = array_values(array_filter($organizations, static fn (Organization $organization): bool => null !== $organization->resemblanceKey()));
+        $toLocate = array_values(array_filter($documents, self::isToLocate(...)));
+        $this->prospectingTable->batch(
+            [
+                ...array_map(fn (Organization $organization, array $item): array => $this->itemOf($organization, $item['organization'], Revision::of($item)), $organizations, $items),
+                ...array_filter(array_map(self::cityItemOf(...), $organizations)),
+                ...array_map(static fn (array $document): array => self::emailDomainLink(self::accountOf($document), (string) self::emailOf($document), self::idOf($document)), $withAnEmail),
+                ...array_map(static fn (Organization $organization): array => self::resemblanceLink($organization->accountId()->value, (string) $organization->resemblanceKey(), $organization->id()->value), $resembling),
+                ...array_map(static fn (array $document): array => self::toLocateLink(self::accountOf($document), self::idOf($document)), $toLocate),
+                ...$reservations,
+            ],
+            array_map(static fn (array $former): array => [Typed::string($former['PK']), Typed::string($former['SK'])], [...$this->prospectingTable->scan('TOKEN'), ...$this->prospectingTable->scan(self::FORMER_LINKEDIN_PAGE.'#'), ...$this->referencesNoLongerHeld($reservations)]),
+        );
 
-        return Documents::slice($found, $max, static fn (Organization $organization): string => (string) $organization->id());
+        return count($items);
     }
 
     /**
-     * @param list<string> $ids
-     *
-     * @return list<Organization>
-     */
-    private function inTheOrderOf(array $ids): array
-    {
-        $organizations = [];
-
-        foreach ($this->organizationsOf($this->prospectingTable->items(array_map(static fn (string $id): array => [self::keyOf(new OrganizationId($id)), self::ORGANIZATION], $ids))) as $organization) {
-            $organizations[(string) $organization->id()] = $organization;
-        }
-
-        return array_values(array_filter(array_map(static fn (string $id): ?Organization => $organizations[$id] ?? null, $ids)));
-    }
-
-    /**
-     * @param array<string, mixed> $document
-     *
-     * @return array<string, mixed>
-     */
-    private function itemOf(array $document): array
-    {
-        return [
-            'PK' => self::keyOf(new OrganizationId($document['id'])),
-            'SK' => self::ORGANIZATION,
-            'GSI1PK' => 'ACCOUNT#'.$document['accountId'],
-            'GSI1SK' => $document['id'],
-            'email' => $document['contactDetails']['email'],
-            'organization' => $document,
-        ] + (null === $document['holdingId'] ? [] : ['GSI2PK' => 'HOLDING#'.$document['holdingId'], 'GSI2SK' => $document['id']]);
-    }
-
-    /**
-     * The links to write and to delete so that the contacts of the document are those named by the table.
-     *
-     * @param array<string, mixed> $document
-     * @param list<string>         $storedContacts
+     * @param list<array<string, string>> $reservations
      *
      * @return list<array<string, mixed>>
      */
-    private function contactLinksChanged(array $document, array $storedContacts): array
+    private function referencesNoLongerHeld(array $reservations): array
     {
-        $organization = self::ORGANIZATION.'#'.$document['id'];
+        $held = array_column($reservations, 'PK');
+
+        return array_values(array_filter($this->prospectingTable->scan(self::REFERENCE.'#'), static fn (array $reservation): bool => !in_array($reservation['PK'], $held, true)));
+    }
+
+    /**
+     * @param array<string, mixed> $document
+     *
+     * @return array{PK: string, SK: string, ...<string, mixed>}
+     */
+    private function itemOf(Organization $organization, array $document, int $revision): array
+    {
+        $id = self::idOf($document);
+        $holdingId = Typed::stringOrNull($document['holdingId']);
 
         return [
-            ...array_map(fn (string $contact): array => $this->prospectingTable->putting(['PK' => self::contactKey(new PersonId($contact)), 'SK' => $organization, 'accountId' => $document['accountId'], 'organizationId' => $document['id']]), array_values(array_diff($document['contacts'], $storedContacts))),
-            ...array_map(fn (string $contact): array => $this->prospectingTable->deleting(self::contactKey(new PersonId($contact)), $organization), array_values(array_diff($storedContacts, $document['contacts']))),
+            'PK' => OrganizationKeys::organization($id),
+            'SK' => OrganizationKeys::ORGANIZATION,
+            'GSI1PK' => OrganizationKeys::ofAccount(self::accountOf($document)),
+            'GSI1SK' => $id,
+            'email' => self::emailOf($document),
+            self::RESEMBLANCE_KEY => $organization->resemblanceKey()?->value,
+            Revision::ATTRIBUTE => $revision,
+            'organization' => $document,
+            ...SearchIndexes::of($organization->accountId()->value, $organization->searchKeys(), $organization->contactDetails()->phoneNumber),
+            ...(null === $holdingId ? [] : ['GSI2PK' => OrganizationKeys::holding($holdingId), 'GSI2SK' => $id]),
         ];
+    }
+
+    /**
+     * @param array<string, mixed>|null $stored
+     *
+     * @return list<Write>
+     */
+    private function cityWrites(Organization $organization, ?array $stored): array
+    {
+        $item = self::cityItemOf($organization);
+
+        if (null !== $item) {
+            return [$this->prospectingTable->putting($item)];
+        }
+
+        return null === $stored || null === Documents::addressOf($stored['address'])?->city ? [] : [$this->deletingTheCity($organization)];
+    }
+
+    private function deletingTheCity(Organization $organization): Write
+    {
+        return $this->prospectingTable->deleting(OrganizationKeys::organization($organization->id()->value), OrganizationKeys::CITY);
+    }
+
+    /**
+     * @return array{PK: string, SK: string, ...<string, mixed>}|null
+     */
+    private static function cityItemOf(Organization $organization): ?array
+    {
+        $city = $organization->searchKeys()->city;
+
+        return null === $city ? null : SearchIndexes::inTheNames($organization->accountId()->value, $city) + [
+            'PK' => OrganizationKeys::organization($organization->id()->value),
+            'SK' => OrganizationKeys::CITY,
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $document
+     */
+    private static function idOf(array $document): string
+    {
+        return Typed::string($document['id']);
+    }
+
+    /**
+     * @param array<string, mixed> $document
+     */
+    private static function accountOf(array $document): string
+    {
+        return Typed::string($document['accountId']);
+    }
+
+    /**
+     * @param array<string, mixed> $document
+     */
+    private static function emailOf(array $document): ?string
+    {
+        return Typed::stringOrNull(Typed::document($document['contactDetails'])['email'] ?? null);
+    }
+
+    /**
+     * @param array<string, mixed> $document
+     *
+     * @return list<string>
+     */
+    private static function contactsOf(array $document): array
+    {
+        return Typed::strings($document['contacts'] ?? []);
+    }
+
+    /**
+     * @param array<string, mixed> $document
+     * @param list<string>         $storedContacts
+     *
+     * @return list<Write>
+     */
+    private function contactLinksChanged(array $document, array $storedContacts): array
+    {
+        $id = self::idOf($document);
+        $organization = OrganizationKeys::organization($id);
+        $contacts = self::contactsOf($document);
+
+        return [
+            ...array_map(fn (string $contact): Write => $this->prospectingTable->putting(['PK' => OrganizationKeys::contact($contact), 'SK' => $organization, 'accountId' => self::accountOf($document), 'organizationId' => $id]), array_values(array_diff($contacts, $storedContacts))),
+            ...array_map(fn (string $contact): Write => $this->prospectingTable->deleting(OrganizationKeys::contact($contact), $organization), array_values(array_diff($storedContacts, $contacts))),
+        ];
+    }
+
+    /**
+     * @param array<string, mixed>|null $document
+     * @param array<string, mixed>|null $stored
+     *
+     * @return list<Write>
+     */
+    private function reservationsChanged(?array $document, ?array $stored): array
+    {
+        $owner = $document ?? $stored;
+
+        if (null === $owner) {
+            return [];
+        }
+
+        return [
+            ...$this->reservationChanged(self::SIRET, $owner, self::siretOf($document), self::siretOf($stored), SiretAlreadyUsed::byAnother(...)),
+            ...$this->referencesChanged($owner, null === $document ? [] : self::referenceKeysOf($document), null === $stored ? [] : self::referenceKeysOf($stored)),
+            ...$this->reservationChanged(self::WEBSITE, $owner, self::domainOf($document), self::domainOf($stored), WebsiteAlreadyUsed::byAnother(...)),
+        ];
+    }
+
+    /**
+     * @param array<string, mixed>|null $document
+     */
+    private static function siretOf(?array $document): ?string
+    {
+        return null === $document ? null : Documents::legalIdentityOf($document['legalIdentity'])->siret?->value;
+    }
+
+    /**
+     * @param array<string, mixed>                         $owner
+     * @param \Closure(ConditionFailed): BusinessException $takenMeanwhile
+     *
+     * @return list<Write>
+     */
+    private function reservationChanged(string $kind, array $owner, ?string $value, ?string $stored, \Closure $takenMeanwhile): array
+    {
+        if ($value === $stored) {
+            return [];
+        }
+
+        return [
+            ...(null === $value ? [] : [$this->prospectingTable->putting(['PK' => self::reservationKey($kind, self::accountOf($owner), $value), 'SK' => $kind, 'ownerId' => self::idOf($owner)], 'attribute_not_exists(PK) OR ownerId = :owner', [':owner' => self::idOf($owner)], $takenMeanwhile)]),
+            ...(null === $stored ? [] : [$this->prospectingTable->deleting(self::reservationKey($kind, self::accountOf($owner), $stored), $kind)]),
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $owner
+     * @param list<string>         $keys
+     * @param list<string>         $storedKeys
+     *
+     * @return list<Write>
+     */
+    private function referencesChanged(array $owner, array $keys, array $storedKeys): array
+    {
+        return [
+            ...array_map(fn (string $key): Write => $this->prospectingTable->putting(['PK' => self::reservationKey(self::REFERENCE, self::accountOf($owner), $key), 'SK' => self::REFERENCE, 'ownerId' => self::idOf($owner)], 'attribute_not_exists(PK) OR ownerId = :owner', [':owner' => self::idOf($owner)], ReferenceAlreadyUsed::byAnother(...)), array_values(array_diff($keys, $storedKeys))),
+            ...array_map(fn (string $key): Write => $this->prospectingTable->deleting(self::reservationKey(self::REFERENCE, self::accountOf($owner), $key), self::REFERENCE), array_values(array_diff($storedKeys, $keys))),
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $document
+     *
+     * @return list<string>
+     */
+    private static function referenceKeysOf(array $document): array
+    {
+        return array_map(static fn (ExternalReference $reference): string => $reference->key(), OrganizationDocument::referencesOf($document)->all());
+    }
+
+    private function holderOf(string $kind, string $accountId, string $value, OrganizationId $except): ?Organization
+    {
+        $holder = $this->prospectingTable->item(self::reservationKey($kind, $accountId, $value), $kind);
+
+        $owner = null === $holder ? null : Typed::string($holder['ownerId']);
+
+        return null === $owner || $owner === $except->value ? null : $this->get(new OrganizationId($owner));
+    }
+
+    /**
+     * @param array<string, mixed> $document
+     *
+     * @return list<array<string, string>>
+     */
+    private static function reservationsOf(array $document): array
+    {
+        $reserved = [
+            ...array_map(static fn (string $key): array => [self::REFERENCE, $key], self::referenceKeysOf($document)),
+            ...array_map(static fn (string $domain): array => [self::WEBSITE, $domain], array_filter([self::domainOf($document)])),
+        ];
+
+        return array_map(static fn (array $reservation): array => ['PK' => self::reservationKey($reservation[0], self::accountOf($document), $reservation[1]), 'SK' => $reservation[0], 'ownerId' => self::idOf($document)], $reserved);
+    }
+
+    /**
+     * @param array<string, mixed>|null $document
+     */
+    private static function domainOf(?array $document): ?string
+    {
+        $website = null === $document ? null : Typed::stringOrNull($document['website'] ?? null);
+
+        return null === $website ? null : new Website($website)->domain();
+    }
+
+    private static function reservationKey(string $kind, string $accountId, string $value): string
+    {
+        return OrganizationKeys::reservation($kind, $accountId, $value);
     }
 
     /**
@@ -179,18 +410,106 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
         return array_map(static fn (array $item): Organization => OrganizationDocument::organization($item['organization']), $items);
     }
 
-    private static function keyOf(OrganizationId $id): string
+    /**
+     * @return list<Write>
+     */
+    private function emailDomainLinkChanged(string $accountId, string $organizationId, ?string $email, ?string $storedEmail): array
     {
-        return self::ORGANIZATION.'#'.$id->value;
+        $domain = null === $email ? null : new Email($email)->domain();
+        $storedDomain = null === $storedEmail ? null : new Email($storedEmail)->domain();
+
+        if ($domain === $storedDomain) {
+            return [];
+        }
+
+        return [
+            ...(null === $domain ? [] : [$this->prospectingTable->putting(self::emailDomainLink($accountId, (string) $email, $organizationId))]),
+            ...(null === $storedDomain ? [] : [$this->prospectingTable->deleting(...self::emailDomainKeys($accountId, (string) $storedEmail, $organizationId))]),
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $document
+     *
+     * @return list<Write>
+     */
+    private function resemblanceLinkChanged(array $document, ?string $key, ?string $storedKey): array
+    {
+        if ($key === $storedKey) {
+            return [];
+        }
+
+        return [
+            ...(null === $key ? [] : [$this->prospectingTable->putting(self::resemblanceLink(self::accountOf($document), $key, self::idOf($document)))]),
+            ...(null === $storedKey ? [] : [$this->prospectingTable->deleting(OrganizationKeys::ofResemblance(self::accountOf($document), $storedKey), OrganizationKeys::organization(self::idOf($document)))]),
+        ];
+    }
+
+    /**
+     * @param array<string, mixed>      $document
+     * @param array<string, mixed>|null $storedDocument
+     *
+     * @return list<Write>
+     */
+    private function toLocateLinkChanged(array $document, ?array $storedDocument): array
+    {
+        $toLocate = self::isToLocate($document);
+
+        if (null !== $storedDocument && $toLocate === self::isToLocate($storedDocument)) {
+            return [];
+        }
+
+        if ($toLocate) {
+            return [$this->prospectingTable->putting(self::toLocateLink(self::accountOf($document), self::idOf($document)))];
+        }
+
+        return null === $storedDocument ? [] : [$this->prospectingTable->deleting(OrganizationKeys::toLocate(self::accountOf($document)), OrganizationKeys::organization(self::idOf($document)))];
+    }
+
+    /**
+     * @param array<string, mixed> $document
+     */
+    private static function isToLocate(array $document): bool
+    {
+        return null === $document['geoPoint'];
+    }
+
+    /**
+     * @return array{PK: string, SK: string, organizationId: string}
+     */
+    private static function toLocateLink(string $accountId, string $organizationId): array
+    {
+        return ['PK' => OrganizationKeys::toLocate($accountId), 'SK' => OrganizationKeys::organization($organizationId), 'organizationId' => $organizationId];
+    }
+
+    /**
+     * @return array{PK: string, SK: string, organizationId: string}
+     */
+    private static function resemblanceLink(string $accountId, string $key, string $organizationId): array
+    {
+        return ['PK' => OrganizationKeys::ofResemblance($accountId, $key), 'SK' => OrganizationKeys::organization($organizationId), 'organizationId' => $organizationId];
+    }
+
+    /**
+     * @return array{PK: string, SK: string}
+     */
+    private static function emailDomainLink(string $accountId, string $email, string $organizationId): array
+    {
+        [$pk, $sk] = self::emailDomainKeys($accountId, $email, $organizationId);
+
+        return ['PK' => $pk, 'SK' => $sk];
+    }
+
+    /**
+     * @return array{string, string}
+     */
+    private static function emailDomainKeys(string $accountId, string $email, string $organizationId): array
+    {
+        return [OrganizationKeys::ofEmailDomain($accountId, new Email($email)->domain()), OrganizationKeys::organization($organizationId)];
     }
 
     private static function emailKey(AccountId $accountId, string $email): string
     {
-        return sprintf('%s#%s#%s', self::EMAIL, $accountId->value, $email);
-    }
-
-    private static function contactKey(PersonId $contact): string
-    {
-        return 'CONTACT#'.$contact->value;
+        return OrganizationKeys::reservation(self::EMAIL, $accountId->value, $email);
     }
 }

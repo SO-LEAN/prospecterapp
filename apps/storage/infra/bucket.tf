@@ -5,6 +5,8 @@ locals {
   bucket                = "${local.name}-files-${var.aws_account_id}"
   former_versions_kept  = 30
   abandoned_uploads_end = 7
+  # the platforms keep a link's preview about a week
+  booking_cards_kept = 30
 }
 
 resource "aws_s3_bucket" "files" {
@@ -46,6 +48,21 @@ resource "aws_s3_bucket_lifecycle_configuration" "files" {
 
     abort_incomplete_multipart_upload {
       days_after_initiation = local.abandoned_uploads_end
+    }
+  }
+
+  # a booking card paints its host's name and picture: it expires after the platforms have long stopped showing it,
+  # and the storage paints it again at the next robot's visit
+  rule {
+    id     = "forget-booking-cards"
+    status = "Enabled"
+
+    filter {
+      prefix = "booking-cards/"
+    }
+
+    expiration {
+      days = local.booking_cards_kept
     }
   }
 

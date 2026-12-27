@@ -1,12 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\App\Api;
 
 use App\Demo\DemoData;
+use App\Security\User;
+use App\Shared\Typed;
 use App\SignIn\Credentials;
 use App\SignIn\UserPool;
 use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
 use PHPUnit\Framework\Attributes\Group;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Clock\MockClock;
 use Tests\App\Base\ApiTestCase;
 
 /**
@@ -37,7 +43,7 @@ class AccessTokenTest extends ApiTestCase
     public function testAnExpiredTokenIsRefused(): void
     {
         $token = $this->tokensOf(DemoData::PROSPECTOR)['AccessToken'];
-        self::getContainer()->get('app.token_clock')->modify('+2 hours');
+        self::service(MockClock::class, 'app.token_clock')->modify('+2 hours');
 
         $this->withToken($token);
 
@@ -70,25 +76,69 @@ class AccessTokenTest extends ApiTestCase
     public function testATokenNamingNoMemberIsRefused(): void
     {
         $stranger = '01900000-0000-7000-8000-0000000000ff';
-        self::getContainer()->get(Credentials::class)->register($stranger, 'stranger@competitor.io', 'password');
+        self::service(Credentials::class)->register($stranger, 'stranger@competitor.io', 'password');
 
         $this->withToken($this->tokensOf($stranger)['AccessToken']);
 
         $this->assertResponseStatusCodeSame(401);
     }
 
-    private function withToken(string $token): void
+    public function testAMemberOfTheSuperAdministratorsGroupHoldsTheSuperAdministratorSRole(): void
+    {
+        $this->login($this->aSuperAdministrator('super-administrator'));
+
+        $this->assertContains(User::SUPER_ADMIN, $this->rolesHeld());
+    }
+
+    public function testAnOrdinaryMemberDoesNotHoldTheSuperAdministratorSRole(): void
+    {
+        $this->login();
+
+        $this->assertNotContains(User::SUPER_ADMIN, $this->rolesHeld());
+    }
+
+    public function testARefusedTokenGetsAProblemTellingTheTokenIsInvalid(): void
+    {
+        $problem = $this->withToken('not-a-token');
+
+        $this->assertResponseStatusCodeSame(401);
+        $this->assertResponseHeaderSame('Content-Type', 'application/problem+json');
+        $this->assertResponseHeaderSame('WWW-Authenticate', 'Bearer error="invalid_token"');
+        $this->assertSame('Unauthorized', $problem['title']);
+        $this->assertSame(401, $problem['status']);
+        $this->assertSame('A valid access token of the user pool is required.', $problem['detail']);
+    }
+
+    /**
+     * @return array<string> the roles of the member that the access token names, as the firewall signed them in
+     */
+    private function rolesHeld(): array
+    {
+        $this->keepTheKernel();
+        $this->requestJson('GET', '/api/me');
+        $this->assertResponseIsSuccessful();
+
+        return Typed::object(self::service(Security::class, 'security.helper')->getUser(), User::class)->getRoles();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function withToken(string $token): array
     {
         $this->client->setServerParameter('HTTP_AUTHORIZATION', 'Bearer '.$token);
-        $this->requestJson('GET', '/api/me');
+
+        return $this->requestJson('GET', '/api/me');
     }
 
     private function anotherClient(): string
     {
-        return self::getContainer()->get(CognitoIdentityProviderClient::class)->createUserPoolClient([
-            'UserPoolId' => self::getContainer()->get(UserPool::class)->id(),
+        $created = self::service(CognitoIdentityProviderClient::class)->createUserPoolClient([
+            'UserPoolId' => self::service(UserPool::class)->id(),
             'ClientName' => 'another-client',
             'ExplicitAuthFlows' => ['ALLOW_ADMIN_USER_PASSWORD_AUTH'],
-        ])['UserPoolClient']['ClientId'];
+        ]);
+
+        return Typed::string(Typed::document($created['UserPoolClient'])['ClientId']);
     }
 }

@@ -1,0 +1,39 @@
+import { daysAfter, monthsAfter, nextWeekday, startOfDay } from './days-after'
+import { isWorkingDay, type SalesCalendar, workingDayAfter } from './sales-calendar'
+
+export const DATE_SHORTCUTS = ['tomorrow', 'monday', 'inAWeek', 'inAMonth', 'inThreeWorkingDays'] as const
+
+export type DateShortcut = (typeof DATE_SHORTCUTS)[number] | 'today'
+
+export const dateShortcuts = ({ offersToday }: { offersToday: boolean }): DateShortcut[] =>
+  offersToday ? ['today', ...DATE_SHORTCUTS] : [...DATE_SHORTCUTS]
+
+/** The proposed day is the reached one, or the first working day after it. */
+export type ResolvedShortcut = { reached: Date; proposed: Date }
+
+const MONDAY = 1
+const WEEK = 7
+const WORKING_DAYS = 3
+
+const REACHED: Record<DateShortcut, (today: Date, calendar: SalesCalendar) => Date> = {
+  today: (today) => today,
+  tomorrow: (today) => daysAfter(today, 1),
+  monday: (today) => nextWeekday(today, MONDAY),
+  inAWeek: (today) => daysAfter(today, WEEK),
+  inAMonth: (today) => monthsAfter(today, 1),
+  inThreeWorkingDays: (today, calendar) =>
+    Array.from({ length: WORKING_DAYS }).reduce<Date>((day) => workingDayAfter(day, calendar, 1), today),
+}
+
+export function resolvedShortcut(
+  shortcut: DateShortcut,
+  now: Date,
+  calendar: SalesCalendar,
+): ResolvedShortcut {
+  const reached = REACHED[shortcut](startOfDay(now), calendar)
+
+  return {
+    reached,
+    proposed: isWorkingDay(reached, calendar) ? reached : workingDayAfter(reached, calendar, 1),
+  }
+}

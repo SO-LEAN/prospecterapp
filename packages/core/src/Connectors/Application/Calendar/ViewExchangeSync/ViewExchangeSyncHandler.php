@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Prospecter\Core\Connectors\Application\Calendar\ViewExchangeSync;
+
+use Prospecter\Core\Connectors\Application\Calendar\ExchangeInMyCalendar;
+use Prospecter\Core\Connectors\Application\Calendar\ExchangeSync;
+use Prospecter\Core\Connectors\Application\Port\ExchangeSyncRetriever;
+use Prospecter\Core\Connectors\Domain\Model\ExchangeId;
+use Prospecter\Core\Connectors\Domain\Model\Provider;
+use Prospecter\Core\Connectors\Domain\Port\AccountMembers;
+use Prospecter\Core\Connectors\Domain\Port\HeldExchanges;
+use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+
+final readonly class ViewExchangeSyncHandler implements QueryHandler
+{
+    private const Provider PROVIDER = Provider::Google;
+
+    public function __construct(
+        private ExchangeSyncRetriever $exchangeSyncRetriever,
+        private HeldExchanges $exchanges,
+        private AccountMembers $members,
+    ) {
+    }
+
+    public function __invoke(ViewExchangeSync $query, ViewExchangeSyncOutput $output): void
+    {
+        $me = new MemberId($query->memberId);
+        $id = new ExchangeId($query->exchangeId);
+        $inMyCalendar = $this->exchangeSyncRetriever->inMyCalendar($id, $me, self::PROVIDER);
+
+        $output->present(null === $inMyCalendar ? null : $this->syncOf($id, $me, $inMyCalendar, $query->readAt));
+    }
+
+    private function syncOf(ExchangeId $id, MemberId $me, ExchangeInMyCalendar $inMyCalendar, \DateTimeImmutable $at): ?ExchangeSync
+    {
+        $kept = $inMyCalendar->sync();
+        if (null !== $kept) {
+            return $kept;
+        }
+
+        $exchange = $this->exchanges->find($this->members->get($me)->accountId, $id);
+
+        return null !== $exchange && $exchange->isHeldBy($me) && $exchange->awaitsItsPushAt($at) ? $inMyCalendar->pending() : null;
+    }
+}

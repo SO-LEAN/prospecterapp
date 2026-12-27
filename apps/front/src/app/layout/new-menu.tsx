@@ -1,0 +1,105 @@
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
+import { Building2, CalendarPlus, ListTodo, Megaphone, MessageSquarePlus, Plus, UserPlus } from 'lucide-react'
+import { type ReactElement, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { accountQuery } from '@/features/account/queries'
+import { ExchangeWithSomeone, type Gesture } from '@/features/exchanges/components/exchange-with-someone'
+import { InterlocutorSearch } from '@/features/organizations/components/interlocutor-search'
+import { Button } from '@/shared/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/shared/ui/dropdown-menu'
+import { ToDoWithSomeone } from './to-do-with-someone'
+
+type Opened = { open: boolean; onOpenChange: (open: boolean) => void }
+
+export function NewMenu(opened: Opened) {
+  const { t } = useTranslation()
+
+  return (
+    <CreationMenu
+      {...opened}
+      align="end"
+      trigger={
+        <Button size="sm" variant="gold" aria-label={t('nav.new')}>
+          <Plus aria-hidden />
+          <span className="hidden sm:inline">{t('nav.new')}</span>
+        </Button>
+      }
+    />
+  )
+}
+
+type Props = Partial<Opened> & {
+  trigger: ReactElement
+  align: 'center' | 'end'
+}
+
+/**
+ * The shell shows once my account is read, so the menu knows its entries before it opens (ADR 0250).
+ */
+export function CreationMenu({ trigger, align, open, onOpenChange }: Props) {
+  const { t } = useTranslation()
+  const { data: account } = useSuspenseQuery(accountQuery())
+  const mayPrepareACampaign = account._links.prepare !== undefined
+  const mayCollectAContact = account._links.collect !== undefined
+  const mayStartProspecting = account._links.startProspecting !== undefined
+  const [gesture, setGesture] = useState<Gesture | null>(null)
+  const [notingAToDo, setNotingAToDo] = useState(false)
+
+  return (
+    <>
+      <DropdownMenu open={open} onOpenChange={onOpenChange}>
+        <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+        <DropdownMenuContent align={align} className="w-56">
+          <DropdownMenuItem onSelect={() => setGesture('note')}>
+            <MessageSquarePlus aria-hidden />
+            {t('exchanges.note')}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setGesture('plan')}>
+            <CalendarPlus aria-hidden />
+            {t('exchanges.planAnExchange')}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setNotingAToDo(true)}>
+            <ListTodo aria-hidden />
+            {t('toDos.new')}
+          </DropdownMenuItem>
+          {mayCollectAContact && (
+            <DropdownMenuItem asChild>
+              <Link to="/contacts/new">
+                <UserPlus aria-hidden />
+                {t('contacts.new')}
+              </Link>
+            </DropdownMenuItem>
+          )}
+          {mayStartProspecting && (
+            <DropdownMenuItem asChild>
+              <Link to="/organizations/new">
+                <Building2 aria-hidden />
+                {t('organizations.start.title')}
+              </Link>
+            </DropdownMenuItem>
+          )}
+          {mayPrepareACampaign && (
+            <DropdownMenuItem asChild>
+              <Link to="/campaigns/new">
+                <Megaphone aria-hidden />
+                {t('campaigns.prepare')}
+              </Link>
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <ExchangeWithSomeone
+        gesture={gesture}
+        onClose={() => setGesture(null)}
+        interlocutorSearch={(onChoose) => <InterlocutorSearch onChoose={onChoose} />}
+      />
+      <ToDoWithSomeone open={notingAToDo} onClose={() => setNotingAToDo(false)} />
+    </>
+  )
+}

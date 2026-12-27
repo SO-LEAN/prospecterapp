@@ -1,0 +1,108 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Contacts;
+
+use App\Contacts\Resource\InterlocutorResource;
+use App\Contacts\Resource\OrganizationExchangeResource;
+use App\Contacts\Resource\OrganizationTimelineResource;
+use App\Prospecting\CampaignNames;
+use App\Prospecting\Resource\TimelineLinksResource;
+use App\Prospecting\TimelineResourceFactory;
+use App\Security\IntentLinks;
+use App\Shared\Links;
+use App\Shared\Resource\LinkResource;
+use Prospecter\Core\Connectors\Application\MailImport\ViewMailCatchUpIntents\ViewMailCatchUpIntents;
+use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
+use Prospecter\Core\Prospecting\Application\OrganizationSheet;
+use Prospecter\Core\Prospecting\Application\Timeline\KeptTimeline;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewExchangesToRedact\ViewExchangesToRedact;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationTimeline\ViewOrganizationTimeline;
+use Prospecter\Core\Prospecting\Application\Timeline\ViewOrganizationUpcomingExchanges\ViewOrganizationUpcomingExchanges;
+use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
+
+final readonly class OrganizationTimelineComposition
+{
+    public function __construct(
+        #[Target]
+        private QueryHandler $viewOrganizationTimeline,
+        #[Target]
+        private QueryHandler $viewExchangesToRedact,
+        #[Target]
+        private QueryHandler $viewOrganizationUpcomingExchanges,
+        #[Target]
+        private QueryHandler $viewMailCatchUpIntents,
+        private TimelineResourceFactory $timelines,
+        private CampaignNames $campaignNames,
+        private PersonsOfAViewComposition $personsOfAView,
+        private Links $links,
+        private IntentLinks $intentLinks,
+        private ClockInterface $clock,
+    ) {
+    }
+
+    public function read(string $reader, OrganizationSheet $organization, ?string $after = null): OrganizationTimelineResource
+    {
+        $kept = new KeptTimeline();
+        $query = new ViewOrganizationTimeline(prospectorId: $reader, organizationId: $organization->id, asOf: $this->clock->now(), after: $after);
+        $this->viewOrganizationTimeline->__invoke($query, $kept);
+        $presenter = OrganizationTimelinePresenter::ofTheTimeline($this->timelines, $this->links, $query, $this->campaignNames->of($organization->accountId, $kept->timeline->campaignIds()));
+        $presenter->present($kept->timeline);
+        $mail = new OrganizationMailPresenter($this->links, $this->intentLinks, $organization->id);
+        $this->viewMailCatchUpIntents->__invoke(ViewMailCatchUpIntents::ofOrganization($reader, $organization->id), $mail);
+
+        return $this->withItsPersons($reader, $organization, $presenter, $mail->links->reimportGmail);
+    }
+
+    /**
+     * The soonest first.
+     */
+    public function readUpcoming(string $reader, OrganizationSheet $organization, ?string $after = null): OrganizationTimelineResource
+    {
+        $query = new ViewOrganizationUpcomingExchanges(prospectorId: $reader, organizationId: $organization->id, asOf: $this->clock->now(), after: $after);
+        $presenter = OrganizationTimelinePresenter::ofWhatIsToCome($this->timelines, $this->links, $query);
+        $this->viewOrganizationUpcomingExchanges->__invoke($query, $presenter);
+
+        return $this->withItsPersons($reader, $organization, $presenter);
+    }
+
+    /**
+     * The exchanges to redact are those whose contact was forgotten (ADR 0079).
+     */
+    public function readToRedact(string $reader, OrganizationSheet $organization, ?string $after = null): OrganizationTimelineResource
+    {
+        $query = new ViewExchangesToRedact($reader, $organization->id, $after);
+        $presenter = OrganizationTimelinePresenter::ofTheExchangesToRedact($this->timelines, $this->links, $query);
+        $this->viewExchangesToRedact->__invoke($query, $presenter);
+
+        return $this->withItsPersons($reader, $organization, $presenter);
+    }
+
+    private function withItsPersons(string $reader, OrganizationSheet $organization, OrganizationTimelinePresenter $presenter, ?LinkResource $reimportGmail = null): OrganizationTimelineResource
+    {
+        $timeline = $presenter->timeline;
+        $exchanges = $timeline->exchanges;
+        $persons = $this->personsOfAView->shownTo($reader, array_values(array_filter(array_map(static fn (ExchangeInTimeline $exchange): ?string => $exchange->personId, $exchanges))));
+
+        return new OrganizationTimelineResource(
+            items: array_map(static fn (ExchangeInTimeline $exchange): OrganizationExchangeResource => new OrganizationExchangeResource(
+                $presenter->exchanges[$exchange->id],
+                null === $exchange->personId
+                    ? InterlocutorResource::ofTheOrganization($organization)
+                    : InterlocutorResource::ofPerson($exchange->personId, $persons->contact($exchange->personId), $exchange->contactPresence),
+            ), $exchanges),
+            toRedact: $timeline->toRedact,
+            links: new TimelineLinksResource(
+                $presenter->links->self,
+                $presenter->links->next,
+                $presenter->links->noteExchange,
+                $presenter->links->planExchange,
+                $presenter->links->toRedact,
+                $reimportGmail,
+            ),
+        );
+    }
+}

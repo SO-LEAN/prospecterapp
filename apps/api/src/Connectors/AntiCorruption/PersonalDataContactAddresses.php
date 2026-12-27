@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Connectors\AntiCorruption;
+
+use Prospecter\Core\Connectors\Domain\Exception\UnknownContact;
+use Prospecter\Core\Connectors\Domain\Model\ContactId;
+use Prospecter\Core\Connectors\Domain\Port\ContactAddresses;
+use Prospecter\Core\PersonalData\Contract\Service\WhichEmailsHaveTheseContacts\KeptEmailsOfContacts;
+use Prospecter\Core\PersonalData\Contract\Service\WhichEmailsHaveTheseContacts\WhichEmailsHaveTheseContacts;
+use Prospecter\Core\PersonalData\Contract\Service\WhichEmailsHaveTheseContacts\WhichEmailsHaveTheseContactsService;
+use Prospecter\Core\SharedKernel\Domain\Contact\Email;
+use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+
+/**
+ * Anticorruption layer (ADR 0045, 0089, 0223). The address is never kept.
+ */
+final readonly class PersonalDataContactAddresses implements ContactAddresses
+{
+    public function __construct(private WhichEmailsHaveTheseContactsService $whichEmailsHaveTheseContactsService)
+    {
+    }
+
+    public function of(MemberId $reader, ContactId $contact): ?Email
+    {
+        $kept = new KeptEmailsOfContacts();
+        ($this->whichEmailsHaveTheseContactsService)(new WhichEmailsHaveTheseContacts($reader->value, [$contact->value]), $kept);
+
+        if (!array_key_exists($contact->value, $kept->emails)) {
+            throw UnknownContact::withId($contact);
+        }
+
+        $address = $kept->emails[$contact->value];
+
+        return null === $address ? null : new Email($address);
+    }
+}

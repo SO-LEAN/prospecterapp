@@ -1,25 +1,28 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Shared\Persistence;
 
+use App\Shared\Typed;
 use Aws\DynamoDb\DynamoDbClient;
 use Aws\DynamoDb\Exception\DynamoDbException;
 use Aws\DynamoDb\Marshaler;
+use Aws\ResultInterface;
+use Prospecter\Core\SharedKernel\Domain\Exception\BusinessException;
 
-/**
- * The DynamoDB table of one bounded context (ADR 0038, 0048), in single-table design: every item is a plain
- * document (strings, numbers, booleans, null, lists and maps) keyed by `PK` and `SK`; the two secondary
- * indexes `GSI1` and `GSI2` list items by `GSI1PK`/`GSI1SK` and `GSI2PK`/`GSI2SK`, each repository giving
- * them their meaning.
- */
 final readonly class Table
 {
     public const string BY_GSI1 = 'GSI1';
     public const string BY_GSI2 = 'GSI2';
+    public const string BY_GSI3 = 'GSI3';
+    public const string BY_NAME = 'NAME';
+    public const string BY_EMAIL = 'EMAIL';
+    public const string BY_PHONE = 'PHONE';
     private const int BATCH_GET_SIZE = 100;
     private const int BATCH_WRITE_SIZE = 25;
 
-    public function __construct(private DynamoDbClient $client, private Marshaler $marshaler, public string $name)
+    public function __construct(private DynamoDbClient $client, private Marshaler $marshaler, private DynamoUnitOfWork $unitOfWork, private RevisionsRead $revisionsRead, public string $name)
     {
     }
 
@@ -28,9 +31,48 @@ final readonly class Table
      */
     public function item(string $pk, string $sk): ?array
     {
-        $item = $this->client->getItem(['TableName' => $this->name, 'Key' => $this->key($pk, $sk), 'ConsistentRead' => true])['Item'] ?? null;
+        $pending = $this->unitOfWork->pendingWriteOn($this->name, $pk, $sk);
 
-        return null === $item ? null : $this->documentOf($item);
+        if (null !== $pending) {
+            $put = $pending->itemPut();
+
+            return null === $put ? null : $this->documentOf($put);
+        }
+
+        return $this->storedItem($pk, $sk);
+    }
+
+    /**
+     * @return array<string, mixed>|null the item as the table keeps it, with its revision recorded by the open unit
+     */
+    private function storedItem(string $pk, string $sk): ?array
+    {
+        $stored = $this->client->getItem(['TableName' => $this->name, 'Key' => self::key($pk, $sk), 'ConsistentRead' => true])['Item'] ?? null;
+        $item = null === $stored ? null : $this->documentOf($stored);
+        $this->noteRead([[$pk, $sk]], null === $item ? [] : [$item]);
+
+        return $item;
+    }
+
+    /**
+     * Keeps the revision of an item's next reads, to expose it with what is read from the item (ADR 0187).
+     */
+    public function watchRevision(string $pk, string $sk): void
+    {
+        $this->revisionsRead->watch($this->name, $pk, $sk);
+    }
+
+    public function revisionRead(string $pk, string $sk): int
+    {
+        return $this->revisionsRead->of($this->name, $pk, $sk);
+    }
+
+    /**
+     * The save of what the client read holds to it (ADR 0187).
+     */
+    public function readAt(string $pk, string $sk, int $revision): RevisionRead
+    {
+        return new RevisionRead($this->name, $pk, $sk, $revision);
     }
 
     /**
@@ -40,51 +82,271 @@ final readonly class Table
      */
     public function items(array $keys): array
     {
+        $keys = array_values(array_unique($keys, SORT_REGULAR));
+        $pending = array_filter(array_map(fn (array $key): ?Write => $this->unitOfWork->pendingWriteOn($this->name, ...$key), $keys));
+        $put = array_filter(array_map(static fn (Write $write): ?array => $write->itemPut(), $pending));
+
+        return [...array_map($this->documentOf(...), array_values($put)), ...$this->storedItems(array_values(array_diff_key($keys, $pending)))];
+    }
+
+    /**
+     * It returns the items in the partitions' order, and leaves out a partition that has none.
+     *
+     * @param list<string> $partitions
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function itemsInTheOrderOf(array $partitions, string $sortKey): array
+    {
+        $byPartition = [];
+
+        foreach ($this->items(array_map(static fn (string $partition): array => [$partition, $sortKey], $partitions)) as $item) {
+            $byPartition[self::pkAndSkOf($item)[0]] = $item;
+        }
+
+        return array_values(array_filter(array_map(static fn (string $partition): ?array => $byPartition[$partition] ?? null, $partitions)));
+    }
+
+    /**
+     * @param list<array{string, string}> $keys
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function storedItems(array $keys): array
+    {
         $found = [];
 
-        foreach (array_chunk(array_values(array_unique($keys, SORT_REGULAR)), self::BATCH_GET_SIZE) as $chunk) {
-            $request = [$this->name => ['Keys' => array_map(fn (array $key): array => $this->key(...$key), $chunk), 'ConsistentRead' => true]];
-
-            while ([] !== $request) {
-                $result = $this->client->batchGetItem(['RequestItems' => $request]);
-                $found = [...$found, ...array_map($this->documentOf(...), $result['Responses'][$this->name] ?? [])];
-                $request = $result['UnprocessedKeys'] ?? [];
+        foreach (array_chunk($keys, self::BATCH_GET_SIZE) as $chunk) {
+            while ([] !== $chunk) {
+                $result = $this->client->batchGetItem(['RequestItems' => [$this->name => ['Keys' => array_map(static fn (array $key): array => self::key(...$key), $chunk), 'ConsistentRead' => true]]]);
+                $found = [...$found, ...$this->documentsOf(Typed::document($result['Responses'] ?? [])[$this->name] ?? [])];
+                $chunk = $this->unprocessedKeysOf($result);
             }
         }
+
+        $this->noteRead($keys, $found);
 
         return $found;
     }
 
     /**
-     * The items of a partition, by sort key descending (the newest first for UUID v7 keys), below `before`
-     * when given, at most `limit`.
+     * @return list<array{string, string}> PK and SK of each item that the batch left to read again
+     */
+    private function unprocessedKeysOf(ResultInterface $result): array
+    {
+        $unprocessed = Typed::document($result['UnprocessedKeys'] ?? [])[$this->name] ?? null;
+
+        return null === $unprocessed ? [] : array_map(self::pkAndSkOf(...), $this->documentsOf(Typed::document($unprocessed)['Keys'] ?? []));
+    }
+
+    /**
+     * @param array<string, mixed> $item
+     *
+     * @return array{string, string}
+     */
+    private static function pkAndSkOf(array $item): array
+    {
+        return [Typed::string($item['PK'] ?? null), Typed::string($item['SK'] ?? null)];
+    }
+
+    /**
+     * @param list<array{string, string}> $keys
+     * @param list<array<string, mixed>>  $found
+     */
+    private function noteRead(array $keys, array $found): void
+    {
+        $byItem = [];
+
+        foreach ($found as $item) {
+            $byItem[Write::itemOf($this->name, ...self::pkAndSkOf($item))] = $item;
+        }
+
+        foreach ($keys as [$pk, $sk]) {
+            $item = $byItem[Write::itemOf($this->name, $pk, $sk)] ?? null;
+            $this->unitOfWork->noteRead($this->name, $pk, $sk, $item);
+            $this->revisionsRead->note($this->name, $pk, $sk, $item);
+        }
+    }
+
+    /**
+     * It reads the items in descending order, so UUID v7 keys come newest first.
      *
      * @return list<array<string, mixed>>
      */
     public function query(string $partition, ?string $index = null, ?string $before = null, ?int $limit = null): array
     {
-        [$pkName, $skName] = null === $index ? ['PK', 'SK'] : [$index.'PK', $index.'SK'];
-        $request = [
-            'TableName' => $this->name,
-            'KeyConditionExpression' => null === $before ? '#pk = :pk' : '#pk = :pk AND #sk < :before',
-            'ExpressionAttributeNames' => ['#pk' => $pkName] + (null === $before ? [] : ['#sk' => $skName]),
-            'ExpressionAttributeValues' => $this->marshaler->marshalItem([':pk' => $partition] + (null === $before ? [] : [':before' => $before])),
-            'ScanIndexForward' => false,
+        return $this->queryIn(SortKeyRange::below($before), $partition, $index, $limit);
+    }
+
+    /**
+     * It reads the items in ascending order, so keys that begin with a time come soonest first.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function queryAfter(string $partition, ?string $index, string $after, ?int $limit = null): array
+    {
+        return $this->queryIn(SortKeyRange::above($after), $partition, $index, $limit);
+    }
+
+    /**
+     * Both bounds are included. The items come ascending, or descending from `upper`.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function queryBetween(string $partition, ?string $index, string $lower, string $upper, ?int $limit = null, bool $descending = false): array
+    {
+        return $this->queryIn(SortKeyRange::between($lower, $upper, !$descending), $partition, $index, $limit);
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function queryIn(SortKeyRange $range, string $partition, ?string $index, ?int $limit): array
+    {
+        $pending = $this->unitOfWork->pendingWritesOn($this->name);
+
+        if ([] === $pending) {
+            return $this->storedItemsOf($partition, $index, $range, $limit);
+        }
+
+        $stored = $this->storedItemsOf($partition, $index, $range, null === $limit ? null : $limit + count($pending));
+
+        return array_slice($this->withPending($pending, $stored, $partition, $index, $range), 0, $limit);
+    }
+
+    /**
+     * @param list<Write>                $pending
+     * @param list<array<string, mixed>> $stored
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function withPending(array $pending, array $stored, string $partition, ?string $index, SortKeyRange $range): array
+    {
+        $sortKey = self::keyNamesOf($index)[1];
+        $items = [...$this->notRewritten($stored, $pending), ...$this->putIn($pending, $partition, $index, $range)];
+        usort($items, static fn (array $one, array $other): int => $range->compare(Typed::string($one[$sortKey] ?? null), Typed::string($other[$sortKey] ?? null)));
+
+        return $items;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $stored
+     * @param list<Write>                $pending
+     *
+     * @return list<array<string, mixed>> the stored items that no pending write changes
+     */
+    private function notRewritten(array $stored, array $pending): array
+    {
+        $rewritten = array_flip(array_map(static fn (Write $write): string => $write->item(), $pending));
+
+        return array_values(array_filter($stored, fn (array $item): bool => !isset($rewritten[Write::itemOf($this->name, ...self::pkAndSkOf($item))])));
+    }
+
+    /**
+     * @param list<Write> $pending
+     *
+     * @return list<array<string, mixed>> the items put in the partition, within the range
+     */
+    private function putIn(array $pending, string $partition, ?string $index, SortKeyRange $range): array
+    {
+        [$partitionKey, $sortKey] = self::keyNamesOf($index);
+        $put = array_map($this->documentOf(...), array_values(array_filter(array_map(static fn (Write $write): ?array => $write->itemPut(), $pending))));
+
+        return array_values(array_filter($put, static fn (array $item): bool => $partition === ($item[$partitionKey] ?? null) && isset($item[$sortKey]) && $range->contains(Typed::string($item[$sortKey]))));
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function storedItemsOf(string $partition, ?string $index, SortKeyRange $range, ?int $limit): array
+    {
+        $request = $this->keyConditionOn($range, $partition, $index) + [
+            'ScanIndexForward' => $range->ascending,
         ] + (null === $index ? ['ConsistentRead' => true] : ['IndexName' => $index]);
         $found = [];
+        $last = null;
 
         do {
-            $result = $this->client->query($request + (null === $limit ? [] : ['Limit' => $limit - count($found)]));
-            $found = [...$found, ...array_map($this->documentOf(...), $result['Items'] ?? [])];
-            $request['ExclusiveStartKey'] = $result['LastEvaluatedKey'] ?? null;
-        } while (null !== $request['ExclusiveStartKey'] && (null === $limit || count($found) < $limit));
+            $result = $this->client->query($request + self::startingAfter($last) + (null === $limit ? [] : ['Limit' => $limit - count($found)]));
+            $found = [...$found, ...$this->documentsOf($result['Items'] ?? [])];
+            $last = $this->lastKeyOf($result);
+        } while (null !== $last && (null === $limit || count($found) < $limit));
 
         return $found;
     }
 
     /**
-     * Every item whose partition key begins with the prefix: what a projection is rebuilt from.
-     *
+     * @return array{TableName: string, KeyConditionExpression: string, ExpressionAttributeNames: array<string, string>, ExpressionAttributeValues: array<string, array{S: string}>} the part of a query that reads the range of a partition
+     */
+    private function keyConditionOn(SortKeyRange $range, string $partition, ?string $index): array
+    {
+        [$pkName, $skName] = self::keyNamesOf($index);
+        $condition = $range->condition('#sk');
+
+        return [
+            'TableName' => $this->name,
+            'KeyConditionExpression' => null === $condition ? '#pk = :pk' : '#pk = :pk AND '.$condition,
+            'ExpressionAttributeNames' => ['#pk' => $pkName] + (null === $condition ? [] : ['#sk' => $skName]),
+            'ExpressionAttributeValues' => self::strings([':pk' => $partition] + $range->values()),
+        ];
+    }
+
+    /**
+     * @return array{string, string} the names of the table's or the index's partition key and sort key
+     */
+    private static function keyNamesOf(?string $index): array
+    {
+        return null === $index ? ['PK', 'SK'] : [$index.'PK', $index.'SK'];
+    }
+
+    /**
+     * DynamoDB counts them without reading them.
+     */
+    public function count(string $partition, ?string $index = null): int
+    {
+        return $this->countIn(SortKeyRange::below(null), $partition, $index);
+    }
+
+    /**
+     * DynamoDB counts them without reading them.
+     */
+    public function countAfter(string $partition, string $index, string $after): int
+    {
+        return $this->countIn(SortKeyRange::above($after), $partition, $index);
+    }
+
+    private function countIn(SortKeyRange $range, string $partition, ?string $index): int
+    {
+        $request = $this->keyConditionOn($range, $partition, $index) + ['Select' => 'COUNT'] + (null === $index ? [] : ['IndexName' => $index]);
+        $count = 0;
+        $last = null;
+
+        do {
+            $result = $this->client->query($request + self::startingAfter($last));
+            $count += Typed::int($result['Count']);
+            $last = $this->lastKeyOf($result);
+        } while (null !== $last);
+
+        return $count;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function keysBeginningWith(string $index, string $partition, string $beginning): array
+    {
+        return $this->keysWhere($index, $partition, 'begins_with(#sk, :sk)', $beginning);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function keysAt(string $index, string $partition, string $sortKey): array
+    {
+        return $this->keysWhere($index, $partition, '#sk = :sk', $sortKey);
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     public function scan(string $partitionPrefix): array
@@ -93,67 +355,190 @@ final readonly class Table
             'TableName' => $this->name,
             'FilterExpression' => 'begins_with(#pk, :prefix)',
             'ExpressionAttributeNames' => ['#pk' => 'PK'],
-            'ExpressionAttributeValues' => $this->marshaler->marshalItem([':prefix' => $partitionPrefix]),
+            'ExpressionAttributeValues' => self::strings([':prefix' => $partitionPrefix]),
             'ConsistentRead' => true,
         ];
         $found = [];
+        $last = null;
 
         do {
-            $result = $this->client->scan($request);
-            $found = [...$found, ...array_map($this->documentOf(...), $result['Items'] ?? [])];
-            $request['ExclusiveStartKey'] = $result['LastEvaluatedKey'] ?? null;
-        } while (null !== $request['ExclusiveStartKey']);
+            $result = $this->client->scan($request + self::startingAfter($last));
+            $found = [...$found, ...$this->documentsOf($result['Items'] ?? [])];
+            $last = $this->lastKeyOf($result);
+        } while (null !== $last);
 
         return $found;
     }
 
     /**
-     * A put of a transaction, written only when the condition holds.
-     *
-     * @param array<string, mixed> $item
-     * @param array<string, mixed> $values the values the condition names
-     *
-     * @return array<string, mixed>
+     * @param array{PK: string, SK: string, ...<string, mixed>}   $item
+     * @param array<string, mixed>                                $values  the values the condition names
+     * @param (\Closure(ConditionFailed): BusinessException)|null $refusal
      */
-    public function putting(array $item, ?string $condition = null, array $values = []): array
+    public function putting(array $item, ?string $condition = null, array $values = [], ?\Closure $refusal = null): Write
     {
-        return ['Put' => ['TableName' => $this->name, 'Item' => $this->marshaler->marshalItem($item)] + $this->conditionOf($condition, $values)];
+        return new Write($this->name, $item['PK'], $item['SK'], ['Put' => ['TableName' => $this->name, 'Item' => $this->marshaler->marshalItem($item)] + $this->conditionOf($condition, $values)], $refusal);
     }
 
     /**
-     * A delete of a transaction, done only when the condition holds.
+     * The write holds to the revision the unit read (ADR 0181).
      *
-     * @param array<string, mixed> $values the values the condition names
-     *
-     * @return array<string, mixed>
+     * @param array{PK: string, SK: string, ...<string, mixed>} $item
      */
-    public function deleting(string $pk, string $sk, ?string $condition = null, array $values = []): array
+    public function revising(array $item): Write
     {
-        return ['Delete' => ['TableName' => $this->name, 'Key' => $this->key($pk, $sk)] + $this->conditionOf($condition, $values)];
+        $lock = $this->unitOfWork->lockOn($this->name, $item['PK'], $item['SK']);
+
+        return null === $lock ? $this->putting($item) : $this->lockedPut($item, $lock);
     }
 
     /**
-     * Writes all or nothing.
+     * @param array{PK: string, SK: string, ...<string, mixed>} $item
+     */
+    private function lockedPut(array $item, RevisionLock $lock): Write
+    {
+        return new Write($this->name, $item['PK'], $item['SK'], ['Put' => ['TableName' => $this->name, 'Item' => $this->marshaler->marshalItem($item)] + $this->lockedBy($lock)], lock: $lock);
+    }
+
+    /**
+     * When it fails, DynamoDB gives the item as stored, to log its revision.
      *
-     * @param list<array<string, mixed>> $writes made by putting() and deleting()
+     * @return array<string, mixed>
+     */
+    private function lockedBy(RevisionLock $lock): array
+    {
+        return $this->conditionOf($lock->condition, $lock->values) + ['ReturnValuesOnConditionCheckFailure' => 'ALL_OLD'];
+    }
+
+    /**
+     * When the same unit puts the item again, the new put keeps the first put's condition, since the stored item
+     * is the same (ADR 0104).
      *
-     * @throws ConditionFailed naming the writes whose condition did not hold
+     * @param array{PK: string, SK: string, ...<string, mixed>} $item
+     * @param array<string, mixed>                              $values the values the condition names
+     * @param array<string, string>                             $names  the attributes that the condition names by a placeholder, such as a reserved word
+     */
+    public function replacing(array $item, string $condition, array $values = [], array $names = []): Write
+    {
+        return $this->replacingUnder($item, $this->conditionOf($condition, $values, $names));
+    }
+
+    /**
+     * @param array{PK: string, SK: string, ...<string, mixed>} $item
+     * @param array<string, mixed>                              $condition the put's condition, as DynamoDB takes it
+     */
+    private function replacingUnder(array $item, array $condition): Write
+    {
+        return new Write(
+            $this->name,
+            $item['PK'],
+            $item['SK'],
+            ['Put' => ['TableName' => $this->name, 'Item' => $this->marshaler->marshalItem($item)] + $condition],
+            afterPending: fn (Write $pending): Write => $this->replacingUnder($item, self::conditionOfTheOperation($pending)),
+        );
+    }
+
+    /**
+     * @return array<string, mixed> a write's condition, as DynamoDB takes it
+     */
+    private static function conditionOfTheOperation(Write $write): array
+    {
+        $operation = $write->operation['Put'] ?? $write->operation['Delete'] ?? [];
+
+        return array_intersect_key($operation, array_flip(['ConditionExpression', 'ExpressionAttributeValues', 'ExpressionAttributeNames']));
+    }
+
+    /**
+     * What a transaction adds is added to what another one added in the meantime.
+     *
+     * @param non-empty-array<string, int> $increments keyed by the number's name
+     */
+    public function adding(string $pk, string $sk, array $increments): Write
+    {
+        $names = array_keys($increments);
+        $placeholders = array_map(static fn (int $position): string => 'n'.$position, array_keys($names));
+
+        return new Write($this->name, $pk, $sk, ['Update' => [
+            'TableName' => $this->name,
+            'Key' => self::key($pk, $sk),
+            'UpdateExpression' => 'ADD '.implode(', ', array_map(static fn (string $placeholder): string => sprintf('#%1$s :%1$s', $placeholder), $placeholders)),
+            'ExpressionAttributeNames' => array_combine(array_map(static fn (string $placeholder): string => '#'.$placeholder, $placeholders), $names),
+            'ExpressionAttributeValues' => $this->marshaler->marshalItem(array_combine(array_map(static fn (string $placeholder): string => ':'.$placeholder, $placeholders), array_values($increments))),
+        ]], afterPending: fn (Write $pending): Write => $this->adding($pk, $sk, self::sum($this->incrementsOf($pending), $increments)));
+    }
+
+    /**
+     * @return array<string, int> what an addition adds, keyed by the number's name
+     */
+    private function incrementsOf(Write $addition): array
+    {
+        $update = $addition->operation['Update'] ?? throw new \LogicException(sprintf('Only an addition is followed by an addition to %s %s', $addition->pk, $addition->sk));
+        $values = $this->documentOf($update['ExpressionAttributeValues'] ?? null);
+        $increments = [];
+
+        foreach (Typed::namedStrings($update['ExpressionAttributeNames'] ?? null) as $placeholder => $name) {
+            $increments[$name] = Typed::int($values[':'.substr($placeholder, 1)] ?? null);
+        }
+
+        return $increments;
+    }
+
+    /**
+     * @param array<string, int>           $increments
+     * @param non-empty-array<string, int> $others
+     *
+     * @return non-empty-array<string, int>
+     */
+    private static function sum(array $increments, array $others): array
+    {
+        $sum = $increments + $others;
+
+        foreach ($others as $name => $increment) {
+            $sum[$name] = ($increments[$name] ?? 0) + $increment;
+        }
+
+        return $sum;
+    }
+
+    /**
+     * @param array<string, mixed> $values the values the condition names
+     */
+    public function deleting(string $pk, string $sk, ?string $condition = null, array $values = []): Write
+    {
+        return new Write($this->name, $pk, $sk, ['Delete' => ['TableName' => $this->name, 'Key' => self::key($pk, $sk)] + $this->conditionOf($condition, $values)]);
+    }
+
+    /**
+     * The write holds to the revision the unit read (ADR 0181).
+     */
+    public function deletingRevised(string $pk, string $sk): Write
+    {
+        $lock = $this->unitOfWork->lockOn($this->name, $pk, $sk);
+
+        return null === $lock ? $this->deleting($pk, $sk) : $this->lockedDelete($pk, $sk, $lock);
+    }
+
+    private function lockedDelete(string $pk, string $sk, RevisionLock $lock): Write
+    {
+        return new Write($this->name, $pk, $sk, ['Delete' => ['TableName' => $this->name, 'Key' => self::key($pk, $sk)] + $this->lockedBy($lock)], lock: $lock);
+    }
+
+    /**
+     * The writes go all or nothing, with what the open unit of work writes.
+     *
+     * @param list<Write> $writes made by putting(), replacing(), adding() and deleting()
+     *
+     * @throws ConditionFailed   when the condition of a write without a refusal did not hold, or another transaction was
+     *                           writing the same items
+     * @throws DynamoDbException when DynamoDB cancelled the transaction for another reason, such as a ValidationError
      */
     public function transact(array $writes): void
     {
-        if ([] === $writes) {
-            return;
-        }
-
-        try {
-            $this->client->transactWriteItems(['TransactItems' => $writes]);
-        } catch (DynamoDbException $failure) {
-            throw 'TransactionCanceledException' === $failure->getAwsErrorCode() ? ConditionFailed::in($failure) : $failure;
-        }
+        $this->unitOfWork->write(...$writes);
     }
 
     /**
-     * Writes many items independently, for a projection that can be rebuilt.
+     * Each write goes on its own, because a projection can be rebuilt.
      *
      * @param list<array<string, mixed>>  $puts
      * @param list<array{string, string}> $deletes PK and SK of each item
@@ -162,47 +547,111 @@ final readonly class Table
     {
         $requests = [
             ...array_map(fn (array $item): array => ['PutRequest' => ['Item' => $this->marshaler->marshalItem($item)]], $puts),
-            ...array_map(fn (array $key): array => ['DeleteRequest' => ['Key' => $this->key(...$key)]], $deletes),
+            ...array_map(static fn (array $key): array => ['DeleteRequest' => ['Key' => self::key(...$key)]], $deletes),
         ];
 
         foreach (array_chunk($requests, self::BATCH_WRITE_SIZE) as $chunk) {
-            $pending = [$this->name => $chunk];
-
-            while ([] !== $pending) {
-                $pending = $this->client->batchWriteItem(['RequestItems' => $pending])['UnprocessedItems'] ?? [];
+            while ([] !== $chunk) {
+                $unprocessed = $this->client->batchWriteItem(['RequestItems' => [$this->name => $chunk]])['UnprocessedItems'] ?? [];
+                $chunk = Typed::documents(Typed::document($unprocessed)[$this->name] ?? []);
             }
         }
     }
 
     /**
-     * @return array<string, mixed>
+     * @return list<string>
      */
-    private function key(string $pk, string $sk): array
+    private function keysWhere(string $index, string $partition, string $sortKeyCondition, string $sortKey): array
     {
-        return $this->marshaler->marshalItem(['PK' => $pk, 'SK' => $sk]);
+        $request = [
+            'TableName' => $this->name,
+            'IndexName' => $index,
+            'KeyConditionExpression' => '#pk = :pk AND '.$sortKeyCondition,
+            'ExpressionAttributeNames' => ['#pk' => $index.'PK', '#sk' => $index.'SK'],
+            'ExpressionAttributeValues' => self::strings([':pk' => $partition, ':sk' => $sortKey]),
+        ];
+        $keys = [];
+        $last = null;
+
+        do {
+            $result = $this->client->query($request + self::startingAfter($last));
+            $keys = [...$keys, ...array_map(static fn (array $item): string => Typed::string($item['PK'] ?? null), $this->documentsOf($result['Items'] ?? []))];
+            $last = $this->lastKeyOf($result);
+        } while (null !== $last);
+
+        return $keys;
     }
 
     /**
-     * @param array<string, mixed> $values
+     * @return array<string, array{S: string}>
+     */
+    private static function key(string $pk, string $sk): array
+    {
+        return self::strings(['PK' => $pk, 'SK' => $sk]);
+    }
+
+    /**
+     * @param array<string, string> $strings
+     *
+     * @return array<string, array{S: string}> as DynamoDB takes them
+     */
+    private static function strings(array $strings): array
+    {
+        return array_map(static fn (string $string): array => ['S' => $string], $strings);
+    }
+
+    /**
+     * @param array<string, array{S: string}>|null $last
+     *
+     * @return array{ExclusiveStartKey?: array<string, array{S: string}>} where a query's or a scan's page starts
+     */
+    private static function startingAfter(?array $last): array
+    {
+        return null === $last ? [] : ['ExclusiveStartKey' => $last];
+    }
+
+    /**
+     * It returns null after the last page.
+     *
+     * @return array<string, array{S: string}>|null
+     */
+    private function lastKeyOf(ResultInterface $result): ?array
+    {
+        $last = $result['LastEvaluatedKey'] ?? null;
+
+        return null === $last ? null : self::strings(Typed::namedStrings($this->documentOf($last)));
+    }
+
+    /**
+     * @param array<string, mixed>  $values
+     * @param array<string, string> $names
      *
      * @return array<string, mixed>
      */
-    private function conditionOf(?string $condition, array $values): array
+    private function conditionOf(?string $condition, array $values, array $names = []): array
     {
         if (null === $condition) {
             return [];
         }
 
-        return ['ConditionExpression' => $condition] + ([] === $values ? [] : ['ExpressionAttributeValues' => $this->marshaler->marshalItem($values)]);
+        return ['ConditionExpression' => $condition]
+            + ([] === $values ? [] : ['ExpressionAttributeValues' => $this->marshaler->marshalItem($values)])
+            + ([] === $names ? [] : ['ExpressionAttributeNames' => $names]);
     }
 
     /**
-     * @param array<string, mixed> $item
-     *
-     * @return array<string, mixed>
+     * @return array<string, mixed> an item as DynamoDB gives it, as plain data
      */
-    private function documentOf(array $item): array
+    private function documentOf(mixed $item): array
     {
-        return $this->marshaler->unmarshalItem($item);
+        return Typed::document($this->marshaler->unmarshalItem(Typed::dynamoItem($item)));
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function documentsOf(mixed $items): array
+    {
+        return array_values(array_map($this->documentOf(...), Typed::array($items)));
     }
 }

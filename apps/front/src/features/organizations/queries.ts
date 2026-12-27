@@ -5,33 +5,139 @@ import { dataOf, nextSliceOf } from '@/shared/api/slices'
 
 export type Organization = components['schemas']['OrganizationResource']
 export type OrganizationSummary = components['schemas']['OrganizationSummaryResource']
+export type OrganizationInList = components['schemas']['OrganizationInListResource']
+export type TagsOfOrganization = components['schemas']['TagsOfOrganizationResource']
 export type StartProspectingInput = components['schemas']['StartProspectingInput']
+export type OrganizationLegalIdentityInput = components['schemas']['OrganizationLegalIdentityInput']
 export type CollectContactInput = components['schemas']['CollectContactInput']
 
-/** The first slice of the organizations found by the search, for a picker or a summary. */
 export const organizationsQuery = (q: string) =>
   api.queryOptions('get', '/api/organizations', { params: { query: { q } } })
 
-/** The organizations found by the search, a slice after the other: "load more" asks for the next one. */
-export const organizationSlicesQuery = (q: string) =>
+export type OrganizationsOrder = components['schemas']['OrganizationListQuery']['order']
+
+export const ORGANIZATIONS_ORDERS = [
+  'newest',
+  'lastExchangeAscending',
+  'lastExchangeDescending',
+  'warmest',
+  'coldest',
+] as const satisfies OrganizationsOrder[]
+
+export type ProspectingStatus = Organization['prospectingStatus']
+
+/** In the order an organization goes through them. */
+export const PROSPECTING_STATUSES = [
+  'neverContacted',
+  'contacted',
+  'inConversation',
+  'client',
+] as const satisfies ProspectingStatus[]
+
+/** `status` and `temperature` hold their values separated by commas. */
+export type OrganizationsView = {
+  order?: OrganizationsOrder
+  withoutNextStep?: true
+  status?: string
+  temperature?: string
+}
+
+export const organizationSlicesQuery = (q: string, view: OrganizationsView = {}) =>
   infiniteQueryOptions({
-    queryKey: ['get', '/api/organizations', { params: { query: { q } } }, 'slices'],
+    queryKey: ['get', '/api/organizations', { params: { query: { q, ...view } } }, 'slices'],
     queryFn: async ({ pageParam, signal }) =>
       dataOf(
-        await fetchClient.GET('/api/organizations', { params: { query: { q, after: pageParam } }, signal }),
+        await fetchClient.GET('/api/organizations', {
+          params: { query: { q, after: pageParam, ...view } },
+          signal,
+        }),
+      ),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (slice) => nextSliceOf(slice._links),
+  })
+
+/** `tags`: the tags' names without their mark, separated by commas (`ESN,67`). */
+export const taggedOrganizationSlicesQuery = (tags: string, view: OrganizationsView = {}) =>
+  infiniteQueryOptions({
+    queryKey: ['get', '/api/tagged-organizations', { params: { query: { tags, ...view } } }, 'slices'],
+    queryFn: async ({ pageParam, signal }) =>
+      dataOf(
+        await fetchClient.GET('/api/tagged-organizations', {
+          params: { query: { tags, after: pageParam, ...view } },
+          signal,
+        }),
+      ),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (slice) => nextSliceOf(slice._links),
+  })
+
+export type OrganizationsToLocate = components['schemas']['OrganizationsToLocateResource']
+
+export const organizationsToLocateSlicesQuery = () =>
+  infiniteQueryOptions({
+    queryKey: ['get', '/api/organizations-to-locate', 'slices'],
+    queryFn: async ({ pageParam, signal }) =>
+      dataOf(
+        await fetchClient.GET('/api/organizations-to-locate', {
+          params: { query: { after: pageParam } },
+          signal,
+        }),
       ),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (slice) => nextSliceOf(slice._links),
   })
 
 export type OrganizationContact = components['schemas']['OrganizationContactResource']
+export type OrganizationContacts = components['schemas']['OrganizationContactsResource']
 
 export const organizationContactsQuery = (id: string) =>
   api.queryOptions('get', '/api/organizations/{id}/contacts', { params: { path: { id } } })
 
-/** The contacts the picker offers: the persons my organization prospects, searched by text. */
+export type CollectedContact = components['schemas']['ContactResource']
+
+export const asOrganizationContact = ({ _links, ...contact }: CollectedContact): OrganizationContact => ({
+  ...contact,
+  _links: { self: _links.self },
+})
+
+export const fullNameOf = (contact: Pick<OrganizationContact, 'name'>) =>
+  [contact.name.firstName, contact.name.lastName].filter(Boolean).join(' ')
+
+export const contactsToNoteAToDoFor = (contacts: OrganizationContact[]) =>
+  contacts.flatMap(({ _links: { noteToDo }, ...contact }) =>
+    noteToDo ? [{ id: contact.id, name: fullNameOf(contact), noteToDo }] : [],
+  )
+
 export const contactCandidatesQuery = (q: string) =>
   api.queryOptions('get', '/api/contacts', { params: { query: { q } } })
+
+export type Establishment = components['schemas']['EstablishmentResource']
+
+/** When the directory is out of reach, the query fails at once, without a retry. */
+export const establishmentsQuery = (id: string) =>
+  api.queryOptions(
+    'get',
+    '/api/organizations/{id}/establishments',
+    { params: { path: { id } } },
+    { retry: false },
+  )
+
+export type DirectoryComparison = components['schemas']['DirectoryComparisonResource']
+export type ComparedField = components['schemas']['ComparedFieldResource']
+
+export const directoryComparisonQuery = (id: string, siret?: string) =>
+  api.queryOptions(
+    'get',
+    '/api/organizations/{id}/directory-comparison',
+    { params: { path: { id }, query: siret ? { siret } : {} } },
+    { retry: false },
+  )
+
+export const establishmentsNamedQuery = (name: string) =>
+  api.queryOptions('get', '/api/establishments', { params: { query: { name } } }, { retry: false })
+
+export const nameOfTheOrganization = (organization: Organization) =>
+  organization.name || organization.contactDetails.email || ''
 
 export const organizationQuery = (id: string) =>
   api.queryOptions('get', '/api/organizations/{id}', { params: { path: { id } } })

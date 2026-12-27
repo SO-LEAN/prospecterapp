@@ -1,13 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\SignIn;
 
+use App\Shared\Typed;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * The public keys the tokens of the user pool are signed with, read from its JWKS and cached; read again
- * once when a token names a key not seen yet (Cognito rotated its keys).
+ * The keys are read again once for an unknown key: Cognito may have rotated them.
  */
 final readonly class SigningKeys
 {
@@ -16,7 +18,7 @@ final readonly class SigningKeys
     }
 
     /**
-     * @return string|null the PEM of the key, null when the pool has no such key
+     * @return string|null the key's PEM, null when the pool has no such key
      */
     public function named(string $keyId): ?string
     {
@@ -24,7 +26,7 @@ final readonly class SigningKeys
     }
 
     /**
-     * @return array<string, string> the PEM of each RSA key, by key id
+     * @return array<string, string> each RSA key's PEM, by key id
      */
     private function published(): array
     {
@@ -53,9 +55,9 @@ final readonly class SigningKeys
     {
         $keys = [];
 
-        foreach ($this->httpClient->request('GET', $this->pool->keysUrl())->toArray()['keys'] ?? [] as $key) {
+        foreach (Typed::documents($this->httpClient->request('GET', $this->pool->keysUrl())->toArray()['keys'] ?? []) as $key) {
             if ('RSA' === ($key['kty'] ?? null)) {
-                $keys[$key['kid']] = RsaPublicKey::pemOf($key['n'], $key['e']);
+                $keys[Typed::string($key['kid'])] = RsaPublicKey::pemOf(Typed::string($key['n']), Typed::string($key['e']));
             }
         }
 

@@ -8,6 +8,8 @@
 
 The business library (`cleanprospecter`) lived in its own repository and was published on Packagist; the application required it from there. Every change to a rule meant a release of the library, then an update of the application. Only this application uses the library.
 
+Amended on 2026-12-09: the first two sentences above are wrong. From March 2018 (`ae04b4ef3`), the application required `so-lean/cleanprospecter: dev-develop` through a `vcs` repository on GitHub, not from Packagist. Changing a rule needed no release of the library. It still spanned two repositories: push the library, then run `composer update` in the application. The library was also on Packagist, but the application did not use it. This amendment corrects a fact and leaves the decision unchanged. It is a deliberate exception to ADR 0090, which keeps the records immutable.
+
 ## Decision
 
 - One repository: `apps/front`, `apps/api`, `packages/core` (`prospecter/core`, namespace `Prospecter\Core`, renamed from `cleanprospecter`), with Docker, make and `docs/` at the root. The library history was imported (first-parent).

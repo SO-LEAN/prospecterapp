@@ -4,25 +4,28 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\SharedKernel\Domain\Event;
 
-use Prospecter\Core\SharedKernel\Domain\AccountId;
-use Prospecter\Core\SharedKernel\Domain\MemberId;
-use Prospecter\Core\SharedKernel\Domain\Uuid;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Identity\Uuid;
 
 /**
- * Something that happened to an aggregate, recorded by its intention method (ADR 0043): in which account, by
- * which member, when, to what. It carries identities only, never personal data, so that it may be kept.
+ * It carries ids only, never personal data, so that it can be kept (ADR 0043). `by` is null when no member acted
+ * (ADR 0231).
+ *
+ * @template-covariant TBy of MemberId|null = MemberId
  */
 abstract readonly class DomainEvent
 {
     public function __construct(
         public AccountId $accountId,
-        public MemberId $by,
+        /** @var TBy */
+        public ?MemberId $by,
         public \DateTimeImmutable $occurredAt,
     ) {
     }
 
     /**
-     * The aggregate it happened to.
+     * The aggregate the event happened to.
      */
     abstract public function subject(): Uuid;
 }

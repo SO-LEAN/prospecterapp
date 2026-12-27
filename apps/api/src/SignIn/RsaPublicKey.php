@@ -1,10 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\SignIn;
 
 /**
- * An RSA public key of a JWKS (its modulus and exponent, base64url) as the PEM a signature is checked with:
- * the DER of a SubjectPublicKeyInfo, which OpenSSL cannot build from the two numbers alone.
+ * OpenSSL cannot build a SubjectPublicKeyInfo from a JWKS's modulus and exponent alone, so its DER is written here.
  */
 final class RsaPublicKey
 {
@@ -38,7 +39,7 @@ final class RsaPublicKey
 
         $lengthBytes = ltrim(pack('N', $length), "\x00");
 
-        return $type.chr(0x80 | strlen($lengthBytes)).$lengthBytes.$content;
+        return $type.pack('C', 0x80 | strlen($lengthBytes)).$lengthBytes.$content;
     }
 
     private static function decoded(string $base64Url): string

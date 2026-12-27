@@ -4,6 +4,7 @@ import { FormField } from '@/shared/forms/form-field'
 import { SectionForm } from '@/shared/forms/section-form'
 import { orNull, text } from '@/shared/forms/text'
 import { EditableSection } from '@/shared/ui/editable-section'
+import { EmptyValue } from '@/shared/ui/empty-value'
 import { Textarea } from '@/shared/ui/textarea'
 import { useWriteObservations } from '../mutations'
 import type { Organization } from '../queries'
@@ -23,9 +24,11 @@ export function ObservationsSection({ organization }: { organization: Organizati
           schema={observationsSchema}
           defaultValues={{ observations: organization.observations ?? '' }}
           fields={['observations']}
-          save={(values) =>
+          revision={organization.revision}
+          save={(values, revision) =>
             write.mutateAsync({
-              params: { path: { id: organization.id } },
+              link: organization._links.writeObservations,
+              params: { query: { revision } },
               body: { observations: orNull(values.observations) },
             })
           }
@@ -45,9 +48,7 @@ export function ObservationsSection({ organization }: { organization: Organizati
       )}
     >
       <p className="whitespace-pre-line">
-        {organization.observations || (
-          <span className="text-muted-foreground">{t('common.notProvided')}</span>
-        )}
+        {organization.observations || <EmptyValue invitation={t('fields.invitations.observations')} />}
       </p>
     </EditableSection>
   )

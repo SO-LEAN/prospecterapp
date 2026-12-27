@@ -1,0 +1,94 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\SignIn\Controller;
+
+use App\Shared\JsonResponses;
+use App\SignIn\OAuth\BrokenSeal;
+use App\SignIn\OAuth\CognitoTokens;
+use App\SignIn\OAuth\GrantRefused;
+use App\SignIn\OAuth\Pkce;
+use App\SignIn\OAuth\Seal;
+use App\SignIn\OAuth\SealPurpose;
+use Symfony\Component\HttpFoundation\InputBag;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Routing\Attribute\Route;
+
+/**
+ * The route is public and outside the API's contract (ADR 0157).
+ */
+final readonly class IssueTokensController
+{
+    public function __construct(
+        private Seal $seal,
+        private CognitoTokens $cognito,
+        private JsonResponses $jsonResponses,
+    ) {
+    }
+
+    #[Route('/oauth/token', name: 'oauth_token', methods: ['POST'])]
+    public function __invoke(Request $request): JsonResponse
+    {
+        $form = $request->request;
+        $tokens = match ($form->getString('grant_type')) {
+            'authorization_code' => $this->tokensForTheCodeIn($form),
+            'refresh_token' => $this->cognito->refreshed($form->getString('refresh_token')),
+            default => throw GrantRefused::ofTheType($form->getString('grant_type')),
+        };
+
+        return $this->jsonResponses->of($tokens, headers: ['Cache-Control' => 'no-store']);
+    }
+
+    /**
+     * @param InputBag<string> $form
+     *
+     * @return array<string, mixed>
+     */
+    private function tokensForTheCodeIn(InputBag $form): array
+    {
+        $authorization = $this->authorizationOf($form);
+
+        return $this->cognito->forCode($authorization['cognito_code'], $authorization['verifier']);
+    }
+
+    /**
+     * @param InputBag<string> $form
+     *
+     * @return array<string, string>
+     */
+    private function authorizationOf(InputBag $form): array
+    {
+        $authorization = $this->authorizationSealedIn($form->getString('code'));
+
+        if (!self::isAskedBy($form, $authorization)) {
+            throw GrantRefused::because('The code was issued for another request.');
+        }
+
+        return $authorization;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function authorizationSealedIn(string $code): array
+    {
+        try {
+            return $this->seal->open($code, SealPurpose::AuthorizationCode);
+        } catch (BrokenSeal $broken) {
+            throw GrantRefused::because('The facade did not issue this code, or no longer accepts it.', $broken);
+        }
+    }
+
+    /**
+     * @param InputBag<string>      $form
+     * @param array<string, string> $authorization
+     */
+    private static function isAskedBy(InputBag $form, array $authorization): bool
+    {
+        return $authorization['client_id'] === $form->getString('client_id')
+            && $authorization['redirect_uri'] === $form->getString('redirect_uri')
+            && Pkce::answers($form->getString('code_verifier'), $authorization['code_challenge']);
+    }
+}

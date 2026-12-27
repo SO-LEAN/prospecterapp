@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Reporting\Persistence;
+
+use App\Shared\Persistence\Table;
+use App\Shared\Typed;
+use Prospecter\Core\Reporting\Application\Port\FiguresRetriever;
+use Prospecter\Core\Reporting\Application\ViewFigures\FiguresResponse;
+use Prospecter\Core\Reporting\Application\ViewFigures\OpportunityFigures;
+use Prospecter\Core\Reporting\Domain\Model\Month;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
+
+final readonly class DynamoFiguresRetriever implements FiguresRetriever
+{
+    public function __construct(#[Target] private Table $reportingTable)
+    {
+    }
+
+    public function of(int $version, AccountId $accountId, Month $month): FiguresResponse
+    {
+        $items = array_column($this->reportingTable->query(ReportingKeys::figures($version, $accountId->value)), null, 'SK');
+        $total = Typed::document($items[ReportingKeys::TOTAL] ?? []);
+
+        return new FiguresResponse(
+            Typed::int($total['activeOrganizations'] ?? 0),
+            Typed::int($total['locatedOrganizations'] ?? 0),
+            Typed::int($total['contacts'] ?? 0),
+            Typed::int($total[ReportingKeys::EXCHANGES] ?? 0),
+            $month,
+            self::figuresUnder(ReportingKeys::MONTH, ReportingKeys::EXCHANGES, $items),
+            self::figuresUnder(ReportingKeys::REGION, ReportingKeys::ORGANIZATIONS, $items),
+            new OpportunityFigures(
+                Typed::int($total[ReportingKeys::WON_OPPORTUNITIES] ?? 0),
+                Typed::int($total[ReportingKeys::LOST_OPPORTUNITIES] ?? 0),
+                self::figuresUnder(ReportingKeys::LOSS, ReportingKeys::OPPORTUNITIES, $items),
+                self::figuresUnder(ReportingKeys::STAGE, ReportingKeys::SECONDS, $items),
+                self::figuresUnder(ReportingKeys::STAGE, ReportingKeys::PASSAGES, $items),
+            ),
+        );
+    }
+
+    /**
+     * @param array<array-key, mixed> $items
+     *
+     * @return array<string, int>
+     */
+    private static function figuresUnder(string $prefix, string $figure, array $items): array
+    {
+        $figures = [];
+
+        foreach ($items as $sortKey => $item) {
+            if (str_starts_with((string) $sortKey, $prefix)) {
+                $figures[substr((string) $sortKey, strlen($prefix))] = Typed::int(Typed::document($item)[$figure] ?? 0);
+            }
+        }
+
+        return $figures;
+    }
+}

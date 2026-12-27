@@ -1,0 +1,12 @@
+# The rules that every PHP codebase in the monorepo shares. Each codebase's phpstan.dist.neon includes them.
+rules:
+    - Prospecter\PHPStan\DependenciesAreInjectedRule
+    - Prospecter\PHPStan\TestsReadNoRealClockRule
+    - Prospecter\PHPStan\CommandsAndQueriesAreBuiltByNameRule
+    - Prospecter\PHPStan\QueriesOfOneContextRule
+
+services:
+    -
+        class: Prospecter\PHPStan\AggregateStateIsReadByItsRepository
+        tags:
+            - phpstan.properties.readWriteExtension

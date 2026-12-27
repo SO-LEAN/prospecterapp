@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Prospecting\Presenter;
+
+use App\Prospecting\Resource\EstablishmentResource;
+use App\Prospecting\Resource\EstablishmentsResource;
+use Prospecter\Core\Prospecting\Application\Organization\FindEstablishments\FindEstablishmentsOutput;
+use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\FoundEstablishment;
+use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\SearchEstablishmentsOutput;
+
+final class EstablishmentsPresenter implements SearchEstablishmentsOutput, FindEstablishmentsOutput
+{
+    public private(set) EstablishmentsResource $resource;
+
+    /**
+     * @param list<FoundEstablishment> $establishments
+     */
+    public function present(array $establishments): void
+    {
+        $this->resource = new EstablishmentsResource(array_map(EstablishmentResource::of(...), $establishments));
+    }
+}

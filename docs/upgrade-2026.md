@@ -49,7 +49,7 @@ Dead endpoints broke fresh installs, not the code:
 
 # 2026-10-14: from server-rendered pages to SPA + API
 
-The Symfony pages were replaced by a React SPA (`apps/front`) and a JSON API (`apps/api`) with an OAuth 2 server (since moved to `apps/auth`, ADR 0034, then replaced by Cognito, ADR 0052). Choices are explained in `docs/front-architecture.md`, `docs/design-system.md` and `docs/auth.md`.
+The Symfony pages were replaced by a React SPA (`apps/front`) and a JSON API (`apps/api`) with an OAuth 2 server (since moved to `apps/auth`, ADR 0034, then replaced by Cognito, ADR 0052). Choices are explained in `docs/architecture/front.md`, `docs/architecture/design-system.md` and `docs/architecture/auth.md`.
 
 ## Traps
 
@@ -65,7 +65,7 @@ The Symfony pages were replaced by a React SPA (`apps/front`) and a JSON API (`a
 - `@vitejs/plugin-react` 6: React Compiler through `@rolldown/plugin-babel` + `reactCompilerPreset()` (the Rust compiler option is still experimental).
 - TanStack Router: calling `router.invalidate()` before `RouterProvider` has received its context runs the guards with an undefined context; and right after the OAuth callback, the `useAuth()` state lags, so the guard reads `userManager.getUser()`.
 - shadcn's generator wrote `import { cn } from "cn"` with a custom `utils` alias, and its sonner wrapper imports `next-themes`.
-- Playwright in Docker reaches the stack with `--network host` (nginx listens on 127.0.0.1 only) and `--add-host` for the three local hosts.
+- Playwright in Docker reaches the stack with `--network host` (nginx listens on 127.0.0.1 only) and `--add-host` for the three local hosts. Since replaced by the network of the stack (ADR 0084).
 
 # 2026-10-15: bounded contexts, authorization server, storage
 
@@ -146,3 +146,16 @@ The `php` container is built on the dev image of Bref (ADR 0056).
 - `xdebug.mode = off` unquoted is read as an empty value: write `"off"`.
 - Its entrypoint is the one of Lambda: the CLI image resets it.
 
+# 2026-12-10: Symfony 8.2
+
+The API and the storage move from Symfony 8.1 to 8.2, before 8.1's support ends in January 2027.
+
+## Traps
+
+- `composer recipes:update` fails in a git worktree: the `php` container mounts the checkout but not the repository's common git directory, so `git rev-parse` fails. `composer recipes <package>` gives the links to the installed and the latest recipe: read their differences on GitHub instead.
+- The 8.2 recipes write each component's configuration at the root (`messenger:`, `router:`, `validation:`), where the apps write it under `framework:`. Since 8.2, each `framework.*` key is an alias of its component's root key: the apps keep `framework:`. The recipes also add a `# yaml-language-server: $schema=../schema.json` line, and settings for sessions and a stateful firewall, which the apps do not use. Symfony 8.2 writes `config/schema.json` at each build of the debug container, like `config/reference.php`: neither is committed (ADR 0194).
+- `symfony/security-bundle` 8.2 requires `symfony/security-csrf`, whose recipe adds `config/packages/csrf_protection.yaml` for forms' tokens. The API reads a bearer token and has no form: the file is removed, its `symfony.lock` entry kept so that Flex does not add it again.
+- The `access_token` authenticator of 8.2 answers a refused token with a `text/plain` body ("Invalid credentials."), where 8.1 sent none. The API's firewall now names its own failure handler (`Security\ApiAuthenticationEntryPoint`), which answers in `application/problem+json` like the API's other errors.
+- TypeInfo's `Type` is generic in 8.2: PHPStan at level `max` wants its type argument (`@param Type<mixed> $type`).
+- `bump-after-update` raises the constraints of the packages it updated in `composer.json` (`phpstan/phpdoc-parser` here), not only Symfony's.
+- Since Symfony 8.1, matching a named autowiring alias by the parameter's name alone is deprecated: each Messenger bus (`MessageBusInterface $viewCalendar`) and each context's table (`Table $accountsTable`) is one. The container logs these deprecations when it is built (`var/cache/<env>/App_Kernel*Deprecations.log`), before PHPUnit runs, so the tests do not report them. They must take a `#[Target]` before Symfony 9.

@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Campaigning;
+
+use App\Campaigning\Resource\RecipientLinksResource;
+use App\Campaigning\Resource\RecipientListLinksResource;
+use App\Security\IntentLinks;
+use App\Security\User;
+use App\Shared\Links;
+use App\Shared\Resource\LinkResource;
+use Prospecter\Core\Campaigns\Application\CampaignSheet;
+use Prospecter\Core\Campaigns\Application\Recipient\ListCampaignRecipients\ListCampaignRecipientsOutput;
+use Prospecter\Core\Campaigns\Application\RecipientInSheet;
+
+final class RecipientListPresenter implements ListCampaignRecipientsOutput
+{
+    public private(set) CampaignSheet $campaign;
+
+    /** @var array<string, RecipientLinksResource> by contact id, in the order added */
+    public private(set) array $links = [];
+
+    public private(set) RecipientListLinksResource $listLinks;
+
+    public function __construct(private readonly Links $routes, private readonly IntentLinks $intentLinks)
+    {
+    }
+
+    public function present(CampaignSheet $campaign): void
+    {
+        $this->campaign = $campaign;
+        $removable = $this->intentLinks->shows('RemoveRecipient', $campaign->possibleIntents, User::PERSONAL_DATA);
+        $running = $this->intentLinks->shows('RunCampaign', $campaign->possibleIntents, User::PERSONAL_DATA);
+
+        foreach ($campaign->recipients as $contactId => $recipient) {
+            $this->links[(string) $contactId] = $this->linksOf($campaign->id, (string) $contactId, $recipient, $removable, $running && $recipient->pending);
+        }
+
+        $this->listLinks = new RecipientListLinksResource($this->routes->to('api_campaigns_recipients', ['id' => $campaign->id]));
+    }
+
+    private function linksOf(string $campaignId, string $contactId, RecipientInSheet $recipient, bool $removable, bool $toHandle): RecipientLinksResource
+    {
+        $ids = ['id' => $campaignId, 'contactId' => $contactId];
+
+        return new RecipientLinksResource(
+            remove: $removable ? $this->routes->to('api_campaigns_remove_recipient', $ids) : null,
+            noteExchange: $toHandle ? $this->routes->to('api_campaigns_note_exchange', $ids) : null,
+            dismiss: $toHandle ? $this->routes->to('api_campaigns_dismiss_recipient', $ids) : null,
+            exchange: $this->exchangeOf($recipient),
+        );
+    }
+
+    private function exchangeOf(RecipientInSheet $recipient): ?LinkResource
+    {
+        return null === $recipient->exchangeId ? null : $this->routes->to('api_exchanges_show', ['id' => $recipient->exchangeId]);
+    }
+}

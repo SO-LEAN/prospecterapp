@@ -1,29 +1,15 @@
-# storage (Symfony 8.1)
+# storage (Symfony 8.2)
 
-@AGENTS.md
-
-The generic Symfony guidance above is overridden by the project rules below when they differ. No Symfony CLI: run commands through `docker compose run --rm php ...` (see the root `CLAUDE.md`).
+No Symfony CLI: run commands through `docker compose run --rm php ...` (see `docs/architecture/commands.md`).
 
 ## Role
 
-Keeps the files uploaded through the API (logos, pictures) in an S3 bucket and serves them, the images in named sizes made on first request (ADR 0033, 0051). No business rule, no database: the API keeps the URL of each file.
+The storage keeps the files uploaded through the API in S3 buckets and serves them. It generates images in named sizes on first request. It also keeps the exchanges' private files, which are uploaded and read through signed requests. It has no business rules and no database.
 
-- Bucket `S3_BUCKET` (`App\Bucket`): MiniStack locally (`S3_ENDPOINT`, by path, dev credentials in `.env`), every object put with its media type and `Cache-Control: public, max-age=31536000, immutable` (a key never changes content).
-- Public host `static.local.prospecter.io` (`docker/nginx/templates/static.conf.template`): nginx proxies `/storage/` to the bucket; a size missing from it (403, 404) reaches the app (`Controller\ShowImageInSize`), which makes it from the original and puts it in the bucket.
-- Internal server `http://nginx:8080`, on the Docker network only: the services of the platform store (`POST /files`, multipart field `file`) and remove (`DELETE /files/<path>`) files with the token `STORAGE_TOKEN` in the header `X-Storage-Token` (`InternalCaller`).
-- Both entries reach the app in its Lambda `prospecter-dev-storage` (ADR 0054, 0055: the mounted repository, the layers of PHP and imagick of Bref, `BREF_BINARY_RESPONSES` for the images), through `docker/nginx/storage-lambda.conf`.
-- On AWS (`infra/`, ADR 0065): CloudFront plays the static host, serving the bucket and failing over to the function URL (origin path `/storage`, signed by its origin access control of type `lambda`) for a missing size; the internal server of the api is a function URL answering only signed requests (the api signs with its role, CloudFront with its origin access control, ADR 0068), the token and the addresses in SSM `/prospecter/<instance>/storage/*`. The function runs `build/storage.zip` (`make package-storage`, ADR 0063), read-only: `Kernel` extends `BrefKernel`. A removed file is invalidated in CloudFront (`PublicCache`, ADR 0070), the edge in front told to keep no copy.
+## What is in force
 
-## Layout
-
-- An original: key `<year>/<month>/<name>/<name>.<extension>`, URL `STORAGE_PUBLIC_URL/<same key>`.
-- A size: key `<size>/<same key>`, from the closed list of `ImageSize` (`small` 96 px, `medium` 256 px wide), never enlarged (`Resizer`, Imagick). A new size is a new case of `ImageSize`, and its name in `App\Shared\ImageResourceFactory` of the API.
-- `bin/console app:bucket:recreate` creates the bucket empty (`make db`).
+Read before working on the storage: `docs/architecture/storage.md` (buckets, hosts, entry points, private files, bucket layout), `docs/architecture/local-stack.md` (the storage in its Lambda), `docs/architecture/infra.md` (on AWS), `docs/architecture/tests.md` (its tests).
 
 ## Commands
 
-From the repository root: `make test-storage` (starts MiniStack); `make lint` and `make fix` cover it. One command: `docker compose run --rm --no-deps -w /var/www/src/apps/storage php <cmd>`.
-
-## Tests
-
-`tests/StorageTest`: the storage as the API and the browsers use it, on the bucket `prospecter-test-files` of MiniStack, recreated before each test.
+Run them from the repository root. `make test-storage` runs the tests and starts MiniStack. `make lint` and `make fix` cover the storage too. PHPStan runs at level `max` with no baseline and ignores only `missingType.iterableValue` (ADR 0192). What the AWS SDK gives untyped is read through `Typed`. Every PHP file declares `declare(strict_types=1)`, `bin/console` included. `make lint` refuses a file without it, `config/bundles.php` included. `make fix` puts the declaration back after Flex removes it. Symfony writes `config/reference.php` and `config/schema.json` at each build of the debug container. Neither file is committed (ADR 0194). To run a single command: `docker compose run --rm --no-deps -w /var/www/src/apps/storage php <cmd>`.

@@ -1,0 +1,52 @@
+import { linkOptions } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Figure } from '@/shared/ui/figure'
+import type { DashboardStats } from '../queries'
+import { ExchangesByMonth } from './exchanges-by-month'
+
+type Props = {
+  stats: DashboardStats
+  children?: ReactNode
+}
+
+export function DashboardFigures({ stats, children }: Props) {
+  const { t } = useTranslation()
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground text-sm">
+      <ul aria-label={t('dashboard.figures.title')} className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <Figure
+          count={stats.activeOrganizations}
+          label={t('dashboard.figures.activeOrganizations', { count: stats.activeOrganizations })}
+          destination={{
+            link: linkOptions({ to: '/organizations', search: { view: 'map' } }),
+            name: t('dashboard.figures.destination.organizationsMap'),
+          }}
+        />
+        <Figure
+          count={stats.contacts}
+          label={t('dashboard.figures.contacts', { count: stats.contacts })}
+          destination={{
+            link: linkOptions({ to: '/contacts' }),
+            name: t('dashboard.figures.destination.contacts'),
+          }}
+        />
+        <Figure
+          count={stats.exchanges}
+          label={t('dashboard.figures.exchanges', { count: stats.exchanges })}
+        />
+        <Figure
+          count={stats.exchangesThisMonth}
+          label={t('dashboard.figures.exchangesThisMonth', { count: stats.exchangesThisMonth })}
+          destination={{
+            link: linkOptions({ to: '/calendar', search: { view: 'month' } }),
+            name: t('dashboard.figures.destination.calendar'),
+          }}
+        />
+        {children}
+      </ul>
+      <ExchangesByMonth months={stats.exchangesByMonth} />
+    </div>
+  )
+}

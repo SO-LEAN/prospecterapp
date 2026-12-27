@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Contacts\Resource;
+
+use OpenApi\Attributes as OA;
+use Prospecter\Core\Prospecting\Application\Agenda\MonthInCalendar;
+
+final readonly class CalendarMonthResource
+{
+    public function __construct(
+        #[OA\Property(description: 'The month, on the reader\'s clock', example: '2026-11')]
+        public string $month,
+        #[OA\Property(description: 'The member\'s exchanges in the month, in any status except cancelled')]
+        public int $exchanges,
+        #[OA\Property(description: 'Those of them still to come on the reader\'s clock')]
+        public int $upcoming,
+    ) {
+    }
+
+    public static function of(MonthInCalendar $month): self
+    {
+        return new self($month->month, $month->exchanges, $month->upcoming);
+    }
+}

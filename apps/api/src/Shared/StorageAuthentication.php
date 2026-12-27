@@ -1,9 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Shared;
 
 /**
- * How the api proves itself to the internal entry of the storage, beyond the token of the services (ADR 0068).
+ * On AWS, the services' token is not enough: the storage's internal entry asks for a signed request (ADR 0068).
  */
 interface StorageAuthentication
 {

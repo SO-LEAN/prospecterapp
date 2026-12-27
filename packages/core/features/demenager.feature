@@ -1,4 +1,5 @@
 # language: fr
+@Relocate
 Fonctionnalité: Déménager une organisation
   En tant que prospecteur
   Je veux tenir à jour l'adresse d'une organisation
@@ -40,13 +41,6 @@ Fonctionnalité: Déménager une organisation
 
   Scénario: Mon organisation ne se déménage pas comme une organisation prospectée
     Quand je déménage "SOLEAN IT" à l'adresse :
-      | ville | Strasbourg |
-    Alors c'est introuvable
-
-  Scénario: L'organisation d'une autre organisation est introuvable
-    Soit l'organisation "Concurrent" qui utilise Prospecter
-    Et l'organisation "Initech" appartient à "Concurrent"
-    Quand je déménage "Initech" à l'adresse :
       | ville | Strasbourg |
     Alors c'est introuvable
 

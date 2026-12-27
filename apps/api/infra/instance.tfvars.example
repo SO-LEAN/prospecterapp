@@ -4,3 +4,30 @@ aws_account_id = "123456789012"
 region         = "eu-west-3"
 # when the account requires every role of an app to carry a permissions boundary
 permissions_boundary = "arn:aws:iam::123456789012:policy/my-boundary"
+# outbox when absent; sync is for the api's tests only (ADR 0243)
+# integration_events_delivery = "outbox"
+# the invocations of the worker running at once, reserved; none when absent: set it once the quota of the account allows
+# it (#101), AWS keeping a minimum of the executions of the account unreserved (100 by its documentation), an account
+# limited to 10 refusing any reservation
+# worker_concurrency = 10
+# the requests a second and at once the HTTP API lets through to the public booking pages; 10 and 20 when absent
+# public_booking_rate_limit  = 10
+# public_booking_burst_limit = 20
+# the prefix of the domain of the sign-in page of the AIs, unique in the region; prospecter-<instance>-api when absent
+# cognito_domain_prefix = "prospecter-dev-api"
+# the SES identity the user pool sends its codes from, and the sender they name; Cognito's own sender when absent, which
+# sends a few tens of messages a day
+# cognito_email_source_arn = "arn:aws:ses:eu-west-3:123456789012:identity/example.com"
+# cognito_email_from       = "Prospecter <no-reply@example.com>"
+# the requests a second and at once the HTTP API lets through to each route of the facade signing the AIs in and to the
+# MCP server; 10 and 20 when absent
+# oauth_rate_limit  = 10
+# oauth_burst_limit = 20
+# the addresses the alarms e-mail (a queue of the failures holding a message, a function failing, answers 5xx), each
+# subscription confirmed from the e-mail AWS sends; nobody told when absent
+# alert_emails = ["alerts@example.com"]
+# what 5 minutes tolerate before an alarm: errors of the api, the relay or the worker (0 when absent, the scheduled
+# function always 0), throttled invocations of a function (0 when absent), answers 5xx of the HTTP API (5 when absent)
+# function_errors_threshold    = 2
+# function_throttles_threshold = 1
+# http_5xx_threshold           = 10

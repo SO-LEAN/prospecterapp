@@ -1,0 +1,49 @@
+import type { components } from '@/shared/api/schema'
+import type { CampaignMessage, Channel } from './queries'
+
+type ContactDetails = components['schemas']['PersonContactDetailsResource']
+
+const LINKEDIN_PROFILE = 'linkedInProfile'
+
+export type Opening = { href: string; external: boolean }
+
+export function meansOf(channel: Channel, contactDetails: ContactDetails): string | null {
+  switch (channel) {
+    case 'email':
+      return contactDetails.email ?? null
+    case 'call':
+    case 'sms':
+      return contactDetails.phoneNumber ?? null
+    case 'linkedIn':
+      return contactDetails.links.find((link) => link.source === LINKEDIN_PROFILE)?.address ?? null
+  }
+}
+
+const dialled = (phone: string) => phone.replaceAll(' ', '')
+
+const query = (fields: Record<string, string | null | undefined>) =>
+  Object.entries(fields)
+    .flatMap(([name, value]) => (value ? [`${name}=${encodeURIComponent(value)}`] : []))
+    .join('&')
+
+export function openingOf(
+  channel: Channel,
+  contactDetails: ContactDetails,
+  message: Pick<CampaignMessage, 'text' | 'subject'>,
+): Opening | null {
+  const means = meansOf(channel, contactDetails)
+  if (!means) return null
+  switch (channel) {
+    case 'email':
+      return {
+        href: `mailto:${means}?${query({ subject: message.subject, body: message.text })}`,
+        external: false,
+      }
+    case 'sms':
+      return { href: `sms:${dialled(means)}?${query({ body: message.text })}`, external: false }
+    case 'call':
+      return { href: `tel:${dialled(means)}`, external: false }
+    case 'linkedIn':
+      return { href: means, external: true }
+  }
+}

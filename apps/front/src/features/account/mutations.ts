@@ -1,13 +1,15 @@
 import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { api, fetchClient } from '@/shared/api/client'
+import { type Link, perform, useCommand } from '@/shared/api/commands'
 import { queryKeys } from '@/shared/api/keys'
 import type { components } from '@/shared/api/schema'
-import { fileBody } from '@/shared/api/upload'
-import { accountQuery, signInQuery } from './queries'
+import { useImpersonation } from '@/shared/auth/impersonation'
+import { session } from '@/shared/auth/session'
+import { accountQuery, authenticatorAppQuery, signInQuery } from './queries'
 
 export type Account = components['schemas']['AccountResource']
+type PersonNameInput = components['schemas']['PersonNameInput']
 
 const refreshTheDashboardShowingMyOrganization = (queryClient: QueryClient) =>
   queryClient.invalidateQueries({ queryKey: queryKeys.dashboard })
@@ -29,59 +31,162 @@ function useStoreAccount() {
 const formIntention = { meta: { silentValidation: true } }
 
 export function useChangeMyName() {
-  return api.useMutation('patch', '/api/me/name', { ...formIntention, onSuccess: useStoreAccount() })
+  return useCommand('changeMyName', { ...formIntention, onSuccess: useStoreAccount() })
+}
+
+export type MyProfile = { account: Account; name: PersonNameInput }
+
+export function useCompleteMyProfile() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    ...formIntention,
+    mutationFn: ({ account, name }: MyProfile) =>
+      perform('changeMyName', { link: account._links.changeMyName, body: name }),
+    onSuccess: (account) => queryClient.setQueryData(accountQuery().queryKey, account),
+  })
 }
 
 export function useChangeMyLoginEmail() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
-  return api.useMutation('patch', '/api/me/sign-in/login-email', {
+  return useCommand('changeMyLoginEmail', {
     ...formIntention,
     onSuccess: (signIn) => {
       queryClient.setQueryData(signInQuery().queryKey, signIn)
+      useImpersonation.getState().loginEmailChanged(signIn.loginEmail)
+      void queryClient.invalidateQueries({ queryKey: accountQuery().queryKey })
+      toast.success(t('common.saved'))
+    },
+  })
+}
+
+export function useRequestMyEmailChange() {
+  return useCommand('requestMyEmailChange', formIntention)
+}
+
+export function useConfirmMyEmailChange() {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation()
+
+  return useCommand('confirmMyEmailChange', {
+    ...formIntention,
+    onSuccess: (signIn) => {
+      queryClient.setQueryData(signInQuery().queryKey, signIn)
+      void queryClient.invalidateQueries({ queryKey: accountQuery().queryKey })
       toast.success(t('common.saved'))
     },
   })
 }
 
 export function useChangeMyContactDetails() {
-  return api.useMutation('patch', '/api/me/contact-details', {
-    ...formIntention,
-    onSuccess: useStoreAccount(),
-  })
+  return useCommand('changeMyContactDetails', { ...formIntention, onSuccess: useStoreAccount() })
 }
 
 export function useReviseMyOrganizationIdentity() {
-  return api.useMutation('patch', '/api/me/organization/legal-identity', {
-    ...formIntention,
-    onSuccess: useStoreAccount(),
+  return useCommand('reviseMyOrganizationIdentity', { ...formIntention, onSuccess: useStoreAccount() })
+}
+
+export function useRelocateMyOrganization() {
+  return useCommand('relocateMyOrganization', { ...formIntention, onSuccess: useStoreAccount() })
+}
+
+export function useRequireTwoFactor() {
+  return useCommand('requireTwoFactor', { onSuccess: useStoreAccount() })
+}
+
+export function useStopRequiringTwoFactor() {
+  return useCommand('stopRequiringTwoFactor', { onSuccess: useStoreAccount() })
+}
+
+export function useChangeMyPicture() {
+  return useCommand('changeMyPicture', { onSuccess: useStoreAccount() })
+}
+
+export function useChangeMyOrganizationLogo() {
+  return useCommand('changeMyOrganizationLogo', { onSuccess: useStoreAccount() })
+}
+
+export function useRemoveMyOrganizationLogo() {
+  return useCommand('removeMyOrganizationLogo', { onSuccess: useStoreAccount() })
+}
+
+export type PasswordChange = { currentPassword: string; password: string }
+
+export function useAssociateAuthenticatorApp() {
+  return useMutation({ mutationFn: (loginEmail: string) => session.associateAuthenticatorApp(loginEmail) })
+}
+
+export function useTurnAuthenticatorAppOn() {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (code: string) => session.turnAuthenticatorAppOn(code),
+    meta: { silentErrors: true },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: authenticatorAppQuery().queryKey })
+      toast.success(t('account.authenticatorApp.turnedOn'))
+    },
+  })
+}
+
+export function useTurnAuthenticatorAppOff() {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => session.turnAuthenticatorAppOff(),
+    meta: { silentErrors: true },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: authenticatorAppQuery().queryKey })
+      toast.success(t('account.authenticatorApp.turnedOff'))
+    },
+  })
+}
+
+export function useSetTheMembersPassword() {
+  const { t } = useTranslation()
+
+  return useCommand('setMyPassword', { ...formIntention, onSuccess: () => toast.success(t('common.saved')) })
+}
+
+export function useTurnTheMembersAuthenticatorAppOff(link: Link | undefined) {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => perform('turnMyAuthenticatorAppOff', { link }),
+    meta: { silentErrors: true },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: signInQuery().queryKey })
+      toast.success(t('account.authenticatorApp.turnedOff'))
+    },
+  })
+}
+
+export function useSignTheMemberOutEverywhere() {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async () => {
+      const signIn = await queryClient.ensureQueryData(signInQuery())
+      await perform('signMeOutEverywhere', { link: signIn._links.signMeOutEverywhere })
+      return signIn.loginEmail
+    },
+    onSuccess: (loginEmail) => toast.success(t('impersonation.signedOutEverywhere', { loginEmail })),
   })
 }
 
 export function useChangeMyPassword() {
   const { t } = useTranslation()
 
-  return api.useMutation('patch', '/api/me/sign-in/password', {
-    ...formIntention,
+  return useMutation({
+    mutationFn: ({ currentPassword, password }: PasswordChange) =>
+      session.changePassword(currentPassword, password),
+    meta: { silentErrors: true },
     onSuccess: () => toast.success(t('common.saved')),
   })
 }
-
-function useSendAccountFile(path: '/api/me/picture' | '/api/me/organization/logo') {
-  const store = useStoreAccount()
-
-  return useMutation({
-    mutationFn: async (file: File) => {
-      const { data, error } = await fetchClient.POST(path, fileBody(file))
-      if (error || !data) {
-        throw error
-      }
-      return data
-    },
-    onSuccess: store,
-  })
-}
-
-export const useChangeMyPicture = () => useSendAccountFile('/api/me/picture')
-export const useChangeMyOrganizationLogo = () => useSendAccountFile('/api/me/organization/logo')

@@ -1,13 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App;
 
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
- * Only the services of the platform (the API) store and remove files: they send the shared token in its own header,
- * the Authorization header carrying the signature of their role on AWS (ADR 0068).
+ * The token goes in its own header because, on AWS, the Authorization header carries the caller role's signature
+ * (ADR 0068).
  */
 final readonly class InternalCaller
 {

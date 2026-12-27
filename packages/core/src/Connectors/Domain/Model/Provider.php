@@ -1,0 +1,10 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Prospecter\Core\Connectors\Domain\Model;
+
+enum Provider: string
+{
+    case Google = 'google';
+}

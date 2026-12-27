@@ -32,3 +32,11 @@ The application is to run serverless on AWS (0048), where Cognito signs users in
 ## Revisit when
 
 - The dev instance on AWS shows a difference with MiniStack (codes on email changes, throttling, the uniqueness of aliases).
+
+## Amendment of 2026-12-19
+
+The maintainer amends this record, under the exception ADR 0090 allows, rather than superseding it.
+
+- On AWS, the API no longer looks the pool and its clients up by name. Terraform creates them, so it gives the API their ids (`COGNITO_USER_POOL_ID`, and `COGNITO_CLIENT_IDS`, the clients' ids by name). A new instance then calls Cognito for none of them, and the API's role may no longer list the pools.
+- Locally, MiniStack still makes random ids, so the API still finds the pool and its clients by name and caches their ids.
+- The clients' secrets are still read through `DescribeUserPoolClient`, the first time a request needs one, and never written anywhere (ADR 0157).

@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Core\Acceptance\Context;
+
+use Behat\Behat\Context\Context;
+use Behat\Step\Then;
+use Behat\Step\When;
+use Prospecter\Core\Booking\Application\BookingPage\ViewMyBookingPage\ViewMyBookingPage;
+use Prospecter\Core\Booking\Application\PublicLink\PublicBookingCard;
+use Prospecter\Core\Booking\Application\PublicLink\ViewPublicBookingCard\ViewPublicBookingCard;
+use Tests\Core\Acceptance\Expect;
+
+/**
+ * The preview card that a link preview robot reads from the signed-in member's public link (#558).
+ */
+final class BookingCardContext implements Context
+{
+    use SharesTheScenario;
+
+    private const array CHANNELS = ['Appel' => 'call', 'Visio' => 'videoCall'];
+
+    private ?PublicBookingCard $card = null;
+
+    #[When('un robot d\'aperçu lit mon lien public')]
+    public function aPreviewRobotReadsMyPublicLink(): void
+    {
+        $this->aPreviewRobotReadsThePublicLink($this->myCode());
+    }
+
+    #[When('un robot d\'aperçu lit le lien public :code')]
+    public function aPreviewRobotReadsThePublicLink(string $code): void
+    {
+        $this->card = $this->application->viewPublicBookingCard(new ViewPublicBookingCard($code));
+    }
+
+    #[Then('la carte présente son hôte, moi')]
+    public function theCardPresentsMe(): void
+    {
+        Expect::same($this->application->signedIn(), $this->card?->hostId);
+    }
+
+    #[Then('/^elle annonce des créneaux de (?<minutes>\d+) minutes, par (?<channels>.+)$/u')]
+    public function itAnnounces(int $minutes, string $channels): void
+    {
+        $expected = array_map(static fn (string $label): string => self::CHANNELS[$label], explode(', ', $channels));
+        Expect::same([true, $minutes, $expected], [$this->card?->open, $this->card?->slotMinutes, $this->card?->channels]);
+    }
+
+    /**
+     * A link that offers nothing names nobody: the API then shows the site's card.
+     */
+    #[Then('la carte est celle du site')]
+    public function theCardIsTheSites(): void
+    {
+        Expect::same(['open' => false, 'hostId' => null, 'channels' => [], 'slotMinutes' => null], null === $this->card ? null : get_object_vars($this->card));
+    }
+
+    private function myCode(): string
+    {
+        $page = $this->application->viewMyBookingPage(new ViewMyBookingPage($this->application->signedIn(), $this->application->readerClock()->getName(), $this->application->now()));
+
+        return $page->code ?? '';
+    }
+}

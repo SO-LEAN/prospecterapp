@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Connectors;
+
+use App\Connectors\Resource\ExchangeSyncResource;
+use App\Shared\Links;
+use Prospecter\Core\Connectors\Application\Calendar\ViewExchangeSync\ViewExchangeSync;
+use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
+
+final readonly class ExchangeSyncReader
+{
+    public function __construct(
+        #[Target]
+        private QueryHandler $viewExchangeSync,
+        private Links $links,
+        private ClockInterface $clock,
+    ) {
+    }
+
+    public function read(string $me, string $exchangeId): ExchangeSyncResource
+    {
+        $presenter = new ExchangeSyncResourcePresenter($this->links, $exchangeId);
+        $this->viewExchangeSync->__invoke(new ViewExchangeSync($me, $exchangeId, $this->clock->now()), $presenter);
+
+        return $presenter->resource;
+    }
+}

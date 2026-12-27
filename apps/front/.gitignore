@@ -6,3 +6,7 @@
 /playwright-report/
 /test-results/
 /blob-report/
+/.stryker-tmp/
+/reports/
+# the pages of the event storming's walls, written from the code by make event-storming (ADR 0238)
+/public/docs/event-storming/

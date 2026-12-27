@@ -1,40 +1,45 @@
 import { z } from 'zod'
-import { contactDetailsSchema, toContactDetails } from '@/shared/forms/contact-details'
+import { personContactDetailsSchema, toPersonContactDetails } from '@/shared/forms/person-contact-details'
 import { personNameSchema, toPersonName } from '@/shared/forms/person-name'
 import { orNull, text } from '@/shared/forms/text'
+import { titleSchema, UNKNOWN_TITLE } from '@/shared/forms/title'
+import { i18n } from '@/shared/i18n'
 import type { CollectContactInput } from './queries'
 
-/** A new contact of the organization: a contact never comes without one (ADR 0042). */
+/** Collecting a contact names their organization (ADR 0042). */
 export const collectContactSchema = z.object({
+  organizationId: z.string().min(1, { error: () => i18n.t('validation.organization') }),
   name: personNameSchema,
+  title: titleSchema,
   jobTitle: text(100),
-  contactDetails: contactDetailsSchema,
+  contactDetails: personContactDetailsSchema,
 })
 
 export type CollectContactValues = z.infer<typeof collectContactSchema>
 
-/** Field paths, as the API reports them in its violations. */
 export const collectContactFields = [
   'name.firstName',
   'name.lastName',
+  'title',
   'jobTitle',
   'contactDetails.email',
   'contactDetails.phoneNumber',
   'contactDetails.language',
+  'contactDetails.links',
 ] as const
 
-export const emptyCollectContact = (): CollectContactValues => ({
+export const emptyCollectContact = (organizationId = ''): CollectContactValues => ({
+  organizationId,
   name: { firstName: '', lastName: '' },
+  title: UNKNOWN_TITLE,
   jobTitle: '',
-  contactDetails: { email: '', phoneNumber: '', language: null },
+  contactDetails: { email: '', phoneNumber: '', language: null, links: [] },
 })
 
-export const toCollectContactInput = (
-  values: CollectContactValues,
-  organizationId: string,
-): CollectContactInput => ({
+export const toCollectContactInput = (values: CollectContactValues): CollectContactInput => ({
   name: toPersonName(values.name),
+  title: values.title,
   jobTitle: orNull(values.jobTitle),
-  contactDetails: toContactDetails(values.contactDetails),
-  organizationIds: [organizationId],
+  contactDetails: toPersonContactDetails(values.contactDetails),
+  organizationIds: [values.organizationId],
 })

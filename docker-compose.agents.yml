@@ -1,0 +1,54 @@
+# The stack of a worktree, where an agent works (ADR 0116): published on a port of its own (make/stack-port.sh), the
+# hosts of the stack listening on it, so that its journeys in its Docker network and a browser on the host reach the
+# same addresses; every container in the slice of the agents (make agents-slice sets its budget), each bounded, so
+# that an agent neither takes the machine nor the share of the others. Added by make (make/common.mk) in a worktree.
+# Each bound is about twice the peak measured during a whole make ci, journeys included
+# (docs/architecture/local-stack.md): a bound reserves nothing, it stops a container running away.
+x-agents: &agents
+  cgroup_parent: prospecter-agents.slice
+
+services:
+  # the command line: tests, PHPStan, Composer; PHPStan and Rector in as many workers as it has processors (their
+  # configurations), which see those of the host otherwise
+  php:
+    <<: *agents
+    # more for a mutation in more threads (INFECTION_THREADS, make/mutation.mk)
+    cpus: ${PHP_CPUS:-2}
+    mem_limit: ${PHP_MEMORY:-2g}
+  # the dev server of Vite, and the command line: Vitest, TypeScript, the build
+  node:
+    <<: *agents
+    # more for a mutation in more test runners (MUTATION_WORKERS, apps/front/Makefile)
+    cpus: ${NODE_CPUS:-2}
+    mem_limit: ${NODE_MEMORY:-2g}
+    environment:
+      VITE_API_URL: https://api.prospecter.localhost:${PUBLIC_PORT}
+  nginx:
+    <<: *agents
+    ports:
+      - "127.0.0.1:${PUBLIC_PORT}:${PUBLIC_PORT}"
+    cpus: 0.25
+    mem_limit: 64m
+  ministack:
+    <<: *agents
+    cpus: 2
+    # the tens of reactions of a gesture (the journey stopping to prospect, some 85 functions at once) take it to 5.4 GB,
+    # beyond 8 once, kept until it stops: killed at its bound, it loses them with its functions (ADR 0118, 0121)
+    mem_limit: 12g
+    environment:
+      # MiniStack bounds each function to its memory size (docker/lambda/deploy.sh), with no swap. It sets neither
+      # their CPU nor their cgroup, so they stay warm for less time than in the main checkout
+      LAMBDA_DOCKER_FLAGS: -v ${PROJECT_DIR:-${PWD}}:/var/www/src
+      LAMBDA_WARM_TTL_SECONDS: "600"
+      # its limit of memory would otherwise bound the functions running at once: those of a rule beyond it would be
+      # lost (docs/architecture/local-stack.md)
+      LAMBDA_ACCOUNT_CONCURRENCY: "0"
+  ministack-test:
+    <<: *agents
+    cpus: 2
+    mem_limit: 512m
+  # deploys the functions: it took up to seven processors at once
+  lambda-deploy:
+    <<: *agents
+    cpus: 2
+    mem_limit: 1g

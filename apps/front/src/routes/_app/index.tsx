@@ -1,115 +1,111 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { createFileRoute, Link } from '@tanstack/react-router'
-import { ArrowRight, Building2, MapPinned } from 'lucide-react'
+import { createFileRoute } from '@tanstack/react-router'
+import { Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PlanAnExchange } from '@/app/layout/plan-an-exchange'
+import { AddAToDo } from '@/app/layout/to-do-with-someone'
+import { myFirstName } from '@/features/account/me'
 import { accountQuery } from '@/features/account/queries'
-import { StatCard } from '@/features/dashboard/components/stat-card'
+import { ContactToAttachLine } from '@/features/contacts-to-attach/components/contact-to-attach-line'
+import { DashboardFigures } from '@/features/dashboard/components/dashboard-figures'
+import { OpportunityFigures } from '@/features/dashboard/components/opportunity-figures'
+import { SalesClimate } from '@/features/dashboard/components/sales-climate'
+import { TerrainPreview } from '@/features/dashboard/components/terrain-preview'
 import { dashboardQuery } from '@/features/dashboard/queries'
-import { OrganizationCard } from '@/features/organizations/components/organization-card'
-import { OrganizationPreview } from '@/features/organizations/components/organization-preview'
-import { organizationsQuery } from '@/features/organizations/queries'
-import { Button } from '@/shared/ui/button'
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
+import { startOfDay } from '@/features/exchanges/calendar/dates'
+import { DayAgenda, DayAgendaSkeleton } from '@/features/exchanges/my-day/components/day-agenda'
+import { UpcomingFigure } from '@/features/exchanges/my-day/components/upcoming-figure'
+import { myDayQuery } from '@/features/exchanges/my-day/queries'
+import { DaySummary } from '@/features/exchanges/to-process/components/day-summary'
+import { ExchangesToProcessCard } from '@/features/exchanges/to-process/components/exchanges-to-process-card'
+import { exchangesToProcessQuery } from '@/features/exchanges/to-process/queries'
+import { SleepingOpportunitiesCard } from '@/features/opportunities/sleeping/components/sleeping-opportunities-card'
+import { sleepingOpportunitiesQuery } from '@/features/opportunities/sleeping/queries'
+import { ToFollowUpCard } from '@/features/organizations/to-follow-up/components/to-follow-up-card'
+import { whoToFollowUpQuery } from '@/features/organizations/to-follow-up/queries'
+import { ToDoLine } from '@/features/to-dos/components/to-do-line'
+import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
+import { useSalesCalendar } from '@/shared/hooks/use-sales-calendar'
+import { formatDayTitleAndWeek } from '@/shared/lib/format'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
-import { GeoMap } from '@/shared/ui/map/geo-map'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
 
-const RECENT = 4
-const recentQuery = () => organizationsQuery('')
-
 export const Route = createFileRoute('/_app/')({
-  loader: ({ context: { queryClient } }) =>
-    Promise.all([
+  loader: ({ context: { queryClient } }) => {
+    void queryClient.prefetchQuery(myDayQuery(startOfDay(new Date())))
+    void queryClient.prefetchQuery(exchangesToProcessQuery())
+    void queryClient.prefetchQuery(whoToFollowUpQuery())
+    void queryClient.prefetchQuery(sleepingOpportunitiesQuery())
+    return Promise.all([
       queryClient.ensureQueryData(dashboardQuery()),
-      queryClient.ensureQueryData(accountQuery()),
-      queryClient.ensureQueryData(recentQuery()),
-    ]),
+      ensureSharedQueryData(queryClient, accountQuery()),
+    ])
+  },
   pendingComponent: () => <PageSkeleton />,
   errorComponent: ({ error, reset }) => <ErrorState error={error} reset={reset} />,
-  component: Dashboard,
+  component: Today,
 })
 
-function Dashboard() {
+function Today() {
   const { t } = useTranslation()
   const { data: dashboard } = useSuspenseQuery(dashboardQuery())
   const { data: account } = useSuspenseQuery(accountQuery())
-  const { data: recent } = useSuspenseQuery(recentQuery())
-
-  const markers = dashboard.markers.flatMap((organization) =>
-    organization.location
-      ? [
-          {
-            id: organization.id,
-            label: organization.name,
-            imageUrl: organization.logo?.smallUrl,
-            ...organization.location,
-          },
-        ]
-      : [],
-  )
+  const [today] = useState(() => new Date())
+  const salesCalendar = useSalesCalendar(today)
 
   return (
     <div className="space-y-8">
       <PageHeader
-        title={t('dashboard.greeting', {
-          name: account.name.firstName || account.contactDetails.email || '',
-        })}
-        description={t('dashboard.subtitle', { organization: dashboard.organizationName })}
+        title={t('dashboard.greeting', { name: myFirstName(account) })}
+        description={
+          <Suspense fallback={formatDayTitleAndWeek(new Date())}>
+            <DaySummary />
+          </Suspense>
+        }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <StatCard
-          icon={Building2}
-          label={t('dashboard.stats.activeOrganizations')}
-          value={dashboard.stats.activeOrganizations ?? recent.items.length}
-        />
-        <StatCard icon={MapPinned} label={t('dashboard.stats.mapped')} value={markers.length} />
+      <div data-testid="today-grid" className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <div className="xl:col-span-2 [&>[data-slot=card]]:h-full">
+          <Suspense>
+            <ExchangesToProcessCard
+              toDoLine={({ toDo, daysOverdue }, onTickedOff, onLeave) => (
+                <ToDoLine toDo={toDo} daysOverdue={daysOverdue} onTickedOff={onTickedOff} onLeave={onLeave} />
+              )}
+              contactToAttachLine={(contact) => <ContactToAttachLine contact={contact} />}
+              addAToDo={<AddAToDo />}
+            />
+          </Suspense>
+        </div>
+        <div className="[&>[data-slot=card]]:h-full">
+          <Suspense fallback={<DayAgendaSkeleton />}>
+            <DayAgenda plan={<PlanAnExchange />} />
+          </Suspense>
+        </div>
+        <div className="xl:col-span-2 [&>[data-slot=card]]:h-full">
+          <Suspense>
+            <ToFollowUpCard />
+          </Suspense>
+        </div>
+        <div className="[&>[data-slot=card]]:h-full">
+          <Suspense>
+            <SleepingOpportunitiesCard />
+          </Suspense>
+        </div>
+        <div className="xl:col-span-2">
+          <SalesClimate today={today} calendar={salesCalendar} />
+        </div>
+        <TerrainPreview markers={dashboard.markers} stats={dashboard.stats} />
+        <div className="xl:col-span-3">
+          <OpportunityFigures figures={dashboard.stats.opportunities} />
+        </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
-          <CardHeader>
-            <CardTitle className="text-base">{t('dashboard.map.title')}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {markers.length > 0 ? (
-              <GeoMap
-                className="h-96"
-                markers={markers}
-                renderPopup={(marker) => (
-                  <OrganizationPreview id={marker.id} name={marker.label} logoUrl={marker.imageUrl} />
-                )}
-              />
-            ) : (
-              <p className="grid h-96 place-items-center rounded-xl border border-dashed text-muted-foreground text-sm">
-                {t('dashboard.map.empty')}
-              </p>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="text-base">{t('dashboard.recent.title')}</CardTitle>
-            <CardAction>
-              <Button variant="ghost" size="sm" asChild>
-                <Link to="/organizations">
-                  {t('dashboard.recent.viewAll')} <ArrowRight />
-                </Link>
-              </Button>
-            </CardAction>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {recent.items.length === 0 && (
-              <p className="text-muted-foreground text-sm">{t('dashboard.recent.empty')}</p>
-            )}
-            {recent.items.slice(0, RECENT).map((organization) => (
-              <OrganizationCard key={organization.id} organization={organization} />
-            ))}
-          </CardContent>
-        </Card>
-      </div>
+      <DashboardFigures stats={dashboard.stats}>
+        <Suspense>
+          <UpcomingFigure />
+        </Suspense>
+      </DashboardFigures>
     </div>
   )
 }

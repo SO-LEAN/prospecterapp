@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Contacts;
+
+use App\Contacts\Resource\ContactToAttachLinksResource;
+use App\Contacts\Resource\ExchangesToProcessLinksResource;
+use App\Prospecting\Resource\ExchangeResource;
+use App\Prospecting\TimelineResourceFactory;
+use App\Shared\Links;
+use App\ToDos\Resource\ToDoLinksResource;
+use App\ToDos\ToDoResourceFactory;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewWhatIsToProcess\ViewWhatIsToProcessOutput;
+use Prospecter\Core\Prospecting\Application\Agenda\ViewWhatIsToProcess\WhatIsToProcess;
+use Prospecter\Core\Prospecting\Application\ToDoInList;
+
+/**
+ * Only a member with the right to manage personal data reads the to-dos to process, because their text may hold some
+ * (ADR 0113).
+ */
+final class ExchangesToProcessPresenter implements ViewWhatIsToProcessOutput
+{
+    public private(set) WhatIsToProcess $toProcess;
+
+    /** @var array<string, ExchangeResource> by exchange id */
+    public private(set) array $exchanges = [];
+
+    /** @var list<ToDoInList> */
+    public private(set) array $toDos = [];
+
+    /** @var array<string, ToDoLinksResource> by to-do id */
+    public private(set) array $toDoLinks = [];
+
+    /** @var array<string, ContactToAttachLinksResource> by contact id */
+    public private(set) array $contactToAttachLinks = [];
+
+    public function __construct(
+        private readonly TimelineResourceFactory $timelineResourceFactory,
+        public readonly ExchangesToProcessLinksResource $links,
+        private readonly ToDoResourceFactory $toDoResourceFactory,
+        private readonly Links $routes,
+        private readonly bool $managesPersonalData,
+    ) {
+    }
+
+    public function present(WhatIsToProcess $toProcess): void
+    {
+        $this->toProcess = $toProcess;
+        $this->toDos = $this->managesPersonalData ? $toProcess->toDos : [];
+
+        foreach ($toProcess->exchanges as $exchange) {
+            $this->exchanges[$exchange->id] = $this->timelineResourceFactory->createExchangeToProcess($exchange, $toProcess);
+        }
+
+        foreach ($this->toDos as $toDo) {
+            $this->toDoLinks[$toDo->id] = $this->toDoResourceFactory->linksOf($toDo);
+        }
+
+        foreach ($toProcess->contactsToAttach as $contact) {
+            $id = ['id' => $contact->personId];
+            $this->contactToAttachLinks[$contact->personId] = new ContactToAttachLinksResource($this->routes->to('api_contacts_show', $id), $this->managesPersonalData ? $this->routes->to('api_contacts_proposed_organization', $id) : null);
+        }
+    }
+}
