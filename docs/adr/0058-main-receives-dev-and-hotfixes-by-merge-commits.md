@@ -13,7 +13,7 @@
 
 - `main` receives `dev`, and a `hotfix/*`, by a merge commit only (the ruleset `main`: pull request, merge method `merge`, the check `ci`, no force-push, no deletion): `main` is a history of releases, each merge bringing the commits of `dev` as they are.
 - `dev` stays linear (the ruleset `dev`: rebase only, linear history), the branches of work rebased onto it.
-- A hotfix merged into `main` is still cherry-picked onto `dev`; the next merge of `dev` into `main` takes it as already there.
+- A hotfix merged into `main` is still cherry-picked onto `dev`. Git does not match the cherry-pick with its original, so the next pull request from `dev` to `main` conflicts on the hotfix's files. That release goes through a `release/<version>` branch from `dev`, which merges `main` with `-s ours` once `main`'s only new commits are hotfixes `dev` holds (`docs/architecture/workflow.md`).
 
 ## Consequences
 
