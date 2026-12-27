@@ -604,6 +604,12 @@ function theApiServesTheCard(
         items: upcoming,
         _links: { self: link(`/api/contacts/${ADA}/upcoming-exchanges`) },
       },
+      [`/api/contacts/${ADA}/tags`]: {
+        tags: [],
+        inherited: [],
+        automatic: [],
+        _links: { self: link(`/api/contacts/${ADA}/tags`) },
+      },
     }
     return Response.json(answers[pathname] ?? { items: [], _links: {} })
   })

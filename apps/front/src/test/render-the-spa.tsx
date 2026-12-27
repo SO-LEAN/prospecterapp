@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router'
-import { render } from '@testing-library/react'
+import { act, render } from '@testing-library/react'
 import { Toaster } from 'sonner'
 import { beforeEach, expect, onTestFinished } from 'vitest'
 import { PRELOADING, SCROLL_RESTORATION } from '@/app/preloading'
@@ -43,7 +43,8 @@ await loadTheCodeOfEveryRoute()
  * The SPA on its routes, opened at a path once the router loaded it: its routes, their code and their data, its scroll
  * restoration, the refusals of its mutations told in toasts and its tooltips as in the app. My account's sales calendar,
  * for an account in Strasbourg, is already read, so that no test of a screen answers it, unless the test asks the SPA
- * to read it.
+ * to read it. It renders inside an awaited `act`: React never renders again a card that suspended in an act left
+ * unawaited, even once its answer arrives.
  */
 export async function renderTheSpaAt(path: string, { mySalesCalendarRead = true } = {}) {
   const queryClient = new QueryClient({
@@ -59,13 +60,15 @@ export async function renderTheSpaAt(path: string, { mySalesCalendarRead = true 
     history: createMemoryHistory({ initialEntries: [path] }),
   })
   await router.load()
-  render(
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <RouterProvider router={router} />
-        <Toaster />
-      </TooltipProvider>
-    </QueryClientProvider>,
-  )
+  await act(async () => {
+    render(
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <RouterProvider router={router} />
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>,
+    )
+  })
   return router
 }
