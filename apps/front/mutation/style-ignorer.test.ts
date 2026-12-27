@@ -1,3 +1,4 @@
+import type { MutatorDescriptor } from '@stryker-mutator/api/core'
 import type { Logger } from '@stryker-mutator/api/logging'
 import { Instrumenter } from '@stryker-mutator/instrumenter'
 import { describe, expect, it } from 'vitest'
@@ -88,13 +89,19 @@ const SILENT: Logger = {
   fatal: () => {},
 }
 
+const STRYKER_DEFAULT_MUTATOR: MutatorDescriptor = {
+  plugins: null,
+  excludedMutations: [],
+  legacyDecorators: true,
+}
+
 /** The code each mutant of a one-line source replaces, and why the ignorer leaves out those it leaves out. */
 async function mutantsOf(
   source: string,
 ): Promise<{ tested: string[]; ignored: { code: string; reason: string | undefined }[] }> {
   const { mutants } = await new Instrumenter(SILENT).instrument(
     [{ name: 'component.tsx', content: source, mutate: true }],
-    { plugins: null, excludedMutations: [], ignorers: [styleIgnorer] },
+    { ...STRYKER_DEFAULT_MUTATOR, ignorers: [styleIgnorer] },
   )
   const codeOf = ({ location }: (typeof mutants)[number]) =>
     source.slice(location.start.column, location.end.column)
