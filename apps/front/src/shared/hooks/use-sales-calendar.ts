@@ -18,11 +18,12 @@ export const readMySalesCalendarAround = (queryClient: QueryClient, around: Date
     ),
   )
 
-/** A year's calendar does not change while the member works: it is read once. */
+/** A year's calendar does not change while the member works: it is read once, even when the API failed to answer it. */
 const salesCalendarQueriesAround = (around: Date) =>
   yearsAround(around).map((year) => ({
     ...api.queryOptions('get', '/api/me/sales-calendar', { params: { query: { year } } }),
     staleTime: Number.POSITIVE_INFINITY,
+    retryOnMount: false,
   }))
 
 const yearsAround = (day: Date) => [day.getFullYear() - 1, day.getFullYear(), day.getFullYear() + 1]
