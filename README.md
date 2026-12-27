@@ -128,6 +128,10 @@ Local overrides go in `apps/<app>/.env.local`. Addresses are geocoded by the Fre
 | `make commands` | List the core's commands and their handlers |
 | `make exec-api` / `make exec-front` | A shell in the PHP or Node container |
 
+## Self-hosting
+
+Prospecter deploys to your own AWS account with Terraform, one root per app. [docs/self-hosting.md](docs/self-hosting.md) lists what to prepare on AWS, the Terraform variables to provide and the deployment steps.
+
 ## Contributing
 
 Work starts from `dev` on a `feature/<name>` or `fix/<name>` branch and comes back by pull request, merged by rebase once the continuous integration (GitHub Actions, `make ci`) passes. `dev` goes to `main` by a pull request merged with a merge commit: a release. A `hotfix/<name>` branch starts from `main`, comes back the same way, then is cherry-picked onto `dev`. `main` and `dev` accept no direct push ([ADR 0057](docs/adr/0057-continuous-integration-around-dev.md), [0058](docs/adr/0058-main-receives-dev-and-hotfixes-by-merge-commits.md)).
