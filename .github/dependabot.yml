@@ -29,6 +29,11 @@ updates:
       interval: weekly
     commit-message:
       prefix: chore
+    # Vitest 5.1.2 cannot read the bytes of a jsdom 31 Blob: every test that sends a file or a form fails under it.
+    # Remove this once a Vitest release reads them.
+    ignore:
+      - dependency-name: jsdom
+        versions: [">=31"]
     groups:
       front:
         patterns: ["*"]
