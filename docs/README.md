@@ -45,6 +45,7 @@ The business rules themselves are the core's scenarios (`packages/core/features`
 
 | Subject | Document |
 |---|---|
+| Self-hosting: what to prepare on AWS, the Terraform variables to provide, the deployment steps | [self-hosting.md](self-hosting.md) |
 | An account's Google client: what its administrator sets up in their organization's Google Cloud | [google-client.md](google-client.md) |
 
 ## History
