@@ -9,7 +9,7 @@ GITLEAKS = docker run --rm -u $(UID):$(GID) -e GIT_INDEX_FILE -v $(CURDIR):$(CUR
 	-w $(CURDIR) ghcr.io/gitleaks/gitleaks:v8.30.1
 INFRA_APPS = api storage front
 
-.PHONY: install hooks build vendor db aws ca front-install check-secrets check-infra check-contract check-event-storming event-storming-lint event-storming-tested-walls check-core check-api check-api-lint check-storage check-front check-e2e check-e2e-locked check-e2e-run e2e-locked front-lint front-tested-build changed-checks infra-target infra-init infra-plan infra-apply infra-lint changed-apps package-api package-storage package-front release-front console start deploy stop down images-prune stacks-prune images-env image-load agents-slice logs logs-save ps google-down google-up ci test test-api test-storage test-front e2e test-core mutation mutation-core mutation-front mutation-event-storming mutation-summary mutation-artifact mutation-merge mutation-stale-artifacts mutation-shards mutation-api lint adr-references adr-index adr-index-check fix front-build api-doc contract event-storming commands profiler-clear exec-api exec-front secrets secrets-branch commit-subjects
+.PHONY: install hooks build vendor db aws ca front-install check-secrets check-infra check-contract check-event-storming event-storming-lint event-storming-tested-walls check-core check-api check-api-lint check-storage check-front check-e2e check-e2e-locked check-e2e-run e2e-locked front-lint front-tested-build changed-checks infra-target infra-init infra-plan infra-apply infra-lint changed-apps package-api package-storage package-front release-front release-documents console start deploy stop down images-prune stacks-prune images-env image-load agents-slice logs logs-save ps google-down google-up ci test test-api test-storage test-front e2e test-core mutation mutation-core mutation-front mutation-event-storming mutation-summary mutation-artifact mutation-merge mutation-stale-artifacts mutation-shards mutation-api lint adr-references adr-index adr-index-check fix front-build api-doc contract event-storming commands profiler-clear exec-api exec-front secrets secrets-branch commit-subjects
 
 ##@ Setup
 install: hooks build vendor db front-install ## Build the images, install the dependencies, create the tables, the bucket and the user pool, write the event storming's walls that the dev server serves, install the Git hooks
@@ -427,14 +427,14 @@ package-api: ## Package the API for its Lambda on AWS in build/api.zip (ADR 0063
 package-storage: ## Package the storage for its Lambda on AWS in build/storage.zip (ADR 0063)
 	@$(MAKE) -C apps/storage package
 
-# the release holds the event storming's walls, written from the code: no commit holds their pages (ADR 0238)
-package-front: ## Package the front as a release in build/front, the event storming's walls written in it (ADR 0066, 0238)
-	@$(MAKE) -C apps/api vendor
-	@$(MAKE) event-storming
+package-front: ## Package the front in build/front (ADR 0066); the documents generated from the code are put apart (release-documents)
 	@$(MAKE) -C apps/front package
 
 release-front: ## Put the front's build at the root of an instance's bucket, which serves it at once; it supersedes the former build's files (ADR 0066)
 	@$(MAKE) -C apps/front release
+
+release-documents: ## Put the documents generated from the code under the docs/ folder of an instance's bucket, once make event-storming wrote them (ADR 0238)
+	@$(MAKE) -C apps/front release-documents
 
 console: ## Run a command of the API, on MiniStack or with INSTANCE= on AWS: make console CMD="app:account:open 'SOLEAN IT' me@example.com" [INSTANCE=dev [FORCE=1]]
 	@$(MAKE) -C apps/api console
