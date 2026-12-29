@@ -1,15 +1,16 @@
 #!/bin/sh
-# Prints true when one of the changed files, read on stdin one per line, is read by the documents generated from the
-# code: the walls' sources, their generator, or a file every deployment reads (INFRA_SHARED in the Makefile). The dev
+# Prints true when one of the changed files, read on stdin one per line, matches one of the shell patterns given as
+# arguments: what the documents generated from the code read, which the Makefile lists (DOCUMENTS_SOURCES). The dev
 # apply then writes and puts them again (ADR 0238). Prints false otherwise
-# Usage: git diff --name-only <range> | make/changed-documents.sh
+# Usage: git diff --name-only <range> | make/changed-documents.sh <pattern>...
 while read -r file; do
-    case $file in
-        packages/core/* | apps/api/* | packages/phpstan-rules/EventStorming/* | \
-        apps/front/event-storming/* | apps/front/package.json | apps/front/pnpm-lock.yaml | apps/front/Makefile | \
-        .terraform-version | Makefile | make/* | .github/workflows/terraform-*.yml | .github/actions/infra-instance/*)
-            echo true
-            exit 0 ;;
-    esac
+    for source in "$@"; do
+        # shellcheck disable=SC2254 # the source is a pattern
+        case $file in
+            $source)
+                echo true
+                exit 0 ;;
+        esac
+    done
 done
 echo false

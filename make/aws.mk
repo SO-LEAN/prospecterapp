@@ -23,6 +23,9 @@ AWS_CLI = $(AWS_CLI_RUN) $(AWS_CLI_IMAGE)
 
 # the apps deploying the core with their code: those requiring it
 requires-core = $(shell grep -l '"prospecter/core"' $(ROOT)/apps/$(1)/composer.json 2>/dev/null)
+# the sources of the event storming's walls (ADR 0238): the core with its features, which title the use cases, the API
+# and the analysis that reads them
+WALL_SOURCES = packages/core apps/api packages/phpstan-rules/EventStorming
 # what an app deploys: its own files, and the core when it requires it
 deployed-sources = apps/$(1) $(if $(call requires-core,$(1)),packages/core)
 # the version of the code an app deploys (ADR 0063, 0083): a digest of what it deploys, without its infrastructure, its
