@@ -103,7 +103,7 @@ shell: ## Open a shell in the Node container
 package: ## Package the front in build/front at the root (ADR 0066)
 	@$(NODE) sh -c 'pnpm install --frozen-lockfile --silent && pnpm build --outDir ../../build/front --emptyOutDir'
 
-release: ## Put the front's build at the root of an instance's bucket, which serves it at once, and tag the files it does not use, which the bucket removes 30 days later (ADR 0066)
+release: ## Put the front's build at the root of an instance's bucket, which serves it at once, and tag the files the new build does not use, which the bucket removes 30 days later (ADR 0066)
 	@test "$(origin INSTANCE)" = "command line" -a -f $(INFRA_INSTANCE).env || { echo "Usage: make release INSTANCE=<dev|prod|...> (make release-front at the root), on the command line"; exit 1; }
 	@test -f $(ROOT)/build/front/index.html || { echo "No build to put: make package (make package-front at the root) first"; exit 1; }
 	@$(AWS_CLI_RUN) -v $(ROOT):/src -w /src --entrypoint sh $(AWS_CLI_IMAGE) apps/front/script/release $(INSTANCE)
