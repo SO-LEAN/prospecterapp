@@ -416,6 +416,11 @@ services:
         arguments:
             $tables: '%app.context_tables%'
             $clock: '@app.commit_clock'
+    # the migrations an instance ran, each kept in its context's table, whether the context publishes or not
+    App\Shared\Persistence\MigrationRegistry:
+        arguments:
+            $tables: '%app.every_context_table%'
+            $clock: '@app.commit_clock'
     Aws\Sqs\SqsClient:
         arguments:
             - region: '%env(AWS_REGION)%'
