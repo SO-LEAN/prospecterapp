@@ -1,8 +1,8 @@
-# The data migrations (ADR 0063, amended): a function of the package of the api on the console runtime of Bref, whose
-# handler is bin/console. Each apply of the api invokes it with app:migrations:run (the apply workflows), and only
+# The data migrations (ADR 0063, amended): a function with the api's package, on Bref's console runtime, whose handler
+# is bin/console. Each apply of the api invokes it with app:migrations:run (the apply workflows), and only
 # that apply does: it has no schedule. The console runtime fails the invocation when the command fails, so a failing
 # migration fails the deployment, which stands for its alarm. Its commits publish what follows through their outbox,
-# like those of the api. It stops after 15 minutes, the longest a function runs: a migration carries on where it
+# like the api's. It stops after 15 minutes, the longest a function runs: a migration carries on where it
 # stopped at the next deployment.
 locals {
   migrations = "${local.name}-migrations"
