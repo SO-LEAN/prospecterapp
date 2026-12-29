@@ -6,7 +6,7 @@ A JSON API that exposes the use cases of `packages/core`. It is a resource serve
 
 ## Project rules
 
-- No Doctrine, no migrations: the aggregates live in DynamoDB (ADR 0048). `bin/console app:tables:recreate` creates the tables (`make db` runs it). The tests create them once per process, and each test then gets the demonstration data back (ADR 0180). `bin/console app:user-pool:recreate` creates the user pool.
+- No Doctrine, no schema migrations: the aggregates live in DynamoDB (ADR 0048). A change to an instance's data is a data migration, a class in its context's `Migration` folder, which each deployment runs once (`docs/architecture/persistence.md`, ADR 0063, amended). `bin/console app:tables:recreate` creates the tables (`make db` runs it). The tests create them once per process, and each test then gets the demonstration data back (ADR 0180). `bin/console app:user-pool:recreate` creates the user pool.
 - No Symfony CLI: run commands through `docker compose run --rm php ...` (see `docs/architecture/commands.md`).
 - No API Platform: plain controllers documented with NelmioApiDocBundle attributes.
 - Services in YAML: the hexagon's ports and services are registered in `config/services.yaml`, because the core is pure PHP without Symfony attributes.
