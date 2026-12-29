@@ -2,8 +2,8 @@
 # Each ecosystem opens one grouped pull request a week for its version updates. Composer and the front also group
 # their security fixes in one pull request. The prefix chore gives the subjects "chore: bump ...", which
 # make commit-subjects accepts: by default Dependabot writes a scope between parentheses, which the repository refuses.
-# A subject over 72 characters still fails the rule, since Dependabot cannot shorten it: the group names stay short for
-# that reason.
+# Dependabot cannot shorten a title, so the group names stay short. A title still over 72 characters gets its commit's
+# subject from the title check (.github/workflows/pull-request-title.yml).
 version: 2
 
 updates:
