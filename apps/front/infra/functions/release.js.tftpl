@@ -1,5 +1,5 @@
 // What a visitor of the SPA gets (ADR 0066), written by Terraform: a page of the SPA is the index.html at the bucket's
-// root, which the last deployment put; a file is asked by its path at the root, where the files of the former builds
+// root, which the last deployment put; a file is asked by its path at the root, where the files of the previous builds
 // stay 30 days after their replacement; config.js is the configuration of the instance.
 // Behind an edge (ADR 0067), only the requests carrying its secret are answered, compared by their digest.
 // The documents generated from the code, under /docs/ (ADR 0238), are served only by the instances that open them

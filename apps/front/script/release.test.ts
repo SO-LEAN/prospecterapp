@@ -246,14 +246,14 @@ function replacedBy(first: string[], second: string[], env: Record<string, strin
   return bucketOf(machine)
 }
 
-describe('the release of the front supersedes the files the build it replaces used', () => {
-  it('tags a file the new build no longer holds, for the bucket to remove it 30 days later', () => {
+describe('the release of the front tags the files the previous build used and the new one does not', () => {
+  it('tags a file the new build does not hold, for the bucket to remove it 30 days later', () => {
     const bucket = replacedBy(['assets/index-B1x9QzPk.js'], ['assets/index-C7mW2rTe.js'])
 
     expect(bucket['assets/index-B1x9QzPk.js']?.tags).toEqual({ superseded: 'true' })
   })
 
-  it('keeps a superseded file as it was served, for a page opened on the former build to load it', () => {
+  it('keeps a superseded file as it was served, for a page opened on the previous build to load it', () => {
     const bucket = replacedBy(['assets/index-B1x9QzPk.js'], ['assets/index-C7mW2rTe.js'])
 
     expect(bucket['assets/index-B1x9QzPk.js']).toMatchObject({
@@ -284,13 +284,13 @@ describe('the release of the front supersedes the files the build it replaces us
     expect(bucketOf(machine)['assets/index-B1x9QzPk.js']?.tags).toBeUndefined()
   })
 
-  it('lists only the new build as in use once the former one is superseded', () => {
+  it('lists only the new build as in use after tagging the files of the previous one', () => {
     const bucket = replacedBy(['assets/index-B1x9QzPk.js'], ['assets/index-C7mW2rTe.js'])
 
     expect(bucket['deployed-files']?.body).toBe('assets/index-C7mW2rTe.js\n')
   })
 
-  it('supersedes the files of a build whose release was cut after it went live', () => {
+  it('tags the files of a build whose release was cut after it went live', () => {
     const machine = aMachine()
     aBuild(machine, ['assets/index-B1x9QzPk.js'])
     released(machine)
@@ -303,7 +303,7 @@ describe('the release of the front supersedes the files the build it replaces us
     expect(bucketOf(machine)['assets/index-C7mW2rTe.js']?.tags).toEqual({ superseded: 'true' })
   })
 
-  it('goes on past a listed file the bucket no longer holds', () => {
+  it('goes on past a listed file the bucket does not hold', () => {
     const machine = aMachine()
     aBuild(machine, ['assets/index-B1x9QzPk.js', 'assets/chunk-Q8vR3mXa.js'])
     released(machine)
@@ -317,7 +317,7 @@ describe('the release of the front supersedes the files the build it replaces us
     expect(bucketOf(machine)['assets/index-B1x9QzPk.js']?.tags).toEqual({ superseded: 'true' })
   })
 
-  it('fails when it cannot read a superseded file', () => {
+  it('fails when it cannot read a file to tag', () => {
     expect(() =>
       replacedBy(['assets/index-B1x9QzPk.js'], ['assets/index-C7mW2rTe.js'], { HEAD_FAILS: '1' }),
     ).toThrow(/HeadObject operation: Forbidden/)
