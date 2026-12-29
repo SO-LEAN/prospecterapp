@@ -10,7 +10,7 @@ Run these from the repository root. `make` alone lists the commands. A new targe
 
 - `make install`: builds the images, installs the Composer and pnpm dependencies, and creates the API's DynamoDB tables and Cognito user pool and the storage's S3 bucket in MiniStack, with the demonstration data and members. It then writes the event storming's walls, which the dev server serves (`make event-storming`).
 - `make hooks`, run by `make install`: installs the repository's Git hooks (`core.hooksPath`). `pre-commit` refuses staged changes that hold a secret or an identifier of an AWS installation (gitleaks, ADR 0059). `commit-msg` refuses a subject without a conventional type (`feat`, `fix`, `refactor`, `chore`, `docs`, `test`, then `: `), not in the imperative or over 72 characters, and a message without a body, and says which rule it breaks. It lets through a merge, a revert, and a `fixup!`, `squash!` or `amend!` commit.
-- `make start` / `make stop`: start or stop the checkout's stack. The API and the storage are deployed in their Lambdas on MiniStack (ADR 0055). `make start` then runs the pending data migrations on the tables kept (`make -C apps/api migrate`).
+- `make start` / `make stop`: start or stop the checkout's stack. The API and the storage are deployed in their Lambdas on MiniStack (ADR 0055). `make start` then runs the pending data migrations on the tables kept (`make -C apps/api migrate`). A new worktree runs `make db` before its first `make start`, since a migration needs its table.
   - A worktree runs its own stack, on its own port, which `make start` prints (for instance https://prospecter.localhost:8444). Its containers run within the budget that `make agents-slice` sets.
   - `make down` removes a worktree's stack once you are done with the worktree, keeping the caches the checkouts share (ADR 0116).
   - `make logs-save`: writes the logs of the stack in `e2e-logs/` (`E2E_LOGS=` another folder), one file per service and per container of a function its MiniStack runs. The merge queue keeps them after journeys that failed (ADR 0220).
@@ -77,6 +77,8 @@ Run these from the repository root. `make` alone lists the commands. A new targe
 ## Console commands
 
 `make console CMD="..." [INSTANCE=<instance>]` runs an API command on MiniStack. With `INSTANCE`, it runs it on an AWS instance, with the credentials of that instance's AWS profile. It refuses to run while the local code lacks changes that the instance has deployed (`origin/dev`, or `origin/main` for prod); `FORCE=1` runs it anyway.
+
+A change to an instance's data that every instance needs is a data migration (`app:migrations:run`, below). The catch-up commands below (`app:follow-ups:rebuild`, `app:sales:exchange-facts:rebuild`, `app:tags:rebuild`, `app:keys:rebuild`, `app:organizations:locate-again`) stay, to repair an instance by hand.
 
 Each of the following commands runs one use case. A member completes their profile at their first sign-in (ADR 0100).
 

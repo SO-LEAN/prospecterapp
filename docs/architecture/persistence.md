@@ -168,7 +168,7 @@ A change to an instance's data, such as renaming stored values, is a data migrat
 - A migration may run again: after a failure, or after its function stopped at 15 minutes. It must do no harm then, and carry on where it stopped.
 - `Shared\Persistence\MigrationRegistry` keeps each migration run as one item in its context's table: `MIGRATION` / `<version>`, with its `description` and `ranAt`. It writes the item once the migration is done, with a plain `PutItem` outside any unit of work. It refuses a context that the declaration does not name.
 - `Shared\Migration\Migrations` lists the pending ones, those the registry does not hold, in the order of their versions (`pending()`). It refuses two migrations of one version. It runs one and records it (`run()`). `app:migrations:run` runs each pending one in turn and stops at the first that fails (`commands.md`).
-- A new installation starts from empty tables, so its migrations run on nothing. The catch-up commands that came before the migrations stay commands, to repair an instance by hand.
+- A new installation starts from empty tables, so its migrations run on nothing. Locally, `make -C apps/api restore` empties the tables, the registry's items included, without running the migrations: the demonstration is written in the current shape, so running them again at the next `make start` changes nothing. The catch-up commands that came before the migrations stay commands, to repair an instance by hand.
 
 ## The unit of work
 
