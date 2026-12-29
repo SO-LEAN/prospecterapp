@@ -1,6 +1,6 @@
 # The bucket of the SPA (ADR 0066): private, read by CloudFront only (cloudfront.tf). The continuous deployment puts
-# each build at its root (apps/front/script/release), and tags the files the former build used and the new one does
-# not: they stay 30 days after their replacement, so that a page opened on the former build still finds them. Its name
+# each build at its root (apps/front/script/release), and tags the files the previous build used and the new one does
+# not: they stay 30 days after their replacement, so that a page opened on the previous build still finds them. Its name
 # ends with the account, bucket names being shared by every AWS account.
 locals {
   name   = "prospecter-${var.instance}-front"
@@ -61,18 +61,6 @@ resource "aws_s3_bucket_lifecycle_configuration" "site" {
     # counted from the copy that tagged the file, which restarts its age
     expiration {
       days = 30
-    }
-  }
-
-  # the folders of the releases a version once had (ADR 0066, amended): nothing writes there any more
-  rule {
-    id     = "former-releases"
-    status = "Enabled"
-    filter {
-      prefix = "releases/"
-    }
-    expiration {
-      days = 1
     }
   }
 }
