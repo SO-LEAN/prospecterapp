@@ -1,6 +1,6 @@
 include ../../make/common.mk ../../make/aws.mk ../../make/mutation.mk
 
-.PHONY: install test mutation mutation-spa mutation-event-storming mutation-spa-shards mutation-event-storming-shards lint lint-event-storming fix build api-types event-storming-page e2e shell package release
+.PHONY: install test mutation mutation-spa mutation-event-storming mutation-spa-shards mutation-event-storming-shards lint lint-event-storming fix build api-types event-storming-page e2e shell package release release-documents
 
 ##@ Front
 install: ## Install the pnpm dependencies of the front
@@ -107,5 +107,10 @@ release: ## Put the front's build at the root of an instance's bucket, which ser
 	@test "$(origin INSTANCE)" = "command line" -a -f $(INFRA_INSTANCE).env || { echo "Usage: make release INSTANCE=<dev|prod|...> (make release-front at the root), on the command line"; exit 1; }
 	@test -f $(ROOT)/build/front/index.html || { echo "No build to put: make package (make package-front at the root) first"; exit 1; }
 	@$(AWS_CLI_RUN) -v $(ROOT):/src -w /src --entrypoint sh $(AWS_CLI_IMAGE) apps/front/script/release $(INSTANCE)
+
+release-documents: ## Put the documents generated from the code (make event-storming at the root) under the docs/ folder of an instance's bucket (ADR 0238)
+	@test "$(origin INSTANCE)" = "command line" -a -f $(INFRA_INSTANCE).env || { echo "Usage: make release-documents INSTANCE=<dev|prod|...>, on the command line"; exit 1; }
+	@test -f public/docs/event-storming/index.html || { echo "No documents to put: make event-storming at the root first"; exit 1; }
+	@$(AWS_CLI_RUN) -v $(ROOT):/src -w /src --entrypoint sh $(AWS_CLI_IMAGE) apps/front/script/documents $(INSTANCE)
 
 include ../../make/infra.mk
