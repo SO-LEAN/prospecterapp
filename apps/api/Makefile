@@ -48,18 +48,12 @@ restore: ministack ## Give the tables and the user pool the demo data back witho
 	@$(REBUILD_FOLLOW_UPS)
 
 # the data migrations (ADR 0063, amended): on MiniStack, the command itself; with INSTANCE=, the instance's migrations
-# function runs it, as each apply of the api does once Terraform deployed the function's new code (the wait), with the
-# temporary credentials of the instance's AWS profile, or of the role that applies in the workflow. The function's
-# answer is printed, and its FunctionError, set when the command failed, fails the target
-MIGRATIONS_FUNCTION = prospecter-$(INSTANCE)-api-migrations
-INVOKE_MIGRATIONS = aws lambda wait function-updated-v2 --function-name $(MIGRATIONS_FUNCTION) \
-	&& aws lambda invoke --function-name $(MIGRATIONS_FUNCTION) --cli-binary-format raw-in-base64-out --cli-read-timeout 960 \
-		--payload \"app:migrations:run\" --query FunctionError --output text /tmp/answer.json > /tmp/error \
-	&& cat /tmp/answer.json && echo && test "$$(cat /tmp/error)" = None
+# function runs it (make/invoke-migrations.sh), as each apply of the api does, with the temporary credentials of the
+# instance's AWS profile, or of the role that applies in the workflow
 migrate: ## Run the pending data migrations, on MiniStack, or with INSTANCE= in the instance's migrations function, as each deployment of the api does
 ifeq ($(origin INSTANCE),command line)
 	@test -f $(INFRA_INSTANCE).env || { echo "No values for the instance $(INSTANCE) in $(INFRA_CONFIG)/envs (docs/architecture/infra.md)"; exit 1; }
-	@$(AWS_CLI_RUN) --entrypoint sh $(AWS_CLI_IMAGE) -c '$(INVOKE_MIGRATIONS)'
+	@$(AWS_CLI_RUN) -v $(ROOT):/src -w /src --entrypoint sh $(AWS_CLI_IMAGE) make/invoke-migrations.sh $(INSTANCE)
 else
 	@$(START_MINISTACK)
 	@$(RUN_MIGRATIONS)
