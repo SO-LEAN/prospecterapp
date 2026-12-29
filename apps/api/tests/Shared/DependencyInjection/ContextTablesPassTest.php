@@ -41,6 +41,16 @@ class ContextTablesPassTest extends TestCase
         );
     }
 
+    public function testEveryContextTableIsTheTableOfEachContextDeclared(): void
+    {
+        $container = $this->processed();
+
+        $this->assertSame(
+            ['accounts' => '%env(DYNAMODB_TABLE_PREFIX)%-accounts', 'reporting' => '%env(DYNAMODB_TABLE_PREFIX)%-reporting', 'personal-data' => '%env(DYNAMODB_TABLE_PREFIX)%-personal-data'],
+            $container->getParameter('app.every_context_table'),
+        );
+    }
+
     public function testAChangedDeclarationRebuildsTheContainer(): void
     {
         $container = $this->processed();
