@@ -106,7 +106,6 @@ The front (`apps/front/infra`):
 | `instance` | the instance's name, which names every resource `prospecter-<instance>-front-<resource>` | required |
 | `aws_account_id` | the account Terraform accepts to run against | required |
 | `region` | the region of the bucket | `eu-west-3` |
-| `code_version` | the digest of the front's code: the release the SPA serves | set by make |
 | `serves_the_documents` | whether the SPA serves the documents generated from the code under `/docs/` (the event storming); otherwise `/docs/` answers 404 | `false` |
 | `permissions_boundary` | the boundary the front's roles will carry; the front has no role yet | none |
 
