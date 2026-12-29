@@ -100,15 +100,12 @@ e2e: ## Run the Playwright journeys against the running stack; E2E_WORKERS= the 
 shell: ## Open a shell in the Node container
 	@$(NODE) sh
 
-# the files of the front are a release, under releases/<version>/ of its bucket (ADR 0066)
-RELEASE = releases/$(shell printf %.12s $(call code-version,front))
+package: ## Package the front in build/front at the root (ADR 0066)
+	@$(NODE) sh -c 'pnpm install --frozen-lockfile --silent && pnpm build --outDir ../../build/front --emptyOutDir'
 
-package: ## Package the front as a release in build/front at the root (ADR 0066)
-	@$(NODE) sh -c 'pnpm install --frozen-lockfile --silent && pnpm build --outDir ../../build/front --emptyOutDir --base /$(RELEASE)/'
-
-release: ## Put the release of the front in the bucket of an instance, before its apply; CLEAN=1 after it removes the former ones (ADR 0066)
-	@test "$(origin INSTANCE)" = "command line" -a -f $(INFRA_INSTANCE).env || { echo "Usage: make release INSTANCE=<dev|prod|...> [CLEAN=1] (make release-front at the root), on the command line"; exit 1; }
-	@test -f $(ROOT)/build/front/index.html || { echo "No release to put: make package (make package-front at the root) first"; exit 1; }
-	@$(AWS_CLI_RUN) -v $(ROOT):/src -w /src --entrypoint sh $(AWS_CLI_IMAGE) apps/front/script/release $(INSTANCE) $(notdir $(RELEASE)) $(if $(CLEAN),--clean)
+release: ## Put the front's build at the root of an instance's bucket, which serves it at once; it supersedes the former build's files (ADR 0066)
+	@test "$(origin INSTANCE)" = "command line" -a -f $(INFRA_INSTANCE).env || { echo "Usage: make release INSTANCE=<dev|prod|...> (make release-front at the root), on the command line"; exit 1; }
+	@test -f $(ROOT)/build/front/index.html || { echo "No build to put: make package (make package-front at the root) first"; exit 1; }
+	@$(AWS_CLI_RUN) -v $(ROOT):/src -w /src --entrypoint sh $(AWS_CLI_IMAGE) apps/front/script/release $(INSTANCE)
 
 include ../../make/infra.mk

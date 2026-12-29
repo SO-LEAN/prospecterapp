@@ -433,7 +433,7 @@ package-front: ## Package the front as a release in build/front, the event storm
 	@$(MAKE) event-storming
 	@$(MAKE) -C apps/front package
 
-release-front: ## Put the release of the front in the bucket of an instance, before its apply; CLEAN=1 after it removes the former ones (ADR 0066)
+release-front: ## Put the front's build at the root of an instance's bucket, which serves it at once; it supersedes the former build's files (ADR 0066)
 	@$(MAKE) -C apps/front release
 
 console: ## Run a command of the API, on MiniStack or with INSTANCE= on AWS: make console CMD="app:account:open 'SOLEAN IT' me@example.com" [INSTANCE=dev [FORCE=1]]
