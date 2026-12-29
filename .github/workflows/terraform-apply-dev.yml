@@ -27,12 +27,13 @@ jobs:
     timeout-minutes: 5
     outputs:
       apps: ${{ steps.changed.outputs.apps }}
+      documents: ${{ steps.changed.outputs.documents }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
-      - name: List the apps whose infrastructure changed
+      - name: List the apps whose infrastructure changed, and whether the documents generated from the code did
         id: changed
         env:
           BEFORE: ${{ github.event.before }}
@@ -41,6 +42,7 @@ jobs:
           if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then range="$BEFORE..HEAD"; else range="$(git hash-object -t tree /dev/null)..HEAD"; fi
           apps=$(make changed-apps RANGE="$range")
           echo "apps=$apps" >> "$GITHUB_OUTPUT"
+          echo "documents=$(make changed-documents RANGE="$range")" >> "$GITHUB_OUTPUT"
 
   apply:
     needs: apps
@@ -96,7 +98,45 @@ jobs:
           INFRA_CONFIG: ${{ steps.instance.outputs.config }}
         run: make -C apps/api migrate INSTANCE="$INSTANCE"
 
-      - name: Remove the releases superseded for long, if the app has some (ADR 0066)
+  # The documents generated from the code, beside the apps' applies, which never wait for them: written and put again
+  # only when what they read changed (ADR 0238). Two runs for the same instance wait for each other, so the last one
+  # puts the documents of the code that dev deployed.
+  documents:
+    needs: apps
+    if: needs.apps.outputs.documents == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        instance: ${{ fromJSON(vars.INFRA_DEV_INSTANCES || '["dev"]') }}
+    concurrency:
+      group: front-documents-${{ matrix.instance }}
+      cancel-in-progress: false
+    env:
+      INSTANCE: ${{ matrix.instance }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Prepare the instance with the role that applies
+        id: instance
+        uses: ./.github/actions/infra-instance
+        with:
+          instance: ${{ matrix.instance }}
+          tfvars: ${{ matrix.instance == 'dev' && secrets.INFRA_TFVARS_DEV || '' }}
+          tfbackend: ${{ matrix.instance == 'dev' && secrets.INFRA_TFBACKEND_DEV || '' }}
+          role-to-assume: ${{ matrix.instance == 'dev' && secrets.AWS_TF_ROLE_ARN_DEV || '' }}
+
+      - name: Write the documents from the code
+        run: |
+          make -C apps/api vendor
+          make front-install
+          make event-storming
+
+      - name: Put the documents in the front's bucket
         env:
           INFRA_CONFIG: ${{ steps.instance.outputs.config }}
-        run: if make -n "release-$APP" > /dev/null 2>&1; then make "release-$APP" INSTANCE="$INSTANCE" CLEAN=1; fi
+        run: make release-documents INSTANCE="$INSTANCE"
