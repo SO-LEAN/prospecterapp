@@ -437,7 +437,7 @@ package-storage: ## Package the storage for its Lambda on AWS in build/storage.z
 package-front: ## Package the front in build/front (ADR 0066); the documents generated from the code are put apart (release-documents)
 	@$(MAKE) -C apps/front package
 
-release-front: ## Put the front's build at the root of an instance's bucket, which serves it at once; it supersedes the former build's files (ADR 0066)
+release-front: ## Put the front's build at the root of an instance's bucket, which serves it at once, and tag the files it does not use, which the bucket removes 30 days later (ADR 0066)
 	@$(MAKE) -C apps/front release
 
 release-documents: ## Put the documents generated from the code under the docs/ folder of an instance's bucket, once make event-storming wrote them (ADR 0238)

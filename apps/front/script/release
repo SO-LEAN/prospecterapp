@@ -48,7 +48,7 @@ aws s3 cp "$build" "s3://$bucket" --recursive --only-show-errors \
 aws s3 cp "$index" "s3://$bucket/index.html" --only-show-errors --cache-control no-cache
 echo "The front's build is live on $instance"
 
-# a file the build no longer holds is copied onto itself with the tag that the bucket's lifecycle rule expires
+# a listed file the new build does not hold is copied onto itself with the tag that the bucket's lifecycle rule expires
 # (infra/bucket.tf): the copy restarts the 30 days the rule counts. S3 copies an object onto itself only when its
 # metadata changes, and then drops the metadata it is not given again. So the copy carries a date in its metadata,
 # and the script reads the file's type and caching first.

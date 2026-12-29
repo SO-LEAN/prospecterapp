@@ -90,7 +90,7 @@ describe("the documents generated from the code go under the bucket's docs/", ()
     })
   })
 
-  it('removes a document the code no longer generates', () => {
+  it('removes a document the code does not generate', () => {
     const machine = aMachine(['event-storming/booking/index.html', 'event-storming/billing/index.html'])
     put(machine)
     writtenDocuments(machine, ['event-storming/booking/index.html'])
