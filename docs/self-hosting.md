@@ -129,7 +129,7 @@ Each app publishes what the others read under `/prospecter/<instance>/<app>/`. A
 Run every command from the root of your clone, with `INFRA_CONFIG` pointing at your configuration directory. `APP` and `INSTANCE` go on the command line. An apply asks for confirmation.
 
 1. **Prepare the account.** Create the state bucket and the AWS profile, then the three files of `envs/`. `make infra-plan APP=api INSTANCE=<instance>` checks that Terraform reaches the state and the right account.
-2. **Package the apps.** `make package-api` and `make package-storage` write `build/api.zip` and `build/storage.zip`. `make package-front` writes the SPA's release in `build/front`. Package an app again after each change to its code, before its apply.
+2. **Package the apps.** `make package-api` and `make package-storage` write `build/api.zip` and `build/storage.zip`. `make package-front` writes the SPA's build in `build/front`. Package an app again after each change to its code, before its apply.
 3. **Apply the three apps a first time.** The apps read each other's addresses in SSM, and an address not published yet reads empty (ADR 0069). So the order does not matter, and a new instance needs two applies:
 
    ```bash
@@ -139,7 +139,7 @@ Run every command from the root of your clone, with `INFRA_CONFIG` pointing at y
    make infra-apply APP=front INSTANCE=<instance>
    ```
 
-4. **Apply the three apps a second time,** in the same way. Each app now gets the others' addresses. `make release-front` now finds the front's bucket and puts the release in it, and the front's apply serves it. Until this second run, the SPA does not reach its API, nor the API its storage.
+4. **Apply the three apps a second time,** in the same way. Each app now gets the others' addresses. `make release-front` now finds the front's bucket and puts the build at its root, which serves it at once. Until this second run, the SPA does not reach its API, nor the API its storage.
 5. **Set up the edge, if you have one.** Create the certificates, write the parameters of [SSM parameters](#ssm-parameters), then apply the three apps again. In your DNS, point each domain at your edge, and have your edge send each domain's requests to the address in its app's `edge-target` parameter, with the `X-Origin-Verify` header. From then on, the apps' AWS addresses refuse a request without that header, and the API's AWS address is closed.
 6. **Confirm the alarms' e-mails.** AWS e-mails a confirmation to each address of `alert_emails`. An alarm reaches an address only once it is confirmed.
 7. **Open the first account.** `make console INSTANCE=<instance> CMD="app:account:open '<Company name>' <your-email>"` opens it and its founder, and asks for the password without echoing it. To validate the people who sign up, appoint a super administrator: `CMD="app:super-administrator:appoint <your-email>"`. An administrator then registers colleagues with `CMD="app:member:register <administrator-email> <colleague-email>"` ([`infra.md`, "Commands on an instance"](architecture/infra.md#commands-on-an-instance), [`commands.md`, "Console commands"](architecture/commands.md#console-commands)).
@@ -151,7 +151,7 @@ A new instance holds no data, so it needs neither `app:keys:rebuild` nor `app:re
 
 ### Updating an instance
 
-Pull the new code, then package the apps again, put the front's release, then apply each app. The code version tells Terraform which functions and which release to redeploy. After the api's apply, run its pending data migrations: `make -C apps/api migrate INSTANCE=<instance>`. The apply workflows run them themselves. A new instance runs them too, on empty tables, where they change nothing.
+Pull the new code, then package the apps again, put the front's build, then apply each app. The code version tells Terraform which functions to redeploy. To serve the documents generated from the code on an instance that opens them, run `make event-storming`, then `make release-documents INSTANCE=<instance>`. After the api's apply, run its pending data migrations: `make -C apps/api migrate INSTANCE=<instance>`. The apply workflows run them themselves. A new instance runs them too, on empty tables, where they change nothing.
 
 ### From GitHub Actions
 

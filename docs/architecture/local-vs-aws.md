@@ -26,7 +26,7 @@ flowchart LR
 flowchart LR
   subgraph AWS["Instance on AWS (Terraform, apps/*/infra)"]
     B2["Browser"] --> EDGE["Edge proxy<br/>domains, TLS, X-Origin-Verify"]
-    EDGE -- "front" --> CF_F["CloudFront<br/>releases bucket + function (config.js)"]
+    EDGE -- "front" --> CF_F["CloudFront<br/>SPA bucket + function (config.js)"]
     EDGE -- "api" --> GW["HTTP API → Lambda API<br/>build/api.zip, read-only"]
     EDGE -- "static" --> CF_S["CloudFront<br/>files bucket, failing over to<br/>the storage function URL (signed)"]
     B2 -- "SRP" --> COG["Cognito user pool"]
