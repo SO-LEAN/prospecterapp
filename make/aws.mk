@@ -7,9 +7,8 @@ INFRA_INSTANCE = $(INFRA_CONFIG)/envs/$(INSTANCE)
 INSTANCE_BRANCH = $(if $(filter prod,$(INSTANCE)),main,dev)
 # a command run from this machine on an instance runs the local code on its tables: refused while the local code lacks
 # changes the instance deployed, a former command could misread or write a former shape of its data; FORCE=1 runs it
-# all the same. The changes, not the commits: main receives dev by merge commits and its hotfixes come back to dev
-# cherry-picked
-MISSING_DEPLOYED_CHANGES = git log --oneline --no-merges --cherry-pick --right-only HEAD...origin/$(INSTANCE_BRANCH)
+# all the same. The changes, not the commits (make/missing-deployed-changes.sh)
+MISSING_DEPLOYED_CHANGES = $(ROOT)/make/missing-deployed-changes.sh origin/$(INSTANCE_BRANCH)
 define instance-code-check
 @git fetch -q origin $(INSTANCE_BRANCH) || { echo "Cannot fetch origin/$(INSTANCE_BRANCH), the code deployed on the instance $(INSTANCE)"; exit 1; }
 @test -z "$$($(MISSING_DEPLOYED_CHANGES))" || { \
