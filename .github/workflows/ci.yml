@@ -3,14 +3,15 @@
 # checks its changes need, a push every one; each check runs in a job of its own, together, its lint and its tests
 # together too (make -j), their output not synchronised, so that the progress of the tests shows while they run (make
 # keeps the output of a command until it ends with any --output-sync, ADR 0180); the job ci sums them up, the check
-# the rulesets require. A pull request also mutates the lines it adds, in a job per part of the code it touches, beside
-# the checks, or in several jobs for a part it adds many lines to (ADR 0222); their reports go in artifacts for the
-# definition of done, which judges the threshold (ADR 0219). dev's
-# merge queue runs the checks once more, on the pull request rebased onto dev and onto those queued before it, and the
-# journeys there only, in the job e2e, when the changes need them (ADR 0220): a push to a pull request, to dev or to
-# main runs none. The merge queue mutates nothing. The API's check runs in several jobs. One runs its lint, and each of
-# the others runs a share of its tests. The jobs take the images, the dependencies and the tools' results from GitHub
-# Actions' cache (ADR 0221).
+# the rulesets require. A pull request to dev also mutates the lines it adds, in a job per part of the code it touches,
+# beside the checks, or in several jobs for a part it adds many lines to (ADR 0222); their reports go in artifacts for
+# the definition of done, which judges the threshold (ADR 0219). A pull request to main mutates nothing: a release's
+# lines were mutated in their pull requests to dev, and a hotfix's lines are mutated when it comes back to dev as a
+# fix/ branch. dev's merge queue runs the checks once more, on the pull request rebased onto dev and onto those queued
+# before it, and the journeys there only, in the job e2e, when the changes need them (ADR 0220): a push to a pull
+# request, to dev or to main runs none. The merge queue mutates nothing. The API's check runs in several jobs. One runs
+# its lint, and each of the others runs a share of its tests. The jobs take the images, the dependencies and the tools'
+# results from GitHub Actions' cache (ADR 0221).
 name: CI
 
 on:
@@ -46,9 +47,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      # A pull request runs the checks for its changes since its base, and mutates the lines it adds. The merge queue
-      # runs the checks for its group's changes since the dev it starts from, the journeys among them. A push runs every
-      # check. Only the merge queue runs the journeys, and only a pull request mutates
+      # A pull request runs the checks for its changes since its base. A pull request to dev also mutates the lines it
+      # adds. The merge queue runs the checks for its group's changes since the dev it starts from, the journeys among
+      # them. A push runs every check. Only the merge queue runs the journeys, and only a pull request to dev mutates:
+      # a release brings lines that their pull requests to dev mutated already, and a hotfix is mutated when it comes
+      # back to dev as a fix/ branch
       - name: List the checks the changes need
         id: checks
         env:
@@ -56,8 +59,9 @@ jobs:
           QUEUE_BASE: ${{ github.event.merge_group.base_sha }}
         run: |
           if [ -n "$BASE_REF" ]; then changed=$(make changed-checks RANGE="origin/$BASE_REF...HEAD")
-          elif [ -n "$QUEUE_BASE" ]; then changed=$(make changed-checks RANGE="$QUEUE_BASE...HEAD" | jq -c 'map(select(startswith("mutation-") | not))')
+          elif [ -n "$QUEUE_BASE" ]; then changed=$(make changed-checks RANGE="$QUEUE_BASE...HEAD")
           else changed='["secrets","infra","core","api","storage","front","contract","event-storming"]'; fi
+          if [ "$BASE_REF" != dev ]; then changed=$(echo "$changed" | jq -c 'map(select(startswith("mutation-") | not))'); fi
           checks=$(echo "$changed" | jq -c --argjson shares "$API_TEST_JOBS" 'map(select(. != "e2e" and (startswith("mutation-") | not))
             | if . == "api" then "api-lint", (range(1; $shares + 1) | "api-tests-\(.)-of-\($shares)") else . end)')
           parts=$(echo "$changed" | jq -r '.[] | select(startswith("mutation-")) | ltrimstr("mutation-")')
@@ -190,11 +194,12 @@ jobs:
           # tflint downloads its AWS ruleset from GitHub, beyond the anonymous rate limit of the shared runners
           GITHUB_TOKEN: ${{ matrix.check == 'infra' && github.token || '' }}
 
-  # the parts whose code a pull request adds lines to, mutated from its base (the merge-base of dev and its merge
-  # commit), as make mutation BASE= does. A part to which the pull request adds many lines is mutated in shards, a job
-  # each, its files shared among them (make mutation-shards, ADR 0222). A skipped mutant of the core fails its job, as
-  # it fails make mutation; a score under the threshold does not. The jobs are not part of the check ci: the definition
-  # of done reads the artifact mutation-<part>, which a part's only job publishes, or the job summing up its shards
+  # the parts whose code a pull request to dev adds lines to, mutated from its base (the merge-base of dev and its
+  # merge commit), as make mutation BASE= does. A part to which the pull request adds many lines is mutated in shards,
+  # a job each, its files shared among them (make mutation-shards, ADR 0222). A skipped mutant of the core fails its
+  # job, as it fails make mutation; a score under the threshold does not. The jobs are not part of the check ci: the
+  # definition of done reads the artifact mutation-<part>, which a part's only job publishes, or the job summing up its
+  # shards
   mutation:
     needs: changes
     if: needs.changes.outputs.mutations != '[]'
