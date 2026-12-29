@@ -419,9 +419,14 @@ changed-apps: ## Print as JSON the apps a git range may change the deployment of
 	@git diff --name-only '$(RANGE)' >/dev/null
 	@echo '$(call json-strings,$(sort $(CHANGED_APPS)))'
 
+# what the documents generated from the code read, as shell patterns: the walls' sources, their generator and what
+# it installs, and the files every root depends on (ADR 0238)
+DOCUMENTS_SOURCES = $(addsuffix /*,$(WALL_SOURCES) apps/front/event-storming) apps/front/package.json \
+	apps/front/pnpm-lock.yaml apps/front/Makefile $(subst %,*,$(INFRA_SHARED))
 changed-documents: ## Print true when a git range changes what the documents generated from the code read, false otherwise: make changed-documents RANGE=origin/dev...HEAD (ADR 0238)
 	@test -n "$(RANGE)" || { echo "Usage: make changed-documents RANGE=<git range>, such as origin/dev...HEAD"; exit 1; }
-	@git diff --name-only '$(RANGE)' | make/changed-documents.sh
+	@git diff --name-only '$(RANGE)' >/dev/null
+	@git diff --name-only '$(RANGE)' | make/changed-documents.sh $(foreach source,$(DOCUMENTS_SOURCES),'$(source)')
 
 package-api: ## Package the API for its Lambda on AWS in build/api.zip (ADR 0063)
 	@$(MAKE) -C apps/api package
