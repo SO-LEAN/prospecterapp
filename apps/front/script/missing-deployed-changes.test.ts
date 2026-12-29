@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { describe, expect, it, onTestFinished } from 'vitest'
@@ -102,6 +102,18 @@ describe('a hotfix that the local code lacks', () => {
   })
 })
 
+describe('a hotfix to a file that the local code changed otherwise', () => {
+  it('is missing', () => {
+    const repository = aReleasedRepository()
+    commit(repository, 'Dockerfile', 'FROM php:8.5.11\nRUN apk add git\n', 'chore: give the image git')
+    const deployedHotfix = hotfix(repository, 'Dockerfile', 'FROM php:8.5.12\n', 'fix: run on PHP 8.5.12')
+
+    expect(missingDeployedChanges(repository)).toBe(
+      `${shortHash(repository, deployedHotfix)} fix: run on PHP 8.5.12`,
+    )
+  })
+})
+
 describe('a hotfix that the local code holds as a cherry-pick no release merged yet', () => {
   it('is not missing', () => {
     const repository = aReleasedRepository()
@@ -120,5 +132,31 @@ describe('a release that the deployed branch merged', () => {
     release(repository)
 
     expect(missingDeployedChanges(repository)).toBe('')
+  })
+})
+
+describe('a hotfix that the local code holds as a cherry-pick', () => {
+  it('is not missing once a release merged the cherry-pick into the deployed branch', () => {
+    const repository = aReleasedRepository()
+    commit(repository, 'LICENSE', 'MIT\n', 'docs: license Prospecter')
+    const deployedHotfix = hotfix(repository, 'Dockerfile', 'FROM php:8.5.12\n', 'fix: run on PHP 8.5.12')
+    git(repository, 'cherry-pick', deployedHotfix)
+    release(repository)
+    commit(repository, 'README.md', 'Prospecter\n', 'docs: describe Prospecter')
+
+    expect(missingDeployedChanges(repository)).toBe('')
+  })
+})
+
+describe("a hotfix cherry-picked, seen from one of the repository's folders", () => {
+  it('is not missing', () => {
+    const repository = aReleasedRepository()
+    commit(repository, 'LICENSE', 'MIT\n', 'docs: license Prospecter')
+    const deployedHotfix = hotfix(repository, 'Dockerfile', 'FROM php:8.5.12\n', 'fix: run on PHP 8.5.12')
+    git(repository, 'cherry-pick', deployedHotfix)
+    release(repository)
+    mkdirSync(join(repository, 'api'))
+
+    expect(missingDeployedChanges(repository, 'api')).toBe('')
   })
 })
