@@ -152,7 +152,7 @@ A new instance holds no data, so it needs neither `app:keys:rebuild` nor `app:re
 
 ### Updating an instance
 
-Pull the new code, then package the apps again, put the front's release, then apply each app. The code version tells Terraform which functions and which release to redeploy.
+Pull the new code, then package the apps again, put the front's release, then apply each app. The code version tells Terraform which functions and which release to redeploy. After the api's apply, run its pending data migrations: `make -C apps/api migrate INSTANCE=<instance>`. The apply workflows run them themselves. A new instance runs them too, on empty tables, where they change nothing.
 
 ### From GitHub Actions
 

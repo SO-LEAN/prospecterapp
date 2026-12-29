@@ -10,7 +10,7 @@ Run these from the repository root. `make` alone lists the commands. A new targe
 
 - `make install`: builds the images, installs the Composer and pnpm dependencies, and creates the API's DynamoDB tables and Cognito user pool and the storage's S3 bucket in MiniStack, with the demonstration data and members. It then writes the event storming's walls, which the dev server serves (`make event-storming`).
 - `make hooks`, run by `make install`: installs the repository's Git hooks (`core.hooksPath`). `pre-commit` refuses staged changes that hold a secret or an identifier of an AWS installation (gitleaks, ADR 0059). `commit-msg` refuses a subject without a conventional type (`feat`, `fix`, `refactor`, `chore`, `docs`, `test`, then `: `), not in the imperative or over 72 characters, and a message without a body, and says which rule it breaks. It lets through a merge, a revert, and a `fixup!`, `squash!` or `amend!` commit.
-- `make start` / `make stop`: start or stop the checkout's stack. The API and the storage are deployed in their Lambdas on MiniStack (ADR 0055).
+- `make start` / `make stop`: start or stop the checkout's stack. The API and the storage are deployed in their Lambdas on MiniStack (ADR 0055). `make start` then runs the pending data migrations on the tables kept (`make -C apps/api migrate`).
   - A worktree runs its own stack, on its own port, which `make start` prints (for instance https://prospecter.localhost:8444). Its containers run within the budget that `make agents-slice` sets.
   - `make down` removes a worktree's stack once you are done with the worktree, keeping the caches the checkouts share (ADR 0116).
   - `make logs-save`: writes the logs of the stack in `e2e-logs/` (`E2E_LOGS=` another folder), one file per service and per container of a function its MiniStack runs. The merge queue keeps them after journeys that failed (ADR 0220).
@@ -29,7 +29,8 @@ Run these from the repository root. `make` alone lists the commands. A new targe
   - deploys the worker, the subscription rules and the outbox relay again, on the new tables' streams (ADR 0098, 0101);
   - rebuilds the contacts' tags (`app:tags:rebuild`, ADR 0141);
   - keeps Sales' exchange facts again (`app:sales:exchange-facts:rebuild`, ADR 0217);
-  - rebuilds the organizations' and the contacts' follow-ups (`app:follow-ups:rebuild`, ADR 0103).
+  - rebuilds the organizations' and the contacts' follow-ups (`app:follow-ups:rebuild`, ADR 0103);
+  - runs the pending data migrations (`app:migrations:run`).
 
 ## Checks
 
@@ -87,6 +88,7 @@ Each of the following commands runs one use case. A member completes their profi
 - `app:follow-ups:rebuild`: recomputes the follow-up of every organization, in every account, from its exchanges and its to-dos: its last and next exchanges and its open to-dos, which the organizations list shows and orders by. It then recomputes the follow-up of every contact an account exchanged with or knows: their last exchange held, which the contacts list shows, and where they stand in it, by which the list is arranged by temperature (`RebuildFollowUps`, ADR 0103). Run it on an instance once it keeps the follow-ups, and whenever one lags behind. `make db` and `make -C apps/api restore` run it.
 - `app:integration:redrive`: hands the events in the failure queue back to the worker (ADR 0101).
 - `app:profiles:give-login-emails`: a one-time command. It gives every member's profile the email the member signs in with, which Cognito keeps, in place of any other one, so that a member has one email. A member without credentials keeps their profile as it is (`GiveTheProfileItsLoginEmail`, ADR 0032, amended). Run it on each instance once after the deployment that gives a member one email (ADR 0032, amended). Run again, it changes nothing. It reports a member whose profile cannot receive the email, goes on with the others, and then fails.
+- `app:migrations:run`: runs the data migrations the instance has not run yet, in the order of their versions, and names each one it ran, or says that none was pending (`persistence.md`, the data migrations). It stops at the first migration that fails, and fails. Each deployment of the api runs it on its instance, in the function `prospecter-<instance>-api-migrations` (`infra.md`). `make -C apps/api migrate INSTANCE=<instance>` invokes that function by hand, and `make console INSTANCE=<instance> CMD="app:migrations:run"` runs the command from the machine, beyond a function's 15 minutes.
 - `app:organizations:locate-again`: a one-time command. It geocodes again the organizations that were located before their municipality was stored. Then run `app:tags:rebuild` to give them their geographic tags (ADR 0142).
 - `app:reporting:rebuild`: recounts every account's figures and says how many accounts it counted, after five minutes of waiting for the worker's recordings (ADR 0106, 0182). The demonstration's commands count without this wait (ADR 0209). Run it on an instance where Reporting is new, after `app:keys:rebuild` (ADR 0104).
 - `app:tags:rebuild [--account=<id>]`: records again the facts that the contacts' tags derive from, without waiting (ADR 0141). Run it on an instance once Campaigns derives them.
