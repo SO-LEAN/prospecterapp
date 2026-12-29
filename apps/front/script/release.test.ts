@@ -149,6 +149,19 @@ describe("the release of the front writes its instance's address in the site car
   })
 })
 
+describe('the release of the front on a new instance', () => {
+  it('waits for the apply that creates the bucket', () => {
+    const machine = aMachine()
+    aBuild(machine, [])
+
+    const output = released(machine, 'dev', { NO_BUCKET: 'dev' })
+
+    expect(output).toBe(
+      'The front of dev has no bucket yet: the release is put after the apply that creates it\n',
+    )
+  })
+})
+
 describe("the release of the front puts the build's files at the bucket's root", () => {
   it('caches a hashed file for a year', () => {
     const machine = aMachine()
@@ -178,8 +191,8 @@ describe('the release of the front has the browser revalidate its index.html at 
   })
 })
 
-describe('the release of the front caches a day what keeps its name from one build to the next', () => {
-  it('caches a public file a day, then serves it while it revalidates it for a week', () => {
+describe('the release of the front caches for a day the files that keep their name from one build to the next', () => {
+  it('caches a public file for a day, then serves it for a week while it revalidates it', () => {
     const machine = aMachine()
     aBuild(machine, ['favicon.svg'])
 
@@ -208,7 +221,7 @@ describe('the release of the front leaves out what the build holds for the local
 })
 
 describe('the release of the front keeps the list of the files in use', () => {
-  it("lists the build's files, but its index.html and what it does not put", () => {
+  it("lists the build's files except its index.html and what it does not put", () => {
     const machine = aMachine()
     aBuild(machine, [
       'favicon.svg',
@@ -310,10 +323,15 @@ describe('the release of the front supersedes the files the build it replaces us
     ).toThrow(/HeadObject operation: Forbidden/)
   })
 
-  it('fails when it cannot read the list of the files in use', () => {
-    expect(() =>
-      replacedBy(['assets/index-B1x9QzPk.js'], ['assets/index-C7mW2rTe.js'], { READ_FAILS: '1' }),
-    ).toThrow(/HeadObject operation: Forbidden/)
+  it('puts nothing when it cannot read the list of the files in use', () => {
+    const machine = aMachine()
+    aBuild(machine, ['assets/index-B1x9QzPk.js'])
+    released(machine)
+    aBuild(machine, ['assets/index-C7mW2rTe.js'])
+
+    expect(() => released(machine, 'dev', { READ_FAILS: '1' })).toThrow(/HeadObject operation: Forbidden/)
+    expect(bucketOf(machine)['assets/index-C7mW2rTe.js']).toBeUndefined()
+    expect(bucketOf(machine)['deployed-files']?.body).toBe('assets/index-B1x9QzPk.js\n')
   })
 
   it('leaves alone a file both builds hold', () => {
