@@ -41,7 +41,7 @@ class MigrationRegistryTest extends ApiTestCase
 
     public function testAMigrationOfAContextWithoutATableIsRefused(): void
     {
-        $this->expectExceptionObject(new \LogicException('No table keeps the migrations of the context billing, which config/tables.json does not declare'));
+        $this->expectExceptionObject(new \LogicException('The context billing has no table to keep its migrations: config/tables.json does not declare it'));
 
         $this->registry()->record(new MigrationOfTheTests('20261230093000', 'billing'));
     }

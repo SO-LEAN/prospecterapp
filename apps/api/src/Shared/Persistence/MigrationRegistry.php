@@ -46,6 +46,6 @@ final readonly class MigrationRegistry
 
     private function tableOf(Migration $migration): string
     {
-        return $this->tables[$migration->context()] ?? throw new \LogicException(sprintf('No table keeps the migrations of the context %s, which config/tables.json does not declare', $migration->context()));
+        return $this->tables[$migration->context()] ?? throw new \LogicException(sprintf('The context %s has no table to keep its migrations: config/tables.json does not declare it', $migration->context()));
     }
 }
