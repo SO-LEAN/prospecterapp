@@ -2,8 +2,8 @@
 # Puts the documents generated from the code (make event-storming, in apps/front/public/docs) under the docs/ folder of
 # an instance's bucket, apart from the SPA's build (ADR 0238): the instances that open them serve them under /docs/
 # (docs/architecture/event-storming.md). Their paths stay the same from one generation to the next, so the browser
-# revalidates them at each visit. A document the code does not generate goes. Run in the image of the AWS CLI, with
-# the credentials of the instance: make release-documents (at the root).
+# revalidates them at each visit. The script removes a document the code does not generate. Run in the image of the
+# AWS CLI, with the credentials of the instance: make release-documents (at the root).
 # Usage: apps/front/script/documents <instance>, from the root of the repository
 set -eu
 instance=$1
