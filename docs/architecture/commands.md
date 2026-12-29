@@ -71,7 +71,7 @@ Run these from the repository root. `make` alone lists the commands. A new targe
 
 - `make infra-plan APP=<api|storage|front> INSTANCE=<dev|prod|...>` / `make infra-apply …`: plan or apply an app's Terraform on AWS (`apps/<app>/infra`, ADR 0059, `docs/architecture/infra.md`). The instance's values live in `envs/<instance>.{tfvars,tfbackend,env}` of `INFRA_CONFIG`, outside the repository. `INFRA_CONFIG` defaults to `../prospecterapp-infra` next to the main clone, even from a worktree.
 - `make package-api` / `make package-storage`: package the app for its Lambda (`build/<app>.zip`, ADR 0063). The package is built before an apply.
-- `make package-front`: packages the SPA (`build/front`). `make release-front INSTANCE=<instance>` puts it at the root of the instance's bucket, which serves it at once, and supersedes the former build's files (ADR 0066).
+- `make package-front`: packages the SPA (`build/front`). `make release-front INSTANCE=<instance>` puts it at the root of the instance's bucket, which serves it at once. It tags the files the new build does not use, which the bucket removes 30 days later (ADR 0066).
 - `make release-documents INSTANCE=<instance>`: puts the documents that `make event-storming` wrote under the `docs/` folder of the instance's front bucket (ADR 0238).
 - `make changed-apps RANGE=<range>`: prints as JSON the apps whose deployment a git range may change. `make changed-documents RANGE=<range>`: prints `true` when the range changes what the documents generated from the code read, `false` otherwise.
 - `make infra-lint`: lints the Terraform (part of `make lint`).
