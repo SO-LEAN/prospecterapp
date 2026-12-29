@@ -4,7 +4,7 @@ include ../../make/common.mk ../../make/aws.mk ../../make/composer.mk ../../make
 # tokens on the real clock (ADR 0150); the PHPStan rule and the fixed clock of its tests keep it from the real date
 override CLOCK_SHIFT =
 
-.PHONY: vendor db restore test mutation lint fix openapi console commands profiler-clear event-storming-model shell
+.PHONY: vendor db restore migrate test mutation lint fix openapi console commands profiler-clear event-storming-model shell
 
 ##@ API
 vendor: ## Install the Composer dependencies of the API
@@ -22,8 +22,10 @@ REBUILD_EXCHANGE_FACTS = echo "API/Keeping the demonstration exchanges' facts in
 	&& $(call timed,API/exchanges' facts kept in Sales again,$(PHP) bin/console app:sales:exchange-facts:rebuild)
 REBUILD_FOLLOW_UPS = echo "API/Rebuilding the demonstration organizations' follow-ups..." \
 	&& $(call timed,API/follow-ups rebuilt,$(PHP) bin/console app:follow-ups:rebuild)
+RUN_MIGRATIONS = echo "API/Running the pending data migrations..." \
+	&& $(call timed,API/data migrations run,$(PHP) bin/console app:migrations:run)
 
-db: ministack ## Recreate in MiniStack the tables and the user pool, with the demo data (destroys local data), the queues of the failures emptied, the figures counted, the relay of the outbox on their new streams, the contacts' tags, Sales' exchange facts and the organizations' follow-ups rebuilt
+db: ministack ## Recreate in MiniStack the tables and the user pool, with the demo data (destroys local data), the queues of the failures emptied, the figures counted, the relay of the outbox on their new streams, the contacts' tags, Sales' exchange facts and the organizations' follow-ups rebuilt, the pending data migrations run
 	@$(PURGE_FAILURES)
 	@echo "API/Creating the DynamoDB table of each bounded context with the data of the demonstration, its figures counted..."
 	@$(call timed,API/tables recreated with the demonstration,$(PHP) sh -c 'bin/console cache:clear >/dev/null && bin/console app:tables:recreate --demo')
@@ -34,6 +36,7 @@ db: ministack ## Recreate in MiniStack the tables and the user pool, with the de
 	@$(REBUILD_TAGS)
 	@$(REBUILD_EXCHANGE_FACTS)
 	@$(REBUILD_FOLLOW_UPS)
+	@$(RUN_MIGRATIONS)
 
 # the relay already reads the streams of the tables kept, so it publishes the demonstration loaded again
 restore: ministack ## Give the tables and the user pool the demo data back without recreating them (destroys local data). It empties the failure queues, counts the figures and rebuilds the contacts' tags, Sales' exchange facts and the organizations' follow-ups
@@ -43,6 +46,24 @@ restore: ministack ## Give the tables and the user pool the demo data back witho
 	@$(REBUILD_TAGS)
 	@$(REBUILD_EXCHANGE_FACTS)
 	@$(REBUILD_FOLLOW_UPS)
+
+# the data migrations (ADR 0063, amended): on MiniStack, the command itself; with INSTANCE=, the instance's migrations
+# function runs it, as each apply of the api does once Terraform deployed the function's new code (the wait), with the
+# temporary credentials of the instance's AWS profile, or of the role that applies in the workflow. The function's
+# answer is printed, and its FunctionError, set when the command failed, fails the target
+MIGRATIONS_FUNCTION = prospecter-$(INSTANCE)-api-migrations
+INVOKE_MIGRATIONS = aws lambda wait function-updated-v2 --function-name $(MIGRATIONS_FUNCTION) \
+	&& aws lambda invoke --function-name $(MIGRATIONS_FUNCTION) --cli-binary-format raw-in-base64-out --cli-read-timeout 960 \
+		--payload \"app:migrations:run\" --query FunctionError --output text /tmp/answer.json > /tmp/error \
+	&& cat /tmp/answer.json && echo && test "$$(cat /tmp/error)" = None
+migrate: ## Run the pending data migrations, on MiniStack, or with INSTANCE= in the instance's migrations function, as each deployment of the api does
+ifeq ($(origin INSTANCE),command line)
+	@test -f $(INFRA_INSTANCE).env || { echo "No values for the instance $(INSTANCE) in $(INFRA_CONFIG)/envs (docs/architecture/infra.md)"; exit 1; }
+	@$(AWS_CLI_RUN) --entrypoint sh $(AWS_CLI_IMAGE) -c '$(INVOKE_MIGRATIONS)'
+else
+	@$(START_MINISTACK)
+	@$(RUN_MIGRATIONS)
+endif
 
 # the tests recreate their tables and their user pool once in each process, each test then getting the data and the
 # members of the demonstration back (ADR 0180): shared among a few processes, each with its own on MiniStack

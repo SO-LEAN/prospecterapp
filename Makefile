@@ -23,7 +23,7 @@ vendor: ## Install the Composer dependencies of the API, the core and the storag
 	@$(MAKE) -C packages/core vendor
 	@$(MAKE) -C apps/storage vendor
 
-db: ## Recreate in MiniStack the tables and the user pool of the API and the bucket of the storage, with the demo data and its figures counted (destroys local data), the queues of the failures emptied, the relay of the outbox on their new streams
+db: ## Recreate in MiniStack the tables and the user pool of the API and the bucket of the storage, with the demo data and its figures counted (destroys local data), the queues of the failures emptied, the relay of the outbox on their new streams, the pending data migrations run
 	@$(MAKE) -C apps/api db
 	@$(MAKE) -C apps/storage db
 
@@ -36,7 +36,10 @@ hooks: ## Install the Git hooks of the repository: gitleaks before each commit, 
 ##@ Stack
 aws: ministack ## Start the AWS services emulated locally (MiniStack)
 
-start: deploy ## Start the stack, the API and the storage in their Lambdas: https://prospecter.localhost
+# the data migrations run on the tables kept, not in deploy: a stack made from nothing deploys before make db creates
+# its tables, and make db runs them
+start: deploy ## Start the stack, the API and the storage in their Lambdas, and run the pending data migrations: https://prospecter.localhost
+	@$(MAKE) -s -C apps/api migrate
 	@echo "SPA: https://prospecter.localhost$(PUBLIC_PORT_SUFFIX)  API doc: https://api.prospecter.localhost$(PUBLIC_PORT_SUFFIX)/api/doc"
 
 deploy: ## Start the stack and (re)deploy the Lambdas of the API and the storage on MiniStack

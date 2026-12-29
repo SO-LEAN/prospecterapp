@@ -88,6 +88,14 @@ jobs:
           INFRA_CONFIG: ${{ steps.instance.outputs.config }}
         run: make infra-apply APP="$APP" INSTANCE="$INSTANCE" INFRA_APPLY_FLAGS="-auto-approve -no-color"
 
+      # Once the api's new code is deployed, its tables' indexes active: a failing migration fails the deployment and
+      # stays pending (ADR 0063, amended)
+      - name: Run the pending data migrations, if the app is the api
+        if: matrix.app == 'api'
+        env:
+          INFRA_CONFIG: ${{ steps.instance.outputs.config }}
+        run: make -C apps/api migrate INSTANCE="$INSTANCE"
+
       - name: Remove the releases superseded for long, if the app has some (ADR 0066)
         env:
           INFRA_CONFIG: ${{ steps.instance.outputs.config }}
