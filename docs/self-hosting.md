@@ -156,7 +156,7 @@ Pull the new code, then package the apps again, put the front's release, then ap
 
 ### From GitHub Actions
 
-A fork can plan and apply from its own GitHub Actions instead of a terminal. The workflows read the instance's values from repository secrets, and assume roles in your account through GitHub's OIDC provider. [`infra.md`, "Pull request plans, `dev` and `main` applies"](architecture/infra.md#pull-request-plans-dev-and-main-applies) lists the secrets, the roles and the instances the workflows name.
+A fork can plan and apply from its own GitHub Actions instead of a terminal. The workflows read the instance's values from repository secrets, and assume roles in your account through GitHub's OIDC provider. [`infra.md`, "Pull request plans, `dev` and `main` applies"](architecture/infra.md#pull-request-plans-dev-and-main-applies) lists the secrets, the roles and the instances the workflows name. Give each role that applies a maximum session duration of at least 2 hours: the apply jobs assume it for that long.
 
 ## After the deployment
 

@@ -80,6 +80,14 @@ The plan role trusts the account's GitHub OIDC provider for `repo:<owner>/<repos
 
 `.github/workflows/terraform-apply-prod.yml` applies each push to `main` that touches the infrastructure ([ADR 0062](../adr/0062-terraform-applies-main-after-approval.md)). It applies to each instance of `vars.INFRA_MAIN_INSTANCES` (by default `["prod"]`), in the GitHub environment `production`. A required reviewer approves the jobs, and only `main` deploys to that environment. The role that applies in that account trusts `repo:<owner>/<repository>:environment:production` only.
 
+An apply job lasts 120 minutes at most, so that DynamoDB has time to build a new index on a filled table. A blocked apply still stops. The role that applies is assumed for 2 hours (`role-duration-seconds` of `.github/actions/infra-instance`), so its credentials outlast the job. The role's maximum session duration must therefore be at least 2 hours, or the assumption fails. The tables wait 90 minutes for an update (`timeouts` in `infra/tables.tf`), instead of the provider's default hour. The plan role keeps a 1-hour session.
+
+An apply cut before its end (its timeout, a cancellation) leaves AWS finishing what it started:
+
+1. Wait until the index is built: `aws dynamodb describe-table --table-name prospecter-<instance>-api-<context> --query 'Table.GlobalSecondaryIndexes[].[IndexName,IndexStatus]'` shows every index `ACTIVE`.
+2. If the state's lock remains, delete it: it is the object `<app>/<instance>.tfstate.tflock` in the state bucket (`use_lockfile`). First check that no apply of that app and instance is running.
+3. Rerun the failed jobs. Terraform finds the index in place and applies the rest.
+
 ## An app's code
 
 - An app that runs in a Lambda (the api, the storage) is packaged by `make package-<app>` into `build/<app>.zip`. Its Terraform deploys it with its function ([ADR 0063](../adr/0063-the-cd-packages-an-app-and-its-terraform-deploys-it.md), [0083](../adr/0083-the-scripts-of-tools-become-recipes-of-their-project.md)). `make infra-apply` passes the app's code version (`code-version` in `make/aws.mk`). The version is a digest of the app's tracked files, and of the core when the app requires it, excluding `infra/`, `script/`, the tests and its `Makefile`. The front's version also digests the sources of the walls in its release: the core with its features, the API and the event storming's analysis ([ADR 0238](../adr/0238-the-walls-pages-are-written-by-the-build-only-their-svgs-are-committed.md)). A change to the core or the API thus makes a new release of the front. A new version redeploys the package, so build the package first. The workflows plan and apply an app when its code, its infrastructure or the core it requires changes, and the front when its walls' sources change.

@@ -64,4 +64,10 @@ resource "aws_dynamodb_table" "context" {
       }
     }
   }
+
+  # Building a new index on a filled table can take longer than the provider's default hour. The apply job allows 120
+  # minutes (docs/architecture/infra.md).
+  timeouts {
+    update = "90m"
+  }
 }
