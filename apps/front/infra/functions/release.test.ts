@@ -29,7 +29,6 @@ function releaseFunctionOf(servesTheDocuments: boolean, knowsTheApi = true): Han
   chosenOrigins.length = 0
   const template = readFileSync('infra/functions/release.js.tftpl', 'utf8')
   const values: Record<string, string> = {
-    version: '0123456789ab',
     config: '{}',
     origin_secret_digest: '',
     serves_the_documents: String(servesTheDocuments),
@@ -46,11 +45,11 @@ function asked(uri: string, userAgent = A_BROWSER): { request: Request } {
   return { request: { uri, headers: { 'user-agent': { value: userAgent } } } }
 }
 
-describe('the function choosing the release of the front', () => {
+describe('the function choosing what a visitor of the front gets', () => {
   it('answers a document of a folder by its index.html, on an instance that serves the documents', () => {
     const answer = releaseFunctionOf(true)(asked('/docs/event-storming/booking/'))
 
-    expect(answer.uri).toBe('/releases/0123456789ab/docs/event-storming/booking/index.html')
+    expect(answer.uri).toBe('/docs/event-storming/booking/index.html')
   })
 
   it('does not find a document on an instance that does not serve them', () => {
@@ -59,24 +58,25 @@ describe('the function choosing the release of the front', () => {
     expect(answer.statusCode).toBe(404)
   })
 
-  it('does not find a document asked by the path of its release either', () => {
-    const answer = releaseFunctionOf(false)(
-      asked('/releases/0123456789ab/docs/event-storming/booking/model.json'),
-    )
-
-    expect(answer.statusCode).toBe(404)
-  })
-
-  it('still answers a page of the SPA by its index.html', () => {
+  it("answers a page of the SPA by the index.html at the bucket's root", () => {
     const answer = releaseFunctionOf(false)(asked('/organizations'))
 
-    expect(answer.uri).toBe('/releases/0123456789ab/index.html')
+    expect(answer.uri).toBe('/index.html')
   })
+
+  it.each(['/assets/index-B1x9QzPk.js', '/favicon.svg'])(
+    "asks for the file %s at the bucket's root",
+    (file) => {
+      const answer = releaseFunctionOf(false)(asked(file))
+
+      expect(answer.uri).toBe(file)
+    },
+  )
 
   it("answers a booking page's public link by the index.html to a browser", () => {
     const answer = releaseFunctionOf(false)(asked('/booking/Xk3t9QzP'))
 
-    expect(answer.uri).toBe('/releases/0123456789ab/index.html')
+    expect(answer.uri).toBe('/index.html')
     expect(chosenOrigins).toEqual([])
   })
 
@@ -100,27 +100,27 @@ describe('the function choosing the release of the front', () => {
   it('answers a robot by the index.html on an instance whose API is not published yet', () => {
     const answer = releaseFunctionOf(false, false)(asked('/booking/Xk3t9QzP', 'LinkedInBot/1.0'))
 
-    expect(answer.uri).toBe('/releases/0123456789ab/index.html')
+    expect(answer.uri).toBe('/index.html')
     expect(chosenOrigins).toEqual([])
   })
 
   it("answers a robot elsewhere by the index.html, which holds the site card's tags", () => {
     const answer = releaseFunctionOf(false)(asked('/organizations', 'LinkedInBot/1.0'))
 
-    expect(answer.uri).toBe('/releases/0123456789ab/index.html')
+    expect(answer.uri).toBe('/index.html')
     expect(chosenOrigins).toEqual([])
   })
 
   it('answers a robot by the index.html under a booking link', () => {
     const answer = releaseFunctionOf(false)(asked('/booking/Xk3t9QzP/confirmation', 'LinkedInBot/1.0'))
 
-    expect(answer.uri).toBe('/releases/0123456789ab/index.html')
+    expect(answer.uri).toBe('/index.html')
     expect(chosenOrigins).toEqual([])
   })
 
   it('answers a request without a user agent by the index.html', () => {
     const answer = releaseFunctionOf(false)({ request: { uri: '/booking/Xk3t9QzP', headers: {} } })
 
-    expect(answer.uri).toBe('/releases/0123456789ab/index.html')
+    expect(answer.uri).toBe('/index.html')
   })
 })

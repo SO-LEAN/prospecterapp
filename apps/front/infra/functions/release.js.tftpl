@@ -1,21 +1,20 @@
-// The release of the SPA a visitor gets (ADR 0066), written by Terraform at each deployment: a page of the SPA is
-// the index.html of the current release, a file at the root is looked for in it, and config.js is the configuration
-// of the instance. The files of a release are asked by their path, a page opened on a former release included.
+// What a visitor of the SPA gets (ADR 0066), written by Terraform: a page of the SPA is the index.html at the bucket's
+// root, which the last deployment put; a file is asked by its path at the root, where the files of the former builds
+// stay 30 days after their replacement; config.js is the configuration of the instance.
 // Behind an edge (ADR 0067), only the requests carrying its secret are answered, compared by their digest.
-// The documents generated from the code, under /docs/ in every release, are served only by the instances that
-// open them (docs/architecture/event-storming.md): a folder is its index.html; elsewhere they are not found.
+// The documents generated from the code, under /docs/ (ADR 0238), are served only by the instances that open them
+// (docs/architecture/event-storming.md): a folder is its index.html; elsewhere they are not found.
 // A link preview robot reads the raw HTML: on a booking page's public link, it is sent to the API by the same path,
 // which answers the host's card. Elsewhere, and while the instance's API is not published yet (ADR 0069), it reads the
 // index.html and its site card.
 import crypto from 'crypto'
 import cf from 'cloudfront'
 
-const release = '/releases/${version}'
 const config = ${config}
 const originSecretDigest = '${origin_secret_digest}'
 const servesTheDocuments = ${serves_the_documents}
 const knowsTheApi = ${knows_the_api}
-const aDocument = /^(\/releases\/[^/]+)?\/docs\//
+const aDocument = /^\/docs\//
 const aBookingLink = /^\/booking\/[^/]+$/
 const aPreviewRobot =
   /LinkedInBot|facebookexternalhit|Twitterbot|Slackbot|WhatsApp|Discordbot|TelegramBot|SkypeUriPreview|Googlebot/
@@ -48,8 +47,8 @@ function handler(event) {
       request.uri += 'index.html'
     }
   }
-  if (!request.uri.startsWith('/releases/')) {
-    request.uri = release + (request.uri.includes('.') ? request.uri : '/index.html')
+  if (!request.uri.includes('.')) {
+    request.uri = '/index.html'
   }
   return request
 }

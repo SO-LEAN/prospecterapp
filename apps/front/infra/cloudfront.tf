@@ -1,11 +1,9 @@
 # The address of the SPA: the domain the edge gives (ADR 0067), else the AWS address of CloudFront. Its function
-# chooses the release (functions/release.js.tftpl): deploying a release is changing its version there.
+# answers a page by the index.html at the bucket's root (functions/release.js.tftpl), which each deployment replaces.
 locals {
   url           = local.edge_domains.front != "" ? "https://${local.edge_domains.front}" : "https://${aws_cloudfront_distribution.site.domain_name}"
   api_url       = local.edge_domains.api != "" ? "https://${local.edge_domains.api}" : nonsensitive(lookup(local.api_parameters, "url", ""))
   knows_the_api = local.api_url != ""
-  # the first 12 characters of the version of the code, as make names the release
-  release = substr(var.code_version, 0, 12)
 }
 
 data "aws_cloudfront_cache_policy" "optimized" {
@@ -26,11 +24,10 @@ resource "aws_cloudfront_origin_access_control" "site" {
 
 resource "aws_cloudfront_function" "release" {
   name    = "${local.name}-release"
-  comment = "The release of the SPA and the configuration of the instance"
+  comment = "What a visitor of the SPA gets, and the configuration of the instance"
   runtime = "cloudfront-js-2.0"
   publish = true
   code = templatefile("${path.module}/functions/release.js.tftpl", {
-    version              = local.release
     config               = jsonencode({ apiUrl = local.api_url })
     origin_secret_digest = local.origin_secret_digest
     serves_the_documents = var.serves_the_documents
