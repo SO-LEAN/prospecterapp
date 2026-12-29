@@ -47,7 +47,8 @@ jobs:
     needs: apps
     if: needs.apps.outputs.apps != '[]'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # Long enough for DynamoDB to build an index on a filled table, within the session of the role that applies
+    timeout-minutes: 120
     environment: production
     permissions:
       contents: read
@@ -74,6 +75,7 @@ jobs:
           tfvars: ${{ matrix.instance == 'prod' && secrets.INFRA_TFVARS_PROD || '' }}
           tfbackend: ${{ matrix.instance == 'prod' && secrets.INFRA_TFBACKEND_PROD || '' }}
           role-to-assume: ${{ matrix.instance == 'prod' && secrets.AWS_TF_ROLE_ARN_PROD || '' }}
+          role-duration-seconds: 7200
 
       - name: Package the app, if it has a package (ADR 0063)
         run: if make -n "package-$APP" > /dev/null 2>&1; then make "package-$APP"; fi
