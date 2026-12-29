@@ -23,7 +23,7 @@ Whatever a project does is a recipe in its Makefile. Whatever several projects s
 | `docker/lambda/bootstrap` | the local functions, when they start (ADR 0055) | a function's runtime runs a file |
 | `docker/lambda/deploy.sh` | the `lambda-deploy` image (`make deploy`) | an image's entrypoint |
 | `docker/nginx/05-generate-certificate.sh` | the nginx image, when it starts | an image's entrypoint |
-| `apps/front/script/release` | the front's `make release`, in the AWS CLI image | that image has no make, and superseding the former build's files is a loop over them |
+| `apps/front/script/release` | the front's `make release`, in the AWS CLI image | that image has no make, and tagging the files the new build does not use is a loop over them |
 | `apps/front/script/documents` | the front's `make release-documents`, in the AWS CLI image | that image has no make |
 
 The apps are independent projects with their own dependencies. They share only:
@@ -79,7 +79,7 @@ Composer then copies the current content of `packages/core` into `vendor/` (even
 
 The copy includes what the core needs for its own tests (`vendor/`, `tests/`, `features/`, tool configs): remove `vendor/prospecter/core/{vendor,tests,features,Makefile}` in the production image. `make package-api` / `make package-storage` do all of this for the Lambdas on AWS (`make/lambda.mk`, `build/<app>.zip`).
 
-The front builds to static files (`pnpm build` → `apps/front/dist/`), one build for every instance. Its API URL comes from `/config.js` (on AWS, the instance's CloudFront Function answers it, ADR 0066), or else from the build's `VITE_*` variables. On AWS, each build sits at the root of its bucket, the former build's files kept 30 days after their replacement (`make package-front`, `make release-front`, ADR 0066). To know where to sign in, the front asks the API (`GET /api/user-pool`).
+The front builds to static files (`pnpm build` → `apps/front/dist/`), one build for every instance. Its API URL comes from `/config.js` (on AWS, the instance's CloudFront Function answers it, ADR 0066), or else from the build's `VITE_*` variables. On AWS, each build sits at the root of its bucket, and a file the new build does not use stays 30 days after its replacement (`make package-front`, `make release-front`, ADR 0066). To know where to sign in, the front asks the API (`GET /api/user-pool`).
 
 ## Why not a separate package for the domain or the adapters
 
