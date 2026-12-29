@@ -33,7 +33,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: List the apps whose infrastructure changed, and whether the documents generated from the code did
+      - name: List the apps whose infrastructure changed, and whether the documents' sources changed
         id: changed
         env:
           BEFORE: ${{ github.event.before }}
@@ -98,9 +98,9 @@ jobs:
           INFRA_CONFIG: ${{ steps.instance.outputs.config }}
         run: make -C apps/api migrate INSTANCE="$INSTANCE"
 
-  # The documents generated from the code, beside the apps' applies, which never wait for them: written and put again
-  # only when what they read changed (ADR 0238). Two runs for the same instance wait for each other, so the last one
-  # puts the documents of the code that dev deployed.
+  # This job writes the documents generated from the code beside the apps' applies, which never wait for it. It runs
+  # only when what the documents read changed (ADR 0238). Two runs for the same instance wait for each other, so the
+  # last one puts the documents of the code that dev deployed.
   documents:
     needs: apps
     if: needs.apps.outputs.documents == 'true'
