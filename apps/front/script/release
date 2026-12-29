@@ -1,9 +1,9 @@
 #!/bin/sh
 # Puts the front's build (make package-front, in build/front) at the root of an instance's bucket (ADR 0066). Its hashed
 # files, under assets/, are cached for a year: their names change with their content. The other files keep their name
-# from one build to the next: index.html is revalidated at each visit, the public files (the icons, the manifest)
-# after a day. Run in the image of the AWS CLI, which has no make (ADR 0083), with the credentials of the instance:
-# make release (make release-front at the root).
+# from one build to the next: index.html is revalidated at each visit, and the public files (the icons, the manifest)
+# are revalidated after a day. Run in the image of the AWS CLI, which has no make (ADR 0083), with the credentials of
+# the instance: make release (make release-front at the root).
 # Usage: apps/front/script/release <instance>, from the root of the repository
 set -eu
 export LC_ALL=C
@@ -11,13 +11,13 @@ instance=$1
 build=build/front
 work=$(mktemp -d)
 
-# whether the AWS CLI's last error, in $work/error, is an object the bucket does not hold; any other error stops
-is_missing() {
+# goes on when the AWS CLI's last error, in $work/error, is an object the bucket does not hold; stops on any other
+stop_unless_missing() {
     grep -q '(404)' "$work/error" || { cat "$work/error" >&2; exit 1; }
 }
 
 bucket=$(aws ssm get-parameter --name "/prospecter/$instance/front/bucket" --query Parameter.Value --output text 2>/dev/null) || {
-    echo "The front of $instance has no bucket yet: the build is put after the apply that creates it"
+    echo "The front of $instance has no bucket yet: the release is put after the apply that creates it"
     exit 0
 }
 # the site card's tags need absolute addresses: the release writes the instance's address in its index.html in place
@@ -27,12 +27,13 @@ site_address=$(aws ssm get-parameter --name "/prospecter/$instance/front/url" --
 index=$work/index.html
 sed "s|$site_address_of_the_build|$site_address|g" "$build/index.html" > "$index"
 
-# the files the build puts, never its index.html, which each deployment replaces
+# the files the build puts, except index.html, which the release writes the instance's address in, and config.js and
+# docs/, which come from elsewhere
 (cd "$build" && find . -type f ! -path ./index.html ! -path ./config.js ! -path './docs/*' | sed 's|^\./||' | sort) \
     > "$work/built"
 # the files in use: listed before they go live, so that a deployment cut on the way leaves none unlisted
 if ! aws s3 cp "s3://$bucket/deployed-files" "$work/deployed" --only-show-errors 2> "$work/error"; then
-    is_missing
+    stop_unless_missing
     : > "$work/deployed" # the bucket's first build
 fi
 sort -u "$work/deployed" "$work/built" > "$work/in-use"
@@ -49,13 +50,13 @@ echo "The front's build is live on $instance"
 
 # a file the build no longer holds is copied onto itself with the tag that the bucket's lifecycle rule expires
 # (infra/bucket.tf): the copy restarts the 30 days the rule counts. S3 copies an object onto itself only when its
-# metadata changes, and then drops the metadata it is not given again: hence the date in its metadata, and its type
-# and caching read first.
+# metadata changes, and then drops the metadata it is not given again. So the copy carries a date in its metadata,
+# and the script reads the file's type and caching first.
 superseded_on=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 comm -23 "$work/in-use" "$work/built" | while read -r file; do
     if ! properties=$(aws s3api head-object --bucket "$bucket" --key "$file" --query '[ContentType,CacheControl]' \
         --output text 2> "$work/error"); then
-        is_missing
+        stop_unless_missing
         echo "$file is gone already"
         continue
     fi
