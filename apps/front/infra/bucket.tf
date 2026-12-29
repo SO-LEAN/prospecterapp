@@ -1,7 +1,7 @@
-# The bucket of the SPA (ADR 0066): private, read by CloudFront only (cloudfront.tf). Each build is a release under
-# releases/<version>/, put by the continuous deployment (apps/front/script/release) and removed 30 days after another one
-# replaced it: a page opened on a former release still finds its files. Its name ends with the account, bucket names
-# being shared by every AWS account.
+# The bucket of the SPA (ADR 0066): private, read by CloudFront only (cloudfront.tf). The continuous deployment puts
+# each build at its root (apps/front/script/release), and tags the files the former build used and the new one does
+# not: they stay 30 days after their replacement, so that a page opened on the former build still finds them. Its name
+# ends with the account, bucket names being shared by every AWS account.
 locals {
   name   = "prospecter-${var.instance}-front"
   bucket = "${local.name}-site-${var.aws_account_id}"
@@ -44,4 +44,35 @@ resource "aws_s3_bucket_policy" "site" {
   })
 
   depends_on = [aws_s3_bucket_public_access_block.site]
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "site" {
+  bucket = aws_s3_bucket.site.id
+
+  rule {
+    id     = "superseded-files"
+    status = "Enabled"
+    filter {
+      tag {
+        key   = "superseded"
+        value = "true"
+      }
+    }
+    # counted from the copy that tagged the file, which restarts its age
+    expiration {
+      days = 30
+    }
+  }
+
+  # the folders of the releases a version once had (ADR 0066, amended): nothing writes there any more
+  rule {
+    id     = "former-releases"
+    status = "Enabled"
+    filter {
+      prefix = "releases/"
+    }
+    expiration {
+      days = 1
+    }
+  }
 }
