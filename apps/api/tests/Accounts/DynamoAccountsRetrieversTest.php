@@ -22,6 +22,7 @@ use Prospecter\Core\Accounts\Application\Port\MyTeamRetriever;
 use Prospecter\Core\Accounts\Domain\Exception\RemovedMember;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\Accounts\Domain\Model\Account;
+use Prospecter\Core\Accounts\Domain\Model\Language;
 use Prospecter\Core\Accounts\Domain\Model\Member;
 use Prospecter\Core\Accounts\Domain\Model\Platforms;
 use Prospecter\Core\Accounts\Domain\Model\ProfileId;
@@ -218,6 +219,29 @@ class DynamoAccountsRetrieversTest extends ApiTestCase
 
         $this->assertSame([], $platforms->platforms);
         $this->assertEquals(Platforms::none(), Hydrator::stateOf(self::service(MemberRepository::class)->get($member->id()))['platforms']);
+    }
+
+    public function testTheLanguageOfAMemberIsReadAsTheyChoseIt(): void
+    {
+        $member = $this->aMemberOf($this->anAccount(), Role::User, Role::Prospector);
+        $member->changeLanguage(Language::English, new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
+        self::service(MemberRepository::class)->save($member);
+
+        $myAccount = self::service(MyAccountRetriever::class)->of($member->id());
+
+        $this->assertSame('en', $myAccount->language);
+        $this->assertSame(Language::English, Hydrator::stateOf(self::service(MemberRepository::class)->get($member->id()))['language']);
+    }
+
+    public function testAMemberSavedBeforeLanguagesHasNone(): void
+    {
+        $member = $this->aMemberOf($this->anAccount(), Role::User, Role::Prospector);
+        $this->forgetThe('language', $member);
+
+        $myAccount = self::service(MyAccountRetriever::class)->of($member->id());
+
+        $this->assertNull($myAccount->language);
+        $this->assertNull(Hydrator::stateOf(self::service(MemberRepository::class)->get($member->id()))['language']);
     }
 
     public function testMyTeamIsTheMembersOfMyAccountInTheOrderTheyWereRegistered(): void
