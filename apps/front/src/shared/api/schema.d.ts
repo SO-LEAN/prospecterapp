@@ -38,6 +38,23 @@ export interface paths {
         patch: operations["patch_api_me_change_contact_details"];
         trace?: never;
     };
+    "/api/me/language": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Choose the language I use Prospecter in, on every device */
+        put: operations["put_api_me_change_language"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/name": {
         parameters: {
             query?: never;
@@ -2575,6 +2592,14 @@ export interface components {
              */
             links: string[];
         };
+        LanguageInput: {
+            /**
+             * @description The code of the language I use Prospecter in: fr or en
+             * @default null
+             * @example en
+             */
+            language: string | null;
+        };
         PersonNameInput: {
             /** @default null */
             firstName: string | null;
@@ -3764,6 +3789,7 @@ export interface components {
             changeMyName?: components["schemas"]["LinkResource"];
             changeMyContactDetails?: components["schemas"]["LinkResource"];
             changeMyPicture?: components["schemas"]["LinkResource"];
+            changeMyLanguage?: components["schemas"]["LinkResource"];
             reviseMyOrganizationIdentity?: components["schemas"]["LinkResource"];
             changeMyOrganizationLogo?: components["schemas"]["LinkResource"];
             removeMyOrganizationLogo?: components["schemas"]["LinkResource"];
@@ -3791,6 +3817,12 @@ export interface components {
             organization: components["schemas"]["AccountOrganizationResource"];
             /** @description Whether every member of my account signs in with a second factor. A member without one may only add it */
             twoFactorRequired: boolean;
+            /**
+             * @description The code of the language I chose, fr or en. Null until I choose one: the client then follows the browser's language
+             * @example en
+             * @enum {string|null}
+             */
+            language?: "fr" | "en" | null;
             _links: components["schemas"]["AccountLinksResource"];
         };
         PlatformResource: {
@@ -5606,6 +5638,55 @@ export interface operations {
                 };
             };
             /** @description Invalid contact details or email already used */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    put_api_me_change_language: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LanguageInput"];
+            };
+        };
+        responses: {
+            /** @description My account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a user */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description A language other than French or English (reason languageNotOffered) */
             422: {
                 headers: {
                     [name: string]: unknown;

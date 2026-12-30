@@ -22,9 +22,9 @@ final readonly class WhoAmITool
     }
 
     /**
-     * @return array{member: string, account: ?string, readsPersonalData: bool}
+     * @return array{member: string, account: ?string, readsPersonalData: bool, language: ?string}
      */
-    #[McpTool(name: 'get-me', description: 'Get the Prospecter member you serve, their account, and whether they read personal data in clear. Otherwise, personal data come masked.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[McpTool(name: 'get-me', description: 'Get the Prospecter member you serve, their account, and whether they read personal data in clear. Otherwise, personal data come masked. Also gives the language they chose: fr, en, or null until they choose one.', annotations: new ToolAnnotations(readOnlyHint: true))]
     public function __invoke(): array
     {
         $account = $this->myAccount->read($this->access->member()->memberId());
@@ -33,6 +33,7 @@ final readonly class WhoAmITool
             'member' => $this->fullNameIn($account),
             'account' => $account->organization->legalIdentity->corporateName,
             'readsPersonalData' => $this->security->isGranted(User::PERSONAL_DATA),
+            'language' => $account->language,
         ];
     }
 

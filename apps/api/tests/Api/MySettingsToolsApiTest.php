@@ -10,7 +10,7 @@ use Tests\App\Base\ApiTestCase;
 use Tests\App\Double\TheWeb;
 
 /**
- * An AI changes its member's reminders, platforms and profile, as its member does on the screens (ADR 0163): every
+ * An AI changes its member's reminders, platforms, language and profile, as its member does on the screens (ADR 0163): every
  * member, each their own.
  */
 #[Group('api')]
@@ -34,6 +34,13 @@ class MySettingsToolsApiTest extends ApiTestCase
         $changed = $this->assertTheToolActsAsItsEndpoint('set-my-platforms', ['platforms' => ['https://www.malt.fr/']]);
 
         $this->assertSame([['address' => 'https://www.malt.fr/', 'host' => 'malt.fr']], $changed['platforms']);
+    }
+
+    public function testTheAiChangesTheLanguageOfItsMember(): void
+    {
+        $account = $this->assertTheToolActsAsItsEndpoint('set-my-language', ['language' => 'en']);
+
+        $this->assertSame('en', $account['language']);
     }
 
     public function testTheAiRenamesItsMember(): void

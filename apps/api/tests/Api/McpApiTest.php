@@ -42,7 +42,17 @@ class McpApiTest extends ApiTestCase
 
         $result = $this->callWithoutHandshake('get-me');
 
-        $this->assertSame(['member' => 'Camille Martin', 'account' => 'SOLEAN IT', 'readsPersonalData' => true], $result['structuredContent']);
+        $this->assertSame(['member' => 'Camille Martin', 'account' => 'SOLEAN IT', 'readsPersonalData' => true, 'language' => null], $result['structuredContent']);
+    }
+
+    public function testAnAiKnowsTheLanguageItsMemberChose(): void
+    {
+        $this->login();
+        $this->requestJson('PUT', '/api/me/language', ['language' => 'en']);
+
+        $result = $this->callWithoutHandshake('get-me');
+
+        $this->assertSame('en', self::valueAt($result, 'structuredContent', 'language'));
     }
 
     public function testAnAiHasTheRightsOfItsMemberWithoutThePersonalData(): void
@@ -84,7 +94,7 @@ class McpApiTest extends ApiTestCase
 
         $result = $this->callWithHandshake('tools/call', ['name' => 'get-me', 'arguments' => new \stdClass()]);
 
-        $this->assertSame(['member' => 'Camille Martin', 'account' => 'SOLEAN IT', 'readsPersonalData' => true], $result['structuredContent']);
+        $this->assertSame(['member' => 'Camille Martin', 'account' => 'SOLEAN IT', 'readsPersonalData' => true, 'language' => null], $result['structuredContent']);
         $this->assertResponseNotHasHeader('Mcp-Session-Id');
     }
 
