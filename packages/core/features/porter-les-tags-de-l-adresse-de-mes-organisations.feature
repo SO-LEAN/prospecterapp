@@ -3,7 +3,7 @@
 Fonctionnalité: Les tags géographiques
   En tant que prospecteur
   Je veux que mes organisations et leurs contacts portent tout seuls la grande ville des alentours, le département et la région de leur adresse
-  Afin de cibler par exemple « #LINKEDIN #STRASBOURG #ESN »
+  Afin de cibler par exemple « #LINKEDIN #STRASBOURG #IT_SERVICES_FIRM »
 
   Contexte:
     Soit le géocodeur connaît les communes :

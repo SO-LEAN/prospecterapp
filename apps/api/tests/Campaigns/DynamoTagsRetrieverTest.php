@@ -39,13 +39,13 @@ class DynamoTagsRetrieverTest extends ApiTestCase
         $acme = new OrganizationId(self::newIdentity());
         $globex = new OrganizationId(self::newIdentity());
         self::service(FactRecorder::class)->record(new OrganizationFact($this->account, $acme, 1, true, [], new Locality(self::ILLKIRCH, 'FR')));
-        $this->tag(Holder::organization($acme), '#ESN', '#PHP');
+        $this->tag(Holder::organization($acme), '#IT_SERVICES_FIRM', '#PHP');
 
         $sources = self::service(TagsRetriever::class)->sourcesOfOrganizations($this->account, [$globex, $acme]);
 
         $this->assertEquals([
             new OrganizationTagSources($globex->value, [], null),
-            new OrganizationTagSources($acme->value, ['#ESN', '#PHP'], ['municipalityCode' => self::ILLKIRCH, 'country' => 'FR']),
+            new OrganizationTagSources($acme->value, ['#IT_SERVICES_FIRM', '#PHP'], ['municipalityCode' => self::ILLKIRCH, 'country' => 'FR']),
         ], $sources);
     }
 

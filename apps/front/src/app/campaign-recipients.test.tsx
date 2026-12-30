@@ -49,8 +49,8 @@ const draft: Campaign = {
   id: CAMPAIGN,
   name: 'Relance ESN',
   channel: 'email',
-  tags: ['#ESN'],
-  targetedTags: ['#ESN', '#EMAIL'],
+  tags: ['#IT_SERVICES_FIRM'],
+  targetedTags: ['#IT_SERVICES_FIRM', '#EMAIL'],
   message: 'Bonjour {firstName}',
   subject: null,
   messageMode: 'asIs',
@@ -68,7 +68,7 @@ const draft: Campaign = {
     revise: { href: `/api/campaigns/${CAMPAIGN}`, method: 'PATCH' },
     discard: { href: `/api/campaigns/${CAMPAIGN}`, method: 'DELETE' },
     freeze: { href: `/api/campaigns/${CAMPAIGN}/freeze`, method: 'POST' },
-    target: { href: '/api/tagged-contacts?tags=ESN,EMAIL', method: 'GET' },
+    target: { href: '/api/tagged-contacts?tags=IT_SERVICES_FIRM,EMAIL', method: 'GET' },
   },
 }
 
@@ -112,7 +112,7 @@ const aContact = (id: string, firstName: string, lastName: string): TargetedCont
   organizations: [
     { id: ACME, name: 'ACME', _links: { self: { href: `/api/organizations/${ACME}`, method: 'GET' } } },
   ],
-  tags: { own: ['#ESN'], inherited: [], automatic: ['#EMAIL'], toAttach: false },
+  tags: { own: ['#IT_SERVICES_FIRM'], inherited: [], automatic: ['#EMAIL'], toAttach: false },
   _links: { self: { href: `/api/contacts/${id}`, method: 'GET' } },
 })
 
@@ -135,7 +135,7 @@ const recipients: RecipientList = {
 
 const suggested: SuggestedTags = {
   families: [
-    { family: 'organizationType', tags: ['#ESN', '#EDITEUR'] },
+    { family: 'organizationType', tags: ['#IT_SERVICES_FIRM', '#SOFTWARE_VENDOR'] },
     { family: 'relationship', tags: [] },
     { family: 'technology', tags: [] },
   ],
@@ -450,7 +450,9 @@ describe('the recipients of a campaign', () => {
     expect(within(list).getByText('Ada Lovelace')).toBeInTheDocument()
     expect(within(list).queryByText('À traiter')).not.toBeInTheDocument()
     expect(screen.getByText('2 destinataires')).toBeInTheDocument()
-    expect(within(screen.getByRole('list', { name: 'Tags ciblés' })).getByText('#ESN')).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('list', { name: 'Tags ciblés' })).getByText('#IT_SERVICES_FIRM'),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Filtrer par tag' })).not.toBeInTheDocument()
     expect(screen.getByLabelText('Canal')).toBeDisabled()
     expect(screen.queryByRole('button', { name: 'Figer la liste' })).not.toBeInTheDocument()
@@ -480,7 +482,7 @@ describe('the recipients of a campaign', () => {
         body: {
           name: 'Relance ESN',
           channel: 'email',
-          tags: ['#ESN'],
+          tags: ['#IT_SERVICES_FIRM'],
           message: 'Bonjour {firstName}',
           subject: 'Une question',
           messageMode: 'asIs',
@@ -542,7 +544,7 @@ describe('the recipients of a campaign', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Ajouter' }))
     const dialog = await screen.findByRole('dialog', { name: 'Ajouter des destinataires' })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Filtrer par tag' }))
-    await userEvent.click(await screen.findByRole('option', { name: '#EDITEUR' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#SOFTWARE_VENDOR' }))
 
     expect(await within(dialog).findByText('1 contact sera ajouté')).toBeInTheDocument()
     const alanLine = within(dialog).getByText('Alan Turing').closest('li')
@@ -551,7 +553,7 @@ describe('the recipients of a campaign', () => {
     expect(within(dialog).queryByText('Ada Lovelace')).not.toBeInTheDocument()
     expect(within(dialog).queryByText(/à rattacher/)).not.toBeInTheDocument()
     expect(calls).toContainEqual(
-      expect.objectContaining({ pathname: '/api/tagged-contacts', search: '?tags=EDITEUR%2CEMAIL' }),
+      expect.objectContaining({ pathname: '/api/tagged-contacts', search: '?tags=SOFTWARE_VENDOR%2CEMAIL' }),
     )
     await userEvent.click(within(dialog).getByRole('button', { name: 'Ajouter 1 contact' }))
 
@@ -560,7 +562,7 @@ describe('the recipients of a campaign', () => {
         expect.objectContaining({
           method: 'POST',
           pathname: `/api/campaigns/${CAMPAIGN}/recipients/by-tags`,
-          body: { tags: ['#EDITEUR'] },
+          body: { tags: ['#SOFTWARE_VENDOR'] },
         }),
       ),
     )
@@ -583,7 +585,7 @@ describe('the recipients of a campaign', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Ajouter' }))
     const dialog = await screen.findByRole('dialog', { name: 'Ajouter des destinataires' })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Filtrer par tag' }))
-    await userEvent.click(await screen.findByRole('option', { name: '#EDITEUR' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#SOFTWARE_VENDOR' }))
 
     expect(await within(dialog).findByText('1 contact sera ajouté')).toBeInTheDocument()
     expect(within(dialog).getByText('1 contact à rattacher est écarté')).toBeInTheDocument()
@@ -605,7 +607,7 @@ describe('the recipients of a campaign', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Ajouter' }))
     const dialog = await screen.findByRole('dialog', { name: 'Ajouter des destinataires' })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Filtrer par tag' }))
-    await userEvent.click(await screen.findByRole('option', { name: '#EDITEUR' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#SOFTWARE_VENDOR' }))
 
     expect(
       await within(dialog).findByText('Aucun nouveau contact ne porte tous ces tags.'),
@@ -622,14 +624,16 @@ describe('the recipients of a campaign', () => {
     theApiAnswers(frozen, {
       ...twoContacts,
       found: 30,
-      _links: { next: { href: `/api/tagged-contacts?tags=EDITEUR,EMAIL&after=${ALAN}`, method: 'GET' } },
+      _links: {
+        next: { href: `/api/tagged-contacts?tags=SOFTWARE_VENDOR,EMAIL&after=${ALAN}`, method: 'GET' },
+      },
     })
     await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
 
     await userEvent.click(await screen.findByRole('button', { name: 'Ajouter' }))
     const dialog = await screen.findByRole('dialog', { name: 'Ajouter des destinataires' })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Filtrer par tag' }))
-    await userEvent.click(await screen.findByRole('option', { name: '#EDITEUR' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#SOFTWARE_VENDOR' }))
 
     expect(await within(dialog).findByText('Au plus 29 contacts seront ajoutés')).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'Ajouter ces contacts' })).toBeInTheDocument()

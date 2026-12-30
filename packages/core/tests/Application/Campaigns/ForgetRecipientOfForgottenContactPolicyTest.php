@@ -84,9 +84,9 @@ class ForgetRecipientOfForgottenContactPolicyTest extends TestCase
         $campaign = Campaign::prepare(
             new Gesture(new AccountId(self::ACCOUNT), new MemberId(self::MEMBER), $at),
             new CampaignId($id),
-            new CampaignBrief(CampaignName::of('Relance '.$id), Targeting::by(Channel::Email, ['#ESN']), MessageTemplate::of('Bonjour {firstName}', 'Une question', Channel::Email)),
+            new CampaignBrief(CampaignName::of('Relance '.$id), Targeting::by(Channel::Email, ['#IT_SERVICES_FIRM']), MessageTemplate::of('Bonjour {firstName}', 'Une question', Channel::Email)),
         );
-        $reachedByEmail = ContactTags::of([Tag::written('#ESN')], [self::THEIR_ORGANIZATION => []], new Reach(true, false, false, false), []);
+        $reachedByEmail = ContactTags::of([Tag::written('#IT_SERVICES_FIRM')], [self::THEIR_ORGANIZATION => []], new Reach(true, false, false, false), []);
         $campaign->freeze(array_fill_keys($recipients, $reachedByEmail), new MemberId(self::MEMBER), $at);
 
         new InMemoryCampaignRepository($this->database)->save($campaign);

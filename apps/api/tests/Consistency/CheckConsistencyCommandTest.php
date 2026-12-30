@@ -475,7 +475,7 @@ class CheckConsistencyCommandTest extends ApiTestCase
     private function frozenCampaignItem(string $id, string $contact): array
     {
         return ['PK' => 'ACCOUNT#'.DemoData::SOLEAN_IT, 'SK' => 'CAMPAIGN#'.$id, 'campaign' => [
-            'id' => $id, 'accountId' => DemoData::SOLEAN_IT, 'createdBy' => self::newIdentity(), 'name' => 'Relance', 'channel' => 'email', 'tags' => ['ESN'],
+            'id' => $id, 'accountId' => DemoData::SOLEAN_IT, 'createdBy' => self::newIdentity(), 'name' => 'Relance', 'channel' => 'email', 'tags' => ['IT_SERVICES_FIRM'],
             'message' => 'Bonjour', 'subject' => null, 'status' => 'frozen', 'recipients' => [['contactId' => $contact, 'status' => 'pending']],
             'createdAt' => '2026-10-14T09:00:00.000000Z', 'modifiedAt' => '2026-10-14T09:00:00.000000Z',
         ]];
@@ -500,7 +500,7 @@ class CheckConsistencyCommandTest extends ApiTestCase
      */
     private function taggingItem(string $kind, string $id): array
     {
-        return ['PK' => 'ACCOUNT#'.DemoData::SOLEAN_IT, 'SK' => 'TAGGING#'.$kind.'#'.$id, 'tagging' => ['accountId' => DemoData::SOLEAN_IT, 'holder' => $kind, 'holderId' => $id, 'tags' => ['ESN'], 'createdAt' => '2026-10-14T09:00:00.000000Z', 'modifiedAt' => '2026-10-14T09:00:00.000000Z']];
+        return ['PK' => 'ACCOUNT#'.DemoData::SOLEAN_IT, 'SK' => 'TAGGING#'.$kind.'#'.$id, 'tagging' => ['accountId' => DemoData::SOLEAN_IT, 'holder' => $kind, 'holderId' => $id, 'tags' => ['IT_SERVICES_FIRM'], 'createdAt' => '2026-10-14T09:00:00.000000Z', 'modifiedAt' => '2026-10-14T09:00:00.000000Z']];
     }
 
     /**

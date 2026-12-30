@@ -22,13 +22,13 @@ class TagTest extends TestCase
      */
     public static function typed(): iterable
     {
-        yield 'with its mark' => ['#ESN', '#ESN'];
-        yield 'without its mark, in lower case' => ['esn', '#ESN'];
-        yield 'its accents removed' => ['Éditeur', '#EDITEUR'];
+        yield 'with its mark' => ['#IT_SERVICES_FIRM', '#IT_SERVICES_FIRM'];
+        yield 'without its mark, in lower case' => ['it_services_firm', '#IT_SERVICES_FIRM'];
+        yield 'its accents removed' => ['Café', '#CAFE'];
         yield 'spaces and hyphens an underscore' => ['cabinet de recrutement', '#CABINET_DE_RECRUTEMENT'];
         yield 'a run of separators one underscore' => ['Salon - 2026', '#SALON_2026'];
         yield 'separators at its ends dropped' => ['  #-php- ', '#PHP'];
-        yield 'its underscores kept' => ['#ANCIEN_COLLEGUE', '#ANCIEN_COLLEGUE'];
+        yield 'its underscores kept' => ['#FORMER_COLLEAGUE', '#FORMER_COLLEAGUE'];
         yield 'thirty characters' => [str_repeat('A', 30), '#'.str_repeat('A', 30)];
     }
 
@@ -66,7 +66,7 @@ class TagTest extends TestCase
         yield 'a department of Corsica' => ['#2B', true];
         yield 'a department overseas' => ['#974', true];
         yield 'a region' => ['#PROVENCE_ALPES_COTE_D_AZUR', true];
-        yield 'a predefined tag' => ['#ESN', false];
+        yield 'a predefined tag' => ['#IT_SERVICES_FIRM', false];
         yield 'a year' => ['#2026', false];
         yield 'a tag beginning like a channel' => ['#EMAILING', false];
     }

@@ -7,7 +7,7 @@ Fonctionnalité: Le lien entre une campagne et ses échanges
 
   Contexte:
     Soit l'organisation "SOLEAN IT" qui utilise Prospecter
-    Et l'organisation "ACME" appartient à "SOLEAN IT", taguée "#ESN"
+    Et l'organisation "ACME" appartient à "SOLEAN IT", taguée "#IT_SERVICES_FIRM"
     Et le contact "Ada Lovelace" de "ACME" a l'adresse e-mail "ada@acme.test"
     Et le contact "Alan Turing" de "ACME" a l'adresse e-mail "alan@acme.test"
     Et je suis connecté en tant que prospecteur de "SOLEAN IT"

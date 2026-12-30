@@ -235,7 +235,7 @@ final class TagContext implements Context
     }
 
     /**
-     * @return list<string> the tags in `"#ESN" et "#APPORTEUR"`
+     * @return list<string> the tags in `"#IT_SERVICES_FIRM" et "#REFERRAL_PARTNER"`
      */
     private static function listed(string $tags): array
     {

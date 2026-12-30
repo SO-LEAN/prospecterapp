@@ -7,7 +7,7 @@ Fonctionnalité: Préparer une campagne
 
   Contexte:
     Soit l'organisation "SOLEAN IT" qui utilise Prospecter
-    Et l'organisation "ACME" appartient à "SOLEAN IT", taguée "#ESN"
+    Et l'organisation "ACME" appartient à "SOLEAN IT", taguée "#IT_SERVICES_FIRM"
     Et le contact "Ada Lovelace" de "ACME" a l'adresse e-mail "ada@acme.test"
     Et le contact "Grace Hopper" de "ACME"
     Et je suis connecté en tant que prospecteur de "SOLEAN IT"
@@ -16,7 +16,7 @@ Fonctionnalité: Préparer une campagne
   Scénario: Je prépare une campagne en brouillon
     Quand je prépare la campagne "Relance ESN" :
       | canal   | E-mail                                |
-      | tags    | #ESN                                  |
+      | tags    | #IT_SERVICES_FIRM                                  |
       | message | Bonjour {firstName}, je suis disponible… |
     Alors la campagne "Relance ESN" est en brouillon
     Et elle cible :
@@ -24,8 +24,8 @@ Fonctionnalité: Préparer une campagne
       | Ada    | Lovelace |
 
   Scénario: Le canal exige le moyen de joindre le contact
-    Quand je prépare la campagne "Relance ESN" avec le canal "E-mail" et les tags "#ESN"
-    Alors ses tags sont "#ESN #EMAIL"
+    Quand je prépare la campagne "Relance ESN" avec le canal "E-mail" et les tags "#IT_SERVICES_FIRM"
+    Alors ses tags sont "#IT_SERVICES_FIRM #EMAIL"
     Et "Grace Hopper", sans e-mail, n'est pas ciblée
 
   Plan du scénario: Chaque canal a son tag
@@ -40,25 +40,25 @@ Fonctionnalité: Préparer une campagne
       | LinkedIn | #LINKEDIN |
 
   Scénario: Le tag du canal choisi aussi n'est compté qu'une fois
-    Quand je prépare la campagne "Relance ESN" avec le canal "E-mail" et les tags "#ESN #EMAIL"
-    Alors ses tags sont "#ESN #EMAIL"
+    Quand je prépare la campagne "Relance ESN" avec le canal "E-mail" et les tags "#IT_SERVICES_FIRM #EMAIL"
+    Alors ses tags sont "#IT_SERVICES_FIRM #EMAIL"
 
   Scénario: Le tag du canal compte parmi les 5 tags de la cible
-    Quand je prépare la campagne "Relance ESN" avec le canal "E-mail" et les tags "#ESN #PHP #SYMFONY #DECIDEUR #CLIENT"
+    Quand je prépare la campagne "Relance ESN" avec le canal "E-mail" et les tags "#IT_SERVICES_FIRM #PHP #SYMFONY #DECISION_MAKER #CLIENT"
     Alors c'est refusé : "Choose from 1 to 5 tags"
 
   Scénario: En brouillon, la cible suit les tags des contacts
-    Soit la campagne "Relance ESN" en brouillon cible les tags "#ESN"
+    Soit la campagne "Relance ESN" en brouillon cible les tags "#IT_SERVICES_FIRM"
     Quand "Grace Hopper" reçoit l'adresse e-mail "grace@acme.test"
     Alors la campagne "Relance ESN" cible "Ada Lovelace" et "Grace Hopper"
 
   Scénario: En brouillon, je modifie tout
     Soit la campagne "Relance ESN" en brouillon
-    Quand je change ses tags en "#ESN #STRASBOURG", son canal en "LinkedIn" et son message
+    Quand je change ses tags en "#IT_SERVICES_FIRM #STRASBOURG", son canal en "LinkedIn" et son message
     Alors la campagne "Relance ESN" est enregistrée ainsi
 
   Scénario: Le message pour une IA est tel quel, par défaut
-    Quand je prépare la campagne "Relance ESN" avec le canal "E-mail" et les tags "#ESN"
+    Quand je prépare la campagne "Relance ESN" avec le canal "E-mail" et les tags "#IT_SERVICES_FIRM"
     Alors son message pour une IA est "tel quel"
 
   Scénario: Je choisis que le message pour une IA soit adapté à chaque personne
@@ -66,7 +66,7 @@ Fonctionnalité: Préparer une campagne
     Alors son message pour une IA est "adapté"
 
   Scénario: Le message pour une IA change tant que la campagne n'est pas démarrée
-    Soit la campagne "Relance ESN" en brouillon cible les tags "#ESN"
+    Soit la campagne "Relance ESN" en brouillon cible les tags "#IT_SERVICES_FIRM"
     Et la campagne "Relance ESN" est figée
     Quand je change son message pour une IA en "adapté"
     Alors son message pour une IA est "adapté"
@@ -133,7 +133,7 @@ Fonctionnalité: Préparer une campagne
     Alors c'est refusé : "A campaign needs a name"
     Quand je prépare la campagne "Relance ESN" sans tag
     Alors c'est refusé : "Choose from 1 to 5 tags"
-    Quand je prépare la campagne "Relance ESN" avec le canal "Fax" et les tags "#ESN"
+    Quand je prépare la campagne "Relance ESN" avec le canal "Fax" et les tags "#IT_SERVICES_FIRM"
     Alors c'est refusé : "A campaign's channel must be e-mail, call, SMS or LinkedIn"
 
   Scénario: Le nom fait 100 caractères au plus
@@ -163,8 +163,8 @@ Fonctionnalité: Préparer une campagne
     Alors un message type peut porter les variables "{title}, {firstName}, {lastName}, {organization}, {jobTitle}"
 
   Scénario: Chaque campagne listée dit les contacts qu'elle cible et ceux déjà contactés, aucun en brouillon
-    Soit la campagne "Relance ESN" en brouillon cible les tags "#ESN"
-    Et la campagne "Appels ESN" en brouillon cible les tags "#ESN" par "Appel"
+    Soit la campagne "Relance ESN" en brouillon cible les tags "#IT_SERVICES_FIRM"
+    Et la campagne "Appels ESN" en brouillon cible les tags "#IT_SERVICES_FIRM" par "Appel"
     Quand je liste les campagnes
     Alors les campagnes listées sont :
       | nom         | canal  | statut    | contactés | ciblés |
@@ -173,16 +173,16 @@ Fonctionnalité: Préparer une campagne
 
   Scénario: En brouillon, la cible laisse de côté les contacts à rattacher
     Soit "Margaret Hamilton" (margaret@exemple.test) a pris une visio avec moi le 20/11/2026 à 14h00
-    Et "Margaret Hamilton" est tagué "#ESN"
+    Et "Margaret Hamilton" est tagué "#IT_SERVICES_FIRM"
     Et les tags calculés ont été reconstruits
-    Et la campagne "Relance ESN" en brouillon cible les tags "#ESN"
+    Et la campagne "Relance ESN" en brouillon cible les tags "#IT_SERVICES_FIRM"
     Quand je liste les campagnes
     Alors les campagnes listées sont :
       | nom         | canal  | statut    | contactés | ciblés |
       | Relance ESN | E-mail | brouillon | 0         | 1      |
 
   Scénario: La fiche d'une campagne en brouillon compte les contacts qu'elle cible
-    Soit la campagne "Relance ESN" en brouillon cible les tags "#ESN"
+    Soit la campagne "Relance ESN" en brouillon cible les tags "#IT_SERVICES_FIRM"
     Quand je consulte la campagne "Relance ESN"
     Alors sa fiche compte 1 contact ciblé
 

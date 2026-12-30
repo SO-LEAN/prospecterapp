@@ -19,8 +19,8 @@ describe('the input of a campaign', () => {
 
 describe('the tags a campaign targets while it is typed', () => {
   it('are those chosen and the tag of its channel, once each', () => {
-    expect(targetedTagsOf(['#ESN'], 'linkedIn')).toEqual(['#ESN', '#LINKEDIN'])
-    expect(targetedTagsOf(['#ESN', '#PHONE'], 'call')).toEqual(['#ESN', '#PHONE'])
+    expect(targetedTagsOf(['#IT_SERVICES_FIRM'], 'linkedIn')).toEqual(['#IT_SERVICES_FIRM', '#LINKEDIN'])
+    expect(targetedTagsOf(['#IT_SERVICES_FIRM', '#PHONE'], 'call')).toEqual(['#IT_SERVICES_FIRM', '#PHONE'])
     expect(targetedTagsOf([], 'sms')).toEqual(['#SMS'])
     expect(targetedTagsOf([], 'email')).toEqual(['#EMAIL'])
   })

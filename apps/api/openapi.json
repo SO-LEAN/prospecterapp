@@ -2826,11 +2826,11 @@
                         "schema": {
                             "description": "The chosen tags, 1 to 5. Give their names without their mark, separated by commas",
                             "type": "string",
-                            "example": "ESN,67",
+                            "example": "IT_SERVICES_FIRM,67",
                             "default": "",
                             "maxLength": 200
                         },
-                        "example": "ESN,67"
+                        "example": "IT_SERVICES_FIRM,67"
                     },
                     {
                         "name": "after",
@@ -4646,11 +4646,11 @@
                         "schema": {
                             "description": "The chosen tags, 1 to 5. Give their names without their mark, separated by commas",
                             "type": "string",
-                            "example": "ESN,EMAIL",
+                            "example": "IT_SERVICES_FIRM,EMAIL",
                             "default": "",
                             "maxLength": 200
                         },
-                        "example": "ESN,EMAIL"
+                        "example": "IT_SERVICES_FIRM,EMAIL"
                     },
                     {
                         "name": "after",
@@ -12258,7 +12258,7 @@
                     "tags": {
                         "description": "The chosen tags, 1 to 5. Give their names without their mark, separated by commas",
                         "type": "string",
-                        "example": "ESN,67",
+                        "example": "IT_SERVICES_FIRM,67",
                         "default": "",
                         "maxLength": 200
                     },
@@ -12520,7 +12520,7 @@
                     "tags": {
                         "description": "The chosen tags, 1 to 5. Give their names without their mark, separated by commas",
                         "type": "string",
-                        "example": "ESN,EMAIL",
+                        "example": "IT_SERVICES_FIRM,EMAIL",
                         "default": "",
                         "maxLength": 200
                     },
@@ -13052,7 +13052,7 @@
                             "type": "string"
                         },
                         "example": [
-                            "#ESN",
+                            "#IT_SERVICES_FIRM",
                             "Caf\u00e9 owners"
                         ],
                         "default": [],
@@ -16210,7 +16210,7 @@
                     "name": {
                         "description": "Written with its `#`",
                         "type": "string",
-                        "example": "#ESN"
+                        "example": "#IT_SERVICES_FIRM"
                     },
                     "from": {
                         "description": "The organizations it comes from, sorted by id",
@@ -16240,7 +16240,7 @@
                         "type": "array",
                         "items": {
                             "type": "string",
-                            "example": "#DECIDEUR"
+                            "example": "#DECISION_MAKER"
                         }
                     },
                     "inherited": {
@@ -18142,7 +18142,7 @@
                     "name": {
                         "description": "Written with its `#`",
                         "type": "string",
-                        "example": "#ESN"
+                        "example": "#IT_SERVICES_FIRM"
                     },
                     "_links": {
                         "$ref": "#/components/schemas/TagLinksResource"
@@ -18249,8 +18249,8 @@
                             "type": "string"
                         },
                         "example": [
-                            "#APPORTEUR",
-                            "#ESN"
+                            "#REFERRAL_PARTNER",
+                            "#IT_SERVICES_FIRM"
                         ]
                     }
                 },

@@ -43,7 +43,7 @@ final class GeographicTagsTest extends TestCase
         yield 'a region' => ['ILE_DE_FRANCE', true];
         yield 'a department' => ['2B', true];
         yield 'a small area' => ['WISSEMBOURG', false];
-        yield 'a tag of the account' => ['ESN', false];
+        yield 'a tag of the account' => ['IT_SERVICES_FIRM', false];
     }
 
     #[DataProvider('names')]

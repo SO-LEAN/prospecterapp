@@ -7,7 +7,7 @@ Fonctionnalité: Mener une campagne avec une IA
 
   Contexte:
     Soit l'organisation "SOLEAN IT" qui utilise Prospecter
-    Et l'organisation "ACME" appartient à "SOLEAN IT", taguée "#ESN"
+    Et l'organisation "ACME" appartient à "SOLEAN IT", taguée "#IT_SERVICES_FIRM"
     Et le contact "Ada Lovelace" de "ACME" a l'adresse e-mail "ada@acme.test"
     Et le contact "Grace Hopper" de "ACME" a l'adresse e-mail "grace@acme.test"
     Et je suis connecté en tant que prospecteur de "SOLEAN IT"

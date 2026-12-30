@@ -14,26 +14,26 @@ Fonctionnalité: Un contact porte les tags de ses organisations et ceux de ses c
     Et les tags calculés ont été reconstruits
 
   Scénario: Un contact porte les tags de son organisation
-    Quand je tague "ACME" avec "#ESN"
-    Alors "Ada Lovelace" porte "#ESN", hérité de "ACME"
+    Quand je tague "ACME" avec "#IT_SERVICES_FIRM"
+    Alors "Ada Lovelace" porte "#IT_SERVICES_FIRM", hérité de "ACME"
 
   Scénario: Retirer le tag de l'organisation le retire de ses contacts
-    Soit "ACME" est tagué "#ESN"
-    Quand je retire le tag "#ESN" de "ACME"
-    Alors "Ada Lovelace" ne porte plus "#ESN"
+    Soit "ACME" est tagué "#IT_SERVICES_FIRM"
+    Quand je retire le tag "#IT_SERVICES_FIRM" de "ACME"
+    Alors "Ada Lovelace" ne porte plus "#IT_SERVICES_FIRM"
 
   Scénario: Un contact rattaché à une organisation prend ses tags, retiré il les perd
-    Soit "Globex" est tagué "#EDITEUR"
+    Soit "Globex" est tagué "#SOFTWARE_VENDOR"
     Quand je rattache le contact "Ada Lovelace" à "Globex"
-    Alors "Ada Lovelace" porte "#EDITEUR", hérité de "Globex"
+    Alors "Ada Lovelace" porte "#SOFTWARE_VENDOR", hérité de "Globex"
     Quand je retire le contact "Ada Lovelace" de "Globex"
-    Alors "Ada Lovelace" ne porte plus "#EDITEUR"
+    Alors "Ada Lovelace" ne porte plus "#SOFTWARE_VENDOR"
 
   Scénario: Un tag hérité de deux organisations les nomme toutes deux
-    Soit "ACME" est tagué "#ESN"
-    Et "Globex" est tagué "#ESN"
+    Soit "ACME" est tagué "#IT_SERVICES_FIRM"
+    Et "Globex" est tagué "#IT_SERVICES_FIRM"
     Quand je rattache le contact "Ada Lovelace" à "Globex"
-    Alors "Ada Lovelace" porte "#ESN", hérité de "ACME" et "Globex"
+    Alors "Ada Lovelace" porte "#IT_SERVICES_FIRM", hérité de "ACME" et "Globex"
 
   Scénario: Un tag porté par le contact lui-même reste quand l'organisation le perd
     Soit "ACME" est tagué "#PHP"
@@ -66,12 +66,12 @@ Fonctionnalité: Un contact porte les tags de ses organisations et ceux de ses c
     Alors "Ada Lovelace" ne porte plus "#EMAIL"
 
   Scénario: Les tags se reconstruisent depuis l'état des contextes
-    Soit "ACME" est tagué "#ESN"
+    Soit "ACME" est tagué "#IT_SERVICES_FIRM"
     Et je change les coordonnées de "Ada Lovelace" :
       | e-mail | ada@acme.test |
     Et les tags calculés de "SOLEAN IT" ont été perdus
     Quand les tags calculés sont reconstruits
-    Alors "Ada Lovelace" porte "#ESN", hérité de "ACME"
+    Alors "Ada Lovelace" porte "#IT_SERVICES_FIRM", hérité de "ACME"
     Et les tags automatiques de "Ada Lovelace" sont "#EMAIL"
 
   Scénario: Les tags d'un contact d'un autre compte sont introuvables
@@ -82,9 +82,9 @@ Fonctionnalité: Un contact porte les tags de ses organisations et ceux de ses c
     Alors c'est introuvable
 
   Scénario: Sans le droit aux données personnelles, je vois les tags de mes contacts
-    Soit "ACME" est tagué "#ESN"
+    Soit "ACME" est tagué "#IT_SERVICES_FIRM"
     Et je change les coordonnées de "Ada Lovelace" :
       | e-mail | ada@acme.test |
     Et je suis connecté en tant que prospecteur de "SOLEAN IT" sans le droit aux données personnelles
-    Alors "Ada Lovelace" porte "#ESN", hérité de "ACME"
+    Alors "Ada Lovelace" porte "#IT_SERVICES_FIRM", hérité de "ACME"
     Et les tags automatiques de "Ada Lovelace" sont "#EMAIL"

@@ -45,7 +45,7 @@ const located = (index: number, name: string): OrganizationInList => ({
   possibleDuplicates: [],
   contacts: 0,
   contactsFound: [],
-  tags: { own: ['#ESN'], automatic: [] },
+  tags: { own: ['#IT_SERVICES_FIRM'], automatic: [] },
 })
 
 /** Where my account stands with an organization: its status, and an e-mail sent as its last exchange once contacted. */
@@ -70,7 +70,7 @@ const acme = followedUp(located(2, 'ACME'), 'contacted')
 const globex = located(3, 'Globex')
 
 const suggested: SuggestedTags = {
-  families: [{ family: 'organizationType', tags: ['#APPORTEUR', '#ESN'] }],
+  families: [{ family: 'organizationType', tags: ['#REFERRAL_PARTNER', '#IT_SERVICES_FIRM'] }],
   own: ['#SALON_2026'],
   automatic: ['#EMAIL', '#PHONE', '#SMS', '#LINKEDIN', '#67', '#GRAND_EST'],
   geographic: ['#67', '#GRAND_EST'],
@@ -79,8 +79,8 @@ const suggested: SuggestedTags = {
 
 /** Who carries which tags. The API returns the organizations that carry every requested tag, newest first, with their count. */
 const TAGGED: Record<string, OrganizationInList[]> = {
-  ESN: [acme, safran],
-  'ESN,67': [acme],
+  IT_SERVICES_FIRM: [acme, safran],
+  'IT_SERVICES_FIRM,67': [acme],
   '67': [acme],
   SALON_2026: [acme],
 }
@@ -190,7 +190,7 @@ function theApiFindsTaggedInSlices(tags: string, found: OrganizationInList[]) {
 
 const SLICE = 20
 
-/** As many located organizations carrying #ESN, the newest first. */
+/** As many located organizations carrying #IT_SERVICES_FIRM, the newest first. */
 const taggedOrganizations = (count: number) =>
   Array.from({ length: count }, (_, index) => located(count - index, `Organisation ${count - index}`))
 
@@ -205,18 +205,20 @@ describe('my organizations by their tags', () => {
   it('lists the organizations carrying the tags of the url, and says how many there are', async () => {
     const tagsAsked = theApiAnswers()
 
-    await renderTheSpaAt('/organizations?tags=ESN')
+    await renderTheSpaAt('/organizations?tags=IT_SERVICES_FIRM')
 
     expect(await screen.findByText('2 organisations trouvées')).toBeInTheDocument()
     expect(namesListed()).toEqual(['ACME', 'Safran SA'])
-    expect(within(screen.getByRole('list', { name: 'Tags choisis' })).getByText('#ESN')).toBeInTheDocument()
-    expect(tagsAsked).toContain('ESN')
+    expect(
+      within(screen.getByRole('list', { name: 'Tags choisis' })).getByText('#IT_SERVICES_FIRM'),
+    ).toBeInTheDocument()
+    expect(tagsAsked).toContain('IT_SERVICES_FIRM')
   })
 
   it('shows where my account stands with each organization carrying the tags', async () => {
     theApiAnswers()
 
-    await renderTheSpaAt('/organizations?tags=ESN')
+    await renderTheSpaAt('/organizations?tags=IT_SERVICES_FIRM')
 
     const acmeRow = (await screen.findByRole('link', { name: 'ACME' })).closest('tr')
     expect(acmeRow).toHaveTextContent(/Contactée.*8 nov\..*Aucune prochaine étape/)
@@ -224,7 +226,7 @@ describe('my organizations by their tags', () => {
 
   it('keeps only the organizations carrying the tags with the status chosen, and counts them', async () => {
     const tagsAsked = theApiAnswers()
-    const router = await renderTheSpaAt('/organizations?tags=ESN')
+    const router = await renderTheSpaAt('/organizations?tags=IT_SERVICES_FIRM')
     await screen.findByText('2 organisations trouvées')
 
     await userEvent.click(
@@ -233,14 +235,14 @@ describe('my organizations by their tags', () => {
 
     expect(await screen.findByText('1 organisation trouvée')).toBeInTheDocument()
     expect(namesListed()).toEqual(['ACME'])
-    expect(router.state.location.search).toMatchObject({ tags: 'ESN', status: 'contacted' })
-    expect(tagsAsked).toContain('ESN&status=contacted')
+    expect(router.state.location.search).toMatchObject({ tags: 'IT_SERVICES_FIRM', status: 'contacted' })
+    expect(tagsAsked).toContain('IT_SERVICES_FIRM&status=contacted')
   })
 
   it('keeps the order and the filters chosen as a tag is added', async () => {
     const tagsAsked = theApiAnswers()
     const router = await renderTheSpaAt(
-      '/organizations?tags=ESN&status=contacted&order=lastExchangeAscending&withoutNextStep=true&temperature=none',
+      '/organizations?tags=IT_SERVICES_FIRM&status=contacted&order=lastExchangeAscending&withoutNextStep=true&temperature=none',
     )
     await screen.findByText('1 organisation trouvée')
 
@@ -249,20 +251,20 @@ describe('my organizations by their tags', () => {
 
     await waitFor(() =>
       expect(router.state.location.search).toMatchObject({
-        tags: 'ESN,67',
+        tags: 'IT_SERVICES_FIRM,67',
         status: 'contacted',
         order: 'lastExchangeAscending',
         withoutNextStep: true,
         temperature: 'none',
       }),
     )
-    expect(tagsAsked).toContain('ESN,67&status=contacted')
+    expect(tagsAsked).toContain('IT_SERVICES_FIRM,67&status=contacted')
   })
 
   it('offers to start prospecting while tags are chosen, as the tagged list links it', async () => {
     theApiAnswers()
 
-    await renderTheSpaAt('/organizations?tags=ESN')
+    await renderTheSpaAt('/organizations?tags=IT_SERVICES_FIRM')
 
     expect(await screen.findByRole('link', { name: 'Nouvelle organisation' })).toHaveAttribute(
       'href',
@@ -272,7 +274,7 @@ describe('my organizations by their tags', () => {
 
   it('narrows the list to the organizations carrying every tag added, the automatic ones proposed after the others', async () => {
     const tagsAsked = theApiAnswers()
-    const router = await renderTheSpaAt('/organizations?tags=ESN')
+    const router = await renderTheSpaAt('/organizations?tags=IT_SERVICES_FIRM')
     await screen.findByText('2 organisations trouvées')
 
     await userEvent.click(screen.getByRole('button', { name: 'Filtrer par tag' }))
@@ -286,8 +288,8 @@ describe('my organizations by their tags', () => {
 
     expect(await screen.findByText('1 organisation trouvée')).toBeInTheDocument()
     expect(namesListed()).toEqual(['ACME'])
-    expect(router.state.location.search.tags).toBe('ESN,67')
-    expect(tagsAsked).toContain('ESN,67')
+    expect(router.state.location.search.tags).toBe('IT_SERVICES_FIRM,67')
+    expect(tagsAsked).toContain('IT_SERVICES_FIRM,67')
   })
 
   it('places the organizations carrying the chosen tags on the map, the tags and the view kept in the url', async () => {
@@ -304,7 +306,7 @@ describe('my organizations by their tags', () => {
   it('places them again on the map once the page is loaded from its url', async () => {
     theApiAnswers()
 
-    await renderTheSpaAt('/organizations?tags=ESN&view=map')
+    await renderTheSpaAt('/organizations?tags=IT_SERVICES_FIRM&view=map')
 
     await waitFor(async () => expect(await theMap()).toHaveTextContent('ACMESafran SA'))
     expect(
@@ -313,16 +315,16 @@ describe('my organizations by their tags', () => {
   })
 
   it('places every organization carrying the chosen tags on the map, without « Charger plus »', async () => {
-    theApiFindsTaggedInSlices('ESN', taggedOrganizations(45))
-    await renderTheSpaAt('/organizations?tags=ESN&view=map')
+    theApiFindsTaggedInSlices('IT_SERVICES_FIRM', taggedOrganizations(45))
+    await renderTheSpaAt('/organizations?tags=IT_SERVICES_FIRM&view=map')
 
     await waitFor(async () => expect(within(await theMap()).getAllByRole('listitem')).toHaveLength(45))
     expect(screen.queryByRole('button', { name: 'Charger plus' })).not.toBeInTheDocument()
   })
 
   it('says how many organizations carrying the chosen tags the map leaves out beyond its limit', async () => {
-    theApiFindsTaggedInSlices('ESN', taggedOrganizations(545))
-    await renderTheSpaAt('/organizations?tags=ESN&view=map')
+    theApiFindsTaggedInSlices('IT_SERVICES_FIRM', taggedOrganizations(545))
+    await renderTheSpaAt('/organizations?tags=IT_SERVICES_FIRM&view=map')
 
     expect(
       await screen.findByText(
@@ -337,7 +339,7 @@ describe('my organizations by their tags', () => {
   it('says when no organization carries every chosen tag', async () => {
     theApiAnswers()
 
-    await renderTheSpaAt('/organizations?tags=ESN,MALT')
+    await renderTheSpaAt('/organizations?tags=IT_SERVICES_FIRM,MALT')
 
     expect(await screen.findByText('Aucune organisation ne porte tous les tags choisis.')).toBeInTheDocument()
   })
@@ -345,7 +347,7 @@ describe('my organizations by their tags', () => {
   it('says the filters empty the list when they leave out every organization carrying the chosen tags', async () => {
     theApiAnswers()
 
-    await renderTheSpaAt('/organizations?tags=ESN&status=client')
+    await renderTheSpaAt('/organizations?tags=IT_SERVICES_FIRM&status=client')
 
     expect(await screen.findByRole('heading', { name: 'Aucun résultat' })).toBeInTheDocument()
     expect(screen.getByText('Aucune organisation ne correspond aux filtres choisis.')).toBeInTheDocument()
@@ -354,21 +356,21 @@ describe('my organizations by their tags', () => {
 
   it('removes the filters and keeps the chosen tags, which lists the organizations carrying them again', async () => {
     theApiAnswers()
-    const router = await renderTheSpaAt('/organizations?tags=ESN&status=client')
+    const router = await renderTheSpaAt('/organizations?tags=IT_SERVICES_FIRM&status=client')
 
     await userEvent.click(await screen.findByRole('button', { name: 'Retirer les filtres' }))
 
     await waitFor(() => expect(namesListed()).toEqual(['ACME', 'Safran SA']))
-    expect(router.state.location.search).toMatchObject({ tags: 'ESN' })
+    expect(router.state.location.search).toMatchObject({ tags: 'IT_SERVICES_FIRM' })
     expect(router.state.location.href).not.toContain('status')
   })
 
   it('widens the list as a tag is taken off, to the whole list once none is left', async () => {
     theApiAnswers()
-    const router = await renderTheSpaAt('/organizations?tags=ESN')
+    const router = await renderTheSpaAt('/organizations?tags=IT_SERVICES_FIRM')
     await screen.findByText('2 organisations trouvées')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Retirer le filtre #ESN' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Retirer le filtre #IT_SERVICES_FIRM' }))
 
     await waitFor(() => expect(namesListed()).toEqual(['Globex', 'ACME', 'Safran SA']))
     expect(screen.queryByText(/trouvées?$/)).not.toBeInTheDocument()
@@ -381,10 +383,10 @@ describe('my organizations by their tags', () => {
     await screen.findByRole('searchbox')
 
     await userEvent.click(screen.getByRole('button', { name: 'Filtrer par tag' }))
-    await userEvent.click(await screen.findByRole('option', { name: '#ESN' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#IT_SERVICES_FIRM' }))
 
     expect(await screen.findByText('2 organisations trouvées')).toBeInTheDocument()
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
-    expect(router.state.location.search).toMatchObject({ tags: 'ESN', q: '', view: 'map' })
+    expect(router.state.location.search).toMatchObject({ tags: 'IT_SERVICES_FIRM', q: '', view: 'map' })
   })
 })

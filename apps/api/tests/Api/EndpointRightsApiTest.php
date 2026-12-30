@@ -64,7 +64,7 @@ class EndpointRightsApiTest extends ApiTestCase
     private const int BEFORE_THE_INPUT = -10050;
 
     /** Path variable values that name none of the account's resources. */
-    private const array VARIABLES = ['tag' => 'ESN', 'phoneNumber' => '0612345678'];
+    private const array VARIABLES = ['tag' => 'IT_SERVICES_FIRM', 'phoneNumber' => '0612345678'];
 
     /**
      * The members' profiles: the roles a member is registered with, the roles they hold, and whether they belong to the

@@ -11,21 +11,21 @@ Fonctionnalité: Rechercher mes organisations par tags
       | Strasbourg | 67482   |
       | Toulouse   | 31555   |
     Et l'organisation "SOLEAN IT" qui utilise Prospecter
-    Et l'organisation "ACME" appartient à "SOLEAN IT", taguée "#ESN"
-    Et l'organisation "Globex" appartient à "SOLEAN IT", taguée "#EDITEUR"
-    Et l'organisation "Initech" appartient à "SOLEAN IT", taguée "#ESN"
+    Et l'organisation "ACME" appartient à "SOLEAN IT", taguée "#IT_SERVICES_FIRM"
+    Et l'organisation "Globex" appartient à "SOLEAN IT", taguée "#SOFTWARE_VENDOR"
+    Et l'organisation "Initech" appartient à "SOLEAN IT", taguée "#IT_SERVICES_FIRM"
     Et je suis connecté en tant que prospecteur de "SOLEAN IT"
     Et les tags calculés ont été reconstruits
 
   Scénario: Un seul tag, les organisations les plus récentes d'abord
-    Quand je cherche mes organisations taguées "#ESN"
+    Quand je cherche mes organisations taguées "#IT_SERVICES_FIRM"
     Alors la liste affiche :
       | nom     |
       | Initech |
       | ACME    |
 
   Scénario: Des tags choisis laissent de côté le texte cherché
-    Quand je cherche "globex" parmi mes organisations taguées "#ESN"
+    Quand je cherche "globex" parmi mes organisations taguées "#IT_SERVICES_FIRM"
     Alors la liste affiche :
       | nom     |
       | Initech |
@@ -33,7 +33,7 @@ Fonctionnalité: Rechercher mes organisations par tags
 
   Scénario: Plusieurs tags, tous portés
     Soit "ACME" est tagué "#PHP"
-    Quand je cherche mes organisations taguées "#ESN #PHP"
+    Quand je cherche mes organisations taguées "#IT_SERVICES_FIRM #PHP"
     Alors la liste affiche :
       | nom  |
       | ACME |
@@ -41,27 +41,27 @@ Fonctionnalité: Rechercher mes organisations par tags
   Scénario: Un tag géographique compte comme ceux posés à la main
     Soit "ACME" est située à Strasbourg
     Et "Initech" est située à Toulouse
-    Quand je cherche mes organisations taguées "#ESN #67"
+    Quand je cherche mes organisations taguées "#IT_SERVICES_FIRM #67"
     Alors la liste affiche :
       | nom  |
       | ACME |
 
   Scénario: Aucune organisation ne porte tous les tags
-    Quand je cherche mes organisations taguées "#ESN #EDITEUR"
+    Quand je cherche mes organisations taguées "#IT_SERVICES_FIRM #SOFTWARE_VENDOR"
     Alors 0 organisation est trouvée
 
   Scénario: Les organisations d'un autre compte ne sortent jamais
     Soit l'organisation "Concurrent" qui utilise Prospecter
-    Et l'organisation "Umbrella" appartient à "Concurrent", taguée "#ESN"
+    Et l'organisation "Umbrella" appartient à "Concurrent", taguée "#IT_SERVICES_FIRM"
     Et les tags calculés ont été reconstruits
-    Quand je cherche mes organisations taguées "#ESN"
+    Quand je cherche mes organisations taguées "#IT_SERVICES_FIRM"
     Alors la liste affiche :
       | nom     |
       | Initech |
       | ACME    |
 
   Scénario: Les organisations trouvées viennent par tranches, toutes comptées
-    Quand je cherche mes organisations taguées "#ESN" par tranches de 1
+    Quand je cherche mes organisations taguées "#IT_SERVICES_FIRM" par tranches de 1
     Alors la liste affiche :
       | nom     |
       | Initech |
@@ -76,7 +76,7 @@ Fonctionnalité: Rechercher mes organisations par tags
   Scénario: Une organisation que je ne prospecte plus n'est plus trouvée, avant même que ses tags soient oubliés
     Soit les réactions aux gestes n'ont pas encore suivi
     Quand j'arrête de prospecter "ACME"
-    Et je cherche mes organisations taguées "#ESN"
+    Et je cherche mes organisations taguées "#IT_SERVICES_FIRM"
     Alors la liste affiche :
       | nom     |
       | Initech |
@@ -85,7 +85,7 @@ Fonctionnalité: Rechercher mes organisations par tags
   Scénario: Une organisation que je ne prospecte plus ne laisse pas de tranche vide
     Soit les réactions aux gestes n'ont pas encore suivi
     Quand j'arrête de prospecter "Initech"
-    Et je cherche mes organisations taguées "#ESN" par tranches de 1
+    Et je cherche mes organisations taguées "#IT_SERVICES_FIRM" par tranches de 1
     Alors la liste affiche :
       | nom  |
       | ACME |
@@ -96,7 +96,7 @@ Fonctionnalité: Rechercher mes organisations par tags
     Soit les réactions aux gestes n'ont pas encore suivi
     Et le suivi des organisations est recalculé
     Quand j'arrête de prospecter "ACME"
-    Et je cherche mes organisations taguées "#ESN" du dernier échange le plus ancien au plus récent
+    Et je cherche mes organisations taguées "#IT_SERVICES_FIRM" du dernier échange le plus ancien au plus récent
     Alors la liste affiche :
       | nom     |
       | Initech |
@@ -108,14 +108,14 @@ Fonctionnalité: Rechercher mes organisations par tags
     Et nous sommes le 17/11/2026 à 10h00
     Et j'ai noté un message LinkedIn envoyé à "Nicolas Bonnet" le 16/11/2026 à 9h00
     Et j'ai planifié une visio avec "Nicolas Bonnet" le 29/11/2026 à 18h45
-    Quand je cherche mes organisations taguées "#ESN"
+    Quand je cherche mes organisations taguées "#IT_SERVICES_FIRM"
     Alors la liste affiche :
       | nom     | dernier échange              | prochain échange          | statut           |
       | Initech |                              |                           | Jamais contactée |
       | ACME    | LinkedIn du 16/11/2026 09:00 | Visio du 29/11/2026 18:45 | Contactée        |
 
   Scénario: Les statuts filtrent les organisations taguées, toutes comptées
-    Soit l'organisation "Umbrella" appartient à "SOLEAN IT", taguée "#ESN"
+    Soit l'organisation "Umbrella" appartient à "SOLEAN IT", taguée "#IT_SERVICES_FIRM"
     Et le contact "Nicolas Bonnet" de "ACME"
     Et le contact "Ada Lovelace" de "Globex"
     Et le suivi des organisations est recalculé
@@ -123,7 +123,7 @@ Fonctionnalité: Rechercher mes organisations par tags
     Et nous sommes le 17/11/2026 à 10h00
     Et j'ai noté un message LinkedIn envoyé à "Nicolas Bonnet" le 16/11/2026 à 9h00
     Et j'ai noté un message LinkedIn envoyé à "Ada Lovelace" le 16/11/2026 à 9h00
-    Quand je cherche mes organisations taguées "#ESN" « Contactée »
+    Quand je cherche mes organisations taguées "#IT_SERVICES_FIRM" « Contactée »
     Alors la liste affiche :
       | nom  | statut    |
       | ACME | Contactée |
@@ -133,14 +133,14 @@ Fonctionnalité: Rechercher mes organisations par tags
     Soit le suivi des organisations est recalculé
     Et nous sommes le 17/11/2026 à 10h00
     Et j'ai noté à faire pour "Initech" "Préparer la proposition" pour le 25/11/2026
-    Quand je cherche mes organisations taguées "#ESN" sans prochaine étape
+    Quand je cherche mes organisations taguées "#IT_SERVICES_FIRM" sans prochaine étape
     Alors la liste affiche :
       | nom  |
       | ACME |
     Et 1 organisation est trouvée
 
   Scénario: L'ordre du dernier échange s'applique aux organisations taguées
-    Soit l'organisation "Umbrella" appartient à "SOLEAN IT", taguée "#ESN"
+    Soit l'organisation "Umbrella" appartient à "SOLEAN IT", taguée "#IT_SERVICES_FIRM"
     Et le contact "Nicolas Bonnet" de "ACME"
     Et le contact "Ada Lovelace" de "Initech"
     Et le suivi des organisations est recalculé
@@ -148,7 +148,7 @@ Fonctionnalité: Rechercher mes organisations par tags
     Et nous sommes le 17/11/2026 à 10h00
     Et j'ai noté un message LinkedIn envoyé à "Nicolas Bonnet" le 15/11/2026 à 9h00
     Et j'ai noté un message LinkedIn envoyé à "Ada Lovelace" le 16/11/2026 à 9h00
-    Quand je cherche mes organisations taguées "#ESN" du dernier échange le plus ancien au plus récent
+    Quand je cherche mes organisations taguées "#IT_SERVICES_FIRM" du dernier échange le plus ancien au plus récent
     Alors la liste affiche :
       | nom      |
       | Umbrella |
@@ -156,9 +156,9 @@ Fonctionnalité: Rechercher mes organisations par tags
       | Initech  |
 
   Scénario: Le tag choisi est écrit comme un tag
-    Quand je cherche mes organisations taguées "esn"
+    Quand je cherche mes organisations taguées "it_services_firm"
     Alors 2 organisations sont trouvées
 
   Scénario: On choisit de 1 à 5 tags
-    Quand je cherche mes organisations taguées "#ESN #PHP #CLIENT #DECIDEUR #RH #TECH"
+    Quand je cherche mes organisations taguées "#IT_SERVICES_FIRM #PHP #CLIENT #DECISION_MAKER #HR #TECH"
     Alors c'est refusé : "Choose from 1 to 5 tags"

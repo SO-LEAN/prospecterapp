@@ -27,10 +27,10 @@ final class TagSelectionTest extends TestCase
      */
     public static function selections(): iterable
     {
-        yield 'one' => [['#ESN'], '#ESN'];
-        yield 'as typed' => [['esn', 'éditeur logiciel'], '#ESN #EDITEUR_LOGICIEL'];
+        yield 'one' => [['#IT_SERVICES_FIRM'], '#IT_SERVICES_FIRM'];
+        yield 'as typed' => [['it services firm', 'éditeur logiciel'], '#IT_SERVICES_FIRM #EDITEUR_LOGICIEL'];
         yield 'five' => [['#A', '#B', '#C', '#D', '#E'], '#A #B #C #D #E'];
-        yield 'twice' => [['#ESN', 'esn'], '#ESN'];
+        yield 'twice' => [['#IT_SERVICES_FIRM', 'it services firm'], '#IT_SERVICES_FIRM'];
         yield 'six typed, five once written' => [['#A', '#B', '#C', '#D', '#E', '#a'], '#A #B #C #D #E'];
     }
 
@@ -59,14 +59,14 @@ final class TagSelectionTest extends TestCase
     {
         $this->expectException(InvalidTag::class);
 
-        TagSelection::of(['#ESN', '###']);
+        TagSelection::of(['#IT_SERVICES_FIRM', '###']);
     }
 
     public function testASelectionIsAmongTheTagsCarriedWhenEachOfItsTagsIs(): void
     {
-        $selection = TagSelection::of(['#ESN', '#EMAIL']);
+        $selection = TagSelection::of(['#IT_SERVICES_FIRM', '#EMAIL']);
 
-        $this->assertTrue($selection->isAllAmong([Tag::written('#EMAIL'), Tag::written('#PHP'), Tag::written('#ESN')]));
-        $this->assertFalse($selection->isAllAmong([Tag::written('#ESN')]));
+        $this->assertTrue($selection->isAllAmong([Tag::written('#EMAIL'), Tag::written('#PHP'), Tag::written('#IT_SERVICES_FIRM')]));
+        $this->assertFalse($selection->isAllAmong([Tag::written('#IT_SERVICES_FIRM')]));
     }
 }

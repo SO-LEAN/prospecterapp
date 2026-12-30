@@ -7,13 +7,13 @@ Fonctionnalité: Consulter les destinataires d'une campagne
 
   Contexte:
     Soit l'organisation "SOLEAN IT" qui utilise Prospecter
-    Et l'organisation "ACME" appartient à "SOLEAN IT", taguée "#ESN"
-    Et l'organisation "Globex" appartient à "SOLEAN IT", taguée "#EDITEUR"
+    Et l'organisation "ACME" appartient à "SOLEAN IT", taguée "#IT_SERVICES_FIRM"
+    Et l'organisation "Globex" appartient à "SOLEAN IT", taguée "#SOFTWARE_VENDOR"
     Et le contact "Ada Lovelace" de "ACME" a l'adresse e-mail "ada@acme.test"
     Et le contact "Alan Turing" de "Globex" a l'adresse e-mail "alan@globex.test"
     Et je suis connecté en tant que prospecteur de "SOLEAN IT"
     Et les tags calculés ont été reconstruits
-    Et la campagne "Relance" en brouillon, canal "E-mail", tags "#ESN"
+    Et la campagne "Relance" en brouillon, canal "E-mail", tags "#IT_SERVICES_FIRM"
 
   Scénario: Les destinataires d'une campagne figée, dans l'ordre où ils ont été ajoutés
     Soit la campagne "Relance" est figée avec "Ada Lovelace" et "Alan Turing"

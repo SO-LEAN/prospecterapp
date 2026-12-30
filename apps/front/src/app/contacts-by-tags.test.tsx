@@ -45,7 +45,7 @@ const inList = (id: string, firstName: string, lastName: string): ContactInList 
   contactDetails: { links: [] },
   masked: false,
   organizations: [],
-  tags: { own: ['#ESN'], inherited: [], automatic: [], toAttach: false },
+  tags: { own: ['#IT_SERVICES_FIRM'], inherited: [], automatic: [], toAttach: false },
   _links: { self: { href: `/api/contacts/${id}`, method: 'GET' } },
 })
 
@@ -54,7 +54,7 @@ const grace = inList(GRACE, 'Grace', 'Hopper')
 const linus = inList(LINUS, 'Linus', 'Torvalds')
 
 const suggested: SuggestedTags = {
-  families: [{ family: 'organizationType', tags: ['#ESN'] }],
+  families: [{ family: 'organizationType', tags: ['#IT_SERVICES_FIRM'] }],
   own: [],
   automatic: ['#EMAIL', '#PHONE', '#SMS', '#LINKEDIN'],
   geographic: [],
@@ -62,7 +62,11 @@ const suggested: SuggestedTags = {
 }
 
 /** Who carries which tags. The API returns the contacts that carry every requested tag, newest first, with their count. */
-const TAGGED: Record<string, ContactInList[]> = { ESN: [grace, ada], 'ESN,EMAIL': [ada], EMAIL: [ada] }
+const TAGGED: Record<string, ContactInList[]> = {
+  IT_SERVICES_FIRM: [grace, ada],
+  'IT_SERVICES_FIRM,EMAIL': [ada],
+  EMAIL: [ada],
+}
 
 const theCard: Contact = {
   prospectingStatus: 'neverContacted',
@@ -83,7 +87,7 @@ const theCard: Contact = {
 
 const itsTags: ContactTags = {
   tags: [],
-  inherited: [{ name: '#ESN', from: [], geographic: false }],
+  inherited: [{ name: '#IT_SERVICES_FIRM', from: [], geographic: false }],
   automatic: ['#EMAIL'],
   _links: {
     self: { href: `/api/contacts/${ADA}/tags`, method: 'GET' },
@@ -150,17 +154,19 @@ describe('my contacts by their tags', () => {
   it('lists the contacts carrying the tags of the url, and says how many there are', async () => {
     const tagsAsked = theApiAnswers()
 
-    await renderTheSpaAt('/contacts?tags=ESN')
+    await renderTheSpaAt('/contacts?tags=IT_SERVICES_FIRM')
 
     expect(await screen.findByText('2 contacts trouvés')).toBeInTheDocument()
     expect(namesListed()).toEqual(['Grace Hopper', 'Ada Lovelace'])
-    expect(within(screen.getByRole('list', { name: 'Tags choisis' })).getByText('#ESN')).toBeInTheDocument()
-    expect(tagsAsked).toContain('ESN')
+    expect(
+      within(screen.getByRole('list', { name: 'Tags choisis' })).getByText('#IT_SERVICES_FIRM'),
+    ).toBeInTheDocument()
+    expect(tagsAsked).toContain('IT_SERVICES_FIRM')
   })
 
   it('narrows the list to the contacts carrying every tag added, the automatic ones proposed too', async () => {
     const tagsAsked = theApiAnswers()
-    const router = await renderTheSpaAt('/contacts?tags=ESN')
+    const router = await renderTheSpaAt('/contacts?tags=IT_SERVICES_FIRM')
     await screen.findByText('2 contacts trouvés')
 
     await userEvent.click(screen.getByRole('button', { name: 'Filtrer par tag' }))
@@ -169,24 +175,24 @@ describe('my contacts by their tags', () => {
 
     expect(await screen.findByText('1 contact trouvé')).toBeInTheDocument()
     expect(namesListed()).toEqual(['Ada Lovelace'])
-    expect(router.state.location.search.tags).toBe('ESN,EMAIL')
-    expect(tagsAsked).toContain('ESN,EMAIL')
+    expect(router.state.location.search.tags).toBe('IT_SERVICES_FIRM,EMAIL')
+    expect(tagsAsked).toContain('IT_SERVICES_FIRM,EMAIL')
   })
 
   it('says when no contact carries every chosen tag', async () => {
     theApiAnswers()
 
-    await renderTheSpaAt('/contacts?tags=ESN,MALT')
+    await renderTheSpaAt('/contacts?tags=IT_SERVICES_FIRM,MALT')
 
     expect(await screen.findByText('Aucun contact ne porte tous les tags choisis.')).toBeInTheDocument()
   })
 
   it('widens the list as a tag is taken off, to the whole list once none is left', async () => {
     theApiAnswers()
-    const router = await renderTheSpaAt('/contacts?tags=ESN')
+    const router = await renderTheSpaAt('/contacts?tags=IT_SERVICES_FIRM')
     await screen.findByText('2 contacts trouvés')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Retirer le filtre #ESN' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Retirer le filtre #IT_SERVICES_FIRM' }))
 
     await waitFor(() => expect(namesListed()).toEqual(['Linus Torvalds', 'Grace Hopper', 'Ada Lovelace']))
     expect(screen.queryByText(/trouvés?$/)).not.toBeInTheDocument()
@@ -199,10 +205,10 @@ describe('my contacts by their tags', () => {
     await screen.findByRole('searchbox')
 
     await userEvent.click(screen.getByRole('button', { name: 'Filtrer par tag' }))
-    await userEvent.click(await screen.findByRole('option', { name: '#ESN' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#IT_SERVICES_FIRM' }))
 
     await screen.findByText('2 contacts trouvés')
-    expect(router.state.location.search).toMatchObject({ tags: 'ESN', q: '' })
+    expect(router.state.location.search).toMatchObject({ tags: 'IT_SERVICES_FIRM', q: '' })
   })
 
   it('opens the list of the contacts carrying a tag pressed on the card of a contact', async () => {

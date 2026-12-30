@@ -29,7 +29,7 @@ afterEach(() => theApi.mockReset())
 describe('the tags chosen before the organization existed', () => {
   it('show on the new organization as the API answers them', async () => {
     const answered: Tags = {
-      tags: [{ name: '#ESN', _links: {} as Tags['tags'][number]['_links'] }],
+      tags: [{ name: '#IT_SERVICES_FIRM', _links: {} as Tags['tags'][number]['_links'] }],
       automatic: [],
       _links: { self: TAG, tag: TAG },
     }
@@ -38,7 +38,7 @@ describe('the tags chosen before the organization existed', () => {
     const { result } = renderHook(useTagTheNewOrganization, { wrapper: withTheCache(queryClient) })
 
     await act(async () => {
-      await result.current({ id: ACME, _links: { self: TAG, tag: TAG } }, ['#ESN'])
+      await result.current({ id: ACME, _links: { self: TAG, tag: TAG } }, ['#IT_SERVICES_FIRM'])
     })
 
     expect(queryClient.getQueryData(organizationTagsQuery(ACME).queryKey)).toEqual(answered)

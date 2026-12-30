@@ -36,9 +36,9 @@ const tagsShown = () =>
 
 describe("a listed contact's tags", () => {
   it('shows the tags put by hand as chips, which open the contacts carrying them', async () => {
-    await renderTheTags(tagged({ own: ['#DECIDEUR', '#TECH'] }))
+    await renderTheTags(tagged({ own: ['#DECISION_MAKER', '#TECH'] }))
 
-    expect(tagsShown()).toEqual(['#DECIDEUR', '#TECH'])
+    expect(tagsShown()).toEqual(['#DECISION_MAKER', '#TECH'])
     expect(screen.getByRole('link', { name: '#TECH' })).toHaveAttribute('href', '/contacts?tags=TECH')
   })
 
@@ -82,15 +82,15 @@ describe("a listed contact's tags", () => {
   })
 
   it('folds nothing when the contact carries no automatic tag', async () => {
-    await renderTheTags(tagged({ own: ['#DECIDEUR'] }))
+    await renderTheTags(tagged({ own: ['#DECISION_MAKER'] }))
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
   it('folds the automatic tags behind their count', async () => {
-    await renderTheTags(tagged({ own: ['#DECIDEUR'], automatic: ['#EMAIL', '#PHONE', '#SMS'] }))
+    await renderTheTags(tagged({ own: ['#DECISION_MAKER'], automatic: ['#EMAIL', '#PHONE', '#SMS'] }))
 
-    expect(tagsShown()).toEqual(['#DECIDEUR'])
+    expect(tagsShown()).toEqual(['#DECISION_MAKER'])
     expect(screen.getByRole('button', { name: 'Voir les 3 tags automatiques' })).toHaveTextContent('+3')
   })
 
@@ -105,7 +105,7 @@ describe("a listed contact's tags", () => {
   it('unfolds the automatic tags, dimmed, after the others when their count is pressed', async () => {
     await renderTheTags(
       tagged({
-        own: ['#DECIDEUR'],
+        own: ['#DECISION_MAKER'],
         inherited: [fromHand('#INDUSTRIE', SAFRAN)],
         automatic: ['#EMAIL', '#PHONE', '#SMS'],
       }),
@@ -113,11 +113,11 @@ describe("a listed contact's tags", () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Voir les 3 tags automatiques' }))
 
-    expect(tagsShown()).toEqual(['#DECIDEUR', '#INDUSTRIE', '#EMAIL', '#PHONE', '#SMS'])
+    expect(tagsShown()).toEqual(['#DECISION_MAKER', '#INDUSTRIE', '#EMAIL', '#PHONE', '#SMS'])
     const automatic = screen.getByRole('link', { name: '#SMS' })
     expect(automatic).toHaveAttribute('data-variant', 'outline')
     expect(automatic).toHaveClass('border-dashed', 'text-muted-foreground')
-    const own = screen.getByRole('link', { name: '#DECIDEUR' })
+    const own = screen.getByRole('link', { name: '#DECISION_MAKER' })
     expect(own).toHaveAttribute('data-variant', 'secondary')
     expect(own).not.toHaveClass('text-muted-foreground')
     expect(screen.queryByRole('button', { name: /tags automatiques/ })).not.toBeInTheDocument()

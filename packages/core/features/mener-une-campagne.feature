@@ -7,7 +7,7 @@ Fonctionnalité: Mener une campagne
 
   Contexte:
     Soit l'organisation "SOLEAN IT" qui utilise Prospecter
-    Et l'organisation "ACME" appartient à "SOLEAN IT", taguée "#ESN"
+    Et l'organisation "ACME" appartient à "SOLEAN IT", taguée "#IT_SERVICES_FIRM"
     Et le contact "Ada Lovelace" de "ACME" a le téléphone "06 12 34 56 78"
     Et le contact "Alan Turing" de "ACME" a le téléphone "06 98 76 54 32"
     Et je suis connecté en tant que prospecteur de "SOLEAN IT"

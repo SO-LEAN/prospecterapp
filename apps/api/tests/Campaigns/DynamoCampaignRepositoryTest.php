@@ -64,7 +64,7 @@ class DynamoCampaignRepositoryTest extends ApiTestCase
         $sheet = $this->retriever()->get($this->account, $campaign->id());
 
         $this->assertSame(
-            ['Relance ESN', 'email', ['#ESN'], ['#ESN', '#EMAIL'], 'Bonjour {firstName}', 'Une question', 'draft', ['ReviseCampaign', 'DiscardCampaign', 'FreezeCampaign', 'SetDailyCap']],
+            ['Relance ESN', 'email', ['#IT_SERVICES_FIRM'], ['#IT_SERVICES_FIRM', '#EMAIL'], 'Bonjour {firstName}', 'Une question', 'draft', ['ReviseCampaign', 'DiscardCampaign', 'FreezeCampaign', 'SetDailyCap']],
             [$sheet->name, $sheet->channel, $sheet->tags, $sheet->targetedTags, $sheet->message, $sheet->subject, $sheet->status, $sheet->possibleIntents],
         );
     }
@@ -155,7 +155,7 @@ class DynamoCampaignRepositoryTest extends ApiTestCase
     {
         $id = self::newIdentity();
         $this->campaignsTable()->batch([['PK' => 'ACCOUNT#'.$this->account, 'SK' => 'CAMPAIGN#'.$id, 'campaign' => [
-            'id' => $id, 'accountId' => (string) $this->account, 'createdBy' => self::newIdentity(), 'name' => 'Relance', 'channel' => 'email', 'tags' => ['ESN'],
+            'id' => $id, 'accountId' => (string) $this->account, 'createdBy' => self::newIdentity(), 'name' => 'Relance', 'channel' => 'email', 'tags' => ['IT_SERVICES_FIRM'],
             'message' => 'Bonjour', 'subject' => null, 'status' => 'started', 'recipients' => [['contactId' => self::ADA, 'status' => 'erased']],
             'createdAt' => '2026-10-14T09:00:00.000000Z', 'modifiedAt' => '2026-10-14T09:00:00.000000Z', 'startedAt' => '2026-10-15T09:00:00.000000Z',
         ]]]);
@@ -225,14 +225,14 @@ class DynamoCampaignRepositoryTest extends ApiTestCase
         return Campaign::prepare(
             new Gesture($account ?? $this->account, new MemberId(self::newIdentity()), new \DateTimeImmutable('2026-11-17 10:00:00')),
             new CampaignId(self::newIdentity()),
-            new CampaignBrief(CampaignName::of($name), Targeting::by(Channel::Email, ['#ESN']), MessageTemplate::of('Bonjour {firstName}', 'Une question', Channel::Email, $mode)),
+            new CampaignBrief(CampaignName::of($name), Targeting::by(Channel::Email, ['#IT_SERVICES_FIRM']), MessageTemplate::of('Bonjour {firstName}', 'Une question', Channel::Email, $mode)),
         );
     }
 
     private function aFrozenCampaign(string ...$contacts): Campaign
     {
         $campaign = $this->aCampaign('Relance figée');
-        $reached = ContactTags::of([Tag::written('#ESN')], [self::newIdentity() => []], new Reach(true, false, false, false), []);
+        $reached = ContactTags::of([Tag::written('#IT_SERVICES_FIRM')], [self::newIdentity() => []], new Reach(true, false, false, false), []);
         $campaign->freeze(array_fill_keys(array_values($contacts), $reached), new MemberId(self::newIdentity()), new \DateTimeImmutable('2026-11-17 11:00:00'));
 
         return $campaign;

@@ -21,9 +21,9 @@ final class ContactTagsTest extends TestCase
 
     public function testAnInheritedTagNamesEveryOrganizationItComesFromInTheOrderOfTheirIdentities(): void
     {
-        $tags = ContactTags::of([], [self::GLOBEX => self::tags('#ESN'), self::ACME => self::tags('#ESN', '#PHP')], Reach::none(), []);
+        $tags = ContactTags::of([], [self::GLOBEX => self::tags('#IT_SERVICES_FIRM'), self::ACME => self::tags('#IT_SERVICES_FIRM', '#PHP')], Reach::none(), []);
 
-        $this->assertSame([['#ESN', [self::ACME, self::GLOBEX]], ['#PHP', [self::ACME]]], self::described($tags->inherited));
+        $this->assertSame([['#IT_SERVICES_FIRM', [self::ACME, self::GLOBEX]], ['#PHP', [self::ACME]]], self::described($tags->inherited));
     }
 
     public function testAContactWithoutAStatusCarriesTheTagOfTheContactsNeverContacted(): void
@@ -42,7 +42,7 @@ final class ContactTagsTest extends TestCase
 
     public function testAContactThatNoOrganizationNamesWaitsToBeAttached(): void
     {
-        $tags = ContactTags::of(self::tags('#ESN'), [], new Reach(true, false, false, false), []);
+        $tags = ContactTags::of(self::tags('#IT_SERVICES_FIRM'), [], new Reach(true, false, false, false), []);
 
         $this->assertTrue($tags->waitsToBeAttached());
     }
@@ -56,26 +56,26 @@ final class ContactTagsTest extends TestCase
 
     public function testATagCarriedByHandIsItsOwnShownOnce(): void
     {
-        $tags = ContactTags::of(self::tags('#PHP'), [self::ACME => self::tags('#PHP', '#ESN')], Reach::none(), []);
+        $tags = ContactTags::of(self::tags('#PHP'), [self::ACME => self::tags('#PHP', '#IT_SERVICES_FIRM')], Reach::none(), []);
 
         $this->assertSame(['#PHP'], self::written($tags->own));
-        $this->assertSame([['#ESN', [self::ACME]]], self::described($tags->inherited));
+        $this->assertSame([['#IT_SERVICES_FIRM', [self::ACME]]], self::described($tags->inherited));
     }
 
     public function testEachListIsInTheOrderOfTheNamesOfTheTags(): void
     {
-        $tags = ContactTags::of(self::tags('#TECH', '#CLIENT'), [self::ACME => self::tags('#PHP', '#ESN')], new Reach(true, true, true, true), []);
+        $tags = ContactTags::of(self::tags('#TECH', '#CLIENT'), [self::ACME => self::tags('#PHP', '#IT_SERVICES_FIRM')], new Reach(true, true, true, true), []);
 
         $this->assertSame(['#CLIENT', '#TECH'], self::written($tags->own));
-        $this->assertSame(['#ESN', '#PHP'], array_column(self::described($tags->inherited), 0));
+        $this->assertSame(['#IT_SERVICES_FIRM', '#PHP'], array_column(self::described($tags->inherited), 0));
         $this->assertSame(['#EMAIL', '#LINKEDIN', '#PHONE', '#SMS'], self::written($tags->automatic));
     }
 
     public function testATagSetByWhereAnOrganizationIsIsInheritedAsGeographic(): void
     {
-        $tags = ContactTags::of([], [self::ACME => self::tags('#ESN')], Reach::none(), [self::ACME => self::tags('#STRASBOURG')]);
+        $tags = ContactTags::of([], [self::ACME => self::tags('#IT_SERVICES_FIRM')], Reach::none(), [self::ACME => self::tags('#STRASBOURG')]);
 
-        $this->assertSame([['#ESN', [self::ACME]], ['#STRASBOURG', [self::ACME]]], self::described($tags->inherited));
+        $this->assertSame([['#IT_SERVICES_FIRM', [self::ACME]], ['#STRASBOURG', [self::ACME]]], self::described($tags->inherited));
         $this->assertSame(['#STRASBOURG'], self::geographic($tags->inherited));
     }
 
@@ -95,7 +95,7 @@ final class ContactTagsTest extends TestCase
     #[DataProvider('selections')]
     public function testItsOwnInheritedAndAutomaticTagsCountAlikeForASelection(string $chosen, bool $carried): void
     {
-        $tags = ContactTags::of(self::tags('#DECIDEUR'), [self::ACME => self::tags('#ESN')], new Reach(true, false, false, false), []);
+        $tags = ContactTags::of(self::tags('#DECISION_MAKER'), [self::ACME => self::tags('#IT_SERVICES_FIRM')], new Reach(true, false, false, false), []);
 
         $this->assertSame($carried, $tags->carriesAll(TagSelection::of(explode(' ', $chosen))));
     }
@@ -105,12 +105,12 @@ final class ContactTagsTest extends TestCase
      */
     public static function selections(): iterable
     {
-        yield 'its own' => ['#DECIDEUR', true];
-        yield 'inherited' => ['#ESN', true];
+        yield 'its own' => ['#DECISION_MAKER', true];
+        yield 'inherited' => ['#IT_SERVICES_FIRM', true];
         yield 'automatic' => ['#EMAIL', true];
-        yield 'all three' => ['#DECIDEUR #ESN #EMAIL', true];
-        yield 'one missing' => ['#ESN #PHONE', false];
-        yield 'none carried' => ['#RH', false];
+        yield 'all three' => ['#DECISION_MAKER #IT_SERVICES_FIRM #EMAIL', true];
+        yield 'one missing' => ['#IT_SERVICES_FIRM #PHONE', false];
+        yield 'none carried' => ['#HR', false];
     }
 
     #[DataProvider('reaches')]
