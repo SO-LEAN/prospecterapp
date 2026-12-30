@@ -48,13 +48,13 @@ class DynamoTaggedContactsRetrieverTest extends ApiTestCase
         $this->recorder()->record(new OrganizationFact($this->account, $acme, 1, true, [$ada, $grace], new Locality(self::ILLKIRCH, 'FR')));
         $this->recorder()->record(new ContactFact($this->account, $ada, 1, true, new Reach(true, false, false, false)));
         $this->recorder()->record(new ContactFact($this->account, $grace, 1, true, Reach::none()));
-        $this->tag(Holder::organization($acme), '#ESN');
-        $this->tag(Holder::contact($grace), '#DECIDEUR');
+        $this->tag(Holder::organization($acme), '#IT_SERVICES_FIRM');
+        $this->tag(Holder::contact($grace), '#DECISION_MAKER');
         $illkirch = ['municipalityCode' => self::ILLKIRCH, 'country' => 'FR'];
 
         $this->assertEquals([
-            new ContactTagSources($ada->value, [], [$acme->value => ['ESN']], ['email' => true, 'phone' => false, 'mobile' => false, 'linkedIn' => false], [$acme->value => $illkirch]),
-            new ContactTagSources($grace->value, ['DECIDEUR'], [$acme->value => ['ESN']], ['email' => false, 'phone' => false, 'mobile' => false, 'linkedIn' => false], [$acme->value => $illkirch]),
+            new ContactTagSources($ada->value, [], [$acme->value => ['IT_SERVICES_FIRM']], ['email' => true, 'phone' => false, 'mobile' => false, 'linkedIn' => false], [$acme->value => $illkirch]),
+            new ContactTagSources($grace->value, ['DECISION_MAKER'], [$acme->value => ['IT_SERVICES_FIRM']], ['email' => false, 'phone' => false, 'mobile' => false, 'linkedIn' => false], [$acme->value => $illkirch]),
         ], $this->sorted($this->retriever()->sourcesOfEveryContact($this->account)));
     }
 

@@ -27,7 +27,7 @@ class RebuildTagsCommandTest extends ApiTestCase
     public function testTheRebuildGivesTheContactsTheTagsOfTheirOrganizationsOfWhereTheyAreAndOfHowTheyAreReached(): void
     {
         [$babbage, $ada] = $this->babbageAndAda();
-        $this->requestJson('POST', '/api/organizations/'.$babbage.'/tags', ['tags' => ['#ESN']]);
+        $this->requestJson('POST', '/api/organizations/'.$babbage.'/tags', ['tags' => ['#IT_SERVICES_FIRM']]);
         $this->loseTheFacts();
         $this->assertSame([], $this->requestJson('GET', '/api/contacts/'.$ada.'/tags')['inherited']);
 
@@ -35,7 +35,7 @@ class RebuildTagsCommandTest extends ApiTestCase
 
         $tags = $this->requestJson('GET', '/api/contacts/'.$ada.'/tags');
         $inherited = Typed::documents($tags['inherited']);
-        $this->assertSame(['#68', '#COLMAR', '#ESN', '#GRAND_EST'], array_column($inherited, 'name'));
+        $this->assertSame(['#68', '#COLMAR', '#GRAND_EST', '#IT_SERVICES_FIRM'], array_column($inherited, 'name'));
         $this->assertSame([[$babbage]], array_values(array_unique(array_column($inherited, 'from'), SORT_REGULAR)));
         $this->assertSame(['#EMAIL', '#LINKEDIN', '#PHONE'], $tags['automatic']);
     }

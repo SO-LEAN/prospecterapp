@@ -47,19 +47,19 @@ class TagsApiTest extends ApiTestCase
     {
         $organization = $this->anOrganization('ACME');
 
-        $tagged = $this->requestJson('POST', '/api/organizations/'.$organization.'/tags', ['tags' => ['#ESN', 'apporteur']]);
+        $tagged = $this->requestJson('POST', '/api/organizations/'.$organization.'/tags', ['tags' => ['#IT_SERVICES_FIRM', 'referral partner']]);
 
         $this->assertResponseStatusCodeSame(200);
-        $this->assertSame(['#APPORTEUR', '#ESN'], array_column(self::recordsAt($tagged, 'tags'), 'name'));
-        $this->assertSame(['href' => '/api/organizations/'.$organization.'/tags/ESN', 'method' => 'DELETE'], self::valueAt($tagged, 'tags', 1, '_links', 'takeOff'));
+        $this->assertSame(['#IT_SERVICES_FIRM', '#REFERRAL_PARTNER'], array_column(self::recordsAt($tagged, 'tags'), 'name'));
+        $this->assertSame(['href' => '/api/organizations/'.$organization.'/tags/IT_SERVICES_FIRM', 'method' => 'DELETE'], self::valueAt($tagged, 'tags', 0, '_links', 'takeOff'));
         $this->assertSame(['href' => '/api/organizations/'.$organization.'/tags', 'method' => 'GET'], self::valueAt($tagged, '_links', 'self'));
         $this->assertSame(['href' => '/api/organizations/'.$organization.'/tags', 'method' => 'POST'], self::valueAt($tagged, '_links', 'tag'));
         $this->assertSame($tagged, $this->requestJson('GET', '/api/organizations/'.$organization.'/tags'));
 
-        $takenOff = $this->requestJson('DELETE', '/api/organizations/'.$organization.'/tags/ESN');
+        $takenOff = $this->requestJson('DELETE', '/api/organizations/'.$organization.'/tags/IT_SERVICES_FIRM');
 
         $this->assertResponseStatusCodeSame(200);
-        $this->assertSame(['#APPORTEUR'], array_column(self::recordsAt($takenOff, 'tags'), 'name'));
+        $this->assertSame(['#REFERRAL_PARTNER'], array_column(self::recordsAt($takenOff, 'tags'), 'name'));
     }
 
     public function testAContactIsTagged(): void
@@ -80,13 +80,13 @@ class TagsApiTest extends ApiTestCase
     {
         $organization = $this->anOrganization('ACME');
         $ada = $this->aReachedContactOf($organization);
-        $this->requestJson('POST', '/api/organizations/'.$organization.'/tags', ['tags' => ['#ESN', '#PHP']]);
+        $this->requestJson('POST', '/api/organizations/'.$organization.'/tags', ['tags' => ['#IT_SERVICES_FIRM', '#PHP']]);
 
         $tagged = $this->requestJson('POST', '/api/contacts/'.$ada.'/tags', ['tags' => ['#PHP']]);
 
         $this->assertResponseStatusCodeSame(200);
         $this->assertSame(['#PHP'], array_column(self::recordsAt($tagged, 'tags'), 'name'));
-        $this->assertSame([['name' => '#ESN', 'from' => [$organization], 'geographic' => false]], $tagged['inherited']);
+        $this->assertSame([['name' => '#IT_SERVICES_FIRM', 'from' => [$organization], 'geographic' => false]], $tagged['inherited']);
         $this->assertSame(['#EMAIL', '#LINKEDIN', '#PHONE', '#SMS'], $tagged['automatic']);
         $this->assertSame($tagged, $this->requestJson('GET', '/api/contacts/'.$ada.'/tags'));
 
@@ -94,7 +94,7 @@ class TagsApiTest extends ApiTestCase
 
         $this->assertResponseStatusCodeSame(200);
         $this->assertSame([], $takenOff['tags']);
-        $this->assertSame([['name' => '#ESN', 'from' => [$organization], 'geographic' => false], ['name' => '#PHP', 'from' => [$organization], 'geographic' => false]], $takenOff['inherited']);
+        $this->assertSame([['name' => '#IT_SERVICES_FIRM', 'from' => [$organization], 'geographic' => false], ['name' => '#PHP', 'from' => [$organization], 'geographic' => false]], $takenOff['inherited']);
     }
 
     public function testAnOrganizationCarriesTheTagsOfWhereItIsAndItsContactsInheritThem(): void
@@ -112,15 +112,15 @@ class TagsApiTest extends ApiTestCase
     {
         $organization = $this->anOrganizationTheGeocoderPlacesIn(self::ILLKIRCH, ['street' => '12 rue de la Haye', 'postalCode' => '67400', 'city' => 'Illkirch-Graffenstaden', 'country' => 'FR']);
         $ada = $this->aContactOf($organization, 'Ada', 'Lovelace');
-        $this->requestJson('POST', '/api/organizations/'.$organization.'/tags', ['tags' => ['#ESN']]);
+        $this->requestJson('POST', '/api/organizations/'.$organization.'/tags', ['tags' => ['#IT_SERVICES_FIRM']]);
 
         $list = $this->requestJson('GET', '/api/contacts?q=Lovelace');
 
         $this->assertSame(
             [
                 ['name' => '#67', 'from' => [$organization], 'geographic' => true],
-                ['name' => '#ESN', 'from' => [$organization], 'geographic' => false],
                 ['name' => '#GRAND_EST', 'from' => [$organization], 'geographic' => true],
+                ['name' => '#IT_SERVICES_FIRM', 'from' => [$organization], 'geographic' => false],
                 ['name' => '#STRASBOURG', 'from' => [$organization], 'geographic' => true],
             ],
             self::valueAt(array_find(self::recordsAt($list, 'items'), static fn (array $contact): bool => $contact['id'] === $ada) ?? [], 'tags', 'inherited'),
@@ -138,14 +138,14 @@ class TagsApiTest extends ApiTestCase
     {
         $organization = $this->anOrganization('ACME');
         $ada = $this->aReachedContactOf($organization);
-        $this->requestJson('POST', '/api/organizations/'.$organization.'/tags', ['tags' => ['#ESN']]);
-        $this->requestJson('POST', '/api/contacts/'.$ada.'/tags', ['tags' => ['#DECIDEUR']]);
+        $this->requestJson('POST', '/api/organizations/'.$organization.'/tags', ['tags' => ['#IT_SERVICES_FIRM']]);
+        $this->requestJson('POST', '/api/contacts/'.$ada.'/tags', ['tags' => ['#DECISION_MAKER']]);
 
         $list = $this->requestJson('GET', '/api/contacts?q=Lovelace');
 
         $this->assertResponseStatusCodeSame(200);
         $this->assertSame(
-            ['own' => ['#DECIDEUR'], 'inherited' => [['name' => '#ESN', 'from' => [$organization], 'geographic' => false]], 'automatic' => ['#EMAIL', '#LINKEDIN', '#PHONE', '#SMS'], 'toAttach' => false],
+            ['own' => ['#DECISION_MAKER'], 'inherited' => [['name' => '#IT_SERVICES_FIRM', 'from' => [$organization], 'geographic' => false]], 'automatic' => ['#EMAIL', '#LINKEDIN', '#PHONE', '#SMS'], 'toAttach' => false],
             array_find(self::recordsAt($list, 'items'), static fn (array $contact): bool => $contact['id'] === $ada)['tags'] ?? null,
         );
     }
@@ -176,13 +176,13 @@ class TagsApiTest extends ApiTestCase
     public function testTheTagsProposedAreThePredefinedOnesThenThoseOfTheAccount(): void
     {
         $organization = $this->anOrganization('ACME');
-        $this->requestJson('POST', '/api/organizations/'.$organization.'/tags', ['tags' => ['#ESN', '#SALON_2026']]);
+        $this->requestJson('POST', '/api/organizations/'.$organization.'/tags', ['tags' => ['#IT_SERVICES_FIRM', '#SALON_2026']]);
 
         $proposed = $this->requestJson('GET', '/api/tags');
 
         $this->assertResponseStatusCodeSame(200);
         $this->assertSame(['organizationType', 'relationship', 'technology'], array_column(self::recordsAt($proposed, 'families'), 'family'));
-        $this->assertContains('#ESN', self::arrayAt($proposed, 'families', 0, 'tags'));
+        $this->assertContains('#IT_SERVICES_FIRM', self::arrayAt($proposed, 'families', 0, 'tags'));
         $this->assertSame(['#SALON_2026'], $proposed['own']);
     }
 
@@ -222,7 +222,7 @@ class TagsApiTest extends ApiTestCase
     {
         $organization = $this->anOrganization('ACME');
 
-        $problem = $this->requestJson('DELETE', '/api/organizations/'.$organization.'/tags/ESN');
+        $problem = $this->requestJson('DELETE', '/api/organizations/'.$organization.'/tags/IT_SERVICES_FIRM');
 
         $this->assertResponseStatusCodeSame(404);
         $this->assertSame('tagAbsent', $problem['reason']);
@@ -264,15 +264,15 @@ class TagsApiTest extends ApiTestCase
         $ada = $this->aContactOf($organization, 'Ada', 'Lovelace');
         $this->login($this->aMemberOfTheFixtures($reference, ...$roles));
 
-        $this->requestJson('POST', '/api/organizations/'.$organization.'/tags', ['tags' => ['#ESN']]);
+        $this->requestJson('POST', '/api/organizations/'.$organization.'/tags', ['tags' => ['#IT_SERVICES_FIRM']]);
         $this->assertResponseStatusCodeSame(200);
-        $this->requestJson('POST', '/api/contacts/'.$ada.'/tags', ['tags' => ['#DECIDEUR']]);
+        $this->requestJson('POST', '/api/contacts/'.$ada.'/tags', ['tags' => ['#DECISION_MAKER']]);
         $this->assertResponseStatusCodeSame(200);
-        $this->requestJson('DELETE', '/api/contacts/'.$ada.'/tags/DECIDEUR');
+        $this->requestJson('DELETE', '/api/contacts/'.$ada.'/tags/DECISION_MAKER');
         $this->assertResponseStatusCodeSame(200);
         $this->requestJson('GET', '/api/tags');
         $this->assertResponseStatusCodeSame(200);
-        $this->assertSame([['name' => '#ESN', 'from' => [$organization], 'geographic' => false]], $this->requestJson('GET', '/api/contacts/'.$ada.'/tags')['inherited']);
+        $this->assertSame([['name' => '#IT_SERVICES_FIRM', 'from' => [$organization], 'geographic' => false]], $this->requestJson('GET', '/api/contacts/'.$ada.'/tags')['inherited']);
         $this->assertResponseStatusCodeSame(200);
     }
 
@@ -290,7 +290,7 @@ class TagsApiTest extends ApiTestCase
     {
         $organization = $this->anOrganization('ACME');
         $ada = $this->aContactOf($organization, 'Ada', 'Lovelace');
-        $this->requestJson('POST', '/api/organizations/'.$organization.'/tags', ['tags' => ['#ESN']]);
+        $this->requestJson('POST', '/api/organizations/'.$organization.'/tags', ['tags' => ['#IT_SERVICES_FIRM']]);
         $this->requestJson('POST', '/api/contacts/'.$ada.'/tags', ['tags' => ['#CLIENT']]);
 
         $this->requestJson('DELETE', '/api/organizations/'.$organization);

@@ -7,7 +7,7 @@ Fonctionnalité: Une campagne garde ce que l'équipe a fait avec un contact effa
 
   Contexte:
     Soit l'organisation "SOLEAN IT" qui utilise Prospecter
-    Et l'organisation "ACME" appartient à "SOLEAN IT", taguée "#ESN"
+    Et l'organisation "ACME" appartient à "SOLEAN IT", taguée "#IT_SERVICES_FIRM"
     Et le contact "Ada Lovelace" de "ACME" a le téléphone "06 12 34 56 78"
     Et le contact "Alan Turing" de "ACME" a le téléphone "06 98 76 54 32"
     Et le contact "Grace Hopper" de "ACME" a le téléphone "06 11 22 33 44"
@@ -46,7 +46,7 @@ Fonctionnalité: Une campagne garde ce que l'équipe a fait avec un contact effa
     Et "Grace Hopper" est à traiter dans la campagne "Relance"
 
   Scénario: La réaction à l'effacement ne change pas une campagne qui ne garde plus le contact
-    Soit la campagne "Relance" en brouillon, canal "Appel", tags "#ESN"
+    Soit la campagne "Relance" en brouillon, canal "Appel", tags "#IT_SERVICES_FIRM"
     Et la campagne "Relance" est figée
     Et j'en retire "Grace Hopper"
     Quand la réaction à l'effacement de "Grace Hopper" la retire de la campagne "Relance"

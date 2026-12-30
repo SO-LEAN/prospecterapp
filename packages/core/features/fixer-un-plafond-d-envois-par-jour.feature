@@ -7,7 +7,7 @@ Fonctionnalité: Fixer un plafond d'envois par jour
 
   Contexte:
     Soit l'organisation "SOLEAN IT" qui utilise Prospecter
-    Et l'organisation "ACME" appartient à "SOLEAN IT", taguée "#ESN"
+    Et l'organisation "ACME" appartient à "SOLEAN IT", taguée "#IT_SERVICES_FIRM"
     Et le contact "Ada Lovelace" de "ACME" a l'adresse e-mail "ada@acme.test"
     Et le contact "Grace Hopper" de "ACME" a l'adresse e-mail "grace@acme.test"
     Et je suis connecté en tant que prospecteur de "SOLEAN IT"
@@ -18,7 +18,7 @@ Fonctionnalité: Fixer un plafond d'envois par jour
     Alors la campagne "Relance PHP" a un plafond de 30 envois par jour
 
   Scénario: Sans plafond fixé à la préparation, la campagne n'en a aucun
-    Quand je prépare la campagne "Relance PHP" avec le canal "E-mail" et les tags "#ESN"
+    Quand je prépare la campagne "Relance PHP" avec le canal "E-mail" et les tags "#IT_SERVICES_FIRM"
     Alors la campagne "Relance PHP" n'a pas de plafond par jour
 
   Scénario: Un plafond de moins d'un envoi est refusé à la préparation

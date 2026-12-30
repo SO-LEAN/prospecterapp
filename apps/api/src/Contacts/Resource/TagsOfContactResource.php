@@ -18,7 +18,7 @@ final readonly class TagsOfContactResource
      * @param list<string>               $automatic
      */
     public function __construct(
-        #[OA\Property(description: 'Put on the contact by hand', items: new OA\Items(type: 'string', example: '#DECIDEUR'))]
+        #[OA\Property(description: 'Put on the contact by hand', items: new OA\Items(type: 'string', example: '#DECISION_MAKER'))]
         public array $own,
         #[OA\Property(description: 'Put by hand on the organizations that name the contact, or set by where they are, without the contact\'s own tags')]
         public array $inherited,

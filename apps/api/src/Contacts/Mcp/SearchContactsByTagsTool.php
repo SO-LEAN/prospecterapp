@@ -25,7 +25,7 @@ final readonly class SearchContactsByTagsTool
     }
 
     /**
-     * @param string  $tags  the chosen tags, 1 to 5: their names without their mark, separated by commas (ESN,EMAIL)
+     * @param string  $tags  the chosen tags, 1 to 5: their names without their mark, separated by commas (IT_SERVICES_FIRM,EMAIL)
      * @param ?string $after the next slice's cursor, read in the previous slice's link `next`
      *
      * @return array<string, mixed>

@@ -32,7 +32,7 @@ final readonly class TakeOrganizationTagOffTool
 
     /**
      * @param string $id  the organization's id
-     * @param string $tag the tag put by hand, named without its `#`: `ESN` for #ESN
+     * @param string $tag the tag put by hand, named without its `#`: `IT_SERVICES_FIRM` for #IT_SERVICES_FIRM
      *
      * @return array<string, mixed>
      */

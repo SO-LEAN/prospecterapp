@@ -66,7 +66,7 @@ final class TaggingTest extends TestCase
     {
         $tagging = $this->taggingOf(Holder::organization(new OrganizationId(self::ORGANIZATION)));
 
-        $tagging->tagWith([Tag::written('#ESN')], new MemberId(self::MEMBER), new \DateTimeImmutable(self::AT));
+        $tagging->tagWith([Tag::written('#IT_SERVICES_FIRM')], new MemberId(self::MEMBER), new \DateTimeImmutable(self::AT));
 
         $this->assertEquals([new OrganizationTagsChanged(new AccountId(self::ACCOUNT), new MemberId(self::MEMBER), new OrganizationId(self::ORGANIZATION), new \DateTimeImmutable(self::AT))], $tagging->releaseEvents());
     }

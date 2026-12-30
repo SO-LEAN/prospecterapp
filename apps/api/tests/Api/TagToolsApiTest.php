@@ -39,19 +39,19 @@ class TagToolsApiTest extends ApiTestCase
     {
         $babbage = $this->babbage();
 
-        $tags = $this->assertTheToolActsAsItsEndpoint('tag-organization', ['id' => $babbage, 'tags' => ['#ESN']]);
+        $tags = $this->assertTheToolActsAsItsEndpoint('tag-organization', ['id' => $babbage, 'tags' => ['#IT_SERVICES_FIRM']]);
 
-        $this->assertContains('#ESN', array_column(self::recordsAt($tags, 'tags'), 'name'));
+        $this->assertContains('#IT_SERVICES_FIRM', array_column(self::recordsAt($tags, 'tags'), 'name'));
     }
 
     public function testTheAiTakesATagOffAnOrganization(): void
     {
         $babbage = $this->babbage();
-        $this->requestJson('POST', '/api/organizations/'.$babbage.'/tags', ['tags' => ['#ESN']]);
+        $this->requestJson('POST', '/api/organizations/'.$babbage.'/tags', ['tags' => ['#IT_SERVICES_FIRM']]);
 
-        $tags = $this->assertTheToolActsAsItsEndpoint('untag-organization', ['id' => $babbage, 'tag' => 'ESN']);
+        $tags = $this->assertTheToolActsAsItsEndpoint('untag-organization', ['id' => $babbage, 'tag' => 'IT_SERVICES_FIRM']);
 
-        $this->assertNotContains('#ESN', array_column(self::recordsAt($tags, 'tags'), 'name'));
+        $this->assertNotContains('#IT_SERVICES_FIRM', array_column(self::recordsAt($tags, 'tags'), 'name'));
     }
 
     /**

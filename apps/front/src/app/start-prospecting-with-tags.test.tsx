@@ -58,7 +58,7 @@ const acme: Organization = {
 
 const suggested: SuggestedTags = {
   families: [
-    { family: 'organizationType', tags: ['#APPORTEUR', '#ESN'] },
+    { family: 'organizationType', tags: ['#REFERRAL_PARTNER', '#IT_SERVICES_FIRM'] },
     { family: 'relationship', tags: [] },
     { family: 'technology', tags: [] },
   ],
@@ -145,15 +145,15 @@ describe('starting to prospect an organization', () => {
 
     await userEvent.type(await screen.findByLabelText('Raison sociale'), 'QA campagnes')
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter un tag' }))
-    await userEvent.click(await screen.findByRole('option', { name: '#ESN' }))
-    expect(screen.getByText('#ESN')).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('option', { name: '#IT_SERVICES_FIRM' }))
+    expect(screen.getByText('#IT_SERVICES_FIRM')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Commencer à prospecter' }))
 
     await waitFor(() =>
       expect(calls).toContainEqual({
         method: 'POST',
         pathname: `/api/organizations/${ACME}/tags`,
-        body: { tags: ['#ESN'] },
+        body: { tags: ['#IT_SERVICES_FIRM'] },
       }),
     )
     const creation = calls.findIndex(
@@ -169,18 +169,18 @@ describe('starting to prospect an organization', () => {
 
     await userEvent.type(await screen.findByLabelText('Raison sociale'), 'QA campagnes')
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter un tag' }))
-    await userEvent.click(await screen.findByRole('option', { name: '#ESN' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#IT_SERVICES_FIRM' }))
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter un tag' }))
-    await userEvent.click(await screen.findByRole('option', { name: '#APPORTEUR' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Retirer le tag #ESN' }))
-    expect(screen.queryByText('#ESN')).not.toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('option', { name: '#REFERRAL_PARTNER' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Retirer le tag #IT_SERVICES_FIRM' }))
+    expect(screen.queryByText('#IT_SERVICES_FIRM')).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Commencer à prospecter' }))
 
     await waitFor(() =>
       expect(calls).toContainEqual({
         method: 'POST',
         pathname: `/api/organizations/${ACME}/tags`,
-        body: { tags: ['#APPORTEUR'] },
+        body: { tags: ['#REFERRAL_PARTNER'] },
       }),
     )
   })
@@ -202,7 +202,7 @@ describe('starting to prospect an organization', () => {
 
     await userEvent.type(await screen.findByLabelText('Raison sociale'), 'QA campagnes')
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter un tag' }))
-    await userEvent.click(await screen.findByRole('option', { name: '#ESN' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#IT_SERVICES_FIRM' }))
     await userEvent.click(screen.getByRole('button', { name: 'Commencer à prospecter' }))
 
     await screen.findByRole('heading', { name: 'QA campagnes' }, THE_PAGE_OF_THE_ORGANIZATION_LOADED)
@@ -233,7 +233,7 @@ describe('starting to prospect an organization', () => {
 
     await userEvent.type(await screen.findByLabelText('Raison sociale'), 'QA campagnes')
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter un tag' }))
-    await userEvent.click(await screen.findByRole('option', { name: '#ESN' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#IT_SERVICES_FIRM' }))
     await userEvent.click(screen.getByRole('button', { name: 'Commencer à prospecter' }))
 
     await screen.findByRole('heading', { name: 'QA campagnes' }, THE_PAGE_OF_THE_ORGANIZATION_LOADED)

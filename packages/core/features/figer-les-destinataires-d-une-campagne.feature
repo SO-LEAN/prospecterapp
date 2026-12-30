@@ -7,14 +7,14 @@ Fonctionnalité: Figer les destinataires d'une campagne
 
   Contexte:
     Soit l'organisation "SOLEAN IT" qui utilise Prospecter
-    Et l'organisation "ACME" appartient à "SOLEAN IT", taguée "#ESN"
-    Et l'organisation "Globex" appartient à "SOLEAN IT", taguée "#EDITEUR"
+    Et l'organisation "ACME" appartient à "SOLEAN IT", taguée "#IT_SERVICES_FIRM"
+    Et l'organisation "Globex" appartient à "SOLEAN IT", taguée "#SOFTWARE_VENDOR"
     Et le contact "Ada Lovelace" de "ACME" a l'adresse e-mail "ada@acme.test"
     Et le contact "Alan Turing" de "Globex" a l'adresse e-mail "alan@globex.test"
     Et le contact "Grace Hopper" de "Globex"
     Et je suis connecté en tant que prospecteur de "SOLEAN IT"
     Et les tags calculés ont été reconstruits
-    Et la campagne "Relance" en brouillon, canal "E-mail", tags "#ESN"
+    Et la campagne "Relance" en brouillon, canal "E-mail", tags "#IT_SERVICES_FIRM"
 
   Scénario: Je fige la liste
     Quand je fige la campagne "Relance"
@@ -24,20 +24,20 @@ Fonctionnalité: Figer les destinataires d'une campagne
   Scénario: Le gel écarte les contacts à rattacher, quel que soit leur détenteur
     Soit "Margaret Hamilton" (margaret@exemple.test) a pris une visio avec moi le 20/11/2026 à 14h00
     Et "Edsger Dijkstra" est un contact à rattacher d'un autre membre, d'adresse "edsger@exemple.test"
-    Et "Margaret Hamilton" est tagué "#ESN"
-    Et "Edsger Dijkstra" est tagué "#ESN"
+    Et "Margaret Hamilton" est tagué "#IT_SERVICES_FIRM"
+    Et "Edsger Dijkstra" est tagué "#IT_SERVICES_FIRM"
     Et les tags calculés ont été reconstruits
     Quand je fige la campagne "Relance"
     Alors ses destinataires sont "Ada Lovelace", à traiter
 
   Scénario: Figée, la liste ne suit plus les tags
     Soit la campagne "Relance" est figée
-    Quand je tague "Globex" avec "#ESN"
+    Quand je tague "Globex" avec "#IT_SERVICES_FIRM"
     Alors ses destinataires sont toujours "Ada Lovelace"
 
   Scénario: Figée, la recherche ne change plus
     Soit la campagne "Relance" est figée
-    Quand je change ses tags en "#EDITEUR"
+    Quand je change ses tags en "#SOFTWARE_VENDOR"
     Alors c'est refusé : "A frozen campaign's search can no longer change"
 
   Scénario: Figée, son nom et son message changent encore
@@ -53,18 +53,18 @@ Fonctionnalité: Figer les destinataires d'une campagne
   Scénario: Ajouter les contacts de tags écarte les contacts à rattacher
     Soit la campagne "Relance" est figée
     Et "Margaret Hamilton" (margaret@exemple.test) a pris une visio avec moi le 20/11/2026 à 14h00
-    Et "Margaret Hamilton" est tagué "#EDITEUR"
+    Et "Margaret Hamilton" est tagué "#SOFTWARE_VENDOR"
     Et les tags calculés ont été reconstruits
-    Quand j'y ajoute les contacts tagués "#EDITEUR"
+    Quand j'y ajoute les contacts tagués "#SOFTWARE_VENDOR"
     Alors ses destinataires sont "Ada Lovelace" et "Alan Turing"
 
   Scénario: Ajouter les contacts de tags enregistre ces tags et les seuls contacts ajoutés
     Soit nous sommes le 16/11/2026 à 17h00
     Et la campagne "Relance" est figée
-    Quand j'y ajoute les contacts tagués "#EDITEUR"
+    Quand j'y ajoute les contacts tagués "#SOFTWARE_VENDOR"
     Alors les événements publiés comprennent :
       | événement             | compte    | membre | tags     | personnes   | moment             |
-      | RecipientsAddedByTags | SOLEAN IT | moi    | #EDITEUR | Alan Turing | 16/11/2026 à 17h00 |
+      | RecipientsAddedByTags | SOLEAN IT | moi    | #SOFTWARE_VENDOR | Alan Turing | 16/11/2026 à 17h00 |
 
   Scénario: J'ajoute un contact choisi
     Soit la campagne "Relance" est figée

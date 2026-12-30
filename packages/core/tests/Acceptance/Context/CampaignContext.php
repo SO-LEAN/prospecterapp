@@ -85,7 +85,7 @@ final class CampaignContext implements Context
     private const string NOBODY_CARRIES = '#PERSONNE';
     private const string A_MESSAGE = 'Bonjour {firstName}';
     private const string REVISED_MESSAGE = 'Bonjour {firstName}, je reviens vers vous';
-    private const string SOME_TAGS = '#ESN';
+    private const string SOME_TAGS = '#IT_SERVICES_FIRM';
 
     private ?CampaignSheet $listedRecipients = null;
 
@@ -1376,7 +1376,7 @@ final class CampaignContext implements Context
     }
 
     /**
-     * @return list<string> the tags in `#ESN #STRASBOURG`, empty for nothing
+     * @return list<string> the tags in `#IT_SERVICES_FIRM #STRASBOURG`, empty for nothing
      */
     private static function listed(string $tags): array
     {

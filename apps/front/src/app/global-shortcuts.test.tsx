@@ -382,7 +382,7 @@ describe('the global shortcuts', () => {
 
   it('keeps the tags chosen in the URL when I open the help or « Nouveau »', async () => {
     theApiAnswers()
-    const router = await theShellAt('/contacts?tags=ESN')
+    const router = await theShellAt('/contacts?tags=IT_SERVICES_FIRM')
     await screen.findByRole('button', { name: 'Nouveau' })
 
     await userEvent.keyboard('?')
@@ -390,7 +390,7 @@ describe('the global shortcuts', () => {
     await userEvent.keyboard('n')
 
     expect(await screen.findByRole('menu')).toBeInTheDocument()
-    expect(router.state.location.href).toContain('tags=ESN')
+    expect(router.state.location.href).toContain('tags=IT_SERVICES_FIRM')
   })
 })
 

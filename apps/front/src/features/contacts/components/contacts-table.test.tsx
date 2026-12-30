@@ -27,7 +27,7 @@ const nicolas: ContactInList = {
     },
   ],
   tags: {
-    own: ['#DECIDEUR'],
+    own: ['#DECISION_MAKER'],
     inherited: [{ name: '#INDUSTRIE', from: [SAFRAN], geographic: false }],
     automatic: ['#EMAIL'],
     toAttach: false,
@@ -87,7 +87,7 @@ describe('the contacts as a table', () => {
       'href',
       `/organizations/${SAFRAN}`,
     )
-    expect(within(tags as HTMLElement).getByRole('link', { name: '#DECIDEUR' })).toBeInTheDocument()
+    expect(within(tags as HTMLElement).getByRole('link', { name: '#DECISION_MAKER' })).toBeInTheDocument()
     expect(within(tags as HTMLElement).getByRole('link', { name: '#INDUSTRIE' })).toHaveAccessibleDescription(
       'Hérité de Safran SA',
     )

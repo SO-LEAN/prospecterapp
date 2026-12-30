@@ -56,7 +56,7 @@ export const organizationSlicesQuery = (q: string, view: OrganizationsView = {})
     getNextPageParam: (slice) => nextSliceOf(slice._links),
   })
 
-/** `tags`: the tags' names without their mark, separated by commas (`ESN,67`). */
+/** `tags`: the tags' names without their mark, separated by commas (`IT_SERVICES_FIRM,67`). */
 export const taggedOrganizationSlicesQuery = (tags: string, view: OrganizationsView = {}) =>
   infiniteQueryOptions({
     queryKey: ['get', '/api/tagged-organizations', { params: { query: { tags, ...view } } }, 'slices'],

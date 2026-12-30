@@ -22,7 +22,7 @@ const ADA = '0190a1c0-0000-7000-8000-000000000002'
 
 const suggested: SuggestedTags = {
   families: [
-    { family: 'organizationType', tags: ['#APPORTEUR', '#ESN'] },
+    { family: 'organizationType', tags: ['#REFERRAL_PARTNER', '#IT_SERVICES_FIRM'] },
     { family: 'relationship', tags: ['#CLIENT'] },
     { family: 'technology', tags: ['#PHP'] },
   ],
@@ -99,12 +99,12 @@ describe('the tags of an organization or of a contact', () => {
   afterEach(() => theApi.mockReset())
 
   it('shows the tags of the organization', async () => {
-    theApiAnswers(`/api/organizations/${ACME}`, ['#APPORTEUR', '#ESN'], [])
+    theApiAnswers(`/api/organizations/${ACME}`, ['#REFERRAL_PARTNER', '#IT_SERVICES_FIRM'], [])
 
     await renderWithACache(<OrganizationTags organizationId={ACME} />)
 
-    expect(await screen.findByText('#APPORTEUR')).toBeInTheDocument()
-    expect(screen.getByText('#ESN')).toBeInTheDocument()
+    expect(await screen.findByText('#REFERRAL_PARTNER')).toBeInTheDocument()
+    expect(screen.getByText('#IT_SERVICES_FIRM')).toBeInTheDocument()
   })
 
   it('holds the line’s place while the organization’s tags are not read yet', async () => {
@@ -119,7 +119,9 @@ describe('the tags of an organization or of a contact', () => {
 
   it('shows the tags of where the organization is after its own, deduced from its address, none taken off', async () => {
     theApi.mockImplementation(async () =>
-      Response.json(tagsOf(`/api/organizations/${ACME}`, ['#ESN'], ['#STRASBOURG', '#67', '#GRAND_EST'])),
+      Response.json(
+        tagsOf(`/api/organizations/${ACME}`, ['#IT_SERVICES_FIRM'], ['#STRASBOURG', '#67', '#GRAND_EST']),
+      ),
     )
     await renderWithACache(<OrganizationTags organizationId={ACME} />)
 
@@ -129,7 +131,7 @@ describe('the tags of an organization or of a contact', () => {
         within(tags)
           .getAllByRole('listitem')
           .map((tag) => tag.textContent),
-      ).toEqual(['#ESN', '#STRASBOURG', '#67', '#GRAND_EST', 'Ajouter un tag']),
+      ).toEqual(['#IT_SERVICES_FIRM', '#STRASBOURG', '#67', '#GRAND_EST', 'Ajouter un tag']),
     )
     expect(screen.queryByRole('button', { name: 'Retirer le tag #STRASBOURG' })).not.toBeInTheDocument()
 
@@ -139,17 +141,17 @@ describe('the tags of an organization or of a contact', () => {
   })
 
   it('puts a tag picked on the organization, and shows the tags the api answers', async () => {
-    const calls = theApiAnswers(`/api/organizations/${ACME}`, [], ['#ESN'])
+    const calls = theApiAnswers(`/api/organizations/${ACME}`, [], ['#IT_SERVICES_FIRM'])
     await renderWithACache(<OrganizationTags organizationId={ACME} />)
 
     await userEvent.click(await screen.findByRole('button', { name: 'Ajouter un tag' }))
-    await userEvent.click(await screen.findByRole('option', { name: '#ESN' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#IT_SERVICES_FIRM' }))
 
-    expect(await screen.findByText('#ESN')).toBeInTheDocument()
+    expect(await screen.findByText('#IT_SERVICES_FIRM')).toBeInTheDocument()
     expect(calls).toContainEqual({
       method: 'POST',
       pathname: `/api/organizations/${ACME}/tags`,
-      body: { tags: ['#ESN'] },
+      body: { tags: ['#IT_SERVICES_FIRM'] },
     })
   })
 
@@ -170,12 +172,12 @@ describe('the tags of an organization or of a contact', () => {
 
   it("offers no « Ajouter un tag » on an organization's tags without the tag link", async () => {
     theApi.mockImplementation(async () =>
-      Response.json(offeringNoTag(tagsOf(`/api/organizations/${ACME}`, ['#ESN']))),
+      Response.json(offeringNoTag(tagsOf(`/api/organizations/${ACME}`, ['#IT_SERVICES_FIRM']))),
     )
 
     await renderWithACache(<OrganizationTags organizationId={ACME} />)
 
-    expect(await screen.findByText('#ESN')).toBeInTheDocument()
+    expect(await screen.findByText('#IT_SERVICES_FIRM')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Ajouter un tag' })).not.toBeInTheDocument()
   })
 
@@ -189,15 +191,15 @@ describe('the tags of an organization or of a contact', () => {
   })
 
   it('takes a tag off the organization by its cross', async () => {
-    const calls = theApiAnswers(`/api/organizations/${ACME}`, ['#ESN'], [])
+    const calls = theApiAnswers(`/api/organizations/${ACME}`, ['#IT_SERVICES_FIRM'], [])
     await renderWithACache(<OrganizationTags organizationId={ACME} />)
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Retirer le tag #ESN' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Retirer le tag #IT_SERVICES_FIRM' }))
 
-    await waitFor(() => expect(screen.queryByText('#ESN')).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByText('#IT_SERVICES_FIRM')).not.toBeInTheDocument())
     expect(calls).toContainEqual({
       method: 'DELETE',
-      pathname: `/api/organizations/${ACME}/tags/ESN`,
+      pathname: `/api/organizations/${ACME}/tags/IT_SERVICES_FIRM`,
       body: null,
     })
   })
@@ -227,19 +229,28 @@ describe('the tags of an organization or of a contact', () => {
 
   it("shows no cross on an organization's tag that carries no takeOff", async () => {
     theApi.mockImplementation(async () =>
-      Response.json(offeringNoTakeOff(tagsOf(`/api/organizations/${ACME}`, ['#CLIENT', '#ESN']), '#ESN')),
+      Response.json(
+        offeringNoTakeOff(
+          tagsOf(`/api/organizations/${ACME}`, ['#CLIENT', '#IT_SERVICES_FIRM']),
+          '#IT_SERVICES_FIRM',
+        ),
+      ),
     )
 
     await renderWithACache(<OrganizationTags organizationId={ACME} />)
 
     expect(await screen.findByRole('button', { name: 'Retirer le tag #CLIENT' })).toBeInTheDocument()
-    expect(screen.getByText('#ESN')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Retirer le tag #ESN' })).not.toBeInTheDocument()
+    expect(screen.getByText('#IT_SERVICES_FIRM')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Retirer le tag #IT_SERVICES_FIRM' })).not.toBeInTheDocument()
   })
 
   it('shows the tags the contact inherits and the automatic ones after its own, none taken off', async () => {
     adaCarries(
-      contactTagsOf(['#CLIENT'], [{ name: '#ESN', from: [ACME], geographic: false }], ['#EMAIL', '#SMS']),
+      contactTagsOf(
+        ['#CLIENT'],
+        [{ name: '#IT_SERVICES_FIRM', from: [ACME], geographic: false }],
+        ['#EMAIL', '#SMS'],
+      ),
     )
 
     await renderWithACache(<ContactTags contactId={ADA} organizations={ADA_WORKS_FOR} />)
@@ -250,27 +261,27 @@ describe('the tags of an organization or of a contact', () => {
         within(tags)
           .getAllByRole('listitem')
           .map((tag) => tag.textContent),
-      ).toEqual(['#CLIENT', '#ESN', '#EMAIL', '#SMS', 'Ajouter un tag']),
+      ).toEqual(['#CLIENT', '#IT_SERVICES_FIRM', '#EMAIL', '#SMS', 'Ajouter un tag']),
     )
     expect(screen.getByRole('button', { name: 'Retirer le tag #CLIENT' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Retirer le tag #ESN' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Retirer le tag #IT_SERVICES_FIRM' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Retirer le tag #EMAIL' })).not.toBeInTheDocument()
   })
 
   it('says which organization an inherited tag comes from', async () => {
-    adaCarries(contactTagsOf([], [{ name: '#ESN', from: [ACME], geographic: false }]))
+    adaCarries(contactTagsOf([], [{ name: '#IT_SERVICES_FIRM', from: [ACME], geographic: false }]))
     await renderWithACache(<ContactTags contactId={ADA} organizations={ADA_WORKS_FOR} />)
 
-    await userEvent.hover(await screen.findByRole('link', { name: '#ESN' }))
+    await userEvent.hover(await screen.findByRole('link', { name: '#IT_SERVICES_FIRM' }))
 
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Hérité de ACME')
   })
 
   it('says an inherited tag comes from an organization while their names are not read yet', async () => {
-    adaCarries(contactTagsOf([], [{ name: '#ESN', from: [ACME], geographic: false }]))
+    adaCarries(contactTagsOf([], [{ name: '#IT_SERVICES_FIRM', from: [ACME], geographic: false }]))
     await renderWithACache(<ContactTags contactId={ADA} organizations={[]} />)
 
-    await userEvent.hover(await screen.findByRole('link', { name: '#ESN' }))
+    await userEvent.hover(await screen.findByRole('link', { name: '#IT_SERVICES_FIRM' }))
 
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Hérité d’une organisation')
   })
@@ -285,14 +296,23 @@ describe('the tags of an organization or of a contact', () => {
   })
 
   it('leads from each tag, its own, inherited or automatic, to the contacts carrying it', async () => {
-    adaCarries(contactTagsOf(['#CLIENT'], [{ name: '#ESN', from: [ACME], geographic: false }], ['#EMAIL']))
+    adaCarries(
+      contactTagsOf(
+        ['#CLIENT'],
+        [{ name: '#IT_SERVICES_FIRM', from: [ACME], geographic: false }],
+        ['#EMAIL'],
+      ),
+    )
     await renderWithACache(<ContactTags contactId={ADA} organizations={ADA_WORKS_FOR} />)
 
     expect(await screen.findByRole('link', { name: '#CLIENT' })).toHaveAttribute(
       'href',
       '/contacts?tags=CLIENT',
     )
-    expect(screen.getByRole('link', { name: '#ESN' })).toHaveAttribute('href', '/contacts?tags=ESN')
+    expect(screen.getByRole('link', { name: '#IT_SERVICES_FIRM' })).toHaveAttribute(
+      'href',
+      '/contacts?tags=IT_SERVICES_FIRM',
+    )
     expect(screen.getByRole('link', { name: '#EMAIL' })).toHaveAttribute('href', '/contacts?tags=EMAIL')
   })
 })

@@ -44,8 +44,8 @@ const relance: Campaign = {
   id: CAMPAIGN,
   name: 'Relance ESN',
   channel: 'email',
-  tags: ['#ESN'],
-  targetedTags: ['#ESN', '#EMAIL'],
+  tags: ['#IT_SERVICES_FIRM'],
+  targetedTags: ['#IT_SERVICES_FIRM', '#EMAIL'],
   message: 'Bonjour {firstName}',
   subject: null,
   messageMode: 'asIs',
@@ -62,7 +62,7 @@ const relance: Campaign = {
     self: { href: `/api/campaigns/${CAMPAIGN}`, method: 'GET' },
     revise: { href: `/api/campaigns/${CAMPAIGN}`, method: 'PATCH' },
     discard: { href: `/api/campaigns/${CAMPAIGN}`, method: 'DELETE' },
-    target: { href: '/api/tagged-contacts?tags=ESN,EMAIL', method: 'GET' },
+    target: { href: '/api/tagged-contacts?tags=IT_SERVICES_FIRM,EMAIL', method: 'GET' },
   },
 }
 
@@ -123,7 +123,7 @@ const aContact = (id: string, firstName: string): TargetedContact => ({
       _links: { self: { href: '/api/organizations/0190a1c0-0000-7000-8000-00000000ac00', method: 'GET' } },
     },
   ],
-  tags: { own: ['#ESN'], inherited: [], automatic: ['#EMAIL'], toAttach: false },
+  tags: { own: ['#IT_SERVICES_FIRM'], inherited: [], automatic: ['#EMAIL'], toAttach: false },
   _links: { self: { href: `/api/contacts/${id}`, method: 'GET' } },
 })
 
@@ -131,7 +131,7 @@ const messageFor = (firstName: string): CampaignMessage => ({ subject: null, tex
 
 const suggested: SuggestedTags = {
   families: [
-    { family: 'organizationType', tags: ['#ESN'] },
+    { family: 'organizationType', tags: ['#IT_SERVICES_FIRM'] },
     { family: 'relationship', tags: [] },
     { family: 'technology', tags: [] },
   ],
@@ -369,7 +369,7 @@ describe('the campaigns of the team', () => {
 
     await userEvent.type(await screen.findByLabelText('Nom'), 'Relance ESN')
     await userEvent.click(screen.getByRole('button', { name: 'Filtrer par tag' }))
-    await userEvent.click(await screen.findByRole('option', { name: '#ESN' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#IT_SERVICES_FIRM' }))
     await userEvent.type(screen.getByLabelText(/Objet/), 'Une question')
     await userEvent.type(screen.getByLabelText('Message type'), 'Bonjour')
     await userEvent.click(screen.getByRole('button', { name: 'Préparer la campagne' }))
@@ -382,7 +382,7 @@ describe('the campaigns of the team', () => {
           body: {
             name: 'Relance ESN',
             channel: 'email',
-            tags: ['#ESN'],
+            tags: ['#IT_SERVICES_FIRM'],
             message: 'Bonjour',
             subject: 'Une question',
             messageMode: 'asIs',
@@ -409,7 +409,7 @@ describe('the campaigns of the team', () => {
 
     await userEvent.type(await screen.findByLabelText('Nom'), 'Relance ESN')
     await userEvent.click(screen.getByRole('button', { name: 'Filtrer par tag' }))
-    await userEvent.click(await screen.findByRole('option', { name: '#ESN' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#IT_SERVICES_FIRM' }))
     await userEvent.type(screen.getByLabelText('Message type'), 'Bonjour')
     await userEvent.type(screen.getByLabelText(/Plafond par jour/), '30')
     await userEvent.click(screen.getByRole('button', { name: 'Préparer la campagne' }))
@@ -431,7 +431,7 @@ describe('the campaigns of the team', () => {
 
     await userEvent.type(await screen.findByLabelText('Nom'), 'Relance ESN')
     await userEvent.click(screen.getByRole('button', { name: 'Filtrer par tag' }))
-    await userEvent.click(await screen.findByRole('option', { name: '#ESN' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#IT_SERVICES_FIRM' }))
     await userEvent.type(screen.getByLabelText('Message type'), 'Bonjour')
     await userEvent.click(screen.getByLabelText("Message pour l'IA"))
     await userEvent.click(await screen.findByRole('option', { name: 'Adapté à chaque personne' }))
@@ -513,10 +513,10 @@ describe('the campaigns of the team', () => {
       await screen.findByText('Choisissez au moins un tag pour voir les contacts ciblés.'),
     ).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Filtrer par tag' }))
-    await userEvent.click(await screen.findByRole('option', { name: '#ESN' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#IT_SERVICES_FIRM' }))
     expect(await screen.findByText('2 contacts ciblés')).toBeInTheDocument()
     expect(calls).toContainEqual(
-      expect.objectContaining({ pathname: '/api/tagged-contacts', search: '?tags=ESN%2CEMAIL' }),
+      expect.objectContaining({ pathname: '/api/tagged-contacts', search: '?tags=IT_SERVICES_FIRM%2CEMAIL' }),
     )
 
     await userEvent.click(screen.getByLabelText('Canal'))
@@ -524,7 +524,10 @@ describe('the campaigns of the team', () => {
 
     await waitFor(() =>
       expect(calls).toContainEqual(
-        expect.objectContaining({ pathname: '/api/tagged-contacts', search: '?tags=ESN%2CPHONE' }),
+        expect.objectContaining({
+          pathname: '/api/tagged-contacts',
+          search: '?tags=IT_SERVICES_FIRM%2CPHONE',
+        }),
       ),
     )
     expect(calls.filter((call) => call.method === 'POST')).toEqual([])
@@ -545,7 +548,7 @@ describe('the campaigns of the team', () => {
 
     await userEvent.type(await screen.findByLabelText('Nom'), 'Relance ESN')
     await userEvent.click(screen.getByRole('button', { name: 'Filtrer par tag' }))
-    await userEvent.click(await screen.findByRole('option', { name: '#ESN' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#IT_SERVICES_FIRM' }))
     await userEvent.click(screen.getByRole('button', { name: 'Préparer la campagne' }))
 
     expect(await screen.findByText('Choisissez de 1 à 5 tags.')).toBeInTheDocument()
@@ -557,7 +560,7 @@ describe('the campaigns of the team', () => {
 
     await userEvent.type(await screen.findByLabelText('Nom'), 'Relance ESN')
     await userEvent.click(screen.getByRole('button', { name: 'Filtrer par tag' }))
-    await userEvent.click(await screen.findByRole('option', { name: '#ESN' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#IT_SERVICES_FIRM' }))
     await userEvent.type(screen.getByLabelText(/Objet/), 'Une question')
     await userEvent.type(screen.getByLabelText('Message type'), 'Bonjour')
     await userEvent.click(screen.getByRole('button', { name: 'Préparer la campagne' }))
@@ -573,7 +576,7 @@ describe('the campaigns of the team', () => {
 
     expect(await screen.findByText('2 contacts ciblés')).toBeInTheDocument()
     expect(calls).toContainEqual(
-      expect.objectContaining({ pathname: '/api/tagged-contacts', search: '?tags=ESN%2CEMAIL' }),
+      expect.objectContaining({ pathname: '/api/tagged-contacts', search: '?tags=IT_SERVICES_FIRM%2CEMAIL' }),
     )
     expect(await screen.findByText('Bonjour Ada')).toBeInTheDocument()
     await userEvent.hover(screen.getByRole('button', { name: /Grace de ACME/ }))
@@ -639,7 +642,7 @@ describe('the campaigns of the team', () => {
         body: {
           name: 'Relance ESN',
           channel: 'email',
-          tags: ['#ESN'],
+          tags: ['#IT_SERVICES_FIRM'],
           message: 'Bonjour {firstName}',
           subject: 'Une question',
           messageMode: 'asIs',
@@ -653,7 +656,7 @@ describe('the campaigns of the team', () => {
     theApiAnswers()
     await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Retirer le filtre #ESN' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Retirer le filtre #IT_SERVICES_FIRM' }))
 
     expect(screen.queryByRole('list', { name: 'Tags choisis' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Filtrer par tag' })).toBeInTheDocument()

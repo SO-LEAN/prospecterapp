@@ -14,7 +14,7 @@ Fonctionnalité: Les tags d'une page de contacts
     Et les tags calculés ont été reconstruits
 
   Scénario: Je lis d'un coup les tags de plusieurs contacts
-    Soit "ACME" est tagué "#ESN"
+    Soit "ACME" est tagué "#IT_SERVICES_FIRM"
     Et "Ada Lovelace" est tagué "#CLIENT"
     Et je change les coordonnées de "Grace Hopper" :
       | e-mail | grace@acme.test |
@@ -23,8 +23,8 @@ Fonctionnalité: Les tags d'une page de contacts
       | Grace Hopper |
     Alors je vois les tags de mes contacts :
       | contact      | siens   | hérités | automatiques |
-      | Ada Lovelace | #CLIENT | #ESN    |              |
-      | Grace Hopper |         | #ESN    | #EMAIL       |
+      | Ada Lovelace | #CLIENT | #IT_SERVICES_FIRM    |              |
+      | Grace Hopper |         | #IT_SERVICES_FIRM    | #EMAIL       |
 
   Scénario: Je lis lesquels de mes contacts sont à rattacher
     Soit "Margaret Hamilton" (margaret@exemple.test) a pris une visio avec moi le 20/11/2026 à 14h00

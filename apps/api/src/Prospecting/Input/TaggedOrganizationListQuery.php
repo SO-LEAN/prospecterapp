@@ -14,7 +14,7 @@ final readonly class TaggedOrganizationListQuery
     public function __construct(
         #[Assert\NotBlank]
         #[Assert\Length(max: 200)]
-        #[OA\Property(description: 'The chosen tags, 1 to 5. Give their names without their mark, separated by commas', example: 'ESN,67')]
+        #[OA\Property(description: 'The chosen tags, 1 to 5. Give their names without their mark, separated by commas', example: 'IT_SERVICES_FIRM,67')]
         public string $tags = '',
         #[Assert\Length(max: 200)]
         public ?string $after = null,

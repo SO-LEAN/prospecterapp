@@ -8,7 +8,7 @@ Fonctionnalité: Effacer une campagne
   Contexte:
     Soit nous sommes le 16/11/2026 à 17h00
     Et l'organisation "SOLEAN IT" qui utilise Prospecter
-    Et l'organisation "ACME" appartient à "SOLEAN IT", taguée "#ESN"
+    Et l'organisation "ACME" appartient à "SOLEAN IT", taguée "#IT_SERVICES_FIRM"
     Et le contact "Ada Lovelace" de "ACME" a l'adresse e-mail "ada@acme.test"
     Et le contact "Alan Turing" de "ACME" a l'adresse e-mail "alan@acme.test"
     Et je suis connecté en tant que prospecteur de "SOLEAN IT"

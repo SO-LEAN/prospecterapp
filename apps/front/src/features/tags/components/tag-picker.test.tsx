@@ -6,8 +6,8 @@ import { TagPicker } from './tag-picker'
 
 const suggested: SuggestedTags = {
   families: [
-    { family: 'organizationType', tags: ['#APPORTEUR', '#ESN', '#EDITEUR'] },
-    { family: 'relationship', tags: ['#CLIENT', '#DECIDEUR'] },
+    { family: 'organizationType', tags: ['#REFERRAL_PARTNER', '#IT_SERVICES_FIRM', '#SOFTWARE_VENDOR'] },
+    { family: 'relationship', tags: ['#CLIENT', '#DECISION_MAKER'] },
     { family: 'technology', tags: ['#PHP', '#SYMFONY'] },
   ],
   own: ['#SALON_2026'],
@@ -36,10 +36,10 @@ const optionsOf = (group: string) =>
 
 describe('the picker of a tag', () => {
   it('proposes the predefined tags by family, then those of my account, without those already carried', () => {
-    renderThePicker(['#ESN'])
+    renderThePicker(['#IT_SERVICES_FIRM'])
 
-    expect(optionsOf('Type d’organisation')).toEqual(['#APPORTEUR', '#EDITEUR'])
-    expect(optionsOf('Relation avec le contact')).toEqual(['#CLIENT', '#DECIDEUR'])
+    expect(optionsOf('Type d’organisation')).toEqual(['#REFERRAL_PARTNER', '#SOFTWARE_VENDOR'])
+    expect(optionsOf('Relation avec le contact')).toEqual(['#CLIENT', '#DECISION_MAKER'])
     expect(optionsOf('Technos')).toEqual(['#PHP', '#SYMFONY'])
     expect(optionsOf('Mes tags')).toEqual(['#SALON_2026'])
   })
@@ -51,7 +51,14 @@ describe('the picker of a tag', () => {
   })
 
   it('proposes the automatic tags last to search the contacts, and creates none', async () => {
-    render(<TagPicker searching="contacts" suggested={suggested} carried={['#ESN']} onPick={vi.fn()} />)
+    render(
+      <TagPicker
+        searching="contacts"
+        suggested={suggested}
+        carried={['#IT_SERVICES_FIRM']}
+        onPick={vi.fn()}
+      />,
+    )
 
     expect(optionsOf('Automatiques')).toEqual([
       '#EMAIL',
@@ -84,11 +91,11 @@ describe('the picker of a tag', () => {
   it('keeps the tags matching what is typed, whatever its case, accents and mark', async () => {
     renderThePicker()
 
-    await userEvent.type(screen.getByRole('combobox', { name: 'Tag' }), '#édi')
+    await userEvent.type(screen.getByRole('combobox', { name: 'Tag' }), '#déci')
 
     expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
-      '#EDITEUR',
-      'Créer « #édi »',
+      '#DECISION_MAKER',
+      'Créer « #déci »',
     ])
   })
 
@@ -113,8 +120,8 @@ describe('the picker of a tag', () => {
   it('offers no creation of a tag already proposed', async () => {
     renderThePicker()
 
-    await userEvent.type(screen.getByRole('combobox', { name: 'Tag' }), 'esn')
+    await userEvent.type(screen.getByRole('combobox', { name: 'Tag' }), 'it_services_firm')
 
-    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['#ESN'])
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['#IT_SERVICES_FIRM'])
   })
 })

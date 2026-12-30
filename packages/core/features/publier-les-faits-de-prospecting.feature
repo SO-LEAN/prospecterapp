@@ -88,7 +88,7 @@ Fonctionnalité: Publier les faits de Prospecting
     Alors les contacts publiés de "ACME" sont ""
 
   Scénario: L'échange d'une campagne publie sa campagne et son contact
-    Soit l'organisation "ACME" appartient à "SOLEAN IT", taguée "#ESN"
+    Soit l'organisation "ACME" appartient à "SOLEAN IT", taguée "#IT_SERVICES_FIRM"
     Et le contact "Ada Lovelace" de "ACME" a le téléphone "06 12 34 56 78"
     Et le contact "Alan Turing" de "ACME" a le téléphone "06 98 76 54 32"
     Et la campagne "Appels ESN" démarrée, canal "Appel", avec "Ada Lovelace" et "Alan Turing"

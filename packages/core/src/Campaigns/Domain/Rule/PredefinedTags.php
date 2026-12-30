@@ -10,11 +10,11 @@ use Prospecter\Core\Campaigns\Domain\Model\TagFamily;
 final readonly class PredefinedTags
 {
     private const array BY_FAMILY = [
-        TagFamily::OrganizationType->value => ['APPORTEUR', 'ESN', 'EDITEUR', 'FINAL', 'CABINET_RECRUTEMENT', 'PORTAGE', 'PARTENAIRE'],
-        TagFamily::Relationship->value => ['CLIENT', 'DECIDEUR', 'TECH', 'RH', 'ACHATS', 'ANCIEN_COLLEGUE', 'RECOMMANDE'],
+        TagFamily::OrganizationType->value => ['REFERRAL_PARTNER', 'IT_SERVICES_FIRM', 'SOFTWARE_VENDOR', 'END_CLIENT', 'RECRUITING_FIRM', 'EMPLOYER_OF_RECORD', 'PARTNER'],
+        TagFamily::Relationship->value => ['CLIENT', 'DECISION_MAKER', 'TECH', 'HR', 'PROCUREMENT', 'FORMER_COLLEAGUE', 'REFERRED'],
         TagFamily::Technology->value => [
             'PHP', 'SYMFONY', 'LARAVEL', 'JAVASCRIPT', 'TYPESCRIPT', 'REACT', 'VUE', 'ANGULAR', 'NODE', 'JAVA', 'DOTNET',
-            'PYTHON', 'GO', 'AWS', 'AZURE', 'GCP', 'DOCKER', 'KUBERNETES', 'DEVOPS', 'DATA', 'IA',
+            'PYTHON', 'GO', 'AWS', 'AZURE', 'GCP', 'DOCKER', 'KUBERNETES', 'DEVOPS', 'DATA', 'AI',
         ],
     ];
 

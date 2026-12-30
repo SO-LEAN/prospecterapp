@@ -527,7 +527,7 @@ final class CampaignTest extends TestCase
     public function testRevisingChangesEverythingButItsAuthor(): void
     {
         $campaign = $this->prepared();
-        $targeting = Targeting::by(Channel::LinkedIn, ['#ESN', '#PHP']);
+        $targeting = Targeting::by(Channel::LinkedIn, ['#IT_SERVICES_FIRM', '#PHP']);
         $message = MessageTemplate::of('Salut {firstName}', null, Channel::LinkedIn);
         $campaign->revise(new CampaignBrief(CampaignName::of('Relance PHP'), $targeting, $message), new MemberId('0190a1c0-0000-7000-8000-000000000009'), $this->now());
         $state = StateOf::the($campaign);
@@ -538,10 +538,10 @@ final class CampaignTest extends TestCase
     public function testFrozenItsSearchIsTheSameWhateverTheOrderOfItsTags(): void
     {
         $campaign = $this->prepared();
-        $campaign->revise(new CampaignBrief(CampaignName::of('Relance'), Targeting::by(Channel::Email, ['#ESN', '#PHP']), MessageTemplate::of('Bonjour', null, Channel::Email)), new MemberId(self::ME), $this->now());
-        $campaign->freeze([self::ADA => $this->reachedByEmail('#ESN', '#PHP')], new MemberId(self::ME), $this->now());
+        $campaign->revise(new CampaignBrief(CampaignName::of('Relance'), Targeting::by(Channel::Email, ['#IT_SERVICES_FIRM', '#PHP']), MessageTemplate::of('Bonjour', null, Channel::Email)), new MemberId(self::ME), $this->now());
+        $campaign->freeze([self::ADA => $this->reachedByEmail('#IT_SERVICES_FIRM', '#PHP')], new MemberId(self::ME), $this->now());
 
-        $campaign->revise(new CampaignBrief(CampaignName::of('Relance PHP'), Targeting::by(Channel::Email, ['#php', '#ESN']), MessageTemplate::of('Salut', null, Channel::Email)), new MemberId(self::ME), $this->now());
+        $campaign->revise(new CampaignBrief(CampaignName::of('Relance PHP'), Targeting::by(Channel::Email, ['#php', '#IT_SERVICES_FIRM']), MessageTemplate::of('Salut', null, Channel::Email)), new MemberId(self::ME), $this->now());
 
         $this->assertEquals(CampaignName::of('Relance PHP'), StateOf::the($campaign)->object('name', CampaignName::class));
     }
@@ -549,7 +549,7 @@ final class CampaignTest extends TestCase
     public function testAddingByTagsRecordsTheChosenTagsAndTheListOfContactsAdded(): void
     {
         $campaign = $this->prepared();
-        $campaign->freeze([self::ADA => $this->reachedByEmail('#ESN')], new MemberId(self::ME), $this->now());
+        $campaign->freeze([self::ADA => $this->reachedByEmail('#IT_SERVICES_FIRM')], new MemberId(self::ME), $this->now());
         $campaign->releaseEvents();
 
         $campaign->addRecipientsCarrying(['#PHP'], [self::ADA => $this->reachedByEmail('#PHP'), self::ALAN => $this->reachedByEmail('#PHP')], new MemberId(self::ME), $this->now());
@@ -561,7 +561,7 @@ final class CampaignTest extends TestCase
     {
         $campaign = $this->prepared();
 
-        $campaign->freeze([self::ADA => $this->reachedByEmail('#ESN'), self::ALAN => $this->reachedByEmail('#PHP')], new MemberId(self::ME), $this->now());
+        $campaign->freeze([self::ADA => $this->reachedByEmail('#IT_SERVICES_FIRM'), self::ALAN => $this->reachedByEmail('#PHP')], new MemberId(self::ME), $this->now());
 
         $this->assertTrue($campaign->hasRecipient(new ContactId(self::ADA)));
         $this->assertFalse($campaign->hasRecipient(new ContactId(self::ALAN)));
@@ -572,9 +572,9 @@ final class CampaignTest extends TestCase
         $me = new MemberId(self::ME);
 
         match ($intent) {
-            CampaignIntent::ReviseCampaign => $campaign->revise(new CampaignBrief(CampaignName::of('Relance'), Targeting::by(Channel::Email, ['#ESN']), MessageTemplate::of('Bonjour', null, Channel::Email)), $me, $this->now()),
+            CampaignIntent::ReviseCampaign => $campaign->revise(new CampaignBrief(CampaignName::of('Relance'), Targeting::by(Channel::Email, ['#IT_SERVICES_FIRM']), MessageTemplate::of('Bonjour', null, Channel::Email)), $me, $this->now()),
             CampaignIntent::DiscardCampaign => $campaign->discard($me, $this->now()),
-            CampaignIntent::FreezeCampaign => $campaign->freeze([self::ADA => $this->reachedByEmail('#ESN')], $me, $this->now()),
+            CampaignIntent::FreezeCampaign => $campaign->freeze([self::ADA => $this->reachedByEmail('#IT_SERVICES_FIRM')], $me, $this->now()),
             CampaignIntent::AddRecipients => $campaign->addRecipient(new Candidate(new ContactId(self::ALAN), $this->reachedByEmail(), new Addressee('Alan', 'Turing', 'x', null, null)), $me, $this->now()),
             CampaignIntent::RemoveRecipient => $campaign->removeRecipient(new ContactId(self::ADA), $me, $this->now()),
             CampaignIntent::StartCampaign => $campaign->start($me, $this->now()),
@@ -591,7 +591,7 @@ final class CampaignTest extends TestCase
         $me = new MemberId(self::ME);
 
         if (CampaignStatus::Draft !== $status) {
-            $campaign->freeze([self::ADA => $this->reachedByEmail('#ESN'), self::ALAN => $this->reachedByEmail('#ESN')], $me, $this->now());
+            $campaign->freeze([self::ADA => $this->reachedByEmail('#IT_SERVICES_FIRM'), self::ALAN => $this->reachedByEmail('#IT_SERVICES_FIRM')], $me, $this->now());
         }
 
         if ($status->hasStarted()) {
@@ -621,7 +621,7 @@ final class CampaignTest extends TestCase
         return Campaign::prepare(
             new Gesture(new AccountId(self::ACCOUNT), new MemberId(self::ME), $this->now()),
             new CampaignId(self::CAMPAIGN),
-            new CampaignBrief(CampaignName::of('Relance ESN'), Targeting::by(Channel::Email, ['#ESN']), MessageTemplate::of('Bonjour {firstName}', 'Une question', Channel::Email)),
+            new CampaignBrief(CampaignName::of('Relance ESN'), Targeting::by(Channel::Email, ['#IT_SERVICES_FIRM']), MessageTemplate::of('Bonjour {firstName}', 'Une question', Channel::Email)),
         );
     }
 

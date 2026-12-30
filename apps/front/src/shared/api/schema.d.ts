@@ -2813,7 +2813,7 @@ export interface components {
             /**
              * @description The chosen tags, 1 to 5. Give their names without their mark, separated by commas
              * @default
-             * @example ESN,67
+             * @example IT_SERVICES_FIRM,67
              */
             tags: string;
             /** @default null */
@@ -2948,7 +2948,7 @@ export interface components {
             /**
              * @description The chosen tags, 1 to 5. Give their names without their mark, separated by commas
              * @default
-             * @example ESN,EMAIL
+             * @example IT_SERVICES_FIRM,EMAIL
              */
             tags: string;
             /** @default null */
@@ -3239,7 +3239,7 @@ export interface components {
              * @description Each tag is written one way: `Café owners` is #CAFE_OWNERS
              * @default []
              * @example [
-             *       "#ESN",
+             *       "#IT_SERVICES_FIRM",
              *       "Café owners"
              *     ]
              */
@@ -4407,7 +4407,7 @@ export interface components {
         InheritedTagResource: {
             /**
              * @description Written with its `#`
-             * @example #ESN
+             * @example #IT_SERVICES_FIRM
              */
             name: string;
             /** @description The organizations it comes from, sorted by id */
@@ -5006,7 +5006,7 @@ export interface components {
         TagResource: {
             /**
              * @description Written with its `#`
-             * @example #ESN
+             * @example #IT_SERVICES_FIRM
              */
             name: string;
             _links: components["schemas"]["TagLinksResource"];
@@ -5036,8 +5036,8 @@ export interface components {
             /**
              * @description In the order proposed
              * @example [
-             *       "#APPORTEUR",
-             *       "#ESN"
+             *       "#REFERRAL_PARTNER",
+             *       "#IT_SERVICES_FIRM"
              *     ]
              */
             tags: string[];
@@ -7852,7 +7852,7 @@ export interface operations {
             query?: {
                 /**
                  * @description The chosen tags, 1 to 5. Give their names without their mark, separated by commas
-                 * @example ESN,67
+                 * @example IT_SERVICES_FIRM,67
                  */
                 tags?: string;
                 after?: string | null;
@@ -9211,7 +9211,7 @@ export interface operations {
             query?: {
                 /**
                  * @description The chosen tags, 1 to 5. Give their names without their mark, separated by commas
-                 * @example ESN,EMAIL
+                 * @example IT_SERVICES_FIRM,EMAIL
                  */
                 tags?: string;
                 after?: string | null;

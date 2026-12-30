@@ -444,7 +444,7 @@ Fonctionnalité: Le langage publié des contextes
     Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
     Et le contact "Alan Turing" de "ACME" a l'adresse e-mail "alan@acme.test"
     Et le contact "Grace Hopper" de "ACME"
-    Et "ACME" est tagué "#ESN"
+    Et "ACME" est tagué "#IT_SERVICES_FIRM"
     Et la campagne "Relance" démarrée, canal "E-mail", avec "Ada Lovelace" et "Alan Turing"
     Et "Alan Turing" est écarté de la campagne "Relance"
     Quand un autre contexte demande à Campaigns, de "SOLEAN IT", lesquels sont des destinataires à traiter de "Relance" :
@@ -458,7 +458,7 @@ Fonctionnalité: Le langage publié des contextes
 
   Scénario: Campaigns nomme des campagnes d'un compte, et tait une campagne inconnue
     Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
-    Et "ACME" est tagué "#ESN"
+    Et "ACME" est tagué "#IT_SERVICES_FIRM"
     Et la campagne "Relance" figée, canal "E-mail", avec "Ada Lovelace"
     Quand un autre contexte demande à Campaigns, de "SOLEAN IT", le nom de "Relance" et d'une campagne inconnue
     Alors Campaigns nomme seulement "Relance"

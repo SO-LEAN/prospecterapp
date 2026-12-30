@@ -25,7 +25,7 @@ final readonly class SearchOrganizationsByTagsTool
     }
 
     /**
-     * @param string  $tags            the chosen tags, 1 to 5: their names without their mark, separated by commas (ESN,67)
+     * @param string  $tags            the chosen tags, 1 to 5: their names without their mark, separated by commas (IT_SERVICES_FIRM,67)
      * @param ?string $after           the next slice's cursor, read in the previous slice's link `next`
      * @param string  $order           newest (the default): the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after; warmest: the warmest first, those without a conversation after; coldest: those without a conversation first, then the coldest
      * @param bool    $withoutNextStep only the organizations with neither an exchange to come nor an open to-do

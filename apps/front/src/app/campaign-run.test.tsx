@@ -46,8 +46,8 @@ const started: Campaign = {
   id: CAMPAIGN,
   name: 'Appels ESN',
   channel: 'call',
-  tags: ['#ESN'],
-  targetedTags: ['#ESN', '#PHONE'],
+  tags: ['#IT_SERVICES_FIRM'],
+  targetedTags: ['#IT_SERVICES_FIRM', '#PHONE'],
   message: 'Pitch pour {firstName}',
   subject: null,
   messageMode: 'asIs',
@@ -83,7 +83,7 @@ const aContact = (id: string, firstName: string, lastName: string, phoneNumber: 
       _links: { self: { href: '/api/organizations/0190a1c0-0000-7000-8000-0000000000aa', method: 'GET' } },
     },
   ],
-  tags: { own: ['#ESN'], inherited: [], automatic: ['#PHONE'], toAttach: false },
+  tags: { own: ['#IT_SERVICES_FIRM'], inherited: [], automatic: ['#PHONE'], toAttach: false },
   _links: { self: { href: `/api/contacts/${id}`, method: 'GET' } },
 })
 

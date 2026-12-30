@@ -1,4 +1,4 @@
-/** Compares texts as the API writes a tag (ADR 0138): « édi » finds #EDITEUR. */
+/** Compares texts as the API writes a tag (ADR 0138): « déci » finds #DECISION_MAKER. */
 export const comparable = (text: string) =>
   text
     .normalize('NFD')

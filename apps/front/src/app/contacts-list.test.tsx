@@ -50,7 +50,7 @@ const nicolas: ContactInList = {
   masked: false,
   organizations: [],
   tags: {
-    own: ['#DECIDEUR'],
+    own: ['#DECISION_MAKER'],
     inherited: [{ name: '#GRAND_EST', from: [], geographic: true }],
     automatic: ['#EMAIL', '#PHONE'],
     toAttach: false,
@@ -122,7 +122,7 @@ describe('my contacts as a table', () => {
 
     const row = (await screen.findByRole('link', { name: 'Nicolas Bonnet' })).closest('tr') as HTMLElement
     expect(within(row).getByRole('button', { name: 'Voir les 3 tags automatiques' })).toBeInTheDocument()
-    expect(within(row).getByRole('link', { name: '#DECIDEUR' })).toBeInTheDocument()
+    expect(within(row).getByRole('link', { name: '#DECISION_MAKER' })).toBeInTheDocument()
     expect(within(row).getByRole('link', { name: 'Écrire à Nicolas Bonnet' })).toHaveAttribute(
       'href',
       'mailto:n.bonnet@safran.test',

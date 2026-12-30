@@ -12,7 +12,7 @@ final readonly class InheritedTagResource
      * @param list<string> $from
      */
     public function __construct(
-        #[OA\Property(description: 'Written with its `#`', example: '#ESN')]
+        #[OA\Property(description: 'Written with its `#`', example: '#IT_SERVICES_FIRM')]
         public string $name,
         #[OA\Property(description: 'The organizations it comes from, sorted by id', items: new OA\Items(type: 'string', format: 'uuid'))]
         public array $from,

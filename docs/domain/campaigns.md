@@ -10,15 +10,15 @@ Each lane alone: [Campaign](../event-storming/campaigns/campaign.svg), [Recipien
 
 ## Language
 
-- **Tag** (`Tag`): a `#` followed by 1 to 30 characters. The characters are unaccented capital letters, digits and underscores (#ESN, #SALON_2026). A tag is written one way, whatever was typed. Accents are removed, and every other run of characters becomes an underscore. Nothing is left at either end (`Café owners` is #CAFE_OWNERS). Text that makes no tag is refused (`InvalidTag`).
+- **Tag** (`Tag`): a `#` followed by 1 to 30 characters. The characters are unaccented capital letters, digits and underscores (#IT_SERVICES_FIRM, #SALON_2026). A tag is written one way, whatever was typed. Accents are removed, and every other run of characters becomes an underscore. Nothing is left at either end (`Café owners` is #CAFE_OWNERS). Text that makes no tag is refused (`InvalidTag`).
 - **Holder** (`Holder`): what carries tags, an organization (`OrganizationId`) or a contact (`ContactId`).
 - **Tagging** (`Tagging`): the tags an account's members put **by hand** on one holder, sorted by name. It is Campaigns' source data.
 - **Predefined tags** (`PredefinedTags`): tags proposed to every account, by family (`TagFamily`):
-  - the organization type: #APPORTEUR #ESN #EDITEUR #FINAL #CABINET_RECRUTEMENT #PORTAGE #PARTENAIRE;
-  - the relationship with a contact: #CLIENT #DECIDEUR #TECH #RH #ACHATS #ANCIEN_COLLEGUE #RECOMMANDE;
-  - technologies: #PHP #SYMFONY #LARAVEL #JAVASCRIPT #TYPESCRIPT #REACT #VUE #ANGULAR #NODE #JAVA #DOTNET #PYTHON #GO #AWS #AZURE #GCP #DOCKER #KUBERNETES #DEVOPS #DATA #IA.
+  - the organization type: #REFERRAL_PARTNER #IT_SERVICES_FIRM #SOFTWARE_VENDOR #END_CLIENT #RECRUITING_FIRM #EMPLOYER_OF_RECORD #PARTNER;
+  - the relationship with a contact: #CLIENT #DECISION_MAKER #TECH #HR #PROCUREMENT #FORMER_COLLEAGUE #REFERRED;
+  - technologies: #PHP #SYMFONY #LARAVEL #JAVASCRIPT #TYPESCRIPT #REACT #VUE #ANGULAR #NODE #JAVA #DOTNET #PYTHON #GO #AWS #AZURE #GCP #DOCKER #KUBERNETES #DEVOPS #DATA #AI.
 
-  They are only suggestions: an account's tag may have the same value.
+  They are English names whatever the member's language, and are never translated. They are only suggestions: an account's tag may have the same value.
 - **Automatic tags** (`AutomaticTags`): the reserved tags Prospecter sets by itself. They are #EMAIL, #PHONE, #SMS, #LINKEDIN, the tags of the prospecting statuses (#NEVER_CONTACTED, #CONTACTED, #IN_CONVERSATION, #CUSTOMER), the departments (#67, #2A, #971), the regions (#GRAND_EST…) and the surrounding big cities (#STRASBOURG…).
 - **Prospecting status tags** (`ProspectingStatus`, ADR 0138): where the account stands with an organization or a contact, as Prospecting last reported it. #NEVER_CONTACTED, #CONTACTED, #IN_CONVERSATION, and #CUSTOMER for an organization only. #CLIENT stays a predefined tag that a member puts by hand.
 - **Geographic tags** (`GeographicTags`, ADR 0142): where an organization is. They come from the INSEE code of the municipality that its geocoding returned, and from its address's country (`Locality`). From the city outward, they are:
