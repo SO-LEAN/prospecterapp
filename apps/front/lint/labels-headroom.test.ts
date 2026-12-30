@@ -6,8 +6,11 @@ import { describe, expect, it } from 'vitest'
 
 const FRONT = join(import.meta.dirname, '..')
 const TSC = join(FRONT, 'node_modules/.bin/tsc')
-const LABELS = 'src/shared/i18n/fr.ts'
-const START_OF_THE_LABELS = 'export const fr = {\n'
+/** Each language's labels, by the line that opens them. */
+const LABELS = {
+  'src/shared/i18n/fr.ts': 'export const fr = {\n',
+  'src/shared/i18n/en.ts': 'export const en: Labels<Messages> = {\n',
+}
 /** The labels the front may still gain before TypeScript stops typing their keys (TS2589). */
 const HEADROOM = 100
 /** TypeScript checks the whole front twice as slow while `make ci` runs the other checks beside the tests. */
@@ -25,11 +28,10 @@ function frontWithMoreLabels(count: number): string {
   symlinkSync(join(FRONT, 'node_modules'), join(project, 'node_modules'))
   const tsconfig = JSON.parse(readFileSync(join(FRONT, 'tsconfig.json'), 'utf8'))
   writeFileSync(join(project, 'tsconfig.json'), JSON.stringify({ ...tsconfig, include: ['src'] }))
-  const labels = readFileSync(join(project, LABELS), 'utf8')
-  writeFileSync(
-    join(project, LABELS),
-    labels.replace(START_OF_THE_LABELS, `${START_OF_THE_LABELS}${headroomLabels(count)}`),
-  )
+  for (const [path, start] of Object.entries(LABELS)) {
+    const labels = readFileSync(join(project, path), 'utf8')
+    writeFileSync(join(project, path), labels.replace(start, `${start}${headroomLabels(count)}`))
+  }
   return project
 }
 
