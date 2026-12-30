@@ -19,6 +19,8 @@ The api is to run on AWS in a Lambda with the PHP layer of Bref behind an HTTP A
 
 Amended on 2026-12-29: each apply of the api then runs its pending data migrations. A data migration is a class in the context whose table it changes. Its version, which is its date, orders it. It calls the core. Each instance keeps the migrations it ran as one item per migration, `MIGRATION` / `<version>`, in the migration's context table, with no table shared by the contexts. Once Terraform deployed the new code, the workflow invokes the function `prospecter-<instance>-api-migrations` with `app:migrations:run`. The function runs that command on Bref's console runtime, which fails the invocation when the command fails, and so the deployment. The role that applies only invokes the function, and only the function's role reaches the data. Locally, `make db` and `make start` run the command. The catch-up commands that came before stay commands, to repair an instance by hand. Running the command from the runner with the role that applies was weighed: it would have given that role the data. This amendment is the maintainer's decision, in the same exception to ADR 0090 that ADR 0048 and 0103 make.
 
+Amended on 2026-12-30: a data migration that only rewrites stored values, with no rule behind them, such as names written in another language, rewrites the items through its context's persistence and does not call the core. This amendment is the maintainer's decision, in the same exception to ADR 0090.
+
 ## Consequences
 
 - A pull request changing `apps/api/src` shows in its plan that the function changes; once merged, `dev` runs it within minutes.
