@@ -22,6 +22,9 @@ final readonly class AccountLinksResource
         #[Offers('api_me_change_picture')]
         public ?LinkResource $changeMyPicture = null,
         #[OA\Property(nullable: false)]
+        #[Offers('api_me_change_language')]
+        public ?LinkResource $changeMyLanguage = null,
+        #[OA\Property(nullable: false)]
         #[Offers('api_me_revise_organization_identity')]
         public ?LinkResource $reviseMyOrganizationIdentity = null,
         #[OA\Property(nullable: false)]

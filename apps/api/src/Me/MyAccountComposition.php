@@ -50,11 +50,13 @@ final readonly class MyAccountComposition
             picture: $this->images->create($card->picture?->url),
             organization: $this->organizationOf($organization->account),
             twoFactorRequired: $organization->account->twoFactorRequired,
+            language: $organization->account->language,
             links: new AccountLinksResource(
                 self: $this->links->to('api_me_show'),
                 changeMyName: $profile->links->changeMyName,
                 changeMyContactDetails: $profile->links->changeMyContactDetails,
                 changeMyPicture: $profile->links->changeMyPicture,
+                changeMyLanguage: $this->links->to('api_me_change_language'),
                 reviseMyOrganizationIdentity: $organization->links->reviseMyOrganizationIdentity,
                 changeMyOrganizationLogo: $organization->links->changeMyOrganizationLogo,
                 removeMyOrganizationLogo: $organization->links->removeMyOrganizationLogo,
