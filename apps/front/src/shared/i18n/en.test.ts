@@ -27,12 +27,16 @@ function interpolatedNamesByKey(dictionary: Dictionary): Record<string, string[]
 }
 
 describe('the English labels', () => {
-  it('translate every French key, and only them', () => {
+  it('translate every French key, and no other', () => {
     expect(keysOf(en)).toEqual(keysOf(fr))
   })
 
   it('interpolate the same values as their French label', () => {
     expect(interpolatedNamesByKey(en)).toEqual(interpolatedNamesByKey(fr))
+  })
+
+  it('all have a text', () => {
+    expect(labelsOf(en).filter(([, label]) => label.trim() === '')).toEqual([])
   })
 
   it('never apply the French preposition', () => {
