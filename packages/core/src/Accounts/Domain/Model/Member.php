@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Accounts\Domain\Model;
 
+use Prospecter\Core\Accounts\Domain\Event\LanguageChanged;
 use Prospecter\Core\Accounts\Domain\Event\MemberRegistered;
 use Prospecter\Core\Accounts\Domain\Event\MemberReinstated;
 use Prospecter\Core\Accounts\Domain\Event\MemberRemoved;
@@ -35,6 +36,7 @@ final class Member implements ReleasesEvents
     private array $roles;
     private Reminders $reminders;
     private Platforms $platforms;
+    private ?Language $language = null;
     private ?\DateTimeImmutable $removedAt = null;
 
     private function __construct(
@@ -172,6 +174,12 @@ final class Member implements ReleasesEvents
     {
         $this->platforms = $platforms;
         $this->recordThat(new PlatformsChanged($this->accountId, $this->id, $at));
+    }
+
+    public function changeLanguage(Language $language, \DateTimeImmutable $at): void
+    {
+        $this->language = $language;
+        $this->recordThat(new LanguageChanged($this->accountId, $this->id, $language->code(), $at));
     }
 
     public function id(): MemberId

@@ -24,6 +24,7 @@ final readonly class DomainEventTypes extends EventTypes
             'AccountLogoRemoved.v1' => Accounts\AccountLogoRemoved::class,
             'AccountOpened.v1' => Accounts\AccountOpened::class,
             'AccountRelocated.v1' => Accounts\AccountRelocated::class,
+            'LanguageChanged.v1' => Accounts\LanguageChanged::class,
             'MemberRegistered.v1' => Accounts\MemberRegistered::class,
             'MemberRolesChanged.v1' => Accounts\MemberRolesChanged::class,
             'MemberRemoved.v1' => Accounts\MemberRemoved::class,
