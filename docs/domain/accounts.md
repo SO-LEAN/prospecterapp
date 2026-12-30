@@ -65,6 +65,11 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
   - in the member's order, with no maximum.
 
   `ChangeMyPlatforms` and `Member::changePlatforms()` replace the whole list, so adding, ordering and removing are one intent (`PlatformsChanged`). `ViewMyPlatforms` reads them through `MyPlatformsRetriever`, with each platform's domain name. The member's contact details' links are not their platforms: other members read those (ADR 0247).
+- A member chooses the language they use Prospecter in, whatever the other members of their account chose:
+  - none until they choose one;
+  - French (`fr`) or English (`en`), `LanguageNotOffered` otherwise.
+
+  `ChangeMyLanguage` and `Member::changeLanguage()` change it (`LanguageChanged`, with the language's code). `ViewMyAccount` reads it, in `MyAccount`.
 
 - A member reads their account's sales calendar over a year or a month (`ViewMySalesCalendar`, ADR 0248):
   - the account's postal code gives its region: 57, 67 and 68 are Alsace-Moselle, which adds Good Friday and Saint Stephen's Day to France's eleven public holidays. An account without a postal code observes the national ones (`HolidayCalendar`);
@@ -87,7 +92,7 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 
 ## Features
 
-`ouvrir-un-compte`, `s-inscrire-en-autonomie`, `inscrire-un-membre`, `changer-les-roles-d-un-membre`, `retirer-un-membre`, `consulter-mon-compte`, `reviser-l-identite-de-mon-organisation`, `changer-le-logo-de-mon-organisation`, `retirer-le-logo-de-mon-organisation`, `exiger-la-double-authentification`, `reinitialiser-le-second-facteur-d-un-membre`, `demenager-mon-organisation`, `regler-mes-rappels`, `mes-plateformes`, `mon-calendrier-de-vente`, `les-vacances-scolaires`, `voir-mon-equipe`, and the questions in `langage-publie`.
+`ouvrir-un-compte`, `s-inscrire-en-autonomie`, `inscrire-un-membre`, `changer-les-roles-d-un-membre`, `retirer-un-membre`, `consulter-mon-compte`, `reviser-l-identite-de-mon-organisation`, `changer-le-logo-de-mon-organisation`, `retirer-le-logo-de-mon-organisation`, `exiger-la-double-authentification`, `reinitialiser-le-second-facteur-d-un-membre`, `demenager-mon-organisation`, `regler-mes-rappels`, `mes-plateformes`, `choisir-ma-langue`, `mon-calendrier-de-vente`, `les-vacances-scolaires`, `voir-mon-equipe`, and the questions in `langage-publie`.
 
 ## In the code
 
@@ -102,10 +107,11 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 - `RemoveAMember` removes a member: `Member::removeBy()` keeps the removal's moment. `MemberRepository` keeps the member, out of their account's team, and a removal moves the account's roles as a role change does (ADR 0039). `PublishMemberRemoved` publishes `MemberRemoved`. `MyAccountRetriever` refuses a removed member as removed (`RemovedMember`), so they no longer sign in and learn why; `ViewMembers` still knows them, for the history.
 - `ChangeMyReminders` changes the acting member's reminders (`RemindersChanged`). `ViewMyReminders` reads them through `MyRemindersRetriever`, with the defaults for a member who never changed them.
 - `ChangeMyPlatforms` replaces the acting member's platforms (`PlatformsChanged`). `ViewMyPlatforms` reads them through `MyPlatformsRetriever`, none for a member who never added one.
+- `ChangeMyLanguage` changes the acting member's language (`Language`, `LanguageChanged`). `MyAccountRetriever` reads it. A member who never chose one has none.
 - `ViewMySalesCalendar` reads `MySalesCalendar` through `MySalesCalendarRetriever`: the acting member's account's postal code and the school holidays last synchronized. The read model asks the rules `PublicHolidays` and `LikelyBridges`, and keeps the school holidays that overlap, over the `SalesPeriod` its client gives. `SynchronizeSchoolHolidays` and `RenewSchoolHolidays` read the National Education's through the port `SchoolCalendar`, and keep them through `SynchronizedSchoolHolidays` with the moment of their synchronization. `ViewPublicHolidays`, the published service, reads the same read model for any member and asks it a year's public holidays.
 - `src/Accounts/Application` groups its use cases in six modules (ADR 0206):
   - `Account`, the organization using Prospecter: `OpenAccount`, `OpenTheSignedUpAccount`, `ViewMyAccount` (`MyAccount`), `ReviseMyOrganizationIdentity`, `RelocateMyOrganization`, `ChangeMyOrganizationLogo`, `RemoveMyOrganizationLogo`, `DiscardRemovedAccountLogo`, `RequireTwoFactor`, `StopRequiringTwoFactor`, `ListAccounts` (a published service) and `PublishAccountOpened` (its translator);
-  - `Member`, who belongs to an account and with which roles: `RegisterTheFounder`, `RegisterAMember`, `ChangeAMembersRoles`, `RemoveAMember`, `ResetAMembersSecondFactor`, `ViewMyTeam` (`MyTeam`, read through `MyTeamRetriever`. `MyTeam` asks `TeamPossibilities` what its reader may do on the team and on each member), `ViewMembers` (a published service), `PublishMemberRegistered` and `PublishMemberRemoved` (its translators);
+  - `Member`, who belongs to an account and with which roles: `RegisterTheFounder`, `RegisterAMember`, `ChangeAMembersRoles`, `RemoveAMember`, `ResetAMembersSecondFactor`, `ChangeMyLanguage`, `ViewMyTeam` (`MyTeam`, read through `MyTeamRetriever`. `MyTeam` asks `TeamPossibilities` what its reader may do on the team and on each member), `ViewMembers` (a published service), `PublishMemberRegistered` and `PublishMemberRemoved` (its translators);
   - `Reminders`, a member's reminders: `ChangeMyReminders` and `ViewMyReminders` (`MyReminders`);
   - `Platforms`, a member's prospecting platforms: `ChangeMyPlatforms` and `ViewMyPlatforms` (`MyPlatforms`);
   - `SalesCalendar`, the public holidays and likely bridges of the account's region, and the school holidays: `ViewMySalesCalendar` (`MySalesCalendar`), `ViewPublicHolidays` (a published service), `SynchronizeSchoolHolidays` and `RenewSchoolHolidays`;

@@ -10,6 +10,7 @@ use Prospecter\Core\Accounts\Domain\Exception\RemovedMember;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownAccount;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\Accounts\Domain\Model\AccountIntent;
+use Prospecter\Core\Accounts\Domain\Model\Language;
 use Prospecter\Core\Accounts\Domain\Model\ProfileId;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Accounts\Domain\Rule\AccountPossibilities;
@@ -59,6 +60,7 @@ final readonly class InMemoryMyAccountRetriever implements MyAccountRetriever
             organizationLatitude: $geoPoint?->latitude,
             accountIntents: array_map(static fn (AccountIntent $intent): string => $intent->name, AccountPossibilities::given($account->id()->equals($member->accountId()), $member->administers(), null !== $state->objectOrNull('logo', File::class))),
             twoFactorRequired: $state->bool('twoFactorRequired'),
+            language: $memberState->objectOrNull('language', Language::class)?->code(),
             createdAt: $state->object('createdAt', \DateTimeImmutable::class),
             modifiedAt: $state->object('modifiedAt', \DateTimeImmutable::class),
         );
