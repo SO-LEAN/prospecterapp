@@ -11,6 +11,7 @@ use App\Shared\Persistence\Table;
 use App\Shared\Persistence\Write;
 use App\Shared\Typed;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
+use Prospecter\Core\Accounts\Domain\Model\Language;
 use Prospecter\Core\Accounts\Domain\Model\Member;
 use Prospecter\Core\Accounts\Domain\Model\Platforms;
 use Prospecter\Core\Accounts\Domain\Model\ProfileId;
@@ -39,8 +40,14 @@ final readonly class DynamoMemberRepository implements MemberRepository
             'roles' => array_map(Role::from(...), Typed::strings($document['roles'])),
             'reminders' => RemindersDocument::restore($document['reminders'] ?? null),
             'platforms' => PlatformsDocument::restore($document['platforms'] ?? null),
+            'language' => self::languageOf(Typed::stringOrNull($document['language'] ?? null)),
             'removedAt' => Documents::momentOfOrNone(Typed::stringOrNull($document['removedAt'] ?? null)),
         ]);
+    }
+
+    private static function languageOf(?string $code): ?Language
+    {
+        return null === $code ? null : Language::ofCode($code);
     }
 
     public function save(Member $member): void
@@ -53,6 +60,7 @@ final readonly class DynamoMemberRepository implements MemberRepository
             'roles' => array_map(static fn (Role $role): string => $role->value, Typed::objects($state['roles'], Role::class)),
             'reminders' => RemindersDocument::of(Typed::object($state['reminders'], Reminders::class)),
             'platforms' => PlatformsDocument::of(Typed::object($state['platforms'], Platforms::class)),
+            'language' => Typed::objectOrNull($state['language'], Language::class)?->code(),
             'removedAt' => Documents::momentOrNone(Typed::objectOrNull($state['removedAt'], \DateTimeImmutable::class)),
         ];
 
