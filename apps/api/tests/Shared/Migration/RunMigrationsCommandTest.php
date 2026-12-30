@@ -18,6 +18,7 @@ class RunMigrationsCommandTest extends ApiTestCase
 {
     public function testWithoutAMigrationPendingTheConsoleSaysSo(): void
     {
+        self::recordThePendingMigrations();
         $tester = new CommandTester(new Application(self::$kernel ?? self::bootKernel())->find('app:migrations:run'));
 
         $this->assertSame(Command::SUCCESS, $tester->execute([]));
@@ -44,6 +45,14 @@ class RunMigrationsCommandTest extends ApiTestCase
         $this->assertSame(Command::FAILURE, $tester->execute([]));
         $this->assertSame(0, $next->runs);
         $this->assertStringContainsString('20261230093000 campaigns failed: The migration 20261230093000 failed', $tester->getDisplay());
+    }
+
+    /** The demonstration is written in the current shape, as if each migration had run on it. */
+    private static function recordThePendingMigrations(): void
+    {
+        foreach (self::service(Migrations::class)->pending() as $migration) {
+            self::service(MigrationRegistry::class)->record($migration);
+        }
     }
 
     private static function consoleOf(Migration ...$migrations): CommandTester
