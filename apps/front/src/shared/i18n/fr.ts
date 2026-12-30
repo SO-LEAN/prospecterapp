@@ -2075,6 +2075,7 @@ export const fr = {
     calendarPeriodTooLong: 'Le calendrier se lit six semaines au plus à la fois.',
     calendarPeriodReversed: 'Une période du calendrier finit après son début.',
     reminderDelayNotOffered: 'Un rappel vient à l’heure, ou 5, 10, 15, 30 ou 60 minutes avant.',
+    languageNotOffered: 'Prospecter se lit en français ou en anglais.',
     toDoWithoutText: 'Une action à faire dit ce qu’il y a à faire.',
     invalidDue: 'Une action à faire est due un jour, à une heure de ce jour si elle est précisée.',
     placeOnlyForAMeeting: 'Seul un rendez-vous a un lieu.',
