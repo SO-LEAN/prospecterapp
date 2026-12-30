@@ -24,6 +24,7 @@ use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\KeptAccount;
 use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\ViewMyAccount;
 use Prospecter\Core\Accounts\Application\Account\ViewMyAccount\ViewMyAccountHandler;
 use Prospecter\Core\Accounts\Application\Member\ChangeAMembersRoles\ChangeAMembersRolesHandler;
+use Prospecter\Core\Accounts\Application\Member\ChangeMyLanguage\ChangeMyLanguageHandler;
 use Prospecter\Core\Accounts\Application\Member\MyTeam;
 use Prospecter\Core\Accounts\Application\Member\PublishMemberRegistered\PublishMemberRegisteredHandler;
 use Prospecter\Core\Accounts\Application\Member\PublishMemberRemoved\PublishMemberRemovedHandler;
@@ -2147,6 +2148,7 @@ final class Application
             new ResetAMembersSecondFactorHandler($this->members, $this->secondFactors, $this->events),
             new ChangeMyRemindersHandler($this->members, $this->events),
             new ChangeMyPlatformsHandler($this->members, $this->events),
+            new ChangeMyLanguageHandler($this->members, $this->events),
             new CollectContactHandler($this->persons, $this->readers, $this->prospectedOrganizations, $this->events, $this->personEmails, $this->personReferences, $this->contactDuplicateSuspicion),
             new ChangeJobTitleHandler($this->persons, $this->readers, $this->events),
             new CompleteContactHandler($this->persons, $this->readers, $this->events, $this->personEmails, $this->personReferences),

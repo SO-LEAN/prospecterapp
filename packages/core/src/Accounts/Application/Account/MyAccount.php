@@ -11,6 +11,7 @@ final readonly class MyAccount
     /**
      * @param list<string> $roles          my roles' values: ROLE_USER, ROLE_PROSPECTOR...
      * @param list<string> $accountIntents the names of what I may change in my organization: ReviseLegalIdentity, ChangeLogo, Relocate
+     * @param string|null  $language       the code of the language I chose, fr or en, or null until I choose one
      */
     public function __construct(
         public string $memberId,
@@ -29,6 +30,7 @@ final readonly class MyAccount
         public ?float $organizationLatitude,
         public array $accountIntents,
         public bool $twoFactorRequired,
+        public ?string $language,
         public \DateTimeImmutable $createdAt,
         public \DateTimeImmutable $modifiedAt,
     ) {

@@ -18,6 +18,11 @@ const OPENED = data.notes.findIndex(
 )
 const OPENED_SLUG = encodeURIComponent('published:AccountOpened')
 
+/** The post-it the link points at, whatever lanes it says are folded: a wall of many use cases opens folded. */
+function pointedAt(): string | null {
+  return new URLSearchParams(location.hash.slice(1)).get('at')
+}
+
 function go(hash: string): void {
   history.pushState(null, '', hash)
   dispatchEvent(new PopStateEvent('popstate', { state: { depth: 1 } }))
@@ -27,7 +32,7 @@ describe('a jump on the wall', () => {
   it('jumps from an event to the policy that hears it', () => {
     document.querySelector<HTMLElement>(`[data-node="${OPENED}"] button.jump`)?.click()
 
-    expect(location.hash).toBe('#at=policy%3ARegisterTheFounderPolicy')
+    expect(pointedAt()).toBe('policy:RegisterTheFounderPolicy')
   })
 
   it('follows a pictogram that a « +n » lists', () => {
@@ -40,7 +45,7 @@ describe('a jump on the wall', () => {
     listed.querySelector<HTMLElement>('span')?.click()
     listed.remove()
 
-    expect(location.hash).toBe('#at=policy%3ARegisterTheFounderPolicy')
+    expect(pointedAt()).toBe('policy:RegisterTheFounderPolicy')
   })
 
   it('comes back from a jump with Back', async () => {
