@@ -26,6 +26,7 @@ type Commands = Table<{
   changeContactTitle: ['patch', '/api/contacts/{id}/title']
   changeLogo: ['post', '/api/organizations/{id}/logo']
   changeMyContactDetails: ['patch', '/api/me/contact-details']
+  changeMyLanguage: ['put', '/api/me/language']
   changeMyLoginEmail: ['patch', '/api/me/sign-in/login-email']
   changeMyName: ['patch', '/api/me/name']
   changeMyOrganizationLogo: ['post', '/api/me/organization/logo']

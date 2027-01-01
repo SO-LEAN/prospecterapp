@@ -1150,6 +1150,12 @@ export const en = {
         },
       },
     },
+    language: {
+      title: 'Language',
+      description: 'The language Prospecter speaks to you, on all your devices.',
+      label: 'Language',
+      names: { en: 'English', fr: 'Français' },
+    },
     reminders: {
       title: 'Reminders',
       description: 'Get a heads-up before each interaction you scheduled.',

@@ -10,7 +10,7 @@ import { SignOutButton } from '@/app/layout/sign-out'
 import { CompleteMyProfileForm } from '@/features/account/components/complete-my-profile-form'
 import { MyProfileBeingPrepared } from '@/features/account/components/my-profile-being-prepared'
 import { SecondFactorToAdd } from '@/features/account/components/second-factor-to-add'
-import { hasAProfileToComplete, isMyProfileBeingPrepared } from '@/features/account/me'
+import { hasAProfileToComplete, isMyProfileBeingPrepared, speakMyLanguage } from '@/features/account/me'
 import type { Account } from '@/features/account/mutations'
 import { accountQuery, authenticatorAppQuery, myAccountBeingPreparedQuery } from '@/features/account/queries'
 import { BookingSuspendedBanner } from '@/features/booking/components/booking-suspended-banner'
@@ -58,7 +58,9 @@ export const Route = createFileRoute('/_app')({
   },
   loader: async ({ context: { queryClient } }) => {
     await Promise.all([
-      ensureSharedQueryData(queryClient, accountQuery()).catch(noAccountWhileMyProfileIsPrepared),
+      ensureSharedQueryData(queryClient, accountQuery())
+        .then(speakMyLanguage)
+        .catch(noAccountWhileMyProfileIsPrepared),
       theBannersReads(queryClient),
       ensureSharedQueryData(queryClient, { ...myPlatformsQuery(), retry: false }).catch(noPlatformToShow),
       readMySalesCalendarAround(queryClient, new Date()),

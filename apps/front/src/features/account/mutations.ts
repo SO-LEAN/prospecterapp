@@ -6,6 +6,7 @@ import { queryKeys } from '@/shared/api/keys'
 import type { components } from '@/shared/api/schema'
 import { useImpersonation } from '@/shared/auth/impersonation'
 import { session } from '@/shared/auth/session'
+import { rememberLanguage } from '@/shared/i18n/language'
 import { accountQuery, authenticatorAppQuery, signInQuery } from './queries'
 
 export type Account = components['schemas']['AccountResource']
@@ -44,6 +45,19 @@ export function useCompleteMyProfile() {
     mutationFn: ({ account, name }: MyProfile) =>
       perform('changeMyName', { link: account._links.changeMyName, body: name }),
     onSuccess: (account) => queryClient.setQueryData(accountQuery().queryKey, account),
+  })
+}
+
+export function useChangeMyLanguage() {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation()
+
+  return useCommand('changeMyLanguage', {
+    onSuccess: (account) => {
+      queryClient.setQueryData(accountQuery().queryKey, account)
+      if (account.language) rememberLanguage(account.language)
+      toast.success(t('common.saved'))
+    },
   })
 }
 
