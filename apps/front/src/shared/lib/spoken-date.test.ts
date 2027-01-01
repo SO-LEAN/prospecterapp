@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { applyLanguage } from '@/shared/i18n/language'
 import { readSpokenDate } from './spoken-date'
 
 /** Wednesday 25 November 2026, 15:00, in the browser's time zone. */
@@ -158,5 +159,93 @@ describe('a date as it is said', () => {
 
   it('reads it in capitals, between spaces', () => {
     expect(readSpokenDate('  APRÈS-DEMAIN ', WEDNESDAY)).toEqual({ day: '2026-11-27', time: null })
+  })
+})
+
+describe('a date as it is said in English', () => {
+  beforeEach(() => {
+    applyLanguage('en')
+  })
+
+  it.each([
+    ['tomorrow', 'tomorrow', '2026-11-26'],
+    ['today', 'today', '2026-11-25'],
+    ['yesterday', 'yesterday', '2026-11-24'],
+    ['the day after tomorrow', 'the day after tomorrow', '2026-11-27'],
+    ['the day before yesterday', 'the day before yesterday', '2026-11-23'],
+  ])('reads %s', (_what, text, day) => {
+    expect(readSpokenDate(text, WEDNESDAY)).toEqual({ day, time: null })
+  })
+
+  it.each([
+    ['an hour of the afternoon', 'tomorrow 2pm', '14:00'],
+    ['an hour of the morning', 'tomorrow 10am', '10:00'],
+    ['hours and minutes of the afternoon', 'tomorrow 2:30pm', '14:30'],
+    ['a space before pm', 'tomorrow 2:30 pm', '14:30'],
+    ['midnight', 'tomorrow 12am', '00:00'],
+    ['noon', 'tomorrow 12pm', '12:00'],
+    ['a 24-hour clock', 'tomorrow 14:30', '14:30'],
+  ])('reads the time in %s', (_what, text, time) => {
+    expect(readSpokenDate(text, WEDNESDAY)).toEqual({ day: '2026-11-26', time })
+  })
+
+  it.each([
+    ['an hour past 12 on a 12-hour clock', 'tomorrow 13pm'],
+    ['an hour 0 on a 12-hour clock', 'tomorrow 0am'],
+    ['minutes past the hour', 'tomorrow 10:60am'],
+  ])('understands no time with %s', (_what, text) => {
+    expect(readSpokenDate(text, WEDNESDAY)).toBeNull()
+  })
+
+  it.each([
+    ['its short name', 'thu', '2026-11-26'],
+    ['its whole name', 'monday', '2026-11-30'],
+    ['its abbreviation', 'fri.', '2026-11-27'],
+  ])('reads the next day of a week by %s', (_what, text, day) => {
+    expect(readSpokenDate(text, WEDNESDAY)).toEqual({ day, time: null })
+  })
+
+  it('reads the next day of a week at a time', () => {
+    expect(readSpokenDate('thu 10am', WEDNESDAY)).toEqual({ day: '2026-11-26', time: '10:00' })
+  })
+
+  it.each([
+    ['in 3 days', '2026-11-28'],
+    ['in 1 day', '2026-11-26'],
+    ['in 3 d', '2026-11-28'],
+    ['in 2 weeks', '2026-12-09'],
+    ['in 2 wks', '2026-12-09'],
+    ['in 2 w', '2026-12-09'],
+    ['in 1 month', '2026-12-25'],
+    ['in 2 mo', '2027-01-25'],
+  ])('reads a delay from today: %s', (text, day) => {
+    expect(readSpokenDate(text, WEDNESDAY)).toEqual({ day, time: null })
+  })
+
+  it.each([
+    ['its month, then its day', '12/21', '2026-12-21'],
+    ['a day already past this year, as next year’s', '11/1', '2027-11-01'],
+    ['its year', '1/4/2028', '2028-01-04'],
+    ['its year in two digits', '1/4/28', '2028-01-04'],
+    ['the name of its month', 'dec 21', '2026-12-21'],
+    ['the whole name of its month', 'december 21', '2026-12-21'],
+    ['the name of its month and its year', 'february 1 2028', '2028-02-01'],
+    ['the name of its month, its day and its year after a comma', 'feb 1, 2028', '2028-02-01'],
+    ['« on » before it', 'on 12/21', '2026-12-21'],
+  ])('reads a date by %s', (_what, text, day) => {
+    expect(readSpokenDate(text, WEDNESDAY)).toEqual({ day, time: null })
+  })
+
+  it.each([
+    ['a day past the end of its month', '11/31'],
+    ['a month past the year', '13/1'],
+    ['a French word', 'demain'],
+    ['a French date in words', '21 déc'],
+  ])('reads no date with %s', (_what, text) => {
+    expect(readSpokenDate(text, WEDNESDAY)).toBeNull()
+  })
+
+  it('reads a time alone as today’s', () => {
+    expect(readSpokenDate('5pm', WEDNESDAY)).toEqual({ day: '2026-11-25', time: '17:00' })
   })
 })
