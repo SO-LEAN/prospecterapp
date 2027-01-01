@@ -1,0 +1,34 @@
+import i18next from 'i18next'
+
+export const LANGUAGES = ['en', 'fr'] as const
+
+export type Language = (typeof LANGUAGES)[number]
+
+const FRENCH_SUBTAG = /^fr(?:-|$)/i
+
+/** fr, fr-FR, fr-BE, fr-CA… read French; any other language reads English. */
+export function languageOfTheBrowser(browser: string): Language {
+  return FRENCH_SUBTAG.test(browser) ? 'fr' : 'en'
+}
+
+const REMEMBERED = 'prospecter-language'
+
+const isALanguage = (value: string | null): value is Language =>
+  LANGUAGES.some((language) => language === value)
+
+/** The language last remembered in this browser, or else the browser's own. */
+export function startingLanguage(browser: string): Language {
+  const remembered = localStorage.getItem(REMEMBERED)
+
+  return isALanguage(remembered) ? remembered : languageOfTheBrowser(browser)
+}
+
+export function rememberLanguage(language: Language): void {
+  localStorage.setItem(REMEMBERED, language)
+  applyLanguage(language)
+}
+
+export function applyLanguage(language: Language): void {
+  void i18next.changeLanguage(language)
+  document.documentElement.lang = language
+}
