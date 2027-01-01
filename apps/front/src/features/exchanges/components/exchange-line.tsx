@@ -13,7 +13,6 @@ import {
 } from 'lucide-react'
 import { Fragment, type ReactNode, useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { de } from '@/shared/i18n/de'
 import { formatDay, formatHour, formatHours, formatMoment, formatUpcoming } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
@@ -293,7 +292,7 @@ function prepositionBefore(
   const words = directionWordsOf(exchange.channel)
 
   if (words === 'encounter' || !happened(exchange)) return `${t('exchanges.line.with')} `
-  if (exchange.direction === 'inbound') return withoutTheName(de(name), name)
+  if (exchange.direction === 'inbound') return withoutTheName(t('exchanges.line.from', { name }), name)
   return words === 'message' ? `${t('exchanges.line.to')} ` : `${t('exchanges.line.with')} `
 }
 
