@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { conflictsIn } from '@/shared/hooks/use-shortcuts'
 import { LANGUAGES } from '@/shared/i18n/language'
 import { GLOBAL_SHORTCUTS } from './layout/global-shortcuts'
-import { shortcutsOfThePages } from './shortcuts'
+import { pageShortcuts } from './shortcuts'
 
 /** The registry of the shortcuts: every page's, and no key with two meanings on a page. */
 
 describe('the shortcuts of the pages', () => {
   it('know every page that has keys of its own', () => {
-    expect(Object.keys(shortcutsOfThePages('fr'))).toEqual([
+    expect(Object.keys(pageShortcuts('fr'))).toEqual([
       '/_app/',
       '/_app/calendar',
       '/_app/organizations/',
@@ -20,7 +20,7 @@ describe('the shortcuts of the pages', () => {
   })
 
   it('count « Planifier » among the keys of « Aujourd’hui »', () => {
-    expect(shortcutsOfThePages('fr')['/_app/']).toContainEqual({ keys: ['P'], does: 'plan' })
+    expect(pageShortcuts('fr')['/_app/']).toContainEqual({ keys: ['P'], does: 'plan' })
   })
 
   it('give no key two meanings on the pages without keys of their own', () => {
@@ -29,7 +29,7 @@ describe('the shortcuts of the pages', () => {
 
   it.each(
     LANGUAGES.flatMap((language) =>
-      Object.entries(shortcutsOfThePages(language)).map(
+      Object.entries(pageShortcuts(language)).map(
         ([page, ofThePage]) => [language, page, ofThePage] as const,
       ),
     ),

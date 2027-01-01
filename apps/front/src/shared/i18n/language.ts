@@ -8,20 +8,20 @@ export type Language = (typeof LANGUAGES)[number]
 const FRENCH_SUBTAG = /^fr(?:-|$)/i
 
 /** fr, fr-FR, fr-BE, fr-CA… read French; any other language reads English. */
-export function languageOfTheBrowser(browser: string): Language {
+export function browserLanguage(browser: string): Language {
   return FRENCH_SUBTAG.test(browser) ? 'fr' : 'en'
 }
 
 const REMEMBERED = 'prospecter-language'
 
-const isALanguage = (value: string | null): value is Language =>
+export const isALanguage = (value: string | null): value is Language =>
   LANGUAGES.some((language) => language === value)
 
 /** The language last remembered in this browser, or else the browser's own. */
 export function startingLanguage(browser: string): Language {
   const remembered = localStorage.getItem(REMEMBERED)
 
-  return isALanguage(remembered) ? remembered : languageOfTheBrowser(browser)
+  return isALanguage(remembered) ? remembered : browserLanguage(browser)
 }
 
 export function rememberLanguage(language: Language): void {

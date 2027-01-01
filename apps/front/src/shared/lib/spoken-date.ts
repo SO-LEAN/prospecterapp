@@ -38,9 +38,9 @@ type Vocabulary = {
   aDelay: RegExp
   /** The units, keyed by their first letter. */
   delayUnits: Record<string, (day: Date, count: number) => Date>
-  /** The day and the month of a date in digits, at their places in what is said. */
+  /** The capture groups of the day and the month in a date written in digits. */
   aDateInDigits: { day: number; month: number }
-  /** A date in words, its day, its month's name and its year at their places. */
+  /** A date written in words, and the capture groups of its day, its month's name and its year. */
   aDateInWords: { pattern: RegExp; day: number; month: number; year: number }
   months: string[]
   timeAtTheEnd: (text: string) => Time | null

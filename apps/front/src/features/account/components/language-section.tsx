@@ -1,11 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { LANGUAGES, type Language, useLanguage } from '@/shared/i18n/language'
+import { isALanguage, LANGUAGES, type Language, useLanguage } from '@/shared/i18n/language'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Field } from '@/shared/ui/form/field'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { type Account, useChangeMyLanguage } from '../mutations'
-
-const isALanguage = (value: string): value is Language => LANGUAGES.some((language) => language === value)
 
 /** Each language is named in its own words, so that a member who reads only one of them finds it. */
 export function LanguageSection({ account }: { account: Account }) {
