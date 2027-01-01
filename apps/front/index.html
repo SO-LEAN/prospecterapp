@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
@@ -34,6 +34,12 @@
         document.documentElement.classList.toggle('dark', dark)
         document.querySelector('meta[name="color-scheme"]').content = dark ? 'dark' : 'light'
         document.querySelector('meta[name="theme-color"]').content = dark ? '#07141b' : '#f8fafc'
+      } catch {}
+      // The page's language, as startingLanguage in shared/i18n/language.ts reads it: the one remembered, or else the browser's.
+      try {
+        const remembered = localStorage.getItem('prospecter-language')
+        const browser = /^fr(?:-|$)/i.test(navigator.language) ? 'fr' : 'en'
+        document.documentElement.lang = remembered === 'en' || remembered === 'fr' ? remembered : browser
       } catch {}
     </script>
   </head>

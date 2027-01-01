@@ -3,16 +3,20 @@ import { initReactI18next } from 'react-i18next'
 import { de } from './de'
 import { en } from './en'
 import { fr } from './fr'
+import { applyLanguage, startingLanguage } from './language'
 
 export const resources = { en: { translation: en }, fr: { translation: fr } } as const
 
+const language = startingLanguage(navigator.language)
+
 void i18next.use(initReactI18next).init({
-  lng: 'fr',
-  fallbackLng: 'fr',
+  lng: language,
+  fallbackLng: 'en',
   resources,
   interpolation: { escapeValue: false },
 })
 i18next.services.formatter?.add('de', de)
+applyLanguage(language)
 
 export const i18n = i18next
 
