@@ -1,5 +1,6 @@
 import { renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { applyLanguage } from '@/shared/i18n/language'
 import { shortcutOf, useCalendarShortcuts } from './shortcuts'
 
 const pressed = (key: string, target: EventTarget | null = document.body, modifier = false) =>
@@ -38,6 +39,24 @@ describe('shortcutOf', () => {
 
   it('knows no other key', () => {
     expect(pressed('x')).toBeUndefined()
+  })
+
+  it.each([
+    ['w', { kind: 'view', view: 'week' }],
+    ['d', { kind: 'view', view: 'day' }],
+    ['m', { kind: 'view', view: 'month' }],
+    ['a', { kind: 'view', view: 'agenda' }],
+    ['t', { kind: 'today' }],
+  ])('reads the keys of the English views: %s', (key, shortcut) => {
+    applyLanguage('en')
+
+    expect(pressed(key)).toEqual(shortcut)
+  })
+
+  it.each(['s', 'j'])('leaves the French views’ keys in English: %s', (key) => {
+    applyLanguage('en')
+
+    expect(pressed(key)).toBeUndefined()
   })
 })
 
