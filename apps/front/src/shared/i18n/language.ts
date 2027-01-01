@@ -1,4 +1,5 @@
 import i18next from 'i18next'
+import { useTranslation } from 'react-i18next'
 
 export const LANGUAGES = ['en', 'fr'] as const
 
@@ -36,6 +37,13 @@ export function applyLanguage(language: Language): void {
 const LOCALES: Record<Language, string> = { en: 'en-US', fr: 'fr-FR' }
 
 export const currentLanguage = (): Language => (isALanguage(i18next.language) ? i18next.language : 'en')
+
+/** The current language, for a component to render again when it changes. */
+export function useLanguage(): Language {
+  const { i18n } = useTranslation()
+
+  return isALanguage(i18n.language) ? i18n.language : 'en'
+}
 
 /** en-US or fr-FR: what Intl writes dates and numbers in. */
 export const currentLocale = (): string => LOCALES[currentLanguage()]
