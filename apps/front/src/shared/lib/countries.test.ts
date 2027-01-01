@@ -66,13 +66,26 @@ describe('the countries in English', () => {
     expect(countryName('DE')).toBe('Germany')
   })
 
-  it('list their English names', () => {
-    expect(names(frequentCountries())).toContain('Germany')
+  it('list the frequent ones by their English names', () => {
+    expect(names(frequentCountries())).toEqual([
+      'France',
+      'Belgium',
+      'Switzerland',
+      'Luxembourg',
+      'Germany',
+      'United Kingdom',
+      'Spain',
+      'Italy',
+    ])
   })
 
   it('sort the others by their English name', () => {
-    const sorted = [...names(otherCountries())].sort((a, b) => a.localeCompare(b, 'en'))
-    expect(names(otherCountries())).toEqual(sorted)
+    expect(names(otherCountries()).slice(0, 4)).toEqual([
+      'Afghanistan',
+      'Åland Islands',
+      'Albania',
+      'Algeria',
+    ])
   })
 
   it('are found by their English name', () => {
