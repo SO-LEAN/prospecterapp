@@ -359,8 +359,12 @@ describe('in English', () => {
     applyLanguage('en')
   })
 
-  it('writes a whole hour on a 12-hour clock', () => {
-    expect([formatHourOfTheDay(8), formatHourOfTheDay(13)]).toEqual(['8 AM', '1 PM'])
+  it('writes a morning hour on a 12-hour clock', () => {
+    expect(formatHourOfTheDay(8)).toBe('8 AM')
+  })
+
+  it('writes an afternoon hour on a 12-hour clock', () => {
+    expect(formatHourOfTheDay(13)).toBe('1 PM')
   })
 
   it('writes a day month first, after its weekday', () => {
