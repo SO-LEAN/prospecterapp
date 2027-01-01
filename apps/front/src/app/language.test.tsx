@@ -112,6 +112,7 @@ describe('the language the SPA speaks', () => {
     expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument()
     expect(i18n.language).toBe('en')
     expect(sent).toEqual([{ language: 'en' }])
+    expect(await screen.findByText('Changes saved')).toBeInTheDocument()
   })
 
   it('names each language in its own words', async () => {

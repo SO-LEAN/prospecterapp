@@ -48,15 +48,16 @@ export function useCompleteMyProfile() {
   })
 }
 
+/** The toast speaks the language just chosen: the hook's `t` still speaks the one it rendered in. */
 export function useChangeMyLanguage() {
   const queryClient = useQueryClient()
-  const { t } = useTranslation()
+  const { i18n } = useTranslation()
 
   return useCommand('changeMyLanguage', {
     onSuccess: (account) => {
       queryClient.setQueryData(accountQuery().queryKey, account)
       if (account.language) rememberLanguage(account.language)
-      toast.success(t('common.saved'))
+      toast.success(i18n.t('common.saved'))
     },
   })
 }
