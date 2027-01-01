@@ -1,7 +1,7 @@
 import { AlertTriangle, Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { isProblem, messageOf, type Problem } from '@/shared/api/problem'
-import type { fr } from '@/shared/i18n/fr'
+import type { en } from '@/shared/i18n/en'
 import { Button } from '@/shared/ui/button'
 import { EmptyState } from './empty-state'
 
@@ -10,7 +10,7 @@ type Props = { error: unknown; reset?: () => void }
 const isForbidden = (error: unknown): error is Problem => isProblem(error) && error.status === 403
 
 /** It names no right, and the page's title already says it. */
-const ROLE_NOT_ALLOWED: keyof typeof fr.refusals = 'roleNotAllowed'
+const ROLE_NOT_ALLOWED: keyof typeof en.refusals = 'roleNotAllowed'
 
 const namesTheRightLacked = (problem: Problem) =>
   Boolean(problem.reason) && problem.reason !== ROLE_NOT_ALLOWED

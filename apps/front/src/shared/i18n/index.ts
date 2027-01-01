@@ -1,9 +1,10 @@
 import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { de } from './de'
+import { en } from './en'
 import { fr } from './fr'
 
-export const resources = { fr: { translation: fr } } as const
+export const resources = { en: { translation: en }, fr: { translation: fr } } as const
 
 void i18next.use(initReactI18next).init({
   lng: 'fr',
@@ -20,7 +21,7 @@ export const countryNames = new Intl.DisplayNames(['fr'], { type: 'region' })
 declare module 'i18next' {
   interface CustomTypeOptions {
     defaultNS: 'translation'
-    resources: (typeof resources)['fr']
+    resources: (typeof resources)['en']
     interpolationFormatTypeMap: { de: string }
   }
 }

@@ -159,4 +159,4 @@ The public link of a booking page that offers slots shows its host's card to the
 
 ## Icons and texts
 
-The icons come from lucide-react, with a 1.75 px stroke (`IconsProvider`). They are `size-4` in buttons and `size-[18px]` in navigation, and `aria-hidden` when next to a text. All texts go through i18n (`shared/i18n/fr.ts`).
+The icons come from lucide-react, with a 1.75 px stroke (`IconsProvider`). They are `size-4` in buttons and `size-[18px]` in navigation, and `aria-hidden` when next to a text. All texts go through i18n (`shared/i18n/en.ts`, translated in `shared/i18n/fr.ts`).

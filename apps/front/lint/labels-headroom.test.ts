@@ -8,8 +8,8 @@ const FRONT = join(import.meta.dirname, '..')
 const TSC = join(FRONT, 'node_modules/.bin/tsc')
 /** Each language's labels, by the line that opens them. */
 const LABELS = {
-  'src/shared/i18n/fr.ts': 'export const fr = {\n',
-  'src/shared/i18n/en.ts': 'export const en: Labels<Messages> = {\n',
+  'src/shared/i18n/en.ts': 'export const en = {\n',
+  'src/shared/i18n/fr.ts': 'export const fr: Labels<Messages> = {\n',
 }
 /** The labels the front may still gain before TypeScript stops typing their keys (TS2589). */
 const HEADROOM = 100
@@ -40,7 +40,7 @@ function typeErrorsOf(project: string): string {
   return typecheck.stdout + typecheck.stderr
 }
 
-describe('the French labels', () => {
+describe('the labels', () => {
   it(
     `keep their keys typed with ${HEADROOM} labels more`,
     () => {

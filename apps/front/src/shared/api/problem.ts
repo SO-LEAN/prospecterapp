@@ -1,14 +1,14 @@
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form'
 import { i18n } from '@/shared/i18n'
-import { fr } from '@/shared/i18n/fr'
+import { en } from '@/shared/i18n/en'
 import type { components } from './schema'
 
 export type Problem = components['schemas']['ProblemResource']
 type Violation = components['schemas']['ViolationResource']
-type Reason = keyof typeof fr.refusals
+type Reason = keyof typeof en.refusals
 
 const isWorded = (reason: string | null | undefined): reason is Reason =>
-  typeof reason === 'string' && Object.hasOwn(fr.refusals, reason)
+  typeof reason === 'string' && Object.hasOwn(en.refusals, reason)
 
 /** ADR 0073. */
 function wordingOf(
