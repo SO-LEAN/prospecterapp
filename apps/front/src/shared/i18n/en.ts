@@ -1,12 +1,5 @@
-import type { Messages } from './fr'
-
-/** The French labels' keys, each mapped to a string of its own. */
-type Labels<Dictionary> = {
-  readonly [Key in keyof Dictionary]: Dictionary[Key] extends string ? string : Labels<Dictionary[Key]>
-}
-
-/** A key that `fr.ts` lacks, or a key of `fr.ts` missing here, is a compile error. */
-export const en: Labels<Messages> = {
+/** A missing or misspelled key is a compile error. */
+export const en = {
   app: { name: 'Prospecter', copyright: '© SoLean IT {{year}}' },
   nav: {
     today: 'Today',
@@ -2178,4 +2171,6 @@ export const en: Labels<Messages> = {
     organization: 'Choose an organization.',
     sixDigits: 'Enter the six digits from your app.',
   },
-}
+} as const
+
+export type Messages = typeof en

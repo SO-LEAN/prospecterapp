@@ -1,5 +1,12 @@
-/** A missing or misspelled key is a compile error. */
-export const fr = {
+import type { Messages } from './en'
+
+/** The English labels' keys, each mapped to a string of its own. */
+type Labels<Dictionary> = {
+  readonly [Key in keyof Dictionary]: Dictionary[Key] extends string ? string : Labels<Dictionary[Key]>
+}
+
+/** A key that `en.ts` lacks, or a key of `en.ts` missing here, is a compile error. */
+export const fr: Labels<Messages> = {
   app: { name: 'Prospecter', copyright: '© SoLean IT {{year}}' },
   nav: {
     today: 'Aujourd’hui',
@@ -2178,6 +2185,4 @@ export const fr = {
     organization: 'Choisissez une organisation.',
     sixDigits: 'Saisissez les six chiffres de votre application.',
   },
-} as const
-
-export type Messages = typeof fr
+}

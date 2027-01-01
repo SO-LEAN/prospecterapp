@@ -42,7 +42,7 @@ describe('the rule of the translations', () => {
     expect(refusal).toEqual({
       file: expect.stringMatching(/\/component\.tsx$/),
       line: 1,
-      message: expect.stringContaining('shared/i18n/fr.ts through t()'),
+      message: expect.stringContaining('shared/i18n/en.ts through t()'),
     })
   })
 

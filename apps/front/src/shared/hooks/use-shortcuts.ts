@@ -1,10 +1,10 @@
 import { useContext, useEffect, useEffectEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { create } from 'zustand'
-import { fr } from '@/shared/i18n/fr'
+import { en } from '@/shared/i18n/en'
 import { type KeysCard, KeysCardContext, mayReadKeysIn, useCountAsReadingKeys } from './use-active-card'
 
-export type ShortcutAction = keyof (typeof fr)['shortcuts']['does']
+export type ShortcutAction = keyof (typeof en)['shortcuts']['does']
 
 /** The keys are pressed one after the other. */
 export type KeyShortcut = { keys: readonly string[]; does: ShortcutAction }
@@ -13,8 +13,8 @@ export type KeyShortcut = { keys: readonly string[]; does: ShortcutAction }
 export const keyNamed = (key: string) => (key.length === 1 ? key.toUpperCase() : key)
 
 /** ↓ for ArrowDown. */
-const isNamed = (key: string): key is keyof (typeof fr)['shortcuts']['keys'] =>
-  Object.hasOwn(fr.shortcuts.keys, key)
+const isNamed = (key: string): key is keyof (typeof en)['shortcuts']['keys'] =>
+  Object.hasOwn(en.shortcuts.keys, key)
 
 /** « Suppr » for Delete. */
 export function useKeyShown(): (key: string) => string {
