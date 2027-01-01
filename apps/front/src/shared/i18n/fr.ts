@@ -1522,6 +1522,7 @@ export const fr: Labels<Messages> = {
       },
       with: 'avec',
       to: 'à',
+      from: '{{name, de}}',
       missed: '{{what}}, manqué',
       noAnswer: '{{who}} n’a pas répondu',
       didNotCome: '{{who}} n’est pas venu',

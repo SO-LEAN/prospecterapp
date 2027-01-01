@@ -1509,6 +1509,7 @@ export const en = {
       },
       with: 'with',
       to: 'to',
+      from: 'from {{name}}',
       missed: '{{what}}, missed',
       noAnswer: '{{who}} didn’t answer',
       didNotCome: '{{who}} didn’t show up',

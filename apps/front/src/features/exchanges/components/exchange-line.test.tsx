@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { applyLanguage } from '@/shared/i18n/language'
 import { TooltipProvider } from '@/shared/ui/tooltip'
 import { renderInARouter } from '@/test/render-in-a-router'
 import type { Exchange, Interlocutor } from '../queries'
@@ -134,6 +135,18 @@ describe('ExchangeLine', () => {
       )
 
       expect(theTitle()).toHaveTextContent(/^E-mail reçu d’Anaïs Andre$/)
+    })
+
+    it('says a message received, from whom, in English', async () => {
+      applyLanguage('en')
+      await renderInARouter(
+        <ExchangeLine
+          exchange={anExchange({ channel: 'email', direction: 'inbound' })}
+          interlocutor={{ ...pauline, name: 'Anaïs Andre' }}
+        />,
+      )
+
+      expect(theTitle()).toHaveTextContent(/^Email received from Anaïs Andre$/)
     })
 
     it('says a message sent, to whom', async () => {
