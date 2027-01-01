@@ -1,6 +1,7 @@
 import { TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSalesCalendar } from '@/shared/hooks/use-sales-calendar'
+import { formatList } from '@/shared/lib/format'
 import { dayOfIso } from '@/shared/lib/iso-day'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { type ProspectPlace, placesOnHoliday } from '../prospect-holidays'
@@ -10,8 +11,6 @@ type Props = {
   /** Written as in the form: 2028-03-01. */
   date: string
 }
-
-const PLACES_LIST = new Intl.ListFormat('fr', { type: 'conjunction' })
 
 export function ProspectOnHoliday({ places, date }: Props) {
   const { t } = useTranslation()
@@ -31,7 +30,7 @@ export function ProspectOnHoliday({ places, date }: Props) {
           <p key={zone}>
             {t('exchanges.prospectOnHoliday', {
               count: places.length,
-              places: PLACES_LIST.format(places),
+              places: formatList(places),
               zone,
               holidays: t(`dates.schoolHolidays.${holidays}`),
             })}

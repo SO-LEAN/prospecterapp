@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next'
+import { formatList } from './format'
 import { SCHOOL_ZONES, type SchoolZone, type ZonesOnHoliday } from './school-holidays'
 
 /** "vacances de Noël" and "zone B", "vacances d’hiver" and "zones A et C". */
@@ -22,7 +23,5 @@ function nameOfHolidaysWithTheirZones(onHoliday: ZonesOnHoliday, t: TFunction): 
 const zonesOf = (zones: SchoolZone[], t: TFunction) =>
   t('dates.schoolZones', { count: zones.length, zones: listOfZones(zones) })
 
-const ZONES_LIST = new Intl.ListFormat('fr', { type: 'conjunction' })
-
 /** "B", "A, B et C". */
-export const listOfZones = (zones: readonly SchoolZone[]) => ZONES_LIST.format(zones)
+export const listOfZones = (zones: readonly SchoolZone[]) => formatList(zones)

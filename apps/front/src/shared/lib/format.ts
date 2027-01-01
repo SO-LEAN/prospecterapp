@@ -294,7 +294,7 @@ export function formatNearDay(day: Date): string {
 }
 
 /** "A, B et C", "A, B, and C" in English. */
-export function formatList(items: string[]): string {
+export function formatList(items: readonly string[]): string {
   return localized('list', (locale) => new Intl.ListFormat(locale, { type: 'conjunction' })).format(items)
 }
 

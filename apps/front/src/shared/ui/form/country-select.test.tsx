@@ -5,11 +5,11 @@ import { CountrySelect } from './country-select'
 
 // countries.test.ts protects the 249 countries. Rendering them all in jsdom made this test exceed its timeout on a busy machine.
 vi.mock('@/shared/lib/countries', () => ({
-  frequentCountries: [
+  frequentCountries: () => [
     { code: 'FR', name: 'France' },
     { code: 'BE', name: 'Belgique' },
   ],
-  otherCountries: [
+  otherCountries: () => [
     { code: 'DE', name: 'Allemagne' },
     { code: 'ES', name: 'Espagne' },
   ],

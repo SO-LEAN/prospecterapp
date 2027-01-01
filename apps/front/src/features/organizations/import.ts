@@ -1,4 +1,5 @@
 import { i18n } from '@/shared/i18n'
+import { currentLocale } from '@/shared/i18n/language'
 import { countryCodeOf } from '@/shared/lib/countries'
 import { readCsv } from '@/shared/lib/csv'
 import { emptyStartProspecting, type StartProspectingValues, startProspectingSchema } from './schema'
@@ -159,6 +160,6 @@ function columnLabelAt(path: PropertyKey[]): string {
 
 const labelText = (label: Label) => i18n.t(`fields.${label}`)
 
-const labelOf = (written: string) => written.trim().toLocaleLowerCase('fr')
+const labelOf = (written: string) => written.trim().toLocaleLowerCase(currentLocale())
 
 const linksIn = (written: string) => written.split(/\s+/).filter((link) => link !== '')

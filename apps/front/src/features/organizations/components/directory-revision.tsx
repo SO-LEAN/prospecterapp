@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isProblem, messageOf } from '@/shared/api/problem'
 import type { components } from '@/shared/api/schema'
+import { formatList } from '@/shared/lib/format'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Checkbox } from '@/shared/ui/checkbox'
@@ -32,8 +33,6 @@ type Field = ComparedField['field']
 /** A field that differs only by case, accents or spaces is not offered checked. */
 const isOfferedChecked = ({ difference }: ComparedField) =>
   difference === 'toAdd' || difference === 'toReplace'
-
-const LIST = new Intl.ListFormat('fr', { type: 'conjunction' })
 
 export function DirectoryRevision({ organization, open, onOpenChange }: Props) {
   const { t } = useTranslation()
@@ -102,7 +101,7 @@ function ComparedFields({
   const chosen = differing.filter(({ field }) => checked.has(field))
   const revise = useReviseFromDirectory(() =>
     t('organizations.directory.applied', {
-      fields: LIST.format(chosen.map(({ field }) => t(`organizations.directory.inTheSummary.${field}`))),
+      fields: formatList(chosen.map(({ field }) => t(`organizations.directory.inTheSummary.${field}`))),
     }),
   )
 

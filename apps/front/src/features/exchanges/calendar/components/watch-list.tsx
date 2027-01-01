@@ -1,13 +1,11 @@
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import { formatNearDays, formatWeekdayName } from '@/shared/lib/format'
+import { formatList, formatNearDays, formatWeekdayName } from '@/shared/lib/format'
 import { SCHOOL_ZONES } from '@/shared/lib/school-holidays'
 import { namesOfZonesOnHoliday } from '@/shared/lib/zones-on-holiday-names'
 import { FAMILY_OF_CHANNEL } from '@/shared/ui/event/family'
 import { addDays } from '../dates'
 import type { WatchLine } from '../watch-list'
-
-const NAMES_LIST = new Intl.ListFormat('fr', { type: 'conjunction' })
 
 type Props = {
   lines: WatchLine[]
@@ -71,7 +69,7 @@ function whatOf(line: WatchLine, t: TFunction): string {
       ? t('calendar.watch.publicHolidaysInAlsaceMoselle', { count })
       : t('calendar.watch.publicHolidays', {
           count,
-          names: NAMES_LIST.format(line.holidays.map((holiday) => t(`dates.publicHolidays.${holiday}`))),
+          names: formatList(line.holidays.map((holiday) => t(`dates.publicHolidays.${holiday}`))),
         })
   }
 
