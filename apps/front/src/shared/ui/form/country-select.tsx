@@ -30,13 +30,13 @@ export function CountrySelect({ ref, value, onChange, placeholder, ...aria }: Pr
       <SelectContent className="max-h-80">
         <SelectItem value={NONE}>{placeholder ?? '—'}</SelectItem>
         <SelectSeparator />
-        {frequentCountries.map((country) => (
+        {frequentCountries().map((country) => (
           <SelectItem key={country.code} value={country.code}>
             {country.name}
           </SelectItem>
         ))}
         <SelectSeparator />
-        {otherCountries.map((country) => (
+        {otherCountries().map((country) => (
           <SelectItem key={country.code} value={country.code}>
             {country.name}
           </SelectItem>

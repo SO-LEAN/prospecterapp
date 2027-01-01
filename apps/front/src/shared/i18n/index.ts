@@ -20,8 +20,6 @@ applyLanguage(language)
 
 export const i18n = i18next
 
-export const countryNames = new Intl.DisplayNames(['fr'], { type: 'region' })
-
 declare module 'i18next' {
   interface CustomTypeOptions {
     defaultNS: 'translation'

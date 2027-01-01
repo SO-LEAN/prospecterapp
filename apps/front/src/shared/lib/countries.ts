@@ -1,4 +1,4 @@
-import { countryNames } from '@/shared/i18n'
+import { currentLocale, localized } from '@/shared/i18n/language'
 
 const frequent = ['FR', 'BE', 'CH', 'LU', 'DE', 'GB', 'ES', 'IT']
 
@@ -14,18 +14,25 @@ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW`.split(/\s+/)
 
 export type Country = { code: string; name: string }
 
-const all: Country[] = isoCodes.map((code) => ({ code, name: countryNames.of(code) ?? code }))
+const countryNames = () =>
+  localized('country names', (locale) => new Intl.DisplayNames([locale], { type: 'region' }))
 
-export const frequentCountries: Country[] = frequent.flatMap((code) =>
-  all.filter((country) => country.code === code),
-)
+/** Named in the language the front speaks. */
+const all = (): Country[] =>
+  localized('countries', () => isoCodes.map((code) => ({ code, name: countryNames().of(code) ?? code })))
 
-export const otherCountries: Country[] = all
-  .filter((country) => !frequent.includes(country.code))
-  .sort((a, b) => a.name.localeCompare(b.name, 'fr'))
+export const frequentCountries = (): Country[] =>
+  frequent.flatMap((code) => all().filter((country) => country.code === code))
+
+export const otherCountries = (): Country[] =>
+  localized('other countries', (locale) =>
+    all()
+      .filter((country) => !frequent.includes(country.code))
+      .sort((a, b) => a.name.localeCompare(b.name, locale)),
+  )
 
 export function countryName(code: string | null | undefined): string | null {
-  return code ? (countryNames.of(code) ?? code) : null
+  return code ? (countryNames().of(code) ?? code) : null
 }
 
 /** Capitals and accents do not count. */
@@ -33,10 +40,10 @@ export function countryCodeOf(written: string): string | null {
   const typed = written.trim()
 
   return (
-    all.find((country) => isTheSameName(country.code, typed) || isTheSameName(country.name, typed))?.code ??
+    all().find((country) => isTheSameName(country.code, typed) || isTheSameName(country.name, typed))?.code ??
     null
   )
 }
 
 const isTheSameName = (name: string, written: string) =>
-  name.localeCompare(written, 'fr', { sensitivity: 'base' }) === 0
+  name.localeCompare(written, currentLocale(), { sensitivity: 'base' }) === 0
