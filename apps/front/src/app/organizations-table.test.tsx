@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Organization, OrganizationContact, OrganizationInList } from '@/features/organizations/queries'
+import { applyLanguage } from '@/shared/i18n/language'
 import { onAWideScreen } from '@/test/a-screen'
 import { NO_OPPORTUNITY_FIGURES } from '@/test/no-opportunity-figures'
 import { renderTheSpaAt } from '@/test/render-the-spa'
@@ -861,6 +862,16 @@ describe('the organizations’ table', () => {
 
     const legend = (await screen.findByText('naviguer')).parentElement
     expect(legend).toHaveTextContent('↑↓naviguer↵aperçu, puis ficheÉchapfermerLnoterPplanifierAaction')
+  })
+
+  it('names the escape key in the language the front speaks', async () => {
+    applyLanguage('en')
+    theApiAnswers({ '/api/organizations?q=': aSlice([safran]) })
+    await renderTheSpaAt('/organizations')
+
+    const legend = (await screen.findByText('navigate')).parentElement
+    expect(legend).toHaveTextContent('Esc')
+    expect(legend).not.toHaveTextContent('Échap')
   })
 
   it('closes the dialog of the row’s gesture on Escape', async () => {

@@ -36,6 +36,7 @@ import { useChosenRow } from '@/shared/hooks/use-chosen-row'
 import { holdsAllItsItems } from '@/shared/hooks/use-next-slices'
 import { useReadingPane } from '@/shared/hooks/use-reading-pane'
 import { useSearchAsYouType } from '@/shared/hooks/use-search-as-you-type'
+import { useKeyShown } from '@/shared/hooks/use-shortcuts'
 import { chosenRowSearch } from '@/shared/lib/route-params'
 import { cn } from '@/shared/lib/utils'
 import { BesideTheList } from '@/shared/ui/beside-the-list'
@@ -519,13 +520,14 @@ function StatusFilter({
 
 function KeysLegend() {
   const { t } = useTranslation()
+  const shown = useKeyShown()
 
   return (
     <p className="hidden flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground text-xs md:flex">
       {KEYS.map(({ keys, label }) => (
         <span key={label} className="inline-flex items-center gap-1">
           {keys.map((key) => (
-            <Kbd key={key}>{key}</Kbd>
+            <Kbd key={key}>{shown(key)}</Kbd>
           ))}
           {t(label)}
         </span>
@@ -535,9 +537,9 @@ function KeysLegend() {
 }
 
 const KEYS = [
-  { keys: ['↑', '↓'], label: 'organizations.table.keys.move' },
-  { keys: ['↵'], label: 'organizations.table.keys.previewThenOpen' },
-  { keys: ['Échap'], label: 'organizations.table.keys.close' },
+  { keys: ['ArrowUp', 'ArrowDown'], label: 'organizations.table.keys.move' },
+  { keys: ['Enter'], label: 'organizations.table.keys.previewThenOpen' },
+  { keys: ['Escape'], label: 'organizations.table.keys.close' },
   { keys: ['L'], label: 'organizations.table.keys.note' },
   { keys: ['P'], label: 'organizations.table.keys.plan' },
   { keys: ['A'], label: 'organizations.table.keys.toDo' },
