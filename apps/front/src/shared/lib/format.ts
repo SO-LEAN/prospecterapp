@@ -1,4 +1,5 @@
 import { i18n } from '@/shared/i18n'
+import { currentLanguage, type Language, localized } from '@/shared/i18n/language'
 
 const TAG = /\[[^\]]*\]/g
 const LETTER = /\p{L}/u
@@ -17,41 +18,54 @@ export function initials(name: string): string {
   )
 }
 
-const numberFormat = new Intl.NumberFormat('fr-FR')
-
 export function formatNumber(value: number): string {
-  return numberFormat.format(value)
+  return localized('number', (locale) => new Intl.NumberFormat(locale)).format(value)
 }
 
 export const CENTS_IN_A_EURO = 100
 
-const euroFormat = new Intl.NumberFormat('fr-FR', {
-  style: 'currency',
-  currency: 'EUR',
-  maximumFractionDigits: 0,
-})
+const euroFormat = () =>
+  localized(
+    'euros',
+    (locale) =>
+      new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }),
+  )
 
-/** "39 000 €" from cents. */
+/** "39 000 €" from cents, "€39,000" in English. */
 export function formatEuros(cents: number): string {
-  return euroFormat.format(cents / CENTS_IN_A_EURO)
+  return euroFormat().format(cents / CENTS_IN_A_EURO)
 }
 
-const percentFormat = new Intl.NumberFormat('fr-FR', { style: 'percent' })
+const percentFormat = () =>
+  localized('percent', (locale) => new Intl.NumberFormat(locale, { style: 'percent' }))
 
-/** « 40 % », a no-break space before its sign. */
+/** « 40 % », a no-break space before its sign; "40%" in English. */
 export function formatPercent(percent: number): string {
-  return percentFormat.format(percent / 100)
+  return percentFormat().format(percent / 100)
 }
 
 // Every date and hour the SPA shows is written by one of the functions below, in one way for each case
 // (docs/architecture/front.md, "Dates and hours"). They read the browser's clock unless a time zone is given.
 
-/** "jeu. 26 nov.", with the year when it is not the current one ("jeu. 7 janv. 2027"). */
+/** "jeu. 26 nov.", with the year when it is not the current one ("jeu. 7 janv. 2027"); "Thu, Nov 26" in English. */
 export function formatDay(date: Date, now = new Date(), timeZone?: string): string {
-  const { weekday, day, month, year } = clockOf(date, timeZone)
-  const shown = `${weekday} ${day} ${month}`
+  const withItsYear = clockOf(date, timeZone).year !== clockOf(now, timeZone).year
 
-  return year === clockOf(now, timeZone).year ? shown : `${shown} ${year}`
+  return dayFormatOf(withItsYear, timeZone).format(date)
+}
+
+function dayFormatOf(withItsYear: boolean, timeZone: string | undefined): Intl.DateTimeFormat {
+  return localized(
+    `day ${withItsYear} ${timeZone}`,
+    (locale) =>
+      new Intl.DateTimeFormat(locale, {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: withItsYear ? 'numeric' : undefined,
+        timeZone,
+      }),
+  )
 }
 
 /**
@@ -76,7 +90,7 @@ function dateOfCalendarDay(day: string): Date {
   return new Date(year, month - 1, dayOfMonth)
 }
 
-/** "2026-11-17T13:00:00+00:00" -> "14h00". */
+/** "2026-11-17T13:00:00+00:00" -> "14h00", "2:00 PM" in English. */
 export function formatHour(moment: string, timeZone?: string): string {
   const { hour, minute } = clockOf(new Date(moment), timeZone)
 
@@ -92,14 +106,26 @@ export function minutesOnTheClock(moment: string, timeZone: string): number {
   return Number(hour) * MINUTES_ON_A_CLOCK_HOUR + Number(minute)
 }
 
-/** "08:30" -> "8h30", whatever the time zone. */
+/** "08:30" -> "8h30", "8:30 AM" in English, whatever the time zone. */
 export function formatClockTime(time: string): string {
   const [hours = 0, minutes = 0] = time.split(':').map(Number)
 
   return hourAndMinutes(hours, minutes)
 }
 
-const hourAndMinutes = (hours: number, minutes: number) => `${hours}h${String(minutes).padStart(2, '0')}`
+const A_DAY_TO_WRITE_AN_HOUR_ON = [2000, 0, 1] as const
+
+/** French writes an hour its own way, « 9h05 », which Intl does not. */
+const HOURS_WRITTEN: Record<Language, (hours: number, minutes: number) => string> = {
+  fr: (hours, minutes) => `${hours}h${String(minutes).padStart(2, '0')}`,
+  en: (hours, minutes) =>
+    localized(
+      'hour',
+      (locale) => new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }),
+    ).format(new Date(...A_DAY_TO_WRITE_AN_HOUR_ON, hours, minutes)),
+}
+
+const hourAndMinutes = (hours: number, minutes: number) => HOURS_WRITTEN[currentLanguage()](hours, minutes)
 
 /** "2026-11-17T10:00:00+00:00" -> "mar. 17 nov. · 11h00", with the year when it is not the current one. */
 export function formatMoment(moment: string, now = new Date(), timeZone?: string): string {
@@ -135,7 +161,8 @@ function isSameDay(start: string, end: string, timeZone?: string): boolean {
 }
 
 const LAST_DAY_SAID_FROM_NOW = 2
-const relativeDayFormat = new Intl.RelativeTimeFormat('fr-FR', { numeric: 'auto' })
+const relativeDayFormat = () =>
+  localized('relative day', (locale) => new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }))
 
 /** "jeu. 26 nov. · 14h00 (demain)", "lun. 30 nov. · 9h00": the day said from now until the day after tomorrow. */
 export function formatUpcoming(moment: string, now = new Date()): string {
@@ -143,7 +170,7 @@ export function formatUpcoming(moment: string, now = new Date()): string {
   const absolute = formatMoment(moment, now)
 
   return days >= 0 && days <= LAST_DAY_SAID_FROM_NOW
-    ? i18n.t('dates.upcoming', { moment: absolute, relative: relativeDayFormat.format(days, 'day') })
+    ? i18n.t('dates.upcoming', { moment: absolute, relative: relativeDayFormat().format(days, 'day') })
     : absolute
 }
 
@@ -164,12 +191,13 @@ const IN_DAYS: UnitFromNow = { unit: 'day', days: 1 }
 function relativeFromNow(days: number): string {
   const { unit, days: length } = UNITS_FROM_NOW.find((each) => Math.abs(days) >= 2 * each.days) ?? IN_DAYS
 
-  return relativeDayFormat.format(Math.trunc(days / length), unit)
+  return relativeDayFormat().format(Math.trunc(days / length), unit)
 }
 
 const MINUTE_MS = 60_000
 const MINUTES_IN_AN_HOUR = 60
-const timeLeftFormat = new Intl.RelativeTimeFormat('fr-FR', { style: 'short' })
+const timeLeftFormat = () =>
+  localized('time left', (locale) => new Intl.RelativeTimeFormat(locale, { style: 'short' }))
 
 /** "dans 25 min", "dans 2 h". Nothing once it has started. */
 export function formatTimeLeft(moment: string, now: Date): string | null {
@@ -178,11 +206,9 @@ export function formatTimeLeft(moment: string, now: Date): string | null {
   if (minutes <= 0) return null
 
   return minutes < MINUTES_IN_AN_HOUR
-    ? timeLeftFormat.format(minutes, 'minute')
-    : timeLeftFormat.format(Math.floor(minutes / MINUTES_IN_AN_HOUR), 'hour')
+    ? timeLeftFormat().format(minutes, 'minute')
+    : timeLeftFormat().format(Math.floor(minutes / MINUTES_IN_AN_HOUR), 'hour')
 }
-
-const fullDayFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full' })
 
 /** "Mardi 17 novembre 2026". */
 export function formatDayTitle(day: Date): string {
@@ -191,7 +217,7 @@ export function formatDayTitle(day: Date): string {
 
 /** "mardi 17 novembre 2026". */
 export function formatFullDay(day: Date): string {
-  return fullDayFormat.format(day)
+  return fullDayFormatOf(undefined).format(day)
 }
 
 /** "mardi 24 novembre 2026 à 9h00". */
@@ -201,30 +227,38 @@ export function formatFullMoment(moment: string, timeZone?: string): string {
   return i18n.t('dates.fullMoment', { day, hour: formatHour(moment, timeZone) })
 }
 
-const fullDayFormats = new Map<string | undefined, Intl.DateTimeFormat>()
-
 function fullDayFormatOf(timeZone: string | undefined): Intl.DateTimeFormat {
-  const known = fullDayFormats.get(timeZone)
-  if (known) return known
-  const format = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full', timeZone })
-  fullDayFormats.set(timeZone, format)
-  return format
+  return localized(
+    `full day ${timeZone}`,
+    (locale) => new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone }),
+  )
 }
 
-const dayOfMonthFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
-const dayOfMonthAndYearFormat = new Intl.DateTimeFormat('fr-FR', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-})
+const dayOfMonthFormat = () =>
+  localized('day of month', (locale) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }))
+const dayOfMonthAndYearFormat = () =>
+  localized(
+    'day of month and year',
+    (locale) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }),
+  )
 
-/** "16 au 22 nov. 2026 · S47". */
+/**
+ * The two ends of a range, as Intl writes it: each end with what it does not share with the other
+ * ("16" and "22 nov. 2026", "Nov 16" and "22, 2026"), the range's separator left to the label.
+ */
+function endsOf(format: Intl.DateTimeFormat, first: Date, last: Date): { first: string; last: string } {
+  const parts = format.formatRangeToParts(first, last)
+  const separator = parts.findIndex(
+    (part, index) => part.source === 'shared' && parts[index - 1]?.source === 'startRange',
+  )
+  const text = (some: Intl.DateTimeRangeFormatPart[]) => some.map(({ value }) => value).join('')
+
+  return { first: text(parts.slice(0, separator)), last: text(parts.slice(separator + 1)) }
+}
+
+/** "16 au 22 nov. 2026 · S47", "Nov 16 – 22, 2026 · W47" in English. */
 export function formatWeekTitle(first: Date, last: Date): string {
-  return i18n.t('dates.week', {
-    first: firstDayOfTheWeek(first, last),
-    last: dayOfMonthAndYearFormat.format(last),
-    number: isoWeekOf(first),
-  })
+  return i18n.t('dates.week', { ...endsOf(dayOfMonthAndYearFormat(), first, last), number: isoWeekOf(first) })
 }
 
 /** "mar. 17 nov. · S47". */
@@ -237,41 +271,57 @@ export function formatWeekNumber(day: Date): string {
   return i18n.t('dates.weekNumber', { number: isoWeekOf(day) })
 }
 
-/** "21 – 25 déc.", Monday to Friday. */
+/** "21 – 25 déc.", "Dec 21 – 25" in English, Monday to Friday. Across two years, still without a year. */
 export function formatWorkweek(monday: Date, friday: Date): string {
-  const first = monday.getMonth() === friday.getMonth() ? monday.getDate() : dayOfMonthFormat.format(monday)
+  const format = dayOfMonthFormat()
+  const ends =
+    monday.getFullYear() === friday.getFullYear()
+      ? endsOf(format, monday, friday)
+      : { first: format.format(monday), last: format.format(friday) }
 
-  return i18n.t('dates.workweek', { first, last: dayOfMonthFormat.format(friday) })
+  return i18n.t('dates.workweek', ends)
 }
 
-/** "lun. 4 janv.": its year goes without saying, even in the next year. */
+const nearDayFormat = () =>
+  localized(
+    'near day',
+    (locale) => new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }),
+  )
+
+/** "lun. 4 janv.", "Mon, Jan 4" in English: its year goes without saying, even in the next year. */
 export function formatNearDay(day: Date): string {
-  const { weekday, day: dayOfMonth, month } = clockOf(day)
-
-  return `${weekday} ${dayOfMonth} ${month}`
+  return nearDayFormat().format(day)
 }
 
-const DAYS_LIST = new Intl.ListFormat('fr', { type: 'conjunction' })
+/** "A, B et C", "A, B, and C" in English. */
+export function formatList(items: string[]): string {
+  return localized('list', (locale) => new Intl.ListFormat(locale, { type: 'conjunction' })).format(items)
+}
 
-/** "ven. 25 et sam. 26 déc.": their month said once when they share it. */
+/**
+ * "ven. 25 et sam. 26 déc.": their month said once when they share it, in a language that writes it last.
+ * "Fri, Dec 25 and Sat, Dec 26" in English, which writes it first.
+ */
 export function formatNearDays(days: Date[]): string {
-  const clocks = days.map((day) => clockOf(day))
-  const months = new Set(clocks.map(({ month }) => month))
-  if (months.size > 1) return DAYS_LIST.format(days.map(formatNearDay))
+  const written = days.map((day) => nearDayFormat().formatToParts(day))
+  const months = new Set(written.map((parts) => parts.find(({ type }) => type === 'month')?.value))
+  const [month] = months
+  if (months.size > 1 || written.some((parts) => parts.at(-1)?.type !== 'month'))
+    return formatList(days.map(formatNearDay))
 
-  return `${DAYS_LIST.format(clocks.map(({ weekday, day }) => `${weekday} ${day}`))} ${[...months].join('')}`
+  return `${formatList(
+    written.map((parts) =>
+      parts
+        .slice(0, -2)
+        .map(({ value }) => value)
+        .join(''),
+    ),
+  )} ${month}`
 }
 
 /** "Mardi 17 novembre 2026, semaine 47". */
 export function formatDayTitleAndWeek(day: Date): string {
   return i18n.t('dates.dayTitleAndWeek', { day: formatDayTitle(day), number: isoWeekOf(day) })
-}
-
-/** "16", "30 nov." when the week ends in another month, "28 déc. 2026" in another year. */
-function firstDayOfTheWeek(first: Date, last: Date): string {
-  if (first.getFullYear() !== last.getFullYear()) return dayOfMonthAndYearFormat.format(first)
-  if (first.getMonth() !== last.getMonth()) return dayOfMonthFormat.format(first)
-  return String(first.getDate())
 }
 
 const THURSDAY = 4
@@ -290,35 +340,34 @@ function isoWeekOf(day: Date): number {
   return Math.floor(daysIntoItsYear / DAYS_IN_A_WEEK) + 1
 }
 
-const monthTitleFormat = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' })
+const monthTitleFormat = () =>
+  localized('month title', (locale) => new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }))
 
 /** "Novembre 2026". */
 export function formatMonthTitle(day: Date): string {
-  return capitalized(monthTitleFormat.format(day))
+  return capitalized(monthTitleFormat().format(day))
 }
 
 /** `2026-11` -> "novembre 2026". */
 export function formatMonth(month: string): string {
-  return monthTitleFormat.format(new Date(`${month}-01T00:00`))
+  return monthTitleFormat().format(new Date(`${month}-01T00:00`))
 }
 
-const monthNameFormat = new Intl.DateTimeFormat('fr-FR', { month: 'long' })
-
-/** "décembre". */
+/** "décembre", "December" in English. */
 export function formatMonthName(day: Date): string {
-  return monthNameFormat.format(day)
+  return localized('month name', (locale) => new Intl.DateTimeFormat(locale, { month: 'long' })).format(day)
 }
 
-/** "mar.". */
+/** "mar.", "Tue" in English. */
 export function formatWeekday(day: Date): string {
-  return clockOf(day).weekday
+  return localized('weekday', (locale) => new Intl.DateTimeFormat(locale, { weekday: 'short' })).format(day)
 }
 
-const weekdayNameFormat = new Intl.DateTimeFormat('fr-FR', { weekday: 'long' })
-
-/** "dimanche". */
+/** "dimanche", "Sunday" in English. */
 export function formatWeekdayName(day: Date): string {
-  return weekdayNameFormat.format(day)
+  return localized('weekday name', (locale) => new Intl.DateTimeFormat(locale, { weekday: 'long' })).format(
+    day,
+  )
 }
 
 export const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
@@ -327,8 +376,10 @@ const DAY_MS = 86_400_000
 const startOfDay = (moment: Date) =>
   new Date(moment.getFullYear(), moment.getMonth(), moment.getDate()).getTime()
 
-type Clock = Record<'weekday' | 'day' | 'month' | 'year' | 'hour' | 'minute', string>
+type Clock = Record<'day' | 'month' | 'year' | 'hour' | 'minute', string>
 
+/** The clock's figures only, in any language. */
+const CLOCK_LOCALE = 'en-US'
 const clockFormats = new Map<string | undefined, Intl.DateTimeFormat>()
 
 function clockOf(moment: Date, timeZone?: string): Clock {
@@ -336,7 +387,6 @@ function clockOf(moment: Date, timeZone?: string): Clock {
   const part = (type: keyof Clock) => parts.find((each) => each.type === type)?.value ?? ''
 
   return {
-    weekday: part('weekday'),
     day: part('day'),
     month: part('month'),
     year: part('year'),
@@ -348,10 +398,9 @@ function clockOf(moment: Date, timeZone?: string): Clock {
 function clockFormatOf(timeZone: string | undefined): Intl.DateTimeFormat {
   const known = clockFormats.get(timeZone)
   if (known) return known
-  const format = new Intl.DateTimeFormat('fr-FR', {
-    weekday: 'short',
+  const format = new Intl.DateTimeFormat(CLOCK_LOCALE, {
     day: 'numeric',
-    month: 'short',
+    month: 'numeric',
     year: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
@@ -367,13 +416,13 @@ export function telUrl(phoneNumber: string): string {
   return `tel:${phoneNumber.replace(/[^\d+]/g, '')}`
 }
 
-const sizeFormat = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })
-const UNITS = ['octets', 'Ko', 'Mo', 'Go'] as const
+const UNITS = ['bytes', 'kilobytes', 'megabytes', 'gigabytes'] as const
 const KILO = 1024
 
-/** 2048 -> "2 Ko", 1572864 -> "1,5 Mo". */
+/** 2048 -> "2 Ko", 1572864 -> "1,5 Mo"; "1.5 MB" in English. */
 export function formatSize(bytes: number): string {
   const power = Math.min(Math.floor(Math.log(Math.max(bytes, 1)) / Math.log(KILO)), UNITS.length - 1)
+  const size = localized('size', (locale) => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }))
 
-  return `${sizeFormat.format(bytes / KILO ** power)} ${UNITS[power]}`
+  return i18n.t(`sizes.${UNITS[power] ?? 'bytes'}`, { size: size.format(bytes / KILO ** power) })
 }

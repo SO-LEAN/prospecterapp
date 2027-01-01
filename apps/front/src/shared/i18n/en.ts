@@ -268,6 +268,12 @@ export const en = {
     heldByExplained:
       'Only the member who has a meeting with this contact handles it until it’s linked to an organization.',
   },
+  sizes: {
+    bytes: '{{size}} bytes',
+    kilobytes: '{{size}} KB',
+    megabytes: '{{size}} MB',
+    gigabytes: '{{size}} GB',
+  },
   dates: {
     moment: '{{day}} · {{hour}}',
     fullMoment: '{{day}} at {{hour}}',

@@ -32,3 +32,20 @@ export function applyLanguage(language: Language): void {
   void i18next.changeLanguage(language)
   document.documentElement.lang = language
 }
+
+const LOCALES: Record<Language, string> = { en: 'en-US', fr: 'fr-FR' }
+
+export const currentLanguage = (): Language => (isALanguage(i18next.language) ? i18next.language : 'en')
+
+/** en-US or fr-FR: what Intl writes dates and numbers in. */
+export const currentLocale = (): string => LOCALES[currentLanguage()]
+
+const localizedByLocale = new Map<string, unknown>()
+
+/** Built once per locale: an Intl formatter is costly to build. */
+export function localized<Formatter>(name: string, build: (locale: string) => Formatter): Formatter {
+  const locale = currentLocale()
+  const key = `${locale} ${name}`
+  if (!localizedByLocale.has(key)) localizedByLocale.set(key, build(locale))
+  return localizedByLocale.get(key) as Formatter
+}

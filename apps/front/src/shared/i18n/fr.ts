@@ -274,6 +274,12 @@ export const fr: Labels<Messages> = {
     anotherMember: 'un autre membre',
     heldByExplained: 'Seul le membre qui a rendez-vous avec ce contact s’en occupe jusqu’à son rattachement.',
   },
+  sizes: {
+    bytes: '{{size}} octets',
+    kilobytes: '{{size}} Ko',
+    megabytes: '{{size}} Mo',
+    gigabytes: '{{size}} Go',
+  },
   dates: {
     moment: '{{day}} · {{hour}}',
     fullMoment: '{{day}} à {{hour}}',
