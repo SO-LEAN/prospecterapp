@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { i18n } from './index'
-import { applyLanguage, languageOfTheBrowser, rememberLanguage, startingLanguage } from './language'
+import { applyLanguage, browserLanguage, rememberLanguage, startingLanguage } from './language'
 
-describe('the language of the browser', () => {
+describe('the browser’s language', () => {
   it.each(['fr', 'fr-FR', 'fr-BE', 'fr-CA', 'FR-ch'])('reads French from %s', (browser) => {
-    expect(languageOfTheBrowser(browser)).toBe('fr')
+    expect(browserLanguage(browser)).toBe('fr')
   })
 
   it.each(['en-US', 'en', 'de-DE', 'frr', ''])('reads English from any other language: %s', (browser) => {
-    expect(languageOfTheBrowser(browser)).toBe('en')
+    expect(browserLanguage(browser)).toBe('en')
   })
 })
 

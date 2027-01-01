@@ -2,9 +2,9 @@ import {
   isTyping,
   type KeyShortcut,
   keyNamed,
-  shortcutsIn as keyShortcutsIn,
   overThePage,
   type ShortcutAction,
+  shortcutsIn,
   useKeysReadBy,
   useShortcutsShown,
 } from '@/shared/hooks/use-shortcuts'
@@ -27,7 +27,7 @@ const VIEWS_BY_KEY: Record<Language, Record<string, View>> = {
   fr: { M: 'month', S: 'week', J: 'day', A: 'agenda' },
 }
 
-const shortcutsIn = (language: Language): Shortcuts => ({
+const calendarShortcutsIn = (language: Language): Shortcuts => ({
   ...MOVES,
   ...Object.fromEntries(
     Object.entries(VIEWS_BY_KEY[language]).map(([key, view]) => [
@@ -37,11 +37,14 @@ const shortcutsIn = (language: Language): Shortcuts => ({
   ),
 })
 
-const SHORTCUTS: Record<Language, Shortcuts> = { en: shortcutsIn('en'), fr: shortcutsIn('fr') }
+const SHORTCUTS: Record<Language, Shortcuts> = {
+  en: calendarShortcutsIn('en'),
+  fr: calendarShortcutsIn('fr'),
+}
 
 export const CALENDAR_SHORTCUTS: Record<Language, readonly KeyShortcut[]> = {
-  en: keyShortcutsIn(SHORTCUTS.en),
-  fr: keyShortcutsIn(SHORTCUTS.fr),
+  en: shortcutsIn(SHORTCUTS.en),
+  fr: shortcutsIn(SHORTCUTS.fr),
 }
 
 /**

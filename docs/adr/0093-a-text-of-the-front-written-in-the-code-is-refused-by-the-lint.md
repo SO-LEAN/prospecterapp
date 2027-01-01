@@ -12,7 +12,7 @@ The front had the rule « every text through `t()` », kept by review only. An a
 ## Decision
 
 - A plugin of Biome (GritQL, `apps/front/lint/translated-texts.grit`, `make lint`) refuses in `src/`, out of the tests, a text containing a letter written in the code where it is shown or announced: the text of JSX, a literal child, a literal in `title`, `aria-label`, `placeholder`, `alt` or `label`, a notification of `toast`, the branches of a condition or a fallback included. What is never shown (an error thrown, a log, a class, a key) is not concerned. Its test lints components with the rule alone, so that a change of the syntax of Biome cannot leave it matching nothing.
-- A library showing or announcing texts gets them from `fr.ts`: MapLibre by its `locale`, Sonner by the `closeButtonAriaLabel` of its notifications, a component of shadcn added by its props.
+- A library showing or announcing texts gets them from the labels (`en.ts`, the source since #676, translated in `fr.ts`): MapLibre by its `locale`, Sonner by the `closeButtonAriaLabel` of its notifications, a component of shadcn added by its props.
 
 ## Consequences
 

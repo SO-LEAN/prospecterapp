@@ -9,7 +9,7 @@ import { CARD_GESTURES_SHORTCUTS } from './gestures/card-gestures'
 import { PLANNING_SHORTCUTS } from './layout/plan-an-exchange'
 import type { FileRoutesById } from './routeTree.gen'
 
-export const shortcutsOfThePages = (
+export const pageShortcuts = (
   language: Language,
 ): Partial<Record<keyof FileRoutesById, readonly KeyShortcut[]>> => ({
   '/_app/': [...QUEUE_SHORTCUTS, ...PLANNING_SHORTCUTS],
