@@ -1160,6 +1160,12 @@ export const fr: Labels<Messages> = {
         },
       },
     },
+    language: {
+      title: 'Langue',
+      description: 'La langue dans laquelle Prospecter vous parle, sur chacun de vos appareils.',
+      label: 'Langue',
+      names: { en: 'English', fr: 'Français' },
+    },
     reminders: {
       title: 'Rappels',
       description: 'Soyez prévenu avant chacun des échanges que vous avez planifiés.',

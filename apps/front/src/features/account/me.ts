@@ -1,4 +1,5 @@
 import { isProblem } from '@/shared/api/problem'
+import { rememberLanguage } from '@/shared/i18n/language'
 import { memberFirstName, memberName, type ShownMember } from '@/shared/lib/member-name'
 import type { Account } from './mutations'
 
@@ -10,6 +11,11 @@ const asShown = (account: Account): ShownMember => ({
 export const myName = (account: Account) => memberName(asShown(account))
 
 export const myFirstName = (account: Account) => memberFirstName(asShown(account))
+
+/** The language my account chose wins over the one this browser remembers, which stays while it chose none. */
+export function speakMyLanguage(account: Account): void {
+  if (account.language) rememberLanguage(account.language)
+}
 
 export const hasAProfileToComplete = (account: Account) =>
   !account.name.firstName &&
