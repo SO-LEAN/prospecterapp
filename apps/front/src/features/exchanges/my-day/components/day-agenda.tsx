@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatDay } from '@/shared/lib/format'
+import { formatDay, formatHourOfTheDay } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { CardWithKeys } from '@/shared/ui/card-with-keys'
@@ -103,7 +103,7 @@ function DayHours({ items, now, onOpen }: { items: DayExchange[]; now: Date; onO
             key={hour}
             className="h-(--hour) pr-1 text-right text-[11px] text-muted-foreground tabular-nums"
           >
-            {t('calendar.hour', { hour })}
+            {formatHourOfTheDay(hour)}
           </li>
         ))}
       </ol>

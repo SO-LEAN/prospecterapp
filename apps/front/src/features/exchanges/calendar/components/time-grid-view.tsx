@@ -1,6 +1,6 @@
 import { type CSSProperties, useEffect, useEffectEvent, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatDay, formatFullDay } from '@/shared/lib/format'
+import { formatDay, formatFullDay, formatHourOfTheDay } from '@/shared/lib/format'
 import type { SchoolZone } from '@/shared/lib/school-holidays'
 import { cn } from '@/shared/lib/utils'
 import type { Slot } from '../../planning'
@@ -162,7 +162,7 @@ export function TimeGridView({
                 key={hour}
                 className="h-(--hour) pr-1 text-right text-[11px] text-muted-foreground tabular-nums"
               >
-                {hour > 0 && t('calendar.hour', { hour })}
+                {hour > 0 && formatHourOfTheDay(hour)}
               </li>
             ))}
           </ol>

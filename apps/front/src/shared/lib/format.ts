@@ -127,6 +127,19 @@ const HOURS_WRITTEN: Record<Language, (hours: number, minutes: number) => string
 
 const hourAndMinutes = (hours: number, minutes: number) => HOURS_WRITTEN[currentLanguage()](hours, minutes)
 
+/** 8 -> "8h", "8 AM" in English. */
+export function formatHourOfTheDay(hour: number): string {
+  return WHOLE_HOURS_WRITTEN[currentLanguage()](hour)
+}
+
+const WHOLE_HOURS_WRITTEN: Record<Language, (hour: number) => string> = {
+  fr: (hour) => `${hour}h`,
+  en: (hour) =>
+    localized('whole hour', (locale) => new Intl.DateTimeFormat(locale, { hour: 'numeric' })).format(
+      new Date(...A_DAY_TO_WRITE_AN_HOUR_ON, hour),
+    ),
+}
+
 /** "2026-11-17T10:00:00+00:00" -> "mar. 17 nov. · 11h00", with the year when it is not the current one. */
 export function formatMoment(moment: string, now = new Date(), timeZone?: string): string {
   return i18n.t('dates.moment', {

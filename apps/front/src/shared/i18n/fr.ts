@@ -167,7 +167,6 @@ export const fr: Labels<Messages> = {
     described: '{{hour}}, {{channel}} avec {{name}}, {{status}}',
     ofTheOrganization: '{{name}} ({{organization}})',
     hours: 'Heures',
-    hour: '{{hour}}h',
     moveUndone: 'Déplacement annulé',
     planIn: 'Le {{moment}}, avec un contact ou une organisation.',
     planWith: 'Avec {{name}}',

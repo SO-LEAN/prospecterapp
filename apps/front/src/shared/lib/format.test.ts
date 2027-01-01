@@ -12,6 +12,7 @@ import {
   formatFullDay,
   formatFullMoment,
   formatHour,
+  formatHourOfTheDay,
   formatHours,
   formatMoment,
   formatMonthName,
@@ -313,6 +314,12 @@ describe('formatHour', () => {
   })
 })
 
+describe('formatHourOfTheDay', () => {
+  it('writes a whole hour the French way', () => {
+    expect(formatHourOfTheDay(8)).toBe('8h')
+  })
+})
+
 describe('formatCalendarDay', () => {
   it('writes a day kept as written with its weekday, whatever the time zone', () => {
     expect(formatCalendarDay('2026-11-24', NOW)).toBe('mar. 24 nov.')
@@ -350,6 +357,10 @@ describe('formatSize', () => {
 describe('in English', () => {
   beforeEach(() => {
     applyLanguage('en')
+  })
+
+  it('writes a whole hour on a 12-hour clock', () => {
+    expect([formatHourOfTheDay(8), formatHourOfTheDay(13)]).toEqual(['8 AM', '1 PM'])
   })
 
   it('writes a day month first, after its weekday', () => {
