@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { applyLanguage } from '@/shared/i18n/language'
 import {
   formatCalendarDay,
   formatCalendarDistanceFromNow,
@@ -7,6 +8,7 @@ import {
   formatDayTitle,
   formatDayTitleAndWeek,
   formatDistanceFromNow,
+  formatEuros,
   formatFullDay,
   formatFullMoment,
   formatHour,
@@ -16,6 +18,8 @@ import {
   formatMonthTitle,
   formatNearDay,
   formatNearDays,
+  formatNumber,
+  formatPercent,
   formatRange,
   formatSize,
   formatTimeLeft,
@@ -340,5 +344,135 @@ describe('formatSize', () => {
 
   it('reads an empty file in bytes', () => {
     expect(formatSize(0)).toBe('0 octets')
+  })
+})
+
+describe('in English', () => {
+  beforeEach(() => {
+    applyLanguage('en')
+  })
+
+  it('writes a day month first, after its weekday', () => {
+    expect(formatMoment(new Date('2026-11-17T11:00').toISOString(), NOW)).toBe('Tue, Nov 17 · 11:00 AM')
+  })
+
+  it('writes the year of a day after a comma', () => {
+    expect(formatMoment(new Date('2027-01-07T14:30').toISOString(), NOW)).toBe('Thu, Jan 7, 2027 · 2:30 PM')
+  })
+
+  it('writes an hour on a 12-hour clock', () => {
+    expect(formatHour(new Date('2026-11-17T21:05').toISOString())).toBe('9:05 PM')
+  })
+
+  it('writes an hour kept as written on a 12-hour clock', () => {
+    expect(formatClockTime('08:30')).toBe('8:30 AM')
+  })
+
+  it('writes an hour in a time zone on a 12-hour clock', () => {
+    expect(formatFullMoment('2026-11-24T20:00:00Z', 'Asia/Tokyo')).toBe(
+      'Wednesday, November 25, 2026 at 5:00 AM',
+    )
+  })
+
+  it('writes a range with to', () => {
+    expect(
+      formatRange(
+        new Date('2026-11-20T16:15').toISOString(),
+        new Date('2026-11-20T16:45').toISOString(),
+        NOW,
+      ),
+    ).toBe('Fri, Nov 20 · 4:15 PM to 4:45 PM')
+  })
+
+  it('writes a week’s title month first, its days as a range', () => {
+    expect(formatWeekTitle(new Date('2026-11-16T00:00'), new Date('2026-11-22T00:00'))).toBe(
+      'Nov 16 – 22, 2026 · W47',
+    )
+  })
+
+  it('writes the month of each day of a week spanning two months', () => {
+    expect(formatWeekTitle(new Date('2026-11-30T00:00'), new Date('2026-12-06T00:00'))).toBe(
+      'Nov 30 – Dec 6, 2026 · W49',
+    )
+  })
+
+  it('writes the year of each day of a week spanning two years', () => {
+    expect(formatWeekTitle(new Date('2026-12-28T00:00'), new Date('2027-01-03T00:00'))).toBe(
+      'Dec 28, 2026 – Jan 3, 2027 · W53',
+    )
+  })
+
+  it('writes a workweek month first', () => {
+    expect(formatWorkweek(new Date('2026-12-21T00:00'), new Date('2026-12-25T00:00'))).toBe('Dec 21 – 25')
+  })
+
+  it('writes each near day whole, since the month comes first', () => {
+    expect(formatNearDays([new Date('2026-12-25T00:00'), new Date('2026-12-26T00:00')])).toBe(
+      'Fri, Dec 25 and Sat, Dec 26',
+    )
+  })
+
+  it('lists three near days with a serial comma', () => {
+    expect(
+      formatNearDays([
+        new Date('2026-12-24T00:00'),
+        new Date('2026-12-25T00:00'),
+        new Date('2026-12-26T00:00'),
+      ]),
+    ).toBe('Thu, Dec 24, Fri, Dec 25, and Sat, Dec 26')
+  })
+
+  it('writes a day’s title', () => {
+    expect(formatDayTitle(new Date('2026-11-17T00:00'))).toBe('Tuesday, November 17, 2026')
+  })
+
+  it('writes a month’s title', () => {
+    expect(formatMonthTitle(new Date('2026-11-17T00:00'))).toBe('November 2026')
+  })
+
+  it('writes the short weekday heading a column of days', () => {
+    expect(formatWeekday(new Date('2026-11-17T00:00'))).toBe('Tue')
+  })
+
+  it('writes the whole weekday', () => {
+    expect(formatWeekdayName(new Date('2026-11-29T09:00'))).toBe('Sunday')
+  })
+
+  it('names a month', () => {
+    expect(formatMonthName(new Date('2026-12-21T00:00'))).toBe('December')
+  })
+
+  it('says an upcoming day from now', () => {
+    expect(formatUpcoming(new Date('2026-11-26T14:00').toISOString(), NOW)).toBe(
+      'Thu, Nov 26 · 2:00 PM (tomorrow)',
+    )
+  })
+
+  it('says the days gone by', () => {
+    expect(formatDistanceFromNow(new Date('2026-11-17T11:00'), NOW)).toBe('8 days ago')
+  })
+
+  it('says the time left', () => {
+    expect(formatTimeLeft('2026-11-13T10:25:00', new Date('2026-11-13T10:00:00'))).toBe('in 25 min.')
+  })
+
+  it('writes a number with the American separators', () => {
+    expect(formatNumber(39000.5)).toBe('39,000.5')
+  })
+
+  it('writes euros the American way', () => {
+    expect(formatEuros(3_900_000)).toBe('€39,000')
+  })
+
+  it('writes a percentage without a space', () => {
+    expect(formatPercent(40)).toBe('40%')
+  })
+
+  it('writes a size in bytes', () => {
+    expect(formatSize(512)).toBe('512 bytes')
+  })
+
+  it('writes a size in English units', () => {
+    expect(formatSize(1572864)).toBe('1.5 MB')
   })
 })
