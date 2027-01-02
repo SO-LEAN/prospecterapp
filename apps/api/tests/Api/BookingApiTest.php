@@ -10,6 +10,9 @@ use App\Shared\Typed;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Prospecter\Core\Accounts\Domain\Model\Role;
+use Prospecter\Core\Booking\Application\Port\AppointmentRetriever;
+use Prospecter\Core\Booking\Contract\Service\ViewAppointments\AppointmentResponse;
+use Prospecter\Core\Booking\Domain\Model\AppointmentId;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\ReadsResources;
 use Tests\App\Double\GoogleDouble;
@@ -594,6 +597,31 @@ class BookingApiTest extends ApiTestCase
         $this->assertSame('tooManyRequests', $problem['reason']);
         $this->assertResponseHasHeader('Retry-After');
         $this->assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+    }
+
+    public function testABookingKeepsTheLanguageItWasMadeIn(): void
+    {
+        $code = $this->anOpenPageOnFridayMorning();
+        $me = $this->currentBearer();
+        $this->signOut();
+
+        $this->requestJson('POST', '/api/booking-pages/'.$code.'/appointments', $this->booking(['language' => 'en']));
+
+        $this->assertResponseStatusCodeSame(201);
+        $this->signInWith($me);
+        $exchange = self::stringAt($this->requestJson('GET', '/api/me/calendar?from=2026-10-16T00:00:00%2B02:00&to=2026-10-17T00:00:00%2B02:00'), 'items', 0, 'exchange', 'id');
+        $this->assertSame(['en'], array_map(static fn (AppointmentResponse $appointment): ?string => $appointment->language, self::service(AppointmentRetriever::class)->ofIds([new AppointmentId($exchange)])));
+    }
+
+    public function testABookingInALanguageNotOfferedIsRefused(): void
+    {
+        $code = $this->anOpenPageOnFridayMorning();
+        $this->signOut();
+
+        $problem = $this->requestJson('POST', '/api/booking-pages/'.$code.'/appointments', $this->booking(['language' => 'de']));
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(['languageNotOffered', ['language' => 'de']], [$problem['reason'], self::valueAt($problem, 'violations', 0, 'context')]);
     }
 
     public function testASlotJustTakenIsRefused(): void
