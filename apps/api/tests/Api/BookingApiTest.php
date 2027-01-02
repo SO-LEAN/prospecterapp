@@ -802,19 +802,19 @@ class BookingApiTest extends ApiTestCase
     private static function siteTagsOf(string $path): array
     {
         return [
-            'lang' => 'fr',
+            'lang' => 'en',
             'title' => 'Prospecter',
             'link' => 'https://front.test.prospecter.io'.$path,
             'og:title' => 'Prospecter',
-            'og:description' => 'Vos prospects, vos échanges et vos rendez-vous, au même endroit.',
+            'og:description' => 'Your prospects, interactions and meetings, all in one place.',
             'og:type' => 'website',
             'og:site_name' => 'Prospecter',
-            'og:locale' => 'fr_FR',
+            'og:locale' => 'en_US',
             'og:url' => 'https://front.test.prospecter.io'.$path,
             'og:image' => 'https://front.test.prospecter.io/site-card.png',
             'og:image:width' => '1200',
             'og:image:height' => '630',
-            'og:image:alt' => 'Prospecter : vos prospects, vos échanges et vos rendez-vous, au même endroit.',
+            'og:image:alt' => 'Prospecter: your prospects, interactions and meetings, all in one place.',
             'twitter:card' => 'summary_large_image',
         ];
     }
