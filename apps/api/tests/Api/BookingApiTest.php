@@ -500,6 +500,7 @@ class BookingApiTest extends ApiTestCase
 
         $this->assertResponseHeaderSame('Content-Type', 'text/html; charset=UTF-8');
         $this->assertSame([
+            'lang' => 'fr',
             'title' => 'Prendre rendez-vous avec Camille Martin · SOLEAN IT',
             'link' => 'https://front.test.prospecter.io/booking/'.$code,
             'og:title' => 'Prendre rendez-vous avec Camille Martin · SOLEAN IT',
@@ -512,6 +513,32 @@ class BookingApiTest extends ApiTestCase
             'og:image:width' => '1200',
             'og:image:height' => '630',
             'og:image:alt' => 'Prendre rendez-vous avec Camille Martin · SOLEAN IT, 15 min, en visio ou par téléphone',
+            'twitter:card' => 'summary_large_image',
+        ], $tags);
+    }
+
+    public function testTheCardOfAHostReadingEnglishIsInEnglish(): void
+    {
+        $code = $this->anOpenPage();
+        $this->requestJson('PUT', '/api/me/language', ['language' => 'en']);
+
+        $this->signOut();
+        $tags = $this->previewTagsOf('/booking/'.$code);
+
+        $this->assertSame([
+            'lang' => 'en',
+            'title' => 'Book time with Camille Martin · SOLEAN IT',
+            'link' => 'https://front.test.prospecter.io/booking/'.$code,
+            'og:title' => 'Book time with Camille Martin · SOLEAN IT',
+            'og:description' => '15 min, by video call or by phone',
+            'og:type' => 'website',
+            'og:site_name' => 'Prospecter',
+            'og:locale' => 'en_US',
+            'og:url' => 'https://front.test.prospecter.io/booking/'.$code,
+            'og:image' => self::service(InMemoryBookingCards::class)->urlOf(new BookingCard('Camille Martin', 'CM', 'SOLEAN IT', '15 min', 'Video call · Phone', null, null)),
+            'og:image:width' => '1200',
+            'og:image:height' => '630',
+            'og:image:alt' => 'Book time with Camille Martin · SOLEAN IT, 15 min, by video call or by phone',
             'twitter:card' => 'summary_large_image',
         ], $tags);
     }
@@ -775,6 +802,7 @@ class BookingApiTest extends ApiTestCase
     private static function siteTagsOf(string $path): array
     {
         return [
+            'lang' => 'fr',
             'title' => 'Prospecter',
             'link' => 'https://front.test.prospecter.io'.$path,
             'og:title' => 'Prospecter',
@@ -792,8 +820,8 @@ class BookingApiTest extends ApiTestCase
     }
 
     /**
-     * The page a preview robot reads: its title, its link to the SPA's page, and its Open Graph and Twitter tags by
-     * their name.
+     * The page a preview robot reads: its language, its title, its link to the SPA's page, and its Open Graph and
+     * Twitter tags by their name.
      *
      * @return array<string, string>
      */
@@ -802,7 +830,7 @@ class BookingApiTest extends ApiTestCase
         $page = $this->client->request('GET', $uri, server: ['HTTP_USER_AGENT' => 'LinkedInBot/1.0']);
         $this->assertResponseIsSuccessful();
 
-        $tags = ['title' => $page->filterXPath('//title')->text(), 'link' => Typed::string($page->filterXPath('//body//a')->attr('href'))];
+        $tags = ['lang' => Typed::string($page->filterXPath('//html')->attr('lang')), 'title' => $page->filterXPath('//title')->text(), 'link' => Typed::string($page->filterXPath('//body//a')->attr('href'))];
         foreach ($page->filterXPath('//meta[@property or @name]') as $meta) {
             \assert($meta instanceof \DOMElement);
             $tags[$meta->getAttribute('property') ?: $meta->getAttribute('name')] = $meta->getAttribute('content');

@@ -15,6 +15,8 @@ use Prospecter\Core\PersonalData\Contract\Service\PresentMembers\PresentMembersS
 
 final readonly class PublicHostComposition
 {
+    private const string UNKNOWN_HOST_LANGUAGE = 'fr';
+
     public function __construct(
         private ViewMembersService $viewMembersService,
         private PresentMembersService $presentMembersService,
@@ -25,12 +27,12 @@ final readonly class PublicHostComposition
     {
         $member = $this->memberOf($hostId);
         if (null === $member) {
-            return new PublicHost(null, null, null, null, null);
+            return new PublicHost(null, null, null, null, null, self::UNKNOWN_HOST_LANGUAGE);
         }
 
         $presentation = $this->presentationOf($member->personId);
 
-        return new PublicHost($presentation?->firstName, $presentation?->lastName, $presentation?->pictureUrl, $member->accountName, $member->accountLogoUrl);
+        return new PublicHost($presentation?->firstName, $presentation?->lastName, $presentation?->pictureUrl, $member->accountName, $member->accountLogoUrl, $member->language);
     }
 
     private function memberOf(string $hostId): ?MemberResponse
