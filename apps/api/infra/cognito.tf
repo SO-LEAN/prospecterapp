@@ -47,8 +47,8 @@ resource "aws_cognito_user_pool" "members" {
 
   verification_message_template {
     default_email_option = "CONFIRM_WITH_CODE"
-    email_subject        = "Votre code Prospecter"
-    email_message        = "Votre code Prospecter : {####}"
+    email_subject        = "Votre code Prospecter / Your Prospecter code"
+    email_message        = "Votre code Prospecter / Your Prospecter code: {####}"
   }
 
   # Cognito's own sender (a few tens of messages a day), unless the instance names an SES identity of its account:
