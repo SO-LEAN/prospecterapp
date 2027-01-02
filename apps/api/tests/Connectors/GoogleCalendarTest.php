@@ -69,6 +69,26 @@ class GoogleCalendarTest extends TestCase
         ]]], $this->calls);
     }
 
+    /**
+     * @return iterable<string, array{Channel, string}>
+     */
+    public static function channelsInEnglish(): iterable
+    {
+        yield 'a call' => [Channel::Call, 'Call · ACME'];
+        yield 'a meeting' => [Channel::Meeting, 'Meeting · ACME'];
+        yield 'a video call' => [Channel::VideoCall, 'Video call · ACME'];
+    }
+
+    #[DataProvider('channelsInEnglish')]
+    public function testAnEventOfAHolderReadingEnglishIsTitledInEnglish(Channel $channel, string $title): void
+    {
+        $event = new CalendarEvent(new ExchangeId(self::EXCHANGE), $channel, new \DateTimeImmutable('2026-11-17 08:00 UTC'), new \DateTimeImmutable('2026-11-17 09:00 UTC'), null, null, null, new OrganizationId(self::ORGANIZATION), 'ACME', null, Language::English);
+
+        $this->calendar(new JsonMockResponse([]))->put(self::client(), new RefreshToken('a-token'), 'the-calendar', $event);
+
+        $this->assertSame($title, $this->calls[0][2]['summary'] ?? null);
+    }
+
     public function testAnEventInvitingItsGuestIsPutWithThemGoogleTellingThem(): void
     {
         $this->calendar(new JsonMockResponse([]))->put(self::client(), new RefreshToken('a-token'), 'the-calendar', self::eventInviting(new Guest(new Email('ada@acme.fr'))));
