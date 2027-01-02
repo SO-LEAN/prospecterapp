@@ -83,6 +83,12 @@ final class CalendarPushContext implements Context
         Expect::same(Vocabulary::language($language), $this->theEvent()->language->code());
     }
 
+    #[Then('/^l\'invitation est écrite en (?<language>français|anglais)$/u')]
+    public function theInvitationIsWrittenIn(string $language): void
+    {
+        Expect::same(Vocabulary::language($language), $this->theEvent()->guest?->language->code());
+    }
+
     #[Then('l\'événement invite :email')]
     public function theEventInvites(string $email): void
     {

@@ -716,6 +716,7 @@ use Tests\Core\Double\AccountsSourceAccounts;
 use Tests\Core\Double\AccountsTaggedAccounts;
 use Tests\Core\Double\AccountsTaggers;
 use Tests\Core\Double\BookingBookedAppointments;
+use Tests\Core\Double\BookingBookedLanguages;
 use Tests\Core\Double\BookingBookers;
 use Tests\Core\Double\CampaignsCampaignRecipients;
 use Tests\Core\Double\ConnectorsConnectedCalendars;
@@ -1133,7 +1134,8 @@ final class Application
         $this->connectingMembers = new Members($this->connectingAccountMembers, new PersonalDataMemberFirstNames($this->presentMembersService));
         $this->heldExchanges = new ProspectingHeldExchanges($this->viewHeldExchangesService, $this->viewPlannedExchangesService);
         $this->calendarEntries = new InMemoryCalendarEntryRepository($database);
-        $this->calendarPusher = new CalendarPusher($this->heldExchanges, $this->calendarEntries, $this->connections, $this->clients, $this->connectingMembers, new PersonalDataContactNames($this->nameContactsService), $this->calendars, $this->events);
+        $this->viewAppointmentsService = new ViewAppointmentsHandler(new InMemoryAppointmentRetriever($database));
+        $this->calendarPusher = new CalendarPusher($this->heldExchanges, $this->calendarEntries, $this->connections, $this->clients, $this->connectingMembers, new PersonalDataContactNames($this->nameContactsService), new BookingBookedLanguages($this->viewAppointmentsService), $this->calendars, $this->events);
 
         $this->taggings = new InMemoryTaggingRepository($database);
         $this->tagsRetriever = new InMemoryTagsRetriever($database);
@@ -1171,7 +1173,6 @@ final class Application
         $this->hostAgendas = new ProspectingHostAgendas($this->viewPlannedExchangesService);
         $this->busyPeriods = new BusyPeriods($this->hostAgendas, $this->appointments);
         $this->hostHolidays = new HostHolidays(new AccountsHolidays(new ViewPublicHolidaysHandler($this->mySalesCalendarRetriever)));
-        $this->viewAppointmentsService = new ViewAppointmentsHandler(new InMemoryAppointmentRetriever($database));
 
         $this->opportunities = new InMemoryOpportunityRepository($database);
         $this->opportunitiesRetriever = new InMemoryOpportunitiesRetriever($database);

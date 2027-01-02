@@ -13,6 +13,7 @@ use Prospecter\Core\Connectors\Domain\Model\Guest;
 use Prospecter\Core\Connectors\Domain\Model\HeldExchange;
 use Prospecter\Core\Connectors\Domain\Model\Member;
 use Prospecter\Core\Connectors\Domain\Model\Provider;
+use Prospecter\Core\Connectors\Domain\Port\BookedLanguages;
 use Prospecter\Core\Connectors\Domain\Port\ContactNames;
 use Prospecter\Core\Connectors\Domain\Port\HeldExchanges;
 use Prospecter\Core\Connectors\Domain\Port\ProviderCalendar;
@@ -39,6 +40,7 @@ final readonly class CalendarPusher
         private ProviderClientRepository $clients,
         private Members $members,
         private ContactNames $contactNames,
+        private BookedLanguages $bookedLanguages,
         private ProviderCalendar $calendars,
         private Events $events,
     ) {
@@ -96,10 +98,11 @@ final readonly class CalendarPusher
         }
 
         $isTold = $entry?->tellsItsGuestOfAPushOf($exchange) ?? true;
+        $language = $this->bookedLanguages->languageOf($exchange->id) ?? $holder->language;
 
         return $exchange->isACall()
-            ? new Guest($details->email, $details->phoneNumber, $holder->firstName, $isTold)
-            : new Guest($details->email, isTold: $isTold);
+            ? new Guest($details->email, $language, $details->phoneNumber, $holder->firstName, $isTold)
+            : new Guest($details->email, $language, isTold: $isTold);
     }
 
     private function contactNameOf(HeldExchange $exchange): ?string
