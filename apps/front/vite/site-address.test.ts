@@ -39,15 +39,15 @@ describe("the site card's tags on a local stack", () => {
 
     expect(contentOf(page, 'og:title')).toBe('Prospecter')
     expect(contentOf(page, 'og:description')).toBe(
-      'Vos prospects, vos échanges et vos rendez-vous, au même endroit.',
+      'Your prospects, interactions and meetings, all in one place.',
     )
     expect(contentOf(page, 'og:type')).toBe('website')
     expect(contentOf(page, 'og:site_name')).toBe('Prospecter')
-    expect(contentOf(page, 'og:locale')).toBe('fr_FR')
+    expect(contentOf(page, 'og:locale')).toBe('en_US')
     expect(contentOf(page, 'og:image:width')).toBe('1200')
     expect(contentOf(page, 'og:image:height')).toBe('630')
     expect(contentOf(page, 'og:image:alt')).toBe(
-      'Prospecter : vos prospects, vos échanges et vos rendez-vous, au même endroit.',
+      'Prospecter: your prospects, interactions and meetings, all in one place.',
     )
     expect(page.querySelector('meta[name="twitter:card"]')?.getAttribute('content')).toBe(
       'summary_large_image',
