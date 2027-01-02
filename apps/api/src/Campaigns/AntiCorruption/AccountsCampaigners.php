@@ -27,7 +27,7 @@ final readonly class AccountsCampaigners implements Campaigners
 
     public function languageOf(MemberId $member): Language
     {
-        return Language::ofChoice($this->memberOf($member)->language);
+        return Language::ofCode($this->memberOf($member)->language);
     }
 
     /**

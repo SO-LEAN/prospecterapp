@@ -29,6 +29,6 @@ final readonly class AccountsMembers implements AccountMembers
         ($this->viewMembersService)(new ViewMembers([$member->value]), $kept);
         $viewed = $kept->members[$member->value] ?? throw UnknownMember::identifiedBy($member);
 
-        return new Member($member, new AccountId($viewed->accountId), $viewed->administers, $viewed->reminderMinutesBefore, $viewed->readsPersonalData, $viewed->personId, Language::ofChoice($viewed->language));
+        return new Member($member, new AccountId($viewed->accountId), $viewed->administers, $viewed->reminderMinutesBefore, $viewed->readsPersonalData, $viewed->personId, Language::ofCode($viewed->language));
     }
 }

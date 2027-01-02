@@ -13,6 +13,7 @@ use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Accounts\Domain\Rule\AdministrationRight;
 use Prospecter\Core\Accounts\Domain\Rule\PersonalDataRight;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 final readonly class DynamoMemberRetriever implements MemberRetriever
@@ -35,7 +36,7 @@ final readonly class DynamoMemberRetriever implements MemberRetriever
             $accountId = Typed::string($document['accountId']);
             $roles = array_map(Role::from(...), Typed::strings($document['roles']));
             $reminders = RemindersDocument::restore($document['reminders'] ?? null);
-            $members[$id] = new MemberResponse($id, $accountId, Typed::string($document['personId']), PersonalDataRight::isGrantedBy(...$roles), AdministrationRight::isGrantedBy(...$roles), $reminders->enabled ? $reminders->delay->value : null, $accounts[$accountId]['name'] ?? null, $accounts[$accountId]['logoUrl'] ?? null, Typed::stringOrNull($document['language'] ?? null));
+            $members[$id] = new MemberResponse($id, $accountId, Typed::string($document['personId']), PersonalDataRight::isGrantedBy(...$roles), AdministrationRight::isGrantedBy(...$roles), $reminders->enabled ? $reminders->delay->value : null, $accounts[$accountId]['name'] ?? null, $accounts[$accountId]['logoUrl'] ?? null, Language::ofChoice(Typed::stringOrNull($document['language'] ?? null))->code());
         }
 
         return $members;
