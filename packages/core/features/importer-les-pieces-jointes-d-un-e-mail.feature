@@ -28,6 +28,11 @@ Fonctionnalité: Les pièces jointes des e-mails importés
     Alors l'échange importé n'a pas de pièce jointe
     Et son texte se termine par « Pièce jointe non importée : video.mp4 (25 Mo), à ouvrir dans Gmail »
 
+  Scénario: Une pièce jointe écartée est signalée dans ma langue
+    Soit je choisis la langue "en"
+    Quand je reçois de "ada@acme.fr" un e-mail avec "video.mp4" (25 Mo)
+    Alors son texte se termine par « Attachment not imported: video.mp4 (25 MB). Open it in Gmail »
+
   Scénario: Au-delà de 10 pièces jointes, les suivantes sont écartées et signalées
     Quand je reçois de "ada@acme.fr" un e-mail avec 12 pièces jointes
     Alors l'échange importé a les 10 premières

@@ -158,7 +158,7 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
   - Its facts are those of any exchange. Reporting counts it as a logged e-mail (ADR 0154).
   - Connectors sends the e-mail's files to the storage. Prospecting attaches them to the exchange as if its member did (`Exchange::importAttachment()`). Their identity derives from the exchange and the upload (`AttachmentId::ofImportedEmail()`).
   - Each upload is kept once the exchange is written (`KeepImportedAttachment`, which its policy sends for `AttachmentImported`). An upload already kept leaves nothing to do.
-  - Its text ends with a line for each file the exchange does not hold (`AttachmentLeftOut`, ADR 0182). A file can be left out by the import, when it is over 10 MB or beyond the tenth. It can also be gone from the storage, or beyond what an exchange holds. The line reads « Pièce jointe non importée : video.mp4 (25 Mo), à ouvrir dans Gmail ».
+  - Its text ends with a line for each file the exchange does not hold (`AttachmentLeftOut`, ADR 0182). A file can be left out by the import, when it is over 10 MB or beyond the tenth. It can also be gone from the storage, or beyond what an exchange holds. The line is written in the member's language (`Prospector::$language`): « Attachment not imported: video.mp4 (25 MB). Open it in Gmail », or « Pièce jointe non importée : video.mp4 (25 Mo), à ouvrir dans Gmail ».
   - The size is rounded in megabytes from one megabyte up, and in kilobytes below it. Below a kilobyte, it reads « moins de 1 Ko ».
 - Fingerprints (ADR 0166):
   - The core fingerprints an exchange logged with a contact, an organization or a campaign recipient. It also fingerprints an imported exchange (`ExchangeFingerprint`). A client never does.
