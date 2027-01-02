@@ -7,6 +7,7 @@ import type { components } from '@/shared/api/schema'
 import { FormField } from '@/shared/forms/form-field'
 import { phoneAsRead, phoneAsTyped } from '@/shared/forms/phone'
 import { orNull } from '@/shared/forms/text'
+import { currentLanguage } from '@/shared/i18n/language'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { Textarea } from '@/shared/ui/textarea'
@@ -49,7 +50,14 @@ export function BookingForm({ code, channel, slot, recap, onDone }: Props) {
     book.mutate(
       {
         params: { path: { code } },
-        body: { slot, channel, ...values, subject: orNull(values.subject), formShownAt },
+        body: {
+          slot,
+          channel,
+          ...values,
+          subject: orNull(values.subject),
+          formShownAt,
+          language: currentLanguage(),
+        },
       },
       {
         onSuccess: () => onDone({ kind: 'booked', email: values.email, phone: phoneAsRead(values.phone) }),

@@ -418,7 +418,7 @@ describe('the public page of a booking', () => {
     expect(screen.getByText('Lien personnel, sans compte à créer')).toBeInTheDocument()
   })
 
-  it('books the slot with what the booker said, then says the invitation and the link of the video call come', async () => {
+  it('books the slot with what the booker said in the language they read, then says the invitation and the link of the video call come', async () => {
     const sent = theApiBooks(201, {
       slot: '2026-11-24T09:00:00+01:00',
       channel: 'videoCall',
@@ -443,6 +443,7 @@ describe('the public page of a booking', () => {
         subject: 'Mission data en mars',
         website: '',
         formShownAt: expect.any(String),
+        language: 'fr',
       },
     ])
   })
