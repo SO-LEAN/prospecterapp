@@ -255,14 +255,14 @@ class DynamoAccountsRetrieversTest extends ApiTestCase
         $this->assertSame('en', $published->language);
     }
 
-    public function testAMemberWhoChoseNoLanguageIsPublishedWithout(): void
+    public function testAMemberWhoChoseNoLanguageIsPublishedInFrench(): void
     {
         $member = $this->aMemberOf($this->anAccount(), Role::User, Role::Prospector);
         $this->forgetThe('language', $member);
 
         $published = self::service(MemberRetriever::class)->ofIds([$member->id()])[$member->id()->value];
 
-        $this->assertNull($published->language);
+        $this->assertSame('fr', $published->language);
     }
 
     public function testMyTeamIsTheMembersOfMyAccountInTheOrderTheyWereRegistered(): void

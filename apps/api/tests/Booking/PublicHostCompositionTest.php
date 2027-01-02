@@ -42,7 +42,7 @@ class PublicHostCompositionTest extends TestCase
 
     private static function member(): MemberResponse
     {
-        return new MemberResponse(self::HOST, 'an-account', self::PERSON, true, false, null, 'SOLEAN IT', 'https://storage.test/solean.png', null);
+        return new MemberResponse(self::HOST, 'an-account', self::PERSON, true, false, null, 'SOLEAN IT', 'https://storage.test/solean.png', 'fr');
     }
 
     private static function accountsKnowing(MemberResponse ...$members): ViewMembersService
