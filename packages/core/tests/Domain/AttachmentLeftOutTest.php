@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Core\Domain;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Prospecting\Domain\Rule\AttachmentLeftOut;
 use Prospecter\Core\SharedKernel\Domain\Language\Language;
@@ -41,5 +42,24 @@ class AttachmentLeftOutTest extends TestCase
     public function testAFileUnderAKilobyteIsToldInEnglishUnderAKilobyte(): void
     {
         $this->assertSame('Attachment not imported: note.txt (less than 1 KB). Open it in Gmail', AttachmentLeftOut::mention('note.txt', 17, Language::English));
+    }
+
+    /**
+     * @return iterable<string, array{int, string}>
+     */
+    public static function sizesAtTheirLimitOrRounded(): iterable
+    {
+        yield 'a kilobyte exactly' => [self::KILOBYTE, '1 KB'];
+        yield 'a megabyte exactly' => [self::MEGABYTE, '1 MB'];
+        yield 'kilobytes rounded up' => [(int) (1.6 * self::KILOBYTE), '2 KB'];
+        yield 'kilobytes rounded down' => [(int) (1.4 * self::KILOBYTE), '1 KB'];
+        yield 'megabytes rounded up' => [(int) (1.6 * self::MEGABYTE), '2 MB'];
+        yield 'megabytes rounded down' => [(int) (1.4 * self::MEGABYTE), '1 MB'];
+    }
+
+    #[DataProvider('sizesAtTheirLimitOrRounded')]
+    public function testASizeIsToldInTheUnitItReachesRoundedToTheNearest(int $bytes, string $told): void
+    {
+        $this->assertSame(sprintf('Attachment not imported: file.bin (%s). Open it in Gmail', $told), AttachmentLeftOut::mention('file.bin', $bytes, Language::English));
     }
 }
