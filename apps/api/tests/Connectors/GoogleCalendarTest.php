@@ -132,6 +132,24 @@ class GoogleCalendarTest extends TestCase
         $this->assertSame('Vous serez appelé au +33 6 12 34 56 78.', $this->calls[0][2]['description'] ?? null);
     }
 
+    public function testACallInvitingAGuestReadingEnglishSaysWhoCallsThemInEnglish(): void
+    {
+        $guest = new Guest(new Email('ada@acme.fr'), Language::English, PhoneNumber::of('06 12 34 56 78'), 'Alan');
+
+        $this->calendar(new JsonMockResponse([]))->put(self::client(), new RefreshToken('a-token'), 'the-calendar', self::eventInviting($guest, Channel::Call));
+
+        $this->assertSame('Alan will call you at +33 6 12 34 56 78.', $this->calls[0][2]['description'] ?? null);
+    }
+
+    public function testACallOfAHostWithoutFirstNameSaysInEnglishAtWhichNumberTheGuestIsCalled(): void
+    {
+        $guest = new Guest(new Email('ada@acme.fr'), Language::English, PhoneNumber::of('06 12 34 56 78'));
+
+        $this->calendar(new JsonMockResponse([]))->put(self::client(), new RefreshToken('a-token'), 'the-calendar', self::eventInviting($guest, Channel::Call));
+
+        $this->assertSame("You'll get a call at +33 6 12 34 56 78.", $this->calls[0][2]['description'] ?? null);
+    }
+
     public function testAnEventWithTheOrganizationItselfLeadsToItsCardWithoutReminder(): void
     {
         $event = new CalendarEvent(new ExchangeId(self::EXCHANGE), Channel::Meeting, new \DateTimeImmutable('2026-11-17 08:00 UTC'), new \DateTimeImmutable('2026-11-17 09:00 UTC'), null, null, null, new OrganizationId(self::ORGANIZATION), 'ACME', null, Language::French);
