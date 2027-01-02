@@ -15,6 +15,7 @@ use Prospecter\Core\Connectors\Domain\Model\ExchangeId;
 use Prospecter\Core\Connectors\Domain\Model\RefreshToken;
 use Prospecter\Core\Connectors\Domain\Port\ProviderCalendar;
 use Prospecter\Core\SharedKernel\Domain\Contact\PhoneNumber;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
@@ -42,6 +43,11 @@ final readonly class GoogleCalendar implements ProviderCalendar
     private const array CHANNELS = [
         'fr' => [Channel::Call->value => 'Appel', Channel::Meeting->value => 'Rendez-vous', Channel::VideoCall->value => 'Visio'],
         'en' => [Channel::Call->value => 'Call', Channel::Meeting->value => 'Meeting', Channel::VideoCall->value => 'Video call'],
+    ];
+    /** what a booked call tells its guest, by language */
+    private const array CALLS = [
+        'fr' => ['byNobody' => 'Vous serez appelé au %s.', 'byTheHost' => '%s vous appellera au %s.'],
+        'en' => ['byNobody' => 'You\'ll get a call at %s.', 'byTheHost' => '%s will call you at %s.'],
     ];
     private const float TIMEOUT = 10;
     /** without it, Google ignores the body's conference and keeps the event's conference as it is */
@@ -244,17 +250,20 @@ final readonly class GoogleCalendar implements ProviderCalendar
             return $this->cardOf($event);
         }
 
-        return null === $guest->calledAt ? null : self::callOf($guest->calledAt, $guest->calledBy);
+        return null === $guest->calledAt ? null : self::callOf($guest->calledAt, $guest->calledBy, $guest->language);
     }
 
     /**
-     * « Alan vous appellera au +33 6 12 34 56 78. ». The first name is left out when the host gave none.
+     * « Alan will call you at +33 6 12 34 56 78. », in the guest's language. The first name is left out when the host
+     * gave none.
      */
-    private static function callOf(PhoneNumber $number, ?string $caller): string
+    private static function callOf(PhoneNumber $number, ?string $caller, Language $language): string
     {
+        $call = self::CALLS[$language->code()];
+
         return null === $caller
-            ? sprintf('Vous serez appelé au %s.', $number->international())
-            : sprintf('%s vous appellera au %s.', $caller, $number->international());
+            ? sprintf($call['byNobody'], $number->international())
+            : sprintf($call['byTheHost'], $caller, $number->international());
     }
 
     private function cardOf(CalendarEvent $event): string
