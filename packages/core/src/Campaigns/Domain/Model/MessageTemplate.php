@@ -6,6 +6,7 @@ namespace Prospecter\Core\Campaigns\Domain\Model;
 
 use Prospecter\Core\Campaigns\Domain\Exception\MessageTooLong;
 use Prospecter\Core\Campaigns\Domain\Exception\SubjectOnlyForAnEmail;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 
 final readonly class MessageTemplate
 {
@@ -34,9 +35,9 @@ final readonly class MessageTemplate
     }
 
     #[\NoDiscard]
-    public function renderedFor(Addressee $addressee): RenderedMessage
+    public function renderedFor(Addressee $addressee, Language $language): RenderedMessage
     {
-        $variables = self::variablesFor($addressee);
+        $variables = self::variablesFor($addressee, $language);
 
         return new RenderedMessage(null === $this->subject ? null : strtr($this->subject, $variables), strtr($this->text, $variables));
     }
@@ -44,20 +45,20 @@ final readonly class MessageTemplate
     /**
      * @return array<string, string>
      */
-    private static function variablesFor(Addressee $addressee): array
+    private static function variablesFor(Addressee $addressee, Language $language): array
     {
         $variables = [];
         foreach (MessageVariable::cases() as $variable) {
-            $variables[$variable->placeholder()] = self::valueOf($variable, $addressee);
+            $variables[$variable->placeholder()] = self::valueOf($variable, $addressee, $language);
         }
 
         return $variables;
     }
 
-    private static function valueOf(MessageVariable $variable, Addressee $addressee): string
+    private static function valueOf(MessageVariable $variable, Addressee $addressee, Language $language): string
     {
         return match ($variable) {
-            MessageVariable::Title => $addressee->salutation(),
+            MessageVariable::Title => $addressee->salutation($language),
             MessageVariable::FirstName => $addressee->firstName ?? '',
             MessageVariable::LastName => $addressee->lastName ?? '',
             MessageVariable::Organization => $addressee->organization ?? '',

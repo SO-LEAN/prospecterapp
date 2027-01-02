@@ -46,6 +46,7 @@ use Prospecter\Core\SharedKernel\Domain\Exception\NotPossibleInItsState;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 
 final class Campaign implements ReleasesEvents
 {
@@ -364,9 +365,9 @@ final class Campaign implements ReleasesEvents
     }
 
     #[\NoDiscard]
-    public function messageFor(Addressee $addressee): RenderedMessage
+    public function messageFor(Addressee $addressee, Language $language): RenderedMessage
     {
-        return $this->message->renderedFor($addressee);
+        return $this->message->renderedFor($addressee, $language);
     }
 
     /**

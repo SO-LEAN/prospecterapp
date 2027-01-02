@@ -117,6 +117,13 @@ Fonctionnalité: Préparer une campagne
     Quand je lis le message pour "Alan Turing"
     Alors il vaut "Bonjour Monsieur Turing,"
 
+  Scénario: La civilité est rendue dans ma langue
+    Soit je choisis la langue "en"
+    Et la campagne "Relance ESN" a le message "Hello {title} {lastName},"
+    Et "Grace Hopper" a la civilité "Madame"
+    Quand je lis le message pour "Grace Hopper"
+    Alors il vaut "Hello Ms. Hopper,"
+
   Scénario: Sans civilité, la variable reste vide
     Soit la campagne "Relance ESN" a le message "Bonjour {title} {lastName},"
     Quand je lis le message pour "Grace Hopper"

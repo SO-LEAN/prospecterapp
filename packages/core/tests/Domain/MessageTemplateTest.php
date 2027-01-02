@@ -11,6 +11,7 @@ use Prospecter\Core\Campaigns\Domain\Exception\SubjectOnlyForAnEmail;
 use Prospecter\Core\Campaigns\Domain\Model\Addressee;
 use Prospecter\Core\Campaigns\Domain\Model\Channel;
 use Prospecter\Core\Campaigns\Domain\Model\MessageTemplate;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 
 /**
  * A campaign's message rendered for one contact. Each variable is replaced wherever it is, or by nothing when nothing
@@ -23,7 +24,7 @@ final class MessageTemplateTest extends TestCase
     {
         $addressee = new Addressee('Ada', 'Lovelace', 'x', 'ACME', null);
 
-        $this->assertSame($rendered, MessageTemplate::of($template, null, Channel::Sms)->renderedFor($addressee)->text);
+        $this->assertSame($rendered, MessageTemplate::of($template, null, Channel::Sms)->renderedFor($addressee, Language::French)->text);
     }
 
     /**
@@ -43,7 +44,7 @@ final class MessageTemplateTest extends TestCase
     {
         $addressee = new Addressee('Ada', null, 'x', null, 'CTO');
 
-        $this->assertSame('Ada, CTO', MessageTemplate::of('{firstName}, {jobTitle}', null, Channel::Sms)->renderedFor($addressee)->text);
+        $this->assertSame('Ada, CTO', MessageTemplate::of('{firstName}, {jobTitle}', null, Channel::Sms)->renderedFor($addressee, Language::French)->text);
     }
 
     #[DataProvider('titles')]
@@ -51,7 +52,7 @@ final class MessageTemplateTest extends TestCase
     {
         $addressee = new Addressee('Grace', 'Hopper', $title, null, null);
 
-        $this->assertSame($rendered, MessageTemplate::of('Bonjour {title} {lastName},', null, Channel::Sms)->renderedFor($addressee)->text);
+        $this->assertSame($rendered, MessageTemplate::of('Bonjour {title} {lastName},', null, Channel::Sms)->renderedFor($addressee, Language::French)->text);
     }
 
     /**
@@ -64,16 +65,34 @@ final class MessageTemplateTest extends TestCase
         yield 'unknown' => ['x', 'Bonjour  Hopper,'];
     }
 
+    #[DataProvider('titlesInEnglish')]
+    public function testItAddressesAContactByTheirTitleInEnglish(string $title, string $rendered): void
+    {
+        $addressee = new Addressee('Grace', 'Hopper', $title, null, null);
+
+        $this->assertSame($rendered, MessageTemplate::of('Hello {title} {lastName},', null, Channel::Sms)->renderedFor($addressee, Language::English)->text);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function titlesInEnglish(): iterable
+    {
+        yield 'ms' => ['ms', 'Hello Ms. Hopper,'];
+        yield 'mr' => ['mr', 'Hello Mr. Hopper,'];
+        yield 'unknown' => ['x', 'Hello  Hopper,'];
+    }
+
     public function testAnEmailHasItsSubjectRenderedToo(): void
     {
-        $message = MessageTemplate::of('Bonjour', ' {firstName}, une question ', Channel::Email)->renderedFor(new Addressee('Ada', null, 'x', null, null));
+        $message = MessageTemplate::of('Bonjour', ' {firstName}, une question ', Channel::Email)->renderedFor(new Addressee('Ada', null, 'x', null, null), Language::French);
 
         $this->assertSame('Ada, une question', $message->subject);
     }
 
     public function testAMessageWithoutSubjectIsRenderedWithoutOne(): void
     {
-        $message = MessageTemplate::of('Bonjour', null, Channel::Email)->renderedFor(new Addressee('Ada', null, 'x', null, null));
+        $message = MessageTemplate::of('Bonjour', null, Channel::Email)->renderedFor(new Addressee('Ada', null, 'x', null, null), Language::French);
 
         $this->assertNull($message->subject);
     }
