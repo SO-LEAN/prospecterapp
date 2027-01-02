@@ -38,7 +38,11 @@ final readonly class GoogleCalendar implements ProviderCalendar
     private const int SERVER_ERROR = 500;
     /** the 403 refusals that clear once Google's quota is back */
     private const array RATE_LIMITS = ['rateLimitExceeded', 'userRateLimitExceeded'];
-    private const array CHANNELS = [Channel::Call->value => 'Appel', Channel::Meeting->value => 'Rendez-vous', Channel::VideoCall->value => 'Visio'];
+    /** the channels as a title names them, by language */
+    private const array CHANNELS = [
+        'fr' => [Channel::Call->value => 'Appel', Channel::Meeting->value => 'Rendez-vous', Channel::VideoCall->value => 'Visio'],
+        'en' => [Channel::Call->value => 'Call', Channel::Meeting->value => 'Meeting', Channel::VideoCall->value => 'Video call'],
+    ];
     private const float TIMEOUT = 10;
     /** without it, Google ignores the body's conference and keeps the event's conference as it is */
     private const string WITH_CONFERENCE = '&conferenceDataVersion=1';
@@ -216,12 +220,12 @@ final readonly class GoogleCalendar implements ProviderCalendar
     }
 
     /**
-     * « Visio · Ada Lovelace (ACME) », « Rendez-vous · ACME » with the organization itself, or « Visio · Ada
-     * Lovelace » with a contact to attach.
+     * « Video call · Ada Lovelace (ACME) », « Meeting · ACME » with the organization itself, or « Video call · Ada
+     * Lovelace » with a contact to attach, in French or English.
      */
     private static function summaryOf(CalendarEvent $event): string
     {
-        $channel = self::CHANNELS[$event->channel->value];
+        $channel = self::CHANNELS[$event->language->code()][$event->channel->value];
 
         return match (true) {
             null === $event->contactName => sprintf('%s · %s', $channel, $event->organizationName),
