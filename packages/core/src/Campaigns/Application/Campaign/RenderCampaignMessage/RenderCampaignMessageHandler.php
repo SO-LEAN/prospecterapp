@@ -26,7 +26,7 @@ final readonly class RenderCampaignMessageHandler implements QueryHandler
         $member = new MemberId($query->memberId);
         $accountId = $this->campaigners->accountOf($member);
         $campaign = $this->campaigns->get($accountId, new CampaignId($query->campaignId));
-        $message = $campaign->messageFor($this->addressees->addressee($accountId, $member, new ContactId($query->contactId)));
+        $message = $campaign->messageFor($this->addressees->addressee($accountId, $member, new ContactId($query->contactId)), $this->campaigners->languageOf($member));
 
         $output->present(new CampaignMessage($query->campaignId, $query->contactId, $message->subject, $message->text));
     }

@@ -30,6 +30,13 @@ Fonctionnalité: Mener une campagne avec une IA
     Quand une IA demande le destinataire suivant de "Relance PHP"
     Alors c'est refusé : "Only a started campaign can be run"
 
+  Scénario: L'IA reçoit la civilité dans la langue de son membre
+    Soit je choisis la langue "en"
+    Et "Ada Lovelace" a la civilité "Madame"
+    Et la campagne "Relance PHP" démarrée par e-mail avec "Ada Lovelace" puis "Grace Hopper", l'objet "PHP work" et le message "Hello {title} {lastName},"
+    Quand une IA demande le destinataire suivant de "Relance PHP"
+    Alors elle reçoit "Ada Lovelace", l'objet "PHP work" et le message "Hello Ms. Lovelace,"
+
   Scénario: Une IA ne mène que les campagnes de son membre
     Soit la campagne "Relance PHP" démarrée par e-mail avec "Ada Lovelace" puis "Grace Hopper", son message pour une IA "tel quel"
     Et je suis connecté en tant qu'un autre prospecteur de "SOLEAN IT"
