@@ -9,16 +9,16 @@ use Prospecter\Core\Booking\Application\PublicLink\PublicBookingCard;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * A host's card is written in the host's language. The site's card is the one `index.html` gives the robots, in French.
+ * A host's card is written in the host's language. The site's card is the one `index.html` gives the robots, in English.
  * The robot's `Accept-Language` does not count: the front's distribution neither passes it to the API nor keeps a card
  * by it.
  */
 final readonly class LinkPreviewResourceFactory
 {
     private const string SITE_TITLE = 'Prospecter';
-    private const string SITE_DESCRIPTION = 'Vos prospects, vos échanges et vos rendez-vous, au même endroit.';
+    private const string SITE_DESCRIPTION = 'Your prospects, interactions and meetings, all in one place.';
     private const string SITE_CARD = '/site-card.png';
-    private const string SITE_LANGUAGE = 'fr';
+    private const string SITE_LANGUAGE = 'en';
     private const string SEPARATOR = ' · ';
     /** Both lists of channels give them in the order the text names them. */
     private const array WORDS = [
@@ -54,7 +54,7 @@ final readonly class LinkPreviewResourceFactory
 
     private function siteCard(string $link): LinkPreviewResource
     {
-        return new LinkPreviewResource(self::SITE_TITLE, self::SITE_DESCRIPTION, $link, $this->spaUrl.self::SITE_CARD, sprintf('%s : %s', self::SITE_TITLE, lcfirst(self::SITE_DESCRIPTION)), self::SITE_LANGUAGE, self::WORDS[self::SITE_LANGUAGE]['locale']);
+        return new LinkPreviewResource(self::SITE_TITLE, self::SITE_DESCRIPTION, $link, $this->spaUrl.self::SITE_CARD, sprintf('%s: %s', self::SITE_TITLE, lcfirst(self::SITE_DESCRIPTION)), self::SITE_LANGUAGE, self::WORDS[self::SITE_LANGUAGE]['locale']);
     }
 
     private function hostCard(string $link, PublicBookingCard $card, PublicHost $host): LinkPreviewResource
