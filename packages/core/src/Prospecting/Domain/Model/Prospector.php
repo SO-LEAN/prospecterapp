@@ -7,6 +7,7 @@ namespace Prospecter\Core\Prospecting\Domain\Model;
 use Prospecter\Core\SharedKernel\Domain\Exception\PersonalDataManagersOnly;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 
 final readonly class Prospector
 {
@@ -14,6 +15,7 @@ final readonly class Prospector
         public MemberId $id,
         public AccountId $accountId,
         public bool $managesPersonalData = false,
+        public Language $language = Language::French,
     ) {
     }
 

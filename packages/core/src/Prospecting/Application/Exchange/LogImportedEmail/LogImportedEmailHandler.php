@@ -37,6 +37,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 
 final readonly class LogImportedEmailHandler implements CommandHandler
 {
@@ -59,7 +60,7 @@ final readonly class LogImportedEmailHandler implements CommandHandler
         $correspondent = null === $email->contactId ? new OrganizationId((string) $email->organizationId) : new ContactId($email->contactId);
         $id = ExchangeId::ofImportedEmail($prospector->accountId, $email->emailId, $correspondent);
         [$attachments, $leftOut] = $this->attachmentsOf($email, $id);
-        $exchange = $this->exchangeWith($correspondent, $id, $prospector, $email, self::factsOf($email, $leftOut));
+        $exchange = $this->exchangeWith($correspondent, $id, $prospector, $email, self::factsOf($email, $leftOut, $prospector->language));
         if (null === $exchange || $this->wasNotedBefore($exchange)) {
             return;
         }
@@ -155,9 +156,9 @@ final readonly class LogImportedEmailHandler implements CommandHandler
     /**
      * @param list<array{name: string, size: int}> $leftOut
      */
-    private static function factsOf(LogImportedEmail $email, array $leftOut): ExchangeFacts
+    private static function factsOf(LogImportedEmail $email, array $leftOut, Language $language): ExchangeFacts
     {
-        $mentions = array_map(static fn (array $attachment): string => "\n".AttachmentLeftOut::mention($attachment['name'], $attachment['size']), $leftOut);
+        $mentions = array_map(static fn (array $attachment): string => "\n".AttachmentLeftOut::mention($attachment['name'], $attachment['size'], $language), $leftOut);
 
         return new ExchangeFacts(Channel::Email, Direction::from($email->direction), $email->exchangedAt, sprintf("%s\n\n%s", $email->subject, $email->text).implode('', $mentions));
     }
