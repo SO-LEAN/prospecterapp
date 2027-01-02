@@ -32,6 +32,8 @@ final readonly class BookingInput
         #[Assert\Length(max: 1000)]
         #[OA\Property(description: 'What the booker wants to talk about. Optional', example: 'Mission data en mars')]
         public ?string $subject = null,
+        #[OA\Property(description: 'The code of the language the booker reads the page in, `fr` or `en`. Its host\'s invitation is written in it. Optional', example: 'en')]
+        public ?string $language = null,
         #[OA\Property(description: 'Left empty by a person: the field is hidden')]
         public ?string $website = null,
         #[OA\Property(description: 'When the page showed the form', example: '2026-11-23T09:05:00.000Z')]

@@ -35,7 +35,7 @@ final readonly class BookSlotController
     #[Route('/api/booking-pages/{code}/appointments', name: 'api_public_booking_book', defaults: [PublicBookingRoutes::LIMITED_BY_ITS_CODE => true], methods: ['POST'])]
     #[OA\Post(summary: 'Book a free slot on the page that a public link leads to, without signing in. The slot becomes an exchange that the host planned with the booker. The booker is a contact of the account, or a contact to attach. A form that a robot filled books nothing, and the answer does not say so', security: [])]
     #[OA\Response(response: 201, description: 'What the booker booked', content: new Model(type: BookingResource::class))]
-    #[OA\Response(response: 422, description: 'A link that offers nothing (`bookingUnavailable`), a channel that is not offered (`channelNotOffered`), a slot taken in the meantime or never offered (`slotNotFree`), another upcoming appointment with this e-mail (`alreadyBooked`, with its time in the `appointment` field of its violation\'s context), a booker who left out anything but the subject (`incompleteBooker`), or an invalid phone or e-mail', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'A link that offers nothing (`bookingUnavailable`), a channel that is not offered (`channelNotOffered`), a slot taken in the meantime or never offered (`slotNotFree`), another upcoming appointment with this e-mail (`alreadyBooked`, with its time in the `appointment` field of its violation\'s context), a booker who left out anything but the subject (`incompleteBooker`), a language other than French or English (`languageNotOffered`), or an invalid phone or e-mail', content: new ProblemContent())]
     #[OA\Response(response: 429, description: 'This link was used too often in the last minute: `tooManyRequests`, try again after `Retry-After` seconds', content: new ProblemContent())]
     public function __invoke(string $code, #[MapRequestPayload] BookingInput $input): JsonResponse
     {
@@ -53,6 +53,7 @@ final readonly class BookSlotController
                 email: $input->email,
                 subject: $input->subject,
                 executedAt: $now,
+                language: $input->language,
             ));
         }
 

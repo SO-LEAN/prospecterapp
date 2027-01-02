@@ -3559,6 +3559,12 @@ export interface components {
              */
             subject: string | null;
             /**
+             * @description The code of the language the booker reads the page in, `fr` or `en`. Its host's invitation is written in it. Optional
+             * @default null
+             * @example en
+             */
+            language: string | null;
+            /**
              * @description Left empty by a person: the field is hidden
              * @default null
              */
@@ -14900,7 +14906,7 @@ export interface operations {
                     "application/json": components["schemas"]["BookingResource"];
                 };
             };
-            /** @description A link that offers nothing (`bookingUnavailable`), a channel that is not offered (`channelNotOffered`), a slot taken in the meantime or never offered (`slotNotFree`), another upcoming appointment with this e-mail (`alreadyBooked`, with its time in the `appointment` field of its violation's context), a booker who left out anything but the subject (`incompleteBooker`), or an invalid phone or e-mail */
+            /** @description A link that offers nothing (`bookingUnavailable`), a channel that is not offered (`channelNotOffered`), a slot taken in the meantime or never offered (`slotNotFree`), another upcoming appointment with this e-mail (`alreadyBooked`, with its time in the `appointment` field of its violation's context), a booker who left out anything but the subject (`incompleteBooker`), a language other than French or English (`languageNotOffered`), or an invalid phone or e-mail */
             422: {
                 headers: {
                     [name: string]: unknown;
