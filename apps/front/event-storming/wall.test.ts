@@ -782,6 +782,7 @@ describe('the wall of a context', () => {
 
   it('jumps from a published service to the ports that read it, on their wall', () => {
     expect(noteOf('readModel:ViewAppointments').jumps.map((jump) => jump.href)).toEqual([
+      '../connectors/#at=externalSystem%3ABookedLanguages',
       '../personal-data/#at=externalSystem%3ABookers',
       '../prospecting/#at=externalSystem%3ABookedAppointments',
     ])
@@ -847,6 +848,7 @@ describe('the wall of a context', () => {
 
   it('names the wall a published service is read from, and the port that reads it', () => {
     expect(noteOf('readModel:ViewAppointments').jumps.map((jump) => jump.tip)).toEqual([
+      'Read by “Booked languages” · Connectors',
       'Read by “Bookers” · Personal data',
       'Read by “Booked appointments” · Prospecting',
     ])

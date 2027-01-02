@@ -91,7 +91,7 @@ class GoogleCalendarTest extends TestCase
 
     public function testAnEventInvitingItsGuestIsPutWithThemGoogleTellingThem(): void
     {
-        $this->calendar(new JsonMockResponse([]))->put(self::client(), new RefreshToken('a-token'), 'the-calendar', self::eventInviting(new Guest(new Email('ada@acme.fr'))));
+        $this->calendar(new JsonMockResponse([]))->put(self::client(), new RefreshToken('a-token'), 'the-calendar', self::eventInviting(new Guest(new Email('ada@acme.fr'), Language::French)));
 
         $this->assertSame(['PUT', self::CALENDAR_URL.'/calendars/the-calendar/events/'.self::eventId().'?sendUpdates=all'], self::methodsAndUrls($this->calls)[0]);
         $this->assertSame([['email' => 'ada@acme.fr']], $this->calls[0][2]['attendees'] ?? null);
@@ -99,7 +99,7 @@ class GoogleCalendarTest extends TestCase
 
     public function testAnEventInvitingItsGuestPutAgainWithoutTellingThemKeepsThemWithoutAWord(): void
     {
-        $this->calendar(new JsonMockResponse([]))->put(self::client(), new RefreshToken('a-token'), 'the-calendar', self::eventInviting(new Guest(new Email('ada@acme.fr'), isTold: false)));
+        $this->calendar(new JsonMockResponse([]))->put(self::client(), new RefreshToken('a-token'), 'the-calendar', self::eventInviting(new Guest(new Email('ada@acme.fr'), Language::French, isTold: false)));
 
         $this->assertSame(['PUT', self::eventUrl()], self::methodsAndUrls($this->calls)[0]);
         $this->assertSame([['email' => 'ada@acme.fr']], $this->calls[0][2]['attendees'] ?? null);
@@ -107,7 +107,7 @@ class GoogleCalendarTest extends TestCase
 
     public function testAnEventInvitingItsGuestShowsThemNoLinkIntoProspecter(): void
     {
-        $this->calendar(new JsonMockResponse([]))->put(self::client(), new RefreshToken('a-token'), 'the-calendar', self::eventInviting(new Guest(new Email('ada@acme.fr'))));
+        $this->calendar(new JsonMockResponse([]))->put(self::client(), new RefreshToken('a-token'), 'the-calendar', self::eventInviting(new Guest(new Email('ada@acme.fr'), Language::French)));
 
         $body = $this->calls[0][2] ?? [];
         $this->assertSame('Visio · Ada Lovelace', $body['summary']);
@@ -116,7 +116,7 @@ class GoogleCalendarTest extends TestCase
 
     public function testACallInvitingItsGuestSaysWhoCallsThemAndAtWhichNumber(): void
     {
-        $guest = new Guest(new Email('ada@acme.fr'), PhoneNumber::of('06 12 34 56 78'), 'Alan');
+        $guest = new Guest(new Email('ada@acme.fr'), Language::French, PhoneNumber::of('06 12 34 56 78'), 'Alan');
 
         $this->calendar(new JsonMockResponse([]))->put(self::client(), new RefreshToken('a-token'), 'the-calendar', self::eventInviting($guest, Channel::Call));
 
@@ -125,7 +125,7 @@ class GoogleCalendarTest extends TestCase
 
     public function testACallOfAHostWithoutFirstNameSaysAtWhichNumberTheGuestIsCalled(): void
     {
-        $guest = new Guest(new Email('ada@acme.fr'), PhoneNumber::of('06 12 34 56 78'));
+        $guest = new Guest(new Email('ada@acme.fr'), Language::French, PhoneNumber::of('06 12 34 56 78'));
 
         $this->calendar(new JsonMockResponse([]))->put(self::client(), new RefreshToken('a-token'), 'the-calendar', self::eventInviting($guest, Channel::Call));
 

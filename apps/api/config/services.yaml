@@ -298,6 +298,7 @@ services:
     Prospecter\Core\Connectors\Domain\Port\ProviderMailbox: '@App\Connectors\Google\GoogleMailbox'
     Prospecter\Core\Connectors\Domain\Port\HeldExchanges: '@App\Connectors\AntiCorruption\ProspectingHeldExchanges'
     Prospecter\Core\Connectors\Domain\Port\ContactNames: '@App\Connectors\AntiCorruption\PersonalDataContactNames'
+    Prospecter\Core\Connectors\Domain\Port\BookedLanguages: '@App\Connectors\AntiCorruption\BookingBookedLanguages'
     Prospecter\Core\Connectors\Domain\Port\ContactCorrespondents: '@App\Connectors\AntiCorruption\PersonalDataContactCorrespondents'
     Prospecter\Core\Connectors\Domain\Port\OrganizationCorrespondents: '@App\Connectors\AntiCorruption\ProspectingOrganizationCorrespondents'
     Prospecter\Core\Connectors\Domain\Port\ContactAddresses: '@App\Connectors\AntiCorruption\PersonalDataContactAddresses'

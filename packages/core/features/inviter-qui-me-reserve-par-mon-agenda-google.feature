@@ -38,6 +38,16 @@ Fonctionnalité: Inviter qui me réserve par mon agenda Google
     Et l'événement invite "grace@acme.fr"
     Et Google envoie l'invitation à "grace@acme.fr"
 
+  Scénario: L'invitation est écrite dans la langue où l'on a réservé
+    Quand on réserve une visio par mon lien public le 24/11/2026 à 9h00 en "en"
+    Alors l'invitation est écrite en anglais
+    Et l'événement est écrit en français
+
+  Scénario: Une réservation qui ne dit aucune langue invite dans la mienne
+    Soit je choisis la langue "en"
+    Quand on réserve une visio par mon lien public le 24/11/2026 à 9h00
+    Alors l'invitation est écrite en anglais
+
   Scénario: Un appel réservé invite le demandeur, avec le numéro où je l'appellerai
     Soit mon profil est :
       | prénom | Alan                |

@@ -20,7 +20,7 @@ Each context's language and rules are in `docs/domain/accounts.md`, `personal-da
   - `App\Prospecting\AntiCorruption\AccountsProspectors`, `App\PersonalData\AntiCorruption\AccountsReaders`, `App\Prospecting\AntiCorruption\PersonalDataKnownContacts`, `App\PersonalData\AntiCorruption\ProspectingOrganizations`;
   - `ProspectingOrganizationsOfContacts`: where contacts work, to compare a contact with their organizations' contacts (ADR 0170);
   - `App\Connectors\AntiCorruption\AccountsMembers`, `PersonalDataMemberFirstNames`: the account of a member who connects, whether they administer it, their reminder, whether they manage personal data and their language, then their first name (ADR 0175, 0223);
-  - `ProspectingHeldExchanges`, `PersonalDataContactNames`: the exchange Connectors pushes, its contact's name, and the e-mail and phone of a booker it invites (ADR 0175);
+  - `ProspectingHeldExchanges`, `PersonalDataContactNames`, `BookingBookedLanguages`: the exchange Connectors pushes, its contact's name, the e-mail and phone of a booker it invites (ADR 0175), and the language they booked in;
   - `PersonalDataContactCorrespondents`, `ProspectingOrganizationCorrespondents`: the contact, or else the organization, an e-mail address designates (ADR 0154, 0223);
   - `PersonalDataContactAddresses`, `ProspectingOrganizationAddresses`: a contact's or an organization's address, to reimport the e-mails exchanged with it;
   - `App\Campaigns\AntiCorruption\AccountsTaggers`, `ProspectingTaggableOrganizations`, `PersonalDataTaggableContacts`: the account of a member who tags, and whether the account prospects an organization or knows a contact;
