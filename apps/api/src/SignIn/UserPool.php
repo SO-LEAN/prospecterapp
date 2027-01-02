@@ -22,8 +22,8 @@ final readonly class UserPool
     public const array CLIENT_NAMES = [...self::CLIENT_NAMES_OF_THE_MCP_SERVER, self::SIGN_UP_CLIENT_NAME];
     public const int PASSWORD_MINIMUM_LENGTH = 8;
     public const string SUPER_ADMINISTRATORS = 'super_administrators';
-    private const string CODE_EMAIL_SUBJECT = 'Votre code Prospecter';
-    private const string CODE_EMAIL_MESSAGE = 'Votre code Prospecter : {####}';
+    private const string CODE_EMAIL_SUBJECT = 'Votre code Prospecter / Your Prospecter code';
+    private const string CODE_EMAIL_MESSAGE = 'Votre code Prospecter / Your Prospecter code: {####}';
     private const int LIST_SIZE = 60;
 
     /**
