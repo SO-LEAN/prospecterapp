@@ -18,6 +18,7 @@ use Prospecter\Core\Booking\Domain\Model\SlotDuration;
 use Prospecter\Core\Booking\Domain\Repository\AppointmentRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 use Tests\App\Base\ApiTestCase;
 
 /**
@@ -39,6 +40,22 @@ class DynamoAppointmentRetrieverTest extends ApiTestCase
         );
     }
 
+    public function testAnAppointmentIsReadInTheLanguageItWasBookedIn(): void
+    {
+        $appointment = $this->anAppointment(SlotDuration::FifteenMinutes, language: Language::English);
+
+        $this->assertSame(['en'], array_map(static fn (AppointmentResponse $read): ?string => $read->language, self::service(AppointmentRetriever::class)->ofIds([$appointment->id()])));
+    }
+
+    public function testAnAppointmentWrittenBeforeTheLanguagesIsReadWithoutOne(): void
+    {
+        $appointment = $this->anAppointment(SlotDuration::FifteenMinutes, language: Language::English);
+
+        $this->writtenWithout('language', $appointment);
+
+        $this->assertSame([null], array_map(static fn (AppointmentResponse $read): ?string => $read->language, self::service(AppointmentRetriever::class)->ofIds([$appointment->id()])));
+    }
+
     public function testOnlyTheAppointmentsKeptAreRead(): void
     {
         $one = $this->anAppointment(SlotDuration::FifteenMinutes);
@@ -58,7 +75,7 @@ class DynamoAppointmentRetrieverTest extends ApiTestCase
         $this->assertSame([15], array_map(static fn (AppointmentResponse $read): int => $read->durationInMinutes, self::service(AppointmentRetriever::class)->ofIds([$appointment->id()])));
     }
 
-    private function anAppointment(SlotDuration $duration, ?string $subject = null): Appointment
+    private function anAppointment(SlotDuration $duration, ?string $subject = null, ?Language $language = null): Appointment
     {
         $appointment = Appointment::booked(
             new AccountId(self::newIdentity()),
@@ -70,6 +87,7 @@ class DynamoAppointmentRetrieverTest extends ApiTestCase
                 Channel::VideoCall,
                 Booker::named('Ada', 'Lovelace', '06 12 34 56 78', 'ada@acme.fr'),
                 $subject,
+                $language,
             )->lasting($duration),
             new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS),
         );
@@ -86,6 +104,17 @@ class DynamoAppointmentRetrieverTest extends ApiTestCase
         $item = self::storedItem(self::tableOf('booking'), BookingKeys::appointment($appointment->id()->value), BookingKeys::APPOINTMENT);
         $document = Typed::document($item['appointment']);
         unset($document['minutes']);
+        self::tableOf('booking')->batch([['appointment' => $document] + $item]);
+    }
+
+    /**
+     * Its item as written before the appointments kept this field.
+     */
+    private function writtenWithout(string $field, Appointment $appointment): void
+    {
+        $item = self::storedItem(self::tableOf('booking'), BookingKeys::appointment($appointment->id()->value), BookingKeys::APPOINTMENT);
+        $document = Typed::document($item['appointment']);
+        unset($document[$field]);
         self::tableOf('booking')->batch([['appointment' => $document] + $item]);
     }
 

@@ -582,3 +582,29 @@ Fonctionnalité: Le langage publié des contextes
     Et quelqu'un vient de réserver par mon lien public le 24/11/2026 à 9h00 pour "Mission data en mars"
     Quand un autre contexte demande à Booking ce rendez-vous et un rendez-vous inconnu
     Alors Booking répond un appel avec moi le 24/11/2026 à 9h00 pour 15 minutes, réservé par "Ada Lovelace" au +33612345678 et à quelqu.un@exemple.fr, pour "Mission data en mars"
+
+  Scénario: Booking dit dans quelle langue on a réservé
+    Soit le client Google "client-solean" de secret "secret-solean" sert "SOLEAN IT"
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et mon compte Google est connecté
+    Et nous sommes le 23/11/2026 à 10h00
+    Et je règle mes plages :
+      | jour  | de    | à     |
+      | mardi | 09:00 | 09:30 |
+    Et ma prise de rendez-vous est active
+    Et on a réservé un appel par mon lien public le 24/11/2026 à 9h00 en "en"
+    Quand un autre contexte demande à Booking ce rendez-vous et un rendez-vous inconnu
+    Alors Booking répond que ce rendez-vous a été réservé en "en"
+
+  Scénario: Booking ne dit aucune langue d'une réservation qui n'en a donné aucune
+    Soit le client Google "client-solean" de secret "secret-solean" sert "SOLEAN IT"
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et mon compte Google est connecté
+    Et nous sommes le 23/11/2026 à 10h00
+    Et je règle mes plages :
+      | jour  | de    | à     |
+      | mardi | 09:00 | 09:30 |
+    Et ma prise de rendez-vous est active
+    Et on a réservé un appel par mon lien public le 24/11/2026 à 9h00
+    Quand un autre contexte demande à Booking ce rendez-vous et un rendez-vous inconnu
+    Alors Booking répond que ce rendez-vous n'a été réservé dans aucune langue

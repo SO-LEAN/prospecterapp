@@ -12,6 +12,7 @@ use Prospecter\Core\Booking\Domain\Model\Booker;
 use Prospecter\Core\Booking\Domain\Model\Channel;
 use Prospecter\Core\Booking\Domain\Model\SlotDuration;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 
 /**
  * Reads the appointments that the in-memory repository saved, without their getters, as the adapter reads them from
@@ -47,6 +48,7 @@ final readonly class InMemoryAppointmentRetriever implements AppointmentRetrieve
             $booker->phone->value,
             $booker->email->value,
             $state->stringOrNull('subject'),
+            $state->objectOrNull('language', Language::class)?->code(),
         );
     }
 }

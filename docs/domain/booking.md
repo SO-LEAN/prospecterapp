@@ -62,14 +62,15 @@ Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Book
   - a link offering nothing books nothing (`BookingUnavailable`, « This booking link offers no slots »);
   - a channel the page does not offer is refused (`ChannelNotOffered`);
   - so is a slot the page does not offer (one on a public holiday included), a taken slot, or one another booker took meanwhile (`SlotNotFree`, « This slot was just taken »);
-  - a booker who already has an upcoming appointment with the host is told when it is, on the host's clock. The booker is recognized by the same e-mail, whatever its letter case (`AlreadyBooked`, « You already have an appointment »).
+  - a booker who already has an upcoming appointment with the host is told when it is, on the host's clock. The booker is recognized by the same e-mail, whatever its letter case (`AlreadyBooked`, « You already have an appointment »);
+  - the booking may name the language the booker reads the page in, French or English (`LanguageNotOffered` otherwise). The appointment keeps it, and `ViewAppointmentsService` publishes it: the invitation that Connectors writes for the booker follows it.
 
   A host's upcoming appointments are busy periods, just like their exchanges (`BusyPeriods`): a booked slot is taken. The booking becomes an exchange the host planned, with one of the account's contacts or a contact to attach (`docs/architecture/contexts.md`). The contact is the one who has the booker's e-mail. Otherwise, it is a new contact to attach made from what the booker typed, even when their phone is a contact's (PersonalData, ADR 0199). Its event in the host's calendar invites the address the booker typed, the one the confirmation page announces, and Google tells them of each change (Connectors, ADR 0175).
 - An appointment lives as long as the exchange it became (ADR 0171). When the exchange is erased, by the host or with its organization, the appointment is forgotten (`ForgetAppointmentOfErasedExchange`): its slot is free again and its booker has no upcoming appointment. This is a system reaction: the appointment records `AppointmentForgotten` before the repository removes it, without a member (ADR 0231). A cancelled exchange keeps its slot taken until the slot ends.
 
 ## What it publishes
 
-`SlotBooked` (the appointment, the account, the host, the booker's identity) and the `ViewAppointmentsService` service (what was booked, and by whom). PersonalData and Prospecting read them to identify the booker and plan the exchange (ADR 0164). Its other domain events (`WindowsSet`, `InactivePeriodAdded`, `InactivePeriodRemoved`, `SlotDurationChosen`, `ChannelsOffered`, `BookingOpened`, `BookingClosed`, `BookingLinkChanged`) stay inside the context.
+`SlotBooked` (the appointment, the account, the host, the booker's identity) and the `ViewAppointmentsService` service (what was booked, by whom, and in which language). PersonalData and Prospecting read them to identify the booker and plan the exchange (ADR 0164). Its other domain events (`WindowsSet`, `InactivePeriodAdded`, `InactivePeriodRemoved`, `SlotDurationChosen`, `ChannelsOffered`, `BookingOpened`, `BookingClosed`, `BookingLinkChanged`) stay inside the context.
 
 It reads:
 

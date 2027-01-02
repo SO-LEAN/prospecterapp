@@ -11,6 +11,7 @@ use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
 use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 
 final class Appointment implements ReleasesEvents
 {
@@ -27,12 +28,13 @@ final class Appointment implements ReleasesEvents
         private readonly Booker $booker,
         private readonly ?string $subject,
         private readonly \DateTimeImmutable $createdAt,
+        private readonly ?Language $language,
     ) {
     }
 
     public static function booked(AccountId $accountId, MemberId $host, AppointmentRequest $request, \DateTimeImmutable $at): self
     {
-        $appointment = new self($request->id, $accountId, $host, $request->bookerId, $request->slot, $request->duration, $request->channel, $request->booker, $request->subject, $at);
+        $appointment = new self($request->id, $accountId, $host, $request->bookerId, $request->slot, $request->duration, $request->channel, $request->booker, $request->subject, $at, $request->language);
         $appointment->recordThat(new SlotBooked($accountId, $host, $request->id, $request->bookerId, $at));
 
         return $appointment;

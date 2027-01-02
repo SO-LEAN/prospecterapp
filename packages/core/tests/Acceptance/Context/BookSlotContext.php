@@ -74,6 +74,19 @@ final class BookSlotContext implements Context
         $this->book(self::CHANNELS[$channel], $day, $time, phone: '');
     }
 
+    #[When('/^on réserve (?<channel>un appel|une visio) par mon lien public le '.self::SLOT.' en "(?<language>[^"]+)"$/u')]
+    public function someoneBooksIn(string $channel, string $day, string $time, string $language): void
+    {
+        $this->book(self::CHANNELS[$channel], $day, $time, language: $language);
+    }
+
+    #[Given('/^on a réservé (?<channel>un appel|une visio) par mon lien public le '.self::SLOT.' en "(?<language>[^"]+)"$/u')]
+    public function someoneBookedIn(string $channel, string $day, string $time, string $language): void
+    {
+        $this->someoneBooksIn($channel, $day, $time, $language);
+        $this->expectBooked();
+    }
+
     #[When('/^on réserve (?<channel>un appel|une visio) par mon lien public le '.self::SLOT.'$/u')]
     public function someoneBooks(string $channel, string $day, string $time): void
     {
@@ -197,6 +210,18 @@ final class BookSlotContext implements Context
         );
     }
 
+    #[Then('Booking répond que ce rendez-vous a été réservé en :language')]
+    public function bookingAnswersTheLanguage(string $language): void
+    {
+        Expect::same([$language], array_map(static fn (AppointmentResponse $answer): ?string => $answer->language, $this->answered));
+    }
+
+    #[Then('Booking répond que ce rendez-vous n\'a été réservé dans aucune langue')]
+    public function bookingAnswersNoLanguage(): void
+    {
+        Expect::same([null], array_map(static fn (AppointmentResponse $answer): ?string => $answer->language, $this->answered));
+    }
+
     #[When('je consulte l\'échange de cette réservation')]
     public function iViewTheExchangeOfThisBooking(): void
     {
@@ -221,7 +246,7 @@ final class BookSlotContext implements Context
         Expect::same(true, $this->detail?->bookedByLink);
     }
 
-    private function book(string $channel, string $day, string $time, string $phone = '06 12 34 56 78', string $email = 'ada@acme.fr', string $firstName = 'Ada', string $lastName = 'Lovelace', ?string $subject = null): void
+    private function book(string $channel, string $day, string $time, string $phone = '06 12 34 56 78', string $email = 'ada@acme.fr', string $firstName = 'Ada', string $lastName = 'Lovelace', ?string $subject = null, ?string $language = null): void
     {
         $this->appointment = $this->application->newIdentity();
         $this->booker = $this->application->newIdentity();
@@ -237,6 +262,7 @@ final class BookSlotContext implements Context
             $email,
             $subject,
             $this->application->now(),
+            $language,
         ));
         $this->rememberWhatWasBooked(sprintf('%s %s', $firstName, $lastName));
     }

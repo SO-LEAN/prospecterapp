@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Booking\Domain\Model;
 
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
+
 final readonly class AppointmentRequest
 {
     public function __construct(
@@ -13,6 +15,7 @@ final readonly class AppointmentRequest
         public Channel $channel,
         public Booker $booker,
         public ?string $subject,
+        public ?Language $language = null,
         public SlotDuration $duration = SlotDuration::FifteenMinutes,
     ) {
     }

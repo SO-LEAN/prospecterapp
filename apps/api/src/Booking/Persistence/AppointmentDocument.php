@@ -18,6 +18,7 @@ use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Contact\PhoneNumber;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 
 final class AppointmentDocument
 {
@@ -43,6 +44,7 @@ final class AppointmentDocument
             'phone' => $booker->phone->value,
             'email' => $booker->email->value,
             'subject' => $appointment->subject(),
+            'language' => Typed::objectOrNull($state['language'], Language::class)?->code(),
             'createdAt' => Documents::moment(Typed::object($state['createdAt'], \DateTimeImmutable::class)),
         ];
     }
@@ -67,6 +69,7 @@ final class AppointmentDocument
             ]),
             'subject' => Typed::stringOrNull($document['subject']),
             'createdAt' => Documents::momentOf(Typed::string($document['createdAt'])),
+            'language' => self::languageOf($document),
         ]);
     }
 
@@ -85,7 +88,20 @@ final class AppointmentDocument
             Typed::string($document['phone']),
             Typed::string($document['email']),
             Typed::stringOrNull($document['subject']),
+            self::languageOf($document)?->code(),
         );
+    }
+
+    /**
+     * An item written before the appointments kept their language has none.
+     *
+     * @param array<string, mixed> $document
+     */
+    private static function languageOf(array $document): ?Language
+    {
+        $code = Typed::stringOrNull($document['language'] ?? null);
+
+        return null === $code ? null : Language::ofCode($code);
     }
 
     /**
