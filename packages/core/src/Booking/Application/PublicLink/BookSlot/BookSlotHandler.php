@@ -21,6 +21,7 @@ use Prospecter\Core\Booking\Domain\Service\LinkAvailability;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 
 final readonly class BookSlotHandler implements CommandHandler
 {
@@ -53,6 +54,7 @@ final readonly class BookSlotHandler implements CommandHandler
             Channel::from($command->channel),
             Booker::named($command->firstName, $command->lastName, $command->phone, $command->email),
             $command->subject,
+            null === $command->language ? null : Language::ofCode($command->language),
         );
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\App\Booking;
 
 use App\Booking\Persistence\BookingKeys;
+use App\Shared\Persistence\Hydrator;
 use App\Shared\Typed;
 use Prospecter\Core\Booking\Domain\Exception\SlotNotFree;
 use Prospecter\Core\Booking\Domain\Model\Appointment;
@@ -17,6 +18,7 @@ use Prospecter\Core\Booking\Domain\Model\SlotDuration;
 use Prospecter\Core\Booking\Domain\Repository\AppointmentRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 use Tests\App\Base\ApiTestCase;
 
 /**
@@ -41,6 +43,25 @@ class DynamoAppointmentRepositoryTest extends ApiTestCase
             [$appointment->host()->value, $appointment->bookerId()->value, self::SLOT, 'Europe/Paris', 'videoCall', 'Ada', 'Lovelace', '+33612345678', 'ada@acme.fr', 'Mission data en mars'],
             [$read->host()->value, $read->bookerId()->value, $read->slot()->format(\DATE_ATOM), $read->slot()->getTimezone()->getName(), $read->channel()->value, $read->booker()->firstName, $read->booker()->lastName, $read->booker()->phone->value, $read->booker()->email->value, $read->subject()],
         );
+    }
+
+    public function testAnAppointmentIsReadBackInTheLanguageItWasBookedIn(): void
+    {
+        $appointment = $this->appointmentOf(new MemberId(self::newIdentity()), self::SLOT, language: Language::English);
+
+        $this->appointments()->save($appointment);
+
+        $this->assertSame(Language::English, Hydrator::stateOf($this->appointments()->find($appointment->id()) ?? throw new \LogicException('The appointment was saved'))['language']);
+    }
+
+    public function testAnAppointmentWrittenBeforeTheLanguagesHasNone(): void
+    {
+        $appointment = $this->appointmentOf(new MemberId(self::newIdentity()), self::SLOT, language: Language::English);
+        $this->appointments()->save($appointment);
+
+        $this->writtenWithout('language', $appointment);
+
+        $this->assertNull(Hydrator::stateOf($this->appointments()->find($appointment->id()) ?? throw new \LogicException('The appointment was saved'))['language']);
     }
 
     public function testAnAppointmentIsReadBackWithItsSlotsDuration(): void
@@ -125,7 +146,7 @@ class DynamoAppointmentRepositoryTest extends ApiTestCase
         $this->assertSame([$again->id()->value], $this->idsOf($this->appointments()->toComeOf($host, new \DateTimeImmutable('2026-10-16T08:00:00+02:00'))));
     }
 
-    private function appointmentOf(MemberId $host, string $slot, ?string $subject = null, SlotDuration $duration = SlotDuration::FifteenMinutes): Appointment
+    private function appointmentOf(MemberId $host, string $slot, ?string $subject = null, SlotDuration $duration = SlotDuration::FifteenMinutes, ?Language $language = null): Appointment
     {
         return Appointment::booked(
             new AccountId(self::newIdentity()),
@@ -137,6 +158,7 @@ class DynamoAppointmentRepositoryTest extends ApiTestCase
                 Channel::VideoCall,
                 Booker::named('Ada', 'Lovelace', '06 12 34 56 78', 'ada@acme.fr'),
                 $subject,
+                $language,
             )->lasting($duration),
             new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS),
         );
@@ -150,6 +172,17 @@ class DynamoAppointmentRepositoryTest extends ApiTestCase
         $item = self::storedItem(self::tableOf('booking'), BookingKeys::appointment($appointment->id()->value), BookingKeys::APPOINTMENT);
         $document = Typed::document($item['appointment']);
         unset($document['minutes']);
+        self::tableOf('booking')->batch([['appointment' => $document] + $item]);
+    }
+
+    /**
+     * Its item as written before the appointments kept this field.
+     */
+    private function writtenWithout(string $field, Appointment $appointment): void
+    {
+        $item = self::storedItem(self::tableOf('booking'), BookingKeys::appointment($appointment->id()->value), BookingKeys::APPOINTMENT);
+        $document = Typed::document($item['appointment']);
+        unset($document[$field]);
         self::tableOf('booking')->batch([['appointment' => $document] + $item]);
     }
 

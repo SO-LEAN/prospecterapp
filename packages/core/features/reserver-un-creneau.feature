@@ -89,6 +89,10 @@ Fonctionnalité: Réserver un créneau
     Quand on réserve un appel par mon lien public le 24/11/2026 à 9h00 sans téléphone
     Alors c'est refusé : "A booker must give their first name, last name, phone number and e-mail address"
 
+  Scénario: Une langue non proposée est refusée
+    Quand on réserve un appel par mon lien public le 24/11/2026 à 9h00 en "de"
+    Alors c'est refusé : "Prospecter speaks French (fr) or English (en)"
+
   Scénario: Un créneau pris entre-temps est refusé
     Soit quelqu'un vient de réserver par mon lien public le 24/11/2026 à 9h00
     Quand on réserve un appel par mon lien public le 24/11/2026 à 9h00

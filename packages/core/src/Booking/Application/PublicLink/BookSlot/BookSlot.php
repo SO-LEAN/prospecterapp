@@ -18,6 +18,7 @@ final readonly class BookSlot
         public string $email,
         public ?string $subject,
         public \DateTimeImmutable $executedAt,
+        public ?string $language = null,
     ) {
     }
 }
