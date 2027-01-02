@@ -87,7 +87,7 @@ The shadows have three levels, tinted with the ink and never black (`--shadow-in
 - `shared/ui/form/`: `Field` (label + control + hint/error, pinned to the top of its cell so that a row's fields stay aligned when one has a hint or an error), `CountrySelect` (names in the language the SPA speaks, frequent countries first), `ImageUpload` (drag and drop, preview, client-side checks matching the API: JPEG/PNG/WebP, 2 MB).
 - `shared/ui/feedback/`:
   - `FullPageMessage`, `EmptyState`;
-  - `ErrorState`, a page's `errorComponent`. A failure offers « Réessayer ». A 403, for a role or a right the member lacks, is explained in French, with nothing to retry. The explanation names the right when the API gives its `reason`;
+  - `ErrorState`, a page's `errorComponent`. A failure offers « Réessayer ». A 403, for a role or a right the member lacks, is explained to the member, with nothing to retry. The explanation names the right when the API gives its `reason`;
   - `NotFound`;
   - `PageError`, for a page that could not load at all because the API is unreachable. It is the root route's `errorComponent`.
 - `shared/ui/event/`: how an exchange or a to-do looks wherever it shows. The colour says the channel, the material says the status, and neither says it alone: each status and each marker also has an icon, a pattern or a text, and a name for screen readers.

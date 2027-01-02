@@ -186,7 +186,7 @@ This document states the rules in force. The decision records (`docs/adr`) expla
   - The controller passes `readAt(id, $revision)` of its aggregate's revisions to `Shared\CommandBus::dispatch()`. The bus holds the unit to that revision: if the item changed since, it answers 409 `changedMeanwhile`. Without it, the change holds to the revision that its command reads.
   - Additions and the other gestures take no revision.
 
-  The problem and its violation carry the `reason` (the refusal's class, `invalidPhoneNumber`) and its `context`. The SPA words them in French (ADR 0073).
+  The problem and its violation carry the `reason` (the refusal's class, `invalidPhoneNumber`) and its `context`. The SPA words them in the language it speaks (ADR 0073).
 
   `tests/Shared/UseCaseExceptionListenerTest` proves each of these translations once for the whole API. An endpoint's tests do not prove them again: they prove its route, its input, its persistence, its response and its links. `EndpointRightsApiTest` proves its rights (ADR 0212). None re-tests a refusal the core proves (ADR 0208, `tests.md`).
 
