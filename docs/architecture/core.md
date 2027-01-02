@@ -30,6 +30,7 @@ A folder exists only when it holds something.
     - `Designated` is a person or an organization.
     - `ExternalReferences` holds each link once, the first one given, five at most.
     - The refusals are `NotAWebAddress`, `ReferenceOfAnotherKind`, `UnrecognizedPage` and `TooManyLinks`;
+  - `Language/`: `Language`, French or English, by its ISO 639-1 code, refused by `LanguageNotOffered`. A member who chose no language reads French (`Language::ofChoice()`);
   - `Company/`: `LegalIdentity` and its `Siret` (fourteen digits checked by Luhn, or by their sum for La Poste, ADR 0158), refused by `InvalidSiret`;
   - `Location/`: `GeoPoint`, and `Location`, where the geocoder finds an address: its `GeoPoint` and its municipality's INSEE code (ADR 0142). `InseeGeography` reads the INSEE tables (`data/insee-geography.php`): a municipality's department, region (`FrenchRegion`) and attraction area (`FrenchMunicipality`). A municipality outside an area of 50,000 inhabitants or more, or more recent than the tables, lies in no area. Campaigns derives its geographic tags from it, Reporting its regions (ADR 0244);
   - `Search/`: `SearchKey` and `SearchKeys`, by which an aggregate is found by the start of its name or email, ignoring accents, case, spaces and punctuation (ADR 0071), with `Decomposed`. A person is also found by the start of their first name (ADR 0149), and an organization by the start of its city. `Slice` is a list, newest first, with the cursor to what follows (ADR 0049);

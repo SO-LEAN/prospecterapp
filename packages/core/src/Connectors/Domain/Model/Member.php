@@ -8,6 +8,7 @@ use Prospecter\Core\Connectors\Domain\Exception\NotTheAdministrator;
 use Prospecter\Core\SharedKernel\Domain\Exception\PersonalDataManagersOnly;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 
 final readonly class Member
 {
@@ -18,6 +19,7 @@ final readonly class Member
         public ?int $reminderMinutesBefore,
         public bool $managesPersonalData,
         public string $personId,
+        public Language $language,
         public ?string $firstName = null,
     ) {
     }
@@ -25,7 +27,7 @@ final readonly class Member
     #[\NoDiscard]
     public function presentedAs(?string $firstName): self
     {
-        return new self($this->id, $this->accountId, $this->administers, $this->reminderMinutesBefore, $this->managesPersonalData, $this->personId, $firstName);
+        return new self($this->id, $this->accountId, $this->administers, $this->reminderMinutesBefore, $this->managesPersonalData, $this->personId, $this->language, $firstName);
     }
 
     /**

@@ -26,6 +26,7 @@ use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
 use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 
 /** A member's personal data live in PersonalData (ADR 0031), and authentication signs members in (ADR 0032). */
 final class Member implements ReleasesEvents

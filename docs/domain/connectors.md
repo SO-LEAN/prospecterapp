@@ -94,6 +94,7 @@ Each lane alone: [Calendar](../event-storming/connectors/calendar.svg), [Client]
   - An exchange that the holder planned themselves invites nobody. Every other event is put without notifying anyone (ADR 0175).
 
   The exchange of a contact to attach is pushed too, although no organization keeps it. Its title holds its contact alone.
+- An event is written in its holder's language (`Members`, `CalendarEvent::$language`).
 - A planned video call may ask for its link and have none. Then it is put with a conference request.
   - The request is identified by its exchange. So the provider creates the conference once, however many times the exchange is pushed.
   - The link that the provider returns is published (`VideoCallLinkCreated`, recorded by `Connection::push()`). Prospecting keeps it on the exchange. The exchange is then pushed again with it (ADR 0137).

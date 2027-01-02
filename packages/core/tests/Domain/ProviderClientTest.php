@@ -21,6 +21,7 @@ use Prospecter\Core\Connectors\Domain\Model\ProviderClient;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 
 /**
  * Each gesture on an account's client records what happened. A client has its id and its secret. Only an
@@ -96,14 +97,14 @@ final class ProviderClientTest extends TestCase
 
     public function testAnAdministratorAdministersTheirAccount(): void
     {
-        $administrator = new Member(new MemberId(self::ADMINISTRATOR), new AccountId(self::ACCOUNT), administers: true, reminderMinutesBefore: null, managesPersonalData: false, personId: self::ADMINISTRATOR);
+        $administrator = new Member(new MemberId(self::ADMINISTRATOR), new AccountId(self::ACCOUNT), administers: true, reminderMinutesBefore: null, managesPersonalData: false, personId: self::ADMINISTRATOR, language: Language::French);
 
         $this->assertEquals(new AccountId(self::ACCOUNT), $administrator->administeredAccount());
     }
 
     public function testAMemberWhoIsNoAdministratorAdministersNothing(): void
     {
-        $prospector = new Member(new MemberId(self::ADMINISTRATOR), new AccountId(self::ACCOUNT), administers: false, reminderMinutesBefore: null, managesPersonalData: false, personId: self::ADMINISTRATOR);
+        $prospector = new Member(new MemberId(self::ADMINISTRATOR), new AccountId(self::ACCOUNT), administers: false, reminderMinutesBefore: null, managesPersonalData: false, personId: self::ADMINISTRATOR, language: Language::French);
 
         $this->expectExceptionObject(NotTheAdministrator::ofTheClients());
 

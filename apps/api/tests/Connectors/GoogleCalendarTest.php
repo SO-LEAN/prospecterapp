@@ -24,6 +24,7 @@ use Prospecter\Core\Connectors\Domain\Model\Provider;
 use Prospecter\Core\Connectors\Domain\Model\RefreshToken;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Contact\PhoneNumber;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -113,7 +114,7 @@ class GoogleCalendarTest extends TestCase
 
     public function testAnEventWithTheOrganizationItselfLeadsToItsCardWithoutReminder(): void
     {
-        $event = new CalendarEvent(new ExchangeId(self::EXCHANGE), Channel::Meeting, new \DateTimeImmutable('2026-11-17 08:00 UTC'), new \DateTimeImmutable('2026-11-17 09:00 UTC'), null, null, null, new OrganizationId(self::ORGANIZATION), 'ACME', null);
+        $event = new CalendarEvent(new ExchangeId(self::EXCHANGE), Channel::Meeting, new \DateTimeImmutable('2026-11-17 08:00 UTC'), new \DateTimeImmutable('2026-11-17 09:00 UTC'), null, null, null, new OrganizationId(self::ORGANIZATION), 'ACME', null, Language::French);
 
         $this->calendar(new JsonMockResponse([]))->put(self::client(), new RefreshToken('a-token'), 'the-calendar', $event);
 
@@ -273,7 +274,7 @@ class GoogleCalendarTest extends TestCase
 
     private static function event(?int $reminder = null): CalendarEvent
     {
-        return new CalendarEvent(new ExchangeId(self::EXCHANGE), Channel::VideoCall, new \DateTimeImmutable('2026-11-17 13:00 UTC'), new \DateTimeImmutable('2026-11-17 13:30 UTC'), 'https://meet.google.com/abc-defg-hij', new ContactId(self::CONTACT), 'Ada Lovelace', new OrganizationId(self::ORGANIZATION), 'ACME', $reminder);
+        return new CalendarEvent(new ExchangeId(self::EXCHANGE), Channel::VideoCall, new \DateTimeImmutable('2026-11-17 13:00 UTC'), new \DateTimeImmutable('2026-11-17 13:30 UTC'), 'https://meet.google.com/abc-defg-hij', new ContactId(self::CONTACT), 'Ada Lovelace', new OrganizationId(self::ORGANIZATION), 'ACME', $reminder, Language::French);
     }
 
     /**
@@ -281,12 +282,12 @@ class GoogleCalendarTest extends TestCase
      */
     private static function eventInviting(Guest $guest, Channel $channel = Channel::VideoCall): CalendarEvent
     {
-        return new CalendarEvent(new ExchangeId(self::EXCHANGE), $channel, new \DateTimeImmutable('2026-11-24 08:00 UTC'), new \DateTimeImmutable('2026-11-24 08:15 UTC'), null, new ContactId(self::CONTACT), 'Ada Lovelace', null, null, 10, guest: $guest);
+        return new CalendarEvent(new ExchangeId(self::EXCHANGE), $channel, new \DateTimeImmutable('2026-11-24 08:00 UTC'), new \DateTimeImmutable('2026-11-24 08:15 UTC'), null, new ContactId(self::CONTACT), 'Ada Lovelace', null, null, 10, Language::French, guest: $guest);
     }
 
     private static function eventAskingALink(): CalendarEvent
     {
-        return new CalendarEvent(new ExchangeId(self::EXCHANGE), Channel::VideoCall, new \DateTimeImmutable('2026-11-17 13:00 UTC'), new \DateTimeImmutable('2026-11-17 13:30 UTC'), null, new ContactId(self::CONTACT), 'Ada Lovelace', new OrganizationId(self::ORGANIZATION), 'ACME', null, createsALink: true);
+        return new CalendarEvent(new ExchangeId(self::EXCHANGE), Channel::VideoCall, new \DateTimeImmutable('2026-11-17 13:00 UTC'), new \DateTimeImmutable('2026-11-17 13:30 UTC'), null, new ContactId(self::CONTACT), 'Ada Lovelace', new OrganizationId(self::ORGANIZATION), 'ACME', null, Language::French, createsALink: true);
     }
 
     private static function eventId(): string

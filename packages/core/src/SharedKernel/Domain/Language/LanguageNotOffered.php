@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Prospecter\Core\Accounts\Domain\Exception;
+namespace Prospecter\Core\SharedKernel\Domain\Language;
 
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
 

@@ -81,7 +81,7 @@ final readonly class CalendarPusher
     private function putInto(Connection $connection, HeldExchange $exchange, ?CalendarEntry $entry, ClientCredentials $client, \DateTimeImmutable $at): void
     {
         $holder = $this->members->get($exchange->holder);
-        $connection->push($exchange->asCalendarEvent($this->contactNameOf($exchange), $holder->reminderMinutesBefore, $this->guestOf($exchange, $holder, $entry)), $client, $this->calendars, $at);
+        $connection->push($exchange->asCalendarEvent($this->contactNameOf($exchange), $holder->reminderMinutesBefore, $holder->language, $this->guestOf($exchange, $holder, $entry)), $client, $this->calendars, $at);
     }
 
     private function guestOf(HeldExchange $exchange, Member $holder, ?CalendarEntry $entry): ?Guest

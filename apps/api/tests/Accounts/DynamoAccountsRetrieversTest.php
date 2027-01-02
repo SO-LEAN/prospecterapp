@@ -22,7 +22,6 @@ use Prospecter\Core\Accounts\Application\Port\MyTeamRetriever;
 use Prospecter\Core\Accounts\Domain\Exception\RemovedMember;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\Accounts\Domain\Model\Account;
-use Prospecter\Core\Accounts\Domain\Model\Language;
 use Prospecter\Core\Accounts\Domain\Model\Member;
 use Prospecter\Core\Accounts\Domain\Model\Platforms;
 use Prospecter\Core\Accounts\Domain\Model\ProfileId;
@@ -35,6 +34,7 @@ use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
 use Prospecter\Core\SharedKernel\Domain\Contact\Address;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 use Tests\App\Base\ApiTestCase;
 
 /**
@@ -242,6 +242,27 @@ class DynamoAccountsRetrieversTest extends ApiTestCase
 
         $this->assertNull($myAccount->language);
         $this->assertNull(Hydrator::stateOf(self::service(MemberRepository::class)->get($member->id()))['language']);
+    }
+
+    public function testAMemberIsPublishedInTheLanguageTheyChose(): void
+    {
+        $member = $this->aMemberOf($this->anAccount(), Role::User, Role::Prospector);
+        $member->changeLanguage(Language::English, new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
+        self::service(MemberRepository::class)->save($member);
+
+        $published = self::service(MemberRetriever::class)->ofIds([$member->id()])[$member->id()->value];
+
+        $this->assertSame('en', $published->language);
+    }
+
+    public function testAMemberWhoChoseNoLanguageIsPublishedWithout(): void
+    {
+        $member = $this->aMemberOf($this->anAccount(), Role::User, Role::Prospector);
+        $this->forgetThe('language', $member);
+
+        $published = self::service(MemberRetriever::class)->ofIds([$member->id()])[$member->id()->value];
+
+        $this->assertNull($published->language);
     }
 
     public function testMyTeamIsTheMembersOfMyAccountInTheOrderTheyWereRegistered(): void

@@ -6,7 +6,7 @@ namespace Prospecter\Core\Accounts\Contract\Service\ViewMembers;
 
 /**
  * It changes with the other contexts' needs, never with Accounts' model (ADR 0045, 0047). `reminderMinutesBefore` is
- * null when the member turned their reminders off.
+ * null when the member turned their reminders off, and `language` when the member chose no language.
  */
 final readonly class MemberResponse
 {
@@ -19,6 +19,7 @@ final readonly class MemberResponse
         public ?int $reminderMinutesBefore,
         public ?string $accountName,
         public ?string $accountLogoUrl,
+        public ?string $language,
     ) {
     }
 }
