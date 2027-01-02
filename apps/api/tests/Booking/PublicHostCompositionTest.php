@@ -30,14 +30,14 @@ class PublicHostCompositionTest extends TestCase
     {
         $composition = new PublicHostComposition(self::accountsKnowing(self::member()), self::personalDataPresenting());
 
-        $this->assertEquals(new PublicHost(null, null, null, 'SOLEAN IT', 'https://storage.test/solean.png'), $composition->of(self::HOST));
+        $this->assertEquals(new PublicHost(null, null, null, 'SOLEAN IT', 'https://storage.test/solean.png', 'fr'), $composition->of(self::HOST));
     }
 
     public function testAHostWhomAccountsNoLongerKnowsShowsNobody(): void
     {
         $composition = new PublicHostComposition(self::accountsKnowing(), self::personalDataPresenting(new MemberPresentationResponse(self::PERSON, 'Camille', 'Martin', 'https://storage.test/camille.jpg')));
 
-        $this->assertEquals(new PublicHost(null, null, null, null, null), $composition->of(self::HOST));
+        $this->assertEquals(new PublicHost(null, null, null, null, null, 'fr'), $composition->of(self::HOST));
     }
 
     private static function member(): MemberResponse

@@ -55,7 +55,7 @@ Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Book
 
   A code no page currently has, a closed page and a suspended page all get the same answer: no slot, nothing about the host, not even why.
 
-- A link preview robot that reads a link gets its card (`ViewPublicBookingCard`, ADR 0259). The card of a link that offers slots presents its host: their name, picture and organization, their account's logo, the slots' duration and the channels. Booking names the host by their id, and the API composes who they are, as for the page. It shows no slot, since the platforms keep a preview for days. A link that offers nothing names nobody: it gets the site's card.
+- A link preview robot that reads a link gets its card (`ViewPublicBookingCard`, ADR 0259). The card of a link that offers slots presents its host: their name, picture and organization, their account's logo, the slots' duration and the channels. Booking names the host by their id, and the API composes who they are, as for the page. It shows no slot, since the platforms keep a preview for days. A link that offers nothing names nobody: it gets the site's card. The API writes the host's card in the host's language.
 
 - The link of a host who may not hold the contacts their bookers become, a member without the right to manage personal data, offers nothing and books nothing (`LinkAvailability`, ADR 0146, 0164).
 - Anyone holding a link books a slot without signing in (`BookSlot`, ADR 0164), through the page the link leads to (`BookingPage::book`, an `AppointmentRequest` against the `HostAgenda`):
