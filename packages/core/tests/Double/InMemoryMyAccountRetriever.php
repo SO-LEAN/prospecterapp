@@ -10,7 +10,6 @@ use Prospecter\Core\Accounts\Domain\Exception\RemovedMember;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownAccount;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\Accounts\Domain\Model\AccountIntent;
-use Prospecter\Core\Accounts\Domain\Model\Language;
 use Prospecter\Core\Accounts\Domain\Model\ProfileId;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Accounts\Domain\Rule\AccountPossibilities;
@@ -19,6 +18,7 @@ use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
 use Prospecter\Core\SharedKernel\Domain\Contact\Address;
 use Prospecter\Core\SharedKernel\Domain\File\File;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 use Prospecter\Core\SharedKernel\Domain\Location\GeoPoint;
 
 /**

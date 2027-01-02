@@ -12,6 +12,7 @@ use Prospecter\Core\Connectors\Domain\Model\Member;
 use Prospecter\Core\Connectors\Domain\Port\AccountMembers;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 
 /**
  * The API's anticorruption layer, in the scenarios (ADR 0045, 0089, 0223). From Accounts, Connectors learns a member's account, whether they
@@ -30,6 +31,6 @@ final readonly class AccountsMembers implements AccountMembers
         ($this->viewMembersService)(new ViewMembers([$member->value]), $kept);
         $viewed = $kept->members[$member->value] ?? throw UnknownMember::identifiedBy($member);
 
-        return new Member($member, new AccountId($viewed->accountId), $viewed->administers, $viewed->reminderMinutesBefore, $viewed->readsPersonalData, $viewed->personId);
+        return new Member($member, new AccountId($viewed->accountId), $viewed->administers, $viewed->reminderMinutesBefore, $viewed->readsPersonalData, $viewed->personId, Language::ofChoice($viewed->language));
     }
 }

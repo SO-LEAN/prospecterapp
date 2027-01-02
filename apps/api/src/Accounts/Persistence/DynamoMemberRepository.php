@@ -11,7 +11,6 @@ use App\Shared\Persistence\Table;
 use App\Shared\Persistence\Write;
 use App\Shared\Typed;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
-use Prospecter\Core\Accounts\Domain\Model\Language;
 use Prospecter\Core\Accounts\Domain\Model\Member;
 use Prospecter\Core\Accounts\Domain\Model\Platforms;
 use Prospecter\Core\Accounts\Domain\Model\ProfileId;
@@ -20,6 +19,7 @@ use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Accounts\Domain\Repository\MemberRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 final readonly class DynamoMemberRepository implements MemberRepository

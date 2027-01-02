@@ -28,6 +28,15 @@ Fonctionnalité: Pousser mes échanges planifiés dans Google Agenda
     Et l'événement a lieu à "Café de Flore"
     Et l'événement mène à la fiche de "ACME"
 
+  Scénario: L'événement est écrit dans ma langue
+    Soit je choisis la langue "en"
+    Quand je planifie une visio avec "Ada Lovelace" le 17/11/2026 à 14h00
+    Alors l'événement est écrit en anglais
+
+  Scénario: Tant que je n'ai choisi aucune langue, l'événement est écrit en français
+    Quand je planifie une visio avec "Ada Lovelace" le 17/11/2026 à 14h00
+    Alors l'événement est écrit en français
+
   Scénario: Sans rappels, l'événement ne me rappelle pas
     Soit je désactive mes rappels
     Quand je planifie une visio avec "Ada Lovelace" le 17/11/2026 à 14h00

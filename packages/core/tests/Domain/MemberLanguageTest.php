@@ -7,13 +7,13 @@ namespace Tests\Core\Domain;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Accounts\Domain\Event\LanguageChanged;
-use Prospecter\Core\Accounts\Domain\Exception\LanguageNotOffered;
-use Prospecter\Core\Accounts\Domain\Model\Language;
 use Prospecter\Core\Accounts\Domain\Model\Member;
 use Prospecter\Core\Accounts\Domain\Model\ProfileId;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
+use Prospecter\Core\SharedKernel\Domain\Language\LanguageNotOffered;
 
 /**
  * A member uses Prospecter in one of the offered languages. A change of their language records what happened.

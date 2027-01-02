@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Accounts\Application\Member\ChangeMyLanguage;
 
-use Prospecter\Core\Accounts\Domain\Model\Language;
 use Prospecter\Core\Accounts\Domain\Repository\MemberRepository;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 
 final readonly class ChangeMyLanguageHandler implements CommandHandler
 {

@@ -173,6 +173,12 @@ final class Vocabulary
         'administrateur' => 'ROLE_ADMIN',
     ];
 
+    /** The languages as a sentence names them, by their code. */
+    private const array LANGUAGES = [
+        'français' => 'fr',
+        'anglais' => 'en',
+    ];
+
     /** The titles as a table names them, by their value in the requests. */
     private const array TITLES = [
         'Madame' => 'ms',
@@ -485,6 +491,11 @@ final class Vocabulary
     public static function channel(string $label): string
     {
         return self::CHANNELS[$label] ?? throw new \LogicException(sprintf('No channel "%s"', $label));
+    }
+
+    public static function language(string $name): string
+    {
+        return self::LANGUAGES[$name] ?? throw new \LogicException(sprintf('No language "%s"', $name));
     }
 
     public static function describeChannel(string $channel): string

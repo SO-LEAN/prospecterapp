@@ -69,7 +69,7 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
   - none until they choose one;
   - French (`fr`) or English (`en`), `LanguageNotOffered` otherwise.
 
-  `ChangeMyLanguage` and `Member::changeLanguage()` change it (`LanguageChanged`, with the language's code). `ViewMyAccount` reads it, in `MyAccount`.
+  `ChangeMyLanguage` and `Member::changeLanguage()` change it (`LanguageChanged`, with the language's code). `ViewMyAccount` reads it, in `MyAccount`. `ViewMembersService` publishes it to the other contexts, which write for a member who chose none in French (`Language::ofChoice()`).
 
 - A member reads their account's sales calendar over a year or a month (`ViewMySalesCalendar`, ADR 0248):
   - the account's postal code gives its region: 57, 67 and 68 are Alsace-Moselle, which adds Good Friday and Saint Stephen's Day to France's eleven public holidays. An account without a postal code observes the national ones (`HolidayCalendar`);

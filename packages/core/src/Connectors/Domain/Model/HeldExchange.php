@@ -6,6 +6,7 @@ namespace Prospecter\Core\Connectors\Domain\Model;
 
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 
 /**
  * An exchange logged after it happened has no channel.
@@ -67,7 +68,7 @@ final readonly class HeldExchange
     /**
      * A forgotten contact has no name, so the event leaves the contact out and leads to the organization.
      */
-    public function asCalendarEvent(?string $contactName, ?int $reminderMinutesBefore, ?Guest $guest = null): CalendarEvent
+    public function asCalendarEvent(?string $contactName, ?int $reminderMinutesBefore, Language $language, ?Guest $guest = null): CalendarEvent
     {
         return new CalendarEvent(
             $this->id,
@@ -80,6 +81,7 @@ final readonly class HeldExchange
             $this->organization,
             $this->organizationName,
             $reminderMinutesBefore,
+            $language,
             $this->asksForALink(),
             $guest,
         );

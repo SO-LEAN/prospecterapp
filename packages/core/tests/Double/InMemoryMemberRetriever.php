@@ -15,6 +15,7 @@ use Prospecter\Core\Accounts\Domain\Rule\PersonalDataRight;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
 use Prospecter\Core\SharedKernel\Domain\File\File;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 
 /**
  * Reads the members that the in-memory repository saved, as the adapter reads the table's items.
@@ -39,7 +40,7 @@ final readonly class InMemoryMemberRetriever implements MemberRetriever
             $account = $this->database->account($member->accountId()->value);
             $accountName = null === $account ? null : StateOf::the($account)->object('legalIdentity', LegalIdentity::class)->corporateName;
             $accountLogoUrl = null === $account ? null : StateOf::the($account)->objectOrNull('logo', File::class)?->url;
-            $members[$member->id()->value] = new MemberResponse($member->id()->value, $member->accountId()->value, $state->object('personId', ProfileId::class)->value, PersonalDataRight::isGrantedBy(...$state->listOf('roles', Role::class)), AdministrationRight::isGrantedBy(...$state->listOf('roles', Role::class)), $reminders->enabled ? $reminders->delay->value : null, $accountName, $accountLogoUrl);
+            $members[$member->id()->value] = new MemberResponse($member->id()->value, $member->accountId()->value, $state->object('personId', ProfileId::class)->value, PersonalDataRight::isGrantedBy(...$state->listOf('roles', Role::class)), AdministrationRight::isGrantedBy(...$state->listOf('roles', Role::class)), $reminders->enabled ? $reminders->delay->value : null, $accountName, $accountLogoUrl, $state->objectOrNull('language', Language::class)?->code());
         }
 
         return $members;

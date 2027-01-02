@@ -13,6 +13,7 @@ use Prospecter\Core\Connectors\Domain\Model\HeldExchange;
 use Prospecter\Core\Connectors\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 
 /**
  * Only a planned video call without a link asks the provider to create one (ADR 0137). An event put again once its
@@ -25,13 +26,13 @@ class HeldExchangeTest extends TestCase
 
     public function testAPlannedVideoCallAskingItsLinkAsksTheProvider(): void
     {
-        $this->assertTrue($this->aVideoCall(ExchangeStatus::Planned)->asCalendarEvent(null, null)->createsALink);
+        $this->assertTrue($this->aVideoCall(ExchangeStatus::Planned)->asCalendarEvent(null, null, Language::French)->createsALink);
     }
 
     #[DataProvider('statusesButPlanned')]
     public function testAVideoCallNoLongerPlannedAsksNothing(ExchangeStatus $status): void
     {
-        $this->assertFalse($this->aVideoCall($status)->asCalendarEvent(null, null)->createsALink);
+        $this->assertFalse($this->aVideoCall($status)->asCalendarEvent(null, null, Language::French)->createsALink);
     }
 
     /**
@@ -45,7 +46,7 @@ class HeldExchangeTest extends TestCase
 
     public function testAVideoCallWithItsLinkAsksNothing(): void
     {
-        $this->assertFalse($this->aVideoCall(ExchangeStatus::Planned, 'https://meet.google.com/abc-defg-hij')->asCalendarEvent(null, null)->createsALink);
+        $this->assertFalse($this->aVideoCall(ExchangeStatus::Planned, 'https://meet.google.com/abc-defg-hij')->asCalendarEvent(null, null, Language::French)->createsALink);
     }
 
     private function aVideoCall(ExchangeStatus $status, ?string $link = null): HeldExchange

@@ -35,7 +35,7 @@ final readonly class DynamoMemberRetriever implements MemberRetriever
             $accountId = Typed::string($document['accountId']);
             $roles = array_map(Role::from(...), Typed::strings($document['roles']));
             $reminders = RemindersDocument::restore($document['reminders'] ?? null);
-            $members[$id] = new MemberResponse($id, $accountId, Typed::string($document['personId']), PersonalDataRight::isGrantedBy(...$roles), AdministrationRight::isGrantedBy(...$roles), $reminders->enabled ? $reminders->delay->value : null, $accounts[$accountId]['name'] ?? null, $accounts[$accountId]['logoUrl'] ?? null);
+            $members[$id] = new MemberResponse($id, $accountId, Typed::string($document['personId']), PersonalDataRight::isGrantedBy(...$roles), AdministrationRight::isGrantedBy(...$roles), $reminders->enabled ? $reminders->delay->value : null, $accounts[$accountId]['name'] ?? null, $accounts[$accountId]['logoUrl'] ?? null, Typed::stringOrNull($document['language'] ?? null));
         }
 
         return $members;

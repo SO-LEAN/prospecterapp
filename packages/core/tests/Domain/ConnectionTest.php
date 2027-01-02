@@ -33,6 +33,7 @@ use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Language\Language;
 use Tests\Core\Double\InMemoryPrivateStorage;
 use Tests\Core\Double\InMemoryProviderAccess;
 use Tests\Core\Double\InMemoryProviderCalendar;
@@ -321,7 +322,7 @@ final class ConnectionTest extends TestCase
     {
         $at = new \DateTimeImmutable('2026-11-17 14:00');
 
-        return new CalendarEvent(new ExchangeId(self::EXCHANGE), Channel::VideoCall, $at, $at->modify('+30 minutes'), null, null, null, new OrganizationId(self::ACCOUNT), 'ACME', 10);
+        return new CalendarEvent(new ExchangeId(self::EXCHANGE), Channel::VideoCall, $at, $at->modify('+30 minutes'), null, null, null, new OrganizationId(self::ACCOUNT), 'ACME', 10, Language::French);
     }
 
     private static function grant(): Grant
